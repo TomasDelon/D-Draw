@@ -115,6 +115,10 @@ export function Axes({ marker, x = [-3, 3], y = [-2, 2], step = 1, origin, units
     MathLabel('x', X[0]+10, X[1]+12, 13), MathLabel('y', Y[0]-10, Y[1]+1, 13));
   return {
     nodes, p, marker,
+    unproject(point) {
+      const [x,y]=position(point),[ox,oy]=p([0,0]);
+      return [(x-ox)/ux,(oy-y)/uy];
+    },
     curve: (fn, domain = x, attrs, segments) => Curve(fn, domain, p, attrs, segments),
     area: (fn, domain = x, attrs, baseline, segments) => Area(fn, domain, p, attrs, baseline, segments),
     parametric(fn,domain,attrs=blue,segments=180,closed=false) {
@@ -199,34 +203,38 @@ function tangentLabels(g, a, domain, tangent, pointText, lineText) {
   return [point,equation,curve];
 }
 
-export function Tangent({ a = 1, labels = 'original' } = {}) {
+export function Tangent({ a = 1, labels = 'original', stable = false } = {}) {
   number('a', a, -1.75, 1.75);
   const slope = 2*a, height = parabola(a), tangent = x => height + slope*(x-a);
   const short = rounded(a, 2) === a;
   const formula = short
     ? "f(x)=x^2,\\quad f'(" + rounded(a) + ')=' + rounded(slope)
     : "f(x)=x^2,\\quad f'(a)=2a,\\quad a\\approx " + rounded(a);
-  return Figure2D({
+  let handle;
+  const scene = Figure2D({
     id: 'tangent', title: 'Derivative and tangent', formula,
     description: "The tangent slope is computed from f'(" + a + "); the point lies exactly on both curves."
   }, marker => {
     const g = Axes({marker, origin: [238, 222], units: [66, 42], x: [-2.8, 3.8], y: [-1.2, 3.8]});
     const [px, py] = g.p([a, height]);
     // Keep the precise gallery crop for its original contact point.
-    const domain = a === 1 ? [0, 2.3] : [-2.63, 3.6];
-    if (a !== 1 && slope) {
+    handle={parameter:'a',at:[px,py],fromPoint:p=>g.unproject(p)[0]};
+    const originalCrop = a === 1 && !stable;
+    const domain = originalCrop ? [0, 2.3] : [-2.63, 3.6];
+    if (!originalCrop && slope) {
       const [start, end] = [(-1.05+height)/slope, (3.6+height)/slope].sort((a,b) => a-b);
       domain[0] = Math.max(domain[0], start);
       domain[1] = Math.min(domain[1], end);
     }
     const drawing = [...g.nodes, g.curve(parabola, [-1.86, 1.86]), g.curve(tangent, domain, orange), Point([px, py])];
-    if (a === 1 && labels === 'original') return [...drawing, MathLabel('P(1,1)', px+30, py+2, 15),
+    if (a === 1 && !stable && labels === 'original') return [...drawing, MathLabel('P(1,1)', px+30, py+2, 15),
       MathLabel('y=2x-1', 385, 95, 16), MathLabel('f(x)', 117, 100, 16)];
     const pointText = short ? 'P(' + rounded(a) + ',' + rounded(height) + ')' : 'P(a,a^2)';
     const lineText = !short ? 'y=2ax-a^2' : !a ? 'y=0' :
       'y=' + (slope === 1 ? '' : slope === -1 ? '-' : rounded(slope)) + 'x-' + rounded(height);
     return [...drawing, ...tangentLabels(g,a,domain,tangent,pointText,lineText)];
   });
+  return stable ? {...scene,handles:[handle]} : scene;
 }
 
 export function RootsOfUnity({ n = 6 } = {}) {

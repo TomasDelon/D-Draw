@@ -1,5 +1,7 @@
 # Math Diagrams
 
+[Interactive SVG research alpha](docs/INTERACTIVE-SVG.md)
+
 [Roadmap](ROADMAP.md) · [First sprint](docs/FIRST-SPRINT.md) · [24 subject work packages](docs/COVERAGE.md) · [Verification](docs/BASELINE.md)
 
 Small, composable JavaScript functions for educational figures in SVG. The same figure can be used in a flashcard, an exercise, a course or a local rendering tool. The renderer includes MathJax for formula labels and supports light and dark themes.

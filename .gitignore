@@ -1,6 +1,9 @@
 node_modules/
 /Math-Diagrams.mjs
 /Math-Diagrams.html
+/Math-Diagrams-interactive.mjs
+/interactive/runtime.js
+/.git-verify-log.tmp
 /assets/
 /output/
 *.log
