@@ -127,13 +127,25 @@ class Scene3D {
   }
   render(c, box, options = {}) {
     if (!this.samples.length) throw Error("Empty 3D scene");
-    const cam = camera(c), ps = this.samples.map(cam.coordinates);
-    const xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]);
-    const xmin = Math.min(...xs), xmax = Math.max(...xs), ymin = Math.min(...ys), ymax = Math.max(...ys);
-    const [x, y, w, h] = box, s = Math.min(w / Math.max(1e-9, xmax - xmin), h / Math.max(1e-9, ymax - ymin));
+    const cam = camera(c), [x,y,w,h] = box;
+    let cx,cy,s;
+    if (options.frame) {
+      // A world-space bounding sphere keeps scale and target independent of camera angle.
+      const {center,radius}=options.frame;
+      if (!Array.isArray(center)||center.length!==3||!center.every(Number.isFinite)||!Number.isFinite(radius)||radius<=0)
+        throw RangeError("Expected finite frame center and positive radius");
+      [cx,cy]=cam.coordinates(center);
+      s=Math.min(w,h)/(2*radius);
+    } else {
+      const ps=this.samples.map(cam.coordinates);
+      const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);
+      const xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys);
+      cx=(xmin+xmax)/2;cy=(ymin+ymax)/2;
+      s=Math.min(w/Math.max(1e-9,xmax-xmin),h/Math.max(1e-9,ymax-ymin));
+    }
     const project = (p) => {
       const a = cam.coordinates(p);
-      return [round(x + w / 2 + (a[0] - (xmin + xmax) / 2) * s), round(y + h / 2 + (a[1] - (ymin + ymax) / 2) * s)];
+      return [round(x + w / 2 + (a[0] - cx) * s), round(y + h / 2 + (a[1] - cy) * s)];
     };
     const depth = (p) => dot(p, cam.toward);
     const draw = [];

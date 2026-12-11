@@ -2,6 +2,8 @@
 // Keep an ordinary vector poster for secure image mode. The script runs only in document mode.
 import {list,figure} from '../catalog.mjs';
 import {svg} from '../render.mjs';
+export {describeInteractive} from './recipe.mjs';
+export {revealSVG} from './reveal.mjs';
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export function createInteractiveSVG(id,params={},options={},runtime) {
   const {theme='light',controls}=options;

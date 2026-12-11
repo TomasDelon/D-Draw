@@ -79,7 +79,7 @@ for(const preset of presets) {
 }
 
 export function list(){return structuredClone([...figures.values()].map(v=>v.entry))}
-export function figure(id,props={},options={}) {
+export function resolveProps(id,props={}) {
   const record=figures.get(id);
   if(!record)throw new RangeError('Unknown figure '+id);
   if(!props||typeof props!=='object'||Array.isArray(props)) throw new TypeError('Expected named props');
@@ -92,7 +92,11 @@ export function figure(id,props={},options={}) {
       throw new RangeError('Invalid value for '+key+'. Expected '+(p.enum?.join(', ')||p.minimum+' to '+p.maximum+(p.step===2?' (odd only)':'')));
     args[key]=value;
   }
-  return record.build(args,options);
+  return args;
+}
+export function figure(id,props={},options={}) {
+  const args=resolveProps(id,props);
+  return figures.get(id).build(args,options);
 }
 export function draw(id,props={},options={}) {
   return svg(figure(id,props,options),options);

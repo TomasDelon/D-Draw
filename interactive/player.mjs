@@ -1,14 +1,14 @@
 // SVG-native player. No foreignObject, HTML wrapper, external resources or eval.
 // Stable controls and handles are separate from the artwork, which the original renderer computes.
 import {svg} from '../render.mjs';
-import {recipe,descriptor,snap} from './recipe.mjs';
+import {recipe,descriptor,snap,supportsPreview} from './recipe.mjs';
 const NS='http://www.w3.org/2000/svg';
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 export function mountSvg(root,config){
   const spec=descriptor(config.id),props=spec.props;
   const initial=Object.fromEntries(Object.entries(props).map(([k,p])=>[k,p.default]));
   Object.assign(initial,config.params);
-  let state={params:initial,zoom:1,offset:[0,0]},scene;
+  let state={params:initial,zoom:1,offset:[0,0]},scene,displayedPreview=false;
   const original=JSON.stringify(state);
   let selected=0,active=null,pending=null,raf=0,disposed=false;
   const pointers=new Map(),history=[],future=[];
@@ -72,8 +72,8 @@ export function mountSvg(root,config){
     for(const id of ['undo','redo']){const ok=id==='undo'?history.length:future.length;buttons[id].setAttribute('aria-disabled',String(!ok));buttons[id].setAttribute('opacity',ok?'1':'.45')}
     report(error);
   }
-  function geometry(p){
-    const s=recipe(config.id,p,config.theme);
+  function geometry(p,preview){
+    const s=recipe(config.id,p,config.theme,{preview});
     const xml=svg(s,{theme:config.theme,prefix:'live'});
     const parsed=new DOMParser().parseFromString(xml,'image/svg+xml');
     if(parsed.querySelector('parsererror'))throw Error('Invalid generated SVG');
@@ -97,9 +97,12 @@ export function mountSvg(root,config){
     }
     for(const [k,el]of handleElements)if(!current.has(k)){el.remove();handleElements.delete(k);hitElements.get(k).remove();hitElements.delete(k)}
   }
-  function displayView(){
+  function viewBox(){
     const z=state.zoom,[ox,oy]=state.offset;
-    const box=[x0+w/2+ox-w/(2*z),y0+h/2+oy-h/(2*z),w/z,h/z];
+    return [x0+w/2+ox-w/(2*z),y0+h/2+oy-h/(2*z),w/z,h/z];
+  }
+  function displayView(){
+    const box=viewBox();
     viewport.setAttribute('viewBox',box.join(' '));
     attr(hit,{x:box[0],y:box[1],width:box[2],height:box[3]});
     showHandles();
@@ -107,11 +110,13 @@ export function mountSvg(root,config){
   function snapshot(){return {id:config.id,version:config.version,theme:config.theme,...structuredClone(state)}}
   const copy=()=>structuredClone(state),equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   function record(before){if(equal(before,state))return;history.push(before);if(history.length>60)history.shift();future.length=0;showControls()}
-  function apply(next,{recordChange=false,force=false}={}){
+  function apply(next,{recordChange=false,force=false,preview=false}={}){
     const before=copy();
     try {
-      const redraw=force||!scene||!equal(next.params,state.params);
-      if(redraw){const fresh=geometry(next.params);scene=fresh.scene;art.replaceChildren(fresh.el)}
+      const fast=preview&&supportsPreview(config.id);
+      const redraw=force||!scene||fast!==displayedPreview||!equal(next.params,state.params);
+      if(redraw){const fresh=geometry(next.params,fast);scene=fresh.scene;art.replaceChildren(fresh.el);displayedPreview=fast}
+      root.setAttribute('data-md-quality',displayedPreview?'preview':'full');
       state=next;error='';displayView();
       if(recordChange)record(before);
       showControls();root.setAttribute('data-md-state',JSON.stringify(state));return true;
@@ -123,7 +128,7 @@ export function mountSvg(root,config){
     for(const [k,v]of Object.entries(patch)){if(!Object.hasOwn(props,k)){report('Unknown parameter '+k);return false}next.params[k]=v}
     return apply(next,{recordChange});
   }
-  function flush(){if(raf){cancelAnimationFrame(raf);raf=0}if(pending){const n=pending;pending=null;apply(n)}}
+  function flush(preview=active?.type==='orbit'||active?.type==='slider'){if(raf){cancelAnimationFrame(raf);raf=0}if(pending){const n=pending;pending=null;apply(n,{preview})}}
   function queue(n){pending=n;if(!raf)raf=requestAnimationFrame(()=>{raf=0;flush()})}
   function reset(){flush();apply(JSON.parse(original),{recordChange:true})}
   function undo(){flush();if(!history.length)return;const before=copy();if(apply(history.at(-1))){future.push(before);history.pop();showControls()}}
@@ -157,7 +162,7 @@ export function mountSvg(root,config){
     const a=active;active=null;flush();
     for(const id of pointers.keys())if(viewport.hasPointerCapture(id))viewport.releasePointerCapture(id);
     pointers.clear();
-    if(cancel)apply(a.before);else record(a.before);
+    if(cancel)apply(a.before);else {if(displayedPreview)apply(copy());record(a.before)}
   }
   for(const el of [track,viewport]){
     bind(el,'pointerup',e=>finish(e));
@@ -219,13 +224,27 @@ export function mountSvg(root,config){
     attr(status,{y:narrow?188:95,'font-size':narrow?14:11});showControls();
   }
   bind(doc.defaultView,'resize',layoutControls);layoutControls();
-  const api={snapshot:()=>{flush();return snapshot()},set,reset,undo,redo,restore(saved){
+  function exportSVG({view=true}={}){
+    flush();
+    const xml=svg(recipe(config.id,state.params,config.theme),{theme:config.theme,prefix:'export'});
+    if(!view)return xml;
+    const box=viewBox(),[x,y,width,height]=box;
+    const parsed=new DOMParser().parseFromString(xml,'image/svg+xml');
+    if(parsed.querySelector('parsererror'))throw Error('Invalid generated SVG');
+    const nested=doc.importNode(parsed.documentElement,true);
+    attr(nested,{x:x0,y:y0,width:w,height:h});
+    const outer=ns('svg',{role:'img',width:w,height:h,viewBox:box.join(' ')});
+    outer.append(ns('title',{},spec.title),ns('desc',{},spec.description),
+      ns('rect',{x,y,width,height,fill:paper}),nested);
+    return new XMLSerializer().serializeToString(outer);
+  }
+  const api={snapshot:()=>{flush();return snapshot()},set,reset,undo,redo,exportSVG,restore(saved){
     flush();if(!saved||saved.id!==config.id||saved.version!==config.version||saved.theme!==config.theme||!Number.isFinite(saved.zoom)||saved.zoom<1||saved.zoom>6||!Array.isArray(saved.offset)||saved.offset.length!==2||!saved.offset.every(Number.isFinite)||!saved.params||typeof saved.params!=='object'||Array.isArray(saved.params))return false;
     if(saved.offset.some((v,i)=>Math.abs(v)>(i?h:w)/2)||Object.keys(saved.params).sort().join()!==Object.keys(initial).sort().join())return false;
     return apply({params:structuredClone(saved.params),zoom:saved.zoom,offset:[...saved.offset]},{recordChange:true});
   },destroy(){
     if(disposed)return;disposed=true;flush();for(const f of cleanups)f();viewport.remove();controls.remove();poster.removeAttribute('display');
-    attr(root,{viewBox:config.viewBox.join(' '),width:w,height:h});root.removeAttribute('data-md-ready');root.removeAttribute('data-md-state');delete root.mathDiagrams;
+    attr(root,{viewBox:config.viewBox.join(' '),width:w,height:h});root.removeAttribute('data-md-ready');root.removeAttribute('data-md-state');root.removeAttribute('data-md-quality');delete root.mathDiagrams;
   }};
   root.mathDiagrams=api;root.setAttribute('data-md-ready','1');return api;
 }
