@@ -1,0 +1,8 @@
+node_modules/
+/Math-Diagrams.mjs
+/Math-Diagrams.html
+/assets/
+/output/
+*.log
+.env*
+.DS_Store

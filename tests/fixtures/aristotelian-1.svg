@@ -1,0 +1,11 @@
+<svg aria-label="Les deux translations +1 et +2 commutent dans les entiers" class="card-diagram" role="img" viewBox="0 0 320 100" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><title>Les deux translations +1 et +2 commutent dans les entiers</title><style>.card-diagram{overflow:visible;color:var(--ink,#202020);stroke:currentColor;fill:none;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.card-diagram text{stroke:none;fill:currentColor;font:11px Inter,system-ui,sans-serif}
+.card-diagram text.fm{font:13px "STIX Two Math","Cambria Math",serif}
+.card-diagram text.fmute{fill:var(--muted,#737373)}
+.card-diagram .fshade{fill:currentColor;fill-opacity:.13}
+.card-diagram .faintfill{fill:currentColor;fill-opacity:.045;stroke-opacity:.55}
+.card-diagram .fthin{stroke-opacity:.32}
+.card-diagram .fdot{fill:currentColor;stroke:none}
+.card-diagram .fstrong{stroke-width:2.4}
+.card-diagram line.fmute,.card-diagram path.fmute{stroke:var(--muted,#737373)}
+</style><defs><marker id="figure-arrow" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L7 3.5 L0 7" fill="currentColor" stroke="none"/></marker></defs><line x1="74" y1="21" x2="217" y2="21" marker-end="url(#figure-arrow)" /><line x1="74" y1="80" x2="217" y2="80" marker-end="url(#figure-arrow)" /><line x1="64" y1="31" x2="64" y2="69" marker-end="url(#figure-arrow)" /><line x1="228" y1="31" x2="228" y2="69" marker-end="url(#figure-arrow)" /><circle cx="64" cy="21" r="10" class="fshade"/><text x="64" y="25" text-anchor="middle" class="fm" >0</text><circle cx="228" cy="21" r="10" class="fshade"/><text x="228" y="25" text-anchor="middle" class="fm" >1</text><circle cx="64" cy="80" r="10" class="fshade"/><text x="64" y="84" text-anchor="middle" class="fm" >2</text><circle cx="228" cy="80" r="10" class="fshade"/><text x="228" y="84" text-anchor="middle" class="fm" >3</text><text x="146" y="15" text-anchor="middle" class="fm" >+1</text><text x="146" y="74" text-anchor="middle" class="fm" >+1</text><text x="45" y="53" text-anchor="middle" class="fm" >+2</text><text x="249" y="53" text-anchor="middle" class="fm" >+2</text></svg>

@@ -1,0 +1,11 @@
+<svg aria-label="Deux lois équiprobables centrées, de dispersions différentes" class="card-diagram" role="img" viewBox="0 0 320 96" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><title>Deux lois équiprobables centrées, de dispersions différentes</title><style>.card-diagram{overflow:visible;color:var(--ink,#202020);stroke:currentColor;fill:none;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.card-diagram text{stroke:none;fill:currentColor;font:11px Inter,system-ui,sans-serif}
+.card-diagram text.fm{font:13px "STIX Two Math","Cambria Math",serif}
+.card-diagram text.fmute{fill:var(--muted,#737373)}
+.card-diagram .fshade{fill:currentColor;fill-opacity:.13}
+.card-diagram .faintfill{fill:currentColor;fill-opacity:.045;stroke-opacity:.55}
+.card-diagram .fthin{stroke-opacity:.32}
+.card-diagram .fdot{fill:currentColor;stroke:none}
+.card-diagram .fstrong{stroke-width:2.4}
+.card-diagram line.fmute,.card-diagram path.fmute{stroke:var(--muted,#737373)}
+</style><defs><marker id="figure-arrow" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L7 3.5 L0 7" fill="currentColor" stroke="none"/></marker></defs><line x1="18" y1="27" x2="219" y2="27" marker-end="url(#figure-arrow)" /><line x1="118" y1="19" x2="118" y2="35" stroke-dasharray="4 3"/><text x="118" y="44" text-anchor="middle" class="fm fmute">0</text><circle cx="79" cy="27" r="4" class="fdot"/><circle cx="157" cy="27" r="4" class="fdot"/><text x="79" y="18" text-anchor="middle" class="fm" >−1</text><text x="157" y="18" text-anchor="middle" class="fm" >1</text><text x="269" y="31" text-anchor="middle" class="fm" >Var = 1</text><line x1="18" y1="72" x2="219" y2="72" marker-end="url(#figure-arrow)" /><line x1="118" y1="64" x2="118" y2="80" stroke-dasharray="4 3"/><text x="118" y="89" text-anchor="middle" class="fm fmute">0</text><circle cx="40" cy="72" r="4" class="fdot"/><circle cx="196" cy="72" r="4" class="fdot"/><text x="40" y="63" text-anchor="middle" class="fm" >−2</text><text x="196" y="63" text-anchor="middle" class="fm" >2</text><text x="269" y="76" text-anchor="middle" class="fm" >Var = 4</text></svg>

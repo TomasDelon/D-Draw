@@ -1,0 +1,23 @@
+{
+  "name": "math-diagrams",
+  "version": "0.4.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./index.mjs",
+    "./catalog": "./catalog.mjs",
+    "./media": "./media.mjs"
+  },
+  "scripts": {
+    "build": "node scripts/bundle-offline.cjs",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "npm run build && npm test && node checks/verify.mjs",
+    "mcp": "node server.mjs"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

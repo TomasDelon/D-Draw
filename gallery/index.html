@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Math Diagrams · SVG gallery</title>
+<style>/* ORIGINAL */
+.filters{flex-wrap:wrap}
+#viewer-title{line-height:1.3}.viewer-head{margin-bottom:14px}
+@media(max-width:420px){.filters{width:100%;gap:3px;justify-content:space-between}.filters button{font-size:13px;padding:8px 9px}}
+input[type=search]{color:inherit;font:inherit;padding:9px 12px;background:var(--canvas);border:1px solid var(--line);border-radius:6px;min-width:0;width:190px}
+button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #528ebc;outline-offset:2px}
+.drawing img{width:100%;height:100%;object-fit:contain;max-width:100%;min-width:0}.drawing{overflow:hidden}
+.foot button{font-size:12px;background:transparent;border:0;padding:4px;color:inherit}
+.foot button:hover{color:var(--ink,currentColor);text-decoration:underline}.foot{min-height:36px}
+.example-head h3{line-height:1.36}.example .dimension{flex:none}
+.example.compact .drawing{aspect-ratio:2.15}.compact .example-head{margin-bottom:18px}
+.example.compact h3{font-weight:480;font-size:14px}
+body.light{--ink:#202020}body:not(.light){--ink:#ededed}
+dialog{width:min(945px,96vw);max-height:94dvh;overscroll-behavior:contain;padding:22px}
+#canvas{display:block;width:100%;max-height:52vh;object-fit:contain;min-height:100px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 30px}
+.fields label{font-size:13px;align-items:center;display:flex;gap:9px;justify-content:space-between}
+.fields output{font-variant-numeric:tabular-nums;color:var(--muted)}
+.fields input{width:100%;margin:7px 0 0;accent-color:#528ebc}
+.fields select{max-width:none;width:100%;margin:5px 0 0}
+#caption{margin:12px 0;font-size:13px}#status{color:var(--muted);font-size:13px}#status:empty{display:none}
+#actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+pre{white-space:pre-wrap;font-size:12px;line-height:1.65;background:var(--canvas);padding:12px;border-radius:6px;border:1px solid var(--line);overflow-wrap:anywhere}
+summary{cursor:pointer;font-size:13px;color:var(--muted)} details{margin-top:16px}
+#reset{margin-right:auto}#play{min-width:62px}#save{background:var(--ink);color:var(--figure-bg);font-weight:550}
+@media(max-width:760px){input[type=search]{width:100%;order:3}.fields{grid-template-columns:1fr;gap:10px}#actions button{padding:8px;font-size:12px}dialog{padding:14px}h1{font-size:22px}.header-links button{font-size:12px;padding:8px}.controls{gap:8px}.controls select{max-width:100%}#count{font-size:12px}.viewer-head h2{max-width:80%}}
+</style></head>
+<body>
+<main>
+<header><div><div class="eyebrow">MATHEMATICAL DIAGRAM ENGINE</div><h1>Mathematical gallery</h1>
+<p class="subtitle">Select a drawing to adjust it, export an image or copy the JavaScript.</p></div>
+<div class="header-links"><button id="theme">Light mode</button></div></header>
+<nav class="controls" aria-label="Gallery filters">
+<div class="filters"><button data-view="All" aria-pressed="true">All</button><button data-view="2">2D</button><button data-view="3">3D</button><button data-view="Flashcards">Flashcards</button><button data-view="Components">Components</button></div>
+<select id="domain" aria-label="Mathematical area"><option value="">All areas</option></select>
+<input id="search" type="search" placeholder="Search drawings" aria-label="Search drawings">
+<span id="count" aria-live="polite"></span></nav>
+<div id="gallery"></div>
+<footer>Generated locally with SVG and MathJax 3.2.2. <details><summary>MathJax license</summary><pre><!-- LICENSE --></pre></details></footer>
+</main>
+<dialog id="viewer" aria-labelledby="viewer-title">
+<div class="viewer-head"><h2 id="viewer-title"></h2><button id="close" autofocus>Close</button></div>
+<img id="canvas" alt=""><p id="caption"></p><section class="fields" id="params"></section>
+<p id="status" role="status"></p>
+<div id="actions"><button id="play" hidden>Play</button><button id="reset">Reset</button><button id="transparent" aria-pressed="false">Transparent</button><button id="png">PNG</button><button id="save">Download SVG</button></div>
+<details id="code"><summary>Reuse in JavaScript</summary><pre id="snippet"></pre><button id="copy">Copy code</button></details>
+</dialog>
+<script>/* BUNDLE */</script>
+</body></html>

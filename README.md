@@ -1,0 +1,51 @@
+# Math Diagrams
+
+Small, composable JavaScript functions for educational figures in SVG. The same figure can be used in a flashcard, an exercise, a course or a local rendering tool. The renderer includes MathJax for formula labels and supports light and dark themes.
+
+![Area between two curves, a two-state chain and a cylinder section](docs/examples.png)
+
+**Current baseline · v0.4.0**  
+93 catalog entries and nine standalone example scripts. The catalog and examples overlap in subject matter. The scripts can be used independently of the catalog.
+
+## Run locally
+
+Use Node 20+ with npm. FFmpeg with librsvg is required for PNG and media tests. The current MP4 export uses libx264.
+
+```sh
+npm ci --ignore-scripts
+npm run verify
+node cli.mjs examples/cylinder.mjs
+node cli.mjs examples/area.mjs --light --svg-only
+node cli.mjs --info DirectedGraph
+```
+
+The build generates Math-Diagrams.mjs and Math-Diagrams.html in the project root. Open the HTML file locally to explore the catalog. A prebuilt module needs no npm dependencies at runtime. The CLI writes to output/ and executes trusted local JavaScript. Keep untrusted card content as data.
+
+## Compose
+
+```js
+import { Plot2D, palette2D } from './Math-Diagrams.mjs'
+
+const f = x => x ** 2
+const h = x => 2 * x
+
+export default Plot2D({ title: 'Bounded area', x: [-1, 3], y: [-1, 5] }, g => [
+  g.between(h, f, [0, 2]),
+  g.curve(f),
+  g.curve(h, undefined, palette2D.orange),
+  g.mark([0, 0]),
+  g.mark([2, 4])
+])
+```
+
+See the [short authoring guide](QUICKSTART.md) and [nine recipes](examples). To render all examples with both themes, run `node checks/verify.mjs --export`. Use the generated module's `animate(frame, options)` function for local GIF or MP4 output. The existing CLI exports static images. The optional local stdio server starts with `npm run mcp` and operates on registered catalog entries.
+
+## Repository map
+
+- `engine/src/` contains scene nodes, math typesetting, sampling, projection and the 3D mesh model.
+- `components/` provides the public building blocks. `catalog.mjs` registers examples.
+- `gallery/` contains the offline viewer. `media.mjs` and `raster.mjs` handle Node exports.
+- `tests/` contains 108 regression tests. `checks/` validates the example mathematics.
+- `vendor/` includes MathJax 3.2.2, its [notice](vendor/NOTICE.md) and [license](vendor/MathJax-LICENSE.txt). Those terms describe the third-party material.
+
+This public source baseline excludes private course decks, user data, local settings and session transcripts. The npm package remains private to prevent accidental registry publication.
