@@ -2,7 +2,10 @@
 import {Figure2D,MathLabel,Point,palette2D as ink} from '../components/planar.mjs';
 import {line,rect} from '../engine/src/core.js';
 import {arrow,polyline} from '../engine/src/geometry.js';
-import {parameter} from '../interactive/definition.mjs';
+import {parameter,numberTemplate} from '../interactive/definition.mjs';
+
+const angleLabel=numberTemplate(['\\theta=','^\\circ'],[{integerDigits:2,decimals:[0,1]}]);
+const percent=numberTemplate(['','\\%'],[{integerDigits:3,decimals:1}]);
 
 export const timeline={duration:6,easing:'cosine',tracks:{angle:[0,90,0]}};
 
@@ -17,6 +20,7 @@ export function weight(angle){
 const id='inclined-plane',title='Weight on an inclined plane';
 const description='Drag the incline to resolve the weight into components downhill and perpendicular to the surface.';
 export default {
+  labelMode:'numeric',numericLabels:[angleLabel.spec,percent.spec],
   id,title,description,props:{angle:parameter('Incline (degrees)',30,0,90,1)},
   build({angle}){
     const {downhill:d,inward:n,parallel,normal}=weight(angle);
@@ -29,7 +33,7 @@ export default {
         MathLabel(formula,395,y,17),
         rect(310,y+15,170,6,{...ink.mark,'fill-opacity':.1,rx:3}),
         rect(310,y+15,170*value,6,{fill:color.stroke,stroke:'none',rx:3}),
-        MathLabel((100*value).toFixed(1)+'\\%',395,y+45,16)
+        MathLabel(percent((100*value).toFixed(1)),395,y+45,16)
       ];
       return [
         line(...pivot,264,156,ink.dash),
@@ -43,7 +47,7 @@ export default {
         arrow(O,W,marker,{'stroke-width':2.1}),
         component(A,parallel,ink.blue),component(B,normal,ink.orange),
         Point(O,3),Point(P(106),3),MathLabel('mg',W[0],W[1]+21,16),
-        MathLabel('\\theta='+Number(angle.toFixed(1))+'^\\circ',395,83,20),
+        MathLabel(angleLabel(String(Number(angle.toFixed(1)))),395,83,20),
         ...bar(128,'W_{\\parallel}=mg\\sin\\theta',parallel,ink.blue),
         ...bar(210,'W_{\\perp}=mg\\cos\\theta',normal,ink.orange)
       ];

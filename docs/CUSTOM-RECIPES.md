@@ -53,7 +53,26 @@ export default {
 
 The default `runtime:'compact'` writes a self-contained SVG with a GZIP/base64 classic SVG script. `runtime:'inline'` writes an uncompressed classic script for diagnosis/compatibility. For multiple figures of the same compiled recipe, `r.sharedRuntime()` returns the JS to save once and `r.svg(params,{runtime:'./runtime.js'})` references the relative asset; this requires a compatible document host and is not self-contained.
 
-Use `labelMode:'fixed'` only when every TeX string is invariant. For a small discrete parameter product, use `'discrete'` (up to 128 combinations). Otherwise use `'dynamic'` (the default). Fixed mode checks selected boundary samples, not a proof over all continuous inputs. Missing glyphs fail explicitly. The exact existing MathJax metrics and vector paths are preserved, not replaced with approximation fonts.
+Use `labelMode:'fixed'` only when every TeX string is invariant. For a small discrete parameter product, use `'discrete'` (up to 128 combinations). For changing decimal readouts, use `'numeric'` with explicit templates as described below. Otherwise use `'dynamic'` (the default). Fixed mode checks selected boundary samples, not a proof over all continuous inputs. Missing glyphs fail explicitly. The exact existing MathJax metrics and vector paths are preserved, not replaced with approximation fonts.
+
+### Changing numeric labels
+
+```js
+import {numberTemplate} from '../interactive/definition.mjs';
+
+const readout = numberTemplate(['V=','\\,\\mathrm{V}'], [
+  {integerDigits:2, decimals:2, signed:true}
+]);
+// Correct JavaScript escaping for TeX literals:
+const voltage = numberTemplate(['V=', '\\\\,\\\\mathrm{V}'], [
+  {integerDigits:2, decimals:2, signed:true}
+]);
+// In your recipe definition:
+// labelMode:'numeric', numericLabels:[voltage.spec]
+// In build(): MathLabel(voltage(value.toFixed(2)), x, y)
+```
+
+Use the second, escaped TeX literal in JavaScript source. Each slot accepts formatted decimal strings, with one to six integer digits and zero to six decimal places; `decimals` may also be an array, such as `[0,1]`. Up to three separated slots are supported per template, subject to a bounded compile-time layout budget. Signs are optional only if `signed:true`. Geometry and parameter validation remain independent of rounding. Define all changing numeric label variants, including alternate relation symbols, as shown in the [signed integral recipe](../examples/custom-signed-integral.mjs). Static labels must be covered by sampled scenes. `compileRecipe(file,{labels:'dynamic'})` retains arbitrary TeX support; `labels:'auto'` tries declared templates and reports any compile-time fallback through `describe().labelFallback`. A new undeclared label at runtime is rejected rather than approximated. See [alpha.4 results](INTERACTIVE-ALPHA4.md).
 
 ## Trust boundary
 

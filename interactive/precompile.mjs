@@ -1,6 +1,7 @@
 // For a bounded set of labels, preserve the exact MathJax metrics and vector
 // paths without shipping the typesetter. Continuous geometry still runs live.
 import {renderMath} from '../engine/src/mathjax.js';
+import {numericSources} from './numeric-compile.mjs';
 
 function keys(scene){
   const result=new Map();
@@ -28,7 +29,7 @@ function grid(props){
 }
 export function precompileLabels(def,provider,mode){
   if(mode==='dynamic')return new Map();
-  if(!['fixed','discrete'].includes(mode))throw RangeError('Expected dynamic, fixed or discrete labels');
+  if(!['fixed','discrete','numeric'].includes(mode))throw RangeError('Expected dynamic, fixed, discrete or numeric labels');
   const all=new Map(),samples=mode==='discrete'?grid(def.props??{}):[{}];
   const variants=def.adaptivePreview?[false,true]:[false];
   for(const theme of ['light','dark'])for(const preview of variants){
@@ -36,6 +37,13 @@ export function precompileLabels(def,provider,mode){
     for(const p of samples)for(const [k,pair] of labels(p))all.set(k,pair);
     // Check common misuse of fixed mode. Authors must still guarantee invariant
     // TeX strings over the full domain. Missing labels always fail explicitly.
+    if(mode==='numeric'){
+      for(const [k,p] of Object.entries(def.props??{})){
+        for(const v of p.enum??[p.minimum,p.minimum+(p.maximum-p.minimum)/2,p.maximum]){
+          for(const [key,pair] of labels({[k]:p.type==='integer'?p.minimum+p.step*Math.round((v-p.minimum)/p.step):v}))all.set(key,pair);
+        }
+      }
+    }
     if(mode==='fixed')for(const [k,p] of Object.entries(def.props??{})){
       for(const v of p.enum??[p.minimum,p.maximum]){
         for(const key of labels({[k]:v}).keys())if(!all.has(key))
@@ -43,6 +51,7 @@ export function precompileLabels(def,provider,mode){
       }
     }
   }
+  if(mode==='numeric')return numericSources(def,all);
   const entries=Array.from(all,([key,[tex,display]])=>{
     const math=renderMath(tex,display);
     if(/\sid="/.test(math.svg))throw Error('Use dynamic labels for scoped math IDs.');

@@ -1,0 +1,124 @@
+{
+  "fixtures": {
+    "triangle-area": {
+      "compact": 56897,
+      "dynamic": 898301,
+      "inline": 126393
+    },
+    "signed-integral": {
+      "compact": 68261,
+      "dynamic": 908257,
+      "inline": 152715
+    },
+    "incline": {
+      "compact": 81077,
+      "dynamic": 918089,
+      "inline": 181343
+    },
+    "rc": {
+      "compact": 100025,
+      "dynamic": 933977,
+      "inline": 198580
+    }
+  },
+  "engines": {
+    "chromium": {
+      "version": "149.0.7827.55",
+      "fixtures": {
+        "triangle-area": {
+          "comparisons": 5,
+          "numeric": {
+            "medianMs": 1.0999999940395355,
+            "p95Ms": 1.3999999985098839
+          },
+          "dynamic": {
+            "medianMs": 1.1000000014901161,
+            "p95Ms": 1.3999999985098839
+          }
+        },
+        "signed-integral": {
+          "comparisons": 5,
+          "numeric": {
+            "medianMs": 1.8999999985098839,
+            "p95Ms": 2.2999999970197678
+          },
+          "dynamic": {
+            "medianMs": 2.5,
+            "p95Ms": 3
+          }
+        },
+        "incline": {
+          "comparisons": 9,
+          "numeric": {
+            "medianMs": 2.2999999970197678,
+            "p95Ms": 3.100000001490116
+          },
+          "dynamic": {
+            "medianMs": 1.8999999985098839,
+            "p95Ms": 2.600000001490116
+          }
+        },
+        "rc": {
+          "comparisons": 9,
+          "numeric": {
+            "medianMs": 3.3000000044703484,
+            "p95Ms": 4.699999995529652
+          },
+          "dynamic": {
+            "medianMs": 3.0999999940395355,
+            "p95Ms": 3.7999999970197678
+          }
+        }
+      }
+    },
+    "firefox": {
+      "version": "151.0",
+      "fixtures": {
+        "triangle-area": {
+          "comparisons": 5,
+          "numeric": {
+            "medianMs": 2,
+            "p95Ms": 3
+          },
+          "dynamic": {
+            "medianMs": 2,
+            "p95Ms": 3
+          }
+        },
+        "signed-integral": {
+          "comparisons": 5,
+          "numeric": {
+            "medianMs": 4,
+            "p95Ms": 4
+          },
+          "dynamic": {
+            "medianMs": 4,
+            "p95Ms": 6
+          }
+        },
+        "incline": {
+          "comparisons": 9,
+          "numeric": {
+            "medianMs": 4,
+            "p95Ms": 5
+          },
+          "dynamic": {
+            "medianMs": 4,
+            "p95Ms": 4
+          }
+        },
+        "rc": {
+          "comparisons": 9,
+          "numeric": {
+            "medianMs": 6,
+            "p95Ms": 7
+          },
+          "dynamic": {
+            "medianMs": 6,
+            "p95Ms": 7
+          }
+        }
+      }
+    }
+  }
+}

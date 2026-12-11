@@ -23,7 +23,13 @@ export async function compileRecipe(file,{labels}={}){
   const factory=new Script(code,{filename:'trusted-recipe.js'}).runInThisContext();
   const {default:definition}=factory(math);
   const provider=customProvider(definition);
-  const sources=precompileLabels(definition,provider,labels??definition.labelMode??'dynamic');
+  const requestedMode=labels??definition.labelMode??'dynamic';
+  let labelMode=requestedMode==='auto'?(definition.numericLabels?.length?'numeric':'dynamic'):requestedMode;
+  let sources,fallback;
+  try{sources=precompileLabels(definition,provider,labelMode)}catch(error){
+    if(requestedMode!=='auto')throw error;
+    fallback=String(error.message||error);labelMode='dynamic';sources=new Map();
+  }
   for(const [id,module] of collect([mathId],true,{sources}))graph.set(id,module);
   // Never leak the author's checkout path in the generated loader.
   const ids=new Map([...graph.keys()].map((k,i)=>[k,String(i)]));
@@ -35,7 +41,7 @@ export async function compileRecipe(file,{labels}={}){
   // Reject e.g. top-level await in a classic SVG script before writing the file.
   new Script(runtime,{filename:'diagram-runtime.js'});
   return {
-    describe:provider.describe,
+    describe:()=>({...provider.describe(),labelMode,...(fallback?{labelFallback:fallback}:{})}),
     sharedRuntime:()=>runtime,
     scene:(params={},options={})=>provider.recipe(definition.id,params,options.theme,options),
     svg:(params={},options={})=>createInteractiveSVG(definition.id,params,options,packRuntime(runtime,options.runtime),provider)

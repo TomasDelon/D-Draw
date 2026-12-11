@@ -1,6 +1,7 @@
 // A recipe is an ordinary JavaScript component with parameter metadata.
 // These checks apply identically at poster generation and during live interaction.
 import {describeHandles} from './handles.mjs';
+export {numberTemplate} from './number-template.mjs';
 const identifier=/^[A-Za-z_][A-Za-z0-9_-]*$/;
 export function parameter(label,value,minimum,maximum,step=.01,type='number'){
   return {label,type,default:value,minimum,maximum,step};

@@ -3,7 +3,9 @@
 import {Curve,Figure2D,MathLabel,Point,palette2D as ink} from '../components/planar.mjs';
 import {arrow,plane,polyline} from '../engine/src/geometry.js';
 import {line,rect} from '../engine/src/core.js';
-import {parameter} from '../interactive/definition.mjs';
+import {parameter,numberTemplate} from '../interactive/definition.mjs';
+
+const readout=numberTemplate(['U_C\\approx ','\\,\\mathrm{V}\\quad(','\\%)'],[{decimals:2},{integerDigits:2,decimals:1}]);
 
 const R=1000,C=.001,U=5;
 export const tau=R*C;
@@ -16,6 +18,7 @@ export function voltage(time){
 const id='rc-charging',title='Charging an RC circuit';
 const description='Drag the point on the voltage curve. The capacitor reaches about 63.2 percent of the supply voltage after one time constant.';
 export default {
+  labelMode:'numeric',numericLabels:[readout.spec],
   id,title,description,props:{time:parameter('Time (s)',tau,0,5,.01)},
   build({time}){
     const volts=voltage(time),P=plane([239,221],46,28),tip=P([time,volts]);
@@ -38,7 +41,7 @@ export default {
       polyline([P([time,0]),tip,P([0,volts])],false,{...ink.orange,'stroke-width':1.5,'stroke-dasharray':'4 4'}),
       Point(tip,4,{fill:ink.orange.stroke,stroke:'none'}),
       MathLabel('\\tau=RC='+tau+'\\,\\mathrm{s}',114,284,17),
-      MathLabel('U_C\\approx '+volts.toFixed(2)+'\\,\\mathrm{V}\\quad('+ (100*volts/U).toFixed(1)+'\\%)',366,284,17)
+      MathLabel(readout(volts.toFixed(2),(100*volts/U).toFixed(1)),366,284,17)
     ]);
     scene.handles=[{parameter:'time',at:tip,fromPoint:([x])=>(x-239)/46}];
     return scene;

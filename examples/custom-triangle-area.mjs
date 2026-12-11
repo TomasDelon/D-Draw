@@ -2,10 +2,14 @@
 import {Figure2D, MathLabel, Point, palette2D as ink} from '../components/planar.mjs';
 import {line} from '../engine/src/core.js';
 import {polyline} from '../engine/src/geometry.js';
-import {parameter} from '../interactive/definition.mjs';
+import {parameter,numberTemplate} from '../interactive/definition.mjs';
+
+const exact=numberTemplate(['S=\\frac{4h}{2}=',''],[{decimals:2}]);
+const approx=numberTemplate(['S=\\frac{4h}{2}\\approx',''],[{decimals:2}]);
 
 export const area = h => 2 * h; // fixed base of length 4
 export default {
+  labelMode:'numeric',numericLabels:[exact.spec,approx.spec],
   id: 'triangle-area-custom', title: 'Triangle area',
   description: 'Move C horizontally or vertically. Only the perpendicular height changes the area.',
   props: {x: parameter('Apex x', .5, -1.5, 1.5, .05), h: parameter('Height', 2, .8, 3.2, .05)},
@@ -13,7 +17,7 @@ export default {
     const p = ([u,v]) => [260 + 58*u, 246 - 58*v];
     const A=p([-2,0]), B=p([2,0]), C=p([x,h]), H=p([x,0]);
     const scene=Figure2D({id:'triangle-area-custom',title:'Triangle area',
-      formula:'S=\\frac{4h}{2}'+(Number(area(h).toFixed(2))===area(h)?'=':'\\approx')+area(h).toFixed(2)}, () => [
+      formula:(Number(area(h).toFixed(2))===area(h)?exact:approx)(area(h).toFixed(2))}, () => [
       polyline([A,B,C],true,{...ink.blue,fill:'#528ebc','fill-opacity':.14}),
       line(...H,...C,ink.orange),
       polyline([p([x+.16,0]),p([x+.16,.16]),p([x,.16])],false,ink.axis),
