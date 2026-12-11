@@ -83,14 +83,14 @@ export function TorusCycles({ majorRadius = 2, minorRadius = .7, meridian = .85,
   finite("minorRadius", minorRadius);
   finite("meridian", meridian);
   if (!(majorRadius > minorRadius && minorRadius > 0)) throw new RangeError("Require majorRadius > minorRadius > 0");
-  const scene = Surface(torus(majorRadius, minorRadius), { u: [0, tau], v: [0, tau], nu: preview?28:84, nv: preview?16:40 });
+  const scene = Surface(torus(majorRadius, minorRadius), { u: [0, tau], v: [0, tau], nu: preview?22:84, nv: preview?12:40 });
   // The gallery lifts the ink slightly off the mesh to avoid z-fighting.
   const lift = Math.min(.016, minorRadius * .05, (majorRadius - minorRadius) * .05);
   const outer = torus(majorRadius, minorRadius + lift);
   scene.addCurve(t => outer(t, 0), {
-    domain: [0, tau], segments: 220, attrs: { ...gold, "stroke-width": 2.8 }, bias: .012,
+    domain: [0, tau], segments: preview?80:220, attrs: { ...gold, "stroke-width": 2.8 }, bias: .012,
   }).addCurve(t => outer(meridian, t), {
-    domain: [0, tau], segments: 170, attrs: { stroke: "#3259a5", "stroke-width": 2.9 }, bias: .014,
+    domain: [0, tau], segments: preview?60:170, attrs: { stroke: "#3259a5", "stroke-width": 2.9 }, bias: .014,
   });
   return SpatialFigure(scene, {
     id: "torus-cycles", title: "Torus and fundamental cycles",

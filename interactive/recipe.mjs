@@ -1,10 +1,16 @@
 // Geometry remains in the existing component builders. Interactive options are opt-in.
 import {list,figure,resolveProps} from '../catalog.mjs';
-import {Tangent,Lens,SphereSection,TorusCycles,Helix} from '../index.mjs';
+import {Tangent,Lens,SphereSection,TorusCycles,Helix,TriangleStudy,VectorProjectionStudy,NormalArea,LinearMapStudy} from '../index.mjs';
+import {describeHandles} from './handles.mjs';
+export {snap,handlePatch,constrainPatch,describeHandles} from './handles.mjs';
 export function recipe(id,params,theme,{preview=false}={}){
   const p=resolveProps(id,params);
   if(id==='tangent')return Tangent({...p,labels:'auto',stable:true});
   if(id==='lens')return Lens({...p,interactive:true});
+  if(id==='triangle-study')return TriangleStudy({...p,interactive:true});
+  if(id==='vector-projection-study')return VectorProjectionStudy({...p,interactive:true});
+  if(id==='normal-area')return NormalArea({...p,interactive:true});
+  if(id==='linear-map-study')return LinearMapStudy({...p,interactive:true});
   if(id==='sphere-section')return SphereSection({...p,stable:true,fixedFrame:true,preview});
   if(id==='torus-cycles')return TorusCycles({...p,fixedFrame:true,preview});
   if(id==='helix')return Helix({...p,fixedFrame:true});
@@ -24,13 +30,9 @@ export function describeInteractive(id){
   return {
     id:entry.id,title:entry.title,description:entry.description,dimension:entry.dimension,
     parameters:entry.props,controls:Object.keys(entry.props).filter(k=>k!=='labels'),
-    handles:(scene.handles??[]).map(h=>h.parameter),
+    ...describeHandles(scene,entry.props),
     orbit:!!(entry.dimension===3&&entry.props.azimuth&&entry.props.elevation),
-    adaptivePreview:supportsPreview(id),zoom:true,undo:true,snapshot:true,staticExport:true
+    adaptivePreview:supportsPreview(id),zoom:true,undo:true,snapshot:true,staticExport:true,
+    timeline:Object.keys(entry.props).length>0
   };
-}
-export function snap(value,p){
-  if(p.enum)return p.enum[Math.max(0,Math.min(p.enum.length-1,Math.round(value)))];
-  if(!Number.isFinite(value))throw RangeError('Expected finite parameter');
-  return Math.min(p.maximum,Math.max(p.minimum,+((p.minimum+Math.round((value-p.minimum)/p.step)*p.step)).toFixed(10)));
 }

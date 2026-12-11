@@ -1,5 +1,6 @@
 // Composable geometry using the original gallery coordinates, palette and MathJax.
 import {Figure2D, Plot2D, MathLabel, Point, palette2D as p} from './planar.mjs';
+import {anchor,placeLabels} from './placement.mjs';
 import {SpatialFigure,Surface,OrientationTriad} from './spatial.mjs';
 import {Row,Stack} from './compose.mjs';
 import {line,rect,circle,path,group} from '../engine/src/core.js';
@@ -25,7 +26,36 @@ function equalViewport(points,{left=55,top=67,width=410,height=190}={}){
  const xs=points.map(v=>v[0]),ys=points.map(v=>v[1]),a=Math.min(...xs),b=Math.max(...xs),c=Math.min(...ys),d=Math.max(...ys);
  const s=Math.min(width/Math.max(.001,b-a),height/Math.max(.001,d-c));
  const center=[(a+b)/2,(c+d)/2];
- return {scale:s,project:([x,y])=>[left+width/2+(x-center[0])*s,top+height/2-(y-center[1])*s]};
+ return {scale:s,
+  project:([x,y])=>[left+width/2+(x-center[0])*s,top+height/2-(y-center[1])*s],
+  unproject:([x,y])=>[center[0]+(x-left-width/2)/s,center[1]-(y-top-height/2)/s]};
+}
+function movingLabel(text,at,size=16,attrs={}){
+ const node=MathLabel(text,...at,size,attrs);
+ node[anchor]=at;
+ return node;
+}
+// Put G inside the widest gap between consecutive median rays. A generic
+// free-space search can place it so far away it appears to label a side.
+function centroidLabel(center,vertices,midpoints){
+ const rays=[...vertices,...midpoints].map(([x,y])=>Math.atan2(y-center[1],x-center[0])).sort((a,b)=>a-b);
+ rays.push(rays[0]+TAU);
+ const distances=vertices.map((a,i)=>{
+  const u=unit(sub(vertices[(i+1)%3],a));
+  return pos=>Math.abs(cross(u,sub(pos,a)));
+ });
+ let best=-Infinity,position;
+ for(let i=1;i<rays.length;i++){
+  const width=rays[i]-rays[i-1],middle=rays[i]-width/2;
+  const direction=[Math.cos(middle),Math.sin(middle)];
+  for(const radius of [16,22,28]){
+   const pos=add(center,mul(direction,radius));
+   const score=width-radius*.02-(vertices.some(v=>norm(sub(pos,v))<15)?4:0)
+    -(distances.some(distance=>distance(pos)<8)?3:0);
+   if(score>best+1e-8){best=score;position=pos}
+  }
+ }
+ return fitLabel('G',add(position,[0,5]),15,labelColor(p.orange));
 }
 function fitLabel(text,at,size=16,attrs={}){const m=renderMath(text,false);const x=Math.min(506-m.width*size/2,Math.max(14+m.width*size/2,at[0]));const y=Math.min(286-m.depth*size,Math.max(51+m.height*size,at[1]));return MathLabel(text,x,y,size,attrs)}
 /** Geometric mark in screen coordinates. No implicit styling changes. */
@@ -53,15 +83,24 @@ export function triangleGeometry(A,B,C){
  const centroid=mul(vertices.reduce(add),1/3);
  return {vertices,feet,midpoints,centroid,area:Math.abs(area)/2};
 }
-export function TriangleStudy({A=[0,0],B=[4,0],C,apexX=1.3,apexY=2.8,construction='medians'}={}){
+export function TriangleStudy({A=[0,0],B=[4,0],C,apexX=1.3,apexY=2.8,construction='medians',interactive=false}={}){
  if(!['medians','altitudes','angles'].includes(construction))throw Error('Unknown construction');
  const g=triangleGeometry(A,B,C??[apexX,apexY]), targets=construction==='medians'?g.midpoints:g.feet;
- const {project:P}=equalViewport([...g.vertices,...(construction==='altitudes'?g.feet:[])],{top:72,height:177});
+ // The apex must follow the pointer. Keep the scale fixed while dragging.
+ // Each altitude foot lies on a circle with diameter AB or on the base line.
+ const alt=construction==='altitudes';
+ const {project:P,unproject}=interactive
+  ?equalViewport([[-1.5,alt?-2:0],[5.5,4.5]],{top:72,height:alt?204:190})
+  :equalViewport([...g.vertices,...(alt?g.feet:[])],{top:72,height:177});
  const V=g.vertices.map(P),T=targets.map(P), center=P(g.centroid);
  const names=['A','B','C'];
- return Figure2D({id:'triangle-study',title:'Triangle '+construction,formula:construction==='medians'?'G=\\frac{A+B+C}{3}':construction==='altitudes'?'AH_A\\perp BC':'\\widehat A+\\widehat B+\\widehat C=\\pi'},()=>{
+ const scene=Figure2D({id:'triangle-study',title:'Triangle '+construction,formula:construction==='medians'?'G=\\frac{A+B+C}{3}':construction==='altitudes'?'AH_A\\perp BC':'\\widehat A+\\widehat B+\\widehat C=\\pi'},()=>{
   const nodes=[polyline(V,true,ink)];
-  if(construction==='angles')V.forEach((v,i)=>nodes.push(AngleMark(v,V[(i+1)%3],V[(i+2)%3],{radius:17,attrs:i===0?p.orange:i===1?p.blue:p.green})));
+  if(construction==='angles')V.forEach((v,i)=>{
+   const b=V[(i+1)%3],c=V[(i+2)%3];
+   const radius=interactive?Math.min(17,.4*norm(sub(v,b)),.4*norm(sub(v,c))):17;
+   nodes.push(AngleMark(v,b,c,{radius,attrs:i===0?p.orange:i===1?p.blue:p.green}));
+  });
   else V.forEach((v,i)=>{
    const t=T[i],b=V[(i+1)%3],c=V[(i+2)%3];
    if(construction==='altitudes'){
@@ -71,10 +110,16 @@ export function TriangleStudy({A=[0,0],B=[4,0],C,apexX=1.3,apexY=2.8,constructio
    }
    nodes.push(line(...v,...t,i===0?p.orange:{...p.blue,'stroke-width':1.5,'stroke-opacity':.8}),Point(t,2.2));
   });
-  if(construction==='medians')nodes.push(Point(center,3.8,{fill:p.orange.stroke,stroke:'none'}),fitLabel('G',add(center,[12,-10]),16,labelColor(p.orange)));
-  V.forEach((v,i)=>{const off=mul(unit(sub(v,center)),17);nodes.push(Point(v,2.8),fitLabel(names[i],add(v,add(off,[0,4]))))});
+  if(construction==='medians')nodes.push(Point(center,3.8,{fill:p.orange.stroke,stroke:'none'}),interactive?
+    centroidLabel(center,V,T):fitLabel('G',add(center,[12,-10]),16,labelColor(p.orange)));
+  V.forEach((v,i)=>{const off=mul(unit(sub(v,center)),17);nodes.push(Point(v,2.8),interactive?movingLabel(names[i],v):fitLabel(names[i],add(v,add(off,[0,4]))))});
   return nodes;
  });
+ if(interactive){
+  placeLabels(scene.children,V.map((v,i)=>line(...v,...V[(i+1)%3])));
+  scene.handles=[{parameter:'apexX',parameters:['apexX','apexY'],at:V[2],fromPoint:unproject}];
+ }
+ return scene;
 }
 /** Riemann rectangles for an arbitrary finite function. The sum is numerical. */
 export function riemannData(f,[a,b],n,method='midpoint'){
@@ -113,17 +158,48 @@ export function SecantStudy({a=.7,h=.8,f=x=>x*x,derivative=x=>2*x,formula='f(x)=
 }
 /** Projection onto a line through the origin. */
 export function projectionData(v,u){v=pair(v);u=pair(u);const d=dot(u,u);if(d<1e-12)throw Error('Nonzero projection direction required');const parallel=mul(u,dot(v,u)/d);return {parallel,perpendicular:sub(v,parallel)};}
-export function VectorProjectionStudy({v=[2.5,2],u,angle=.32}={}){
+export function VectorProjectionStudy({v,u,vectorX=2.5,vectorY=2,angle=.32,interactive=false}={}){
+ v=v??[vectorX,vectorY];
  v=pair(v);finite(angle,'angle',-Math.PI,Math.PI);u=u??[Math.cos(angle),Math.sin(angle)];const {parallel:w,perpendicular:e}=projectionData(v,u);
- const d=unit(u),L=Math.max(2.4,norm(v)*1.13),ends=[mul(d,-L*.53),mul(d,L)];
- const {project:P}=equalViewport([[0,0],v,w,...ends],{top:72,height:180});const O=P([0,0]),V=P(v),W=P(w);
- return Figure2D({id:'vector-projection-study',title:'Orthogonal projection onto a line',formula:'p=\\frac{\\langle v,u\\rangle}{\\langle u,u\\rangle}u'},marker=>{
+ // The line handle lies beyond every attainable vector tip, even at the corners.
+ const d=unit(u),L=interactive?1/Math.hypot(d[0]/7,d[1]/3.6):Math.max(2.4,norm(v)*1.13);
+ const ends=[mul(d,interactive?-L:-L*.53),mul(d,L)];
+ const {project:P,unproject}=interactive
+  ?equalViewport([[-7,-3.6],[7,3.6]],{left:50,width:420,top:62,height:216})
+  :equalViewport([[0,0],v,w,...ends],{top:72,height:180});
+ const O=P([0,0]),V=P(v),W=P(w);
+ const scene=Figure2D({id:'vector-projection-study',title:'Orthogonal projection onto a line',formula:'p=\\frac{\\langle v,u\\rangle}{\\langle u,u\\rangle}u'},marker=>{
+  if(interactive){
+   const nodes=[line(...P(ends[0]),...P(ends[1]),{...guide,'stroke-dasharray':null}),Point(O,2.8),Point(W,2.8)];
+   const hasV=norm(v)>1e-7,hasP=norm(w)>1e-7,hasE=norm(e)>1e-7;
+   if(hasV)nodes.push(arrow(O,V,marker,p.blue));
+   if(hasP&&hasE)nodes.push(arrow(O,W,marker,p.green));
+   if(hasE){
+    nodes.push(line(...W,...V,{...p.orange,'stroke-dasharray':'4 3'}));
+    const size=Math.min(9,norm(sub(V,W))*.55);
+    if(size>=2)nodes.push(RightAngle(W,V,hasP?O:P(add(w,d)),{size,attrs:{...guide,'stroke-dasharray':null}}));
+    nodes.push(movingLabel(hasP?'p':'p=0',midpoint(O,W),16,labelColor(p.green)));
+   }
+   nodes.push(movingLabel(!hasV?'v=p=0':hasE?'v':'v=p',V,17,labelColor(p.blue)),movingLabel('D=\\mathbb Ru',P(ends[1]),15));
+   return nodes;
+  }
   const nodes=[line(...P(ends[0]),...P(ends[1]),{...guide,'stroke-dasharray':null}),Point(O,2.8),Point(W,2.8),
    arrow(O,V,marker,p.blue),line(...W,...V,{...p.orange,'stroke-dasharray':'4 3'})];
   if(norm(w)>1e-7)nodes.push(arrow(O,W,marker,p.green),fitLabel('p',add(midpoint(O,W),[0,21]),16,labelColor(p.green)));
   if(norm(e)>1e-7)nodes.push(RightAngle(W,V,P(add(w,d)),{size:10,attrs:{...guide,'stroke-dasharray':null}}));
   nodes.push(fitLabel('v',add(V,[0,-11]),17,labelColor(p.blue)),fitLabel('D=\\mathbb Ru',add(P(ends[1]),[0,18]),15));return nodes;
  });
+ if(interactive){
+  placeLabels(scene.children,[]);
+  scene.handles=[
+   {parameter:'vectorX',parameters:['vectorX','vectorY'],at:V,fromPoint:unproject},
+   {parameter:'angle',at:P(ends[1]),fromPoint:point=>{
+    const [x,y]=unproject(point);
+    return Math.hypot(x,y)<1e-8?angle:Math.atan2(y,x);
+   }}
+  ];
+ }
+ return scene;
 }
 /** Binomial probabilities via a stable recurrence, including p=0 and p=1. */
 export function binomialMass(n,p0){integer(n,1,40);finite(p0,'p',0,1);if(p0===0||p0===1)return Array.from({length:n+1},(_,k)=>k===(p0===0?0:n)?1:0);
@@ -164,13 +240,28 @@ export function ParaboloidSectionStudy({a=.8,b=.35,c=.75,layout='row',azimuth=-2
  return (layout==='row'?Row:Stack)([left,right],{title:'Paraboloid section and its projection',description:`Plane z = ${tex(a)}x + ${tex(b)}y + ${tex(c)}; projected radius is ${tex(I.radius)}.`,gap:layout==='stack'?12:0,crops:[[43,0,434,300],[57,0,420,300]]});
 }
 /** A map of the same coordinate lattice and basis before and after a matrix. */
-export function LinearMapStudy({matrix,a=1,b=.7,c=.2,d=1,layout='row'}={}){
+export function LinearMapStudy({matrix,a=1,b=.7,c=.2,d=1,layout='row',interactive=false}={}){
  matrix=matrix??[[a,b],[c,d]];if(!Array.isArray(matrix)||matrix.length!==2)throw Error('Expected a 2 by 2 matrix');matrix=matrix.map(pair);
  if(!['row','stack'].includes(layout))throw Error('Expected row or stack');
- const T=v=>transform(matrix,v),identity=v=>v,corners=[[-1,-1],[-1,1],[1,-1],[1,1]],bound=Math.max(1.3,...corners.flatMap(v=>T(v).map(Math.abs)))*1.12;
- function panel(f,after){return Plot2D({id:after?'linear-image':'linear-source',title:after?'Image lattice':'Original lattice',formula:after?'T(e_1),\\ T(e_2)':'e_1,\\ e_2',x:[-bound,bound],y:[-bound,bound],units:[102/bound,102/bound],origin:[260,165],step:1},g=>{
+ const T=v=>transform(matrix,v),identity=v=>v,corners=[[-1,-1],[-1,1],[1,-1],[1,1]];
+ // The corners of the transformed unit square never exceed 4 on either axis.
+ const bound=interactive?4.15:Math.max(1.3,...corners.flatMap(v=>T(v).map(Math.abs)))*1.12;
+ function panel(f,after){
+  const handles=[];
+  const scene=Plot2D({id:after?'linear-image':'linear-source',title:after?'Image lattice':'Original lattice',formula:after?'T(e_1),\\ T(e_2)':'e_1,\\ e_2',x:[-bound,bound],y:[-bound,bound],units:[102/bound,102/bound],origin:[260,165],step:1},g=>{
   const nodes=[];for(let k=-2;k<=2;k++){const t=k/2;nodes.push(g.guide(f([t,-1]),f([t,1]),{...p.faint,'stroke-opacity':.65}),g.guide(f([-1,t]),f([1,t]),{...p.faint,'stroke-opacity':.65}))}
-  for(const [v,col,name] of [[[1,0],p.blue,after?'T(e_1)':'e_1'],[[0,1],p.orange,after?'T(e_2)':'e_2']]){const w=f(v);if(norm(w)>1e-8)nodes.push(g.vector([0,0],w,col));else nodes.push(g.point([0,0],3));nodes.push(g.label(name,w,{dx:14,dy:col===p.blue?-11:13,fontSize:14,attrs:labelColor(col)}))}return nodes;
- });}
- return (layout==='row'?Row:Stack)([panel(identity,false),panel(T,true)],{title:'Linear map of the coordinate lattice',description:'The same grid and basis vectors before and after applying the matrix.',gap:0,crops:[[98,0,324,300],[98,0,324,300]]});
+  for(const [v,col,name,parameters] of [[[1,0],p.blue,after?'T(e_1)':'e_1',['a','c']],[[0,1],p.orange,after?'T(e_2)':'e_2',['b','d']]]){
+   const w=f(v);
+   if(norm(w)>1e-8)nodes.push(g.vector([0,0],w,col));else nodes.push(g.point([0,0],3));
+   if(interactive){
+    if(after)handles.push({parameter:parameters[0],parameters,at:g.p(w),fromPoint:g.unproject});
+    nodes.push(movingLabel(name,g.p(w),14,labelColor(col)));
+   }else nodes.push(g.label(name,w,{dx:14,dy:col===p.blue?-11:13,fontSize:14,attrs:labelColor(col)}));
+  }
+  return nodes;
+ });
+ if(handles.length)scene.handles=handles;
+ return scene;
+ }
+ return (layout==='row'?Row:Stack)([panel(identity,false),panel(T,true)],{title:'Linear map of the coordinate lattice',description:'The same grid and basis vectors before and after applying the matrix.',interactive,gap:0,crops:[[98,0,324,300],[98,0,324,300]]});
 }

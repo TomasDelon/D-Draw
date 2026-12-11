@@ -1,6 +1,6 @@
 {
   "name": "math-diagrams",
-  "version": "0.5.0-alpha.2",
+  "version": "0.5.0-alpha.3",
   "type": "module",
   "private": true,
   "engines": {
@@ -10,12 +10,15 @@
     ".": "./index.mjs",
     "./catalog": "./catalog.mjs",
     "./media": "./media.mjs",
-    "./interactive": "./interactive/node.mjs"
+    "./interactive": "./interactive/node.mjs",
+    "./custom": "./interactive/custom.mjs"
   },
   "scripts": {
     "build": "node scripts/bundle-offline.cjs",
     "test": "node --test tests/*.test.mjs",
     "verify": "npm run build && npm test && node checks/verify.mjs",
+    "check:browser": "node checks/interactive-browser.mjs",
+    "check:matrix": "node checks/interactive-matrix.mjs",
     "mcp": "node server.mjs"
   },
   "devDependencies": {

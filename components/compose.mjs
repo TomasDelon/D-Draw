@@ -8,22 +8,32 @@ import {Figure2D, MathLabel, Point, palette2D} from './planar.mjs';
  */
 export const Row = (scenes,options) => arrange(scenes,false,options);
 export const Stack = (scenes,options) => arrange(scenes,true,options);
-function arrange(scenes,vertical,{gap=0,title,description,crops=[]}={}) {
+function arrange(scenes,vertical,{gap=0,title,description,crops=[],interactive=false}={}) {
   if(!Number.isFinite(gap)||gap<0||!scenes.length)throw Error('Supply scenes and a nonnegative gap');
   const boxes=scenes.map((s,i)=>crops[i]??s.viewBox);
   if(!boxes.every(b=>b?.length===4 && b.every(Number.isFinite) && b[2]>0 && b[3]>0))throw Error('Expected valid panel viewBoxes');
   const cross=Math.max(...boxes.map(b=>b[vertical?2:3]));
   let left=0;
+  const handles=[];
   const children=scenes.map((s,i)=>{
     const box=boxes[i],w=box[2],h=box[3];
     const x=vertical?(cross-w)/2:left,y=vertical?left:(cross-h)/2;
+    // Every nested SVG uses its crop's original pixel dimensions. Translate
+    // forward for painting and invert that translation for pointer events.
+    if(interactive)for(const handle of s.handles??[]){
+      const dx=x-box[0],dy=y-box[1];
+      handles.push({...handle,at:[handle.at[0]+dx,handle.at[1]+dy],
+        fromPoint:([u,v])=>handle.fromPoint([u-dx,v-dy])});
+    }
     const attrs=' x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"';
     const panel=inline(svg(s),'panel'+i).replace(/^<svg\b([^>]*)>/,(_,root)=>
       '<svg'+root.replace(/\s(?:x|y|width|height|viewBox)="[^"]*"/g,'')+attrs+' viewBox="'+box.join(' ')+'">');
     left+=(vertical?h:w)+gap;
     return raw(panel);
   });
-  return {viewBox:vertical?[0,0,cross,left-gap]:[0,0,left-gap,cross],title,description,children};
+  const scene={viewBox:vertical?[0,0,cross,left-gap]:[0,0,left-gap,cross],title,description,children};
+  if(handles.length)scene.handles=handles;
+  return scene;
 }
 
 /** The same height controls the slicing plane, disk radius and displayed area. */

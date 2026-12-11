@@ -1,8 +1,10 @@
 import {readFileSync} from 'node:fs';
-import {createInteractiveSVG} from './export.mjs';
-export {describeInteractive,revealSVG} from './export.mjs';
+import {createInteractiveSVG,packRuntime} from './export.mjs';
+export {describeInteractive,revealSVG,normalizeTimeline,sampleTimeline} from './export.mjs';
 let runtime;
+export function sharedRuntime(){
+  return runtime??=readFileSync(new URL('./runtime.js',import.meta.url),'utf8');
+}
 export function interactiveSVG(id,params={},options={}){
-  runtime??=readFileSync(new URL('./runtime.js',import.meta.url),'utf8');
-  return createInteractiveSVG(id,params,options,runtime);
+  return createInteractiveSVG(id,params,options,packRuntime(sharedRuntime(),options.runtime));
 }

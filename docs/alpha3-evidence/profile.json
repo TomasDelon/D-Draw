@@ -1,0 +1,132 @@
+{
+  "node": "v22.22.1",
+  "samples": 3,
+  "fixtures": {
+    "custom-sine": {
+      "sourceBytes": 1002,
+      "sourceLines": 22,
+      "compileMs": [
+        450.082226,
+        165.26893800000016,
+        134.50137000000018
+      ],
+      "compactExportMs": [
+        12.752285999999913,
+        1.612376999999924,
+        1.1356490000000576
+      ],
+      "compactBytes": 55862,
+      "inlineBytes": 114261,
+      "sharedDocumentBytes": 16186,
+      "sharedRuntimeBytes": 98079
+    },
+    "custom-dfa": {
+      "sourceBytes": 2559,
+      "sourceLines": 49,
+      "compileMs": [
+        234.60915999999997,
+        134.05783399999996,
+        119.22922600000015
+      ],
+      "compactExportMs": [
+        10.099267999999938,
+        1.0149919999998929,
+        0.9625839999998789
+      ],
+      "compactBytes": 95494,
+      "inlineBytes": 266493,
+      "sharedDocumentBytes": 41694,
+      "sharedRuntimeBytes": 224803
+    },
+    "custom-rc": {
+      "sourceBytes": 2719,
+      "sourceLines": 46,
+      "compileMs": [
+        1581.934823,
+        1501.614454,
+        1531.6474779999999
+      ],
+      "compactExportMs": [
+        240.68029799999977,
+        1.9058909999994285,
+        1.5954959999999119
+      ],
+      "compactBytes": 933919,
+      "inlineBytes": 2347304,
+      "sharedDocumentBytes": 47655,
+      "sharedRuntimeBytes": 2299653
+    },
+    "custom-incline": {
+      "sourceBytes": 2902,
+      "sourceLines": 54,
+      "compileMs": [
+        1346.6807480000007,
+        1339.929639,
+        1329.5539800000006
+      ],
+      "compactExportMs": [
+        207.59467199999926,
+        1.171347000001333,
+        1.05721099999937
+      ],
+      "compactBytes": 919412,
+      "inlineBytes": 2332773,
+      "sharedDocumentBytes": 33124,
+      "sharedRuntimeBytes": 2299653
+    },
+    "custom-triangle-area": {
+      "sourceBytes": 1508,
+      "sourceLines": 28,
+      "compileMs": [
+        1419.3862009999993,
+        1295.1656000000003,
+        1305.0692200000012
+      ],
+      "compactExportMs": [
+        181.9958029999998,
+        0.9984910000002856,
+        0.8574160000007396
+      ],
+      "compactBytes": 896869,
+      "inlineBytes": 2309086,
+      "sharedDocumentBytes": 11281,
+      "sharedRuntimeBytes": 2297809
+    },
+    "custom-affine-projection": {
+      "sourceBytes": 1917,
+      "sourceLines": 39,
+      "compileMs": [
+        120.56161600000087,
+        86.31276900000012,
+        87.41034699999909
+      ],
+      "compactExportMs": [
+        7.7259460000004765,
+        0.501936000000569,
+        0.48916099999951257
+      ],
+      "compactBytes": 56613,
+      "inlineBytes": 118767,
+      "sharedDocumentBytes": 15869,
+      "sharedRuntimeBytes": 102902
+    },
+    "custom-signed-integral": {
+      "sourceBytes": 1332,
+      "sourceLines": 24,
+      "compileMs": [
+        1433.9046340000004,
+        1301.9696399999993,
+        1309.4617850000031
+      ],
+      "compactExportMs": [
+        174.71125799999936,
+        1.9033170000002428,
+        1.6898939999991853
+      ],
+      "compactBytes": 906817,
+      "inlineBytes": 2318732,
+      "sharedDocumentBytes": 21377,
+      "sharedRuntimeBytes": 2297359
+    }
+  }
+}

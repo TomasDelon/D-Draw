@@ -293,23 +293,25 @@ function probability(a, b) {
   return s*dx/3;
 }
 
-export function NormalArea({ lo = -1, hi = 1 } = {}) {
+export function NormalArea({ lo = -1, hi = 1, interactive = false } = {}) {
   number('lo', lo, -3.5, 3.5);
   number('hi', hi, -3.5, 3.5);
   interval([lo,hi]);
   const standard = lo === -1 && hi === 1;
   const exact = lo === rounded(lo,3) && hi === rounded(hi,3);
   const [a,b] = exact ? [String(lo),String(hi)] : ['a','b'];
-  return Figure2D({
+  const origin=[260,250], ux=61, p=plane(origin,ux,440);
+  // Keep adjacent bounds individually reachable, including in the thin tails.
+  const lift=interactive?Math.max(0,34-(hi-lo)*ux):0;
+  const scene=Figure2D({
     id: 'normal-area', title: 'Normal probability',
     description: 'The shaded area is the probability that a standard normal variable falls between ' +
       (standard ? '−1' : lo) + ' and ' + hi + '.',
     formula: 'P(' + a + '\\leq Z\\leq' + (exact ? b : ' '+b) + ')=\\int_{' + a + '}^{' + b + '}\\varphi(x)\\,dx'
   }, marker => {
-    const p = plane([260,250],61,440);
-    const close = (hi-lo)*61 < (exact ? 50 : 94);
+    const close = (hi-lo)*ux < (exact ? 50 : 94);
     const limits = [lo,hi].flatMap((x,i) => [
-      line(...p([x,0]), ...p([x,density(x)]), dash),
+      line(...p([x,0]), ...p([x,Math.max(density(x),i*lift/440)]), dash),
       MathLabel((i ? b : a) + (exact ? '' : '\\approx' + rounded(x)),
         exact ? p([x,0])[0] : Math.max(56,Math.min(464,p([x,0])[0])), close && i ? 289 : 271, 15)
     ]);
@@ -317,6 +319,22 @@ export function NormalArea({ lo = -1, hi = 1 } = {}) {
     const result = prob < .00005 ? '<0.0001' : '\\approx'+prob.toFixed(4);
     return [Vector([30,250],[491,250],marker,axis), Vector([260,260],[260,53],marker,axis),
       Area(density,[lo,hi],p), Curve(density,[-3.55,3.55],p), ...limits,
-      MathLabel(result, standard ? 260 : 389, standard ? 202 : 108, 18), MathLabel('z',500,267,15)];
+      MathLabel(result, standard && !interactive ? 260 : 389, standard && !interactive ? 202 : 108, 18), MathLabel('z',500,267,15)];
   });
+  if(interactive){
+    const fromPoint=([x])=>(x-origin[0])/ux;
+    // Stay strictly on the correct side of the other bound, even if that
+    // bound was supplied as a continuous value between two slider stops.
+    function limit(other,lower,{minimum,maximum,step}){
+      const index=(other-minimum)/step;
+      const i=lower?Math.ceil(index-1e-9)-1:Math.floor(index+1e-9)+1;
+      const edge=+(minimum+i*step).toFixed(10);
+      return lower?Math.max(minimum,edge):Math.min(maximum,edge);
+    }
+    scene.handles=[
+      {parameter:'lo',at:p([lo,0]),fromPoint,constrain:(value,prop)=>Math.min(value,limit(hi,true,prop))},
+      {parameter:'hi',at:p([hi,lift/440]),fromPoint,constrain:(value,prop)=>Math.max(value,limit(lo,false,prop))}
+    ];
+  }
+  return scene;
 }

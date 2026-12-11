@@ -57,7 +57,7 @@ try {
   async function location(selector,x=.5,y=.5){return ev('(()=>{const r=document.querySelector('+JSON.stringify(selector)+').getBoundingClientRect();return {x:r.x+r.width*'+x+',y:r.y+r.height*'+y+'}})()')}
   async function world(x,y){return ev('(()=>{const p=new DOMPoint('+x+','+y+').matrixTransform(document.querySelector("#md-viewport").getScreenCTM());return {x:p.x,y:p.y}})()')}
   async function click(s){const p=await location(s);await send('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1});await wait(100)}
-  async function drag(from,to){await send('Input.dispatchMouseEvent',{type:'mouseMoved',...from});await send('Input.dispatchMouseEvent',{type:'mousePressed',...from,button:'left',buttons:1,clickCount:1});for(let i=1;i<=8;i++){await send('Input.dispatchMouseEvent',{type:'mouseMoved',button:'left',buttons:1,x:from.x+(to.x-from.x)*i/8,y:from.y+(to.y-from.y)*i/8});await wait(35)}await send('Input.dispatchMouseEvent',{type:'mouseReleased',...to,button:'left',clickCount:1});await wait(150)}
+  async function drag(from,to,steps=8){await send('Input.dispatchMouseEvent',{type:'mouseMoved',...from});await send('Input.dispatchMouseEvent',{type:'mousePressed',...from,button:'left',buttons:1,clickCount:1});for(let i=1;i<=steps;i++){await send('Input.dispatchMouseEvent',{type:'mouseMoved',button:'left',buttons:1,x:from.x+(to.x-from.x)*i/steps,y:from.y+(to.y-from.y)*i/steps});await wait(35)}await send('Input.dispatchMouseEvent',{type:'mouseReleased',...to,button:'left',clickCount:1});await wait(150)}
   async function key(key){const code={ArrowRight:39,ArrowLeft:37,Enter:13,Escape:27}[key]??0;await send('Input.dispatchKeyEvent',{type:'keyDown',key,windowsVirtualKeyCode:code});await send('Input.dispatchKeyEvent',{type:'keyUp',key,windowsVirtualKeyCode:code});await wait(80)}
   async function screenshot(name){const {data}=await send('Page.captureScreenshot',{format:'png'});writeFileSync(join(dir,name+'.png'),Buffer.from(data,'base64'))}
   await send('Page.enable');await send('Runtime.enable');await send('Network.enable');await viewport(780,600);
@@ -99,7 +99,7 @@ try {
       new MutationObserver(()=>{qualityTrace.push({quality:document.documentElement.getAttribute('data-md-quality'),ms:performance.now()-start})}).observe(document.documentElement,{attributes:true,attributeFilter:['data-md-state']});
     })()`);
     const from=await location('#md-viewport',.45,.42);
-    await drag(from,{x:from.x+85,y:from.y+38});
+    await drag(from,{x:from.x+110,y:from.y+40},32);
     const after=await state(),trace=await ev('qualityTrace');
     assert.notEqual(after.params.azimuth,before.params.azimuth);
     assert.ok(trace.some(s=>s.quality==='preview'),JSON.stringify(trace));

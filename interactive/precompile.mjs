@@ -1,0 +1,59 @@
+// For a bounded set of labels, preserve the exact MathJax metrics and vector
+// paths without shipping the typesetter. Continuous geometry still runs live.
+import {renderMath} from '../engine/src/mathjax.js';
+
+function keys(scene){
+  const result=new Map();
+  function visit(n){
+    if(n.kind==='math'){
+      const display=!!n.display;
+      result.set((display?'D':'I')+n.tex,[n.tex,display]);
+    }
+    if(n.kind==='raw')throw Error('Precompiled labels require unflattened scenes. Use dynamic labels for raw panels.');
+    n.children?.forEach(visit);
+  }
+  visit(scene);
+  return result;
+}
+function grid(props){
+  let samples=[{}];
+  for(const [k,p] of Object.entries(props)){
+    if(p.type==='number')throw Error('Discrete labels require integer or enum parameters');
+    const count=p.enum?.length??1+(p.maximum-p.minimum)/p.step;
+    if(count*samples.length>128)throw RangeError('Too many combinations to precompile. Use dynamic labels.');
+    const values=p.enum??Array.from({length:count},(_,i)=>p.minimum+i*p.step);
+    samples=samples.flatMap(prev=>values.map(v=>({...prev,[k]:v})));
+  }
+  return samples;
+}
+export function precompileLabels(def,provider,mode){
+  if(mode==='dynamic')return new Map();
+  if(!['fixed','discrete'].includes(mode))throw RangeError('Expected dynamic, fixed or discrete labels');
+  const all=new Map(),samples=mode==='discrete'?grid(def.props??{}):[{}];
+  const variants=def.adaptivePreview?[false,true]:[false];
+  for(const theme of ['light','dark'])for(const preview of variants){
+    const labels=p=>keys(provider.recipe(def.id,p,theme,{preview}));
+    for(const p of samples)for(const [k,pair] of labels(p))all.set(k,pair);
+    // Check common misuse of fixed mode. Authors must still guarantee invariant
+    // TeX strings over the full domain. Missing labels always fail explicitly.
+    if(mode==='fixed')for(const [k,p] of Object.entries(def.props??{})){
+      for(const v of p.enum??[p.minimum,p.maximum]){
+        for(const key of labels({[k]:v}).keys())if(!all.has(key))
+          throw Error('Formula changes with '+k+'. Use dynamic or discrete labels.');
+      }
+    }
+  }
+  const entries=Array.from(all,([key,[tex,display]])=>{
+    const math=renderMath(tex,display);
+    if(/\sid="/.test(math.svg))throw Error('Use dynamic labels for scoped math IDs.');
+    return [key,math];
+  });
+  const source=`const labels=new Map(${JSON.stringify(entries)});
+export function renderMath(tex,display=false){
+  const math=labels.get((display?'D':'I')+tex);
+  if(!math)throw Error('Unknown precompiled label: '+tex);
+  return math;
+}
+export function createMathRenderer(){throw Error('Use dynamic labels for custom math renderers')}`;
+  return new Map([['engine/src/mathjax.js',source]]);
+}
