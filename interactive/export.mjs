@@ -32,7 +32,9 @@ export function createInteractiveSVG(id,params={},options={},runtime,provider){
   if(viewBox?.length!==4||!viewBox.every(Number.isFinite)||viewBox[2]<=0||viewBox[3]<=0)throw Error('Expected valid SVG viewBox');
   const [x,y,w,h]=viewBox;
   const placed=x||y?'<g transform="translate('+x+' '+y+')">'+poster+'</g>':poster;
-  const config={version:1,id,params,theme,controls:controls??names,viewBox,timeline,interaction,clickStep};
+  // Visual presentation settings are opt-in in a mathematical minimal view.
+  const defaults=!provider&&interaction==='minimal'?names.filter(k=>!['material','layout'].includes(k)):names;
+  const config={version:1,id,params,theme,controls:controls??defaults,viewBox,timeline,interaction,clickStep};
   return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="group" aria-label="'+escape(entry.title)+'" viewBox="'+viewBox.join(' ')+'" width="'+w+'" height="'+h+'">'+
     '<title>'+escape(entry.title)+'</title><desc>'+escape(entry.description)+' Interactive controls are available when opened as an SVG document.</desc>'+
     '<metadata id="md-config">'+escape(JSON.stringify(config))+'</metadata>'+

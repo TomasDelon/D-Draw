@@ -2,6 +2,7 @@ import {raw, circle, line} from '../engine/src/core.js';
 import {inline,svg} from '../render.mjs';
 import {SphereSection} from './spatial.mjs';
 import {Figure2D, MathLabel, Point, palette2D} from './planar.mjs';
+import {mapObject} from '../interactive/objects.mjs';
 
 /** Combine finished figures without collisions between markers, clip paths or label IDs.
  * A panel may have a narrower crop, keeping a small comparison legible on phones.
@@ -14,7 +15,7 @@ function arrange(scenes,vertical,{gap=0,title,description,crops=[],interactive=f
   if(!boxes.every(b=>b?.length===4 && b.every(Number.isFinite) && b[2]>0 && b[3]>0))throw Error('Expected valid panel viewBoxes');
   const cross=Math.max(...boxes.map(b=>b[vertical?2:3]));
   let left=0;
-  const handles=[];
+  const handles=[],objects=[];
   const children=scenes.map((s,i)=>{
     const box=boxes[i],w=box[2],h=box[3];
     const x=vertical?(cross-w)/2:left,y=vertical?left:(cross-h)/2;
@@ -25,6 +26,11 @@ function arrange(scenes,vertical,{gap=0,title,description,crops=[],interactive=f
       handles.push({...handle,at:[handle.at[0]+dx,handle.at[1]+dy],
         fromPoint:([u,v])=>handle.fromPoint([u-dx,v-dy])});
     }
+    if(interactive)for(const o of s.objects??[]){
+      if(o.points.some(([u,v])=>u<box[0]||u>box[0]+w||v<box[1]||v>box[1]+h))
+        throw RangeError('Interaction object '+o.id+' crosses a panel crop; use an in-panel region');
+      objects.push(mapObject(o,([u,v])=>[u+x-box[0],v+y-box[1]]));
+    }
     const attrs=' x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"';
     const panel=inline(svg(s),'panel'+i).replace(/^<svg\b([^>]*)>/,(_,root)=>
       '<svg'+root.replace(/\s(?:x|y|width|height|viewBox)="[^"]*"/g,'')+attrs+' viewBox="'+box.join(' ')+'">');
@@ -33,6 +39,7 @@ function arrange(scenes,vertical,{gap=0,title,description,crops=[],interactive=f
   });
   const scene={viewBox:vertical?[0,0,cross,left-gap]:[0,0,left-gap,cross],title,description,children};
   if(handles.length)scene.handles=handles;
+  if(objects.length)scene.objects=objects;
   return scene;
 }
 

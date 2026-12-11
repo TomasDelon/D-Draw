@@ -1,4 +1,5 @@
 // Presentation policy only: mathematical state, history and the scene are unchanged.
+import {actionCoverage} from './objects.mjs';
 export function interactionMode(value='minimal'){
   if(value!=='minimal'&&value!=='toolbar')throw RangeError('Expected minimal or toolbar interaction');
   return value;
@@ -10,11 +11,12 @@ export function validateClickStep(key,props){
     throw RangeError('clickStep must name an integer or choice parameter');
   return key;
 }
-export function planInteraction({mode,controls,props={},handles=[],orbit=false,clickStep,timeline}){
+export function planInteraction({mode,controls,props={},handles=[],objects=[],orbit=false,clickStep,timeline}){
   if(mode==='toolbar')return {parameters:[...controls],timeline:!!timeline};
   const direct=new Set(handles.flatMap(h=>h.parameters??[h.parameter]));
   if(orbit){direct.add('azimuth');direct.add('elevation')}
   if(clickStep)direct.add(clickStep);
+  for(const key of actionCoverage(objects,props))direct.add(key);
   const tracks=Object.entries(timeline?.tracks??{});
   const timeVisible=tracks.some(([k])=>!direct.has(k));
   // One full-domain track already supplies every value through its scrubber.

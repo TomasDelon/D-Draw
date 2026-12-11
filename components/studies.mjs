@@ -7,6 +7,7 @@ import {line,rect,circle,path,group} from '../engine/src/core.js';
 import {polyline,arrow,transform} from '../engine/src/geometry.js';
 import {Scene3D} from '../engine/src/geometry3d.js';
 import {renderMath} from '../engine/src/mathjax.js';
+import {interactionObject} from '../interactive/objects.mjs';
 const TAU=2*Math.PI;
 const add=(a,b)=>a.map((v,i)=>v+b[i]), sub=(a,b)=>a.map((v,i)=>v-b[i]);
 const mul=(a,s)=>a.map(v=>v*s), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
@@ -197,6 +198,11 @@ export function VectorProjectionStudy({v,u,vectorX=2.5,vectorY=2,angle=.32,inter
     const [x,y]=unproject(point);
     return Math.hypot(x,y)<1e-8?angle:Math.atan2(y,x);
    }}
+  ];
+  scene.objects=[
+    ...(norm(v)>1e-7?[interactionObject('vector',[O,V],{drag:'vectorX',label:'Drag the vector to change its two coordinates'})]:[]),
+    interactionObject('direction',[O,P(ends[1])],{drag:'angle',grab:'nearest',label:'Drag the line to change its direction'}),
+    ...(norm(e)>1e-7?[interactionObject('residual',[W,V],{label:'Perpendicular residual: orthogonal to the projection line'})]:[])
   ];
  }
  return scene;

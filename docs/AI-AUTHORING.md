@@ -2,6 +2,8 @@
 
 Start here when creating a new illustration. Use ordinary JavaScript, the existing scene primitives and one recipe module. Do not write a second renderer, HTML wrapper or DOM event code.
 
+For direct object dragging, click-to-reveal and hover inspection, use the [object interaction contract](OBJECT-INTERACTIONS.md) rather than adding a toolbar or browser callbacks.
+
 ## 1. Minimal authoring contract
 
 Create `examples/my-recipe.mjs`. Import the source modules below; no generated bundle is required for custom recipes. Use the existing 520 × 300 stage, palette and MathJax renderer.

@@ -1,6 +1,8 @@
 // A recipe is an ordinary JavaScript component with parameter metadata.
 // These checks apply identically at poster generation and during live interaction.
 import {describeHandles} from './handles.mjs';
+import {describeObjects} from './objects.mjs';
+export {interactionObject} from './objects.mjs';
 export {numberTemplate} from './number-template.mjs';
 import {validateClickStep} from './interaction.mjs';
 const identifier=/^[A-Za-z_][A-Za-z0-9_-]*$/;
@@ -52,11 +54,13 @@ export function customProvider(definition){
     const scene=build({...defaults,...params},{theme,preview:preview&&adaptivePreview});
     if(!scene||!Array.isArray(scene.viewBox)||!Array.isArray(scene.children))throw TypeError('build() must return a diagram scene');
     describeHandles(scene,props);
+    describeObjects(scene,props);
     return scene;
   }
   function describe(){
+    const scene=recipe(id);
     return {id,title,description,dimension,parameters:structuredClone(props),controls:Object.keys(props),clickStep,
-      ...describeHandles(recipe(id)),adaptivePreview,orbit:!!(dimension===3&&props.azimuth&&props.elevation),
+      ...describeHandles(scene),objects:describeObjects(scene,props),adaptivePreview,orbit:!!(dimension===3&&props.azimuth&&props.elevation),
       zoom:true,undo:true,snapshot:true,staticExport:true,timeline:Object.keys(props).length>0};
   }
   return {descriptor,recipe,describe,supportsPreview:()=>adaptivePreview};

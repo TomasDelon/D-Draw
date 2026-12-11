@@ -4,6 +4,8 @@ import {svg} from '../render.mjs';
 import {describeHandles,handlePatch,constrainPatch,snap} from './handles.mjs';
 import {createTimeline} from './timeline.mjs';
 import {planInteraction,cycleStep,progressForValue} from './interaction.mjs';
+import {describeObjects,mapObject,objectPatch,closestRegionPoint} from './objects.mjs';
+import {objectLayer} from './object-layer.mjs';
 const NS='http://www.w3.org/2000/svg';
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
@@ -39,7 +41,8 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
   const targets=ns('g',{'aria-hidden':'true'});
   handles.append(targets);
   const hit=ns('rect',{id:'md-hit',fill:'transparent','pointer-events':'all'});
-  viewport.append(hit,art,handles);
+  const objects=objectLayer({ns,attr,accent});
+  viewport.append(hit,art,objects.layer,handles);
   const controls=ns('g',{id:'md-controls',transform:'translate('+x0+' '+(y0+h)+') scale('+scale+')',color:ink,fill:ink,'font-family':'system-ui, sans-serif','font-size':15});
   controls.append(ns('rect',{id:'md-toolbar-bg',width:520,height:100,fill:paper}),ns('path',{d:'M12 0H508',stroke:ink,'stroke-opacity':.14,fill:'none'}));
   let controlsNames=config.controls;
@@ -88,7 +91,8 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
   }
   const canOrbit=!!(spec.dimension===3&&props.azimuth&&props.elevation);
   function updatePlan(){
-    const next=planInteraction({mode,controls:config.controls,props,handles:scene?.handles,orbit:canOrbit,clickStep,timeline:config.timeline});
+    if(active)return; // Do not resize the viewport in the middle of a gesture.
+    const next=planInteraction({mode,controls:config.controls,props,handles:scene?.handles,objects:scene?.objects,orbit:canOrbit,clickStep,timeline:config.timeline});
     if(JSON.stringify(plan)===JSON.stringify(next))return;
     const key=controlsNames[selected];plan=next;controlsNames=plan.parameters;
     selected=Math.max(0,controlsNames.indexOf(key));
@@ -129,12 +133,13 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     const [x,y,width,height]=el.getAttribute('viewBox').split(/\s+/).map(Number);
     if(![x,y,width,height].every(Number.isFinite)||width<=0||height<=0)throw Error('Invalid figure bounds');
     const unit=Math.min(w/width,h/height),origin=[x0+(w-width*unit)/2-x*unit,y0+(h-height*unit)/2-y*unit];
-    describeHandles(s,props);
+    describeHandles(s,props);describeObjects(s,props);
     const mapped=(s.handles??[]).map(handle=>{
       return {...handle,at:handle.at.map((v,i)=>origin[i]+v*unit),
         fromPoint:p=>handle.fromPoint(p.map((v,i)=>(v-origin[i])/unit))};
     });
-    return {scene:{...s,handles:mapped},el};
+    const mappedObjects=(s.objects??[]).map(o=>mapObject(o,p=>p.map((v,i)=>origin[i]+v*unit)));
+    return {scene:{...s,handles:mapped,objects:mappedObjects},el};
   }
   const handleElements=new Map(),hitElements=new Map();
   let hitRadius=18;
@@ -177,11 +182,13 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     viewport.setAttribute('viewBox',box.join(' '));
     attr(hit,{x:box[0],y:box[1],width:box[2],height:box[3]});
     showHandles();
+    objects.update(minimal?(scene.objects??[]):[],state.params,state.zoom,hitRadius);
     if(minimal){
       viewport.style.cursor=canOrbit||state.zoom>1?'grab':clickStep||config.timeline?'pointer':'default';
       const hints=['Interactive diagram.'];
       if(scene?.handles?.length)hints.push('Drag points or use arrow keys on a focused handle.');
-      if(canOrbit)hints.push('Drag to rotate. Shift-drag to pan.');
+      if(scene?.objects?.length)hints.push('Hover, click or drag mathematical objects.');
+      if(canOrbit)hints.push('Drag the background to rotate. Shift-drag to pan.');
       if(clickStep)hints.push('Click to advance, Shift-click to go back.');
       else if(config.timeline)hints.push('Click the background to play or pause.');
       hints.push('Scroll or pinch to zoom. Escape to reset.');
@@ -221,7 +228,7 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     for(const [k,v]of Object.entries(patch)){if(!Object.hasOwn(props,k)){report('Unknown parameter '+k);return false}next.params[k]=v}
     return apply(alignUserProgress(next),{recordChange});
   }
-  function flush(preview=active?.type==='orbit'||active?.type==='slider'){if(raf){cancelAnimationFrame(raf);raf=0}if(pending){const n=pending;pending=null;apply(n,{preview})}}
+  function flush(preview=active?.type==='orbit'||active?.type==='slider'||active?.type==='handle'){if(raf){cancelAnimationFrame(raf);raf=0}if(pending){const n=pending;pending=null;apply(n,{preview})}}
   function queue(n){pending=n;if(!raf)raf=requestAnimationFrame(()=>{raf=0;flush()})}
   function reset(){motion.pause();flush();apply(JSON.parse(original),{recordChange:true})}
   function undo(){motion.pause();flush();if(!history.length)return;const before=copy();if(apply(history.at(-1))){future.push(before);history.pop();showControls()}}
@@ -239,16 +246,18 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     const next=snap(p.enum?t*(p.enum.length-1):p.minimum+t*(p.maximum-p.minimum),p);
     Object.assign(n.params,constrainPatch(scene,{[k]:next},props));queue(alignUserProgress(n));
   }
-  function begin(e,type,key){
+  function begin(e,type,key,objectId){
     if(disposed||active||e.button>0)return;
     const wasPlaying=!!motion.api?.playing;
     motion.pause();flush();
     if(key)selectParameter(key);
-    const pointer=coords(e),hnd=scene.handles?.find(h=>h.parameter===key);
-    active={type,key,id:e.pointerId,before:copy(),start:coords(e,root),pointer,client:[e.clientX,e.clientY],moved:false,wasPlaying,shift:e.shiftKey,offset:hnd?pointer.map((v,i)=>v-hnd.at[i]):[0,0]};
+    const pointer=coords(e),hnd=scene.handles?.find(h=>h.parameter===key),obj=objectId&&objects.get(objectId);
+    const grab=hnd&&(obj?.grab==='nearest'?closestRegionPoint(obj,pointer):hnd.at);
+    active={type,key,objectId,id:e.pointerId,before:copy(),start:coords(e,root),pointer,client:[e.clientX,e.clientY],moved:false,wasPlaying,shift:e.shiftKey,offset:grab?pointer.map((v,i)=>v-grab[i]):[0,0]};
     if(minimal&&type!=='slider'){
       pointerFocus=true;viewport.style.outline='none';
-      (key?handleElements.get(key):viewport)?.focus({preventScroll:true});
+      if(type==='object')objects.focus(objectId,true);
+      else (key?handleElements.get(key):viewport)?.focus({preventScroll:true});
     }
     (type==='slider'?track:viewport).setPointerCapture(e.pointerId);
     if(type==='slider')slider(e);
@@ -265,13 +274,15 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     pointers.clear();
     if(cancel)apply(a.before);else {
       if(displayedPreview)apply(copy());record(a.before);
-      if(minimal&&!a.moved&&['pan','orbit'].includes(a.type)&&
+      if(minimal&&!a.moved&&a.type==='object'&&Math.hypot(e.clientX-a.client[0],e.clientY-a.client[1])<6){
+        activateObject(a.objectId);
+      }else if(minimal&&!a.moved&&['pan','orbit'].includes(a.type)&&
         Math.hypot(e.clientX-a.client[0],e.clientY-a.client[1])<6){
         if(clickStep)advance(a.shift?-1:1);
         else if(motion.api&&!a.wasPlaying)motion.api.play();
       }
     }
-    showHandles();
+    updatePlan();showHandles();
   }
   for(const el of [track,viewport]){
     bind(el,'pointerup',e=>finish(e));
@@ -287,6 +298,16 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
       if(pointers.size>2){e.preventDefault();return}
     }
     let key=e.target.getAttribute?.('data-handle');
+    const regionId=minimal?e.target.getAttribute?.('data-md-object'):null;
+    if(!key&&regionId){
+      const o=objects.pick(coords(e),regionId);
+      if(o){
+        objects.hover(o.id);
+        if(o.drag!==undefined){begin(e,'handle',o.drag,o.id);return}
+        if(o.patch){begin(e,'object',undefined,o.id);return}
+        // Inspect-only regions do not block panning or orbit.
+      }
+    }
     // Coincident tips can be separated by selecting either column first.
     // For nearby targets choose the closest, independent of SVG paint order.
     if(key){
@@ -300,10 +321,14 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
   bind(viewport,'pointermove',e=>{
     if(pointers.has(e.pointerId))pointers.set(e.pointerId,{clientX:e.clientX,clientY:e.clientY});
     if(active?.type==='pinch'){const p=pair();if(p)queue(zoomed(p.distance/active.distance,active.anchor,active.base));return}
-    if(!active||active.id!==e.pointerId||active.type==='slider')return;
+    if(!active){
+      const id=e.target.getAttribute?.('data-md-object');
+      objects.hover(minimal&&id?objects.pick(coords(e),id)?.id:undefined);return;
+    }
+    if(active.id!==e.pointerId||active.type==='slider')return;
     const a=active,n=copy(),[px,py]=coords(e,root),dx=px-a.start[0],dy=py-a.start[1];
     if(Math.hypot(e.clientX-a.client[0],e.clientY-a.client[1])>=6)a.moved=true;
-    if(minimal&&!a.moved&&a.type!=='handle')return;
+    if(a.type==='object'||(minimal&&!a.moved&&a.type!=='handle'))return;
     if(a.type==='handle'){
       const hnd=scene.handles?.find(h=>h.parameter===a.key);if(!hnd)return;
       try{Object.assign(n.params,handlePatch(hnd,coords(e).map((v,i)=>v-a.offset[i]),props))}
@@ -313,6 +338,11 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     else if(n.zoom>1)n.offset=a.before.offset.map((v,i)=>clamp(v-(i?dy:dx)/n.zoom,-(i?h:w)/2,(i?h:w)/2));
     queue(alignUserProgress(n));
   });
+  bind(viewport,'pointerleave',()=>objects.hover(undefined));
+  function activateObject(id){
+    const o=objects.get(id),patch=o&&objectPatch(o,state.params);
+    if(patch)set(patch);
+  }
   bind(viewport,'wheel',e=>{
     if(active)return;
     const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?(doc.defaultView.innerHeight||600):1);
@@ -323,7 +353,7 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
   },{passive:false});
   function fit(){motion.pause();flush();apply({...copy(),zoom:1,offset:[0,0]},{recordChange:true})}
   function advance(direction){if(clickStep)set({[clickStep]:cycleStep(props[clickStep],state.params[clickStep],direction)})}
-  if(minimal&&!clickStep&&!config.timeline)bind(viewport,'dblclick',e=>{if(!e.target.getAttribute?.('data-handle')){fit();e.preventDefault()}});
+  if(minimal&&!clickStep&&!config.timeline)bind(viewport,'dblclick',e=>{if(!e.target.getAttribute?.('data-handle')&&!e.target.getAttribute?.('data-md-object')){fit();e.preventDefault()}});
   function adjust(k,v){set(constrainPatch(scene,{[k]:snap(v,props[k])},props))}
   function step(k,d){const p=props[k];if(!p)return;adjust(k,(p.enum?p.enum.indexOf(state.params[k]):state.params[k])+d*(p.enum?1:p.step))}
   bind(track,'keydown',e=>{const k=controlsNames[selected];if(!k)return;
@@ -337,6 +367,11 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
       e.shiftKey?redo():undo();e.preventDefault();return;
     }
     if(minimal&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){redo();e.preventDefault();return}
+    const objectId=minimal?e.target.getAttribute?.('data-md-object'):null;
+    if(objectId&&['Enter',' '].includes(e.key)){
+      objects.keyboardFocus(objectId);
+      if(!e.repeat)activateObject(objectId);e.preventDefault();e.stopPropagation();return;
+    }
     if(k&&d){
       const hnd=scene.handles.find(h=>h.parameter===k);
       const key=(e.key==='ArrowUp'||e.key==='ArrowDown')?(hnd?.parameters?.[1]??k):k;
@@ -385,7 +420,7 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     // letterboxing or zooming a small diagram. Never obscure the drawing.
     const screenScale=Math.abs(root.getScreenCTM()?.a)||1;
     hitRadius=Math.max(18,22/screenScale);
-    showHandles();
+    showHandles();objects.update(minimal?(scene.objects??[]):[],state.params,state.zoom,hitRadius);
     const buttonLayout=(id,x,y,width,height,font)=>{const b=buttons[id];attr(b,{transform:'translate('+x+' '+y+')','font-size':font});attr(b.firstChild,{width,height});attr(b.lastChild,{x:width/2,y:height/2+font*.35})};
     buttonLayout('previous',12,4,narrow?64:36,narrow?58:32,narrow?23:15);
     buttonLayout('next',narrow?81:53,4,narrow?64:36,narrow?58:32,narrow?23:15);

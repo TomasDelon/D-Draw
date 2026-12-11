@@ -30,7 +30,13 @@ function grid(props){
 export function precompileLabels(def,provider,mode){
   if(mode==='dynamic')return new Map();
   if(!['fixed','discrete','numeric'].includes(mode))throw RangeError('Expected dynamic, fixed, discrete or numeric labels');
-  const all=new Map(),samples=mode==='discrete'?grid(def.props??{}):[{}];
+  const props=def.props??{};
+  let labelProps=props;
+  if(mode==='discrete'&&def.labelParameters!==undefined){
+    if(!Array.isArray(def.labelParameters)||new Set(def.labelParameters).size!==def.labelParameters.length||def.labelParameters.some(k=>!Object.hasOwn(props,k)))throw TypeError('Invalid labelParameters');
+    labelProps=Object.fromEntries(def.labelParameters.map(k=>[k,props[k]]));
+  }
+  const all=new Map(),samples=mode==='discrete'?grid(labelProps):[{}];
   const variants=def.adaptivePreview?[false,true]:[false];
   for(const theme of ['light','dark'])for(const preview of variants){
     const labels=p=>keys(provider.recipe(def.id,p,theme,{preview}));
@@ -44,10 +50,13 @@ export function precompileLabels(def,provider,mode){
         }
       }
     }
-    if(mode==='fixed')for(const [k,p] of Object.entries(def.props??{})){
-      for(const v of p.enum??[p.minimum,p.maximum]){
-        for(const key of labels({[k]:v}).keys())if(!all.has(key))
-          throw Error('Formula changes with '+k+'. Use dynamic or discrete labels.');
+    if(mode==='fixed'||(mode==='discrete'&&def.labelParameters!==undefined)){
+      for(const sample of samples)for(const [k,p] of Object.entries(props)){
+        if(mode==='discrete'&&Object.hasOwn(labelProps,k))continue;
+        for(const v of p.enum??[p.minimum,p.maximum]){
+          for(const key of labels({...sample,[k]:v}).keys())if(!all.has(key))
+            throw Error('Formula changes with '+k+'. Use dynamic labels or declare the label parameter.');
+        }
       }
     }
   }

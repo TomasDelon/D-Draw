@@ -1,0 +1,48 @@
+{
+  "sizes": {
+    "triangle": 80480,
+    "triangle-dark": 80479,
+    "vector": 999529,
+    "sphere": 1740711
+  },
+  "engines": {
+    "chromium": {
+      "version": "149.0.7827.55",
+      "passed": [
+        "vector-shaft-and-direction",
+        "side-reveal-keyboard-undo",
+        "plane-drag-orbit-and-fallback",
+        "touch-side-reveal"
+      ],
+      "failed": [],
+      "screenshots": [
+        "chromium-vector-hover.png",
+        "chromium-vector-rotated.png",
+        "chromium-triangle-initial.png",
+        "chromium-triangle-altitude.png",
+        "chromium-sphere-plane.png",
+        "chromium-sphere-pole-fallback.png",
+        "chromium-triangle-touch.png"
+      ]
+    },
+    "firefox": {
+      "version": "151.0",
+      "passed": [
+        "vector-shaft-and-direction",
+        "side-reveal-keyboard-undo",
+        "plane-drag-orbit-and-fallback",
+        "touch-side-reveal"
+      ],
+      "failed": [],
+      "screenshots": [
+        "firefox-vector-hover.png",
+        "firefox-vector-rotated.png",
+        "firefox-triangle-initial.png",
+        "firefox-triangle-altitude.png",
+        "firefox-sphere-plane.png",
+        "firefox-sphere-pole-fallback.png",
+        "firefox-triangle-touch.png"
+      ]
+    }
+  }
+}

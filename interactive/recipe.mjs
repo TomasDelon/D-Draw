@@ -2,6 +2,7 @@
 import {list,figure,resolveProps} from '../catalog.mjs';
 import {Tangent,Lens,SphereSection,TorusCycles,Helix,TriangleStudy,VectorProjectionStudy,NormalArea,LinearMapStudy} from '../index.mjs';
 import {describeHandles} from './handles.mjs';
+import {describeObjects} from './objects.mjs';
 export {snap,handlePatch,constrainPatch,describeHandles} from './handles.mjs';
 export function recipe(id,params,theme,{preview=false}={}){
   const p=resolveProps(id,params);
@@ -11,7 +12,7 @@ export function recipe(id,params,theme,{preview=false}={}){
   if(id==='vector-projection-study')return VectorProjectionStudy({...p,interactive:true});
   if(id==='normal-area')return NormalArea({...p,interactive:true});
   if(id==='linear-map-study')return LinearMapStudy({...p,interactive:true});
-  if(id==='sphere-section')return SphereSection({...p,stable:true,fixedFrame:true,preview});
+  if(id==='sphere-section')return SphereSection({...p,stable:true,fixedFrame:true,preview,interactive:true});
   if(id==='torus-cycles')return TorusCycles({...p,fixedFrame:true,preview});
   if(id==='helix')return Helix({...p,fixedFrame:true});
   return figure(id,p,{theme});
@@ -30,7 +31,7 @@ export function describeInteractive(id){
   return {
     id:entry.id,title:entry.title,description:entry.description,dimension:entry.dimension,
     parameters:entry.props,controls:Object.keys(entry.props).filter(k=>k!=='labels'),
-    ...describeHandles(scene,entry.props),
+    ...describeHandles(scene,entry.props),objects:describeObjects(scene,entry.props),
     orbit:!!(entry.dimension===3&&entry.props.azimuth&&entry.props.elevation),
     adaptivePreview:supportsPreview(id),zoom:true,undo:true,snapshot:true,staticExport:true,
     timeline:Object.keys(entry.props).length>0

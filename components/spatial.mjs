@@ -3,6 +3,7 @@
 import { label } from "../engine/src/core.js";
 import { arrow, arrowMarker } from "../engine/src/geometry.js";
 import { Scene3D, sphere, torus } from "../engine/src/geometry3d.js";
+import {interactionObject} from '../interactive/objects.mjs';
 
 const tau = 2 * Math.PI;
 const gold = { stroke: "#ce934e", "stroke-width": 2.5 };
@@ -102,7 +103,7 @@ export function TorusCycles({ majorRadius = 2, minorRadius = .7, meridian = .85,
 }
 
 /** Cut the unit sphere at z = height. The curve is recomputed at every height. */
-export function SphereSection({ height = .38, stable = false, preview=false, fixedFrame=false, ...options } = {}) {
+export function SphereSection({ height = .38, stable = false, preview=false, fixedFrame=false, interactive=false, ...options } = {}) {
   finite("height", height);
   if (Math.abs(height) >= 1) throw new RangeError("A circular section requires -1 < height < 1");
   const scene = Surface(sphere(), { u: [0, tau], v: [-Math.PI / 2, Math.PI / 2], nu: preview?24:72, nv: preview?12:36 });
@@ -117,14 +118,30 @@ export function SphereSection({ height = .38, stable = false, preview=false, fix
   scene.addCurve(t => [radius * 1.005 * Math.cos(t), radius * 1.005 * Math.sin(t), height + .003], {
     domain: [0, tau], segments: preview?80:160, attrs: gold, bias: .012,
   });
-  return SpatialFigure(scene, {
+  let handle,plane;
+  const figure=SpatialFigure(scene, {
     id: "sphere-section", title: "Plane section of a sphere",
     description: "The intersection with z = h is a circle of radius √(1 − h²)." +
       (height === .38 ? "" : " Here h = " + height + "."),
     formula: "x^2+y^2=1-h^2,\\quad z=h" + (height !== .38 && shortDecimal(height) ? "=" + height : ""),
     azimuth: -.8, elevation: .35, material: "translucent",
     ...(fixedFrame?{frame:{center:[0,0,0],radius:Math.hypot(1.18,1.18,.95)}}:{}), ...options,
+    ...(interactive?{overlay:view=>{
+      const {project}=view;
+      const corners=[[-1.18,-1.18],[1.18,-1.18],[1.18,1.18],[-1.18,1.18]];
+      const a=project([0,0,0]),b=project([0,0,1]),axis=b.map((v,i)=>v-a[i]);
+      const length2=axis[0]**2+axis[1]**2;
+      // Near the poles the projected z axis is ambiguous. Retain the slider.
+      if(length2>=12**2){
+        const at=project([1.18,1.18,height]);
+        handle={parameter:'height',at,fromPoint:p=>height+((p[0]-at[0])*axis[0]+(p[1]-at[1])*axis[1])/length2};
+        plane=interactionObject('cutting-plane',corners.map(([x,y])=>project([x,y,height])),{closed:true,drag:'height',label:'Drag the cutting plane along the vertical axis'});
+      }
+      return options.overlay?.(view)??[];
+    }}:{})
   });
+  if(handle){figure.handles=[handle];figure.objects=[plane]}
+  return figure;
 }
 
 /** Unit-radius helix centered about z = 0. Pitch is the rise per revolution. */
