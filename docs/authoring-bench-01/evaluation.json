@@ -1,0 +1,65 @@
+{
+  "baseline": "33c09ec7c5bae1442a16aba235a9e2e0d0f8216a",
+  "fixtures": {
+    "snell": {
+      "sourceBytes": 3253,
+      "sourceLines": 68,
+      "sha256": "f2c06d2b39e82e8f8a3682c3a7b5fb3d8e803d84aac642586dc70fd17c1687db",
+      "compileMs": 784.23095,
+      "labelMode": "numeric",
+      "states": 136,
+      "themeRenders": 272,
+      "maximumBytes": 91147,
+      "labelIssueStates": [],
+      "sizeTargetMet": true
+    },
+    "bisection": {
+      "sourceBytes": 2695,
+      "sourceLines": 61,
+      "sha256": "23885505a9988077cb2914d958a0e84c6a9213da09cf8f397e1032a530cecbe4",
+      "compileMs": 252.29141299999992,
+      "labelMode": "discrete",
+      "states": 7,
+      "themeRenders": 14,
+      "maximumBytes": 97875,
+      "labelIssueStates": [],
+      "sizeTargetMet": true
+    }
+  },
+  "browsers": {
+    "chromium": {
+      "version": "149.0.7827.55",
+      "fixtures": {
+        "snell": {
+          "updates": 14,
+          "gestures": 4,
+          "errors": 0,
+          "externalRequests": 0
+        },
+        "bisection": {
+          "updates": 28,
+          "gestures": 4,
+          "errors": 0,
+          "externalRequests": 0
+        }
+      }
+    },
+    "firefox": {
+      "version": "151.0",
+      "fixtures": {
+        "snell": {
+          "updates": 14,
+          "gestures": 4,
+          "errors": 0,
+          "externalRequests": 0
+        },
+        "bisection": {
+          "updates": 28,
+          "gestures": 4,
+          "errors": 0,
+          "externalRequests": 0
+        }
+      }
+    }
+  }
+}

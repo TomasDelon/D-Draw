@@ -1,0 +1,36 @@
+{
+  "baseline": "33c09ec7c5bae1442a16aba235a9e2e0d0f8216a",
+  "runner": "codex-cli 0.174.0",
+  "reasoningEffort": "low",
+  "model": "CLI default; exact model ID not recorded",
+  "independentSessions": 2,
+  "sourceChanged": false,
+  "externalFeedbackBeforeSubmission": 0,
+  "trials": {
+    "snell": {
+      "elapsedMs": 86344,
+      "exitCode": 0,
+      "inputTokens": 264871,
+      "cachedInputTokens": 244096,
+      "uncachedInputTokens": 20775,
+      "outputTokens": 3197,
+      "reasoningOutputTokens": 288,
+      "sourceLines": 68,
+      "sourceBytes": 3253,
+      "visualDefectsObserved": 0
+    },
+    "bisection": {
+      "elapsedMs": 64648,
+      "exitCode": 0,
+      "inputTokens": 287006,
+      "cachedInputTokens": 262016,
+      "uncachedInputTokens": 24990,
+      "outputTokens": 2353,
+      "reasoningOutputTokens": 313,
+      "sourceLines": 61,
+      "sourceBytes": 2695,
+      "visualDefectsObserved": 1,
+      "repair": "Evaluator corrected cooked TeX substitution and assigned a separate recipe ID; original preserved."
+    }
+  }
+}
