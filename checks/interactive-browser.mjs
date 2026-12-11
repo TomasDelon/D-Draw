@@ -15,7 +15,7 @@ const exe=[process.env.CHROMIUM,'/usr/bin/google-chrome','/usr/bin/brave-browser
 if(!exe)throw Error('Set CHROMIUM to an installed Chromium executable');
 const dir=fileURLToPath(new URL('../output/interactive-check/',import.meta.url));
 mkdirSync(dir,{recursive:true});
-for(const [id,p] of [['tangent',{a:.8}],['helix',{}],['sphere-section',{}],['torus-cycles',{}],['lens',{}],['riemann-study',{}],['normal-area',{}]])for(const theme of ['light','dark'])writeFileSync(join(dir,id+'-'+theme+'.svg'),interactiveSVG(id,p,{theme}));
+for(const [id,p] of [['tangent',{a:.8}],['helix',{}],['sphere-section',{}],['torus-cycles',{}],['lens',{}],['riemann-study',{}],['normal-area',{}]])for(const theme of ['light','dark'])writeFileSync(join(dir,id+'-'+theme+'.svg'),interactiveSVG(id,p,{theme,interaction:'toolbar'}));
 writeFileSync(join(dir,'reveal-light.svg'),reveal('light'));
 writeFileSync(join(dir,'embeds.html'),'<html><body style="margin:0"><img id="image" src="tangent-light.svg" width="520"><object id="one" data="tangent-light.svg" type="image/svg+xml" width="520" height="400"></object><object id="two" data="tangent-dark.svg" type="image/svg+xml" width="520" height="400"></object></body></html>');
 const server=createServer((req,res)=>{

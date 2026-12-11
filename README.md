@@ -1,6 +1,6 @@
 # Math Diagrams
 
-[Interactive SVG research alpha](docs/INTERACTIVE-SVG.md) · [Alpha.4 results](docs/INTERACTIVE-ALPHA4.md) · [Alpha.3 results](docs/INTERACTIVE-ALPHA3.md) · [AI authoring guide](docs/AI-AUTHORING.md) · [Custom recipe authoring](docs/CUSTOM-RECIPES.md) · [Handles](docs/HANDLES.md) · [Timelines](docs/TIMELINES.md)
+[Interactive SVG alpha.5](docs/INTERACTIVE-ALPHA5.md) · [Interactive SVG research alpha](docs/INTERACTIVE-SVG.md) · [Alpha.4 results](docs/INTERACTIVE-ALPHA4.md) · [Alpha.3 results](docs/INTERACTIVE-ALPHA3.md) · [AI authoring guide](docs/AI-AUTHORING.md) · [Custom recipe authoring](docs/CUSTOM-RECIPES.md) · [Handles](docs/HANDLES.md) · [Timelines](docs/TIMELINES.md)
 
 [Roadmap](ROADMAP.md) · [First sprint](docs/FIRST-SPRINT.md) · [24 subject work packages](docs/COVERAGE.md) · [Verification](docs/BASELINE.md)
 

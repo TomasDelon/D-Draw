@@ -3,13 +3,17 @@
 import {svg} from '../render.mjs';
 import {describeHandles,handlePatch,constrainPatch,snap} from './handles.mjs';
 import {createTimeline} from './timeline.mjs';
+import {planInteraction,cycleStep,progressForValue} from './interaction.mjs';
 const NS='http://www.w3.org/2000/svg';
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
   const spec=descriptor(config.id),props=spec.props;
   const initial=Object.fromEntries(Object.entries(props).map(([k,p])=>[k,p.default]));
   Object.assign(initial,config.params);
-  let motion;
+  const mode=config.interaction??'toolbar', minimal=mode==='minimal';
+  const clickStep=minimal?config.clickStep:undefined;
+  let motion,layoutReady=false,preferredHandle,pointerFocus=false;
+  let plan={parameters:config.controls,timeline:!!config.timeline};
   let state={params:initial,zoom:1,offset:[0,0],...(config.timeline?{progress:0}:{})},scene,displayedPreview=false;
   const original=JSON.stringify(state);
   let selected=0,active=null,pending=null,raf=0,disposed=false;
@@ -25,6 +29,12 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
   const attr=(e,a)=>{for(const[k,v]of Object.entries(a))e.setAttribute(k,String(v))};
   const viewport=ns('svg',{id:'md-viewport',x:x0,y:y0,width:w,height:h,viewBox:config.viewBox.join(' '),overflow:'hidden',tabindex:0,role:'group','aria-label':'Diagram. Drag to rotate or pan, use plus and minus to zoom.'});
   viewport.style.touchAction='none';viewport.style.userSelect='none';
+  if(minimal){
+    viewport.style.outline='none';viewport.style.outlineOffset='-1px';
+    viewport.style.setProperty('-webkit-tap-highlight-color','transparent');
+    bind(viewport,'focus',()=>{if(!pointerFocus)viewport.style.outline='1px dashed '+accent});
+    bind(viewport,'blur',()=>{pointerFocus=false;viewport.style.outline='none'});
+  }
   const art=ns('g',{id:'md-art','pointer-events':'none'}),handles=ns('g',{id:'md-handles'});
   const targets=ns('g',{'aria-hidden':'true'});
   handles.append(targets);
@@ -32,7 +42,7 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
   viewport.append(hit,art,handles);
   const controls=ns('g',{id:'md-controls',transform:'translate('+x0+' '+(y0+h)+') scale('+scale+')',color:ink,fill:ink,'font-family':'system-ui, sans-serif','font-size':15});
   controls.append(ns('rect',{id:'md-toolbar-bg',width:520,height:100,fill:paper}),ns('path',{d:'M12 0H508',stroke:ink,'stroke-opacity':.14,fill:'none'}));
-  const controlsNames=config.controls;
+  let controlsNames=config.controls;
   const label=ns('text',{x:105,y:23,'font-size':16,'font-weight':500});
   const value=ns('text',{x:505,y:23,'text-anchor':'end','font-size':15});
   const status=ns('text',{x:16,y:95,'font-size':11,opacity:.75,role:'status','aria-live':'polite'});
@@ -49,7 +59,9 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
   const track=ns('g',{id:'md-slider',role:'slider',tabindex:0,cursor:'ew-resize'});
   track.style.touchAction='none';
   track.append(ns('rect',{x:12,y:32,width:264,height:48,fill:'transparent'}),ns('path',{d:'M28 52H260',stroke:ink,'stroke-width':3,'stroke-opacity':.24}),ns('path',{id:'md-fill',stroke:accent,'stroke-width':3}),ns('circle',{id:'md-knob',cy:52,r:7,fill:accent,stroke:paper,'stroke-width':1.5}));
-  controls.append(label,value,track,status);
+  controls.append(label,value,track);
+  if(!minimal)controls.append(status);
+  else attr(status,{x:x0+12*scale,y:y0+h-9*scale,fill:ink,'font-size':11*scale,opacity:0,'pointer-events':'none'});
   function cycle(d){if(!controlsNames.length)return;selected=(selected+d+controlsNames.length)%controlsNames.length;showControls()}
   button('previous','‹',12,4,36,()=>cycle(-1),'Previous parameter');
   button('next','›',53,4,36,()=>cycle(1),'Next parameter');
@@ -60,14 +72,34 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
   button('reset','Reset',440,36,68,()=>reset(),'Reset figure');
   let error='';
   function selectParameter(key){
+    preferredHandle=key;
     const index=controlsNames.indexOf(key);
     if(index!==-1&&index!==selected){selected=index;showControls()}
   }
-  function report(message){error=message;const msg=message||((canOrbit?'Drag to rotate':scene?.handles?.length?'Drag a point or use the arrow keys':state.zoom>1?'Drag to pan':'Zoom in to pan')+'  ·  '+state.zoom.toFixed(2)+'×');if(status.textContent!==msg)status.textContent=msg;}
-  const canOrbit=spec.dimension===3&&props.azimuth&&props.elevation;
+  function report(message){
+    error=message;
+    if(minimal){
+      status.textContent=message;attr(status,{opacity:message?1:0});
+      if(message)root.setAttribute('data-md-status',message);else root.removeAttribute('data-md-status');
+      return;
+    }
+    const msg=message||((canOrbit?'Drag to rotate':scene?.handles?.length?'Drag a point or use the arrow keys':state.zoom>1?'Drag to pan':'Zoom in to pan')+'  ·  '+state.zoom.toFixed(2)+'×');
+    if(status.textContent!==msg)status.textContent=msg;
+  }
+  const canOrbit=!!(spec.dimension===3&&props.azimuth&&props.elevation);
+  function updatePlan(){
+    const next=planInteraction({mode,controls:config.controls,props,handles:scene?.handles,orbit:canOrbit,clickStep,timeline:config.timeline});
+    if(JSON.stringify(plan)===JSON.stringify(next))return;
+    const key=controlsNames[selected];plan=next;controlsNames=plan.parameters;
+    selected=Math.max(0,controlsNames.indexOf(key));
+    if(layoutReady)layoutControls();
+  }
   function showControls(){
     const k=controlsNames[selected],p=props[k],v=state.params[k];
     const visible=!!p;track.setAttribute('visibility',visible?'visible':'hidden');
+    if(minimal){
+      for(const el of [label,value])el.setAttribute('display',visible?'inline':'none');
+    }
     for(const id of ['previous','next'])buttons[id].setAttribute('visibility',controlsNames.length>1?'visible':'hidden');
     label.setAttribute('x',controlsNames.length>1?(sliderRight>260?'155':'105'):'16');
     label.textContent=p?.label??'View controls';value.textContent=p?String(typeof v==='number'?+v.toPrecision(6):v):'';
@@ -114,13 +146,24 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
       if(!el){
         el=ns('circle',{id:'md-handle-'+k,'data-handle':k,role:'slider',tabindex:0,fill:accent,'fill-opacity':.85,stroke:paper,'stroke-width':1.5,cursor:'grab','aria-label':p.label});
         const target=ns('circle',{'data-handle':k,fill:'transparent','pointer-events':'all',cursor:'grab','aria-hidden':'true'});
+        if(minimal){
+          attr(el,{fill:accent,'fill-opacity':.10,stroke:accent});el.style.outline='none';
+          const highlight=()=>{el.setAttribute('data-md-highlight','');showHandles()};
+          const normal=()=>{el.removeAttribute('data-md-highlight');showHandles()};
+          el.addEventListener('focus',()=>{selectParameter(k);highlight()});
+          el.addEventListener('blur',normal);
+          target.addEventListener('pointerenter',highlight);
+          target.addEventListener('pointerleave',()=>{if(doc.activeElement!==el)normal()});
+        }
         targets.append(target);handles.append(el);handleElements.set(k,el);hitElements.set(k,target);
       }
       const keys=hnd.parameters??[k];
       attr(el,{'aria-label':keys.map(key=>props[key].label).join(', '),
         'aria-valuetext':keys.map(key=>props[key].label+' '+state.params[key]).join(', '),
         'aria-keyshortcuts':'ArrowLeft ArrowRight ArrowUp ArrowDown'});
-      attr(el,{cx:hnd.at[0],cy:hnd.at[1],r:6/state.zoom,'stroke-width':1.5/state.zoom,'aria-valuemin':p.minimum,'aria-valuemax':p.maximum,'aria-valuenow':state.params[k]});
+      const highlighted=minimal&&(el.hasAttribute('data-md-highlight')||active?.key===k);
+      attr(el,{cx:hnd.at[0],cy:hnd.at[1],r:(minimal?5.5:6)/state.zoom,'stroke-width':(highlighted?2.5:1.5)/state.zoom,'aria-valuemin':p.minimum,'aria-valuemax':p.maximum,'aria-valuenow':state.params[k]});
+      if(minimal)attr(el,{'fill-opacity':highlighted ? .30 : .10});
       attr(hitElements.get(k),{cx:hnd.at[0],cy:hnd.at[1],r:hitRadius/state.zoom});
     }
     for(const [k,el]of handleElements)if(!current.has(k)){el.remove();handleElements.delete(k);hitElements.get(k).remove();hitElements.delete(k)}
@@ -134,6 +177,17 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     viewport.setAttribute('viewBox',box.join(' '));
     attr(hit,{x:box[0],y:box[1],width:box[2],height:box[3]});
     showHandles();
+    if(minimal){
+      viewport.style.cursor=canOrbit||state.zoom>1?'grab':clickStep||config.timeline?'pointer':'default';
+      const hints=['Interactive diagram.'];
+      if(scene?.handles?.length)hints.push('Drag points or use arrow keys on a focused handle.');
+      if(canOrbit)hints.push('Drag to rotate. Shift-drag to pan.');
+      if(clickStep)hints.push('Click to advance, Shift-click to go back.');
+      else if(config.timeline)hints.push('Click the background to play or pause.');
+      hints.push('Scroll or pinch to zoom. Escape to reset.');
+      if(config.timeline)hints.push('Space to play or pause.');
+      viewport.setAttribute('aria-label',hints.join(' '));
+    }
   }
   function snapshot(){return {id:config.id,version:config.version,theme:config.theme,...structuredClone(state)}}
   const copy=()=>structuredClone(state),equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -145,17 +199,27 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
       const redraw=force||!scene||fast!==displayedPreview||!equal(next.params,state.params);
       if(redraw){const fresh=geometry(next.params,fast);scene=fresh.scene;art.replaceChildren(fresh.el);displayedPreview=fast}
       root.setAttribute('data-md-quality',displayedPreview?'preview':'full');
-      state=next;motion?.refresh();error='';displayView();
+      state=next;error='';displayView();updatePlan();motion?.refresh();
       if(recordChange)record(before);
       showControls();root.setAttribute('data-md-state',JSON.stringify(state));return true;
     } catch(e){report(String(e.message||e).slice(0,92));return false}
+  }
+  function alignUserProgress(next){
+    if(minimal&&config.timeline){
+      const [key]=Object.keys(config.timeline.tracks);
+      if(next.params[key]!==state.params[key]){
+        const t=progressForValue(config.timeline,next.params[key]);
+        if(t!==undefined)next.progress=t;
+      }
+    }
+    return next;
   }
   function set(patch,recordChange=true){
     motion.pause();
     if(!patch||typeof patch!=='object'||Array.isArray(patch))throw TypeError('Expected parameter object');
     const next=copy();
     for(const [k,v]of Object.entries(patch)){if(!Object.hasOwn(props,k)){report('Unknown parameter '+k);return false}next.params[k]=v}
-    return apply(next,{recordChange});
+    return apply(alignUserProgress(next),{recordChange});
   }
   function flush(preview=active?.type==='orbit'||active?.type==='slider'){if(raf){cancelAnimationFrame(raf);raf=0}if(pending){const n=pending;pending=null;apply(n,{preview})}}
   function queue(n){pending=n;if(!raf)raf=requestAnimationFrame(()=>{raf=0;flush()})}
@@ -173,14 +237,19 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     const k=controlsNames[selected],p=props[k];if(!p)return;
     const t=clamp((coords(e,controls)[0]-28)/(sliderRight-28),0,1),n=copy();
     const next=snap(p.enum?t*(p.enum.length-1):p.minimum+t*(p.maximum-p.minimum),p);
-    Object.assign(n.params,constrainPatch(scene,{[k]:next},props));queue(n);
+    Object.assign(n.params,constrainPatch(scene,{[k]:next},props));queue(alignUserProgress(n));
   }
   function begin(e,type,key){
     if(disposed||active||e.button>0)return;
+    const wasPlaying=!!motion.api?.playing;
     motion.pause();flush();
     if(key)selectParameter(key);
     const pointer=coords(e),hnd=scene.handles?.find(h=>h.parameter===key);
-    active={type,key,id:e.pointerId,before:copy(),start:coords(e,root),pointer,offset:hnd?pointer.map((v,i)=>v-hnd.at[i]):[0,0]};
+    active={type,key,id:e.pointerId,before:copy(),start:coords(e,root),pointer,client:[e.clientX,e.clientY],moved:false,wasPlaying,shift:e.shiftKey,offset:hnd?pointer.map((v,i)=>v-hnd.at[i]):[0,0]};
+    if(minimal&&type!=='slider'){
+      pointerFocus=true;viewport.style.outline='none';
+      (key?handleElements.get(key):viewport)?.focus({preventScroll:true});
+    }
     (type==='slider'?track:viewport).setPointerCapture(e.pointerId);
     if(type==='slider')slider(e);
     e.preventDefault();
@@ -194,7 +263,15 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     const a=active;active=null;flush();
     for(const id of pointers.keys())if(viewport.hasPointerCapture(id))viewport.releasePointerCapture(id);
     pointers.clear();
-    if(cancel)apply(a.before);else {if(displayedPreview)apply(copy());record(a.before)}
+    if(cancel)apply(a.before);else {
+      if(displayedPreview)apply(copy());record(a.before);
+      if(minimal&&!a.moved&&['pan','orbit'].includes(a.type)&&
+        Math.hypot(e.clientX-a.client[0],e.clientY-a.client[1])<6){
+        if(clickStep)advance(a.shift?-1:1);
+        else if(motion.api&&!a.wasPlaying)motion.api.play();
+      }
+    }
+    showHandles();
   }
   for(const el of [track,viewport]){
     bind(el,'pointerup',e=>finish(e));
@@ -213,18 +290,20 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     // Coincident tips can be separated by selecting either column first.
     // For nearby targets choose the closest, independent of SVG paint order.
     if(key){
-      const [x,y]=coords(e),selectedName=controlsNames[selected];
+      const [x,y]=coords(e),selectedName=minimal?(preferredHandle??controlsNames[selected]):controlsNames[selected];
       const candidates=scene.handles.map(h=>({h,d:Math.hypot(x-h.at[0],y-h.at[1])})).sort((a,b)=>a.d-b.d);
       const best=candidates.find(({h,d})=>d<candidates[0].d+.001&&(h.parameters??[h.parameter]).includes(selectedName));
       key=(best??candidates[0]).h.parameter;
     }
-    begin(e,key?'handle':canOrbit?'orbit':'pan',key);
+    begin(e,key?'handle':canOrbit&&!(minimal&&e.shiftKey)?'orbit':'pan',key);
   });
   bind(viewport,'pointermove',e=>{
     if(pointers.has(e.pointerId))pointers.set(e.pointerId,{clientX:e.clientX,clientY:e.clientY});
     if(active?.type==='pinch'){const p=pair();if(p)queue(zoomed(p.distance/active.distance,active.anchor,active.base));return}
     if(!active||active.id!==e.pointerId||active.type==='slider')return;
     const a=active,n=copy(),[px,py]=coords(e,root),dx=px-a.start[0],dy=py-a.start[1];
+    if(Math.hypot(e.clientX-a.client[0],e.clientY-a.client[1])>=6)a.moved=true;
+    if(minimal&&!a.moved&&a.type!=='handle')return;
     if(a.type==='handle'){
       const hnd=scene.handles?.find(h=>h.parameter===a.key);if(!hnd)return;
       try{Object.assign(n.params,handlePatch(hnd,coords(e).map((v,i)=>v-a.offset[i]),props))}
@@ -232,9 +311,19 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     }
     else if(a.type==='orbit'){n.params.azimuth=snap(((a.before.params.azimuth-dx*.012+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,props.azimuth);n.params.elevation=snap(a.before.params.elevation+dy*.01,props.elevation)}
     else if(n.zoom>1)n.offset=a.before.offset.map((v,i)=>clamp(v-(i?dy:dx)/n.zoom,-(i?h:w)/2,(i?h:w)/2));
-    queue(n);
+    queue(alignUserProgress(n));
   });
-  bind(viewport,'wheel',e=>{e.preventDefault();changeView(Math.exp(clamp(-e.deltaY*.002,-.5,.5)),e)},{passive:false});
+  bind(viewport,'wheel',e=>{
+    if(active)return;
+    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?(doc.defaultView.innerHeight||600):1);
+    if(!delta)return;
+    const factor=Math.exp(clamp(-delta*.002,-.5,.5));
+    if(minimal&&clamp(state.zoom*factor,1,6)===state.zoom)return;
+    e.preventDefault();changeView(factor,e);
+  },{passive:false});
+  function fit(){motion.pause();flush();apply({...copy(),zoom:1,offset:[0,0]},{recordChange:true})}
+  function advance(direction){if(clickStep)set({[clickStep]:cycleStep(props[clickStep],state.params[clickStep],direction)})}
+  if(minimal&&!clickStep&&!config.timeline)bind(viewport,'dblclick',e=>{if(!e.target.getAttribute?.('data-handle')){fit();e.preventDefault()}});
   function adjust(k,v){set(constrainPatch(scene,{[k]:snap(v,props[k])},props))}
   function step(k,d){const p=props[k];if(!p)return;adjust(k,(p.enum?p.enum.indexOf(state.params[k]):state.params[k])+d*(p.enum?1:p.step))}
   bind(track,'keydown',e=>{const k=controlsNames[selected];if(!k)return;
@@ -242,13 +331,28 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     else if(e.key==='Home'||e.key==='End'){const p=props[k];adjust(k,p.enum?(e.key==='Home'?0:p.enum.length-1):e.key==='Home'?p.minimum:p.maximum);e.preventDefault()}
   });
   bind(viewport,'keydown',e=>{
+    if(minimal&&e.target===viewport){pointerFocus=false;viewport.style.outline='1px dashed '+accent}
     const k=e.target.getAttribute?.('data-handle'),d=e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:e.key==='ArrowRight'||e.key==='ArrowUp'?1:0;
+    if(minimal&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
+      e.shiftKey?redo():undo();e.preventDefault();return;
+    }
+    if(minimal&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){redo();e.preventDefault();return}
     if(k&&d){
       const hnd=scene.handles.find(h=>h.parameter===k);
       const key=(e.key==='ArrowUp'||e.key==='ArrowDown')?(hnd?.parameters?.[1]??k):k;
       selectParameter(key);step(key,d);e.preventDefault()
     }
     else if(canOrbit&&d){step(e.key==='ArrowLeft'||e.key==='ArrowRight'?'azimuth':'elevation',d*5);e.preventDefault()}
+    else if(minimal&&clickStep&&d){advance(d);e.preventDefault()}
+    else if(minimal&&(e.key===' '||e.key==='Enter')){
+      if(!e.repeat){
+        if(e.key==='Enter'&&clickStep)advance(e.shiftKey?-1:1);
+        else if(motion.api)motion.api.playing?motion.api.pause():motion.api.play();
+        else if(clickStep)advance(e.shiftKey?-1:1);
+      }
+      if(clickStep||motion.api)e.preventDefault();
+    }
+    else if(minimal&&e.key==='0'){fit();e.preventDefault()}
     else if(e.key==='+'||e.key==='='){changeView(1.25);e.preventDefault()}
     else if(e.key==='-'){changeView(.8);e.preventDefault()}
     else if(e.key==='Escape'){reset();e.preventDefault()}
@@ -259,15 +363,24 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
   const poster=root.querySelector('#md-poster');poster.setAttribute('display','none');
   root.setAttribute('viewBox',[x0,y0,w,h+bar].join(' '));root.setAttribute('width','100%');root.setAttribute('height','100%');
   root.append(viewport,controls);
+  if(minimal)root.append(status);
   const priorStyle=root.getAttribute('style');
   root.style.touchAction='none';
   root.style.backgroundColor=paper;
   root.style.userSelect='none';
   function layoutControls(){
     const narrow=root.getBoundingClientRect().width<480;
-    const toolbar=narrow?201:100;
-    sliderRight=narrow?492:260;bar=(toolbar+motion.layout(narrow,toolbar))*scale;
+    const toolbar=minimal?(controlsNames.length?(narrow?110:68):0):(narrow?201:100);
+    sliderRight=minimal?492:narrow?492:260;
+    const timelineHeight=motion.layout(narrow,toolbar,{visible:plan.timeline,compact:minimal});
+    bar=(toolbar+timelineHeight)*scale;
     attr(root,{viewBox:[x0,y0,w,h+bar].join(' ')});attr(controls.firstChild,{height:bar/scale});
+    if(minimal){
+      if(bar>0&&!controls.isConnected)root.insertBefore(controls,status);
+      else if(!bar)controls.remove();
+      controls.children[1].setAttribute('display','none');
+      for(const id of ['minus','plus','undo','redo','reset'])buttons[id].setAttribute('display','none');
+    }
     // Keep invisible targets at least 44 CSS pixels wide, including when
     // letterboxing or zooming a small diagram. Never obscure the drawing.
     const screenScale=Math.abs(root.getScreenCTM()?.a)||1;
@@ -277,12 +390,12 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     buttonLayout('previous',12,4,narrow?64:36,narrow?58:32,narrow?23:15);
     buttonLayout('next',narrow?81:53,4,narrow?64:36,narrow?58:32,narrow?23:15);
     attr(label,{y:narrow?40:23,'font-size':narrow?18:16});attr(value,{y:narrow?40:23,'font-size':narrow?18:15});
-    const cy=narrow?86:52;attr(track.firstChild,{x:12,y:narrow?64:32,width:narrow?496:264,height:narrow?44:48});attr(track.children[1],{d:'M28 '+cy+'H'+sliderRight});attr(track.lastChild,{cy,r:narrow?9:7});
+    const cy=narrow?86:52;attr(track.firstChild,{x:12,y:narrow?64:32,width:minimal||narrow?496:264,height:narrow?44:minimal?36:48});attr(track.children[1],{d:'M28 '+cy+'H'+sliderRight});attr(track.lastChild,{cy,r:narrow?9:7});
     const row=narrow?111:36;
     [['minus',280,35,12,76],['plus',320,35,93,76],['undo',360,35,174,76],['redo',400,35,255,76],['reset',440,68,336,172]].forEach(([id,x,bw,nx,nw])=>buttonLayout(id,narrow?nx:x,row,narrow?nw:bw,narrow?60:32,narrow?20:15));
     attr(status,{y:narrow?193:93,'font-size':narrow?14:11});showControls();
   }
-  bind(doc.defaultView,'resize',layoutControls);layoutControls();
+  bind(doc.defaultView,'resize',layoutControls);layoutReady=true;layoutControls();
   function exportSVG({view=true}={}){
     flush();
     const xml=svg(recipe(config.id,state.params,config.theme),{theme:config.theme,prefix:'export'});
@@ -306,7 +419,7 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
   },destroy(){
     if(disposed)return;disposed=true;motion.destroy();flush();
     if(priorStyle===null)root.removeAttribute('style');else root.setAttribute('style',priorStyle);
-    for(const f of cleanups)f();viewport.remove();controls.remove();poster.removeAttribute('display');
+    for(const f of cleanups)f();viewport.remove();controls.remove();if(minimal)status.remove();poster.removeAttribute('display');root.removeAttribute('data-md-status');
     attr(root,{viewBox:config.viewBox.join(' '),width:w,height:h});root.removeAttribute('data-md-ready');root.removeAttribute('data-md-state');root.removeAttribute('data-md-quality');delete root.mathDiagrams;
   }};
   root.mathDiagrams=api;root.setAttribute('data-md-ready','1');return api;

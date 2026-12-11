@@ -29,7 +29,7 @@ const project = ([x, y]) => [px(x), 137 - 35 * y];
 
 export default {
   id, title, description,
-  labelMode: 'discrete',
+  labelMode: 'discrete', clickStep:'step',
   props: {step: parameter('Bisection step', 0, 0, maxStep, 1, 'integer')},
   build({step}) {
     const {lo, hi, mid} = bisection(step);

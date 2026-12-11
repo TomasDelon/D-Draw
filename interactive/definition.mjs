@@ -2,6 +2,7 @@
 // These checks apply identically at poster generation and during live interaction.
 import {describeHandles} from './handles.mjs';
 export {numberTemplate} from './number-template.mjs';
+import {validateClickStep} from './interaction.mjs';
 const identifier=/^[A-Za-z_][A-Za-z0-9_-]*$/;
 export function parameter(label,value,minimum,maximum,step=.01,type='number'){
   return {label,type,default:value,minimum,maximum,step};
@@ -36,9 +37,10 @@ export function customProvider(definition){
     }
     checkValue(p,p.default,k);defaults[k]=p.default;
   }
+  const clickStep=validateClickStep(definition.clickStep,props);
   function descriptor(name){
     if(name!==id)throw RangeError('Runtime expects '+id);
-    return {id,title,description,dimension,props};
+    return {id,title,description,dimension,props,clickStep};
   }
   function recipe(name,params={},theme='light',{preview=false}={}){
     descriptor(name);
@@ -53,7 +55,7 @@ export function customProvider(definition){
     return scene;
   }
   function describe(){
-    return {id,title,description,dimension,parameters:structuredClone(props),controls:Object.keys(props),
+    return {id,title,description,dimension,parameters:structuredClone(props),controls:Object.keys(props),clickStep,
       ...describeHandles(recipe(id)),adaptivePreview,orbit:!!(dimension===3&&props.azimuth&&props.elevation),
       zoom:true,undo:true,snapshot:true,staticExport:true,timeline:Object.keys(props).length>0};
   }

@@ -29,6 +29,10 @@ export default {
 
 Keep mathematical formulas in a pure function. Use the same values for geometry, text and tests. Keep framing stable while parameters change. A handle can map back to one number, or two coordinates by declaring `parameters:['x','y']` and returning a pair.
 
+### Direct manipulation by default
+
+Prefer an illustration that can be manipulated directly, without permanent control chrome. Declare handles for movable points and geometric parameters, and let orbit gestures control the camera. For a finite sequence, declare `clickStep` on an integer or choice parameter so clicking advances the sequence. Use wheel or pinch for zoom. Keep compact controls only for parameters that cannot be reached through direct interaction or a timeline. Request `interaction:'toolbar'` only when explicitly needed. See [alpha.5 interaction policy](INTERACTIVE-ALPHA5.md).
+
 ## 2. Choose the lightest valid label mode
 
 | Labels | Mode |

@@ -81,8 +81,10 @@ export function createTimeline({config,controls,ns,bind,attr,button,copy,apply,r
     if(toggle.lastChild.textContent!==action)toggle.lastChild.textContent=action;
     attr(toggle,{'aria-label':action+' animation'});
   }
-  function layout(narrow,y){
+  function layout(narrow,y,{visible=true,compact=false}={}){
     const height=narrow?60:34,font=narrow?20:15;
+    for(const el of [toggle,slider,timer])attr(el,{display:visible?'inline':'none'});
+    attr(restart,{display:visible&&!compact?'inline':'none'});
     const size=(el,x,width)=>{
       attr(el,{transform:'translate('+x+' '+(y+8)+')','font-size':font});
       attr(el.firstChild,{width,height});
@@ -90,7 +92,7 @@ export function createTimeline({config,controls,ns,bind,attr,button,copy,apply,r
     };
     size(toggle,12,narrow?86:70);
     size(restart,narrow?106:89,narrow?94:74);
-    left=narrow?222:186;
+    left=compact?(narrow?123:104):(narrow?222:186);
     right=narrow?370:396;
     cy=y+8+height/2;
     attr(hit,{x:left-15,y:y+3,width:right-left+30,height:height+10});
@@ -98,7 +100,7 @@ export function createTimeline({config,controls,ns,bind,attr,button,copy,apply,r
     attr(knob,{cy,r:narrow?9:7});
     attr(timer,{y:cy+(narrow?6:5),'font-size':narrow?17:14});
     refresh();
-    return height+16;
+    return visible?height+16:0;
   }
   function cancelFrame(){
     if(frame!==null)win.cancelAnimationFrame(frame);

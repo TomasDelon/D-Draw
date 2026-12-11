@@ -1,0 +1,65 @@
+{
+  "sizes": {
+    "tangent": 1007530,
+    "normal": 1001760,
+    "triangle": 991177,
+    "helix": 1020955,
+    "helix-parameters": 1021033,
+    "rc": 104097,
+    "bisection": 92214,
+    "timeline-fallback": 92175,
+    "toolbar": 1007530
+  },
+  "engines": {
+    "chromium": {
+      "version": "149.0.7827.55",
+      "passed": [
+        "tangent-artwork-only",
+        "two-handles-no-controls",
+        "only-uncovered-parameter",
+        "orbit-and-scroll",
+        "direct-animation",
+        "click-through-sequence",
+        "minimal-timeline-fallback",
+        "compatibility-toolbar",
+        "touch-pinch-and-tap"
+      ],
+      "failed": [],
+      "screenshots": [
+        "chromium-tangent-initial.png",
+        "chromium-normal.png",
+        "chromium-triangle-phone.png",
+        "chromium-helix.png",
+        "chromium-rc.png",
+        "chromium-bisection-phone.png",
+        "chromium-timeline-fallback.png",
+        "chromium-toolbar.png",
+        "chromium-touch-sequence.png"
+      ]
+    },
+    "firefox": {
+      "version": "151.0",
+      "passed": [
+        "tangent-artwork-only",
+        "two-handles-no-controls",
+        "only-uncovered-parameter",
+        "orbit-and-scroll",
+        "direct-animation",
+        "click-through-sequence",
+        "minimal-timeline-fallback",
+        "compatibility-toolbar"
+      ],
+      "failed": [],
+      "screenshots": [
+        "firefox-tangent-initial.png",
+        "firefox-normal.png",
+        "firefox-triangle-phone.png",
+        "firefox-helix.png",
+        "firefox-rc.png",
+        "firefox-bisection-phone.png",
+        "firefox-timeline-fallback.png",
+        "firefox-toolbar.png"
+      ]
+    }
+  }
+}

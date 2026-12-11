@@ -103,7 +103,7 @@ for(const f of defs){
     item.themeRenders++;
   }
   item.sizeTargetMet=item.maximumBytes<=120000;
-  for(const theme of ['light','dark'])writeFileSync(join(dir,f.name+'-'+theme+'.svg'),compiled.svg({}, {theme,timeline:f.motion}));
+  for(const theme of ['light','dark'])writeFileSync(join(dir,f.name+'-'+theme+'.svg'),compiled.svg({}, {theme,timeline:f.motion,interaction:'toolbar'}));
   console.log('STATIC',f.name,JSON.stringify({...item,labelIssueStates:item.labelIssueStates.length}));
 }
 const pw=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||'playwright');

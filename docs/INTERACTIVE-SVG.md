@@ -1,6 +1,6 @@
 # Interactive SVG research alpha
 
-For the current revision, see [0.5.0-alpha.2](INTERACTIVE-ALPHA2.md). The measurements and limitations below describe alpha.1.
+For the current revision, see [0.5.0-alpha.5](INTERACTIVE-ALPHA5.md). The measurements and limitations below describe alpha.1.
 
 Version 0.5.0-alpha.1. The source branch is isolated from main and from the ChatGPT host integration. The goal is a single portable SVG document that retains the original renderer and allows interaction in a normal browser.
 

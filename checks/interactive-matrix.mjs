@@ -8,13 +8,16 @@ import {createServer} from 'node:http';
 import {createRequire} from 'node:module';
 import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {interactiveSVG,sharedRuntime} from '../Math-Diagrams-interactive.mjs';
-import {customSVG} from '../interactive/custom.mjs';
+import {interactiveSVG as exportRegistered,sharedRuntime} from '../Math-Diagrams-interactive.mjs';
+import {customSVG as exportCustom} from '../interactive/custom.mjs';
 import {timeline as dfaTime} from '../examples/custom-dfa.mjs';
 import {timeline as rcTime} from '../examples/custom-rc.mjs';
 import {timeline as inclineTime} from '../examples/custom-incline.mjs';
 import {reveal} from '../examples/declarative-reveal.mjs';
 
+// This suite exercises the explicit full-toolbar compatibility profile.
+const interactiveSVG=(id,params={},options={})=>exportRegistered(id,params,{...options,interaction:'toolbar'});
+const customSVG=(file,params={},options={})=>exportCustom(file,params,{...options,interaction:'toolbar'});
 const pw=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const engines=['chromium','firefox','webkit'];
 const requested=process.argv.length>2?process.argv.slice(2):engines;
