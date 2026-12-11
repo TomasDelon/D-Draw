@@ -60,11 +60,7 @@ Use `labelMode:'fixed'` only when every TeX string is invariant. For a small dis
 ```js
 import {numberTemplate} from '../interactive/definition.mjs';
 
-const readout = numberTemplate(['V=','\\,\\mathrm{V}'], [
-  {integerDigits:2, decimals:2, signed:true}
-]);
-// Correct JavaScript escaping for TeX literals:
-const voltage = numberTemplate(['V=', '\\\\,\\\\mathrm{V}'], [
+const voltage = numberTemplate(['V=', '\\,\\mathrm{V}'], [
   {integerDigits:2, decimals:2, signed:true}
 ]);
 // In your recipe definition:
@@ -72,7 +68,7 @@ const voltage = numberTemplate(['V=', '\\\\,\\\\mathrm{V}'], [
 // In build(): MathLabel(voltage(value.toFixed(2)), x, y)
 ```
 
-Use the second, escaped TeX literal in JavaScript source. Each slot accepts formatted decimal strings, with one to six integer digits and zero to six decimal places; `decimals` may also be an array, such as `[0,1]`. Up to three separated slots are supported per template, subject to a bounded compile-time layout budget. Signs are optional only if `signed:true`. Geometry and parameter validation remain independent of rounding. Define all changing numeric label variants, including alternate relation symbols, as shown in the [signed integral recipe](../examples/custom-signed-integral.mjs). Static labels must be covered by sampled scenes. `compileRecipe(file,{labels:'dynamic'})` retains arbitrary TeX support; `labels:'auto'` tries declared templates and reports any compile-time fallback through `describe().labelFallback`. A new undeclared label at runtime is rejected rather than approximated. See [alpha.4 results](INTERACTIVE-ALPHA4.md).
+Each slot accepts formatted decimal strings, with one to six integer digits and zero to six decimal places; `decimals` may also be an array, such as `[0,1]`. Up to three separated slots are supported per template, subject to a bounded compile-time layout budget. Signs are optional only if `signed:true`. Geometry and parameter validation remain independent of rounding. Define all changing numeric label variants, including alternate relation symbols, as shown in the [signed integral recipe](../examples/custom-signed-integral.mjs). Static labels must be covered by sampled scenes. `compileRecipe(file,{labels:'dynamic'})` retains arbitrary TeX support; `labels:'auto'` tries declared templates and reports any compile-time fallback through `describe().labelFallback`. A new undeclared label at runtime is rejected rather than approximated. See [alpha.4 results](INTERACTIVE-ALPHA4.md).
 
 ## Trust boundary
 
