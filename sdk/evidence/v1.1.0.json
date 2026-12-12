@@ -1,0 +1,436 @@
+{
+  "version": "1.1.0",
+  "sourceCommit": "a6a187afcdcd5a13defff116d15385fdcb262153",
+  "node": "v22.22.1",
+  "playwright": "1.61.1",
+  "galleryBytes": 10309356,
+  "gallerySha256": "b89120332c6bf7d7359eb1516d5f10cd438bc33c5de0479f98cce12e1afcc45a",
+  "staticComparisons": 8,
+  "presetComparisons": 34,
+  "batchEquivalent": true,
+  "originalLightBytes": {
+    "triangle": 72853,
+    "vector": 80852,
+    "secant": 107215,
+    "sphere": 598237
+  },
+  "browsers": {
+    "chromium": {
+      "version": "149.0.7827.55",
+      "summary": {
+        "passed": 109,
+        "total": 109,
+        "compiledSVGs": 104,
+        "mathStates": 379,
+        "presets": 350,
+        "mouseDrags": 19,
+        "touchTaps": 2,
+        "touchDrags": 1,
+        "loadMs": {
+          "samples": 104,
+          "median": 39.3,
+          "p95": 66.1,
+          "max": 206.2
+        },
+        "pointerToDomMs": {
+          "samples": 200,
+          "median": 2.4,
+          "p95": 3.8,
+          "max": 5.4
+        }
+      },
+      "original": {
+        "version": "149.0.7827.55",
+        "passed": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere"
+        ],
+        "inline": 4,
+        "rejected": 32,
+        "errors": [],
+        "requests": []
+      },
+      "submissions": [
+        {
+          "id": "orthogonal-components",
+          "mode": "compiled",
+          "sourceSha256": "b23c8461ddb103a054e14d80a56150754402b14e91d94c702e5922696188bae2",
+          "checkedStates": 31,
+          "edgeCases": 6,
+          "passed": true
+        },
+        {
+          "id": "linear-density",
+          "mode": "direct",
+          "sourceSha256": "0f9ba6065717d108e923a0544fa540ca22ceec5d737339736d9dc863d36c738c",
+          "checkedStates": 32,
+          "edgeCases": 8,
+          "passed": true
+        },
+        {
+          "id": "sine-tangent",
+          "mode": "compiled",
+          "sourceSha256": "c80b8dd9ed52469b3040e28c3bee107fb193c32d427c083c2051c67456aaf503",
+          "checkedStates": 34,
+          "edgeCases": 9,
+          "passed": true
+        },
+        {
+          "id": "complex-conjugate",
+          "mode": "direct",
+          "sourceSha256": "665c637f1f58ddd7699d1ec5581370757670155adcc133437734d246f17bb5a3",
+          "checkedStates": 38,
+          "edgeCases": 7,
+          "passed": true
+        }
+      ],
+      "gallery": {
+        "version": "149.0.7827.55",
+        "errors": [],
+        "checked": 120,
+        "downloaded": 3,
+        "themeChanges": 116,
+        "extraViewportChecks": 320,
+        "viewportSizes": [
+          "320x640",
+          "360x800",
+          "390x844",
+          "844x390"
+        ],
+        "fallback": true
+      },
+      "theme": {
+        "engine": "chromium",
+        "passed": true,
+        "documents": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere",
+          "turn",
+          "intersections",
+          "unit-wave",
+          "pythagoras",
+          "ellipse-foci",
+          "inscribed",
+          "bezier",
+          "determinant",
+          "complex-square",
+          "slope-map",
+          "accumulation",
+          "riemann",
+          "cube-shadow",
+          "cube-section",
+          "sphere-point",
+          "helix",
+          "saddle",
+          "cylinder-path",
+          "line-system",
+          "newton-root",
+          "binomial",
+          "interference",
+          "standing-wave",
+          "damping",
+          "cubic-tangent",
+          "sine-secant",
+          "secant-configured",
+          "projection-configured",
+          "construction-inversion",
+          "construction-altitudes",
+          "construction-affine",
+          "sphere-section",
+          "triangle-dark-only",
+          "vector-dark-only",
+          "secant-dark-only",
+          "sphere-dark-only",
+          "intersections-dark-only"
+        ],
+        "errors": [],
+        "network": [],
+        "version": "149.0.7827.55",
+        "drag": true,
+        "isolatedInstances": 4
+      }
+    },
+    "firefox": {
+      "version": "151.0",
+      "summary": {
+        "passed": 109,
+        "total": 109,
+        "compiledSVGs": 104,
+        "mathStates": 379,
+        "presets": 350,
+        "mouseDrags": 19,
+        "touchTaps": 2,
+        "touchDrags": 0,
+        "loadMs": {
+          "samples": 104,
+          "median": 67,
+          "p95": 172.5,
+          "max": 348.4
+        },
+        "pointerToDomMs": {
+          "samples": 200,
+          "median": 3,
+          "p95": 5,
+          "max": 7
+        }
+      },
+      "original": {
+        "version": "151.0",
+        "passed": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere"
+        ],
+        "inline": 4,
+        "rejected": 32,
+        "errors": [],
+        "requests": []
+      },
+      "submissions": [
+        {
+          "id": "orthogonal-components",
+          "mode": "compiled",
+          "sourceSha256": "b23c8461ddb103a054e14d80a56150754402b14e91d94c702e5922696188bae2",
+          "checkedStates": 31,
+          "edgeCases": 6,
+          "passed": true
+        },
+        {
+          "id": "linear-density",
+          "mode": "direct",
+          "sourceSha256": "0f9ba6065717d108e923a0544fa540ca22ceec5d737339736d9dc863d36c738c",
+          "checkedStates": 32,
+          "edgeCases": 8,
+          "passed": true
+        },
+        {
+          "id": "sine-tangent",
+          "mode": "compiled",
+          "sourceSha256": "c80b8dd9ed52469b3040e28c3bee107fb193c32d427c083c2051c67456aaf503",
+          "checkedStates": 34,
+          "edgeCases": 9,
+          "passed": true
+        },
+        {
+          "id": "complex-conjugate",
+          "mode": "direct",
+          "sourceSha256": "665c637f1f58ddd7699d1ec5581370757670155adcc133437734d246f17bb5a3",
+          "checkedStates": 38,
+          "edgeCases": 7,
+          "passed": true
+        }
+      ],
+      "gallery": {
+        "version": "151.0",
+        "errors": [],
+        "checked": 120,
+        "downloaded": 3,
+        "themeChanges": 116,
+        "extraViewportChecks": 320,
+        "viewportSizes": [
+          "320x640",
+          "360x800",
+          "390x844",
+          "844x390"
+        ],
+        "fallback": true
+      },
+      "theme": {
+        "engine": "firefox",
+        "passed": true,
+        "documents": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere",
+          "turn",
+          "intersections",
+          "unit-wave",
+          "pythagoras",
+          "ellipse-foci",
+          "inscribed",
+          "bezier",
+          "determinant",
+          "complex-square",
+          "slope-map",
+          "accumulation",
+          "riemann",
+          "cube-shadow",
+          "cube-section",
+          "sphere-point",
+          "helix",
+          "saddle",
+          "cylinder-path",
+          "line-system",
+          "newton-root",
+          "binomial",
+          "interference",
+          "standing-wave",
+          "damping",
+          "cubic-tangent",
+          "sine-secant",
+          "secant-configured",
+          "projection-configured",
+          "construction-inversion",
+          "construction-altitudes",
+          "construction-affine",
+          "sphere-section",
+          "triangle-dark-only",
+          "vector-dark-only",
+          "secant-dark-only",
+          "sphere-dark-only",
+          "intersections-dark-only"
+        ],
+        "errors": [],
+        "network": [],
+        "version": "151.0",
+        "drag": true,
+        "isolatedInstances": 4
+      }
+    },
+    "webkit": {
+      "version": "26.5",
+      "summary": {
+        "passed": 109,
+        "total": 109,
+        "compiledSVGs": 104,
+        "mathStates": 379,
+        "presets": 350,
+        "mouseDrags": 19,
+        "touchTaps": 2,
+        "touchDrags": 0,
+        "loadMs": {
+          "samples": 104,
+          "median": 58.5,
+          "p95": 178.5,
+          "max": 292.3
+        },
+        "pointerToDomMs": {
+          "samples": 200,
+          "median": 29,
+          "p95": 31,
+          "max": 36
+        }
+      },
+      "original": {
+        "version": "26.5",
+        "passed": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere"
+        ],
+        "inline": 4,
+        "rejected": 32,
+        "errors": [],
+        "requests": []
+      },
+      "submissions": [
+        {
+          "id": "orthogonal-components",
+          "mode": "compiled",
+          "sourceSha256": "b23c8461ddb103a054e14d80a56150754402b14e91d94c702e5922696188bae2",
+          "checkedStates": 31,
+          "edgeCases": 6,
+          "passed": true
+        },
+        {
+          "id": "linear-density",
+          "mode": "direct",
+          "sourceSha256": "0f9ba6065717d108e923a0544fa540ca22ceec5d737339736d9dc863d36c738c",
+          "checkedStates": 32,
+          "edgeCases": 8,
+          "passed": true
+        },
+        {
+          "id": "sine-tangent",
+          "mode": "compiled",
+          "sourceSha256": "c80b8dd9ed52469b3040e28c3bee107fb193c32d427c083c2051c67456aaf503",
+          "checkedStates": 34,
+          "edgeCases": 9,
+          "passed": true
+        },
+        {
+          "id": "complex-conjugate",
+          "mode": "direct",
+          "sourceSha256": "665c637f1f58ddd7699d1ec5581370757670155adcc133437734d246f17bb5a3",
+          "checkedStates": 38,
+          "edgeCases": 7,
+          "passed": true
+        }
+      ],
+      "gallery": {
+        "version": "26.5",
+        "errors": [],
+        "checked": 120,
+        "downloaded": 3,
+        "themeChanges": 116,
+        "extraViewportChecks": 320,
+        "viewportSizes": [
+          "320x640",
+          "360x800",
+          "390x844",
+          "844x390"
+        ],
+        "fallback": true
+      },
+      "theme": {
+        "engine": "webkit",
+        "passed": true,
+        "documents": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere",
+          "turn",
+          "intersections",
+          "unit-wave",
+          "pythagoras",
+          "ellipse-foci",
+          "inscribed",
+          "bezier",
+          "determinant",
+          "complex-square",
+          "slope-map",
+          "accumulation",
+          "riemann",
+          "cube-shadow",
+          "cube-section",
+          "sphere-point",
+          "helix",
+          "saddle",
+          "cylinder-path",
+          "line-system",
+          "newton-root",
+          "binomial",
+          "interference",
+          "standing-wave",
+          "damping",
+          "cubic-tangent",
+          "sine-secant",
+          "secant-configured",
+          "projection-configured",
+          "construction-inversion",
+          "construction-altitudes",
+          "construction-affine",
+          "sphere-section",
+          "triangle-dark-only",
+          "vector-dark-only",
+          "secant-dark-only",
+          "sphere-dark-only",
+          "intersections-dark-only"
+        ],
+        "errors": [],
+        "network": [],
+        "version": "26.5",
+        "drag": true,
+        "isolatedInstances": 4
+      }
+    }
+  }
+}

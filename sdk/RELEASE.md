@@ -8,6 +8,18 @@ The public distribution is the SDK source tree. The installable package can be b
 - The offline gallery reuses one initializer per compiled profile across both themes. Both standalone downloads and initial posters are retained.
 - Responsive title and menu sizing prevents horizontal overflow at 320 px. Expanded regression coverage checks each available theme at four phone and landscape viewport sizes.
 
+## 1.1.0 release verification
+
+A fresh full regression run (`npm run test:all`, exit code 0) used Node v22.22.1 and Playwright 1.61.1. The complete machine-readable results are in [evidence/v1.1.0.json](evidence/v1.1.0.json). The source commit is recorded there.
+
+| Engine | Engine cases | Gallery variants | Theme transitions | Responsive checks | Theme-specific cases | Pointer-to-DOM p95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Chromium 149.0.7827.55 | 109/109 | 120 | 116 | 320 | 41 | 3.8 ms |
+| Firefox 151.0 | 109/109 | 120 | 116 | 320 | 41 | 5 ms |
+| Webkit 26.5 | 109/109 | 120 | 116 | 320 | 41 | 31 ms |
+
+All four independent authoring trials passed in each engine. Offline package installation generated all 28 registered recipes with no runtime npm dependencies. The standalone gallery contains 42 topics and 120 SVG variants; its size is 10,309,356 bytes. Tested viewport sizes: 320x640, 360x800, 390x844 and 844x390. Three downloads per engine were exercised and checked against the manifest; all 120 packaged SVGs were independently checksum-verified. Automated touch taps ran in every engine; native touch drag was exercised only in Chromium. Physical devices and native ChatGPT execution remain outside the scope of this certification.
+
 ## Foundation established in 1.0.0
 
 - **The four originals share the portable host.** The triangle, projection, secant and sphere now support profile changes, validated parameter updates, undo, export, cleanup and inline use. Their specialized drawing code preserves the original MathJax lettering and the sphere's depth ordering.
