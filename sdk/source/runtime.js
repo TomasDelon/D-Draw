@@ -289,5 +289,5 @@ function mountStudy(demo,stored,host={}){
   }
 
  render();
- return {action,exportSVG,setParameters,snapshot:()=>structuredClone(view),historyState:()=>({undo:undo.length,redo:redo.length}),destroy(){controller.abort();cancelMove();semanticFocus.destroy();clearTimeout(touch);hide()}};
+ return {action,exportSVG,setParameters,busy:()=>!!active,snapshot:()=>structuredClone(view),historyState:()=>({undo:undo.length,redo:redo.length}),destroy(){controller.abort();cancelMove();semanticFocus.destroy();clearTimeout(touch);hide()}};
 }

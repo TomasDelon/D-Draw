@@ -5,8 +5,11 @@ const DEFAULT=defaultProfile();
 function originalDesign(entry,p,theme) {
  const diff=profileCoverage(entry,p).applied;
  // Keep the original MathJax artwork and ink tones for inherited values.
- const paint=Object.fromEntries(Object.entries(p.palette[theme]).filter(([k])=>diff.includes('palette.'+theme+'.'+k)));
- return {paint,style:diff.some(k=>k.startsWith('palette.'+theme+'.')||k.startsWith('geometry.')||k.startsWith('vectors.')||k==='grid'||k==='axes')};
+ const overrides=t=>Object.fromEntries(Object.entries(p.palette[t]).filter(([k])=>diff.includes('palette.'+t+'.'+k)));
+ const palette={light:overrides('light'),dark:overrides('dark')};
+ const geometry=diff.some(k=>k.startsWith('geometry.')||k.startsWith('vectors.')||k==='grid'||k==='axes');
+ const styled=t=>geometry||Object.keys(palette[t]).length>0;
+ return {paint:palette[theme],palette,geometry,style:styled('light')||styled('dark'),styledPoster:styled(theme)};
 }
 function between(s,a,b){
  const start=s.indexOf(a),end=s.indexOf(b,start+a.length);
@@ -18,8 +21,25 @@ function replaceOnce(source,search,replacement) {
  return source.replace(search,()=>replacement);
 }
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+// Bake both optional material palettes into the sphere. Selecting a theme
+// should never change vertex projection, lighting or depth order.
+function sphereColors(paint={}){
+ const tones={},bands={};
+ for(const [k,v] of [['blue',paint.primary],['gold',paint.tertiary]])if(v){
+  tones[k]=rgb(v);
+  bands[k]=[.62,.76,.9,1,1.12,1.26].map(t=>'#'+tones[k].map(c=>Math.min(255,Math.round(t*c)).toString(16).padStart(2,'0')).join(''));
+ }
+ return {tones,bands};
+}
+// Included in the generated module. The serializer needs literal colors for
+// exports, while the interactive controls can share CSS custom properties.
+function originalInk(theme){
+ const p=design?.original?.palette[theme]??{},dark=theme==='dark';
+ return {ink:p.ink??(dark?'#ededed':'#202020'),paper:p.paper??(dark?'#101010':'#fcfcfc'),
+  muted:p.muted??(dark?'#a0a0a0':'#737373'),accent:p.tertiary??'#cd9256'};
+}
 function specialize(src,entry,inline,design,originalFrame){
- const id=entry.id,p=design?.original?.paint??{};
+ const id=entry.id;
  // The archived light initial posters predate interactive fixed-frame options.
  // When recoloring those posters, select the same historical framing.
  if(originalFrame&&src.includes('exports.sectionOptions = sectionOptions;')){
@@ -42,12 +62,13 @@ function specialize(src,entry,inline,design,originalFrame){
    between(src,'let cachedSphere;','function Helix(')+'\n}';
  }
  if(src.includes('exports.Scene3D = Scene3D;')){
-  if(p.primary)src=replaceOnce(src,'blue: [62, 116, 146]','blue: '+JSON.stringify(rgb(p.primary)));
-  if(p.tertiary)src=replaceOnce(src,'gold: [151, 109, 54]','gold: '+JSON.stringify(rgb(p.tertiary)));
-  // The legacy material uses stepped lightness bands instead of the tone function.
-  for(const [k,v] of [['blue',p.primary],['gold',p.tertiary]])if(v){
-   const bands=[.62,.76,.9,1,1.12,1.26].map(t=>'#'+rgb(v).map(c=>Math.min(255,Math.round(t*c)).toString(16).padStart(2,'0')).join(''));
-   src=src.replace(new RegExp(k+': \\["#[^\\]]+\\]'),k+': '+JSON.stringify(bands));
+  const palette=design?.original?.palette;
+  if(palette&&Object.values(palette).some(p=>p.primary||p.tertiary)){
+   const materials={light:sphereColors(palette.light),dark:sphereColors(palette.dark)};
+   src=replaceOnce(src,'const palettes = {','const materials='+JSON.stringify(materials)+';\nconst palettes = {');
+   src=replaceOnce(src,'const c = baseColors[palette]', 'const c = materials[design.theme].tones[palette] ?? baseColors[palette]');
+   src=replaceOnce(src,'const palette = palettes[f.palette]', 'const palette = materials[design.theme].bands[f.palette] ?? palettes[f.palette]');
+   src=replaceOnce(src,'JSON.stringify([c,box,options])','JSON.stringify([design.theme,c,box,options])');
   }
   return between(src,'function(require,module,exports){','const torus =')+between(src,'const sphere =','const mobius =')+'\n}';
  }
@@ -69,14 +90,24 @@ function specialize(src,entry,inline,design,originalFrame){
    src=src.replace(', use plus and minus to zoom','').replace('Scroll or pinch to zoom. ','');
   }
   if(design&&design.typography.text!==DEFAULT.typography.text)src=replaceOnce(src,"'font-family': 'system-ui, sans-serif'","'font-family': "+JSON.stringify(design.fonts.text));
-  if(p.tertiary)src=replaceOnce(src,"accent = '#cd9256'","accent = '"+p.tertiary+"'");
+  const fixed=between(src,"const dark = config.theme === 'dark',","const ns = ");
+  src=replaceOnce(src,fixed,`const ink='var(--md-original-ink)', paper='var(--md-original-paper)', accent='var(--md-original-accent)';
+function refreshInk(){
+ const paints=originalInk(config.theme);
+ for(const role of ['ink','paper','accent'])root.style.setProperty('--md-original-'+role,paints[role]);
+ root.style.backgroundColor=paints.paper;
+}
+`);
+  src=replaceOnce(src,'root.style.backgroundColor = paper;', 'refreshInk();');
+  src=replaceOnce(src,'height, fill: paper }), nested);','height, fill: originalInk(config.theme).paper }), nested);');
+  if(id==='sphere')src=replaceOnce(src,'JSON.stringify([p.azimuth,p.elevation,p.material])','JSON.stringify([config.theme,p.azimuth,p.elevation,p.material])');
   // Validate host edits before preparing geometry or mutating status/history.
-  src=replaceOnce(src,'const api = { ...cues?.api,','const api = { ...cues?.api, busy:()=>!!active,');
+  src=replaceOnce(src,'const api = { ...cues?.api,',`const api = { ...cues?.api, busy:()=>!!active,
+ refreshTheme(){refreshInk();return apply(copy(),{force:true})},`);
  }
- if(src.includes('exports.mountSvg = mountSvg;')||src.includes('exports.svg = svg;')){
-  if(p.ink)src=replaceOnce(src,"dark ? '#ededed' : '#202020'","'"+p.ink+"'");
-  if(p.paper)src=replaceOnce(src,"dark ? '#101010' : '#fcfcfc'","'"+p.paper+"'");
-  if(p.muted)src=src.replace("dark ? '#a0a0a0' : '#737373'","'"+p.muted+"'");
+ if(src.includes('exports.svg = svg;')){
+  const fixed=between(src,"const dark = theme === 'dark',","xml = xml.replaceAll");
+  src=replaceOnce(src,fixed,'const {ink,muted,paper}=originalInk(theme);\n');
  }
  return src;
 }
@@ -97,7 +128,7 @@ function buildOriginal(entry,n,factory,design,inline,capture=false,originalFrame
  }
  for(const [,id] of match[2].matchAll(/__load\("([^"]+)"\)/g))include(id);
  include(capture?renderer:player.id);
- const code='const __modules={\n'+[...sources.values()].join(',\n')+'\n};\n'+tail.slice(0,match.index)+
+ const code=originalInk.toString()+'\nconst __modules={\n'+[...sources.values()].join(',\n')+'\n};\n'+tail.slice(0,match.index)+
   'const provider='+match[2]+';\n'+
   (design?.original?.style?'styleOriginal(provider);\n':'')+
   (capture?'const renderNative=__load('+JSON.stringify(renderer)+').svg;\n':'const mountScene=__load('+JSON.stringify(player.id)+').mountSvg;\n');

@@ -30,7 +30,8 @@ for(const name of process.argv.length>2?process.argv.slice(2):['chromium','firef
  let browser;
  const errors=[],requests=[],passed=[];
  try{
-  browser=await pw[name].launch({headless:true,...(name==='chromium'&&process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
+  const executablePath=process.env[name.toUpperCase()+'_PATH'];
+  browser=await pw[name].launch({headless:true,...(executablePath?{executablePath}:{})});
   const context=await browser.newContext({viewport:{width:900,height:680}});
   await context.route(/^https?:/,r=>{requests.push(r.request().url());return r.abort()});
   const page=await context.newPage();

@@ -2,7 +2,7 @@
 // A sandboxed SVG document receives only a small, versioned message protocol.
 // The core SVG does not depend on this module or on any particular host.
 const channel='math-diagrams/1';
-const commands=new Set(['snapshot','historyState','reset','undo','redo','fit','zoomIn','zoomOut','exportSVG','applyPreset','setParameters']);
+const commands=new Set(['snapshot','historyState','reset','undo','redo','fit','zoomIn','zoomOut','exportSVG','applyPreset','setParameters','setTheme']);
 let sequence=0;
 export function mountDiagram(container,artifact,{timeout=12000,title,autoSize=true}={}){
  if(!container?.ownerDocument||typeof container.append!=='function')throw TypeError('Expected a DOM container');
@@ -46,5 +46,5 @@ export function mountDiagram(container,artifact,{timeout=12000,title,autoSize=tr
  win.addEventListener('message',receive);frame.src=url;container.append(frame);
  poll=win.setInterval(probe,60);deadline=win.setTimeout(()=>{win.clearInterval(poll);rejectReady(Error('SVG scripting is unavailable in this host or initialization timed out. Use the static SVG fallback.'));},timeout);probe();
  return Object.freeze({element:frame,ready,call,destroy,
-  snapshot:()=>call('snapshot'),historyState:()=>call('historyState'),reset:()=>call('reset'),undo:()=>call('undo'),redo:()=>call('redo'),fit:()=>call('fit'),zoomIn:()=>call('zoomIn'),zoomOut:()=>call('zoomOut'),exportSVG:()=>call('exportSVG'),applyPreset:name=>call('applyPreset',name),setParameters:patch=>call('setParameters',patch)});
+  snapshot:()=>call('snapshot'),historyState:()=>call('historyState'),reset:()=>call('reset'),undo:()=>call('undo'),redo:()=>call('redo'),fit:()=>call('fit'),zoomIn:()=>call('zoomIn'),zoomOut:()=>call('zoomOut'),exportSVG:()=>call('exportSVG'),applyPreset:name=>call('applyPreset',name),setParameters:patch=>call('setParameters',patch),setTheme:theme=>call('setTheme',theme)});
 }

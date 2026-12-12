@@ -1,4 +1,4 @@
-# Math Diagrams 1.0
+# Math Diagrams 1.1
 
 Create a single mathematical illustration that can run offline. Give the compiler a JSON specification and a separate design profile, or draw an SVG directly with the same profile. The resulting illustration can run in any viewer that supports its SVG scripting and DOM features. An image viewer shows the initial drawing.
 
@@ -13,11 +13,11 @@ node generate-cli.cjs generate examples/projection.json technical.svg examples/s
 
 Open the two SVG files as documents in a browser. Drag the vector tip or rotate the line. The dashed residual stays perpendicular in both designs. The two commands read the same mathematical specification.
 
-For the offline collection, run `npm run gallery` from a source checkout with Python 3 available. Open `output/gallery/Math-Diagrams.html`, click the title to choose an example, and use the download icon for its original standalone SVG. The collection includes 42 examples and 120 files. The four directly authored examples use their own light designs. The ten configurable examples include three profiles in both themes. The other 28 offer both themes. Changing the theme restarts the 24 older studies that lack parameter editing.
+For the offline collection, run `npm run gallery` from a source checkout with Python 3 available. Open `output/gallery/Math-Diagrams.html`, click the title to choose an example, and use the download icon for its original standalone SVG. The collection includes 42 examples and 120 files. The four directly authored examples use their own light designs. The ten configurable examples include three profiles in both themes. The other 28 offer both themes. Every compiled illustration supports in-place theme changes without resetting its mathematical state, viewport or undo/redo history. Directly authored illustrations keep their own theme behavior.
 
 ## Install in another project
 
-Run `npm pack --ignore-scripts` from this directory. In your application, run `npm install /path/to/math-diagrams-single-1.0.0.tgz`. The package is private and distributed from source. It includes the CLI, profile schema, standalone examples, authoring skill and host adapters. Use a checkout for the test suites and gallery builder.
+Run `npm pack --ignore-scripts` from this directory. In your application, run `npm install /path/to/math-diagrams-single-1.1.0.tgz`. The package is private and distributed from source. It includes the CLI, profile schema, standalone examples, authoring skill and host adapters. Use a checkout for the test suites and gallery builder.
 
 ```js
 const {generateDiagram} = require('math-diagrams-single')

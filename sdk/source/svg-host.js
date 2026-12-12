@@ -95,7 +95,25 @@ function mountPortable(root,demo,config){
   player.action(name,value);
   return snapshot();
  }
- const api=Object.freeze({version:1,id:demo.id,snapshot,exportSVG,reset:()=>action('reset'),undo:()=>action('undo'),redo:()=>action('redo'),fit:()=>action('fit'),zoomIn:()=>action('in'),zoomOut:()=>action('out'),
+ // Theme belongs to the host. It must never add a mathematical history entry.
+ function setTheme(theme){
+  if(dead)throw Error('Destroyed diagram');
+  if(theme!=='light'&&theme!=='dark')throw RangeError('Expected light or dark theme');
+  if(config.theme===theme)return snapshot();
+  if(player.busy?.())throw Error('Finish the current gesture before changing themes');
+  config.theme=theme;
+  root.dataset.theme=theme;
+  root.style.colorScheme=theme;
+  Object.assign(colors,theme==='dark'?darkColors:lightColors);
+  if(design){design.theme=theme;Object.assign(design.colors,colors)}
+  paper.setAttribute('fill',colors.paper);
+  readout.setAttribute('fill',colors.ink);
+  // Equal text and equal links can still need a different paint.
+  last='';
+  player.action('theme',theme);
+  return snapshot();
+ }
+ const api=Object.freeze({version:1,id:demo.id,snapshot,exportSVG,setTheme,reset:()=>action('reset'),undo:()=>action('undo'),redo:()=>action('redo'),fit:()=>action('fit'),zoomIn:()=>action('in'),zoomOut:()=>action('out'),
   historyState:()=>player.historyState(),
   ...(native||demo.validate?{setParameters(patch){if(dead)throw Error('Destroyed diagram');player.setParameters(patch);return snapshot()}}:{}),
   applyPreset(name){const p=demo.presets?.find(x=>x[0]===name);if(!p)throw RangeError('Unknown preset '+name);return action('preset',p[1])},
@@ -113,10 +131,10 @@ function installPortableBridge(root,api){
  const controller=new AbortController();
  root.addEventListener('md-portable-destroy',()=>controller.abort(),{once:true});
  root.addEventListener('md-portable-layout',e=>window.parent.postMessage({channel:'math-diagrams/1',event:'layout',size:e.detail},'*'),{signal:controller.signal});
- const allowed=new Set(['snapshot','historyState','reset','undo','redo','fit','zoomIn','zoomOut','exportSVG','applyPreset','setParameters']);
+ const allowed=new Set(['snapshot','historyState','reset','undo','redo','fit','zoomIn','zoomOut','exportSVG','applyPreset','setParameters','setTheme']);
  window.addEventListener('message',e=>{
   const m=e.data;if(e.source!==window.parent||m?.channel!=='math-diagrams/1'||typeof m.request!=='string'||m.request.length>128||!allowed.has(m.method))return;
-  try{const arg=m.method==='applyPreset'?String(m.argument??''):m.method==='setParameters'?m.argument:undefined;const value=api[m.method](arg);window.parent.postMessage({channel:'math-diagrams/1',request:m.request,value},'*')}
+  try{const arg=m.method==='applyPreset'?String(m.argument??''):(m.method==='setParameters'||m.method==='setTheme')?m.argument:undefined;const value=api[m.method](arg);window.parent.postMessage({channel:'math-diagrams/1',request:m.request,value},'*')}
   catch(err){window.parent.postMessage({channel:'math-diagrams/1',request:m.request,error:String(err.message||err).slice(0,240)},'*')}
  },{signal:controller.signal});
 }

@@ -7,7 +7,8 @@ const dir=new URL('./output/gallery/',import.meta.url);
 const cases=JSON.parse(readFileSync(new URL('examples/index.json',dir)));
 const reports={};
 for(const name of process.argv.length>2?process.argv.slice(2):['chromium','firefox','webkit']){
- const b=await pw[name].launch({headless:true}),errors=[],report=reports[name]={version:b.version(),errors,checked:0,downloaded:0};
+ const executablePath=process.env[name.toUpperCase()+'_PATH'];
+ const b=await pw[name].launch({headless:true,...(executablePath?{executablePath}:{})}),errors=[],report=reports[name]={version:b.version(),errors,checked:0,downloaded:0,themeChanges:0};
  try{
  const p=await b.newPage({viewport:{width:1150,height:860},reducedMotion:'reduce'});
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(5000);
@@ -16,7 +17,8 @@ for(const name of process.argv.length>2?process.argv.slice(2):['chromium','firef
  async function capture(label){if(name==='chromium')await p.screenshot({path:new URL(label+'.png',dir).pathname})}
  await capture('desktop');
  assert(await p.locator('#menu-icon').isVisible());
- assert.equal(await p.locator('#menu option').count(),42,JSON.stringify(errors));
+ const samplesCount=await p.locator('#menu option').count();
+ assert.equal(samplesCount,42,JSON.stringify(errors));
  const check=async()=>{
   const r=await p.evaluate(()=>({file:current.file,ok:!!active?.api&&!!active.api.snapshot()&&document.getElementById('status').hidden,width:document.documentElement.scrollWidth,viewport:innerWidth}));
   assert(r.ok&&r.width<=r.viewport+1,JSON.stringify(r));return r.file;
@@ -35,6 +37,8 @@ for(const name of process.argv.length>2?process.argv.slice(2):['chromium','firef
  await p.locator('#theme').click();
  assert.deepEqual(await p.evaluate(()=>active.api.snapshot().parameters),params);
  await capture('dark');
+ assert.equal(await check(),'orthogonal-components-technical-dark.svg');
+ await download();
  await p.locator('#theme').click();await p.getByText('Default',{exact:true}).click();
  await p.setViewportSize({width:390,height:790});
  await p.locator('#next').click();await check();await capture('mobile');
@@ -46,16 +50,63 @@ for(const name of process.argv.length>2?process.argv.slice(2):['chromium','firef
    for(let j=0;j<n;j++){
      await p.evaluate(j=>{const v=samples[pos].renders[j];style=v.style;dark=v.theme==='dark';show(pos)},j);
      const file=await check();assert.equal(file,cases[report.checked].file);report.checked++;
-     const previous=await p.evaluate(()=>active.api.setParameters?active.api.snapshot().parameters:null);
-     if(previous){
+     if(n>1){
+       const previous=await p.evaluate(()=>{
+         const api=active.api;
+         window.lastView=active;
+         api.zoomIn();api.zoomIn();api.undo();
+         return {state:api.snapshot(),history:api.historyState(),style:current.style};
+       });
+       assert.equal(previous.state.theme,cases[report.checked-1].theme);
+       assert.equal(previous.history.redo,1);
        await p.locator('#theme').click();
-       assert.deepEqual(await p.evaluate(()=>active.api.snapshot().parameters),previous);
-     }else if(n===1){
+       const nextTheme=previous.state.theme==='light'?'dark':'light';
+       const next=await p.evaluate(()=>({
+          same:active===window.lastView,state:active.api.snapshot(),history:active.api.historyState(),style:current.style,
+          file:current.file,theme:document.documentElement.classList.contains('dark')?'dark':'light'
+       }));
+       assert(next.same,file);
+       assert.deepEqual(next.state,{...previous.state,theme:nextTheme},file);
+       assert.deepEqual(next.history,previous.history,file);
+       assert.equal(next.style,previous.style,file);
+       assert.equal(next.theme,nextTheme);
+       assert.equal(next.file,file.replace(/-(light|dark)\.svg$/,'-'+nextTheme+'.svg'));
+       report.themeChanges++;
+     }else{
        assert(await p.locator('#canvas-slot .authored svg').first().isVisible());
      }
    }
  }
  assert.equal(report.checked,cases.length);
+ assert.equal(report.themeChanges,116);
+ // All titles and navigation controls must fit representative phone widths,
+ // including the WebKit regression at 320px. Exercise both available themes.
+ const sizes=[{width:320,height:640},{width:360,height:800},{width:390,height:844},{width:844,height:390}];
+ report.extraViewportChecks=0;
+ report.viewportSizes=sizes.map(s=>s.width+'x'+s.height);
+ for(const size of sizes){
+   await p.setViewportSize(size);
+   for(let i=0;i<samplesCount;i++){
+     await p.selectOption('#menu',String(i));
+     const themes=await p.evaluate(()=>new Set(samples[pos].renders.map(r=>r.theme)).size);
+     for(let j=0;j<themes;j++){
+       if(j)await p.locator('#theme').click();
+       const visible=await p.evaluate(()=>{
+         const range=document.createRange();
+         range.selectNodeContents(document.getElementById('figure-title'));
+         const menuIcon=document.getElementById('menu-icon').getBoundingClientRect();
+         const within=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=-1&&r.right<=innerWidth+1};
+         return [...range.getClientRects()].every(r=>r.left>=0&&r.right<=menuIcon.left+1)
+           &&within(document.getElementById('menu-icon'))
+           &&within(document.getElementById('menu'))
+           &&[...document.querySelectorAll('header button:not([hidden])')].every(within);
+       });
+       assert(visible,'Clipped title or controls for example '+(i+1)+' at '+size.width);
+       await check();
+       report.extraViewportChecks++;
+     }
+   }
+ }
  assert.deepEqual(errors,[]);
  const staticPage=await b.newPage({javaScriptEnabled:false});
  await staticPage.goto(new URL('Math-Diagrams.html',dir).href);

@@ -46,7 +46,7 @@ function buildPortable(entry,options,toolkit){
  const n=native?nativeIndex[entry.id]:null,original=native?read('native/'+entry.id+'-poster.svg'):null;
  const styleCode=design?.original?.style?read('original-style.js')+'\n':'';
  const originalFrame=native&&theme==='light'&&entry.preset==null&&quality==='full';
- const stockPoster=originalFrame&&!styleCode;
+ const stockPoster=originalFrame&&!design?.original?.styledPoster;
  let config={id:entry.id,theme},nativeSource='',liveFactories=0;
  if(native){config=JSON.parse(decode(original.match(/<metadata id="md-config">([\s\S]*?)<\/metadata>/)[1]));config.theme=theme;config.continuousDrag=true;
   if(config.timeline)throw Error('Unexpected timeline on original recipe');

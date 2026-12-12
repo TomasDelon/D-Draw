@@ -18,7 +18,11 @@ function compiled(input,hint,profiles=true,label){
  const renders=[];
  for(const [style,profile] of presets)for(const theme of ['light','dark']){
   const opt={theme,profile,mode:'compiled'};
-  const item=sdk.generateDiagram(input,{...opt,format:'inline-svg'}),svg=sdk.generateDiagram(input,opt).svg;
+  // One initializer drives both themes. Keep both original standalone downloads
+  // and posters, so startup does not require evaluating downloaded SVG code.
+  const item=sdk.generateDiagram(input,{...opt,format:theme==='light'?'inline-svg':'static-svg'});
+  const svg=sdk.generateDiagram(input,opt).svg;
+  if(!svg.startsWith(item.svg.slice(0,-6)))throw Error('Unexpected poster prefix for '+item.id);
   const file=item.id+'-'+style.toLowerCase()+'-'+theme+'.svg';
   store(file,svg,'compiled',theme,item.title);
   renders.push({style,theme,file,svg,css:item.css,init:item.initializer,length:item.svg.length});

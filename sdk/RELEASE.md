@@ -1,8 +1,14 @@
-# Math Diagrams 1.0.0
+# Math Diagrams 1.1.0
 
 The public distribution is the SDK source tree. The installable package can be built locally. No registry publication is required.
 
-## What changed
+## Changes since 1.0.0
+
+- All compiled illustrations now switch themes in place, including the original four renderers and the 24 retained studies. Parameters, viewport and both history stacks survive the change. Static exports use the current theme.
+- The offline gallery reuses one initializer per compiled profile across both themes. Both standalone downloads and initial posters are retained.
+- Responsive title and menu sizing prevents horizontal overflow at 320 px. Expanded regression coverage checks each available theme at four phone and landscape viewport sizes.
+
+## Foundation established in 1.0.0
 
 - **The four originals share the portable host.** The triangle, projection, secant and sphere now support profile changes, validated parameter updates, undo, export, cleanup and inline use. Their specialized drawing code preserves the original MathJax lettering and the sphere's depth ordering.
 - **The deployed compiler has no npm dependencies.** A prebuilt index selects the required recipe code. The package includes a JSON Schema, a CLI for checking layered profiles, the authoring skill and framework-independent host adapters.
@@ -24,7 +30,7 @@ Eight light and dark poster comparisons passed against the recorded originals, w
 
 ## Browser results
 
-The following runs used headless Linux browsers. See [the machine-readable results](evidence/v1.json) in the repository.
+The 1.0 baseline runs used headless Linux browsers. See [the 1.0 baseline results](evidence/v1.json) and the version-specific release evidence in the repository.
 
 | Engine | Cases passed | Load p95 | Pointer event to DOM update p95 | Gallery variants |
 | --- | ---: | ---: | ---: | ---: |
@@ -62,4 +68,4 @@ On a system with multiple browser installations, set `CHROMIUM_PATH` to the Chro
 
 A host may display SVG while blocking all script execution. Provide the static SVG in that case. The inline route needs trusted application JavaScript. The test results apply to the tested browser engines and permissions. They do not certify a specific chat preview, desktop webview or mobile device.
 
-Twenty-four earlier registered studies retain fixed coordinate layouts, vector construction and readout precision. A theme change in the gallery restarts these studies. The four originals preserve fixed glyph outlines and precision. Use a configurable alternative, a data specification or direct SVG for other presentation needs. Structural checks cannot guarantee that arbitrary authored scripts are safe or that the geometry is correct.
+Twenty-four earlier registered studies retain fixed coordinate layouts, vector construction and readout precision. These studies now support live theme changes but retain their existing mathematical editing capabilities. The four originals preserve fixed glyph outlines and precision. Use a configurable alternative, a data specification or direct SVG for other presentation needs. Structural checks cannot guarantee that arbitrary authored scripts are safe or that the geometry is correct.

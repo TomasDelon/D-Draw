@@ -21,7 +21,7 @@ for (const [format, name] of [['interactive-svg','projection.svg'],
 }
 ```
 
-Choose a theme at build time. With theme `auto` the SDK uses `hostTheme` if supplied and light otherwise. For smaller sphere posters, `posterQuality: 'preview'` reduces fallback mesh detail and retains the full live scene. Compressed standalone SVGs use `DecompressionStream` and dynamic script insertion. If the viewer supports plain SVG scripting only, try `compress: false`. For applications that allow trusted JavaScript and block nested documents, see the inline integration guide.
+Choose the initial theme at build time. A mounted compiled illustration can change its theme in place. With theme `auto` the SDK uses `hostTheme` if supplied and light otherwise. For smaller sphere posters, `posterQuality: 'preview'` reduces fallback mesh detail and retains the full live scene. Compressed standalone SVGs use `DecompressionStream` and dynamic script insertion. If the viewer supports plain SVG scripting only, try `compress: false`. For applications that allow trusted JavaScript and block nested documents, see the inline integration guide.
 
 ## Document embedding
 
@@ -59,6 +59,7 @@ The compiled document API is synchronous. The frame adapter returns promises for
 - `setParameters(patch)` edits validated fields on the four original recipes and data specifications. Check for support before calling it. The other 24 registered studies have preset controls.
 - `applyPreset(name)`, `reset()`, `undo()`, `redo()` and `historyState()` manage the state of one diagram.
 - `fit()`, `zoomIn()` and `zoomOut()` change its view.
+- `setTheme('light')` or `setTheme('dark')` repaints the mounted compiled illustration. It preserves parameters, viewport and both history stacks, and does not create an undo entry. The command rejects an active gesture; retry after release. A static poster built before mounting keeps its initial theme, while `exportSVG()` returns the current theme. The frame adapter exposes the same command asynchronously.
 - `exportSVG()` returns a script-free SVG of the current state, including readouts.
 - `destroy()` releases listeners. The frame adapter also removes its frame and revokes the Blob URL.
 

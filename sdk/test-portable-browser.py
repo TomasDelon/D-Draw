@@ -77,6 +77,15 @@ with sync_playwright() as pw:
         init=p.evaluate('Promise.all([A.ready,B.ready])');assert init[0]['theme']=='light' and init[1]['theme']=='dark'
         p.evaluate('A.applyPreset("Right angle")');a,b=p.evaluate('Promise.all([A.snapshot(),B.snapshot()])');assert abs(a['parameters']['a']-math.pi/2)<1e-10;assert b==init[1]
         p.evaluate('A.zoomIn()');assert p.evaluate('A.snapshot()')['viewport']['zoom']>1
+        before,history=p.evaluate('Promise.all([A.snapshot(),A.historyState()])')
+        assert p.evaluate("A.setTheme('dark')")=={**before,'theme':'dark'}
+        assert p.evaluate('A.historyState()')==history and p.evaluate('B.snapshot()')==init[1]
+        assert p.evaluate("A.setTheme('auto').then(()=>false,()=>true)")
+        assert p.evaluate("A.snapshot().then(s=>s.theme)")=='dark'
+        assert p.evaluate("A.undo()")=={**a,'theme':'dark'}
+        assert p.evaluate("A.redo()")=={**before,'theme':'dark'}
+        assert p.evaluate("A.setTheme('light')")==before
+        report['checks'].append('Theme via sandbox bridge preserves parameters, viewport and undo/redo')
         assert p.evaluate("A.element.getAttribute('sandbox')==='allow-scripts'&&A.element.contentDocument===null")
         svg=p.evaluate('A.exportSVG()');assert '<script' not in svg;etree.fromstring(svg.encode());p.evaluate('A.destroy()');assert p.locator('#a iframe').count()==0;assert p.evaluate('B.snapshot()')==init[1]
         p.evaluate('B.destroy()');assert p.locator('iframe').count()==0;p.close();report['checks'].append('Framework-free sandbox mounting, message handshake, independent state, zoom, static export, destroy')

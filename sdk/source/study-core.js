@@ -1,9 +1,14 @@
 const lightColors={ink:'#223238',paper:'#fcfcfc',muted:'#647478',light:'#d9e2e1',blue:'#346ea5',green:'#1c7969',gold:'#bd7431',red:'#b34f42',purple:'#7959a1',none:'none'};
 const darkColors={ink:'#e3e9e7',paper:'#101010',muted:'#a2b3b4',light:'#344247',blue:'#82b7e5',green:'#73c6af',gold:'#e4ae72',red:'#e78d80',purple:'#b8a0e3',none:'none'};
 const design=typeof designProfile==='undefined'?null:designProfile;
-if(design)Object.assign(design.theme==='dark'?darkColors:lightColors,design.colors);
-const colors={...lightColors};
 const aliases={primary:'blue',secondary:'green',tertiary:'gold',quaternary:'purple',warning:'red',grid:'light'};
+// Prepare both palettes once. A live theme switch must update legacy and
+// semantic color names together, even with a single-theme profile override.
+if(design)for(const [theme,palette] of [['light',lightColors],['dark',darkColors]]){
+ Object.assign(palette,design.palette[theme]);
+ for(const [role,key] of Object.entries(aliases))palette[key]=palette[role];
+}
+const colors={...lightColors};
 const color=v=>colors[v]||colors[aliases[v]]||v, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),f=(v,d=2)=>{const s=Number(v).toFixed(d);return (+s===0?s.replace(/^-/,''):s).replace('-','−')};
 function dist(p,q){return Math.hypot(p[0]-q[0],p[1]-q[1])}
 function lineDistance([x,y],[a,b],[c,d]){
