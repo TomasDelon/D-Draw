@@ -1,5 +1,7 @@
 # Math Diagrams
 
+[Interactive SVG alpha.8 and the exploration gallery](docs/INTERACTIVE-ALPHA8.md)
+
 [Interactive SVG alpha.7](docs/INTERACTIVE-ALPHA7.md) · [Interactive HTML examples](docs/alpha7-evidence/interactive-examples.html) · [Selective compilation](docs/SELECTIVE-RECIPES.md) · [Alpha.6 results](docs/INTERACTIVE-ALPHA6.md) · [Object interactions](docs/OBJECT-INTERACTIONS.md) · [Alpha.5 results](docs/INTERACTIVE-ALPHA5.md) · [Interactive SVG research alpha](docs/INTERACTIVE-SVG.md) · [Alpha.4 results](docs/INTERACTIVE-ALPHA4.md) · [Alpha.3 results](docs/INTERACTIVE-ALPHA3.md) · [AI authoring guide](docs/AI-AUTHORING.md) · [Custom recipe authoring](docs/CUSTOM-RECIPES.md) · [Handles](docs/HANDLES.md) · [Timelines](docs/TIMELINES.md)
 
 [Roadmap](ROADMAP.md) · [First sprint](docs/FIRST-SPRINT.md) · [24 subject work packages](docs/COVERAGE.md) · [Verification](docs/BASELINE.md)

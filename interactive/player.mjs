@@ -5,6 +5,7 @@ import {describeHandles,handlePatch,constrainPatch,snap} from './handles.mjs';
 import {createTimeline} from './timeline.mjs';
 import {planInteraction,cycleStep,progressForValue} from './interaction.mjs';
 import {describeObjects,mapObject,objectPatch,closestRegionPoint} from './objects.mjs';
+import {discovery} from './discovery.mjs';
 import {objectLayer} from './object-layer.mjs';
 const NS='http://www.w3.org/2000/svg';
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -14,7 +15,7 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
   Object.assign(initial,config.params);
   const mode=config.interaction??'toolbar', minimal=mode==='minimal';
   const clickStep=minimal?config.clickStep:undefined;
-  let motion,layoutReady=false,preferredHandle,pointerFocus=false;
+  let motion,layoutReady=false,preferredHandle;
   let plan={parameters:config.controls,timeline:!!config.timeline};
   let state={params:initial,zoom:1,offset:[0,0],...(config.timeline?{progress:0}:{})},scene,displayedPreview=false;
   const original=JSON.stringify(state);
@@ -34,8 +35,6 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
   if(minimal){
     viewport.style.outline='none';viewport.style.outlineOffset='-1px';
     viewport.style.setProperty('-webkit-tap-highlight-color','transparent');
-    bind(viewport,'focus',()=>{if(!pointerFocus)viewport.style.outline='1px dashed '+accent});
-    bind(viewport,'blur',()=>{pointerFocus=false;viewport.style.outline='none'});
   }
   const art=ns('g',{id:'md-art','pointer-events':'none'}),handles=ns('g',{id:'md-handles'});
   const targets=ns('g',{'aria-hidden':'true'});
@@ -153,12 +152,7 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
         const target=ns('circle',{'data-handle':k,fill:'transparent','pointer-events':'all',cursor:'grab','aria-hidden':'true'});
         if(minimal){
           attr(el,{fill:accent,'fill-opacity':.10,stroke:accent});el.style.outline='none';
-          const highlight=()=>{el.setAttribute('data-md-highlight','');showHandles()};
-          const normal=()=>{el.removeAttribute('data-md-highlight');showHandles()};
-          el.addEventListener('focus',()=>{selectParameter(k);highlight()});
-          el.addEventListener('blur',normal);
-          target.addEventListener('pointerenter',highlight);
-          target.addEventListener('pointerleave',()=>{if(doc.activeElement!==el)normal()});
+          el.addEventListener('focus',()=>selectParameter(k));
         }
         targets.append(target);handles.append(el);handleElements.set(k,el);hitElements.set(k,target);
       }
@@ -208,7 +202,9 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
       root.setAttribute('data-md-quality',displayedPreview?'preview':'full');
       state=next;error='';displayView();updatePlan();motion?.refresh();
       if(recordChange)record(before);
-      showControls();root.setAttribute('data-md-state',JSON.stringify(state));return true;
+      showControls();root.setAttribute('data-md-state',JSON.stringify(state));
+      if(root.mathDiagrams)root.dispatchEvent(new CustomEvent('md-change',{detail:snapshot()}));
+      return true;
     } catch(e){report(String(e.message||e).slice(0,92));return false}
   }
   function alignUserProgress(next){
@@ -255,7 +251,7 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     const grab=hnd&&(obj?.grab==='nearest'?closestRegionPoint(obj,pointer):hnd.at);
     active={type,key,objectId,id:e.pointerId,before:copy(),start:coords(e,root),pointer,client:[e.clientX,e.clientY],moved:false,wasPlaying,shift:e.shiftKey,offset:grab?pointer.map((v,i)=>v-grab[i]):[0,0]};
     if(minimal&&type!=='slider'){
-      pointerFocus=true;viewport.style.outline='none';
+      cues.start(active);
       if(type==='object')objects.focus(objectId,true);
       else (key?handleElements.get(key):viewport)?.focus({preventScroll:true});
     }
@@ -283,6 +279,7 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
       }
     }
     updatePlan();showHandles();
+    if(a.type!=='slider')cues?.end(e,cancel);
   }
   for(const el of [track,viewport]){
     bind(el,'pointerup',e=>finish(e));
@@ -290,24 +287,10 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     bind(el,'lostpointercapture',e=>{if(e.target===el)finish(e,true)});
   }
   function pair(){const [a,b]=[...pointers.values()];if(!a||!b)return null;return {distance:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),center:{clientX:(a.clientX+b.clientX)/2,clientY:(a.clientY+b.clientY)/2}}}
-  bind(viewport,'pointerdown',e=>{
-    if(active?.type==='slider'||e.button>0)return;
-    if(e.pointerType==='touch'){
-      pointers.set(e.pointerId,{clientX:e.clientX,clientY:e.clientY});
-      if(pointers.size===2){flush();const p=pair();active={type:'pinch',id:e.pointerId,before:active?.before??copy(),base:copy(),distance:p.distance,anchor:coords(p.center)};viewport.setPointerCapture(e.pointerId);e.preventDefault();return}
-      if(pointers.size>2){e.preventDefault();return}
-    }
-    let key=e.target.getAttribute?.('data-handle');
-    const regionId=minimal?e.target.getAttribute?.('data-md-object'):null;
-    if(!key&&regionId){
-      const o=objects.pick(coords(e),regionId);
-      if(o){
-        objects.hover(o.id);
-        if(o.drag!==undefined){begin(e,'handle',o.drag,o.id);return}
-        if(o.patch){begin(e,'object',undefined,o.id);return}
-        // Inspect-only regions do not block panning or orbit.
-      }
-    }
+  function locate(e,target=e.target){
+    let key=target.getAttribute?.('data-handle')??undefined;
+    const id=minimal&&target.getAttribute?.('data-md-object');
+    if(!key&&id)return {objectId:objects.pick(coords(e),id)?.id};
     // Coincident tips can be separated by selecting either column first.
     // For nearby targets choose the closest, independent of SVG paint order.
     if(key){
@@ -316,29 +299,56 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
       const best=candidates.find(({h,d})=>d<candidates[0].d+.001&&(h.parameters??[h.parameter]).includes(selectedName));
       key=(best??candidates[0]).h.parameter;
     }
-    begin(e,key?'handle':canOrbit&&!(minimal&&e.shiftKey)?'orbit':'pan',key);
+    return {key};
+  }
+  const cues=minimal?discovery({root,viewport,ns,attr,bind,ink,paper,accent,props,objects,handles:handleElements,
+    locate,coords,showHandles,scene:()=>scene,busy:()=>!!active,cleanups}):null;
+  bind(doc.defaultView,'blur',()=>{
+    if(active)finish({pointerId:active.id},true);
+    cues?.clear();
+  });
+  bind(viewport,'pointerdown',e=>{
+    if(active?.type==='slider'||e.button>0)return;
+    if(e.pointerType==='touch'){
+      pointers.set(e.pointerId,{clientX:e.clientX,clientY:e.clientY});
+      if(pointers.size===2){flush();const p=pair();active={type:'pinch',id:e.pointerId,before:active?.before??copy(),base:copy(),distance:p.distance,anchor:coords(p.center)};cues?.start(active);viewport.setPointerCapture(e.pointerId);e.preventDefault();return}
+      if(pointers.size>2){e.preventDefault();return}
+    }
+    const {key,objectId}=locate(e),o=objectId&&objects.get(objectId);
+    if(o?.drag!==undefined){begin(e,'handle',o.drag,o.id);return}
+    if(o?.patch){begin(e,'object',undefined,o.id);return}
+    // Inspect-only regions do not block panning or orbit.
+    begin(e,key?'handle':canOrbit&&!(minimal&&e.shiftKey)?'orbit':'pan',key,objectId);
   });
   bind(viewport,'pointermove',e=>{
     if(pointers.has(e.pointerId))pointers.set(e.pointerId,{clientX:e.clientX,clientY:e.clientY});
     if(active?.type==='pinch'){const p=pair();if(p)queue(zoomed(p.distance/active.distance,active.anchor,active.base));return}
-    if(!active){
-      const id=e.target.getAttribute?.('data-md-object');
-      objects.hover(minimal&&id?objects.pick(coords(e),id)?.id:undefined);return;
-    }
+    if(!active){cues?.hover(e);return}
     if(active.id!==e.pointerId||active.type==='slider')return;
     const a=active,n=copy(),[px,py]=coords(e,root),dx=px-a.start[0],dy=py-a.start[1];
     if(Math.hypot(e.clientX-a.client[0],e.clientY-a.client[1])>=6)a.moved=true;
     if(a.type==='object'||(minimal&&!a.moved&&a.type!=='handle'))return;
     if(a.type==='handle'){
       const hnd=scene.handles?.find(h=>h.parameter===a.key);if(!hnd)return;
-      try{Object.assign(n.params,handlePatch(hnd,coords(e).map((v,i)=>v-a.offset[i]),props))}
+      try{
+        const point=coords(e).map((v,i)=>v-a.offset[i]);
+        if(!cues)Object.assign(n.params,handlePatch(hnd,point,props));
+        else {
+          // Measure attraction before step rounding. Geometry constraints have
+          // final say, including for anchors that fall between two grid steps.
+          let raw;
+          const input={...hnd,constrain:undefined,fromPoint:p=>(raw=hnd.fromPoint(p))};
+          const patch=handlePatch(input,point,props);
+          cues.snap(patch,raw,e.altKey);
+          Object.assign(n.params,constrainPatch({handles:[hnd]},patch,props));
+        }
+      }
       catch(error){report(error.message);return}
     }
     else if(a.type==='orbit'){n.params.azimuth=snap(((a.before.params.azimuth-dx*.012+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,props.azimuth);n.params.elevation=snap(a.before.params.elevation+dy*.01,props.elevation)}
     else if(n.zoom>1)n.offset=a.before.offset.map((v,i)=>clamp(v-(i?dy:dx)/n.zoom,-(i?h:w)/2,(i?h:w)/2));
     queue(alignUserProgress(n));
   });
-  bind(viewport,'pointerleave',()=>objects.hover(undefined));
   function activateObject(id){
     const o=objects.get(id),patch=o&&objectPatch(o,state.params);
     if(patch)set(patch);
@@ -361,7 +371,6 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
     else if(e.key==='Home'||e.key==='End'){const p=props[k];adjust(k,p.enum?(e.key==='Home'?0:p.enum.length-1):e.key==='Home'?p.minimum:p.maximum);e.preventDefault()}
   });
   bind(viewport,'keydown',e=>{
-    if(minimal&&e.target===viewport){pointerFocus=false;viewport.style.outline='1px dashed '+accent}
     const k=e.target.getAttribute?.('data-handle'),d=e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:e.key==='ArrowRight'||e.key==='ArrowUp'?1:0;
     if(minimal&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){
       e.shiftKey?redo():undo();e.preventDefault();return;
@@ -445,7 +454,7 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
       ns('rect',{x,y,width,height,fill:paper}),nested);
     return new XMLSerializer().serializeToString(outer);
   }
-  const api={timeline:motion.api,snapshot:()=>{flush();return snapshot()},set,reset,undo,redo,exportSVG,restore(saved){
+  const api={...cues?.api,historyState:()=>({undo:history.length,redo:future.length}),timeline:motion.api,snapshot:()=>{flush();return snapshot()},set,reset,undo,redo,exportSVG,restore(saved){
     motion.pause();flush();if(!saved||saved.id!==config.id||saved.version!==config.version||saved.theme!==config.theme||!Number.isFinite(saved.zoom)||saved.zoom<1||saved.zoom>6||!Array.isArray(saved.offset)||saved.offset.length!==2||!saved.offset.every(Number.isFinite)||!saved.params||typeof saved.params!=='object'||Array.isArray(saved.params))return false;
     if(saved.offset.some((v,i)=>Math.abs(v)>(i?h:w)/2)||Object.keys(saved.params).sort().join()!==Object.keys(initial).sort().join())return false;
     const progress=saved.progress??0;

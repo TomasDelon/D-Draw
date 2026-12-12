@@ -1,0 +1,17 @@
+{
+  "engine": "firefox",
+  "version": "151.0",
+  "diagrams": 28,
+  "presets": 112,
+  "actions": [
+    "idle, hover, delayed cue, drag beyond border, undo and redo",
+    "keyboard activation and arrow adjustment",
+    "sphere equation ↔ plane and polar fallback",
+    "all diagrams, presets, detail thresholds and pointer input",
+    "right-angle snap, Alt bypass and clean SVG export",
+    "phone width, list and search",
+    "touch reveal, first tap, timeout and reduced motion"
+  ],
+  "errors": [],
+  "network": []
+}

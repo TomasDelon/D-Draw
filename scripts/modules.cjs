@@ -5,6 +5,24 @@ let ts;
 try { ts = require('typescript') }
 catch { ts = require(path.join(cp.execFileSync('npm', ['root','-g'], {encoding:'utf8'}).trim(),'typescript')) }
 const root = path.resolve(__dirname,'..');
+// Trim emitted indentation in browser modules without touching literal content.
+// Preserve newlines (including automatic semicolon insertion) and template raw bytes.
+function compactIndentation(js) {
+  if (!js.includes('`') && !js.includes('\\\n')) return js.replace(/^ +/gm,'');
+  const file=ts.createSourceFile('module.js',js,ts.ScriptTarget.ES2022);
+  const spans=[];
+  function visit(n) {
+    if (ts.isStringLiteralLike(n) || ts.isTemplateExpression(n)) spans.push([n.getStart(file),n.end]);
+    else ts.forEachChild(n,visit);
+  }
+  visit(file);
+  let offset=0, out='';
+  for(const [a,b] of spans){
+    out+=js.slice(offset,a).replace(/^ +/gm,'')+js.slice(a,b);
+    offset=b;
+  }
+  return out+js.slice(offset).replace(/^ +/gm,'');
+}
 function collect(entries,browser,{sources=new Map()}={}) {
   const modules=new Map(),visiting=new Set();
   function walk(id) {
@@ -20,10 +38,10 @@ function collect(entries,browser,{sources=new Map()}={}) {
       else throw Error('Unsupported dependency '+s+' in '+id);
     }
     const result=ts.transpileModule(src,{fileName:id.replace(/\.mjs$/,'.js'),reportDiagnostics:true,
-      compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,ignoreDeprecations:'6.0',esModuleInterop:false,removeComments:false}});
+      compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,ignoreDeprecations:'6.0',esModuleInterop:false,removeComments:browser}});
     const error=result.diagnostics?.find(d=>d.category===ts.DiagnosticCategory.Error);
     if(error)throw SyntaxError(id+': '+ts.flattenDiagnosticMessageText(error.messageText,'\n'));
-    modules.set(id,{out:result.outputText,deps});visiting.delete(id);
+    modules.set(id,{out:browser?compactIndentation(result.outputText):result.outputText,deps});visiting.delete(id);
   }
   entries.forEach(walk);
   return modules;

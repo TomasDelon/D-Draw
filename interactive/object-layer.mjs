@@ -27,7 +27,7 @@ export function objectLayer({ns,attr,accent}){
       if(!entry){
         const group=ns('g'),highlight=ns(tag,{fill:'none',stroke:accent,'stroke-linejoin':'round','stroke-linecap':'round','pointer-events':'none'});
         const target=ns(tag,{id:'md-object-'+o.id,'data-md-object':o.id,stroke:'transparent','stroke-linejoin':'round','stroke-linecap':'round'});
-        const title=ns('title');target.append(title);
+        const title=ns('title'),info=ns('metadata');info.append(title);target.append(info);
         target.style.outline='none';target.style.setProperty('-webkit-tap-highlight-color','transparent');
         target.addEventListener('focus',()=>{focused=o.id;paint()});
         target.addEventListener('blur',()=>{if(focused===o.id)focused=undefined;paint()});
