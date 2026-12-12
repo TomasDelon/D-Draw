@@ -1,0 +1,15 @@
+{
+  "mode": "auto",
+  "profiles": {
+    "application": {
+      "palette": {
+        "light": {"primary": "#315b91", "secondary": "#426e58", "tertiary": "#996238", "grid": "#d8e0e6"},
+        "dark": {"primary": "#83b1ed", "secondary": "#8bc5a2", "tertiary": "#e6b07f", "grid": "#36444e"}
+      },
+      "grid": "always", "axes": "always", "ticks": "always",
+      "typography": {"text": "sans", "math": "serif"},
+      "vectors": {"arrowhead": "filled"}
+    }
+  },
+  "theme": "light"
+}

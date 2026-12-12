@@ -1,0 +1,27 @@
+{
+ "schemaVersion":1,"kind":"construction","id":"triangle-altitudes-configured","title":"Three altitudes",
+ "viewport":{"x":[-1,5],"y":[-0.8,4.2]},
+ "points":[
+  {"id":"A","type":"fixed","at":[0,0],"labelSide":"left"},
+  {"id":"B","type":"fixed","at":[4,0],"labelSide":"right"},
+  {"id":"C","type":"free","initial":[1.5,2.6],"domain":{"type":"box","x":[0.6,3.4],"y":[1.3,3.3]},"color":"ink","snap":[[2,2],[2,3],[1.5,1.5]]},
+  {"id":"Ha","type":"projection","point":"A","line":["B","C"],"visible":false},
+  {"id":"Hb","type":"projection","point":"B","line":["C","A"],"visible":false},
+  {"id":"Hc","type":"projection","point":"C","line":["A","B"],"visible":false}
+ ],
+ "shapes":[
+  {"id":"AB","type":"segment","points":["A","B"],"toggle":"AB"},
+  {"id":"BC","type":"segment","points":["B","C"],"toggle":"BC"},
+  {"id":"CA","type":"segment","points":["C","A"],"toggle":"CA"},
+  {"id":"altitude-C","type":"segment","points":["C","Hc"],"color":"tertiary","showWhen":"AB"},
+  {"id":"altitude-A","type":"segment","points":["A","Ha"],"color":"tertiary","showWhen":"BC"},
+  {"id":"altitude-B","type":"segment","points":["B","Hb"],"color":"tertiary","showWhen":"CA"},
+  {"id":"extension-BC","type":"line","points":["B","C"],"color":"muted","dashed":true,"showWhen":"BC"},
+  {"id":"extension-CA","type":"line","points":["C","A"],"color":"muted","dashed":true,"showWhen":"CA"},
+  {"id":"right-C","type":"right-angle","points":["C","Hc","A"],"color":"tertiary","showWhen":"AB"},
+  {"id":"right-A","type":"right-angle","points":["A","Ha","B"],"color":"tertiary","showWhen":"BC"},
+  {"id":"right-B","type":"right-angle","points":["B","Hb","C"],"color":"tertiary","showWhen":"CA"}
+ ],
+ "readouts":[{"kind":"distance","points":["A","B"],"label":"AB","link":"AB"},{"kind":"distance","points":["B","C"],"label":"BC","link":"BC"},{"kind":"distance","points":["C","A"],"label":"CA","link":"CA"},{"kind":"area","points":["A","B","C"],"label":"A","link":"C"}],
+ "presets":[{"name":"Base AB","points":{},"reveal":"AB"},{"name":"Isosceles","points":{"C":[2,2.6]},"reveal":"BC"},{"name":"Right angle","points":{"C":[2,2]},"reveal":"CA"},{"name":"Exterior foot","points":{"C":[1.5,1.3]},"reveal":"BC"}]
+}

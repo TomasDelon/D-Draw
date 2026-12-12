@@ -1,0 +1,10 @@
+{
+  "phase": "single",
+  "checks": [
+    "28 independent outputs in light and dark/mobile"
+  ],
+  "errors": [],
+  "network": [],
+  "renders": 56,
+  "browser": "144.0.7559.96"
+}

@@ -1,0 +1,1118 @@
+{
+  "diagrams": [
+    {
+      "id": "triangle",
+      "presets": [
+        "Base AB",
+        "Isosceles",
+        "Right angle",
+        "Exterior foot"
+      ],
+      "files": {
+        "light": {
+          "bytes": 96804,
+          "posterBytes": 7074,
+          "sourceBytes": 228942,
+          "sha256": "36af6965d653250fecbba2531ecb6a3098dba5679918428dfadda4d00a183f7e",
+          "diagrams": 1,
+          "nativeFactories": 22,
+          "posterQuality": "full",
+          "filename": "triangle-light.svg",
+          "compileMs": 150.12340099999997,
+          "width": 520,
+          "height": 333
+        },
+        "dark": {
+          "bytes": 96803,
+          "posterBytes": 7074,
+          "sourceBytes": 228941,
+          "sha256": "458ff41391ab4b4f169cb17546d2a63339108cb4a24dc924ab9f352e10043e0b",
+          "diagrams": 1,
+          "nativeFactories": 22,
+          "posterQuality": "full",
+          "filename": "triangle-dark.svg",
+          "compileMs": 44.18572699999993,
+          "width": 520,
+          "height": 333
+        }
+      }
+    },
+    {
+      "id": "vector",
+      "presets": [
+        "Parallel",
+        "Perpendicular",
+        "Zero vector",
+        "Negative component"
+      ],
+      "files": {
+        "light": {
+          "bytes": 104071,
+          "posterBytes": 14180,
+          "sourceBytes": 220064,
+          "sha256": "1257a9b5f062afd0a23a86193cd5cf66b7d30232978fbee518f55505853f6cbe",
+          "diagrams": 1,
+          "nativeFactories": 23,
+          "posterQuality": "full",
+          "filename": "vector-light.svg",
+          "compileMs": 43.186278000000016,
+          "width": 520,
+          "height": 333
+        },
+        "dark": {
+          "bytes": 103974,
+          "posterBytes": 14084,
+          "sourceBytes": 220063,
+          "sha256": "f24ea05efd56894769e9c6a4d99425429530ca36578ea342ef76a69f194b1a8d",
+          "diagrams": 1,
+          "nativeFactories": 23,
+          "posterQuality": "full",
+          "filename": "vector-dark.svg",
+          "compileMs": 48.59930799999995,
+          "width": 520,
+          "height": 333
+        }
+      }
+    },
+    {
+      "id": "secant",
+      "presets": [
+        "Wide gap",
+        "Half unit",
+        "Near P",
+        "Closest points"
+      ],
+      "files": {
+        "light": {
+          "bytes": 113050,
+          "posterBytes": 35370,
+          "sourceBytes": 190990,
+          "sha256": "db476573572e47c349fc0cbef8f1f88217d2d82f7807566fd4cc3320ae980a37",
+          "diagrams": 1,
+          "nativeFactories": 18,
+          "posterQuality": "full",
+          "filename": "secant-light.svg",
+          "compileMs": 42.445325000000025,
+          "width": 520,
+          "height": 333
+        },
+        "dark": {
+          "bytes": 113049,
+          "posterBytes": 35370,
+          "sourceBytes": 190989,
+          "sha256": "879eba52ce16405a89e0c473becb7e605cfa3b2dfc0a122beb0dcbf40b503836",
+          "diagrams": 1,
+          "nativeFactories": 18,
+          "posterQuality": "full",
+          "filename": "secant-dark.svg",
+          "compileMs": 56.699589999999944,
+          "width": 520,
+          "height": 333
+        }
+      }
+    },
+    {
+      "id": "sphere",
+      "presets": [
+        "Equator",
+        "Below center",
+        "Above center",
+        "Near the pole",
+        "Top view"
+      ],
+      "files": {
+        "light": {
+          "bytes": 318032,
+          "posterBytes": 239475,
+          "sourceBytes": 272994,
+          "sha256": "ba18b1fb60dd2f847963d3c0f514868d2869a1f8d79469817fe0e13aa863681e",
+          "diagrams": 1,
+          "nativeFactories": 20,
+          "posterQuality": "preview",
+          "filename": "sphere-light.svg",
+          "compileMs": 157.02183000000014,
+          "width": 520,
+          "height": 333
+        },
+        "dark": {
+          "bytes": 318035,
+          "posterBytes": 239475,
+          "sourceBytes": 272993,
+          "sha256": "6f40aae255e918d48b91b87b818872e7f213a0586d87ddbe50252ee5abeae858",
+          "diagrams": 1,
+          "nativeFactories": 20,
+          "posterQuality": "preview",
+          "filename": "sphere-dark.svg",
+          "compileMs": 167.13048000000003,
+          "width": 520,
+          "height": 333
+        }
+      }
+    },
+    {
+      "id": "turn",
+      "presets": [
+        "Acute",
+        "Right angle",
+        "Obtuse",
+        "Opposite"
+      ],
+      "files": {
+        "light": {
+          "bytes": 35440,
+          "posterBytes": 12516,
+          "sourceBytes": 44116,
+          "sha256": "9ac877c7fea131084c5206fb202bc25979b0f1f4358fc4e139c5975a24142693",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "turn-light.svg",
+          "compileMs": 18.625964000000067,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 35440,
+          "posterBytes": 12516,
+          "sourceBytes": 44115,
+          "sha256": "58c80f87101d43a14f152ca5e4acddcfc8a9c8bcde8f754a88f07c6141501644",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "turn-dark.svg",
+          "compileMs": 6.804546999999957,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "intersections",
+      "presets": [
+        "Inside",
+        "Internal touch",
+        "Two crossings",
+        "External touch",
+        "Separate"
+      ],
+      "files": {
+        "light": {
+          "bytes": 25560,
+          "posterBytes": 2598,
+          "sourceBytes": 44279,
+          "sha256": "b0cb77892bcfd15f52fe2bbff2d75d35576ebf197f128332b1024ed9e5d61502",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "intersections-light.svg",
+          "compileMs": 6.729821000000129,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 25560,
+          "posterBytes": 2598,
+          "sourceBytes": 44278,
+          "sha256": "3818a56e21a6503ddb457803634c76e8e450c3f173e3393c7be33a7d7434de90",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "intersections-dark.svg",
+          "compileMs": 7.376350000000002,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "unit-wave",
+      "presets": [
+        "Quarter turn",
+        "Half turn",
+        "Third quadrant",
+        "Cosine"
+      ],
+      "files": {
+        "light": {
+          "bytes": 39103,
+          "posterBytes": 15071,
+          "sourceBytes": 46401,
+          "sha256": "adea69c2a216408e0e5c42bdf02ff2ea6017af8e90841cda03c23aca088054bd",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "unit-wave-light.svg",
+          "compileMs": 20.78233399999999,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 39103,
+          "posterBytes": 15071,
+          "sourceBytes": 46400,
+          "sha256": "4a72a9666f54983983a926c2e9428f89e054aa88a736336c3fe5a2b42e18fcda",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "unit-wave-dark.svg",
+          "compileMs": 6.887759000000187,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "pythagoras",
+      "presets": [
+        "3, 4, 5",
+        "Isosceles",
+        "Long base",
+        "Bare triangle"
+      ],
+      "files": {
+        "light": {
+          "bytes": 26979,
+          "posterBytes": 3975,
+          "sourceBytes": 44563,
+          "sha256": "21f397f368aed2321326523ac061b195fda043fc48e72f6df59b2dbed74aa137",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "pythagoras-light.svg",
+          "compileMs": 6.69298899999967,
+          "width": 640,
+          "height": 427
+        },
+        "dark": {
+          "bytes": 26979,
+          "posterBytes": 3975,
+          "sourceBytes": 44562,
+          "sha256": "b67b540184da2eab4520ed32e198b18cd2faea4f02f0f88982b1414ef20b578d",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "pythagoras-dark.svg",
+          "compileMs": 7.706810000000132,
+          "width": 640,
+          "height": 427
+        }
+      }
+    },
+    {
+      "id": "ellipse-foci",
+      "presets": [
+        "Top",
+        "Circle",
+        "Narrow ellipse",
+        "Vertex"
+      ],
+      "files": {
+        "light": {
+          "bytes": 34866,
+          "posterBytes": 11406,
+          "sourceBytes": 45349,
+          "sha256": "06f720eb7152689a894ff51921c82dee004f7cf5fb90dacfda28343179478d2f",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "ellipse-foci-light.svg",
+          "compileMs": 7.824282999999923,
+          "width": 640,
+          "height": 427
+        },
+        "dark": {
+          "bytes": 34866,
+          "posterBytes": 11406,
+          "sourceBytes": 45348,
+          "sha256": "a32d85d58a68687c2fb31fb57efa1af0413aab9c57142f78efb3a5a03c63e272",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "ellipse-foci-dark.svg",
+          "compileMs": 6.996093000000201,
+          "width": 640,
+          "height": 427
+        }
+      }
+    },
+    {
+      "id": "inscribed",
+      "presets": [
+        "Diameter",
+        "Opposite arc",
+        "Small angle",
+        "Symmetry"
+      ],
+      "files": {
+        "light": {
+          "bytes": 34477,
+          "posterBytes": 11101,
+          "sourceBytes": 45337,
+          "sha256": "190620172ec48ab941be89235b7656c8730d536b3262202f84767cdeb732ad22",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "inscribed-light.svg",
+          "compileMs": 7.058117000000038,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 34477,
+          "posterBytes": 11101,
+          "sourceBytes": 45336,
+          "sha256": "745978a7d887d23913e6687b4029577874c8b4cdb977d7b20611e9150a802878",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "inscribed-dark.svg",
+          "compileMs": 10.063415000000077,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "bezier",
+      "presets": [
+        "Midpoint",
+        "Collinear",
+        "Second half",
+        "Endpoint"
+      ],
+      "files": {
+        "light": {
+          "bytes": 32230,
+          "posterBytes": 8620,
+          "sourceBytes": 45576,
+          "sha256": "29e16a97ec243898c40b963fa2606d6aaa2691aaca046a49c68ad685b6e4b845",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "bezier-light.svg",
+          "compileMs": 12.264160000000174,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 32230,
+          "posterBytes": 8620,
+          "sourceBytes": 45575,
+          "sha256": "f6a8dffe40e7dbdf5f3c40c4de8932328d5971c5fdf6c474e58a0babca433b93",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "bezier-dark.svg",
+          "compileMs": 6.846160999999938,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "determinant",
+      "presets": [
+        "Identity",
+        "Shear",
+        "Coincident",
+        "Reflection",
+        "Zero column"
+      ],
+      "files": {
+        "light": {
+          "bytes": 28324,
+          "posterBytes": 5262,
+          "sourceBytes": 44429,
+          "sha256": "57c8b98b6c549edec66f178812a34a9090aa0492f73a9b77913d0e813e2f14ee",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "determinant-light.svg",
+          "compileMs": 7.24098099999992,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 28320,
+          "posterBytes": 5262,
+          "sourceBytes": 44428,
+          "sha256": "879803077141f42659d0bc91712499e789d97030f364ce0f16046f3a6189b145",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "determinant-dark.svg",
+          "compileMs": 5.929454000000078,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "complex-square",
+      "presets": [
+        "Imaginary unit",
+        "Opposite",
+        "Zero",
+        "Unit circle"
+      ],
+      "files": {
+        "light": {
+          "bytes": 33392,
+          "posterBytes": 10396,
+          "sourceBytes": 44246,
+          "sha256": "45121b5b747bf581ad1d13eb0b506d628ee1d354c71476aac843a55cc4a7fe75",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "complex-square-light.svg",
+          "compileMs": 5.906176999999843,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 33392,
+          "posterBytes": 10396,
+          "sourceBytes": 44245,
+          "sha256": "5038d353fcc4b26aefaab557d26a2644e8b12025831f119a51e708206371284a",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "complex-square-dark.svg",
+          "compileMs": 5.799473999999918,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "slope-map",
+      "presets": [
+        "Falling",
+        "Flat",
+        "Rising"
+      ],
+      "files": {
+        "light": {
+          "bytes": 38748,
+          "posterBytes": 15232,
+          "sourceBytes": 45378,
+          "sha256": "a8018bb71987a6fa968c469e934646fb7d19298cb93eb5bc282006341247d9e3",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "slope-map-light.svg",
+          "compileMs": 8.036707999999635,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 38748,
+          "posterBytes": 15232,
+          "sourceBytes": 45377,
+          "sha256": "a1237cebb7c40e9fac967988b39a0da138526b33883ba3ae67e9c0c1114119e2",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "slope-map-dark.svg",
+          "compileMs": 9.388875999999982,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "accumulation",
+      "presets": [
+        "First half",
+        "Full period",
+        "Unsigned"
+      ],
+      "files": {
+        "light": {
+          "bytes": 43385,
+          "posterBytes": 19505,
+          "sourceBytes": 46044,
+          "sha256": "dc06acfec9f430d65240f9e060facbd894e90e411a58d3b71a3eeeacf9c10ff6",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "accumulation-light.svg",
+          "compileMs": 8.829830000000129,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 43385,
+          "posterBytes": 19505,
+          "sourceBytes": 46043,
+          "sha256": "0b700fb096f0d9a4c8922bc708f07de00e5983ff9b069a9566db0ff4856599ba",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "accumulation-dark.svg",
+          "compileMs": 8.425725000000057,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "riemann",
+      "presets": [
+        "Left, n = 2",
+        "Right, n = 2",
+        "Midpoints",
+        "Fine mesh"
+      ],
+      "files": {
+        "light": {
+          "bytes": 36492,
+          "posterBytes": 13120,
+          "sourceBytes": 45050,
+          "sha256": "0705cb7d42b59f65deae54ffcfdc0d27a0ed2f476a9a7eac06e6318a8e1cde01",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "riemann-light.svg",
+          "compileMs": 7.764936000000034,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 36492,
+          "posterBytes": 13120,
+          "sourceBytes": 45049,
+          "sha256": "5c31ea6ff58dba6a2c0496b2f38ad974ee7413676bd4bb890e5e29d125298d9f",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "riemann-dark.svg",
+          "compileMs": 10.978175000000192,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "cube-shadow",
+      "presets": [
+        "Face on",
+        "Edge on",
+        "Largest shadow",
+        "Above"
+      ],
+      "files": {
+        "light": {
+          "bytes": 29118,
+          "posterBytes": 5048,
+          "sourceBytes": 46258,
+          "sha256": "e807fa69797d9d968590ef53ab24b43a27d2595ff3e787a9c06d106895d1d0ac",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "cube-shadow-light.svg",
+          "compileMs": 31.61513700000023,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 29118,
+          "posterBytes": 5048,
+          "sourceBytes": 46257,
+          "sha256": "0babadb7c6589c23b26dd30d26468187ebfd0b698cea77e599f01062e36ca9e5",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "cube-shadow-dark.svg",
+          "compileMs": 10.847741000000042,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "cube-section",
+      "presets": [
+        "Regular hexagon",
+        "Transition",
+        "Triangle",
+        "Single vertex"
+      ],
+      "files": {
+        "light": {
+          "bytes": 34060,
+          "posterBytes": 9870,
+          "sourceBytes": 46539,
+          "sha256": "ce5c7b696d8dbe446ffb01dea2971a70306165f1c5b36e4dd28cf5d18178c94c",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "cube-section-light.svg",
+          "compileMs": 8.138647999999648,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 34060,
+          "posterBytes": 9870,
+          "sourceBytes": 46538,
+          "sha256": "e5e820fe76333049bd419e9e105d258133dad638dc792ee2723b42f5f80b897b",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "cube-section-dark.svg",
+          "compileMs": 13.369682999999895,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "sphere-point",
+      "presets": [
+        "North pole",
+        "Equator",
+        "Below"
+      ],
+      "files": {
+        "light": {
+          "bytes": 65546,
+          "posterBytes": 41298,
+          "sourceBytes": 46840,
+          "sha256": "69948bf0b9b9fb4dc2712e623f2d261b870a52e4e81aa5846ae44f33dec2db45",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "sphere-point-light.svg",
+          "compileMs": 10.368310000000292,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 65546,
+          "posterBytes": 41298,
+          "sourceBytes": 46839,
+          "sha256": "7d51f4b9c31e873949605b0d25f281b3a3ea26f8cbc209e1a45a3334fdf37390",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "sphere-point-dark.svg",
+          "compileMs": 15.804407000000083,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "helix",
+      "presets": [
+        "First peak",
+        "Second peak",
+        "Side view",
+        "Top view"
+      ],
+      "files": {
+        "light": {
+          "bytes": 57587,
+          "posterBytes": 33631,
+          "sourceBytes": 46073,
+          "sha256": "e50a3879c8e775e37eed37bca1994747ae3793001848e263895594b4b9dc23b4",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "helix-light.svg",
+          "compileMs": 11.501444999999876,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 57587,
+          "posterBytes": 33631,
+          "sourceBytes": 46072,
+          "sha256": "57367fe8bd157aeca88ddce91404ec0ee476145c33b64542aac628b0175b909e",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "helix-dark.svg",
+          "compileMs": 11.615530000000035,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "saddle",
+      "presets": [
+        "Saddle point",
+        "Flat diagonal",
+        "Uphill",
+        "Downhill"
+      ],
+      "files": {
+        "light": {
+          "bytes": 97648,
+          "posterBytes": 73346,
+          "sourceBytes": 46870,
+          "sha256": "47f658fd20bd2bf405b913085fd0076d204f17728e799e0de385fc8549568f0f",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "saddle-light.svg",
+          "compileMs": 13.57387000000017,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 97648,
+          "posterBytes": 73346,
+          "sourceBytes": 46869,
+          "sha256": "596c9bb910c01d9ffeb4aacf27aa5fb593c06d788a1a889f17b7a7d4ee0cf4dc",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "saddle-dark.svg",
+          "compileMs": 14.876066000000264,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "cylinder-path",
+      "presets": [
+        "Same meridian",
+        "Equal paths",
+        "Other side",
+        "From above"
+      ],
+      "files": {
+        "light": {
+          "bytes": 46904,
+          "posterBytes": 22564,
+          "sourceBytes": 46771,
+          "sha256": "6719d2b3da8d0ee2a08a6313c9d54d07c6f8cf366b6413b7225a958f083e9ddc",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "cylinder-path-light.svg",
+          "compileMs": 9.422297999999955,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 46904,
+          "posterBytes": 22564,
+          "sourceBytes": 46770,
+          "sha256": "b6126c7ee9e2b48a01689b096c06f7b97e5cb5d5010227a8e434df4d2ae6c04d",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "cylinder-path-dark.svg",
+          "compileMs": 9.0344869999999,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "line-system",
+      "presets": [
+        "Zero slope",
+        "Parallel",
+        "Coincident",
+        "Off the chart"
+      ],
+      "files": {
+        "light": {
+          "bytes": 33730,
+          "posterBytes": 9548,
+          "sourceBytes": 47021,
+          "sha256": "7eca39fe078074cea45b6179e75b188fd1ed7d92181086260a82ea79a3a76d5a",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "line-system-light.svg",
+          "compileMs": 9.469477000000097,
+          "width": 640,
+          "height": 427
+        },
+        "dark": {
+          "bytes": 33734,
+          "posterBytes": 9548,
+          "sourceBytes": 47020,
+          "sha256": "00fac4a453480ef813706cb34f3c92b383316e98e7044803518e6fa79f98188c",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "line-system-dark.svg",
+          "compileMs": 6.878834999999981,
+          "width": 640,
+          "height": 427
+        }
+      }
+    },
+    {
+      "id": "newton-root",
+      "presets": [
+        "Two-cycle",
+        "Zero slope",
+        "Large step",
+        "Convergence"
+      ],
+      "files": {
+        "light": {
+          "bytes": 39076,
+          "posterBytes": 14432,
+          "sourceBytes": 47696,
+          "sha256": "3e4743ac660b45a7e01c96dfe8b7e0ec47ce31f8dacf27a1795f34f6624dd575",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "newton-root-light.svg",
+          "compileMs": 10.6927969999997,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 39076,
+          "posterBytes": 14432,
+          "sourceBytes": 47695,
+          "sha256": "3b8facd7580e49fafd9ae25e8aea2b3afe41591f07755c24911de8a8712d05ef",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "newton-root-dark.svg",
+          "compileMs": 10.568816999999854,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "binomial",
+      "presets": [
+        "No successes",
+        "12 successes",
+        "At most 4",
+        "At least 9"
+      ],
+      "files": {
+        "light": {
+          "bytes": 35671,
+          "posterBytes": 12131,
+          "sourceBytes": 45369,
+          "sha256": "d77a57dbbb57a911d2ccb24a0710d997e5fbc62a420573eca63230e056cc0934",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "binomial-light.svg",
+          "compileMs": 8.897927999999865,
+          "width": 640,
+          "height": 427
+        },
+        "dark": {
+          "bytes": 35671,
+          "posterBytes": 12131,
+          "sourceBytes": 45368,
+          "sha256": "4702354d02b29380935a6ad74248b27ad8d3f12132975f026613b3899c344c03",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "binomial-dark.svg",
+          "compileMs": 8.020250000000033,
+          "width": 640,
+          "height": 427
+        }
+      }
+    },
+    {
+      "id": "interference",
+      "presets": [
+        "Constructive",
+        "Opposite",
+        "Quarter turn",
+        "Nearly silent"
+      ],
+      "files": {
+        "light": {
+          "bytes": 46042,
+          "posterBytes": 21806,
+          "sourceBytes": 46533,
+          "sha256": "4f4e91c554ec5da7d575fe511027e54b743a7632b3350abac4b48f5d20083523",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "interference-light.svg",
+          "compileMs": 11.892583999999715,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 46042,
+          "posterBytes": 21806,
+          "sourceBytes": 46532,
+          "sha256": "d030dd4f39af6e836e1b3a28235d1f5c07261069ca2fab23d36995a264ec14ad",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "interference-dark.svg",
+          "compileMs": 9.87781300000006,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "standing-wave",
+      "presets": [
+        "Fundamental",
+        "Flat string",
+        "Two waves",
+        "Eighth mode"
+      ],
+      "files": {
+        "light": {
+          "bytes": 40558,
+          "posterBytes": 16802,
+          "sourceBytes": 45725,
+          "sha256": "13a3a298be75e29adfbeb9073417ebbe98cfc3ae372a10d817e40e26ab933c56",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "standing-wave-light.svg",
+          "compileMs": 7.804505999999947,
+          "width": 640,
+          "height": 427
+        },
+        "dark": {
+          "bytes": 40558,
+          "posterBytes": 16802,
+          "sourceBytes": 45724,
+          "sha256": "3c0b56ecbfbbedfc2f208ec728b92c7c1ef97f1b2be0c361a5b892a7cc688ebc",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "standing-wave-dark.svg",
+          "compileMs": 8.662382999999863,
+          "width": 640,
+          "height": 427
+        }
+      }
+    },
+    {
+      "id": "damping",
+      "presets": [
+        "No damping",
+        "Underdamped",
+        "Critical",
+        "Overdamped"
+      ],
+      "files": {
+        "light": {
+          "bytes": 50441,
+          "posterBytes": 26019,
+          "sourceBytes": 47337,
+          "sha256": "36068d4c30502609d8e5d050d8cf38a48d88bbf1a0216d5505f2b17bd1f50b7d",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "damping-light.svg",
+          "compileMs": 13.081066000000192,
+          "width": 640,
+          "height": 427
+        },
+        "dark": {
+          "bytes": 50437,
+          "posterBytes": 26019,
+          "sourceBytes": 47336,
+          "sha256": "a10143cd325fecfb8a03ade4b3ac4202b0f23f75526dbed0a3b4871b308836d3",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "damping-dark.svg",
+          "compileMs": 9.488549000000148,
+          "width": 640,
+          "height": 427
+        }
+      }
+    },
+    {
+      "id": "cubic-tangent",
+      "presets": [],
+      "files": {
+        "light": {
+          "bytes": 42608,
+          "posterBytes": 13848,
+          "sourceBytes": 56123,
+          "sha256": "77292d28894f2059cc8420851e8c9936298b2234efcd0f6516ee2f05c89d42d3",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "cubic-tangent-light.svg",
+          "compileMs": 12.39554599999974,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 42608,
+          "posterBytes": 13848,
+          "sourceBytes": 56122,
+          "sha256": "3a720f8c12c48280471eb867fc1d95faa942c5f7c9212ac73801c8a432049626",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "cubic-tangent-dark.svg",
+          "compileMs": 10.801864000000023,
+          "width": 640,
+          "height": 401
+        }
+      }
+    },
+    {
+      "id": "sine-secant",
+      "presets": [],
+      "files": {
+        "light": {
+          "bytes": 43065,
+          "posterBytes": 14007,
+          "sourceBytes": 57360,
+          "sha256": "d8a303c678384e361a2658f9b1c5dc449e60620694bedd2537ca1b6d863f1949",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "sine-secant-light.svg",
+          "compileMs": 8.8110429999997,
+          "width": 640,
+          "height": 401
+        },
+        "dark": {
+          "bytes": 43065,
+          "posterBytes": 14007,
+          "sourceBytes": 57359,
+          "sha256": "62002e02a2663cc87f4134348461704e0c95d74760184f37a2d8b306166ee875",
+          "diagrams": 1,
+          "nativeFactories": 0,
+          "posterQuality": "full",
+          "filename": "sine-secant-dark.svg",
+          "compileMs": 11.853321999999935,
+          "width": 640,
+          "height": 401
+        }
+      }
+    }
+  ],
+  "checks": [
+    "All 30 individual SVGs compile deterministically in both themes with script-free static alternatives and selected dependencies",
+    "Preset, poster quality, uncompressed fallback, XML/script escaping and invalid input handling",
+    "Sequential and bounded parallel portable exports are byte-identical"
+  ],
+  "sphereFull": {
+    "bytes": 833933,
+    "posterBytes": 755376,
+    "sourceBytes": 272994,
+    "sha256": "0b4969b4fd6096f234b45a67e10067099dca39ed052ac9245af3e130417239ee",
+    "diagrams": 1,
+    "nativeFactories": 20,
+    "posterQuality": "full"
+  }
+}

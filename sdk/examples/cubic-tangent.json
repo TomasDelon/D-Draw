@@ -1,0 +1,63 @@
+{
+  "id": "cubic-tangent",
+  "title": "Tangent and normal to a cubic",
+  "curve": {
+    "type": "polynomial",
+    "coefficients": [
+      0,
+      -0.3333333333333333,
+      0,
+      0.08333333333333333
+    ],
+    "label": "f(x) = (x³ − 4x)/12"
+  },
+  "viewport": {
+    "x": [
+      -3,
+      3
+    ],
+    "y": [
+      -1.6,
+      1.6
+    ]
+  },
+  "points": [
+    {
+      "id": "P",
+      "x": {
+        "min": -2.7,
+        "max": 2.7,
+        "initial": 1.9
+      },
+      "snap": [
+        -2,
+        0,
+        2
+      ]
+    }
+  ],
+  "constructions": [
+    {
+      "type": "tangent",
+      "at": "P",
+      "color": "gold"
+    },
+    {
+      "type": "normal",
+      "at": "P",
+      "color": "green"
+    }
+  ],
+  "readouts": [
+    {
+      "kind": "x",
+      "point": "P",
+      "label": "x"
+    },
+    {
+      "kind": "slope",
+      "point": "P",
+      "label": "m"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "palette": {"light": {"primary": "#272727", "secondary": "#555555", "tertiary": "#808080", "quaternary": "#606060"}, "dark": {"primary": "#eeeeee", "secondary": "#bcbcbc", "tertiary": "#999999", "quaternary": "#d0d0d0"}},
+  "geometry": {"strokeScale": 1.1}, "grid": "never", "axes": "never", "ticks": "never",
+  "vectors": {"arrowhead": "open"}, "typography": {"math": "serif", "text": "sans"}
+}

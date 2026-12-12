@@ -1,0 +1,6 @@
+{
+ "schemaVersion":1,"kind":"sphere-section","id":"sphere-section-configured","title":"A slice of the sphere",
+ "radius":1,"height":{"range":[-1,1],"initial":0.38,"snap":[-1,-0.5,0,0.5,1]},
+ "camera":{"azimuth":-0.8,"elevation":0.35},"readouts":["height","radius","area"],
+ "presets":[{"name":"Equator","height":0},{"name":"Below center","height":-0.5},{"name":"Above center","height":0.5},{"name":"Near the pole","height":0.95},{"name":"Top view","height":0.38,"elevation":1.54},{"name":"Tangent plane","height":1}]
+}

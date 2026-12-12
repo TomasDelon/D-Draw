@@ -1,5 +1,11 @@
 # Math Diagrams
 
+**[Portable SDK 1.0](sdk/README.md)** · [AI authoring skill](sdk/skills/math-diagrams/SKILL.md) · [Browser tests and limits](sdk/RELEASE.md)
+
+Start in `sdk/` to create a single interactive SVG, use a design profile, or build the offline gallery with `npm run gallery`. The material below documents earlier work.
+
+## Research history
+
 [Alpha.10 visual refinement](docs/INTERACTIVE-ALPHA10.md) · [Alpha.9 visual polish](docs/INTERACTIVE-ALPHA9.md) · [Alpha.8 exploration gallery](docs/INTERACTIVE-ALPHA8.md)
 
 [Interactive SVG alpha.7](docs/INTERACTIVE-ALPHA7.md) · [Interactive HTML examples](docs/alpha7-evidence/interactive-examples.html) · [Selective compilation](docs/SELECTIVE-RECIPES.md) · [Alpha.6 results](docs/INTERACTIVE-ALPHA6.md) · [Object interactions](docs/OBJECT-INTERACTIONS.md) · [Alpha.5 results](docs/INTERACTIVE-ALPHA5.md) · [Interactive SVG research alpha](docs/INTERACTIVE-SVG.md) · [Alpha.4 results](docs/INTERACTIVE-ALPHA4.md) · [Alpha.3 results](docs/INTERACTIVE-ALPHA3.md) · [AI authoring guide](docs/AI-AUTHORING.md) · [Custom recipe authoring](docs/CUSTOM-RECIPES.md) · [Handles](docs/HANDLES.md) · [Timelines](docs/TIMELINES.md)

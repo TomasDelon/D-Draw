@@ -1,0 +1,5707 @@
+{
+  "brief": "Varignon parallelogram, same quadrilateral and bounded D",
+  "model": "Codex CLI default; exact model ID not recorded",
+  "reasoningEffort": "low",
+  "externalCorrectionsBeforeScoring": 0,
+  "compiled": {
+    "elapsedMs": 35088,
+    "inputTokens": 48138,
+    "cachedInputTokens": 33792,
+    "outputTokens": 816,
+    "sourceBytes": 1457,
+    "sourceLines": 26,
+    "artifactBytes": 33758,
+    "audit": {
+      "passed": true,
+      "sha256": "01504ef0aa3b7f40677ba7beda52a45edf1f436228163d85112e5848ff327f60",
+      "structural": {
+        "title": "Varignon parallelogram",
+        "viewBox": [
+          0,
+          0,
+          640,
+          401
+        ],
+        "elementCount": 28,
+        "artworkCandidates": 20,
+        "scriptCount": 1,
+        "structuralValidation": "passed",
+        "javascript": "syntax-checked, not executed",
+        "profileConformance": "author-declared; not inferred from arbitrary artwork",
+        "reviewWarnings": []
+      },
+      "scope": "Reviewed code only; sampled invariants and host behavior, not a proof of safety or correctness",
+      "samples": [
+        {
+          "action": "initial",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.8,
+              "DY": 1.7
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.8,
+                  1.7
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.09999999999999998,
+                  1.5
+                ],
+                "H": [
+                  -1.9,
+                  0.35
+                ]
+              },
+              "quantities": {
+                "quantity-0": 10.055,
+                "quantity-1": 5.0275
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "before-drag:0",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.8,
+              "DY": 1.7
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.8,
+                  1.7
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.09999999999999998,
+                  1.5
+                ],
+                "H": [
+                  -1.9,
+                  0.35
+                ]
+              },
+              "quantities": {
+                "quantity-0": 10.055,
+                "quantity-1": 5.0275
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "drag:0:1",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.7645160634030574,
+              "DY": 1.6580646473874328
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.7645160634030574,
+                  1.6580646473874328
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.11774196829847128,
+                  1.4790323236937164
+                ],
+                "H": [
+                  -1.8822580317015287,
+                  0.3290323236937164
+                ]
+              },
+              "quantities": {
+                "quantity-0": 9.93032276768838,
+                "quantity-1": 4.96516138384419
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "drag:0:2",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.7290321268061157,
+              "DY": 1.6161290650726647
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.7290321268061157,
+                  1.6161290650726647
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.13548393659694213,
+                  1.4580645325363324
+                ],
+                "H": [
+                  -1.864516063403058,
+                  0.30806453253633237
+                ]
+              },
+              "quantities": {
+                "quantity-0": 9.805645075972361,
+                "quantity-1": 4.902822537986181
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "drag:0:3",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.6935481902091734,
+              "DY": 1.5741937124600973
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.6935481902091734,
+                  1.5741937124600973
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.15322590489541332,
+                  1.4370968562300486
+                ],
+                "H": [
+                  -1.8467740951045868,
+                  0.28709685623004866
+                ]
+              },
+              "quantities": {
+                "quantity-0": 9.680967843660744,
+                "quantity-1": 4.840483921830372
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "drag:0:4",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.658064713016633,
+              "DY": 1.532258130145329
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.658064713016633,
+                  1.532258130145329
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.17096764349168347,
+                  1.4161290650726646
+                ],
+                "H": [
+                  -1.8290323565083164,
+                  0.26612906507266454
+                ]
+              },
+              "quantities": {
+                "quantity-0": 9.556290680259785,
+                "quantity-1": 4.778145340129893
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "drag:0:5",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.6225807764196907,
+              "DY": 1.490322777532762
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.6225807764196907,
+                  1.490322777532762
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.18870961179015466,
+                  1.3951613887663812
+                ],
+                "H": [
+                  -1.8112903882098452,
+                  0.24516138876638105
+                ]
+              },
+              "quantities": {
+                "quantity-0": 9.431613447948168,
+                "quantity-1": 4.715806723974085
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "drag:0:6",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.5870968398227487,
+              "DY": 1.4483871952179939
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.5870968398227487,
+                  1.4483871952179939
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.20645158008862563,
+                  1.374193597608997
+                ],
+                "H": [
+                  -1.7935484199113745,
+                  0.22419359760899693
+                ]
+              },
+              "quantities": {
+                "quantity-0": 9.306935756232148,
+                "quantity-1": 4.653467878116075
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "drag:0:7",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.5516129032258064,
+              "DY": 1.4064516129032258
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.5516129032258064,
+                  1.4064516129032258
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.22419354838709682,
+                  1.353225806451613
+                ],
+                "H": [
+                  -1.7758064516129033,
+                  0.20322580645161292
+                ]
+              },
+              "quantities": {
+                "quantity-0": 9.182258064516128,
+                "quantity-1": 4.591129032258065
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "drag:0:8",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.516128966628864,
+              "DY": 1.3645162602906586
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.516128966628864,
+                  1.3645162602906586
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.241935516685568,
+                  1.3322581301453293
+                ],
+                "H": [
+                  -1.758064483314432,
+                  0.18225813014532932
+                ]
+              },
+              "quantities": {
+                "quantity-0": 9.057580832204511,
+                "quantity-1": 4.528790416102256
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "drag:0:9",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.4806450300319223,
+              "DY": 1.3225806779758906
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.4806450300319223,
+                  1.3225806779758906
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.25967748498403886,
+                  1.3112903389879453
+                ],
+                "H": [
+                  -1.7403225150159611,
+                  0.16129033898794531
+                ]
+              },
+              "quantities": {
+                "quantity-0": 8.932903140488492,
+                "quantity-1": 4.466451570244246
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "drag:0:10",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.44516109343498,
+              "DY": 1.2806453253633232
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.44516109343498,
+                  1.2806453253633232
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.27741945328251005,
+                  1.2903226626816617
+                ],
+                "H": [
+                  -1.72258054671749,
+                  0.1403226626816616
+                ]
+              },
+              "quantities": {
+                "quantity-0": 8.808225908176873,
+                "quantity-1": 4.404112954088437
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "drag:0:11",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.4096776162424396,
+              "DY": 1.238709743048555
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.4096776162424396,
+                  1.238709743048555
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.2951611918787802,
+                  1.2693548715242775
+                ],
+                "H": [
+                  -1.7048388081212198,
+                  0.11935487152427748
+                ]
+              },
+              "quantities": {
+                "quantity-0": 8.683548744775914,
+                "quantity-1": 4.341774372387958
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "drag:0:12",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.3741936796454977,
+              "DY": 1.1967743904359875
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.3741936796454977,
+                  1.1967743904359875
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.31290316017725117,
+                  1.248387195217994
+                ],
+                "H": [
+                  -1.6870968398227488,
+                  0.09838719521799377
+                ]
+              },
+              "quantities": {
+                "quantity-0": 8.558871512464297,
+                "quantity-1": 4.279435756232148
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "drag:0:13",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.3387097430485546,
+              "DY": 1.1548388081212193
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.3387097430485546,
+                  1.1548388081212193
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.3306451284757227,
+                  1.2274194040606097
+                ],
+                "H": [
+                  -1.6693548715242774,
+                  0.07741940406060965
+                ]
+              },
+              "quantities": {
+                "quantity-0": 8.434193820748275,
+                "quantity-1": 4.2170969103741385
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "drag:0:14",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.303225806451613,
+              "DY": 1.1129032258064513
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.303225806451613,
+                  1.1129032258064513
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.34838709677419355,
+                  1.2064516129032257
+                ],
+                "H": [
+                  -1.6516129032258065,
+                  0.056451612903225645
+                ]
+              },
+              "quantities": {
+                "quantity-0": 8.309516129032257,
+                "quantity-1": 4.154758064516129
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        },
+        {
+          "action": "release:0",
+          "state": {
+            "version": 1,
+            "id": "varignon",
+            "theme": "light",
+            "dimensions": [
+              640,
+              401
+            ],
+            "parameters": {
+              "DX": -1.303225806451613,
+              "DY": 1.1129032258064513
+            },
+            "observations": {
+              "points": {
+                "A": [
+                  -2,
+                  -1
+                ],
+                "B": [
+                  1.9,
+                  -1.2
+                ],
+                "C": [
+                  2,
+                  1.3
+                ],
+                "D": [
+                  -1.303225806451613,
+                  1.1129032258064513
+                ],
+                "E": [
+                  -0.050000000000000044,
+                  -1.1
+                ],
+                "F": [
+                  1.95,
+                  0.050000000000000044
+                ],
+                "G": [
+                  0.34838709677419355,
+                  1.2064516129032257
+                ],
+                "H": [
+                  -1.6516129032258065,
+                  0.056451612903225645
+                ]
+              },
+              "quantities": {
+                "quantity-0": 8.309516129032257,
+                "quantity-1": 4.154758064516129
+              }
+            },
+            "viewport": {
+              "zoom": 1,
+              "center": [
+                320,
+                180
+              ]
+            }
+          }
+        }
+      ],
+      "errors": [],
+      "externalRequests": [],
+      "gesturesChanged": [
+        true
+      ],
+      "exportedStatic": true,
+      "fallbackVisible": true,
+      "browser": "chromium",
+      "browserVersion": "144.0.7559.96",
+      "assertions": [
+        {
+          "action": "initial",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 10.055,
+              "right": 10.055,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -8.881784197001252e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 10.055,
+              "right": 10.055,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 5.0275,
+              "right": 5.0275,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.09999999999999998,
+              "right": 0.09999999999999998,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.5,
+              "right": 1.5,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.9,
+              "right": -1.9,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.35,
+              "right": 0.35,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "before-drag:0",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 10.055,
+              "right": 10.055,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -8.881784197001252e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 10.055,
+              "right": 10.055,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 5.0275,
+              "right": 5.0275,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.09999999999999998,
+              "right": 0.09999999999999998,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.5,
+              "right": 1.5,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.9,
+              "right": -1.9,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.35,
+              "right": 0.35,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:1",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.93032276768838,
+              "right": 9.93032276768838,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.93032276768838,
+              "right": 9.93032276768838,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.96516138384419,
+              "right": 4.96516138384419,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.11774196829847128,
+              "right": 0.11774196829847128,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.4790323236937164,
+              "right": 1.4790323236937164,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.8822580317015287,
+              "right": -1.8822580317015287,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.3290323236937164,
+              "right": 0.3290323236937164,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:2",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.805645075972363,
+              "right": 9.805645075972361,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.805645075972361,
+              "right": 9.805645075972361,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.902822537986181,
+              "right": 4.902822537986181,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.13548393659694213,
+              "right": 0.13548393659694213,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.4580645325363324,
+              "right": 1.4580645325363324,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.864516063403058,
+              "right": -1.864516063403058,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.30806453253633237,
+              "right": 0.30806453253633237,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:3",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.680967843660746,
+              "right": 9.680967843660744,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.680967843660744,
+              "right": 9.680967843660744,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.840483921830372,
+              "right": 4.840483921830373,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.15322590489541332,
+              "right": 0.15322590489541332,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.4370968562300486,
+              "right": 1.4370968562300486,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.8467740951045868,
+              "right": -1.8467740951045868,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.28709685623004866,
+              "right": 0.28709685623004866,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:4",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.556290680259787,
+              "right": 9.556290680259787,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.556290680259785,
+              "right": 9.556290680259787,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.778145340129893,
+              "right": 4.7781453401298934,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.17096764349168347,
+              "right": 0.17096764349168347,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.4161290650726646,
+              "right": 1.4161290650726646,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.8290323565083164,
+              "right": -1.8290323565083164,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.26612906507266454,
+              "right": 0.26612906507266454,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:5",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.43161344794817,
+              "right": 9.431613447948168,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.431613447948168,
+              "right": 9.431613447948168,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.715806723974085,
+              "right": 4.715806723974085,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.18870961179015466,
+              "right": 0.18870961179015466,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.3951613887663812,
+              "right": 1.3951613887663812,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.8112903882098452,
+              "right": -1.8112903882098452,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.24516138876638105,
+              "right": 0.24516138876638105,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:6",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.30693575623215,
+              "right": 9.306935756232148,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.306935756232148,
+              "right": 9.306935756232148,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.653467878116075,
+              "right": 4.653467878116075,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.20645158008862563,
+              "right": 0.20645158008862563,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.374193597608997,
+              "right": 1.374193597608997,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.7935484199113745,
+              "right": -1.7935484199113745,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.22419359760899693,
+              "right": 0.22419359760899693,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:7",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.182258064516128,
+              "right": 9.182258064516128,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.182258064516128,
+              "right": 9.182258064516128,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.591129032258065,
+              "right": 4.591129032258064,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.22419354838709682,
+              "right": 0.22419354838709682,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.353225806451613,
+              "right": 1.353225806451613,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.7758064516129033,
+              "right": -1.7758064516129033,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.20322580645161292,
+              "right": 0.20322580645161292,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:8",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.057580832204511,
+              "right": 9.057580832204511,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.057580832204511,
+              "right": 9.057580832204511,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.528790416102256,
+              "right": 4.528790416102256,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.241935516685568,
+              "right": 0.241935516685568,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.3322581301453293,
+              "right": 1.3322581301453293,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.758064483314432,
+              "right": -1.758064483314432,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.18225813014532932,
+              "right": 0.18225813014532932,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:9",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 8.932903140488493,
+              "right": 8.932903140488492,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 8.932903140488492,
+              "right": 8.932903140488492,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.466451570244246,
+              "right": 4.466451570244247,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.25967748498403886,
+              "right": 0.25967748498403886,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.3112903389879453,
+              "right": 1.3112903389879453,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.7403225150159611,
+              "right": -1.7403225150159611,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.16129033898794531,
+              "right": 0.16129033898794531,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:10",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 8.808225908176874,
+              "right": 8.808225908176873,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 8.808225908176873,
+              "right": 8.808225908176873,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.404112954088437,
+              "right": 4.404112954088437,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.27741945328251005,
+              "right": 0.27741945328251005,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.2903226626816617,
+              "right": 1.2903226626816617,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.72258054671749,
+              "right": -1.72258054671749,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.1403226626816616,
+              "right": 0.1403226626816616,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:11",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 8.683548744775916,
+              "right": 8.683548744775916,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 8.683548744775914,
+              "right": 8.683548744775916,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.341774372387958,
+              "right": 4.341774372387958,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.2951611918787802,
+              "right": 0.2951611918787802,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.2693548715242775,
+              "right": 1.2693548715242775,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.7048388081212198,
+              "right": -1.7048388081212198,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.11935487152427748,
+              "right": 0.11935487152427748,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:12",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 8.558871512464297,
+              "right": 8.558871512464297,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 8.558871512464297,
+              "right": 8.558871512464297,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.279435756232148,
+              "right": 4.279435756232148,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.31290316017725117,
+              "right": 0.31290316017725117,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.248387195217994,
+              "right": 1.248387195217994,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.6870968398227488,
+              "right": -1.6870968398227488,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.09838719521799377,
+              "right": 0.09838719521799377,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:13",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 8.434193820748277,
+              "right": 8.434193820748277,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -2.220446049250313e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 8.434193820748275,
+              "right": 8.434193820748277,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.2170969103741385,
+              "right": 4.2170969103741385,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.3306451284757227,
+              "right": 0.3306451284757227,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.2274194040606097,
+              "right": 1.2274194040606097,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.6693548715242774,
+              "right": -1.6693548715242774,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.07741940406060965,
+              "right": 0.07741940406060965,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:14",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 8.309516129032255,
+              "right": 8.309516129032257,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 8.309516129032257,
+              "right": 8.309516129032257,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.154758064516129,
+              "right": 4.154758064516128,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.34838709677419355,
+              "right": 0.34838709677419355,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.2064516129032257,
+              "right": 1.2064516129032257,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.6516129032258065,
+              "right": -1.6516129032258065,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.056451612903225645,
+              "right": 0.056451612903225645,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "release:0",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 8.309516129032255,
+              "right": 8.309516129032257,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 8.309516129032257,
+              "right": 8.309516129032257,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.154758064516129,
+              "right": 4.154758064516128,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.34838709677419355,
+              "right": 0.34838709677419355,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.2064516129032257,
+              "right": 1.2064516129032257,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.6516129032258065,
+              "right": -1.6516129032258065,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.056451612903225645,
+              "right": 0.056451612903225645,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "direct": {
+    "elapsedMs": 90759,
+    "inputTokens": 103613,
+    "cachedInputTokens": 88960,
+    "outputTokens": 3374,
+    "sourceBytes": 7573,
+    "sourceLines": 162,
+    "artifactBytes": 7573,
+    "audit": {
+      "passed": true,
+      "sha256": "8df8826e2d8b8a59a701ce253e3f6b76681e796fb501da9fb153f5a8c148b2b9",
+      "structural": {
+        "title": "Varignon parallelogram",
+        "viewBox": [
+          0,
+          0,
+          720,
+          560
+        ],
+        "elementCount": 45,
+        "artworkCandidates": 28,
+        "scriptCount": 1,
+        "structuralValidation": "passed",
+        "javascript": "syntax-checked, not executed",
+        "profileConformance": "author-declared; not inferred from arbitrary artwork",
+        "reviewWarnings": []
+      },
+      "scope": "Reviewed code only; sampled invariants and host behavior, not a proof of safety or correctness",
+      "samples": [
+        {
+          "action": "initial",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.8,
+              "DY": 1.7
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.8,
+                1.7
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.09999999999999998,
+                1.5
+              ],
+              "H": [
+                -1.9,
+                0.35
+              ]
+            },
+            "area": 10.055,
+            "midpointArea": 5.0275
+          }
+        },
+        {
+          "action": "before-drag:0",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.8,
+              "DY": 1.7
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.8,
+                1.7
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.09999999999999998,
+                1.5
+              ],
+              "H": [
+                -1.9,
+                0.35
+              ]
+            },
+            "area": 10.055,
+            "midpointArea": 5.0275
+          }
+        },
+        {
+          "action": "drag:0:1",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.78,
+              "DY": 1.6763636016845702
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.78,
+                1.6763636016845702
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.10999999999999999,
+                1.4881818008422851
+              ],
+              "H": [
+                -1.8900000000000001,
+                0.3381818008422851
+              ]
+            },
+            "area": 9.98472720336914,
+            "midpointArea": 4.99236360168457
+          }
+        },
+        {
+          "action": "drag:0:2",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.7599998474121095,
+              "DY": 1.6527273559570312
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.7599998474121095,
+                1.6527273559570312
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.12000007629394527,
+                1.4763636779785156
+              ],
+              "H": [
+                -1.8799999237060547,
+                0.3263636779785156
+              ]
+            },
+            "area": 9.914454536437987,
+            "midpointArea": 4.957227268218993
+          }
+        },
+        {
+          "action": "drag:0:3",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.7399998474121094,
+              "DY": 1.6290908813476561
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.7399998474121094,
+                1.6290908813476561
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.13000007629394528,
+                1.464545440673828
+              ],
+              "H": [
+                -1.8699999237060547,
+                0.31454544067382806
+              ]
+            },
+            "area": 9.844181587219238,
+            "midpointArea": 4.922090793609619
+          }
+        },
+        {
+          "action": "drag:0:4",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.72,
+              "DY": 1.6054544830322266
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.72,
+                1.6054544830322266
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.14,
+                1.4527272415161132
+              ],
+              "H": [
+                -1.8599999999999999,
+                0.3027272415161133
+              ]
+            },
+            "area": 9.773908966064454,
+            "midpointArea": 4.886954483032227
+          }
+        },
+        {
+          "action": "drag:0:5",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.7,
+              "DY": 1.5818182373046874
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.7,
+                1.5818182373046874
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.15000000000000002,
+                1.4409091186523437
+              ],
+              "H": [
+                -1.85,
+                0.2909091186523437
+              ]
+            },
+            "area": 9.703636474609375,
+            "midpointArea": 4.851818237304688
+          }
+        },
+        {
+          "action": "drag:0:6",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.6800000000000002,
+              "DY": 1.5581817626953125
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.6800000000000002,
+                1.5581817626953125
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.15999999999999992,
+                1.4290908813476562
+              ],
+              "H": [
+                -1.84,
+                0.27909088134765625
+              ]
+            },
+            "area": 9.633363525390624,
+            "midpointArea": 4.816681762695312
+          }
+        },
+        {
+          "action": "drag:0:7",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.6600000000000001,
+              "DY": 1.5345455169677733
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.6600000000000001,
+                1.5345455169677733
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.16999999999999993,
+                1.4172727584838867
+              ],
+              "H": [
+                -1.83,
+                0.26727275848388665
+              ]
+            },
+            "area": 9.563091033935546,
+            "midpointArea": 4.781545516967773
+          }
+        },
+        {
+          "action": "drag:0:8",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.6400000000000001,
+              "DY": 1.5109091186523438
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.6400000000000001,
+                1.5109091186523438
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.17999999999999994,
+                1.4054545593261718
+              ],
+              "H": [
+                -1.82,
+                0.2554545593261719
+              ]
+            },
+            "area": 9.492818237304688,
+            "midpointArea": 4.746409118652344
+          }
+        },
+        {
+          "action": "drag:0:9",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.6199998474121093,
+              "DY": 1.4872727966308594
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.6199998474121093,
+                1.4872727966308594
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.19000007629394533,
+                1.3936363983154298
+              ],
+              "H": [
+                -1.8099999237060547,
+                0.24363639831542971
+              ]
+            },
+            "area": 9.422545417785644,
+            "midpointArea": 4.711272708892822
+          }
+        },
+        {
+          "action": "drag:0:10",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.5999998474121093,
+              "DY": 1.4636363220214843
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.5999998474121093,
+                1.4636363220214843
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.20000007629394534,
+                1.381818161010742
+              ],
+              "H": [
+                -1.7999999237060547,
+                0.23181816101074215
+              ]
+            },
+            "area": 9.352272468566895,
+            "midpointArea": 4.676136234283447
+          }
+        },
+        {
+          "action": "drag:0:11",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.58,
+              "DY": 1.44
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.58,
+                1.44
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.20999999999999996,
+                1.37
+              ],
+              "H": [
+                -1.79,
+                0.21999999999999997
+              ]
+            },
+            "area": 9.282,
+            "midpointArea": 4.641
+          }
+        },
+        {
+          "action": "drag:0:12",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.56,
+              "DY": 1.4163636779785156
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.56,
+                1.4163636779785156
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.21999999999999997,
+                1.3581818389892577
+              ],
+              "H": [
+                -1.78,
+                0.2081818389892578
+              ]
+            },
+            "area": 9.21172735595703,
+            "midpointArea": 4.605863677978515
+          }
+        },
+        {
+          "action": "drag:0:13",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.54,
+              "DY": 1.3927272033691405
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.54,
+                1.3927272033691405
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.22999999999999998,
+                1.3463636016845704
+              ],
+              "H": [
+                -1.77,
+                0.19636360168457023
+              ]
+            },
+            "area": 9.14145440673828,
+            "midpointArea": 4.57072720336914
+          }
+        },
+        {
+          "action": "drag:0:14",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.52,
+              "DY": 1.369090881347656
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.52,
+                1.369090881347656
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.24,
+                1.334545440673828
+              ],
+              "H": [
+                -1.76,
+                0.18454544067382805
+              ]
+            },
+            "area": 9.071181762695312,
+            "midpointArea": 4.535590881347656
+          }
+        },
+        {
+          "action": "release:0",
+          "state": {
+            "version": 1,
+            "id": "varignon-direct",
+            "parameters": {
+              "DX": -1.52,
+              "DY": 1.369090881347656
+            },
+            "points": {
+              "A": [
+                -2,
+                -1
+              ],
+              "B": [
+                1.9,
+                -1.2
+              ],
+              "C": [
+                2,
+                1.3
+              ],
+              "D": [
+                -1.52,
+                1.369090881347656
+              ],
+              "E": [
+                -0.050000000000000044,
+                -1.1
+              ],
+              "F": [
+                1.95,
+                0.050000000000000044
+              ],
+              "G": [
+                0.24,
+                1.334545440673828
+              ],
+              "H": [
+                -1.76,
+                0.18454544067382805
+              ]
+            },
+            "area": 9.071181762695312,
+            "midpointArea": 4.535590881347656
+          }
+        }
+      ],
+      "errors": [],
+      "externalRequests": [],
+      "gesturesChanged": [
+        true
+      ],
+      "exportedStatic": true,
+      "fallbackVisible": true,
+      "browser": "chromium",
+      "browserVersion": "144.0.7559.96",
+      "assertions": [
+        {
+          "action": "initial",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 10.055,
+              "right": 10.055,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -8.881784197001252e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 10.055,
+              "right": 10.055,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 5.0275,
+              "right": 5.0275,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.09999999999999998,
+              "right": 0.09999999999999998,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.5,
+              "right": 1.5,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.9,
+              "right": -1.9,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.35,
+              "right": 0.35,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "before-drag:0",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 10.055,
+              "right": 10.055,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -8.881784197001252e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 10.055,
+              "right": 10.055,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 5.0275,
+              "right": 5.0275,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.09999999999999998,
+              "right": 0.09999999999999998,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.5,
+              "right": 1.5,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.9,
+              "right": -1.9,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.35,
+              "right": 0.35,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:1",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.984727203369141,
+              "right": 9.984727203369141,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.98472720336914,
+              "right": 9.984727203369141,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.99236360168457,
+              "right": 4.992363601684571,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.10999999999999999,
+              "right": 0.10999999999999999,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.4881818008422851,
+              "right": 1.4881818008422851,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.8900000000000001,
+              "right": -1.8900000000000001,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.3381818008422851,
+              "right": 0.3381818008422851,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:2",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.914454536437988,
+              "right": 9.914454536437988,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.914454536437987,
+              "right": 9.914454536437988,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.957227268218993,
+              "right": 4.957227268218994,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.12000007629394527,
+              "right": 0.12000007629394527,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.4763636779785156,
+              "right": 1.4763636779785156,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.8799999237060547,
+              "right": -1.8799999237060547,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.3263636779785156,
+              "right": 0.3263636779785156,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:3",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.84418158721924,
+              "right": 9.844181587219238,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.844181587219238,
+              "right": 9.844181587219238,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.922090793609619,
+              "right": 4.92209079360962,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.13000007629394528,
+              "right": 0.13000007629394528,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.464545440673828,
+              "right": 1.464545440673828,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.8699999237060547,
+              "right": -1.8699999237060547,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.31454544067382806,
+              "right": 0.31454544067382806,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:4",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.773908966064452,
+              "right": 9.773908966064454,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -8.881784197001252e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.773908966064454,
+              "right": 9.773908966064454,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.886954483032227,
+              "right": 4.886954483032226,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.14,
+              "right": 0.14,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.4527272415161132,
+              "right": 1.4527272415161132,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.8599999999999999,
+              "right": -1.8599999999999999,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.3027272415161133,
+              "right": 0.3027272415161133,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:5",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.703636474609375,
+              "right": 9.703636474609375,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.703636474609375,
+              "right": 9.703636474609375,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.851818237304688,
+              "right": 4.851818237304688,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.15000000000000002,
+              "right": 0.15000000000000002,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.4409091186523437,
+              "right": 1.4409091186523437,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.85,
+              "right": -1.85,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.2909091186523437,
+              "right": 0.2909091186523437,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:6",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.633363525390624,
+              "right": 9.633363525390624,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.633363525390624,
+              "right": 9.633363525390624,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.816681762695312,
+              "right": 4.816681762695312,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.15999999999999992,
+              "right": 0.15999999999999992,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.4290908813476562,
+              "right": 1.4290908813476562,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.84,
+              "right": -1.84,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.27909088134765625,
+              "right": 0.27909088134765625,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:7",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.563091033935546,
+              "right": 9.563091033935546,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.563091033935546,
+              "right": 9.563091033935546,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.781545516967773,
+              "right": 4.781545516967773,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.16999999999999993,
+              "right": 0.16999999999999993,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.4172727584838867,
+              "right": 1.4172727584838867,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.83,
+              "right": -1.83,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.26727275848388665,
+              "right": 0.26727275848388665,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:8",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.492818237304688,
+              "right": 9.492818237304688,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.492818237304688,
+              "right": 9.492818237304688,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.746409118652344,
+              "right": 4.746409118652344,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.17999999999999994,
+              "right": 0.17999999999999994,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.4054545593261718,
+              "right": 1.4054545593261718,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.82,
+              "right": -1.82,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.2554545593261719,
+              "right": 0.2554545593261719,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:9",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.422545417785646,
+              "right": 9.422545417785646,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.422545417785644,
+              "right": 9.422545417785646,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.711272708892822,
+              "right": 4.711272708892823,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.19000007629394533,
+              "right": 0.19000007629394533,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.3936363983154298,
+              "right": 1.3936363983154298,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.8099999237060547,
+              "right": -1.8099999237060547,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.24363639831542971,
+              "right": 0.24363639831542971,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:10",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.352272468566895,
+              "right": 9.352272468566895,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.352272468566895,
+              "right": 9.352272468566895,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.676136234283447,
+              "right": 4.676136234283447,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.20000007629394534,
+              "right": 0.20000007629394534,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.381818161010742,
+              "right": 1.381818161010742,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.7999999237060547,
+              "right": -1.7999999237060547,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.23181816101074215,
+              "right": 0.23181816101074215,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:11",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.282,
+              "right": 9.282,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.282,
+              "right": 9.282,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.641,
+              "right": 4.641,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.20999999999999996,
+              "right": 0.20999999999999996,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.37,
+              "right": 1.37,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.79,
+              "right": -1.79,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.21999999999999997,
+              "right": 0.21999999999999997,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:12",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.21172735595703,
+              "right": 9.21172735595703,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.21172735595703,
+              "right": 9.21172735595703,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.605863677978515,
+              "right": 4.605863677978515,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.21999999999999997,
+              "right": 0.21999999999999997,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.3581818389892577,
+              "right": 1.3581818389892577,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.78,
+              "right": -1.78,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.2081818389892578,
+              "right": 0.2081818389892578,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:13",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.141454406738282,
+              "right": 9.141454406738282,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": 0,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.14145440673828,
+              "right": 9.141454406738282,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.57072720336914,
+              "right": 4.570727203369141,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.22999999999999998,
+              "right": 0.22999999999999998,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.3463636016845704,
+              "right": 1.3463636016845704,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.77,
+              "right": -1.77,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.19636360168457023,
+              "right": 0.19636360168457023,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "drag:0:14",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.071181762695312,
+              "right": 9.071181762695312,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.071181762695312,
+              "right": 9.071181762695312,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.535590881347656,
+              "right": 4.535590881347656,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.24,
+              "right": 0.24,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.334545440673828,
+              "right": 1.334545440673828,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.76,
+              "right": -1.76,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.18454544067382805,
+              "right": 0.18454544067382805,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        },
+        {
+          "action": "release:0",
+          "passed": true,
+          "results": [
+            {
+              "name": "Varignon area ratio",
+              "left": 9.071181762695312,
+              "right": 9.071181762695312,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides EF and HG parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Opposite sides FG and EH parallel",
+              "left": -4.440892098500626e-16,
+              "right": 0,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Outer readout agrees with independent shoelace",
+              "left": 9.071181762695312,
+              "right": 9.071181762695312,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "Inner readout agrees with independent shoelace",
+              "left": 4.535590881347656,
+              "right": 4.535590881347656,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 0",
+              "left": -0.050000000000000044,
+              "right": -0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "E midpoint coordinate 1",
+              "left": -1.1,
+              "right": -1.1,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 0",
+              "left": 1.95,
+              "right": 1.95,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "F midpoint coordinate 1",
+              "left": 0.050000000000000044,
+              "right": 0.050000000000000044,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 0",
+              "left": 0.24,
+              "right": 0.24,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "G midpoint coordinate 1",
+              "left": 1.334545440673828,
+              "right": 1.334545440673828,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 0",
+              "left": -1.76,
+              "right": -1.76,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            },
+            {
+              "name": "H midpoint coordinate 1",
+              "left": 0.18454544067382805,
+              "right": 0.18454544067382805,
+              "tolerance": 1e-8,
+              "relation": "equal",
+              "passed": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "One task and two simultaneous runs do not establish a general speed advantage.",
+    "The direct submission has no zoom or standard host message protocol; its smaller size is not a feature-equivalent runtime comparison.",
+    "The compiled path supports a reusable retained renderer, semantic linking, profiles, undo/redo and zoom."
+  ]
+}

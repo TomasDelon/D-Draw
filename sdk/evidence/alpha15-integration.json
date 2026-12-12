@@ -1,0 +1,18 @@
+{
+  "phase": "integration",
+  "theme": "light",
+  "diagrams": 0,
+  "presets": 0,
+  "checks": [
+    "Real object-document drag, 20 pointer samples, static-node identity, tangent-normal orthogonality and undo",
+    "Native 3D dark preset and camera-pole fallback",
+    "Plain img fallback loads as a non-interactive SVG image",
+    "Framework-free sandbox mounting, message handshake, independent state, zoom, static export, destroy",
+    "Uncompressed SVG script mode and hostile-looking text remains escaped data"
+  ],
+  "errors": [],
+  "network": [],
+  "browser": "144.0.7559.96",
+  "dragDistinctPositions": 20,
+  "normalizedDotProduct": 1.5446661689825514e-16
+}

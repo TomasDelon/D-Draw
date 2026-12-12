@@ -1,0 +1,25 @@
+{
+  "version": "0.5.0-alpha.16",
+  "browser": "Chromium 144.0.7559.96",
+  "verificationReports": [
+    "compiler",
+    "svg-compiler",
+    "svg-light",
+    "svg-dark",
+    "inline-compiler",
+    "inline-browser",
+    "html-matrix",
+    "html-gestures",
+    "dual-compiler",
+    "dual-browser"
+  ],
+  "dualModeTests": 9,
+  "legacyTestGroups": 10,
+  "legacySVGDocuments": 60,
+  "legacyPresetTransitions": 224,
+  "baselineArtworkComparisons": 56,
+  "newSVGDocuments": 10,
+  "newProfileThemeCombinations": 8,
+  "directCompilerIndependent": true,
+  "scope": "Local tested release; not a universal host certification. Direct validation is structural, not a proof of safety or mathematics."
+}

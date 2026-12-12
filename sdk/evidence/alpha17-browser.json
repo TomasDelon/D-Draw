@@ -1,0 +1,15 @@
+{
+  "documents": 36,
+  "presetTransitions": 126,
+  "gestures": 14,
+  "stateSamples": 342,
+  "checks": [
+    "All profile/theme SVG documents, mathematical invariants, presets, real drags, no dimming, retained static nodes, invalid parameter rejection, undo and clean SVG export.",
+    "Restricted inline integration, independent state, phone viewport and static fallback without scripting.",
+    "Blocked nested document returns a visible static SVG, without changing CSP."
+  ],
+  "errors": [],
+  "network": [],
+  "browser": "chromium",
+  "browserVersion": "144.0.7559.96"
+}

@@ -1,0 +1,359 @@
+{
+  "tests": [
+    "28 distinct registered recipes in approved order",
+    "unknown IDs, presets, themes, output formats and malformed spec rejected",
+    "input immutability and conservative range bounds",
+    "native source factories match recovered checksums",
+    "single artifacts are deterministic, contain only selected registrations and no navigation",
+    "data-only spec supports script-like labels without markup injection",
+    "declarative examples compile under 50 KB",
+    "shared collection has one factory pool and remains below 250 KB",
+    "real native SVG contains original poster and compressed player",
+    "parallel batch returns byte-identical independent results in input order"
+  ],
+  "metrics": {
+    "triangle": {
+      "bytes": 98941,
+      "sourceBytes": 112394,
+      "diagrams": 1,
+      "nativeFactories": 22,
+      "nativeBefore": 186039,
+      "nativeAfter": 186039,
+      "sha256": "a96c498453dcaf09bd20bc1eec8e95f3ac7065ed3c60f27dd155afe3aa0d5985",
+      "compileMs": 82.38165699999996
+    },
+    "vector": {
+      "bytes": 99133,
+      "sourceBytes": 112711,
+      "diagrams": 1,
+      "nativeFactories": 23,
+      "nativeBefore": 177127,
+      "nativeAfter": 177127,
+      "sha256": "f8b814e30fbf4fe9907099f73661ed0c7338b3c85bd6133a25098a64b3393c72",
+      "compileMs": 48.75539900000007
+    },
+    "secant": {
+      "bytes": 86709,
+      "sourceBytes": 99610,
+      "diagrams": 1,
+      "nativeFactories": 18,
+      "nativeBefore": 149305,
+      "nativeAfter": 149305,
+      "sha256": "a42233a5a8c1a69ce24d7a5502b9c5fef0ac4663ae3a8914e264a998d654c873",
+      "compileMs": 33.41530599999999
+    },
+    "sphere": {
+      "bytes": 87421,
+      "sourceBytes": 100752,
+      "diagrams": 1,
+      "nativeFactories": 20,
+      "nativeBefore": 230868,
+      "nativeAfter": 230868,
+      "sha256": "5d530ad95b21e5730ff3a4855cce5b2cce0e51ab146d247e1c57ffbb75df5c91",
+      "compileMs": 30.613192000000026
+    },
+    "turn": {
+      "bytes": 26525,
+      "sourceBytes": 38122,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "90b2421fdeaa75a97373a0ed8c017c644855b98969bd1a88799e1f5c19328682",
+      "compileMs": 3.2588819999999714
+    },
+    "intersections": {
+      "bytes": 26561,
+      "sourceBytes": 38276,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "43cdc5ecb31ce62ed80f07ec63cf823400848c31ee065ccf91b8a52bffe321b9",
+      "compileMs": 3.109527000000071
+    },
+    "unit-wave": {
+      "bytes": 27613,
+      "sourceBytes": 40402,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "a537cdf8b8841a5afbf04ac66cf1944de3cb28f705847fb6c44e92b98c70327b",
+      "compileMs": 13.664263000000005
+    },
+    "pythagoras": {
+      "bytes": 26597,
+      "sourceBytes": 38563,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "aeba7b19491b5095dd3f96c24f7880945fc421b9f80bbd7d1f35e74bcd0103fc",
+      "compileMs": 3.229345999999964
+    },
+    "ellipse-foci": {
+      "bytes": 27033,
+      "sourceBytes": 39347,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "cc0786b29560b733151e0d67ac5f12dc8c7de2a2f4e3caa1907627af81e8f2ae",
+      "compileMs": 5.1885149999999385
+    },
+    "inscribed": {
+      "bytes": 26949,
+      "sourceBytes": 39338,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "437db0263d409e2725eecad2013acc965bcc8a26d72a001019308b67cfa59529",
+      "compileMs": 6.0009469999999965
+    },
+    "bezier": {
+      "bytes": 27197,
+      "sourceBytes": 39580,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "59cc1526646f26ac4f3d3a1e3d097794e5949de5dd227ce5870d88f77cbb17d5",
+      "compileMs": 5.168838000000051
+    },
+    "determinant": {
+      "bytes": 26653,
+      "sourceBytes": 38428,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "7f091ea91b67cfd47484d8ee0debe7ff6c235eed34cd110b35d8e339923b6256",
+      "compileMs": 3.913819999999987
+    },
+    "complex-square": {
+      "bytes": 26589,
+      "sourceBytes": 38242,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "0bc4bd7b604df611918318512db638e10172495e9ba18d46ce88d4a16037d5e4",
+      "compileMs": 3.141894999999977
+    },
+    "slope-map": {
+      "bytes": 27105,
+      "sourceBytes": 39379,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "a52acebe96dd5e8b794a092319ef29ceca6cf5ce8c0c2a8feb153c57fea3f451",
+      "compileMs": 4.678156999999942
+    },
+    "accumulation": {
+      "bytes": 27477,
+      "sourceBytes": 40042,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "8786af52e5dc9e31e1fc41a49c76f49d420e7740c9c0a862229df7e3117f71d6",
+      "compileMs": 3.408922000000075
+    },
+    "riemann": {
+      "bytes": 26949,
+      "sourceBytes": 39053,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "81d7980db12aedbe0bf74454cea8e27b2fa5150678e6a30ba1dff5e981865e71",
+      "compileMs": 3.518642
+    },
+    "cube-shadow": {
+      "bytes": 27649,
+      "sourceBytes": 40257,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "c5a1356c74e7264ca921ccbf50ecc56f9cf3bafa05965c1e33538fb1f9947c4d",
+      "compileMs": 24.90536199999997
+    },
+    "cube-section": {
+      "bytes": 27793,
+      "sourceBytes": 40537,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "f7723eaf6e28efe95a571b37274ecf30655f95a183b15898ae03d61a9004e1c7",
+      "compileMs": 8.598957000000041
+    },
+    "sphere-point": {
+      "bytes": 27833,
+      "sourceBytes": 40838,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "8edbb6db4bd3b1155e6443c5a81b036ec001243e1829d1bafc064f34123c312b",
+      "compileMs": 3.800875999999903
+    },
+    "helix": {
+      "bytes": 27537,
+      "sourceBytes": 40078,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "38a1b01900520c4d2f06f74639f14ecf33fe3436efb9d47905c437b3b1cbf1f6",
+      "compileMs": 5.249156999999968
+    },
+    "saddle": {
+      "bytes": 27877,
+      "sourceBytes": 40874,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "48782fe2847a778ae148a48a2f512f65f717840f40ea9c81f5cfde51a9adfe8b",
+      "compileMs": 8.39088599999991
+    },
+    "cylinder-path": {
+      "bytes": 27925,
+      "sourceBytes": 40768,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "c6de5cb3be673c9b15bec5311e4a3fc952a39795e4b63d99e5c170103dac6c7f",
+      "compileMs": 7.759278999999992
+    },
+    "line-system": {
+      "bytes": 27729,
+      "sourceBytes": 41020,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "fe377b8b9c21551c65b225c7f1a81012e3e70761717086f3c70ae40801548b86",
+      "compileMs": 16.488203
+    },
+    "newton-root": {
+      "bytes": 28161,
+      "sourceBytes": 41695,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "5cd886bd22c474cca5a2716e3bf98ee5d8f5f588f138685310ef6618029006f5",
+      "compileMs": 9.977404999999976
+    },
+    "binomial": {
+      "bytes": 27121,
+      "sourceBytes": 39371,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "ac23d8561a36504ecc91450547a44a6a5af2c63135bd647f4daaf682098447be",
+      "compileMs": 3.605462999999986
+    },
+    "interference": {
+      "bytes": 27821,
+      "sourceBytes": 40531,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "88c2e05e7bcbd0db030e65f6b81d3c031731965ef976ac35963519736b4bbbe3",
+      "compileMs": 9.31242700000007
+    },
+    "standing-wave": {
+      "bytes": 27365,
+      "sourceBytes": 39722,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "5735b2228ac72fed6ed4a011b64f5ebfd57e196052813efc1868406fde6777eb",
+      "compileMs": 3.595692999999983
+    },
+    "damping": {
+      "bytes": 27973,
+      "sourceBytes": 41340,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "65b98fe83c98263b76245c4d240f8426e32675bb0ce8b5a3c3f7886a99dd5f6d",
+      "compileMs": 3.8167290000000094
+    },
+    "cubic-tangent": {
+      "bytes": 32145,
+      "sourceBytes": 50246,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "b767d7376e9c6b3c0acb4651af4f2bf9ab0ea4907ec0dc3be2312981e282b65f"
+    },
+    "sine-secant": {
+      "bytes": 32453,
+      "sourceBytes": 51485,
+      "diagrams": 1,
+      "nativeFactories": 0,
+      "nativeBefore": 0,
+      "nativeAfter": 0,
+      "sha256": "d58b8f584ffd235bf2c4c640a7b36c4b64fe06d92b970d18dfda4bb65f782872"
+    },
+    "gallery": {
+      "bytes": 196216,
+      "sourceBytes": 265653,
+      "diagrams": 28,
+      "nativeFactories": 33,
+      "nativeBefore": 743339,
+      "nativeAfter": 424128,
+      "sha256": "17932abbc4c1f1cbe8b0a7c89135bacba7ca54f959bd754e07fc327049282d1a"
+    },
+    "triangle-svg": {
+      "bytes": 96804,
+      "posterBytes": 7074,
+      "sourceBytes": 228942,
+      "sha256": "36af6965d653250fecbba2531ecb6a3098dba5679918428dfadda4d00a183f7e",
+      "diagrams": 1,
+      "nativeFactories": 22,
+      "posterQuality": "full"
+    },
+    "vector-svg": {
+      "bytes": 104071,
+      "posterBytes": 14180,
+      "sourceBytes": 220064,
+      "sha256": "1257a9b5f062afd0a23a86193cd5cf66b7d30232978fbee518f55505853f6cbe",
+      "diagrams": 1,
+      "nativeFactories": 23,
+      "posterQuality": "full"
+    },
+    "secant-svg": {
+      "bytes": 113050,
+      "posterBytes": 35370,
+      "sourceBytes": 190990,
+      "sha256": "db476573572e47c349fc0cbef8f1f88217d2d82f7807566fd4cc3320ae980a37",
+      "diagrams": 1,
+      "nativeFactories": 18,
+      "posterQuality": "full"
+    },
+    "sphere-svg": {
+      "bytes": 833933,
+      "posterBytes": 755376,
+      "sourceBytes": 272994,
+      "sha256": "0b4969b4fd6096f234b45a67e10067099dca39ed052ac9245af3e130417239ee",
+      "diagrams": 1,
+      "nativeFactories": 20,
+      "posterQuality": "full"
+    }
+  }
+}

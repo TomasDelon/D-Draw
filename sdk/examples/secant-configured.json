@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "kind": "curve",
+  "id": "secant-configured",
+  "title": "From secant to tangent",
+  "viewport": {
+    "x": [
+      -1,
+      2.2
+    ],
+    "y": [
+      -0.35,
+      4.6
+    ]
+  },
+  "curve": {
+    "type": "polynomial",
+    "coefficients": [
+      0,
+      0,
+      1
+    ],
+    "label": "f(x) = x²",
+    "color": "primary"
+  },
+  "points": [
+    {
+      "id": "P",
+      "label": "P",
+      "x": {
+        "min": 0.4,
+        "max": 0.4,
+        "initial": 0.4
+      },
+      "color": "primary",
+      "fixed": true
+    },
+    {
+      "id": "Q",
+      "label": "Q",
+      "x": {
+        "min": 0.45,
+        "max": 1.9,
+        "initial": 1.4
+      },
+      "color": "tertiary"
+    }
+  ],
+  "constructions": [
+    {
+      "type": "secant",
+      "from": "P",
+      "to": "Q",
+      "color": "tertiary",
+      "label": "Secant"
+    },
+    {
+      "type": "tangent",
+      "at": "P",
+      "color": "secondary",
+      "label": "Tangent"
+    }
+  ],
+  "readouts": [
+    {
+      "kind": "gap",
+      "construction": 0,
+      "label": "h"
+    },
+    {
+      "kind": "secantSlope",
+      "construction": 0,
+      "label": "m"
+    },
+    {
+      "kind": "slope",
+      "point": "P",
+      "label": "f′(a)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wide gap",
+      "points": {
+        "Q": 1.9
+      }
+    },
+    {
+      "name": "Half unit",
+      "points": {
+        "Q": 0.9
+      }
+    },
+    {
+      "name": "Near P",
+      "points": {
+        "Q": 0.5
+      }
+    },
+    {
+      "name": "Closest points",
+      "points": {
+        "Q": 0.45
+      }
+    }
+  ]
+}

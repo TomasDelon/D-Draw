@@ -1,0 +1,1 @@
+{"browser": "144.0.7559.96", "checks": ["Permitted trusted inline initializes in a no-frame host", "Destroy restores the passive poster", "Default policy remains static"], "errors": []}

@@ -1,0 +1,65 @@
+# Math Diagrams 1.0.0
+
+The public distribution is the SDK source tree. The installable package can be built locally. No registry publication is required.
+
+## What changed
+
+- **The four originals share the portable host.** The triangle, projection, secant and sphere now support profile changes, validated parameter updates, undo, export, cleanup and inline use. Their specialized drawing code preserves the original MathJax lettering and the sphere's depth ordering.
+- **The deployed compiler has no npm dependencies.** A prebuilt index selects the required recipe code. The package includes a JSON Schema, a CLI for checking layered profiles, the authoring skill and framework-independent host adapters.
+- **Two routes are available to authors.** The compiler uses data-only specifications. An author can also draw an original SVG using the resolved design settings. The structural validator preserves the submitted bytes.
+- **The demonstration runs from one HTML file.** It uses inline SVGs, isolated styles and local scripts. It includes 42 examples and 120 standalone files. Downloads reproduce the selected original SVG at its starting state.
+
+## Size and fidelity
+
+For these standalone light SVGs, the same Linux environment ran both alpha.17 and 1.0 with Node 22.22.1 using default compression. Compression results can vary across Node versions.
+
+| Original illustration | Alpha.17 bytes | 1.0 bytes | Reduction |
+| --- | ---: | ---: | ---: |
+| Triangle | 96,876 | 71,833 | 25.9% |
+| Orthogonal projection | 104,159 | 79,868 | 23.3% |
+| Secant | 112,830 | 106,183 | 5.9% |
+| Sphere | 833,897 | 597,297 | 28.4% |
+
+Eight light and dark poster comparisons passed against the recorded originals, with nonprinting mesh attributes normalized for the sphere. In 34 preset comparisons the underlying geometry matched after styling. The archived full light projection and sphere posters preserve their historical framing, which differs from the live view.
+
+## Browser results
+
+The following runs used headless Linux browsers. See [the machine-readable results](evidence/v1.json) in the repository.
+
+| Engine | Cases passed | Load p95 | Pointer event to DOM update p95 | Gallery variants |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium 149.0.7827.55 | 109/109 | 52.2 ms | 3.4 ms | 120/120 |
+| Firefox 151.0 | 109/109 | 123 ms | 5 ms | 120/120 |
+| WebKit 26.5 | 109/109 | 177.9 ms | 31 ms | 120/120 |
+
+Each engine exercised 104 standalone compiled SVGs, 379 mathematical states, 350 preset changes, 19 mouse drags and two simulated touch taps. The matrix measured 200 pointer updates per engine. These figures stop at the DOM update. Display latency, physical touchscreens and native app performance require separate measurements. Only Chromium ran the automated touch drag.
+
+Separate gallery checks covered the title menu, small screens, profile and theme switching, the initial poster without JavaScript, and two downloaded file hashes per engine. A separate host test checked four original documents, four inline instances and 32 rejected parameter edits per engine. Tests also cover a page where frames, objects and external requests are blocked.
+
+## AI authoring trials
+
+Two independent authors each produced a JSON specification and a hand-authored SVG. The original submissions were preserved for evaluation. A separate test harness checked 31 projection states, 32 cumulative-probability states, 34 tangent states and 38 complex conjugation states per engine. All four submissions passed. The original notes record what the authors knew at submission time. The independent runs also verified the projection that an author could not compile before the TypeScript dependency was moved to development.
+
+These four tasks establish that both routes worked on the selected examples. More tasks and model families would be needed to estimate a general success rate.
+
+## Reproduce
+
+Run the following commands from the source checkout's `sdk` directory with Node 20+, npm, Python 3 and the system libraries required by Playwright. Use a Python virtual environment for the browser tools.
+
+```sh
+npm ci --ignore-scripts
+npm run test:core
+python3 -m pip install playwright lxml pillow
+python3 -m playwright install chromium
+npx playwright install chromium firefox webkit
+npm run test:all
+node scripts/report.cjs
+```
+
+On a system with multiple browser installations, set `CHROMIUM_PATH` to the Chromium executable for the Python tests. The Node suites use Playwright's own builds. `test-package.cjs` installs the generated tarball offline in an empty project and checks every registered recipe, the CLI, generated modules and a direct SVG. Generated files go under `output/`.
+
+## Compatibility limits
+
+A host may display SVG while blocking all script execution. Provide the static SVG in that case. The inline route needs trusted application JavaScript. The test results apply to the tested browser engines and permissions. They do not certify a specific chat preview, desktop webview or mobile device.
+
+Twenty-four earlier registered studies retain fixed coordinate layouts, vector construction and readout precision. A theme change in the gallery restarts these studies. The four originals preserve fixed glyph outlines and precision. Use a configurable alternative, a data specification or direct SVG for other presentation needs. Structural checks cannot guarantee that arbitrary authored scripts are safe or that the geometry is correct.

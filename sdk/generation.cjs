@@ -1,0 +1,77 @@
+// Public dual-mode API. The author, not the compiler, owns direct SVG code.
+const crypto=require('node:crypto'),path=require('node:path'),vm=require('node:vm');
+const {spawnSync}=require('node:child_process');
+const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads');
+const {resolveProfile,profileDescription,UnsupportedCapabilityError}=require('./profiles.cjs');
+// The direct path never imports the compiler or TypeScript.
+const compiler=()=>require('./compiler.cjs');
+const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
+const modes=['auto','compiled','direct'];
+const formats=['interactive-svg','static-svg','inline-svg','html'];
+const knownOptions=['mode','profiles','profile','theme','hostTheme','posterQuality','format','compress','preset','variant'];
+function context(options={}){
+ if(!options||Object.getPrototypeOf(options)!==Object.prototype||Object.keys(options).some(k=>!knownOptions.includes(k)))throw TypeError('Unknown generation option');
+ const mode=options.mode??'auto',format=options.format??'interactive-svg';if(options.variant!==undefined&&!['original','configured'].includes(options.variant))throw RangeError('Invalid variant');
+ if(!modes.includes(mode)||!formats.includes(format))throw RangeError('Unknown generation mode or format');
+ const layers=options.profiles??{};
+ if(!layers||Object.getPrototypeOf(layers)!==Object.prototype||Object.keys(layers).some(k=>!['application','project','illustration'].includes(k)))throw TypeError('Invalid profile layers');
+ const profile=resolveProfile(options.profile,layers.application,layers.project,layers.illustration,options.theme!==undefined?{theme:options.theme}:undefined,options.posterQuality!==undefined?{rendering:{posterQuality:options.posterQuality}}:undefined);
+ return {mode,format,...profileDescription(profile,options.hostTheme)};
+}
+function prepareDirect(options={}){
+ const c=context({...options,mode:'direct'});
+ if(!['interactive-svg','static-svg'].includes(c.format))throw new UnsupportedCapabilityError('Direct mode accepts complete SVG documents; package them in a compatible host separately');
+ return {...c,status:'needs-direct-authoring',reason:'Author a complete SVG with the resolved profile. Submit it with the same profileHash and resolved theme.'};
+}
+function validateDirectSVG(svg,{format='interactive-svg'}={}){
+ if(typeof svg!=='string'||Buffer.byteLength(svg)>5*1024*1024)throw TypeError('Expected a direct SVG document of at most 5 MiB');
+ const run=spawnSync(process.env.PYTHON||'python3',[path.join(__dirname,'direct-validator.py'),format],{input:svg,encoding:'utf8',timeout:12000,maxBuffer:6*1024*1024});
+ if(run.error)throw Error('Direct structural validator unavailable: '+run.error.message);
+ let result;try{result=JSON.parse(run.stdout)}catch{throw Error('Direct structural validator failed: '+run.stderr)}
+ if(run.status!==0||result.error)throw Error('Direct SVG validation failed: '+(result.error??run.stderr));
+ // Compilation into a vm.Script is syntax validation only. It never runs code.
+ for(const source of result.scripts)new vm.Script(source,{filename:'authored-svg.js'});
+ const count=result.scripts.length;const warnings=[];for(const source of result.scripts){for(const [name,re] of [['network APIs',/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b/],['storage or cookie access',/\b(?:localStorage|sessionStorage|indexedDB|cookie)\b/],['dynamic code construction',/\beval\s*\(|\b(?:new\s+)?Function\s*\(/],['navigation or new windows',/\bwindow\.open\b|\blocation\s*(?:=|\.assign|\.replace)/]])if(re.test(source)&&!warnings.includes(name))warnings.push(name)}delete result.scripts;
+ return {...result,scriptCount:count,structuralValidation:'passed',javascript:'syntax-checked, not executed',profileConformance:'author-declared; not inferred from arbitrary artwork',reviewWarnings:warnings};
+}
+function acceptDirect(input,options={}){
+ const c=prepareDirect(options);
+ const allowed=['kind','id','svg','profileHash','theme','format'];
+ if(!input||Object.getPrototypeOf(input)!==Object.prototype||Object.keys(input).some(k=>!allowed.includes(k))||input.kind!=='direct-svg'||typeof input.id!=='string'||!(/^[A-Za-z][A-Za-z0-9_-]{0,47}$/).test(input.id))throw TypeError('Invalid direct SVG submission');
+ if(input.profileHash!==c.profileHash||input.theme!==c.theme||input.format!==c.format)throw Error('Direct SVG does not attest the requested profile, theme and format; regenerate or explicitly submit against the matching profile');
+ const validation=validateDirectSVG(input.svg,{format:c.format});
+ return {status:'ready',mode:'direct',id:input.id,title:validation.title,format:c.format,theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution,svg:input.svg,validation,metrics:{bytes:Buffer.byteLength(input.svg),sha256:hash(input.svg)}};
+}
+function generateDiagram(input,options={}){
+ const c=context(options);
+ if(input?.kind==='direct-svg'){
+  if(c.mode==='compiled')throw TypeError('Direct artifact cannot enter compiled mode');
+  return acceptDirect(input,options);
+ }
+ if(c.mode==='direct')return {...prepareDirect(options),intent:input};
+ const {renderDiagram,listDiagrams}=compiler();
+ if(typeof input==='string'&&!listDiagrams().some(d=>d.id===input))throw RangeError('Unknown registered diagram: '+input);
+ try{
+  const artifact=renderDiagram(input,{profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
+  return {...artifact,status:'ready',mode:'compiled',theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution};
+ }catch(error){
+  if(c.mode!=='auto'||!(error instanceof UnsupportedCapabilityError))throw error;
+  if(!['interactive-svg','static-svg'].includes(c.format))return {...c,status:'needs-direct-authoring',mode:'direct',requiredFormat:'interactive-svg',reason:error.message,unsupported:error.fields,intent:input};
+  return {...prepareDirect(options),intent:input,reason:error.message,unsupported:error.fields};
+ }
+}
+async function generateBatch(inputs,{parallel=false,concurrency=2,...options}={}){
+ if(!Array.isArray(inputs)||!inputs.length||inputs.length>64)throw RangeError('Expected 1–64 independent diagrams');
+ context(options);
+ if(!parallel)return inputs.map(input=>generateDiagram(input,options));
+ const count=Math.max(1,Math.min(4,Math.floor(concurrency)||1,inputs.length)),results=new Array(inputs.length),workers=[];let next=0;
+ try{await Promise.all(Array.from({length:count},()=>new Promise((resolve,reject)=>{
+  const w=new Worker(__filename,{workerData:{generationPool:true}});workers.push(w);
+  function dispatch(){if(next===inputs.length){resolve();return}const index=next++;w.postMessage({index,input:inputs[index],options})}
+  w.on('message',m=>{if(m.error){reject(Error(m.error));return}results[m.index]=m.result;dispatch()});w.on('error',reject);w.on('exit',c=>{if(c)reject(Error('Generation worker '+c))});dispatch();
+ })));return results}finally{await Promise.all(workers.map(w=>w.terminate()))}
+}
+function capabilities(){return {version:1,modes:[...modes],compiledFamilies:['curve','projection','construction','sphere-section'],configuredAlternatives:require('./configured.cjs').configuredAlternatives(),registered:compiler().listDiagrams().map(d=>({id:d.id,native:d.native,profile:d.native?'original artwork, palette, geometry, interaction, timing and readout typography. Check profileCoverage for recipe-specific fields':'shared styles and interaction settings; coordinate topology and precision locked'})),direct:{format:['interactive-svg','static-svg'],validation:'XML, local resource references, script syntax; no execution',requiresAuthor:true},profileSchema:'profile.schema.json',defaultFormat:'interactive-svg',defaultBatch:'sequential'}}
+const validateStaticSubset=svg=>validateDirectSVG(svg,{format:'static-subset'});
+module.exports={generateDiagram,generateBatch,prepareDirect,acceptDirect,validateDirectSVG,validateStaticSubset,capabilities,resolveProfile};
+if(!isMainThread&&workerData?.generationPool)parentPort.on('message',({index,input,options})=>{try{parentPort.postMessage({index,result:generateDiagram(input,options)})}catch(e){parentPort.postMessage({index,error:e.message})}});

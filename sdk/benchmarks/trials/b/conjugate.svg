@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="md-conjugate" width="640" height="448" viewBox="0 0 640 448"
+     role="group" aria-labelledby="cj-title" aria-describedby="cj-desc" font-family="Georgia, serif" fill="#223238">
+  <title id="cj-title">Complex conjugation on the Argand plane</title>
+  <desc id="cj-desc">Reflection across the real axis changes the sign of the imaginary part and preserves the distance from the origin.</desc>
+  <style>
+    #md-conjugate {touch-action:none;user-select:none;color-scheme:light}
+    #md-conjugate text {font-variant-numeric:lining-nums tabular-nums}
+    #md-conjugate #cj-labels {pointer-events:none}
+    #md-conjugate #cj-labels text {stroke:#fcfcfc;stroke-width:4;paint-order:stroke}
+    #md-conjugate .cj-handle {cursor:grab;outline:none}
+    #md-conjugate #cj-halo {opacity:0;transition:opacity 140ms ease-out;pointer-events:none}
+    #md-conjugate .cj-handle:hover ~ #cj-halo,
+    #md-conjugate #cj-z:focus-visible ~ #cj-halo,
+    #md-conjugate[data-dragging] #cj-halo {opacity:1;transition-duration:160ms}
+    #md-conjugate[data-dragging],#md-conjugate[data-dragging] .cj-handle {cursor:grabbing}
+    #md-conjugate #cj-grid {transition:opacity 190ms ease}
+    #md-conjugate[data-focus] #cj-grid {opacity:.8;transition-delay:240ms}
+    #md-conjugate[data-dragging] #cj-grid {opacity:1;transition:none}
+    @media (prefers-reduced-motion:reduce) {#md-conjugate * {transition:none!important}}
+  </style>
+  <rect width="640" height="448" fill="#fcfcfc"/>
+  <g id="cj-grid">
+    <path stroke="#d9e2e1" fill="none" stroke-width=".8"
+          d="M92 53V357 M130 53V357 M168 53V357 M206 53V357 M244 53V357 M282 53V357
+             M358 53V357 M396 53V357 M434 53V357 M472 53V357 M510 53V357 M548 53V357
+             M92 53H548 M92 91H548 M92 129H548 M92 167H548 M92 243H548 M92 281H548 M92 319H548 M92 357H548"/>
+    <g font-size="14" fill="#647478" text-anchor="middle">
+      <text x="92" y="394">−6</text><text x="130" y="394">−5</text><text x="168" y="394">−4</text>
+      <text x="206" y="394">−3</text><text x="244" y="394">−2</text><text x="282" y="394">−1</text>
+      <text x="320" y="394">0</text>
+      <text x="358" y="394">1</text><text x="396" y="394">2</text><text x="434" y="394">3</text>
+      <text x="472" y="394">4</text><text x="510" y="394">5</text><text x="548" y="394">6</text>
+    </g>
+    <g font-size="14" fill="#647478" text-anchor="end">
+      <text x="58" y="58">4</text><text x="58" y="96">3</text><text x="58" y="134">2</text>
+      <text x="58" y="172">1</text><text x="58" y="210">0</text><text x="58" y="248">−1</text>
+      <text x="58" y="286">−2</text><text x="58" y="324">−3</text><text x="58" y="362">−4</text>
+    </g>
+  </g>
+  <g fill="none" stroke="#647478" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M72 205H578 M569 201L578 205L569 209 M320 371V32 M316 41L320 32L324 41"/>
+    <path d="M92 202v6 M130 202v6 M168 202v6 M206 202v6 M244 202v6 M282 202v6 M358 202v6
+             M396 202v6 M434 202v6 M472 202v6 M510 202v6 M548 202v6
+             M317 53h6 M317 91h6 M317 129h6 M317 167h6 M317 243h6 M317 281h6 M317 319h6 M317 357h6"/>
+  </g>
+  <g font-size="17" text-anchor="middle">
+    <text x="320" y="21">Im</text><text x="599" y="211">Re</text>
+  </g>
+  <line id="cj-mirror" x1="396" y1="167" x2="396" y2="243" stroke="#bd7431" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <line id="cj-radius-bar" x1="320" y1="205" x2="396" y2="243" stroke="#1c7969" stroke-width="2.2"/>
+  <line id="cj-radius" x1="320" y1="205" x2="396" y2="167" stroke="#346ea5" stroke-width="2.2"/>
+  <circle cx="320" cy="205" r="3" fill="#223238"/>
+  <g id="cj-labels" font-style="italic" font-size="21" text-anchor="middle">
+    <text id="cj-z-label" x="412" y="158" fill="#346ea5">z</text>
+    <g id="cj-bar-label" transform="translate(412 262)">
+      <text fill="#1c7969">z</text>
+      <path d="M-5 -13H6" stroke="#fcfcfc" stroke-width="4"/>
+      <path d="M-5 -13H6" stroke="#1c7969" stroke-width="1.4"/>
+    </g>
+  </g>
+  <circle id="cj-bar" cx="396" cy="243" r="5.5" fill="#1c7969" stroke="#fcfcfc" stroke-width="1.5"/>
+  <circle id="cj-hit" class="cj-handle" cx="396" cy="167" r="17" fill="transparent" aria-hidden="true"/>
+  <circle id="cj-z" class="cj-handle" data-control="z" tabindex="0" role="application" cx="396" cy="167" r="5.5"
+          aria-label="Move z with the arrow keys. Hold Shift for larger steps. Escape resets the diagram."
+          aria-describedby="cj-values" fill="#346ea5" stroke="#fcfcfc" stroke-width="1.5"/>
+  <circle id="cj-halo" cx="396" cy="167" r="11" stroke="#346ea5" stroke-width="1.7" fill="none" opacity="0"/>
+  <path d="M64 406H576" stroke="#d9e2e1"/>
+  <g id="cj-values" aria-live="polite" font-size="19" text-anchor="middle">
+    <g fill="#346ea5">
+      <text x="67" y="433" font-style="italic">z</text>
+      <text x="87" y="433">=</text>
+      <text id="cj-value" x="161" y="433">2.00 + 1.00i</text>
+    </g>
+    <g fill="#1c7969">
+      <text x="263" y="433" font-style="italic">z</text>
+      <path d="M258 421H268" stroke="#1c7969" stroke-width="1.3"/>
+      <text x="283" y="433">=</text>
+      <text id="cj-value-bar" x="357" y="433">2.00 − 1.00i</text>
+    </g>
+    <text x="489" y="433">|<tspan font-style="italic">z</tspan>| ≈</text>
+    <text id="cj-modulus" x="548" y="433">2.24</text>
+  </g>
+  <script><![CDATA[
+  (() => {
+    'use strict';
+    const root = document.currentScript.ownerSVGElement;
+    const item = name => root.querySelector('#cj-' + name);
+    const z = item('z'), hit = item('hit'), halo = item('halo'), bar = item('bar');
+    const label = item('z-label'), barLabel = item('bar-label');
+    const mirror = item('mirror'), radius = item('radius'), reflected = item('radius-bar');
+    const value = item('value'), valueBar = item('value-bar'), modulus = item('modulus');
+    const W = 640, H = 448, U = 38, OX = 320, OY = 205;
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const fixed = n => Math.abs(n).toFixed(2);
+    const negative = n => n < 0 && fixed(n) !== '0.00';
+    const complex = (a,b) => (negative(a) ? '−' : '') + fixed(a) + (negative(b) ? ' − ' : ' + ') + fixed(b) + 'i';
+    const attrs = (node, pairs) => {
+      for (const [key,val] of Object.entries(pairs)) node.setAttribute(key, String(val));
+    };
+    let x = 2, y = 1, drag = null, frame = 0, pending = null;
+    let zoom = 1, left = 0, top = 0;
+    function snapshot() {
+      return {x, y, conjugate:[x, -y], modulus:Math.hypot(x,y)};
+    }
+    function setPoint(a,b) {
+      if (!Number.isFinite(a) || !Number.isFinite(b)) throw new TypeError('Expected finite real and imaginary coordinates.');
+      x = clamp(a,-6,6);
+      y = clamp(b,-4,4);
+      const X = OX + U*x, Y = OY - U*y, B = OY + U*y;
+      for (const node of [z,hit,halo]) attrs(node,{cx:X,cy:Y});
+      attrs(bar,{cx:X,cy:B,r:y === 0 ? 8 : 5.5});
+      attrs(mirror,{x1:X,y1:Y,x2:X,y2:B});
+      attrs(radius,{x2:X,y2:Y});
+      attrs(reflected,{x2:X,y2:B});
+      // Keep the labels outside both radii, including at real fixed points.
+      const dx = x < 0 ? -16 : 16, dy = y < 0 ? 14 : -14;
+      attrs(label,{x:X+dx,y:Y+dy+5});
+      attrs(barLabel,{transform:'translate('+(X+dx)+' '+(B-dy+5)+')'});
+      value.textContent = complex(x,y);
+      valueBar.textContent = complex(x,-y);
+      modulus.textContent = fixed(Math.hypot(x,y));
+      return snapshot();
+    }
+    function position(e) {
+      return new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse());
+    }
+    function move(e) {
+      const p = position(e);
+      setPoint((p.x-OX-drag.ox)/U,(OY-p.y+drag.oy)/U);
+    }
+    function flush() {
+      frame = 0;
+      if (pending && drag) move(pending);
+      pending = null;
+    }
+    function end(e,cancel) {
+      if (!drag || e.pointerId !== drag.id) return;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      pending = null;
+      if (cancel) setPoint(drag.x,drag.y);
+      else move(e);
+      drag = null;
+      root.removeAttribute('data-dragging');
+      if (root.hasPointerCapture(e.pointerId)) root.releasePointerCapture(e.pointerId);
+    }
+    for (const target of [z,hit]) {
+      target.addEventListener('pointerdown', e => {
+        if (drag || e.button !== 0) return;
+        e.preventDefault();
+        const p = position(e);
+        drag = {id:e.pointerId,x,y,ox:p.x-OX-x*U,oy:p.y-OY+y*U};
+        root.setPointerCapture(e.pointerId);
+        root.setAttribute('data-dragging','');
+        z.focus({preventScroll:true});
+      });
+    }
+    root.addEventListener('pointermove',e => {
+      if (!drag || drag.id !== e.pointerId) return;
+      pending = e;
+      if (!frame) frame = requestAnimationFrame(flush);
+    });
+    root.addEventListener('pointerup',e => end(e,false));
+    root.addEventListener('pointercancel',e => end(e,true));
+    root.addEventListener('lostpointercapture',e => end(e,true));
+    z.addEventListener('focus',() => {
+      if (!drag) root.setAttribute('data-focus','');
+    });
+    z.addEventListener('blur',() => root.removeAttribute('data-focus'));
+    function magnify(target, anchor) {
+      const next = clamp(target,1,4);
+      const factor = zoom / next;
+      left = clamp(anchor.x + (left-anchor.x)*factor,0,W-W/next);
+      top = clamp(anchor.y + (top-anchor.y)*factor,0,H-H/next);
+      zoom = next;
+      root.setAttribute('viewBox',[left,top,W/zoom,H/zoom].join(' '));
+    }
+    const fit = () => magnify(1,{x:0,y:0});
+    function reset() {
+      fit();
+      setPoint(2,1);
+    }
+    root.addEventListener('wheel',e => {
+      if (drag) return;
+      const next = clamp(zoom*Math.exp(clamp(-e.deltaY*.002,-.5,.5)),1,4);
+      if (zoom === next) return;
+      e.preventDefault();
+      magnify(next,position(e));
+    },{passive:false});
+    const directions = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
+    z.addEventListener('keydown',e => {
+      if (drag || e.metaKey || e.ctrlKey) return;
+      if (Object.hasOwn(directions,e.key)) {
+        const [dx,dy] = directions[e.key], step = e.shiftKey ? 1 : 0.1;
+        const clean = n => Math.abs(n) < 1e-12 ? 0 : n;
+        setPoint(clean(x+dx*step),clean(y+dy*step));
+      } else if (e.key === 'Escape' || e.key === 'Home') reset();
+      else if (e.key === '0') fit();
+      else if (['+','=','-'].includes(e.key)) magnify(zoom*(e.key==='-' ? .8 : 1.25),{x:OX+U*x,y:OY-U*y});
+      else return;
+      e.preventDefault();
+    });
+    function exportSVG() {
+      const copy = root.cloneNode(true);
+      copy.querySelectorAll('script,style,#cj-halo,#cj-hit').forEach(n => n.remove());
+      for (const key of ['data-dragging','data-focus','data-md-direct-ready','aria-labelledby','aria-describedby']) copy.removeAttribute(key);
+      copy.setAttribute('aria-label',item('title').textContent);
+      const point = copy.querySelector('#cj-z');
+      for (const key of ['role','aria-label','aria-describedby','data-control','tabindex','class']) point.removeAttribute(key);
+      copy.querySelector('#cj-values').removeAttribute('aria-live');
+      copy.setAttribute('viewBox','0 0 640 448');
+      copy.setAttribute('role','img');
+      return new XMLSerializer().serializeToString(copy);
+    }
+    root.mathDiagram = Object.freeze({setPoint,snapshot,exportSVG,reset,fit});
+    root.setAttribute('data-md-direct-ready','');
+  })();
+  ]]></script>
+</svg>

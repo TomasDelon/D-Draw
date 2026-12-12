@@ -1,0 +1,45 @@
+# Math Diagrams 1.0
+
+Create a single mathematical illustration that can run offline. Give the compiler a JSON specification and a separate design profile, or draw an SVG directly with the same profile. The resulting illustration can run in any viewer that supports its SVG scripting and DOM features. An image viewer shows the initial drawing.
+
+## First figure
+
+From the `sdk` directory, use Node.js 20 or later. The compiler has no runtime npm dependencies.
+
+```sh
+node generate-cli.cjs generate examples/projection.json projection.svg
+node generate-cli.cjs generate examples/projection.json technical.svg examples/settings-technical.json
+```
+
+Open the two SVG files as documents in a browser. Drag the vector tip or rotate the line. The dashed residual stays perpendicular in both designs. The two commands read the same mathematical specification.
+
+For the offline collection, run `npm run gallery` from a source checkout with Python 3 available. Open `output/gallery/Math-Diagrams.html`, click the title to choose an example, and use the download icon for its original standalone SVG. The collection includes 42 examples and 120 files. The four directly authored examples use their own light designs. The ten configurable examples include three profiles in both themes. The other 28 offer both themes. Changing the theme restarts the 24 older studies that lack parameter editing.
+
+## Install in another project
+
+Run `npm pack --ignore-scripts` from this directory. In your application, run `npm install /path/to/math-diagrams-single-1.0.0.tgz`. The package is private and distributed from source. It includes the CLI, profile schema, standalone examples, authoring skill and host adapters. Use a checkout for the test suites and gallery builder.
+
+```js
+const {generateDiagram} = require('math-diagrams-single')
+const {writeFileSync} = require('node:fs')
+const result = generateDiagram('triangle', {
+  mode: 'compiled',
+  profile: {palette: {light: {primary: '#28679b'}}}
+})
+writeFileSync('triangle.svg', result.svg)
+```
+
+Use `generateBatch` for independent figures. It runs sequentially by default and preserves input order in parallel mode.
+
+## Choose how to draw
+
+- **Compiled.** Select one of 28 registered illustrations or describe a curve study, orthogonal projection, geometric construction or sphere section. Save the specification to change the design later without asking an author to redraw it.
+- **Direct.** Read the resolved profile, then author a complete SVG with your own geometry and interactions. Structural checks require Python 3 and Node. They preserve the submitted SVG bytes. Review the script before running it.
+- **Automatic routing.** If the requested family or setting is unsupported, the API returns `needs-direct-authoring`. An author still has to create the SVG. The CLI uses exit code 3 for this result. Fix invalid input before retrying.
+
+## Guides
+
+- [AI authoring skill](skills/math-diagrams/SKILL.md), [dual-mode API](DUAL-MODE.md) and [configuration](CONFIGURATION.md)
+- [Curves](AUTHORING.md), [construction graphs and sphere sections](CONSTRUCTIONS.md) and [original artwork](ENGINE.md)
+- [Portable integration](PORTABILITY.md), [inline modules](INLINE-INTEGRATION.md) and [validation](VALIDATION.md)
+- [Architecture](ARCHITECTURE.md) and [release checks and limitations](RELEASE.md)

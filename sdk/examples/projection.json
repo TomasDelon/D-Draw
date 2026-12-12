@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "kind": "projection",
+  "id": "projection-study",
+  "title": "Orthogonal projection",
+  "viewport": {"x": [-5, 5], "y": [-4, 4]},
+  "vector": {"x": [-3, 3], "y": [-2.5, 2.5], "initial": [2.5, 2]},
+  "direction": {"range": [-1.5, 1.5], "initial": 0.32, "snap": [0]},
+  "readouts": ["length", "projection", "residual", "angle"]
+}

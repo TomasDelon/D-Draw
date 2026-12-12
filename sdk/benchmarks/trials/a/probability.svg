@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="md-probability" width="640" height="408"
+     viewBox="0 0 640 408" role="group" aria-label="Cumulative probability for a linear density"
+     font-family="Georgia, serif" font-size="18" fill="#223238"
+     data-profile-hash="e11e0a364df55c1690782d693ebc3b2832de41d80090642b2852549f7f081069">
+  <title>Cumulative probability for f(x) = 2x on [0, 1]</title>
+  <desc>The shaded area below the density from zero to t is the probability P(X ≤ t) = t². Drag the vertical segment or focus it and press arrow keys to move t.</desc>
+  <style>
+    .md-probability {color-scheme:light; touch-action:none; user-select:none}
+    .md-probability text {font-variant-numeric:tabular-nums lining-nums; pointer-events:none}
+    .md-probability [data-control] {cursor:ew-resize; outline:none}
+    .md-probability .threshold-halo {opacity:0; transition:opacity 140ms ease-out; pointer-events:none}
+    .md-probability [data-control]:focus-visible .threshold-halo,
+    .md-probability[data-dragging] .threshold-halo {opacity:1; transition-duration:160ms}
+    .md-probability .context {transition:opacity 190ms ease}
+    @media (hover:hover) {
+      .md-probability [data-control]:hover .threshold-halo {opacity:1; transition-duration:160ms}
+      .md-probability:not([data-dragging]):has([data-control]:hover) .context {opacity:.8; transition-delay:240ms}
+    }
+    .md-probability[data-dragging] .context {opacity:1; transition:none}
+    @media (prefers-reduced-motion:reduce) {
+      .md-probability * {transition:none !important}
+    }
+  </style>
+  <rect width="640" height="408" fill="#fcfcfc"/>
+  <g class="context">
+    <path d="M80 60 H560 V300 M80 180 H560 M320 60 V300"
+          fill="none" stroke="#d9e2e1" stroke-width="1" stroke-dasharray="4 4"/>
+    <path d="M80 36 V300 H594 M74 60 H80 M74 180 H80 M80 300 V306 M200 300 V306 M320 300 V306 M440 300 V306 M560 300 V306"
+          stroke="#647478" stroke-width="1.35" fill="none"/>
+    <g text-anchor="middle" font-size="17" fill="#647478">
+      <text x="80" y="326">0</text>
+      <text x="200" y="326">0.25</text>
+      <text x="320" y="326">0.5</text>
+      <text x="440" y="326">0.75</text>
+      <text x="560" y="326">1</text>
+      <text x="60" y="186">1</text>
+      <text x="60" y="66">2</text>
+    </g>
+    <text x="80" y="24" font-style="italic" text-anchor="middle">f(x)</text>
+    <text x="605" y="306" font-style="italic">x</text>
+  </g>
+  <path id="prob-area" d="M80 300 H368 V156 Z" fill="#1c7969" fill-opacity=".25"/>
+  <path id="prob-density" d="M80 300 L560 60" fill="none" stroke="#346ea5" stroke-width="2.6" stroke-linecap="round"/>
+  <text x="314" y="133" fill="#346ea5" text-anchor="middle" font-size="23"><tspan font-style="italic">f</tspan>(<tspan font-style="italic">x</tspan>) = 2<tspan font-style="italic">x</tspan></text>
+  <g id="prob-threshold" data-control="t" transform="translate(368 300)"
+     role="slider" tabindex="0" aria-label="Threshold t" aria-orientation="horizontal"
+     aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.6" aria-valuetext="0.60, cumulative probability 0.36">
+    <line id="prob-limit" y2="-144" stroke="#bd7431" stroke-width="2.2"/>
+    <circle cy="0" r="4" fill="#bd7431"/>
+    <text y="50" text-anchor="middle" font-style="italic" font-size="21" fill="#bd7431">t</text>
+    <circle class="threshold-halo" r="10" stroke="#bd7431" stroke-width="1.6" fill="none"/>
+    <rect id="prob-hit" x="-18" y="-160" width="36" height="180" fill="transparent" pointer-events="all"/>
+  </g>
+  <g font-size="23">
+    <text x="120" y="388" text-anchor="middle" fill="#bd7431" font-style="italic">t</text>
+    <text id="prob-t-sign" x="148" y="388" text-anchor="middle">=</text>
+    <text id="prob-t-value" x="215" y="388" text-anchor="end">0.60</text>
+    <text x="393" y="388" text-anchor="middle" fill="#1c7969"><tspan font-style="italic">P</tspan>(<tspan font-style="italic">X</tspan> ≤ <tspan font-style="italic">t</tspan>) = <tspan font-style="italic">F</tspan>(<tspan font-style="italic">t</tspan>) = <tspan font-style="italic">t</tspan>²</text>
+    <text id="prob-f-sign" x="502" y="388" text-anchor="middle" fill="#1c7969">=</text>
+    <text id="prob-f-value" x="570" y="388" text-anchor="end" fill="#1c7969">0.36</text>
+  </g>
+  <script type="application/ecmascript"><![CDATA[
+  (() => {
+    'use strict';
+    const root = document.currentScript.ownerSVGElement;
+    const get = name => root.querySelector('#prob-' + name);
+    const slider = get('threshold'), area = get('area'), limit = get('limit'), hit = get('hit');
+    const tValue = get('t-value'), tSign = get('t-sign'), fValue = get('f-value'), fSign = get('f-sign');
+    const X = 80, Y = 300, W = 480, H = 240, initial = .6;
+    let t = initial, drag = null, pending = null, frame = 0;
+    let zoom = 1, left = 0, top = 0;
+    const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+    const snapshot = () => ({t, probability: t*t, viewport: {zoom, left, top}});
+    function valueText(value, node, sign) {
+      const fixed = value.toFixed(2);
+      node.textContent = fixed;
+      sign.textContent = Math.abs(value - Number(fixed)) < 1e-13 ? '=' : '≈';
+      return fixed;
+    }
+    function setThreshold(value) {
+      if (!Number.isFinite(value)) throw new TypeError('t must be a finite number');
+      t = clamp(value, 0, 1);
+      const x = X + W*t, height = H*t;
+      area.setAttribute('d', 'M80 300 H' + x + ' V' + (Y-height) + ' Z');
+      slider.setAttribute('transform', 'translate(' + x + ' 300)');
+      limit.setAttribute('y2', -height);
+      hit.setAttribute('y', -height - 16);
+      hit.setAttribute('height', height + 36);
+      const a = valueText(t, tValue, tSign), b = valueText(t*t, fValue, fSign);
+      slider.setAttribute('aria-valuenow', t);
+      slider.setAttribute('aria-valuetext', a + ', cumulative probability ' + b);
+      return snapshot();
+    }
+    function local(e) {
+      return new DOMPoint(e.clientX, e.clientY).matrixTransform(root.getScreenCTM().inverse());
+    }
+    function flush() {
+      frame = 0;
+      if (drag && pending) setThreshold((local(pending).x - drag.offset - X)/W);
+      pending = null;
+    }
+    function finish(e, cancel) {
+      if (!drag || drag.id !== e.pointerId) return;
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      pending = null;
+      if (cancel) setThreshold(drag.start);
+      else setThreshold((local(e).x - drag.offset - X)/W);
+      drag = null;
+      root.removeAttribute('data-dragging');
+    }
+    slider.addEventListener('pointerdown', e => {
+      if (drag || e.button !== 0) return;
+      e.preventDefault();
+      drag = {id:e.pointerId, start:t, offset:local(e).x - (X + t*W)};
+      slider.setPointerCapture(e.pointerId);
+      slider.focus({preventScroll:true});
+      root.setAttribute('data-dragging', '');
+    });
+    slider.addEventListener('pointermove', e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      pending = e;
+      if (!frame) frame = requestAnimationFrame(flush);
+    });
+    slider.addEventListener('pointerup', e => finish(e, false));
+    slider.addEventListener('pointercancel', e => finish(e, true));
+    slider.addEventListener('lostpointercapture', e => finish(e, true));
+
+    function zoomAt(factor, anchor = {x:left + 320/zoom, y:top + 204/zoom}) {
+      const next = clamp(zoom*factor, 1, 4);
+      const w = 640/next, h = 408/next;
+      left = clamp(anchor.x + (left-anchor.x)*zoom/next, 0, 640-w);
+      top = clamp(anchor.y + (top-anchor.y)*zoom/next, 0, 408-h);
+      zoom = next;
+      root.setAttribute('viewBox', [left,top,w,h].join(' '));
+    }
+    const fit = () => zoomAt(1/zoom);
+    const reset = () => {fit(); setThreshold(initial)};
+    root.addEventListener('wheel', e => {
+      if (drag || (zoom === 1 && e.deltaY >= 0) || (zoom === 4 && e.deltaY <= 0)) return;
+      e.preventDefault();
+      zoomAt(Math.exp(clamp(-e.deltaY*.002, -.5, .5)), local(e));
+    }, {passive:false});
+    slider.addEventListener('keydown', e => {
+      if (drag || e.altKey || e.ctrlKey || e.metaKey) return;
+      const step = e.shiftKey ? .1 : .01;
+      switch(e.key) {
+        case 'ArrowLeft': case 'ArrowDown': setThreshold(t-step); break;
+        case 'ArrowRight': case 'ArrowUp': setThreshold(t+step); break;
+        case 'Home': setThreshold(0); break;
+        case 'End': setThreshold(1); break;
+        case 'Escape': reset(); break;
+        case '0': fit(); break;
+        case '+': case '=': zoomAt(1.25); break;
+        case '-': zoomAt(.8); break;
+        default: return;
+      }
+      e.preventDefault();
+    });
+    function exportSVG() {
+      const copy = root.cloneNode(true);
+      for (const el of copy.querySelectorAll('script,style,.threshold-halo,#prob-hit')) el.remove();
+      const marker = copy.querySelector('#prob-threshold');
+      for (const a of [...marker.attributes]) {
+        if (a.name.startsWith('aria-') || ['tabindex','role','data-control'].includes(a.name)) marker.removeAttribute(a.name);
+      }
+      copy.removeAttribute('data-dragging');
+      copy.removeAttribute('data-md-direct-ready');
+      copy.setAttribute('role', 'img');
+      copy.setAttribute('viewBox', '0 0 640 408');
+      copy.querySelector('desc').textContent = 'The shaded probability below the density is t². With t approximately ' + t.toFixed(2) + ', it is approximately ' + (t*t).toFixed(2) + '.';
+      return new XMLSerializer().serializeToString(copy);
+    }
+    root.mathDiagram = Object.freeze({version:1, id:'linear-density', setThreshold, snapshot, reset, fit, exportSVG});
+    root.setAttribute('data-md-direct-ready','');
+  })();
+  ]]></script>
+</svg>

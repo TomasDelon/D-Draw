@@ -1,0 +1,366 @@
+[
+  {
+    "id": "triangle",
+    "title": "Three altitudes",
+    "group": "Essentials",
+    "presets": [
+      "Base AB",
+      "Isosceles",
+      "Right angle",
+      "Exterior foot"
+    ],
+    "native": true,
+    "family": "originals"
+  },
+  {
+    "id": "vector",
+    "title": "Orthogonal projection",
+    "group": "Essentials",
+    "presets": [
+      "Parallel",
+      "Perpendicular",
+      "Zero vector",
+      "Negative component"
+    ],
+    "native": true,
+    "family": "originals"
+  },
+  {
+    "id": "secant",
+    "title": "From secant to tangent",
+    "group": "Essentials",
+    "presets": [
+      "Wide gap",
+      "Half unit",
+      "Near P",
+      "Closest points"
+    ],
+    "native": true,
+    "family": "originals"
+  },
+  {
+    "id": "sphere",
+    "title": "A slice of the sphere",
+    "group": "Essentials",
+    "presets": [
+      "Equator",
+      "Below center",
+      "Above center",
+      "Near the pole",
+      "Top view"
+    ],
+    "native": true,
+    "family": "originals"
+  },
+  {
+    "id": "turn",
+    "title": "A right angle by feel",
+    "group": "Geometry",
+    "presets": [
+      "Acute",
+      "Right angle",
+      "Obtuse",
+      "Opposite"
+    ],
+    "native": false,
+    "family": "studies"
+  },
+  {
+    "id": "intersections",
+    "title": "When two circles touch",
+    "group": "Geometry",
+    "presets": [
+      "Inside",
+      "Internal touch",
+      "Two crossings",
+      "External touch",
+      "Separate"
+    ],
+    "native": false,
+    "family": "studies"
+  },
+  {
+    "id": "unit-wave",
+    "title": "A circle draws a wave",
+    "group": "Geometry",
+    "presets": [
+      "Quarter turn",
+      "Half turn",
+      "Third quadrant",
+      "Cosine"
+    ],
+    "native": false,
+    "family": "geometry"
+  },
+  {
+    "id": "pythagoras",
+    "title": "Squares on a right triangle",
+    "group": "Geometry",
+    "presets": [
+      "3, 4, 5",
+      "Isosceles",
+      "Long base",
+      "Bare triangle"
+    ],
+    "native": false,
+    "family": "geometry"
+  },
+  {
+    "id": "ellipse-foci",
+    "title": "Two distances, one constant",
+    "group": "Geometry",
+    "presets": [
+      "Top",
+      "Circle",
+      "Narrow ellipse",
+      "Vertex"
+    ],
+    "native": false,
+    "family": "geometry"
+  },
+  {
+    "id": "inscribed",
+    "title": "Two angles on one arc",
+    "group": "Geometry",
+    "presets": [
+      "Diameter",
+      "Opposite arc",
+      "Small angle",
+      "Symmetry"
+    ],
+    "native": false,
+    "family": "geometry"
+  },
+  {
+    "id": "bezier",
+    "title": "Constructing a Bézier curve",
+    "group": "Geometry",
+    "presets": [
+      "Midpoint",
+      "Collinear",
+      "Second half",
+      "Endpoint"
+    ],
+    "native": false,
+    "family": "geometry"
+  },
+  {
+    "id": "determinant",
+    "title": "Area and orientation",
+    "group": "Vectors",
+    "presets": [
+      "Identity",
+      "Shear",
+      "Coincident",
+      "Reflection",
+      "Zero column"
+    ],
+    "native": false,
+    "family": "studies"
+  },
+  {
+    "id": "complex-square",
+    "title": "Squaring a complex number",
+    "group": "Vectors",
+    "presets": [
+      "Imaginary unit",
+      "Opposite",
+      "Zero",
+      "Unit circle"
+    ],
+    "native": false,
+    "family": "studies"
+  },
+  {
+    "id": "slope-map",
+    "title": "Where slopes become heights",
+    "group": "Calculus",
+    "presets": [
+      "Falling",
+      "Flat",
+      "Rising"
+    ],
+    "native": false,
+    "family": "geometry"
+  },
+  {
+    "id": "accumulation",
+    "title": "When area cancels out",
+    "group": "Calculus",
+    "presets": [
+      "First half",
+      "Full period",
+      "Unsigned"
+    ],
+    "native": false,
+    "family": "geometry"
+  },
+  {
+    "id": "riemann",
+    "title": "How rectangles estimate an area",
+    "group": "Calculus",
+    "presets": [
+      "Left, n = 2",
+      "Right, n = 2",
+      "Midpoints",
+      "Fine mesh"
+    ],
+    "native": false,
+    "family": "geometry"
+  },
+  {
+    "id": "cube-shadow",
+    "title": "The shadow of a cube",
+    "group": "Space",
+    "presets": [
+      "Face on",
+      "Edge on",
+      "Largest shadow",
+      "Above"
+    ],
+    "native": false,
+    "family": "spatial"
+  },
+  {
+    "id": "cube-section",
+    "title": "A diagonal slice",
+    "group": "Space",
+    "presets": [
+      "Regular hexagon",
+      "Transition",
+      "Triangle",
+      "Single vertex"
+    ],
+    "native": false,
+    "family": "spatial"
+  },
+  {
+    "id": "sphere-point",
+    "title": "One shadow, two heights",
+    "group": "Space",
+    "presets": [
+      "North pole",
+      "Equator",
+      "Below"
+    ],
+    "native": false,
+    "family": "spatial"
+  },
+  {
+    "id": "helix",
+    "title": "A helix becomes a sine wave",
+    "group": "Space",
+    "presets": [
+      "First peak",
+      "Second peak",
+      "Side view",
+      "Top view"
+    ],
+    "native": false,
+    "family": "spatial"
+  },
+  {
+    "id": "saddle",
+    "title": "Tangent plane and contours",
+    "group": "Space",
+    "presets": [
+      "Saddle point",
+      "Flat diagonal",
+      "Uphill",
+      "Downhill"
+    ],
+    "native": false,
+    "family": "spatial"
+  },
+  {
+    "id": "cylinder-path",
+    "title": "The shortest way around",
+    "group": "Space",
+    "presets": [
+      "Same meridian",
+      "Equal paths",
+      "Other side",
+      "From above"
+    ],
+    "native": false,
+    "family": "spatial"
+  },
+  {
+    "id": "line-system",
+    "title": "Two lines, how many solutions?",
+    "group": "Algebra",
+    "presets": [
+      "Zero slope",
+      "Parallel",
+      "Coincident",
+      "Off the chart"
+    ],
+    "native": false,
+    "family": "numerics"
+  },
+  {
+    "id": "newton-root",
+    "title": "When Newton’s method gets stuck",
+    "group": "Algebra",
+    "presets": [
+      "Two-cycle",
+      "Zero slope",
+      "Large step",
+      "Convergence"
+    ],
+    "native": false,
+    "family": "numerics"
+  },
+  {
+    "id": "binomial",
+    "title": "Counting successes in 12 trials",
+    "group": "Probability",
+    "presets": [
+      "No successes",
+      "12 successes",
+      "At most 4",
+      "At least 9"
+    ],
+    "native": false,
+    "family": "numerics"
+  },
+  {
+    "id": "interference",
+    "title": "When waves cancel",
+    "group": "Waves",
+    "presets": [
+      "Constructive",
+      "Opposite",
+      "Quarter turn",
+      "Nearly silent"
+    ],
+    "native": false,
+    "family": "waves"
+  },
+  {
+    "id": "standing-wave",
+    "title": "Nodes on a string",
+    "group": "Waves",
+    "presets": [
+      "Fundamental",
+      "Flat string",
+      "Two waves",
+      "Eighth mode"
+    ],
+    "native": false,
+    "family": "waves"
+  },
+  {
+    "id": "damping",
+    "title": "From ringing to rest",
+    "group": "Waves",
+    "presets": [
+      "No damping",
+      "Underdamped",
+      "Critical",
+      "Overdamped"
+    ],
+    "native": false,
+    "family": "waves"
+  }
+]

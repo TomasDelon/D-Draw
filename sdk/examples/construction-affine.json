@@ -1,0 +1,11 @@
+{
+ "schemaVersion":1,"kind":"construction","id":"affine-map-configured","title":"A linear transformation",
+ "viewport":{"x":[-4,4],"y":[-3,3]},"coordinates":"cartesian",
+ "points":[
+  {"id":"O","type":"fixed","at":[0,0],"labelSide":"below"},
+  {"id":"U","type":"free","initial":[1.5,0.8],"domain":{"type":"box","x":[-1.6,1.6],"y":[-1.6,1.6]},"color":"primary"},
+  {"id":"V","type":"affine","point":"U","matrix":[[1.2,0.5],[-0.4,1.1]],"color":"secondary","label":"T(U)","labelSide":"right"}
+ ],
+ "shapes":[{"id":"u","type":"vector","points":["O","U"],"color":"primary"},{"id":"v","type":"vector","points":["O","V"],"color":"secondary"}],
+ "readouts":[{"kind":"x","point":"U","label":"u₁","link":"u"},{"kind":"y","point":"U","label":"u₂","link":"u"},{"kind":"x","point":"V","label":"v₁","link":"v"},{"kind":"y","point":"V","label":"v₂","link":"v"}]
+}

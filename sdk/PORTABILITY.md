@@ -1,0 +1,65 @@
+# Portable integration contract
+
+A single interactive SVG includes the initial artwork and its own interaction code. Exported figures need no network connection, account, application-specific bridge or external renderer.
+
+| Output | Typical use | Requirements |
+| --- | --- | --- |
+| `interactive-svg` | Open a standalone file or load an SVG document | JavaScript in SVG, DOM, pointer and animation APIs |
+| `inline-svg` | Import a generated ES module into an app | Reviewed JS, Shadow DOM and inline SVG |
+| `static-svg` | Images, slide decks, restrictive hosts | SVG image support |
+| `html` | Open one compiled example in a browser | JavaScript for interaction, literal poster otherwise |
+
+## Generate the files
+
+```js
+const {generateDiagram} = require('./index.cjs')
+const {writeFileSync} = require('node:fs')
+for (const [format, name] of [['interactive-svg','projection.svg'],
+                              ['static-svg','poster.svg'], ['html','projection.html']]) {
+  const out = generateDiagram('vector', {format, theme:'dark', preset:'Perpendicular'})
+  writeFileSync(name, out.html ?? out.svg)
+}
+```
+
+Choose a theme at build time. With theme `auto` the SDK uses `hostTheme` if supplied and light otherwise. For smaller sphere posters, `posterQuality: 'preview'` reduces fallback mesh detail and retains the full live scene. Compressed standalone SVGs use `DecompressionStream` and dynamic script insertion. If the viewer supports plain SVG scripting only, try `compress: false`. For applications that allow trusted JavaScript and block nested documents, see the inline integration guide.
+
+## Document embedding
+
+```html
+<object type="image/svg+xml" data="projection.svg" aria-label="Orthogonal projection"
+        style="display:block;width:100%">
+  <img src="poster.svg" alt="Orthogonal projection">
+</object>
+```
+
+A same-origin host can read `object.contentDocument.documentElement.mathDiagram` once the SVG reports `data-md-portable`. An image element displays the initial drawing. Use a separate static export for an image-only application.
+
+For a sandboxed document, the optional `host.mjs` adapter uses a Blob URL and a frame with `sandbox="allow-scripts"`. The application must permit both. Use trusted compiled files.
+
+```js
+import {mountDiagram} from './host.mjs'
+const view = mountDiagram(document.getElementById('figure'), svgText)
+try {
+  await view.ready
+  console.log(await view.snapshot())
+} catch (error) {
+  view.destroy()
+  console.error(error.message)
+}
+// On unmount call view.destroy().
+```
+
+Use `mountCompatible` for automatic restoration of a static poster on failure. The host must explicitly permit each interactive route. Pre-render a static file when the host disables page scripts entirely.
+
+## Control surface
+
+The compiled document API is synchronous. The frame adapter returns promises for commands. Direct authors can implement their own API.
+
+- `snapshot()` gives a copy of the parameters, theme, dimensions and viewport. Data specifications can also expose observations.
+- `setParameters(patch)` edits validated fields on the four original recipes and data specifications. Check for support before calling it. The other 24 registered studies have preset controls.
+- `applyPreset(name)`, `reset()`, `undo()`, `redo()` and `historyState()` manage the state of one diagram.
+- `fit()`, `zoomIn()` and `zoomOut()` change its view.
+- `exportSVG()` returns a script-free SVG of the current state, including readouts.
+- `destroy()` releases listeners. The frame adapter also removes its frame and revokes the Blob URL.
+
+Test the actual target application before claiming support. A successful browser test establishes behavior in that browser and embedding mode only.

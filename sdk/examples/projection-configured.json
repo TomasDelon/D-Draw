@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "kind": "projection",
+  "id": "orthogonal-projection-configured",
+  "title": "Orthogonal projection",
+  "viewport": {
+    "x": [
+      -5,
+      5
+    ],
+    "y": [
+      -4,
+      4
+    ]
+  },
+  "vector": {
+    "x": [
+      -3,
+      3
+    ],
+    "y": [
+      -2.5,
+      2.5
+    ],
+    "initial": [
+      2.5,
+      2
+    ]
+  },
+  "direction": {
+    "range": [
+      -1.5,
+      1.5
+    ],
+    "initial": 0.32,
+    "snap": [
+      0
+    ]
+  },
+  "readouts": [
+    "length",
+    "projection",
+    "residual",
+    "angle"
+  ],
+  "presets": [
+    {
+      "name": "Parallel",
+      "vector": [
+        2.5,
+        0
+      ],
+      "angle": 0
+    },
+    {
+      "name": "Perpendicular",
+      "vector": [
+        0,
+        2
+      ],
+      "angle": 0
+    },
+    {
+      "name": "Zero vector",
+      "vector": [
+        0,
+        0
+      ],
+      "angle": 0.32
+    },
+    {
+      "name": "Negative component",
+      "vector": [
+        -2.5,
+        2
+      ],
+      "angle": 0.32
+    }
+  ]
+}

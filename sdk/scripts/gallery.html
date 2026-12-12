@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Math Diagrams · Interactive examples</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--bg:#fcfcfc;--ink:#223238;--hint:#52666b;--line:#dfe5e6;--on:#e6eef7;--blue:#285e91;--hover:#edf1f3;color-scheme:light;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+:root.dark{--bg:#101010;--ink:#e3e9e7;--hint:#abbcbf;--line:#303b40;--on:#1c3244;--blue:#9bc9ed;--hover:#232627;color-scheme:dark}
+body{margin:0}main{max-width:946px;margin:auto;padding:0 32px 22px}
+header,.row,.tools,.select,.brand,.modes,.steps{display:flex;align-items:center}header,.row{justify-content:space-between;gap:12px}header{height:80px;border-bottom:1px solid var(--line)}
+.brand,.steps,.tools,.modes{gap:8px}.brand{font-size:15px;font-weight:600;letter-spacing:-.025em}.brand small{color:var(--hint);font-size:12px;font-weight:450;letter-spacing:0}.brand svg{margin-right:2px}
+button,select{color:inherit;cursor:pointer;font:inherit;border:0;background:none}
+button{display:inline-flex;align-items:center;justify-content:center;height:37px;min-width:36px;padding:0 9px;border-radius:8px;gap:8px}
+button:hover,.select:hover{background:var(--hover)}button:focus-visible,.select:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+button svg,.select svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#counter{font-variant-numeric:tabular-nums;font-size:13px;color:var(--hint);letter-spacing:.03em}
+#download{font-size:14px;font-weight:520;color:var(--blue)}.select{width:max-content;max-width:100%;position:relative;gap:14px;border-radius:8px;margin-left:-6px;padding:4px 6px}
+.select>svg{flex:none;width:23px;height:23px;color:var(--hint)}select{inset:0;width:100%;height:100%;position:absolute;opacity:0}option{background:var(--bg);color:var(--ink)}
+h1{font:normal clamp(28px,4.3vw,42px)/1.1 Georgia,serif;letter-spacing:-.03em;margin:0}
+#kind{margin:28px 0 6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:650;color:var(--blue)}
+#hint{margin:10px 0 0;color:var(--hint);font-size:15px;text-wrap:pretty}.modes{gap:2px;flex:none;font-size:13px;font-weight:500}
+.modes button{height:33px;padding:0 12px;color:var(--hint);border-radius:20px}
+.modes button[aria-pressed=true]{color:var(--blue);background:var(--on)}
+#canvas-slot{margin:18px auto 0;width:min(100%,max(610px,calc((100dvh - 262px)*1.51)))}
+#canvas-slot>svg,.authored>svg{display:block;width:100%;height:auto}.authored{width:100%}
+#status{color:var(--hint);font-size:14px}.dark .moon,:root:not(.dark) .sun{display:none}
+@media(max-width:700px){main{padding:0 17px 14px}header{height:61px}.brand{font-size:14px;gap:5px}.brand small,#download span{display:none}.tools,.steps{gap:1px}.row{flex-wrap:wrap;gap:8px}.modes{width:100%}#hint{font-size:14px;margin-top:9px;min-height:3em}#kind{margin-top:22px}#canvas-slot{margin-top:12px}button{padding:0 7px;min-width:32px}#counter{font-size:12px}.select{gap:5px}.brand svg{width:21px}}
+@media(max-width:350px){.brand span{display:none}}
+</style></head><body><main>
+<header>
+<div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M2 22 10 4 24 18Z" stroke="currentColor" stroke-width="1.55" fill="none" stroke-linejoin="round"/><path d="M10 4 13 20" stroke="#ca8740" stroke-dasharray="2 2" stroke-width="1.6"/><circle cx="10" cy="4" r="3.3" fill="#4681b5"/><circle cx="13" cy="20" r="2.8" fill="#358877"/></svg><span>Math Diagrams</span><small>__VERSION__</small></div>
+<div class="tools" hidden id="tools">
+<div class="steps">
+<button type="button" id="prev" title="Previous example" aria-label="Previous example"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<span id="counter"></span><button type="button" id="next" title="Next example" aria-label="Next example"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</div>
+<button id="theme" title="Change theme" aria-label="Dark theme" aria-pressed="false"><svg viewBox="0 0 24 24" class="moon"><path d="M20.8 14.2a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg><svg viewBox="0 0 24 24" class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg></button>
+<button id="download" title="Download the original interactive SVG" aria-label="Download interactive SVG"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>SVG</span></button>
+</div></header>
+<div id="kind">Compiled</div>
+<div class="row"><div class="select"><h1 id="figure-title">Orthogonal projection</h1>
+<svg id="menu-icon" hidden viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg><select id="menu" aria-label="Choose an illustration" hidden></select></div><div id="profiles" class="modes" aria-label="Appearance"></div></div>
+<p id="hint" aria-live="polite"></p>
+<div id="canvas-slot">__POSTER__</div><p id="status" hidden></p>
+<noscript>Static preview. Open the HTML in a browser with JavaScript enabled to try all the examples.</noscript>
+<div hidden id="stored">__DIRECT__</div>
+</main>
+<script>
+'use strict';
+__HOST__
+const samples=[__ITEMS__];
+const el=id=>document.getElementById(id);
+let pos=0,style='Default',dark=false,active,current;
+const slot=el('canvas-slot'),menu=el('menu');
+samples.forEach((s,i)=>menu.add(new Option(String(i+1).padStart(2,'0')+'   '+s.title+'  ·  '+s.mode,i)));
+for(const node of document.querySelectorAll('#stored .authored')){
+ const root=node.querySelector('svg'),shadow=node.attachShadow({mode:'open'});
+ const base=document.createElement('style');
+ base.textContent='svg{display:block;width:100%;height:auto}';
+ shadow.append(base,root);
+ for(const style of root.querySelectorAll('style[data-gallery-inactive]')){
+   style.removeAttribute('media');style.removeAttribute('data-gallery-inactive');
+ }
+}
+for(const id of ['tools','menu','menu-icon'])el(id).removeAttribute('hidden');
+function show(index,restyle=false){
+ const old=restyle&&active?.api?.setParameters&&active.api.snapshot().parameters;
+ if(active?.destroy)active.destroy();
+ if(active?.auth){active.auth.hidden=true;el('stored').append(active.auth)}
+ active=null;pos=(index+samples.length)%samples.length;menu.value=String(pos);
+ const item=samples[pos],styles=[...new Set(item.renders.map(r=>r.style))],hasDark=item.renders.some(r=>r.theme==='dark');
+ const selected=styles.includes(style)?style:styles[0];
+ current=item.renders.find(r=>r.style===selected&&r.theme===(dark&&hasDark?'dark':'light'));
+ document.documentElement.classList.toggle('dark',current.theme==='dark');
+ el('theme').hidden=!hasDark;el('theme').setAttribute('aria-pressed',String(current.theme==='dark'));
+ el('counter').textContent=String(pos+1).padStart(2,'0')+' / '+samples.length;
+ el('kind').textContent=item.mode;el('figure-title').textContent=item.title;el('hint').textContent=item.hint;
+ el('profiles').replaceChildren();el('profiles').hidden=styles.length<2;
+ for(const option of styles){
+   const b=document.createElement('button');b.textContent=option;b.setAttribute('aria-pressed',String(option===selected));
+   b.onclick=()=>{if(style!==option){style=option;show(pos,true);el('profiles').querySelector('[aria-pressed=true]').focus({preventScroll:true})}};el('profiles').append(b);
+ }
+ if(item.mode==='Direct'){
+  const auth=el('auth-'+item.auth);auth.hidden=false;slot.replaceChildren(auth);active={auth,api:auth.shadowRoot.querySelector('svg').mathDiagram};
+ }else{
+  const child=document.createElement('div');slot.replaceChildren(child);
+  const poster=current.svg.slice(0,current.length-6)+'</svg>';
+  active=mountInline(child,{svg:poster,css:current.css,initialize:current.init});
+  if(old&&active.api?.setParameters)active.api.setParameters(old);
+ }
+ el('status').hidden=!!active.api;el('status').textContent=active.api?'':'Static preview. This browser could not start the interaction.';
+}
+menu.onchange=()=>show(+menu.value);
+el('prev').onclick=()=>show(pos-1);el('next').onclick=()=>show(pos+1);
+el('theme').onclick=()=>{dark=!dark;show(pos,true)};
+el('download').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([current.svg],{type:'image/svg+xml'})),link=document.createElement('a');
+ link.href=url;link.download=current.file;link.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+};
+addEventListener('keydown',e=>{if(e.altKey||e.metaKey||e.ctrlKey||e.target===menu||e.defaultPrevented)return;
+ if(['PageUp','PageDown'].includes(e.key)){e.preventDefault();show(pos+(e.key==='PageUp'?-1:1))}});
+show(0);
+</script></body></html>

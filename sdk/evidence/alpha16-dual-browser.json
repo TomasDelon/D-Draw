@@ -1,0 +1,13 @@
+{
+  "checks": [
+    "Eight profile/theme combinations: actual SVG documents, fixed mathematical state, semantic palette, grid, arrows, precision, font, continuous drag, perpendicularity, retained static nodes, undo, zoom policy, static export",
+    "Direct inversion in real SVG documents, both points draggable, circle inversion invariant, undo/reset, script-free current-state export",
+    "Curve profiles: grid and axes disabled, zero-decimal numeric output, compiled inline integration",
+    "Restricted inline host: three compiled profiles and independent authored direct SVG, mobile width, no nested frames, visible fallback without JavaScript"
+  ],
+  "svgDocuments": 10,
+  "profileRenders": 8,
+  "errors": [],
+  "network": [],
+  "browser": "144.0.7559.96"
+}

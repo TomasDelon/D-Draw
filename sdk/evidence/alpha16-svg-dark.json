@@ -1,0 +1,12 @@
+{
+  "phase": "matrix",
+  "theme": "dark",
+  "diagrams": 30,
+  "presets": 112,
+  "checks": [
+    "Actual SVG object documents, preset changes, zoom/fit/reset, static export in dark"
+  ],
+  "errors": [],
+  "network": [],
+  "browser": "144.0.7559.96"
+}

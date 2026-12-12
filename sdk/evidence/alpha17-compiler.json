@@ -1,0 +1,301 @@
+{
+  "tests": [
+    "Graph mathematics over 400+ states, including inverse-circle and perpendicular projection identities",
+    "Invalid singularities, unknown fields, dependencies and data-only settings reject",
+    "New variants use the profile without changing historical IDs or artwork",
+    "Six new specs, three profiles and both themes compile deterministically, with static alternatives",
+    "Data-only invariant checks detect incorrect values and reject arbitrary paths/code",
+    "Strict static subset blocks script, animation, external links and style escapes",
+    "Sequential and bounded parallel compilation produce identical bytes"
+  ],
+  "files": [
+    {
+      "name": "construction-inversion",
+      "profile": "default",
+      "theme": "light",
+      "bytes": 31301,
+      "sha256": "0202385836f94f2ae80f8a086a430030525e2dd75adf2014ec769eeae98bb30f",
+      "warnings": []
+    },
+    {
+      "name": "construction-inversion",
+      "profile": "default",
+      "theme": "dark",
+      "bytes": 31297,
+      "sha256": "706dc9b5190d0868bc0c4cb07b380dc95c65ab950af530e46a193b76769d0cde",
+      "warnings": []
+    },
+    {
+      "name": "construction-inversion",
+      "profile": "technical",
+      "theme": "light",
+      "bytes": 36365,
+      "sha256": "df603cb60072233db5949c61cdf4018ae2f7c983b8a83bc19ec3f63967750819",
+      "warnings": []
+    },
+    {
+      "name": "construction-inversion",
+      "profile": "technical",
+      "theme": "dark",
+      "bytes": 36365,
+      "sha256": "a0f7d2edca736369cda3cb9018e26a21f65efad030790e9242287243be8f1292",
+      "warnings": []
+    },
+    {
+      "name": "construction-inversion",
+      "profile": "mono",
+      "theme": "light",
+      "bytes": 31345,
+      "sha256": "02f9e4da3bcc5c4771e6d63ecb3a3b045aafd480e0c580eeb0f62e7147506135",
+      "warnings": []
+    },
+    {
+      "name": "construction-inversion",
+      "profile": "mono",
+      "theme": "dark",
+      "bytes": 31341,
+      "sha256": "72536c37ebd6524608d39d5a001456d66c3fc668217e474bed227dd8be081a92",
+      "warnings": []
+    },
+    {
+      "name": "construction-altitudes",
+      "profile": "default",
+      "theme": "light",
+      "bytes": 31889,
+      "sha256": "9bddbedbbb1247df69284e573d4ddba7fc1bc03823aba565395fcce60b401d41",
+      "warnings": []
+    },
+    {
+      "name": "construction-altitudes",
+      "profile": "default",
+      "theme": "dark",
+      "bytes": 31885,
+      "sha256": "6c7022edbd6c144aaa7714397b821024676cf5ccd4f37204346a72a000438d95",
+      "warnings": []
+    },
+    {
+      "name": "construction-altitudes",
+      "profile": "technical",
+      "theme": "light",
+      "bytes": 37405,
+      "sha256": "0e519a86e057c821e262154151d5ac3a9a61f4bbe4a4bd7411cc3a20c49d857f",
+      "warnings": []
+    },
+    {
+      "name": "construction-altitudes",
+      "profile": "technical",
+      "theme": "dark",
+      "bytes": 37405,
+      "sha256": "7090065cd73d97e1508c73fe5bc2568783d089bc75f4cf24dab8e31a6ed6196a",
+      "warnings": []
+    },
+    {
+      "name": "construction-altitudes",
+      "profile": "mono",
+      "theme": "light",
+      "bytes": 31929,
+      "sha256": "b20edd02e72c1ecde87d9d396f9940acfab00fa5d197c558ccaa247e2de07dfb",
+      "warnings": []
+    },
+    {
+      "name": "construction-altitudes",
+      "profile": "mono",
+      "theme": "dark",
+      "bytes": 31929,
+      "sha256": "232eb5f67516a5494d0766dbc4a5c96c99cc4b6e18ca9b0b1b655d4cf11cf68c",
+      "warnings": []
+    },
+    {
+      "name": "construction-affine",
+      "profile": "default",
+      "theme": "light",
+      "bytes": 37580,
+      "sha256": "4c780e40b8b045445edab0acfde52d77dd36aaf1b74063c73b94629ee70d3567",
+      "warnings": []
+    },
+    {
+      "name": "construction-affine",
+      "profile": "default",
+      "theme": "dark",
+      "bytes": 37576,
+      "sha256": "8c626b518d1a4fedf865a31126529019355a5065548ce25d57d1afceb0525fca",
+      "warnings": []
+    },
+    {
+      "name": "construction-affine",
+      "profile": "technical",
+      "theme": "light",
+      "bytes": 37718,
+      "sha256": "8623403e3f833ec991925aa5182ce4868ed35ecb509c0575e4bec91759300f84",
+      "warnings": []
+    },
+    {
+      "name": "construction-affine",
+      "profile": "technical",
+      "theme": "dark",
+      "bytes": 37714,
+      "sha256": "c53e2233fbc6b64d5e5bfff1373bdec5af090768ec05a588f3e2309e22a30941",
+      "warnings": []
+    },
+    {
+      "name": "construction-affine",
+      "profile": "mono",
+      "theme": "light",
+      "bytes": 31785,
+      "sha256": "d1757327e3ca908e43d28f15e5585d022037c661a4d93b9eeaa40e9dfe3ee770",
+      "warnings": []
+    },
+    {
+      "name": "construction-affine",
+      "profile": "mono",
+      "theme": "dark",
+      "bytes": 31785,
+      "sha256": "6da770ab8871fb92bc07a88c89463a8722c9f1e869b8997eea04735757b6e36e",
+      "warnings": []
+    },
+    {
+      "name": "sphere-section",
+      "profile": "default",
+      "theme": "light",
+      "bytes": 49800,
+      "sha256": "ffa87d703bddace861a857831df217d735609a9201ec026ba1d99468600fc929",
+      "warnings": []
+    },
+    {
+      "name": "sphere-section",
+      "profile": "default",
+      "theme": "dark",
+      "bytes": 49800,
+      "sha256": "93616c84dc167a23c233a4cf6309b5f732645a710500c30381d7fb52cf631f54",
+      "warnings": []
+    },
+    {
+      "name": "sphere-section",
+      "profile": "technical",
+      "theme": "light",
+      "bytes": 53037,
+      "sha256": "19d603bc6d8b418090162bc508797c19e46523901b5ec8462ce24cf5f2005afa",
+      "warnings": []
+    },
+    {
+      "name": "sphere-section",
+      "profile": "technical",
+      "theme": "dark",
+      "bytes": 53033,
+      "sha256": "5902dd3273c8c6403b4a51cc69ed4c5c8604437b48e29d9f3008e0afa8c373e2",
+      "warnings": []
+    },
+    {
+      "name": "sphere-section",
+      "profile": "mono",
+      "theme": "light",
+      "bytes": 49642,
+      "sha256": "be0dd6c1e4d17ee5abb30635e4b8cb93d1356a6622d4fcf0d69acc5894fac398",
+      "warnings": []
+    },
+    {
+      "name": "sphere-section",
+      "profile": "mono",
+      "theme": "dark",
+      "bytes": 49642,
+      "sha256": "19fb31a5ea2a9c228a006c246fae32e85676e6087d61bd0015cda5b321c5f9ab",
+      "warnings": []
+    },
+    {
+      "name": "secant-configured",
+      "profile": "default",
+      "theme": "light",
+      "bytes": 46985,
+      "sha256": "61cfddf885bbd7688af15f0cb764523750bb27ae6ba4cd691201c933e29527ca",
+      "warnings": []
+    },
+    {
+      "name": "secant-configured",
+      "profile": "default",
+      "theme": "dark",
+      "bytes": 46981,
+      "sha256": "c469ad7918889be0e3dedc4b081fc4452e6b896658ff465bddd5ea23f5390510",
+      "warnings": []
+    },
+    {
+      "name": "secant-configured",
+      "profile": "technical",
+      "theme": "light",
+      "bytes": 47092,
+      "sha256": "504489d682caa9f0837bdc379945c4341f53c9013b5b935f64d1bb073631049b",
+      "warnings": []
+    },
+    {
+      "name": "secant-configured",
+      "profile": "technical",
+      "theme": "dark",
+      "bytes": 47092,
+      "sha256": "f8c46e5ad9f4749215ecf8505d30403bb39f12a000c795f8778543a5bf5fbc0e",
+      "warnings": []
+    },
+    {
+      "name": "secant-configured",
+      "profile": "mono",
+      "theme": "light",
+      "bytes": 42376,
+      "sha256": "9d15081d44905ea2592d540f295b329ac7fa9574ea2552f293811257f21e707d",
+      "warnings": []
+    },
+    {
+      "name": "secant-configured",
+      "profile": "mono",
+      "theme": "dark",
+      "bytes": 42376,
+      "sha256": "55274744a6f4da066916cbc224021c98aa32ee1d4ce67164892d80dd81145f54",
+      "warnings": []
+    },
+    {
+      "name": "projection-configured",
+      "profile": "default",
+      "theme": "light",
+      "bytes": 31057,
+      "sha256": "a8297db10bb390f83ea9909ed4e3245245e0aa9341159d612bbd93f8cbc22fb7",
+      "warnings": []
+    },
+    {
+      "name": "projection-configured",
+      "profile": "default",
+      "theme": "dark",
+      "bytes": 31053,
+      "sha256": "cd31cd042df5c3519528f0afb5bea348b9a0cd0795767c12c363e5ae78fb5d39",
+      "warnings": []
+    },
+    {
+      "name": "projection-configured",
+      "profile": "technical",
+      "theme": "light",
+      "bytes": 35037,
+      "sha256": "18cfe41ab5569114188d693f0387a043b3da29fe649821965011f50086df4ab3",
+      "warnings": []
+    },
+    {
+      "name": "projection-configured",
+      "profile": "technical",
+      "theme": "dark",
+      "bytes": 35033,
+      "sha256": "aed55134ab8934054e5969e1538218c55a5116d0322f703ef49e7ff96409d410",
+      "warnings": []
+    },
+    {
+      "name": "projection-configured",
+      "profile": "mono",
+      "theme": "light",
+      "bytes": 31200,
+      "sha256": "87f8167946fa3976e3111182685b946e584261745133dca1b60f6d4ef835dce7",
+      "warnings": []
+    },
+    {
+      "name": "projection-configured",
+      "profile": "mono",
+      "theme": "dark",
+      "bytes": 31200,
+      "sha256": "17faa9dceebf1d20666738baf8d2fe7f245a8e068b68a8de65189acbdefbde2c",
+      "warnings": []
+    }
+  ]
+}

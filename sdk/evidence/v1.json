@@ -1,0 +1,252 @@
+{
+  "version": "1.0.0",
+  "node": "v22.22.1",
+  "staticComparisons": 8,
+  "presetComparisons": 34,
+  "batchEquivalent": true,
+  "originalLightBytes": {
+    "triangle": 71833,
+    "vector": 79868,
+    "secant": 106183,
+    "sphere": 597297
+  },
+  "browsers": {
+    "chromium": {
+      "version": "149.0.7827.55",
+      "summary": {
+        "passed": 109,
+        "total": 109,
+        "compiledSVGs": 104,
+        "mathStates": 379,
+        "presets": 350,
+        "mouseDrags": 19,
+        "touchTaps": 2,
+        "touchDrags": 1,
+        "loadMs": {
+          "samples": 104,
+          "median": 32.6,
+          "p95": 52.2,
+          "max": 158
+        },
+        "pointerToDomMs": {
+          "samples": 200,
+          "median": 2.3,
+          "p95": 3.4,
+          "max": 4.4
+        }
+      },
+      "original": {
+        "version": "149.0.7827.55",
+        "passed": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere"
+        ],
+        "inline": 4,
+        "rejected": 32,
+        "errors": [],
+        "requests": []
+      },
+      "submissions": [
+        {
+          "id": "orthogonal-components",
+          "mode": "compiled",
+          "sourceSha256": "b23c8461ddb103a054e14d80a56150754402b14e91d94c702e5922696188bae2",
+          "checkedStates": 31,
+          "edgeCases": 6,
+          "passed": true
+        },
+        {
+          "id": "linear-density",
+          "mode": "direct",
+          "sourceSha256": "0f9ba6065717d108e923a0544fa540ca22ceec5d737339736d9dc863d36c738c",
+          "checkedStates": 32,
+          "edgeCases": 8,
+          "passed": true
+        },
+        {
+          "id": "sine-tangent",
+          "mode": "compiled",
+          "sourceSha256": "c80b8dd9ed52469b3040e28c3bee107fb193c32d427c083c2051c67456aaf503",
+          "checkedStates": 34,
+          "edgeCases": 9,
+          "passed": true
+        },
+        {
+          "id": "complex-conjugate",
+          "mode": "direct",
+          "sourceSha256": "665c637f1f58ddd7699d1ec5581370757670155adcc133437734d246f17bb5a3",
+          "checkedStates": 38,
+          "edgeCases": 7,
+          "passed": true
+        }
+      ],
+      "gallery": {
+        "version": "149.0.7827.55",
+        "errors": [],
+        "checked": 120,
+        "downloaded": 2,
+        "fallback": true
+      }
+    },
+    "firefox": {
+      "version": "151.0",
+      "summary": {
+        "passed": 109,
+        "total": 109,
+        "compiledSVGs": 104,
+        "mathStates": 379,
+        "presets": 350,
+        "mouseDrags": 19,
+        "touchTaps": 2,
+        "touchDrags": 0,
+        "loadMs": {
+          "samples": 104,
+          "median": 62,
+          "p95": 123,
+          "max": 323.2
+        },
+        "pointerToDomMs": {
+          "samples": 200,
+          "median": 3,
+          "p95": 5,
+          "max": 7
+        }
+      },
+      "original": {
+        "version": "151.0",
+        "passed": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere"
+        ],
+        "inline": 4,
+        "rejected": 32,
+        "errors": [],
+        "requests": []
+      },
+      "submissions": [
+        {
+          "id": "orthogonal-components",
+          "mode": "compiled",
+          "sourceSha256": "b23c8461ddb103a054e14d80a56150754402b14e91d94c702e5922696188bae2",
+          "checkedStates": 31,
+          "edgeCases": 6,
+          "passed": true
+        },
+        {
+          "id": "linear-density",
+          "mode": "direct",
+          "sourceSha256": "0f9ba6065717d108e923a0544fa540ca22ceec5d737339736d9dc863d36c738c",
+          "checkedStates": 32,
+          "edgeCases": 8,
+          "passed": true
+        },
+        {
+          "id": "sine-tangent",
+          "mode": "compiled",
+          "sourceSha256": "c80b8dd9ed52469b3040e28c3bee107fb193c32d427c083c2051c67456aaf503",
+          "checkedStates": 34,
+          "edgeCases": 9,
+          "passed": true
+        },
+        {
+          "id": "complex-conjugate",
+          "mode": "direct",
+          "sourceSha256": "665c637f1f58ddd7699d1ec5581370757670155adcc133437734d246f17bb5a3",
+          "checkedStates": 38,
+          "edgeCases": 7,
+          "passed": true
+        }
+      ],
+      "gallery": {
+        "version": "151.0",
+        "errors": [],
+        "checked": 120,
+        "downloaded": 2,
+        "fallback": true
+      }
+    },
+    "webkit": {
+      "version": "26.5",
+      "summary": {
+        "passed": 109,
+        "total": 109,
+        "compiledSVGs": 104,
+        "mathStates": 379,
+        "presets": 350,
+        "mouseDrags": 19,
+        "touchTaps": 2,
+        "touchDrags": 0,
+        "loadMs": {
+          "samples": 104,
+          "median": 53.7,
+          "p95": 177.9,
+          "max": 263.1
+        },
+        "pointerToDomMs": {
+          "samples": 200,
+          "median": 29,
+          "p95": 31,
+          "max": 36
+        }
+      },
+      "original": {
+        "version": "26.5",
+        "passed": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere"
+        ],
+        "inline": 4,
+        "rejected": 32,
+        "errors": [],
+        "requests": []
+      },
+      "submissions": [
+        {
+          "id": "orthogonal-components",
+          "mode": "compiled",
+          "sourceSha256": "b23c8461ddb103a054e14d80a56150754402b14e91d94c702e5922696188bae2",
+          "checkedStates": 31,
+          "edgeCases": 6,
+          "passed": true
+        },
+        {
+          "id": "linear-density",
+          "mode": "direct",
+          "sourceSha256": "0f9ba6065717d108e923a0544fa540ca22ceec5d737339736d9dc863d36c738c",
+          "checkedStates": 32,
+          "edgeCases": 8,
+          "passed": true
+        },
+        {
+          "id": "sine-tangent",
+          "mode": "compiled",
+          "sourceSha256": "c80b8dd9ed52469b3040e28c3bee107fb193c32d427c083c2051c67456aaf503",
+          "checkedStates": 34,
+          "edgeCases": 9,
+          "passed": true
+        },
+        {
+          "id": "complex-conjugate",
+          "mode": "direct",
+          "sourceSha256": "665c637f1f58ddd7699d1ec5581370757670155adcc133437734d246f17bb5a3",
+          "checkedStates": 38,
+          "edgeCases": 7,
+          "passed": true
+        }
+      ],
+      "gallery": {
+        "version": "26.5",
+        "errors": [],
+        "checked": 120,
+        "downloaded": 2,
+        "fallback": true
+      }
+    }
+  }
+}

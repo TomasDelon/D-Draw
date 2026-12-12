@@ -1,0 +1,9 @@
+{
+  "id": "sine-secant",
+  "title": "Secant limit on the sine curve",
+  "curve": {"type":"sin","label":"f(x) = sin x"},
+  "viewport": {"x":[-3.2,3.2],"y":[-1.5,1.5]},
+  "points": [{"id":"P","x":{"min":-2.8,"max":2.8,"initial":0.5},"snap":[0]},{"id":"Q","x":{"min":-2.8,"max":2.8,"initial":1.8},"snap":[0]}],
+  "constructions": [{"type":"secant","from":"P","to":"Q"},{"type":"tangent","at":"P","color":"green"}],
+  "readouts": [{"kind":"gap","construction":0,"label":"h"},{"kind":"secantSlope","construction":0,"label":"m(PQ)"},{"kind":"slope","point":"P","label":"f′(x)"}]
+}

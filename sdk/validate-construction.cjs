@@ -1,0 +1,99 @@
+// Normalize graph data, bound singularities and derive dependencies at compile time.
+const M=require('./source/construction-model.js');
+const fail=s=>{throw TypeError(s)},check=(b,s)=>{if(!b)fail(s)};
+function record(o,keys,name){check(o&&Object.getPrototypeOf(o)===Object.prototype&&Object.keys(o).every(k=>keys.includes(k)),'Invalid '+name);return o}
+function num(v,name='number',limit=100){check(typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=limit,'Invalid '+name);return v}
+function pair(a,name='point'){check(Array.isArray(a)&&a.length===2,'Invalid '+name);return a.map(v=>num(v,name))}
+function range(a){const [lo,hi]=pair(a,'range');check(hi-lo>=.001,'Expected increasing range');return [lo,hi]}
+function text(v,name='label',max=100){check(typeof v==='string'&&v.trim()&&v.length<=max&&!/[\x00-\x1f]/.test(v),'Invalid '+name);return v}
+function id(v){check(typeof v==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(v)&&!['constructor','prototype'].includes(v),'Invalid ID');return v}
+function arr(v,lo,hi,name){check(Array.isArray(v)&&v.length>=lo&&v.length<=hi,'Invalid '+name);return v}
+const semantic=['primary','secondary','tertiary','quaternary','warning','ink','muted','grid'];
+function color(v,d){v??=d;check(semantic.includes(v),'Unknown semantic role');return v}
+const absmax=r=>Math.max(...r.map(Math.abs)),intAdd=(a,b)=>[a[0]+b[0],a[1]+b[1]],intSub=(a,b)=>[a[0]-b[1],a[1]-b[0]],intMul=(a,b)=>{const v=a.flatMap(x=>b.map(y=>x*y));return [Math.min(...v),Math.max(...v)]};
+const distanceMax=(a,b)=>Math.hypot(...a.map((r,i)=>absmax(intSub(r,b[i]))));
+const distanceMin=(a,b)=>Math.hypot(...a.map((r,i)=>Math.max(0,r[0]-b[i][1],b[i][0]-r[1])));
+const fixed=p=>p.map(x=>[x,x]);
+function validateConstruction(s,profile){
+ record(s,['id','title','viewport','coordinates','points','shapes','readouts','presets'],'construction spec');
+ const name=id(s.id),title=text(s.title,'title');record(s.viewport,['x','y'],'viewport');const viewport={x:range(s.viewport.x),y:range(s.viewport.y)};
+ const coordinates=s.coordinates??'geometry';check(['geometry','cartesian'].includes(coordinates),'Invalid coordinate context');
+ const by=new Map(),names=new Set(),groups=new Set();
+ const claim=v=>{v=id(v);check(!names.has(v)&&v!=='none'&&v!=='reveal','Duplicate or reserved ID '+v);names.add(v);return v};
+ const point=k=>{check(by.has(k),'Point dependency must be defined earlier: '+k);return by.get(k)};
+ const refs=(a,n,m=n)=>arr(a,n,m,'point references').map(k=>point(k));
+ const points=arr(s.points,1,48,'points').map(n=>{
+  const common=['id','type','label','color','labelSide','visible'];
+  const allowed={fixed:['at'],free:['initial','domain','snap'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset']};
+  check(Object.hasOwn(allowed,n?.type),'Unsupported point operator');record(n,[...common,...allowed[n.type]],'point');
+  const key=claim(n.id),label=n.label===null?null:text(n.label??key,'point label',24),labelSide=n.labelSide??'above';check(['above','below','left','right'].includes(labelSide),'Invalid label side');
+  check(n.visible===undefined||typeof n.visible==='boolean','Invalid point visibility');
+  const o={id:key,type:n.type,label,color:color(n.color,n.type==='free'?'primary':'ink'),labelSide,visible:n.visible!==false,dependencies:[],bounds:null};
+  let dependencies=[];
+  if(n.type==='fixed'){o.at=pair(n.at);o.bounds=fixed(o.at)}
+  if(n.type==='free'){
+   const d=n.domain;check(d&&['box','annulus','circle'].includes(d.type),'Unknown point domain');
+   if(d.type==='box'){record(d,['type','x','y'],'box');o.domain={type:d.type,x:range(d.x),y:range(d.y)};o.bounds=[o.domain.x,o.domain.y]}
+   else{record(d,d.type==='circle'?['type','center','radius']:['type','center','min','max'],'radial domain');const center=pair(d.center),min=num(d.type==='circle'?d.radius:d.min,'radius'),max=num(d.type==='circle'?d.radius:d.max,'radius');check(min>=.001&&max>=min,'Expected positive radial domain');o.domain=d.type==='circle'?{type:d.type,center,radius:max}:{type:d.type,center,min,max};o.bounds=center.map(v=>[v-max,v+max])}
+   o.initial=pair(n.initial);check(M.norm(M.sub(M.constrain(o.initial,o.domain,o.initial),o.initial))<1e-8,'Initial point outside its constraint');
+   o.snap=arr(n.snap??[],0,32,'snap points').map(v=>pair(v));check(o.snap.every(p=>M.norm(M.sub(M.constrain(p,o.domain,o.initial),p))<1e-8),'Snap point outside domain');
+   o.dependencies=[key];
+  }else if(n.type==='midpoint'){dependencies=refs(n.points,2);o.points=n.points.slice();o.bounds=dependencies[0].bounds.map((r,i)=>intMul(intAdd(r,dependencies[1].bounds[i]),[.5,.5]))}
+  else if(n.type==='projection'){
+   const p=point(n.point),[a,b]=refs(n.line,2);dependencies=[p,a,b];o.point=n.point;o.line=n.line.slice();
+   check(distanceMin(a.bounds,b.bounds)>.0001,'Projection line may collapse; use separated point domains');const D=distanceMax(a.bounds,p.bounds);
+   o.bounds=a.bounds.map(r=>intAdd(r,[-D,D]));
+  }else if(n.type==='inversion'){
+   const p=point(n.point),c=point(n.center);check(c.type==='fixed','Inversion center must be fixed in version 1');dependencies=[p,c];o.point=n.point;o.center=n.center;o.radius=num(n.radius,'inversion radius');check(o.radius>0,'Expected positive radius');
+   let lower=distanceMin(p.bounds,c.bounds);if(p.type==='free'&&p.domain.type!=='box'&&M.norm(M.sub(p.domain.center,c.at))<1e-10)lower=p.domain.min??p.domain.radius;
+   check(lower>=.001,'Inversion domain may meet its center');const upper=o.radius*o.radius/lower;o.bounds=c.at.map(v=>[v-upper,v+upper]);
+   check(n.draggable===undefined||typeof n.draggable==='boolean','Invalid inverse drag flag');o.draggable=!!n.draggable;if(o.draggable)check(p.type==='free','Inverse drag requires a free source point');
+  }else if(n.type==='affine'){
+   const p=point(n.point);dependencies=[p];o.point=n.point;o.matrix=arr(n.matrix,2,2,'matrix').map(v=>pair(v));o.offset=pair(n.offset??[0,0]);o.bounds=o.matrix.map((row,i)=>intAdd(row.reduce((r,k,j)=>intAdd(r,intMul([k,k],p.bounds[j])),[0,0]),[o.offset[i],o.offset[i]]));
+  }
+  if(dependencies.length)o.dependencies=[...new Set(dependencies.flatMap(p=>p.dependencies))];
+  check(o.bounds.flat().every(v=>Number.isFinite(v)&&Math.abs(v)<1e5),'Unbounded point '+key);by.set(key,o);return o;
+ });
+ check(points.some(p=>p.type==='free'),'At least one free point is required for interactive construction');
+ // The renderer uses parameter keys derived from point IDs. Reject collisions.
+ const parameters=points.filter(p=>p.type==='free').flatMap(p=>[p.id+'X',p.id+'Y']);check(new Set(parameters).size===parameters.length,'Duplicate state keys');
+ const shapes=arr(s.shapes??[],0,64,'shapes').map(n=>{
+  record(n,['id','type','points','center','radius','color','fill','dashed','toggle','showWhen'],'shape');
+  const o={id:claim(n.id),type:n.type,color:color(n.color,'ink'),dashed:n.dashed??false,fill:n.fill==null?null:color(n.fill)};check(typeof o.dashed==='boolean','Invalid dash flag');
+  let dep;
+  if(n.type==='circle'){check(!('points'in n),'Unexpected circle points');dep=[point(n.center)];o.center=n.center;o.radius=num(n.radius,'circle radius');check(o.radius>0,'Invalid circle radius')}
+  else{check(!('center'in n)&&!('radius'in n),'Unexpected radius/center');check(['segment','vector','line','polygon','right-angle'].includes(n.type),'Unknown shape');dep=refs(n.points,n.type==='polygon'?3:n.type==='right-angle'?3:2,n.type==='polygon'?12:n.type==='right-angle'?3:2);o.points=n.points.slice()}
+  if(n.toggle!==undefined){check(['segment','vector','line'].includes(n.type),'Only line shapes can toggle');o.toggle=id(n.toggle);groups.add(o.toggle)}
+  if(n.showWhen!==undefined)o.showWhen=id(n.showWhen);
+  o.dependencies=[...new Set(dep.flatMap(p=>p.dependencies))];o.static=!o.dependencies.length&&!o.showWhen&&!o.toggle;return o;
+ });
+ for(const a of shapes)if(a.showWhen)check(groups.has(a.showWhen),'Unknown reveal group '+a.showWhen);
+ check(groups.size<=12,'Too many reveal groups');
+ const links=new Set([...points.filter(p=>p.visible).map(p=>p.id),...shapes.map(a=>a.id)]);
+ const readouts=arr(s.readouts??[],0,8,'readouts').map((q,i)=>{
+  record(q,['kind','point','points','label','link','signed','decimals'],'readout');check(['x','y','distance','distanceProduct','dot','area','angle'].includes(q.kind),'Unsupported readout');
+  let bounds,kind=q.kind,precision='lengths';
+  if(kind==='x'||kind==='y'){check(!('points'in q),'Unexpected readout points');bounds=point(q.point).bounds[kind==='x'?0:1];precision='coordinates'}
+  else{check(!('point'in q),'Unexpected readout point');const n={distance:2,distanceProduct:3,dot:4,area:3,angle:3}[kind],ps=refs(q.points,n,kind==='area'?12:n),b=ps.map(p=>p.bounds);
+   if(kind==='distance')bounds=[distanceMin(...b),distanceMax(...b)];
+   if(kind==='distanceProduct'){let hi=distanceMax(b[0],b[1])*distanceMax(b[0],b[2]);bounds=[0,hi];const center=ps[0],a=ps[1],c=ps[2],v=a.type==='inversion'?a:c.type==='inversion'?c:null;if(v&&v.center===center.id&&v.point===(v===a?c.id:a.id))bounds=[v.radius**2,v.radius**2]}
+   if(kind==='dot'){bounds=[0,0];for(let j=0;j<2;j++)bounds=intAdd(bounds,intMul(intSub(b[1][j],b[0][j]),intSub(b[3][j],b[2][j])))}
+   if(kind==='area'){precision='areas';let hi=b.reduce((s,p,j)=>s+absmax(intSub(intMul(p[0],b[(j+1)%b.length][1]),intMul(p[1],b[(j+1)%b.length][0]))),0)/2;bounds=q.signed?[-hi,hi]:[0,hi]}
+   if(kind==='angle'){precision='angles';bounds=[0,180]}
+  }
+  check(q.signed===undefined||kind==='area'&&typeof q.signed==='boolean','Invalid signed quantity');check(bounds.every(v=>Number.isFinite(v)&&Math.abs(v)<1e7),'Readout exceeds supported range');
+  check(links.has(q.link),'Readout must link to visible artwork');const decimals=q.decimals??profile?.precision[precision]??(precision==='angles'?1:2);check(Number.isInteger(decimals)&&decimals>=0&&decimals<=4,'Invalid precision');
+  return {id:'quantity-'+i,kind,point:q.point,points:q.points,label:text(q.label,'readout label',30),link:q.link,signed:!!q.signed,decimals,range:bounds,precision};
+ });
+ const spec={id:name,title,viewport,coordinates,points,shapes,groups:[...groups],readouts,presets:[]},initial=M.initial(spec);
+ const vals=M.evaluate(spec,initial);for(const p of points)if(p.visible)check(vals[p.id].every((v,i)=>v>=viewport[i?'y':'x'][0]&&v<=viewport[i?'y':'x'][1]),'Initial point outside viewport: '+p.id);
+ const warnings=[];for(const p of points)if(p.visible&&p.bounds.some((r,i)=>r[0]<viewport[i?'y':'x'][0]||r[1]>viewport[i?'y':'x'][1]))warnings.push('Conservative bounds for '+p.id+' extend outside viewport');
+ spec.warnings=warnings;
+ // A preset assigns only bounded free-point coordinates and one reveal group.
+ spec.presets=arr(s.presets??[],0,24,'presets').map(v=>{
+  record(v,['name','points','reveal'],'preset');const p={};check(v.points&&Object.getPrototypeOf(v.points)===Object.prototype,'Expected preset points');for(const [k,value] of Object.entries(v.points)){const q=point(k);check(q.type==='free','Preset can only change a free point');const x=pair(value);check(M.norm(M.sub(M.constrain(x,q.domain,q.initial),x))<1e-8,'Preset outside point domain');p[k+'X']=x[0];p[k+'Y']=x[1]}
+  if(v.reveal!==undefined){check(v.reveal==='none'||groups.has(v.reveal),'Unknown preset reveal group');p.reveal=v.reveal}return [text(v.name,'preset name',40),p];
+ });
+ check(new Set(spec.presets.map(p=>p[0])).size===spec.presets.length,'Duplicate preset name');return spec;
+}
+module.exports={validateConstruction};

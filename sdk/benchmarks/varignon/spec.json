@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "kind": "construction",
+  "id": "varignon",
+  "title": "Varignon parallelogram",
+  "viewport": {"x": [-3.6, 3.6], "y": [-2.8, 2.8]},
+  "coordinates": "geometry",
+  "points": [
+    {"id":"A","type":"fixed","at":[-2,-1],"label":"A","labelSide":"below","color":"ink"},
+    {"id":"B","type":"fixed","at":[1.9,-1.2],"label":"B","labelSide":"below","color":"ink"},
+    {"id":"C","type":"fixed","at":[2,1.3],"label":"C","labelSide":"above","color":"ink"},
+    {"id":"D","type":"free","initial":[-1.8,1.7],"domain":{"type":"box","x":[-2.8,-1.2],"y":[0.6,2.1]},"label":"D","labelSide":"above","color":"secondary"},
+    {"id":"E","type":"midpoint","points":["A","B"],"label":"E","labelSide":"below","color":"primary"},
+    {"id":"F","type":"midpoint","points":["B","C"],"label":"F","labelSide":"right","color":"primary"},
+    {"id":"G","type":"midpoint","points":["C","D"],"label":"G","labelSide":"above","color":"primary"},
+    {"id":"H","type":"midpoint","points":["D","A"],"label":"H","labelSide":"left","color":"primary"}
+  ],
+  "shapes": [
+    {"id":"outer","type":"polygon","points":["A","B","C","D"],"color":"ink"},
+    {"id":"inner","type":"polygon","points":["E","F","G","H"],"color":"primary","fill":"primary"}
+  ],
+  "readouts": [
+    {"kind":"area","points":["A","B","C","D"],"signed":true,"label":"Area ABCD","link":"outer"},
+    {"kind":"area","points":["E","F","G","H"],"signed":true,"label":"Area EFGH","link":"inner"}
+  ]
+}

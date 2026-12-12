@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "kind": "projection",
+  "id": "orthogonal-components",
+  "title": "Orthogonal projection and perpendicular component",
+  "viewport": {"x": [-5.5, 5.5], "y": [-4.5, 4.5]},
+  "vector": {"x": [-3.25, 3.25], "y": [-2.5, 2.5], "initial": [3, 2]},
+  "direction": {"range": [-1.5, 1.5], "initial": -0.24497866312686414, "snap": [0]},
+  "readouts": ["length", "projection", "residual", "angle"]
+}

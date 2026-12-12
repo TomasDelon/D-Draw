@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "kind": "curve",
+  "id": "sine-tangent",
+  "title": "Tangent to the sine curve",
+  "curve": {"type": "sin", "label": "f(x) = sin x"},
+  "viewport": {"x": [-5.2, 5.2], "y": [-2.5, 2.5]},
+  "points": [
+    {
+      "id": "P",
+      "x": {"min": -4.71238898038469, "max": 4.71238898038469, "initial": 0},
+      "snap": [-4.71238898038469, -3.141592653589793, -1.5707963267948966, 0, 1.5707963267948966, 3.141592653589793, 4.71238898038469]
+    }
+  ],
+  "constructions": [{"type": "tangent", "at": "P", "color": "secondary"}],
+  "readouts": [
+    {"kind": "x", "point": "P", "label": "x"},
+    {"kind": "slope", "point": "P", "label": "f′(x) = cos x"}
+  ]
+}

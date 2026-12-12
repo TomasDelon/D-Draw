@@ -1,0 +1,26 @@
+{
+  "phase": "gestures",
+  "checks": [
+    "New declarative mathematical constraints, exact secant limit, static geometry retention and undo",
+    "Retained native sphere mesh, continuous height, camera-pole fallback",
+    "Rapid caption replacement, one node and current-state static export"
+  ],
+  "errors": [],
+  "network": [],
+  "renders": 0,
+  "browser": "144.0.7559.96",
+  "custom": {
+    "uniquePositions": 30,
+    "normalizedDotProduct": 3.151082003116217e-17,
+    "staticNodeIdentity": true,
+    "undo": true
+  },
+  "sphere": {
+    "shell": true,
+    "mesh": true,
+    "allStatic": true,
+    "distinctHeights": 30,
+    "medianFrameMs": 16.69999999999999,
+    "maxFrameMs": 16.799999999999983
+  }
+}

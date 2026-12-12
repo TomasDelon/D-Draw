@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "Both SVGs initialize under frame-src/object-src/connect-src/img-src none, without unsafe-eval",
+    "Tangent real drag, 20 pointer samples, retained curve, normal perpendicular, undo, isolated state",
+    "Native projection drag and keyboard, independent state, reset",
+    "Script-free current-state exports and mobile width",
+    "Destroy restores poster without affecting another instance",
+    "Both literal SVG posters remain visible with JavaScript disabled",
+    "Initialization failure restores static artwork; other diagram still initializes"
+  ],
+  "errors": [],
+  "network": [],
+  "browser": "144.0.7559.96",
+  "dragDistinctPositions": 20
+}

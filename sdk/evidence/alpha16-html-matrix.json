@@ -1,0 +1,11 @@
+{
+  "phase": "matrix",
+  "checks": [
+    "Exact baseline artwork for every initial state in both themes and every preset"
+  ],
+  "errors": [],
+  "network": [],
+  "renders": 224,
+  "browser": "144.0.7559.96",
+  "baselineComparisons": 56
+}

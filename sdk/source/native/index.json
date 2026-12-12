@@ -1,0 +1,647 @@
+{
+  "triangle": {
+    "modules": [
+      {
+        "id": "0",
+        "key": "2618d6595bc58238f68b0d37c7fb268f4f70ad8c22002b9beee3c4a243cfa675",
+        "deps": {}
+      },
+      {
+        "id": "1",
+        "key": "4335a2fb9ff0cb0074f233af8762327c0bcff8cfe791f34bc4715faa91c7405b",
+        "deps": {}
+      },
+      {
+        "id": "2",
+        "key": "c1622893f0a5a18ce1d0968b20dee7190a9419168819aa1f266c37fcfb219019",
+        "deps": {
+          "./engine/src/core.js": "0",
+          "./engine/src/mathjax.js": "1"
+        }
+      },
+      {
+        "id": "3",
+        "key": "307e178706d589d32f3207c17c9f76b8bbfc4d9ae744025e98a7f6ec6e088f2f",
+        "deps": {}
+      },
+      {
+        "id": "4",
+        "key": "7a1e161498c3b0dd7bfb778124688d28feffce2389fd7a238dc501539aaff4fa",
+        "deps": {}
+      },
+      {
+        "id": "5",
+        "key": "e8f53613800b267bc37f101a5f7436636d16c09f58f134e3b8f28a964ce98129",
+        "deps": {}
+      },
+      {
+        "id": "6",
+        "key": "0e08344b367735bba202e875e5f5efb5f90a4969349f8322561dc68aa9392f41",
+        "deps": {
+          "./objects.mjs": "5"
+        }
+      },
+      {
+        "id": "7",
+        "key": "3a3569082703b3bb7fc67134f2ad5451537b833616ad7c761f5cea887b647da8",
+        "deps": {}
+      },
+      {
+        "id": "8",
+        "key": "9dcc14dd000c2d16948f3908014892d39ec846dad211a0cee761e0372af18a96",
+        "deps": {
+          "./objects.mjs": "5"
+        }
+      },
+      {
+        "id": "9",
+        "key": "8d78bfbcbcac147244bf4c1bbc5f377b09c99f5bc01c3e51afd5681fca4fd6a5",
+        "deps": {
+          "../render.mjs": "2",
+          "./handles.mjs": "3",
+          "./timeline.mjs": "4",
+          "./interaction.mjs": "6",
+          "./objects.mjs": "5",
+          "./discovery.mjs": "7",
+          "./object-layer.mjs": "8"
+        }
+      },
+      {
+        "id": "10",
+        "key": "f96b2c0bf83cffab2a85a7407b01c7fa76e6351e746adc98b0d9e74d628267a3",
+        "deps": {
+          "./player.mjs": "9"
+        }
+      },
+      {
+        "id": "11",
+        "key": "8775549e2a17975bc7c148229c5d7e6159443ae7fb06ebc083b12d14811b454d",
+        "deps": {}
+      },
+      {
+        "id": "12",
+        "key": "3c98b2cffc9498ed9b4663459a0dc3a0efad2cb102bbbb4352847531843a8bc9",
+        "deps": {
+          "./handles.mjs": "3",
+          "./objects.mjs": "5",
+          "./number-template.mjs": "11",
+          "./interaction.mjs": "6"
+        }
+      },
+      {
+        "id": "13",
+        "key": "df993c6a8dc960327d47cac4de6efc11bde13f23e0ddb430bdeea0e21208e4a1",
+        "deps": {
+          "./core.js": "0"
+        }
+      },
+      {
+        "id": "14",
+        "key": "ad59b3460476504f8a661f6c7fa000dd7f9f1837f0c8ad43ce084e16bfce4dc1",
+        "deps": {
+          "../engine/src/mathjax.js": "1",
+          "../engine/src/core.js": "0"
+        }
+      },
+      {
+        "id": "15",
+        "key": "dd633d08d61a1b1fb47613dab09ad553d42739c96f5d0f405f382070644b97d7",
+        "deps": {
+          "../engine/src/core.js": "0",
+          "../engine/src/geometry.js": "13",
+          "./placement.mjs": "14"
+        }
+      },
+      {
+        "id": "16",
+        "key": "65f032224588a6dc2cfbbcc640f16c1fc83bd8c2a5be3cee74e1ff683aea7a46",
+        "deps": {}
+      },
+      {
+        "id": "17",
+        "key": "18148cad2861a4388e211f7f525f88c6929ead9dfee43d029247935d81592c88",
+        "deps": {
+          "./core.js": "0",
+          "./spatial-model.js": "16"
+        }
+      },
+      {
+        "id": "18",
+        "key": "95c179085e0f7f441898a07a98defc644fba099ff46922a48b353a65db65c662",
+        "deps": {
+          "../engine/src/core.js": "0",
+          "../engine/src/geometry.js": "13",
+          "../engine/src/geometry3d.js": "17",
+          "../interactive/objects.mjs": "5"
+        }
+      },
+      {
+        "id": "19",
+        "key": "d240a4f7d5d508cb0d1142a976abff36be4585824156d142836a8e63ee65dc3e",
+        "deps": {
+          "../engine/src/core.js": "0",
+          "../render.mjs": "2",
+          "./spatial.mjs": "18",
+          "./planar.mjs": "15",
+          "../interactive/objects.mjs": "5"
+        }
+      },
+      {
+        "id": "20",
+        "key": "fbc0a3b2ba1bfa72eed2db8949076777ac1c49fbf76380f2da8f11b147b8ee61",
+        "deps": {
+          "./planar.mjs": "15",
+          "./placement.mjs": "14",
+          "./spatial.mjs": "18",
+          "./compose.mjs": "19",
+          "../engine/src/core.js": "0",
+          "../engine/src/geometry.js": "13",
+          "../engine/src/geometry3d.js": "17",
+          "../engine/src/mathjax.js": "1",
+          "../interactive/objects.mjs": "5"
+        }
+      },
+      {
+        "id": "21",
+        "key": "51e1ec371f4997a8cc8bbb5a2f1fbc1f4bd3f493f891aaeb26c97b0b0dc81626",
+        "deps": {
+          "../components/planar.mjs": "15",
+          "../components/studies.mjs": "20",
+          "../engine/src/geometry.js": "13",
+          "../engine/src/core.js": "0",
+          "../interactive/definition.mjs": "12",
+          "../interactive/objects.mjs": "5",
+          "../components/placement.mjs": "14"
+        }
+      }
+    ],
+    "tail": "const __cache=Object.create(null);function __load(id){if(id.startsWith('node:')){throw Error('Node module in browser')}if(__cache[id])return __cache[id].exports;const [factory,deps]=__modules[id]??[];if(!factory)throw Error('Missing module '+id);const m=__cache[id]={exports:{}};factory(s=>{if(!Object.hasOwn(deps,s))throw Error('Unknown import '+s);return __load(deps[s])},m,m.exports);return m.exports;}\n__load(\"10\").boot(__load(\"12\").customProvider(__load(\"21\").default));",
+    "originalSvgBytes": 76080,
+    "originalSvgSha256": "e2ab498d49e3469cde8f3e771b8d6ff15eb7396845bb43db5d8c0b99d786223c",
+    "originalRuntimeSha256": "f423eef283f4acd578c5251c45c6648bcc19d863fbc2357149aaa41b1564749e"
+  },
+  "vector": {
+    "modules": [
+      {
+        "id": "0",
+        "key": "2618d6595bc58238f68b0d37c7fb268f4f70ad8c22002b9beee3c4a243cfa675",
+        "deps": {}
+      },
+      {
+        "id": "1",
+        "key": "d38013d10f9bf730acc985b9bb89d73d1d44058b35ad3e757765dc9ccd31d64f",
+        "deps": {}
+      },
+      {
+        "id": "2",
+        "key": "c1622893f0a5a18ce1d0968b20dee7190a9419168819aa1f266c37fcfb219019",
+        "deps": {
+          "./engine/src/core.js": "0",
+          "./engine/src/mathjax.js": "1"
+        }
+      },
+      {
+        "id": "3",
+        "key": "307e178706d589d32f3207c17c9f76b8bbfc4d9ae744025e98a7f6ec6e088f2f",
+        "deps": {}
+      },
+      {
+        "id": "4",
+        "key": "7a1e161498c3b0dd7bfb778124688d28feffce2389fd7a238dc501539aaff4fa",
+        "deps": {}
+      },
+      {
+        "id": "5",
+        "key": "e8f53613800b267bc37f101a5f7436636d16c09f58f134e3b8f28a964ce98129",
+        "deps": {}
+      },
+      {
+        "id": "6",
+        "key": "0e08344b367735bba202e875e5f5efb5f90a4969349f8322561dc68aa9392f41",
+        "deps": {
+          "./objects.mjs": "5"
+        }
+      },
+      {
+        "id": "7",
+        "key": "3a3569082703b3bb7fc67134f2ad5451537b833616ad7c761f5cea887b647da8",
+        "deps": {}
+      },
+      {
+        "id": "8",
+        "key": "9dcc14dd000c2d16948f3908014892d39ec846dad211a0cee761e0372af18a96",
+        "deps": {
+          "./objects.mjs": "5"
+        }
+      },
+      {
+        "id": "9",
+        "key": "8d78bfbcbcac147244bf4c1bbc5f377b09c99f5bc01c3e51afd5681fca4fd6a5",
+        "deps": {
+          "../render.mjs": "2",
+          "./handles.mjs": "3",
+          "./timeline.mjs": "4",
+          "./interaction.mjs": "6",
+          "./objects.mjs": "5",
+          "./discovery.mjs": "7",
+          "./object-layer.mjs": "8"
+        }
+      },
+      {
+        "id": "10",
+        "key": "f96b2c0bf83cffab2a85a7407b01c7fa76e6351e746adc98b0d9e74d628267a3",
+        "deps": {
+          "./player.mjs": "9"
+        }
+      },
+      {
+        "id": "11",
+        "key": "8775549e2a17975bc7c148229c5d7e6159443ae7fb06ebc083b12d14811b454d",
+        "deps": {}
+      },
+      {
+        "id": "12",
+        "key": "3c98b2cffc9498ed9b4663459a0dc3a0efad2cb102bbbb4352847531843a8bc9",
+        "deps": {
+          "./handles.mjs": "3",
+          "./objects.mjs": "5",
+          "./number-template.mjs": "11",
+          "./interaction.mjs": "6"
+        }
+      },
+      {
+        "id": "13",
+        "key": "df993c6a8dc960327d47cac4de6efc11bde13f23e0ddb430bdeea0e21208e4a1",
+        "deps": {
+          "./core.js": "0"
+        }
+      },
+      {
+        "id": "14",
+        "key": "ad59b3460476504f8a661f6c7fa000dd7f9f1837f0c8ad43ce084e16bfce4dc1",
+        "deps": {
+          "../engine/src/mathjax.js": "1",
+          "../engine/src/core.js": "0"
+        }
+      },
+      {
+        "id": "15",
+        "key": "dd633d08d61a1b1fb47613dab09ad553d42739c96f5d0f405f382070644b97d7",
+        "deps": {
+          "../engine/src/core.js": "0",
+          "../engine/src/geometry.js": "13",
+          "./placement.mjs": "14"
+        }
+      },
+      {
+        "id": "16",
+        "key": "65f032224588a6dc2cfbbcc640f16c1fc83bd8c2a5be3cee74e1ff683aea7a46",
+        "deps": {}
+      },
+      {
+        "id": "17",
+        "key": "18148cad2861a4388e211f7f525f88c6929ead9dfee43d029247935d81592c88",
+        "deps": {
+          "./core.js": "0",
+          "./spatial-model.js": "16"
+        }
+      },
+      {
+        "id": "18",
+        "key": "95c179085e0f7f441898a07a98defc644fba099ff46922a48b353a65db65c662",
+        "deps": {
+          "../engine/src/core.js": "0",
+          "../engine/src/geometry.js": "13",
+          "../engine/src/geometry3d.js": "17",
+          "../interactive/objects.mjs": "5"
+        }
+      },
+      {
+        "id": "19",
+        "key": "d240a4f7d5d508cb0d1142a976abff36be4585824156d142836a8e63ee65dc3e",
+        "deps": {
+          "../engine/src/core.js": "0",
+          "../render.mjs": "2",
+          "./spatial.mjs": "18",
+          "./planar.mjs": "15",
+          "../interactive/objects.mjs": "5"
+        }
+      },
+      {
+        "id": "20",
+        "key": "fbc0a3b2ba1bfa72eed2db8949076777ac1c49fbf76380f2da8f11b147b8ee61",
+        "deps": {
+          "./planar.mjs": "15",
+          "./placement.mjs": "14",
+          "./spatial.mjs": "18",
+          "./compose.mjs": "19",
+          "../engine/src/core.js": "0",
+          "../engine/src/geometry.js": "13",
+          "../engine/src/geometry3d.js": "17",
+          "../engine/src/mathjax.js": "1",
+          "../interactive/objects.mjs": "5"
+        }
+      },
+      {
+        "id": "21",
+        "key": "7740fc0d409cc226763fe64d782d37ffa3ea4a580bc3a2348431af6cd40a3471",
+        "deps": {}
+      },
+      {
+        "id": "22",
+        "key": "08c1a26b6c0277b3f778511e5bd9cd65a5ac5b0248f189b1aedcd4bbf0334776",
+        "deps": {
+          "../components/studies.mjs": "20",
+          "./registered-options.mjs": "21"
+        }
+      }
+    ],
+    "tail": "const __cache=Object.create(null);function __load(id){if(id.startsWith('node:')){throw Error('Node module in browser')}if(__cache[id])return __cache[id].exports;const [factory,deps]=__modules[id]??[];if(!factory)throw Error('Missing module '+id);const m=__cache[id]={exports:{}};factory(s=>{if(!Object.hasOwn(deps,s))throw Error('Unknown import '+s);return __load(deps[s])},m,m.exports);return m.exports;}\n__load(\"10\").boot(__load(\"12\").customProvider(__load(\"22\").default));",
+    "originalSvgBytes": 83365,
+    "originalSvgSha256": "376dcfc9af816fca388d1d4c77cc9d81ed55b55772cbf42304dba34214ba81da",
+    "originalRuntimeSha256": "b5a963576db13cdbb4bee2160f86806145386d0fd06bbab25543d20301f72524"
+  },
+  "secant": {
+    "modules": [
+      {
+        "id": "0",
+        "key": "2618d6595bc58238f68b0d37c7fb268f4f70ad8c22002b9beee3c4a243cfa675",
+        "deps": {}
+      },
+      {
+        "id": "1",
+        "key": "8d088e2745f87ea3b8f41c3a5530fdf2e885d69274f1181f3c2e9a074799fec7",
+        "deps": {
+          "../../interactive/numeric-runtime.mjs": "17"
+        }
+      },
+      {
+        "id": "2",
+        "key": "c1622893f0a5a18ce1d0968b20dee7190a9419168819aa1f266c37fcfb219019",
+        "deps": {
+          "./engine/src/core.js": "0",
+          "./engine/src/mathjax.js": "1"
+        }
+      },
+      {
+        "id": "3",
+        "key": "307e178706d589d32f3207c17c9f76b8bbfc4d9ae744025e98a7f6ec6e088f2f",
+        "deps": {}
+      },
+      {
+        "id": "4",
+        "key": "7a1e161498c3b0dd7bfb778124688d28feffce2389fd7a238dc501539aaff4fa",
+        "deps": {}
+      },
+      {
+        "id": "5",
+        "key": "e8f53613800b267bc37f101a5f7436636d16c09f58f134e3b8f28a964ce98129",
+        "deps": {}
+      },
+      {
+        "id": "6",
+        "key": "0e08344b367735bba202e875e5f5efb5f90a4969349f8322561dc68aa9392f41",
+        "deps": {
+          "./objects.mjs": "5"
+        }
+      },
+      {
+        "id": "7",
+        "key": "3a3569082703b3bb7fc67134f2ad5451537b833616ad7c761f5cea887b647da8",
+        "deps": {}
+      },
+      {
+        "id": "8",
+        "key": "9dcc14dd000c2d16948f3908014892d39ec846dad211a0cee761e0372af18a96",
+        "deps": {
+          "./objects.mjs": "5"
+        }
+      },
+      {
+        "id": "9",
+        "key": "8d78bfbcbcac147244bf4c1bbc5f377b09c99f5bc01c3e51afd5681fca4fd6a5",
+        "deps": {
+          "../render.mjs": "2",
+          "./handles.mjs": "3",
+          "./timeline.mjs": "4",
+          "./interaction.mjs": "6",
+          "./objects.mjs": "5",
+          "./discovery.mjs": "7",
+          "./object-layer.mjs": "8"
+        }
+      },
+      {
+        "id": "10",
+        "key": "f96b2c0bf83cffab2a85a7407b01c7fa76e6351e746adc98b0d9e74d628267a3",
+        "deps": {
+          "./player.mjs": "9"
+        }
+      },
+      {
+        "id": "11",
+        "key": "8775549e2a17975bc7c148229c5d7e6159443ae7fb06ebc083b12d14811b454d",
+        "deps": {}
+      },
+      {
+        "id": "12",
+        "key": "3c98b2cffc9498ed9b4663459a0dc3a0efad2cb102bbbb4352847531843a8bc9",
+        "deps": {
+          "./handles.mjs": "3",
+          "./objects.mjs": "5",
+          "./number-template.mjs": "11",
+          "./interaction.mjs": "6"
+        }
+      },
+      {
+        "id": "13",
+        "key": "df993c6a8dc960327d47cac4de6efc11bde13f23e0ddb430bdeea0e21208e4a1",
+        "deps": {
+          "./core.js": "0"
+        }
+      },
+      {
+        "id": "14",
+        "key": "ad59b3460476504f8a661f6c7fa000dd7f9f1837f0c8ad43ce084e16bfce4dc1",
+        "deps": {
+          "../engine/src/mathjax.js": "1",
+          "../engine/src/core.js": "0"
+        }
+      },
+      {
+        "id": "15",
+        "key": "dd633d08d61a1b1fb47613dab09ad553d42739c96f5d0f405f382070644b97d7",
+        "deps": {
+          "../engine/src/core.js": "0",
+          "../engine/src/geometry.js": "13",
+          "./placement.mjs": "14"
+        }
+      },
+      {
+        "id": "16",
+        "key": "0f453d16b60319110654a1b70c9784a552b650ecda40532aba3cbb1cf365b28a",
+        "deps": {
+          "../components/planar.mjs": "15",
+          "../interactive/definition.mjs": "12"
+        }
+      },
+      {
+        "id": "17",
+        "key": "c98edb258c4098845e315e3ae06d3208caada641e617b9b279a7c9dbd775a061",
+        "deps": {
+          "./number-template.mjs": "11"
+        }
+      }
+    ],
+    "tail": "const __cache=Object.create(null);function __load(id){if(id.startsWith('node:')){throw Error('Node module in browser')}if(__cache[id])return __cache[id].exports;const [factory,deps]=__modules[id]??[];if(!factory)throw Error('Missing module '+id);const m=__cache[id]={exports:{}};factory(s=>{if(!Object.hasOwn(deps,s))throw Error('Unknown import '+s);return __load(deps[s])},m,m.exports);return m.exports;}\n__load(\"10\").boot(__load(\"12\").customProvider(__load(\"16\").default));",
+    "originalSvgBytes": 92470,
+    "originalSvgSha256": "9f4a25ec48698328a71ef1e32030d5677df733ae3064a6275aeb7b562cbe3bcf",
+    "originalRuntimeSha256": "c7019f47485972e5da34fc024d9d5d0dbce9b15b4edf37ba935e0908afdb19f7"
+  },
+  "sphere": {
+    "modules": [
+      {
+        "id": "0",
+        "key": "2618d6595bc58238f68b0d37c7fb268f4f70ad8c22002b9beee3c4a243cfa675",
+        "deps": {}
+      },
+      {
+        "id": "1",
+        "key": "d6c60e5b87bab23a0a5bfe5fcd831fd8a69284f7a1aee0412630e73e51350254",
+        "deps": {
+          "../../interactive/numeric-runtime.mjs": "19"
+        }
+      },
+      {
+        "id": "2",
+        "key": "c1622893f0a5a18ce1d0968b20dee7190a9419168819aa1f266c37fcfb219019",
+        "deps": {
+          "./engine/src/core.js": "0",
+          "./engine/src/mathjax.js": "1"
+        }
+      },
+      {
+        "id": "3",
+        "key": "307e178706d589d32f3207c17c9f76b8bbfc4d9ae744025e98a7f6ec6e088f2f",
+        "deps": {}
+      },
+      {
+        "id": "4",
+        "key": "7a1e161498c3b0dd7bfb778124688d28feffce2389fd7a238dc501539aaff4fa",
+        "deps": {}
+      },
+      {
+        "id": "5",
+        "key": "e8f53613800b267bc37f101a5f7436636d16c09f58f134e3b8f28a964ce98129",
+        "deps": {}
+      },
+      {
+        "id": "6",
+        "key": "0e08344b367735bba202e875e5f5efb5f90a4969349f8322561dc68aa9392f41",
+        "deps": {
+          "./objects.mjs": "5"
+        }
+      },
+      {
+        "id": "7",
+        "key": "3a3569082703b3bb7fc67134f2ad5451537b833616ad7c761f5cea887b647da8",
+        "deps": {}
+      },
+      {
+        "id": "8",
+        "key": "9dcc14dd000c2d16948f3908014892d39ec846dad211a0cee761e0372af18a96",
+        "deps": {
+          "./objects.mjs": "5"
+        }
+      },
+      {
+        "id": "9",
+        "key": "ab108a09691de545c0042e82cbcecad29e0e66632d2a76faafcf953513763579",
+        "deps": {
+          "../render.mjs": "2",
+          "./handles.mjs": "3",
+          "./timeline.mjs": "4",
+          "./interaction.mjs": "6",
+          "./objects.mjs": "5",
+          "./discovery.mjs": "7",
+          "./object-layer.mjs": "8"
+        }
+      },
+      {
+        "id": "10",
+        "key": "f96b2c0bf83cffab2a85a7407b01c7fa76e6351e746adc98b0d9e74d628267a3",
+        "deps": {
+          "./player.mjs": "9"
+        }
+      },
+      {
+        "id": "11",
+        "key": "8775549e2a17975bc7c148229c5d7e6159443ae7fb06ebc083b12d14811b454d",
+        "deps": {}
+      },
+      {
+        "id": "12",
+        "key": "3c98b2cffc9498ed9b4663459a0dc3a0efad2cb102bbbb4352847531843a8bc9",
+        "deps": {
+          "./handles.mjs": "3",
+          "./objects.mjs": "5",
+          "./number-template.mjs": "11",
+          "./interaction.mjs": "6"
+        }
+      },
+      {
+        "id": "13",
+        "key": "df993c6a8dc960327d47cac4de6efc11bde13f23e0ddb430bdeea0e21208e4a1",
+        "deps": {
+          "./core.js": "0"
+        }
+      },
+      {
+        "id": "14",
+        "key": "65f032224588a6dc2cfbbcc640f16c1fc83bd8c2a5be3cee74e1ff683aea7a46",
+        "deps": {}
+      },
+      {
+        "id": "15",
+        "key": "4fdb1f304cf1b8dcfd8c57f6309c9d7f5a170cfb9b0ee600137041f78a01e224",
+        "deps": {
+          "./core.js": "0",
+          "./spatial-model.js": "14"
+        }
+      },
+      {
+        "id": "16",
+        "key": "610a319d438279360b93327de55c5860f7e8e1fb2be0cfc6da000e18c8960a88",
+        "deps": {
+          "../engine/src/core.js": "0",
+          "../engine/src/geometry.js": "13",
+          "../engine/src/geometry3d.js": "15",
+          "../interactive/objects.mjs": "5"
+        }
+      },
+      {
+        "id": "17",
+        "key": "7740fc0d409cc226763fe64d782d37ffa3ea4a580bc3a2348431af6cd40a3471",
+        "deps": {}
+      },
+      {
+        "id": "18",
+        "key": "643b64d4d639ac37818e0992feb38078d23aab28d77235115b512396a49a6b2c",
+        "deps": {
+          "../components/spatial.mjs": "16",
+          "./registered-options.mjs": "17"
+        }
+      },
+      {
+        "id": "19",
+        "key": "c98edb258c4098845e315e3ae06d3208caada641e617b9b279a7c9dbd775a061",
+        "deps": {
+          "./number-template.mjs": "11"
+        }
+      }
+    ],
+    "tail": "const __cache=Object.create(null);function __load(id){if(id.startsWith('node:')){throw Error('Node module in browser')}if(__cache[id])return __cache[id].exports;const [factory,deps]=__modules[id]??[];if(!factory)throw Error('Missing module '+id);const m=__cache[id]={exports:{}};factory(s=>{if(!Object.hasOwn(deps,s))throw Error('Unknown import '+s);return __load(deps[s])},m,m.exports);return m.exports;}\n__load(\"10\").boot(__load(\"12\").customProvider(__load(\"18\").default));",
+    "originalSvgBytes": 813131,
+    "originalSvgSha256": "9c17204a4f1f163d6358991c4f450a3d6c4ccb1d22ca6743462fed9af44c1020",
+    "originalRuntimeSha256": "3429f82ea7d09009145eacc99fa438bf8bce0aab46426782cf0c611aa5b5a9f1"
+  }
+}
