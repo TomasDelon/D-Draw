@@ -1,0 +1,32 @@
+{
+  "fileBytes": 412075,
+  "exactEmbeddedSVGs": 4,
+  "browsers": {
+    "chromium": {
+      "version": "149.0.7827.55",
+      "passed": [
+        "four embedded illustrations initialized with minimal presentation",
+        "triangle reveal and hide",
+        "vector shaft drag and direction rotation",
+        "direct secant drag toward tangent",
+        "sphere plane drag and adaptive height fallback",
+        "responsive narrow viewport"
+      ],
+      "externalRequests": 0,
+      "errors": 0
+    },
+    "firefox": {
+      "version": "151.0",
+      "passed": [
+        "four embedded illustrations initialized with minimal presentation",
+        "triangle reveal and hide",
+        "vector shaft drag and direction rotation",
+        "direct secant drag toward tangent",
+        "sphere plane drag and adaptive height fallback",
+        "responsive narrow viewport"
+      ],
+      "externalRequests": 0,
+      "errors": 0
+    }
+  }
+}

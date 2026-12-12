@@ -14,11 +14,16 @@ export async function compileRecipe(file,{labels}={}){
   const path=file instanceof URL?fileURLToPath(file):resolve(file);
   if(!/\.m?js$/.test(path))throw TypeError('Expected a local JavaScript recipe module');
   const entry=relative(root,path).split(sep).join('/');
+  return compileEntry(entry,{labels});
+}
+
+// Internal entry compiler for trusted virtual registered definitions.
+export async function compileEntry(entry,{labels,sourceOverrides=new Map(),exportProvider=p=>p}={}){
   // Load the exact same source snapshot for the poster and the player. A fresh
   // module graph also picks up edits to imported helpers during a watch session.
   const mathId='engine/src/mathjax.js';
   const graph=collect(['interactive/boot.mjs','interactive/definition.mjs',entry],true,
-    {sources:new Map([[mathId,'module.exports=__math;']])});
+    {sources:new Map([...sourceOverrides,[mathId,'module.exports=__math;']])});
   const code='(function(__math){'+loader(graph,true)+'return __load('+JSON.stringify(entry)+');})';
   const factory=new Script(code,{filename:'trusted-recipe.js'}).runInThisContext();
   const {default:definition}=factory(math);
@@ -44,7 +49,7 @@ export async function compileRecipe(file,{labels}={}){
     describe:()=>({...provider.describe(),labelMode,...(fallback?{labelFallback:fallback}:{})}),
     sharedRuntime:()=>runtime,
     scene:(params={},options={})=>provider.recipe(definition.id,params,options.theme,options),
-    svg:(params={},options={})=>createInteractiveSVG(definition.id,params,options,packRuntime(runtime,options.runtime),provider)
+    svg:(params={},options={})=>createInteractiveSVG(definition.id,params,options,packRuntime(runtime,options.runtime),exportProvider(provider))
   };
 }
 

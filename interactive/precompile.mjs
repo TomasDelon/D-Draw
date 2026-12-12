@@ -40,7 +40,8 @@ export function precompileLabels(def,provider,mode){
   const variants=def.adaptivePreview?[false,true]:[false];
   for(const theme of ['light','dark'])for(const preview of variants){
     const labels=p=>keys(provider.recipe(def.id,p,theme,{preview}));
-    for(const p of samples)for(const [k,pair] of labels(p))all.set(k,pair);
+    if(def.labelSamples!==undefined&&(!Array.isArray(def.labelSamples)||def.labelSamples.length>128))throw TypeError('Invalid labelSamples');
+    for(const p of [...samples,...(def.labelSamples??[])])for(const [k,pair] of labels(p))all.set(k,pair);
     // Check common misuse of fixed mode. Authors must still guarantee invariant
     // TeX strings over the full domain. Missing labels always fail explicitly.
     if(mode==='numeric'){

@@ -22,8 +22,9 @@ export function createInteractiveSVG(id,params={},options={},runtime,provider){
   if(!params||typeof params!=='object'||Array.isArray(params))throw TypeError('Expected named props');
   const timeline=normalizeTimeline(options.timeline,entry.props);
   if(timeline)params={...sampleTimeline(timeline,0),...params};
-  const scene=provider?provider.recipe(id,params,theme):figure(id,params,{theme});
-  const names=Object.keys(entry.props).filter(k=>provider||k!=='labels');
+  const scene=provider?(provider.poster??provider.recipe)(id,params,theme):figure(id,params,{theme});
+  const registered=!provider||provider.registered;
+  const names=Object.keys(entry.props).filter(k=>!registered||k!=='labels');
   const interaction=interactionMode(options.interaction);
   const clickStep=validateClickStep(Object.hasOwn(options,'clickStep')?options.clickStep:entry.clickStep,entry.props);
   if(controls!==undefined && (!Array.isArray(controls)||new Set(controls).size!==controls.length||controls.some(k=>!names.includes(k))))throw RangeError('Invalid controls');
@@ -33,7 +34,7 @@ export function createInteractiveSVG(id,params={},options={},runtime,provider){
   const [x,y,w,h]=viewBox;
   const placed=x||y?'<g transform="translate('+x+' '+y+')">'+poster+'</g>':poster;
   // Visual presentation settings are opt-in in a mathematical minimal view.
-  const defaults=!provider&&interaction==='minimal'?names.filter(k=>!['material','layout'].includes(k)):names;
+  const defaults=registered&&interaction==='minimal'?names.filter(k=>!['material','layout'].includes(k)):names;
   const config={version:1,id,params,theme,controls:controls??defaults,viewBox,timeline,interaction,clickStep};
   return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="group" aria-label="'+escape(entry.title)+'" viewBox="'+viewBox.join(' ')+'" width="'+w+'" height="'+h+'">'+
     '<title>'+escape(entry.title)+'</title><desc>'+escape(entry.description)+' Interactive controls are available when opened as an SVG document.</desc>'+

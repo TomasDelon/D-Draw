@@ -171,7 +171,7 @@ export function mountSvg(root,config,{recipe,descriptor,supportsPreview}){
       if(minimal)attr(el,{'fill-opacity':highlighted ? .30 : .10});
       attr(hitElements.get(k),{cx:hnd.at[0],cy:hnd.at[1],r:hitRadius/state.zoom});
     }
-    for(const [k,el]of handleElements)if(!current.has(k)){el.remove();handleElements.delete(k);hitElements.get(k).remove();hitElements.delete(k)}
+    for(const [k,el]of handleElements)if(!current.has(k)){const t=hitElements.get(k);handleElements.delete(k);hitElements.delete(k);el.remove();t.remove()}
   }
   function viewBox(){
     const z=state.zoom,[ox,oy]=state.offset;
