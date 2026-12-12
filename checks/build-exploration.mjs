@@ -16,6 +16,6 @@ for(const [id,name] of Object.entries({triangle:'custom-triangle-reveal.mjs',vec
 }
 const read=name=>readFileSync(new URL(name,base),'utf8');
 const html=read('index.html').replace('/*CSS*/',()=>read('style.css')).replace('/*DATA*/',()=>"'use strict';\nconst embedded="+JSON.stringify(catalog)+';\n')
-  .replace('/*SCRIPTS*/',()=>['presentation','runtime','originals','studies','geometry','spatial','numerics','waves','gallery'].map(id=>read(id+'.js')).join('\n;\n'));
+  .replace('/*SCRIPTS*/',()=>['presentation','runtime','originals','studies','geometry','spatial','numerics','waves','quantities','gallery'].map(id=>read(id+'.js')).join('\n;\n'));
 writeFileSync(new URL('Math-Diagrams.html',output),html);
 console.log('Standalone gallery',Buffer.byteLength(html),'bytes');

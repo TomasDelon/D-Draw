@@ -1,5 +1,7 @@
 const $=id=>document.getElementById(id), ns='http://www.w3.org/2000/svg';
-const colors={ink:'#223238',paper:'#fcfcfc',muted:'#647478',light:'#d9e2e1',blue:'#346ea5',green:'#1c7969',gold:'#bd7431',red:'#b34f42',purple:'#7959a1',none:'none'};
+const lightColors={ink:'#223238',paper:'#fcfcfc',muted:'#647478',light:'#d9e2e1',blue:'#346ea5',green:'#1c7969',gold:'#bd7431',red:'#b34f42',purple:'#7959a1',none:'none'};
+const darkColors={ink:'#e3e9e7',paper:'#14191c',muted:'#a2b3b4',light:'#344247',blue:'#82b7e5',green:'#73c6af',gold:'#e4ae72',red:'#e78d80',purple:'#b8a0e3',none:'none'};
+const colors={...lightColors};
 const color=v=>colors[v]||v, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),f=presentation.decimal;
 window.mdPresentation=presentation;
 const cases=[], add=demo=>cases.push(demo);
@@ -19,6 +21,8 @@ function mountStudy(demo,stored){
  const initial={p:{...demo.initial},z:1,x:320,y:180};
  let view=stored||initial,undo=[],redo=[],targets=[],links={},active=null,key='',deepKey='',focused=false,touch,delay,marker,alt=false,hovered=false;
  const pointer=new Map(), controller=new AbortController();
+ const snapLocks=new Map();let snapIndex=0,hoverPoint=null,activeTarget=null;
+ const labelTracks=new Map();
  const listen=(el,type,fn,options={})=>el.addEventListener(type,fn,{...options,signal:controller.signal});
  const svg=svgEl('svg',{id:'canvas',role:'group','aria-label':demo.title,tabindex:0}),art=svgEl('g'),fx=svgEl('g',{'aria-hidden':'true'}),focus=svgEl('g');
  const tip=document.createElement('div');tip.className='tip';tip.hidden=true;
@@ -36,6 +40,7 @@ function mountStudy(demo,stored){
   for(const n of svg.querySelectorAll('[data-link], .md-structure')){
    if(n.hasAttribute('data-md-exiting'))continue;
    const lit=!!key&&n.dataset.link===key;
+   if(n.parentNode===fx){const t=targets[+n.dataset.target];const near=hoverPoint&&t?.handle?Math.max(0,1-dist(t.pts[0],hoverPoint)*(svg.getScreenCTM()?.a||1)/34)*.36:0;const reading=document.documentElement.dataset.presentation==='reading';n.style.setProperty('--cue',t===activeTarget||lit&&(active||focused||!hoverPoint)?(t?.handle?.92:.58):!reading?near:0);n.classList.toggle('snapped',!!marker&&t===activeTarget)}
    n.classList.toggle('lit',lit);
    n.classList.toggle('subdued',!!deepKey&&!!links[deepKey]&&!lit&&n.parentNode===art&&!!n.dataset.link);
    n.classList.toggle('context-dim',!!deepKey&&!!links[deepKey]&&n.parentNode===art&&!n.dataset.link);
@@ -47,7 +52,7 @@ function mountStudy(demo,stored){
   svg.classList.toggle('reveal',!!mode&&mode!=='linked');
   semanticFocus.set(k||'',mode||'idle');
  }
- function stop(){marker='';hovered=false;highlight('','');svg.style.cursor=demo.orbit||view.z>1?'grab':'default'}
+ function stop(){marker='';hovered=false;hoverPoint=null;activeTarget=null;highlight('','');inform('');svg.style.cursor=demo.orbit||view.z>1?'grab':'default'}
  function hit(p,touch){
   const unit=1/(svg.getScreenCTM()?.a||1);
   let nearest,score=Infinity;
@@ -56,7 +61,7 @@ function mountStudy(demo,stored){
    let delta=Infinity;
    if(t.handle)delta=dist(t.pts[0],p);
    else for(let i=1;i<t.pts.length;i++)delta=Math.min(delta,lineDistance(p,t.pts[i-1],t.pts[i]));
-   const limit=Math.max((touch?23:t.handle?14:9)*unit,t.radius||0);
+   const limit=touch?Math.max(23*unit,t.radius||0):(t.handle?12:7)*unit;
    if(delta>limit)continue;
    const a=delta+(t.handle?0:1000);
    if(a<score){score=a;nearest=t}
@@ -64,7 +69,7 @@ function mountStudy(demo,stored){
   return nearest;
  }
  function showTip(t,x,y){
-  hide();if(!t||!$('tips').checked)return;
+  hide();if(!t||!$('tips').checked||document.documentElement.dataset.presentation==='reading')return;
   delay=setTimeout(()=>{
    if(active||!svg.isConnected)return;
    tip.textContent=t.title;tip.hidden=false;
@@ -78,13 +83,13 @@ function mountStudy(demo,stored){
  }
  function hover(e){
   if(active||e.pointerType==='touch')return;
-  const t=hit(pos(e),false)||inspect(e);
+  hoverPoint=pos(e);const t=hit(hoverPoint,false)||inspect(e);activeTarget=targets.includes(t)?t:null;
   const r=t?.key||'';
   if(!hovered||r!==key){
    highlight(r,'hover');
    const b=svg.getBoundingClientRect();showTip(t,e.clientX-b.x,e.clientY-b.y);
   }
-  hovered=true;focused=false;
+  hovered=true;focused=false;inform(r);
   svg.style.cursor=t?.cursor||(demo.orbit||view.z>1?'grab':'default');
  }
  function render(){
@@ -98,6 +103,7 @@ function mountStudy(demo,stored){
     'fill-opacity':o.fillOpacity,opacity:o.opacity,'stroke-width':(o.w??1.9)/z**.72,'stroke-dasharray':o.dash,
     'stroke-linecap':'round','stroke-linejoin':'round','data-link':o.key},text);
    if(!o.key)el.classList.add('md-structure');
+   el.style.setProperty('--md-width',((o.w??1.9)/z**.72)+'px');
    fragment.append(el);
   };
   const g={zoom:z,clamp,f,
@@ -109,11 +115,13 @@ function mountStudy(demo,stored){
    text:([x,y],str,c,o={})=>draw('text',{x:0,y:0,transform:'translate('+x+' '+y+')','font-size':(o.size||17)/z**.65,'text-anchor':o.anchor||'middle','dominant-baseline':'central','font-style':o.italic?'italic':'normal','font-family':'Georgia, serif'},c,o,str),
    link:(k,label,description)=>links[k]=[label,description],formula:(...parts)=>formulas.push(parts),
    snap:(v,values,delta,label)=>{
-    if(alt||!$('snap').checked)return v;
-    let nearest;
+    const index=snapIndex++,signature=values.join(',');
+    if(alt||!$('snap').checked){snapLocks.clear();return v}
+    const locked=snapLocks.get(index);if(locked?.signature===signature&&Math.abs(v-locked.value)<=delta*1.35){marker='Snap';return locked.value}
+    snapLocks.delete(index);let nearest;
     for(const x of values)if(Math.abs(v-x)<=delta){nearest=x;delta=Math.abs(v-x)}
     if(nearest===undefined)return v;
-    marker='Snap · '+(label||f(nearest,3));return nearest;
+    snapLocks.set(index,{signature,value:nearest});marker='Snap';return nearest;
    },
    handle:(k,pt,t,m,o)=>control(true,k,[pt],t,m,o),
    target:(k,pts,t,m,o)=>control(false,k,pts,t,m,o)
@@ -122,7 +130,7 @@ function mountStudy(demo,stored){
    if(!pts.length)return;
    const t={step:o.step,radius:o.radius,key:k,pts,handle,title,move,click:o.click,cursor:o.cursor||(move?'grab':o.click?'pointer':'help')};
    targets.push(t);
-   const attrs={'data-link':k,fill:'none',stroke:colors.ink,'stroke-linecap':'round','stroke-linejoin':'round'};
+   const attrs={'data-target':targets.length-1,'data-link':k,fill:'none',stroke:colors.ink,'stroke-linecap':'round','stroke-linejoin':'round'};
    const [cx,cy]=pts[0];
    front.append(handle?svgEl('circle',{...attrs,class:'halo',cx,cy,r:8.1/z,'stroke-width':1.9/z}):
     svgEl('polyline',{...attrs,class:'hot',points:pts.map(p=>p.join(',')).join(' '),'stroke-width':3/z}));
@@ -134,6 +142,21 @@ function mountStudy(demo,stored){
   for(const k of Object.keys(links))if(!available.has(k))delete links[k];
   for(const n of front.children)n.setAttribute('stroke',painted.get(n.dataset.link)||colors.ink);
   presentation.reconcile(art,fragment);presentation.reconcile(fx,front,{animate:false});
+  // Mathematical anchor positions have already been filtered with the pointer.
+  // Do not interpolate the whole label again. Smooth only a changed offset.
+  const now=performance.now(),nextTracks=new Map();
+  for(const n of art.querySelectorAll('text:not([data-md-exiting])')){
+   const m=n.getAttribute('transform')?.match(/^translate\(([-.\de+]+) ([-.\de+]+)\)$/i);if(!m)continue;
+   const xy=[+m[1],+m[2]],candidates=targets.filter(t=>t.handle&&t.key===n.dataset.link),anchor=candidates.sort((a,b)=>dist(a.pts[0],xy)-dist(b.pts[0],xy))[0]?.pts[0];
+   const old=labelTracks.get(n._mdKey);n.getAnimations().filter(a=>a.id==='label-placement').forEach(a=>a.cancel());
+   if(anchor){
+    const desired=xy.map((v,i)=>v-anchor[i]),track=presentation.labelOffset(old?.track,desired,now,!!active&&!matchMedia('(prefers-reduced-motion:reduce)').matches),actual=presentation.sampleOffset(track,now),remaining=Math.max(0,65-(now-track.time));
+    if(remaining>0&&dist(actual,desired)>.2){const a=n.animate([{transform:'translate('+(anchor[0]+actual[0])+'px,'+(anchor[1]+actual[1])+'px)'},{transform:'translate('+xy[0]+'px,'+xy[1]+'px)'}],{duration:remaining,easing:'cubic-bezier(.16,1,.3,1)'});a.id='label-placement'}
+    nextTracks.set(n._mdKey,{track,xy});
+   }else nextTracks.set(n._mdKey,{xy});
+  }
+  labelTracks.clear();for(const [k,v]of nextTracks)labelTracks.set(k,v);
+  if(activeTarget)activeTarget=targets.find(t=>t.key===activeTarget.key&&t.handle===activeTarget.handle&&t.title===activeTarget.title)||null;
   // Keep focus stable while replacing mathematical paths.
   const unique=[...new Map(targets.filter(t=>t.handle||t.click).map(t=>[t.key+(t.handle?'/handle':'/click'),t])).values()];
   for(let i=0;i<unique.length;i++){
@@ -158,13 +181,13 @@ function mountStudy(demo,stored){
  listen(svg,'pointerdown',e=>{
   if(e.button!==0||pointer.size>=2)return;
   e.preventDefault();focused=false;hovered=false;clearTimeout(touch);svg.focus({preventScroll:true});
-  svg.setPointerCapture(e.pointerId);pointer.set(e.pointerId,coords(e));marker='';
+  svg.setPointerCapture(e.pointerId);pointer.set(e.pointerId,coords(e));marker='';snapLocks.clear();snapIndex=0;
   if(pointer.size===2){
    const q=pair();active={pinch:q,initial:active?.initial||view,base:view,anchor:pos({clientX:q.point[0],clientY:q.point[1]})};
    highlight('','touch');return;
   }
   const start=pos(e),t=hit(start,e.pointerType==='touch')||inspect(e);
-  active={initial:view,base:view,t,start,from:coords(e),pan:e.shiftKey||!demo.orbit,id:e.pointerId};
+  active={initial:view,base:view,t,start,from:coords(e),pan:e.shiftKey||!demo.orbit,id:e.pointerId};activeTarget=targets.includes(t)?t:null;hoverPoint=start;
   highlight(t?.key,'drag');svg.style.cursor=t?.cursor==='grab'||!t?'grabbing':t?.cursor;
  });
  function move(e){
@@ -179,7 +202,7 @@ function mountStudy(demo,stored){
    view=bound({...view,x:view.x+(pinch.point[0]-q.point[0])*unit,y:view.y+(pinch.point[1]-q.point[1])*unit});
   }else{
    if(!active.moved&&dist(from,coords(e))<(e.pointerType==='touch'?6:3))return;
-   active.moved=true;marker='';alt=e.altKey;
+   active.moved=true;marker='';alt=e.altKey;snapIndex=0;
    const unit=640/svg.getBoundingClientRect().width,dx=(e.clientX-from[0])*unit,dy=(e.clientY-from[1])*unit;
    if(t?.move){
     const [u,v]=t.handle?t.pts[0]:start;
@@ -201,7 +224,7 @@ function mountStudy(demo,stored){
    if(!active.moved&&!active.pinch&&active.t?.click)patch(active.t.click(view.p));
    record(active.initial);
   }
-  active=null;marker='';render();
+  active=null;marker='';snapLocks.clear();render();
   if(!cancel&&e.pointerType==='touch'){highlight(key,'touch');touch=setTimeout(stop,1500)}
   else if(!cancel&&svg.contains(document.elementFromPoint(e.clientX,e.clientY)))hover(e);
   else stop();
@@ -233,6 +256,8 @@ function mountStudy(demo,stored){
  function action(type,value){
   if(type==='link'){if(!active)highlight(value,value?'linked':'');return}
   if(type==='tips'){hide();return}
+  if(type==='theme'){stop();render();return}
+  if(type==='presentation'){stop();return}
   if(type==='snap')return;
   if(type==='save'){
    const doc=svgEl('svg',{viewBox:svg.getAttribute('viewBox'),width:960,height:540}),copy=art.cloneNode(true);

@@ -27,21 +27,22 @@ for(const engine of engines){
   const main=()=>frame().locator('svg[data-md-ready]');
   const state=()=>page.evaluate(()=>player.snapshot());
   const open=async id=>{await page.evaluate(id=>go(cases.findIndex(c=>c.id===id)),id);await wait()};
-  const click=async id=>page.locator('#'+id).click();
+  const click=async id=>{if(['redo','reset','save'].includes(id)&&!await page.locator('#more').evaluate(n=>n.open))await page.locator('#more summary').click();await page.locator('#'+id).click()};
   const move=async(sel,x=0,y=0)=>{const r=await sel.boundingBox();return page.mouse.move(r.x+r.width/2+x,r.y+r.height/2+y)};
   const nap=n=>page.waitForTimeout(n);
   const ok=msg=>{report.actions.push(msg);console.log('PASS',engine,msg)};
   const halo=()=>frame().locator('#md-handle-x');
   const opacity=el=>el.evaluate(n=>+getComputedStyle(n).opacity);
   await nap(230);assert.equal(await opacity(halo()),0);
-  await move(page.locator('#triangle'),-250,-100);await nap(250);assert.equal(await opacity(halo()),1);
-  await move(halo());await nap(560);
+  await move(page.locator('#triangle'),-250,-100);await nap(250);assert.equal(await opacity(halo()),0);
+  await page.evaluate(()=>{$('tips').checked=true;player.action('tips',true)});
+  await move(halo());await nap(560);assert.ok(await opacity(halo())>.85);
   assert.equal(await frame().locator('#md-tooltip').getAttribute('visibility'),'visible');
   await page.mouse.down();await page.mouse.move(1250,60,{steps:6});await page.mouse.up();await nap(280);
   assert.equal(await opacity(halo()),0);
   assert.notEqual((await state()).params.x,1.5);await click('undo');await nap(150);assert.equal((await state()).params.x,1.5);
   await click('redo');await nap(150);assert.notEqual((await state()).params.x,1.5);await click('reset');await nap(170);
-  ok('idle, hover, delayed cue, drag beyond border, undo and redo');
+  ok('idle, selective hover, delayed optional hint, drag beyond border, undo and redo');
   await frame().locator('#md-object-side-AB').focus();await page.keyboard.press('Enter');await nap(160);
   assert.equal((await state()).params.side,'AB');
   await halo().focus();await page.keyboard.press('ArrowUp');await nap(160);
@@ -50,11 +51,36 @@ for(const engine of engines){
   ok('keyboard activation and arrow adjustment');
   await open('sphere');await page.locator('[data-term=height]').first().hover();await nap(220);
   assert.equal(await frame().locator('#md-viewport').getAttribute('data-md-discovery'),'linked');
-  assert.equal(await frame().locator('#md-object-cutting-plane').evaluate(n=>n.previousElementSibling.getAttribute('stroke-opacity')),'0.8');
+  assert.ok(await frame().locator('#md-object-cutting-plane').evaluate(n=>+getComputedStyle(n.previousElementSibling).opacity)>.45);
   await move(frame().locator('#md-handle-height'));await nap(160);assert.equal(await page.locator('.term.active').count(),2);
   await page.locator('#presets button').last().click();await frame().locator('#md-slider').waitFor();
   await click('reset');await nap(160);assert.equal(await frame().locator('#md-slider').count(),0);
   ok('sphere equation ↔ plane and polar fallback');
+  await open('triangle');await nap(180);
+  const compact=await page.evaluate(()=>[...eq.querySelectorAll('.numeric')].map(n=>({width:n.getBoundingClientRect().width,actual:n.firstElementChild.getBoundingClientRect().width,reserve:n.dataset.reserve})));
+  assert(compact.length===5&&compact.every(n=>n.reserve==='8.88'&&Math.abs(n.width-n.actual)<.2));
+  const widths=await page.evaluate(()=>{const n=document.createElement('span');n.className='formula-text';eq.append(n);const values=['0.60','1.80','3.40'];const w=values.map(v=>{presentation.setTerm(n,v,[[.6,3.4]]);return n.getBoundingClientRect().width});n.remove();return w});
+  assert(widths.every(w=>w===widths[0]));
+  ok('exact quantity-width reservation, no unused sign/integer columns');
+  await open('secant');await nap(160);
+  const vp=frame().locator('#md-viewport'),vr=await vp.boundingBox();
+  await page.mouse.move(vr.x+vr.width*.15,vr.y+vr.height*.18);await nap(450);
+  assert.equal(await frame().locator('[data-polish-hot],[data-polish-dim]').count(),0);
+  const q=frame().locator('#md-handle-h');await move(q);await nap(400);
+  assert.ok(await frame().locator('[data-polish-hot]').count()>0);
+  assert.ok(await frame().locator('[data-polish-role=curve][data-polish-dim=unrelated]').count()>0);
+  assert.ok(await frame().locator('[data-polish-role=tangent][data-polish-dim=unrelated]').count()>0);
+  const hBefore=(await state()).params.h,qr=await q.boundingBox();
+  await page.mouse.down();await page.mouse.move(qr.x+qr.width/2-65,qr.y+qr.height/2,{steps:5});await nap(65);
+  const relative=await frame().locator('#md-art [data-tex="Q"]').evaluate(n=>{const t=getComputedStyle(n).transform;if(t==='none')return 0;const m=new DOMMatrix(t);return Math.hypot(m.e,m.f)});
+  assert(relative<4,'Q must follow its already filtered anchor');await page.mouse.up();await nap(110);assert.notEqual((await state()).params.h,hBefore);
+  const saved=await state();await page.selectOption('#theme','dark');await page.waitForFunction(()=>player.snapshot()?.theme==='dark');assert.deepEqual((await state()).params,saved.params);
+  assert.equal(await main().locator('#md-art > svg > rect').first().getAttribute('fill'),'#101010');
+  await page.selectOption('#theme','light');await page.waitForFunction(()=>player.snapshot()?.theme==='light');assert.deepEqual((await state()).params,saved.params);
+  await page.emulateMedia({colorScheme:'dark'});await page.selectOption('#theme','auto');await page.waitForFunction(()=>player.snapshot()?.theme==='dark');
+  await page.emulateMedia({colorScheme:'light'});await page.waitForFunction(()=>player.snapshot()?.theme==='light');
+  await page.selectOption('#theme','light');await click('reset');
+  ok('secant true hover, semantic path separation, immediate anchor follow, native theme and auto');
   const demos=await page.evaluate(()=>cases.map(({id,native,presets})=>({id,native,presets})));
   for(const {id,native,presets} of demos){
    await open(id);
@@ -106,6 +132,22 @@ for(const engine of engines){
    report.diagrams++;report.presets+=presets.length;
   }
   ok('all diagrams, presets, detail thresholds and pointer input');
+  await page.selectOption('#theme','dark');
+  let darkCount=0;
+  for(const {id,native,presets} of demos){
+   await open(id);
+   if(native){
+    await page.waitForFunction(()=>player.snapshot()?.theme==='dark');
+    for(const [name,patch] of presets){await page.evaluate(p=>player.action('preset',p),patch);await page.waitForFunction(p=>Object.entries(p).every(([k,v])=>player.snapshot().params[k]===v),patch);assert.equal(await main().getAttribute('data-md-status'),null,name);darkCount++}
+   }else{
+    const result=await page.evaluate(()=>{let n=0;for(const [name,p]of demo.presets){player.action('preset',p);if(/NaN|Infinity|undefined/.test(stage.innerHTML+eq.textContent))throw Error(name);n++;}return n});darkCount+=result;
+   }
+  }
+  report.darkPresets=darkCount;assert.equal(darkCount,report.presets);await page.selectOption('#theme','light');
+  await open('accumulation');await page.evaluate(()=>{$('reading').checked=true;$('reading').dispatchEvent(new Event('change'))});
+  await page.locator('[data-term=area]').first().hover();await nap(450);assert.equal(await page.locator('#canvas .subdued').count(),0);
+  await page.evaluate(()=>{$('reading').checked=false;$('reading').dispatchEvent(new Event('change'))});await page.mouse.move(10,30);
+  ok('all dark presets and optional reading mode');
   await open('turn');
   const point=async(x,y)=>{const r=await page.locator('#canvas').boundingBox();return [r.x+x*r.width/640,r.y+y*r.height/360]};
   const drag=async free=>{

@@ -11,9 +11,9 @@ add({id:'triangle',group,native:true,title:'Three altitudes',
  read({x,y,side},z){
   const b={AB:4,BC:Math.hypot(4-x,y),CA:Math.hypot(x,y)},k=side==='none'?'AB':side;
   const terms=Object.keys(b).map(a=>[a,a+' ≈ '+f(b[a],2),a===side?'blue':'ink']);
-  const lines=[[['x','C = ('+f(x)+', '+f(y)+')','gold'],...terms]];
+  const lines=[[['x','C = ('+f(x)+', '+f(y)+')','ink'],...terms]];
   if(z>=1.5)lines.push([[k,'Base ≈ '+f(b[k],3),'blue'],'×',['x','height ≈ '+f(4*y/b[k],3),'gold'],'÷ 2 ≈ '+f(2*y,3)]);
-  if(z>=2.5)lines.push(['∠C ≈ '+f(Math.atan2(4*y,x*x-4*x+y*y)*180/Math.PI,3)+'°']);
+  if(z>=2.5)lines.push(['∠C ≈ '+f(Math.atan2(4*y,x*x-4*x+y*y)*180/Math.PI,1)+'°']);
   return [lines,{x:['Apex C','Its vertical coordinate is the altitude to AB.'],...Object.fromEntries(Object.keys(b).map(a=>[a,['Side '+a,'The perpendicular height to '+a+' is about '+f(4*y/b[a],3)+'.']]))}];
  }});
 add({id:'vector',group,native:true,title:'Orthogonal projection',
@@ -24,7 +24,7 @@ add({id:'vector',group,native:true,title:'Orthogonal projection',
  mapping:{vector:{object:'vector',handle:'vectorX'},direction:{object:'direction',handle:'angle'},residual:{object:'residual'}},
  read({angle:a,vectorX:x,vectorY:y},z){
   const c=Math.cos(a),s=Math.sin(a),d=x*c+y*s,l=Math.abs(y*c-x*s),v=Math.hypot(x,y),r=2;
-  const lines=[[['vector','‖v‖ ≈ '+f(v,r),'blue'],['direction','θ ≈ '+f(a*180/Math.PI,2)+'°','green'],['residual','‖v − p‖ ≈ '+f(l,r),'gold']]];
+  const lines=[[['vector','‖v‖ ≈ '+f(v,r),'blue'],['direction','θ ≈ '+f(a*180/Math.PI,1)+'°','green'],['residual','‖v − p‖ ≈ '+f(l,r),'gold']]];
   if(z>=1.5)lines.push([['direction','p ≈ ('+f(c*d,3)+', '+f(s*d,3)+')','green']]);
   if(z>=2.5)lines.push(['‖v‖² = ‖p‖² + ‖v − p‖² ≈ '+f(v*v,4)]);
   return [lines,{vector:['Vector v','Coordinates ('+f(x)+', '+f(y)+').'],direction:['Projection line','The signed component is about '+f(d,3)+'.'],residual:['Residual',l<1e-7?'It is zero. The projection equals v.':'The shortest displacement from the line to v.']}];
@@ -71,7 +71,7 @@ function frameBridge(){
   if(!root.mathDiagrams)return;
   observer.disconnect();api=root.mathDiagrams;initial=api.snapshot();
   polish=parent.mdPresentation.native(frameElement.id,root);
-  root.addEventListener('md-target',e=>send('target',e.detail));
+  root.addEventListener('md-polish-target',e=>send('target',e.detail));
   root.addEventListener('md-change',refresh);
   for(const name of ['pointerup','pointercancel','keydown'])root.addEventListener(name,refresh);
   new MutationObserver(refresh).observe(root,{attributes:true,attributeFilter:['viewBox','data-md-status']});
@@ -95,7 +95,7 @@ function frameBridge(){
       }else api.highlight(value||{});
       return;
     }
-    if(type==='init'){api.setHints(value.tips);api.setSnapPoints(value.snaps);if(value.stored)api.restore(value.stored)}
+    if(type==='init'){api.setHints(value.tips);api.setSnapPoints(value.snaps);if(value.stored)api.restore({...value.stored,theme:initial.theme})}
     if(type==='tips')api.setHints(value);
     if(type==='snap')api.setSnapPoints(value);
     if(type==='reset'||type==='undo'||type==='redo')api[type]();
@@ -113,7 +113,7 @@ function frameBridge(){
  const observer=new MutationObserver(ready);observer.observe(root,{attributes:true,attributeFilter:['data-md-error','data-md-ready']});ready();
 }
 function mountNative(demo,stored){
- const frame=document.createElement('iframe');frame.title=demo.title;frame.id=demo.id;frame.setAttribute('scrolling','no');stage.replaceChildren(frame);
+ const frame=document.createElement('iframe');frame.title=demo.title;frame.id=demo.id;frame.style.opacity='0';frame.setAttribute('scrolling','no');stage.replaceChildren(frame);
  let view=stored,links={},key='',ready=false,pending=[],marker='';
  const snaps=()=>$('snap').checked?demo.snaps:{};
  function send(type,value){
@@ -121,14 +121,15 @@ function mountNative(demo,stored){
   frame.contentWindow?.postMessage({channel:'md8',type,value},'*');
  }
  function action(type,value){
+  if(type==='presentation'){send('link',{});send('tips',$('tips').checked&&!$('reading').checked);return}
   if(type==='link'){key=links[value]?value:'';describe(key,links,'');send('link',key?{...demo.mapping[key],term:key}:{});return}
-  send(type,type==='snap'?snaps():value);
+  send(type,type==='snap'?snaps():type==='tips'?value&&!$('reading').checked:value);
  }
  function receive(e){
   if(e.source!==frame.contentWindow||e.data?.channel!=='md8')return;
   const {type,data}=e.data;
   if(type==='ready'){
-   ready=true;send('init',{tips:$('tips').checked,snaps:snaps(),stored});for(const args of pending)send(...args);pending=[];
+   ready=true;frame.style.opacity='1';send('init',{tips:$('tips').checked&&!$('reading').checked,snaps:snaps(),stored});for(const args of pending)send(...args);pending=[];
   }else if(type==='state'){
    view=data.view;
    const b=data.box.split(/\s+/).map(Number);if(b.length===4&&b[2]>0&&b[3]>0)frame.style.aspectRatio=b[2]+' / '+b[3];
@@ -136,7 +137,7 @@ function mountNative(demo,stored){
    marker=data.snap?'Snap · '+f(view.params[data.snap],3):data.error||'';
    status(view.zoom,view.params,data.history.undo,data.history.redo);equations(rows,links);describe(key,links,marker);
   }else if(type==='target'){
-   key=Object.keys(demo.mapping).find(k=>{const m=demo.mapping[k];return m.object&&m.object===data.object||m.handle&&m.handle===data.handle})||'';
+   key=data.key&&links[data.key]?data.key:'';
    describe(key,links,marker);
   }else if(type==='save')download(data);
   else if(type==='error')$('explain').textContent=data;
@@ -159,6 +160,8 @@ function mountNative(demo,stored){
   // double translation of touch coordinates in Chromium's separate SVG frames.
   const win=frame.contentWindow,owner=win.document;
   const node=new win.DOMParser().parseFromString(doc,'image/svg+xml').documentElement;
+  const cfg=node.querySelector('#md-config'),config=JSON.parse(cfg.textContent);config.theme=resolvedTheme;cfg.textContent=JSON.stringify(config);
+  node.querySelector('#md-poster')?.setAttribute('visibility','hidden');
   const scripts=Array.from(node.querySelectorAll('script'),n=>{n.remove();return n.textContent});
   const root=owner.importNode(node,true);
   owner.replaceChild(root,owner.documentElement);

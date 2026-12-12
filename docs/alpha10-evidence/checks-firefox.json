@@ -1,0 +1,21 @@
+{
+  "engine": "firefox",
+  "version": "151.0",
+  "diagrams": 28,
+  "presets": 112,
+  "actions": [
+    "idle, selective hover, delayed optional hint, drag beyond border, undo and redo",
+    "keyboard activation and arrow adjustment",
+    "sphere equation ↔ plane and polar fallback",
+    "exact quantity-width reservation, no unused sign/integer columns",
+    "secant true hover, semantic path separation, immediate anchor follow, native theme and auto",
+    "all diagrams, presets, detail thresholds and pointer input",
+    "all dark presets and optional reading mode",
+    "right-angle snap, Alt bypass and clean SVG export",
+    "phone width, list and search",
+    "touch reveal, first tap, timeout and reduced motion"
+  ],
+  "errors": [],
+  "network": [],
+  "darkPresets": 112
+}

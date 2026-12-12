@@ -82,7 +82,7 @@ add({
     g.handle('offset',intercept,'Change the intercept',p=>({b:coefficientAt((175-p[1])/36)}),vertical);
     g.handle('slope',control,'Adjust the slope',p=>({m:coefficientAt((175-p[1])/36-b)}),vertical);
     g.formula(['fixed','½x + 1','blue'],' = ',['slope','mx','gold'],' + ',['offset','b','gold']);
-    g.formula(['slope','m ≈ '+f(m),'gold'],'    ',['offset','b ≈ '+f(b),'gold'],'    ',['solution',identical?'∞ solutions':sameSlope?'0 solutions':'1 solution','green']);
+    g.formula(['slope','m ≈ '+g.f(m),'gold'],'    ',['offset','b ≈ '+g.f(b),'gold'],'    ',['solution',identical?'∞ solutions':sameSlope?'0 solutions':'1 solution','green']);
   }
 });
 
@@ -203,8 +203,8 @@ add({
     g.handle('prob',P,'Adjust the success probability',q=>({
       p:g.snap(g.clamp((q[0]-81)/480,0,1),Array.from({length:n+1},(_,j)=>j/n),.012)
     }),horizontal);
-    g.formula(['prob','p ≈ '+num(p),'green'],'    ',['mean','E[X] = 12p ≈ '+num(n*p),'green']);
-    g.formula(['event',event+' ≈ '+num(total),'gold']);
+    g.formula(['prob','p ≈ '+g.f(p),'green'],'    ',['mean','E[X] = 12p ≈ '+g.f(n*p),'green']);
+    g.formula(['event',event+' ≈ '+g.f(total,4),'gold']);
   }
 });
 }

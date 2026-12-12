@@ -27,7 +27,7 @@ function equations(rows,links){
    if(!t||t.tagName!==tag){const n=document.createElement(tag);if(t)t.replaceWith(n);else line.append(n);t=n}
    if(enabled){t.dataset.term=k;t.type='button';t.className='term';t.setAttribute('aria-label',s+'. '+links[k].join('. '))}
    else{t.removeAttribute('data-term');t.removeAttribute('aria-label');t.className='formula-text'}
-   t.style.color=color(c||'ink');presentation.setTerm(t,s);
+   t.style.color=color(c||'ink');presentation.setTerm(t,s,quantityRanges(demo.id,k,s,i,j));
   }
   while(line.children.length>row.length)line.lastChild.remove();
  }
@@ -45,7 +45,8 @@ eq.addEventListener('click',e=>{const t=termAt(e.target);if(!t)return;link(t);cl
 function status(z,p,back,forward){
  level=z;
  $('fit').textContent=Math.round(z*100)+'%';$('out').disabled=z<=1.000001;$('in').disabled=z>=(demo.native?6:4);
- $('undo').disabled=!back;$('redo').disabled=!forward;
+ $('undo').disabled=!back;$('redo').disabled=!forward;$('redo').hidden=!forward;
+ $('magnet').hidden=demo.native?!Object.keys(demo.snaps||{}).length:demo.snapping===false;
  for(const [i,b]of [...$('presets').querySelectorAll('button')].entries()){
   const values=demo.presets[i][1];
   const selected=Object.entries({...demo.initial,...values}).every(([k,v])=>p[k]===v);
@@ -91,7 +92,7 @@ function go(index){
  const b=$('list').querySelector('[aria-current]');
  if(b&&b.offsetTop+b.offsetHeight>$('list').scrollTop+$('list').offsetHeight)$('list').scrollTop=b.offsetTop-$('list').offsetHeight/2;
  else if(b&&b.offsetTop<$('list').scrollTop+100)$('list').scrollTop=Math.max(0,b.offsetTop-180);
- eq.replaceChildren();lastEquations='';level=1;describe('',{},'');status(1,{},false,false);
+ $('more').open=false;eq.replaceChildren();lastEquations='';level=1;describe('',{},'');status(1,{},false,false);
  player=(demo.native?mountNative:mountStudy)(demo,states.get(demo.id));
  try{history.replaceState(null,'','#'+demo.id)}catch{}
  window.scrollTo(0,0);
@@ -103,13 +104,31 @@ $('unseen').onclick=()=>go(cases.findIndex(d=>!visited.has(d.id)));
 $('menu').onclick=()=>{document.body.classList.add('open');$('search').focus()};
 $('closeList').onclick=$('shade').onclick=()=>document.body.classList.remove('open');
 $('help').onclick=()=>$('guide').showModal();
-for(const id of ['undo','redo','reset','save','in','out','fit'])$(id).onclick=()=>player.action(id);
+const systemTheme=matchMedia('(prefers-color-scheme: dark)');
+let themeMode='auto',resolvedTheme='light';
+try{const saved=localStorage.getItem('math-diagrams-theme');if(['auto','light','dark'].includes(saved))themeMode=saved}catch{}
+function applyTheme(mode,refresh=true){
+ themeMode=mode;const previous=resolvedTheme;resolvedTheme=mode==='auto'?(systemTheme.matches?'dark':'light'):mode;
+ Object.assign(colors,resolvedTheme==='dark'?darkColors:lightColors);document.documentElement.dataset.theme=resolvedTheme;
+ $('theme').value=mode;$('theme-icon').setAttribute('href',resolvedTheme==='dark'?'#i-moon':'#i-sun');
+ try{localStorage.setItem('math-diagrams-theme',mode)}catch{}
+ if(refresh&&player&&previous!==resolvedTheme){
+  lastEquations='';equationFocus.clear();
+  if(demo.native){const saved=player.snapshot();player.destroy();player=mountNative(demo,saved)}else player.action('theme');
+ }
+}
+$('theme').onchange=e=>applyTheme(e.target.value);
+systemTheme.addEventListener('change',()=>{if(themeMode==='auto')applyTheme('auto')});
+$('reading').onchange=e=>{document.documentElement.dataset.presentation=e.target.checked?'reading':'explore';equationFocus.clear();player?.action('presentation')};
+applyTheme(themeMode,false);
+for(const id of ['undo','redo','reset','save','in','out','fit'])$(id).onclick=()=>{player.action(id);if(['redo','reset','save'].includes(id))$('more').open=false};
+addEventListener('pointerdown',e=>{if($('more').open&&!$('more').contains(e.target))$('more').open=false});
 for(const id of ['snap','tips'])$(id).onchange=()=>player.action(id,$(id).checked);
 for(const b of document.querySelectorAll('button[aria-label]'))b.title=b.getAttribute('aria-label');
 addEventListener('keydown',e=>{
  if($('guide').open)return;
  if(e.key==='Escape'&&document.body.classList.contains('open')){document.body.classList.remove('open');return}
- if(e.target.tagName==='INPUT'||e.defaultPrevented)return;
+ if(['INPUT','SELECT'].includes(e.target.tagName)||e.defaultPrevented)return;
  const k=e.key.toLowerCase(),a=(e.ctrlKey||e.metaKey)?(k==='z'?(e.shiftKey?'redo':'undo'):k==='y'?'redo':null):({escape:'reset','+':'in','=':'in','-':'out','0':'fit'})[k];
  if(a){e.preventDefault();player.action(a)}
 });

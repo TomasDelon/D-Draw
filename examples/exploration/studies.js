@@ -43,7 +43,7 @@ add({id:'turn',group:'Geometry',title:'A right angle by feel',
   g.target(k,[O,B],'Rotate OB',move);g.handle(k,B,'Slide B on the semicircle',move);
   g.target('proj',[H,B],'Read the projection',null);
   g.link(k,'Angle θ','The moving vector has unit length.');g.link('proj','Dot product','The signed length of the projection is cos θ.');
-  g.formula([k,'θ ≈ '+num(deg(a),g)+'°','blue'],['proj','cos θ ≈ '+num(cos(a),g),'green']);
+  g.formula([k,'θ ≈ '+f(deg(a),1)+'°','blue'],['proj','cos θ ≈ '+num(cos(a),g),'green']);
  }});
 add({id:'intersections',group:'Geometry',title:'When two circles touch',
  hint:'Drag the orange center along the line. Pause at each tangency, then vary the distance between the circles.',
@@ -120,6 +120,6 @@ add({id:'complex-square',group:'Vectors',title:'Squaring a complex number',
   g.link('z','Input','The unit disk constrains the radius to 1 or less.');g.link('w','Square','Real part x² − y², imaginary part 2xy.');
   const complex=(x,y)=>num(x,g)+(y<-1e-9?' − ':' + ')+num(abs(y),g)+'i';
   g.formula(['z','z ≈ '+complex(x,y),'blue'],'→',['w','z² ≈ '+complex(x*x-y*y,2*x*y),'gold']);
-  if(g.zoom>=1.5)g.formula(['z','|z| ≈ '+num(r,g),'blue'],r?'arg z ≈ '+num(deg(a),g)+'°':'Undefined angle',['w','|z²| ≈ '+num(r*r,g),'gold']);
+  if(g.zoom>=1.5)g.formula(['z','|z| ≈ '+num(r,g),'blue'],r?'arg z ≈ '+f(deg(a),1)+'°':'Undefined angle',['w','|z²| ≈ '+num(r*r,g),'gold']);
  }});
 }
