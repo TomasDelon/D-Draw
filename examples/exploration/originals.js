@@ -10,7 +10,7 @@ add({id:'triangle',group,native:true,title:'Three altitudes',
  mapping:{x:{handle:'x'},AB:{object:'side-AB'},BC:{object:'side-BC'},CA:{object:'side-CA'}},
  read({x,y,side},z){
   const b={AB:4,BC:Math.hypot(4-x,y),CA:Math.hypot(x,y)},k=side==='none'?'AB':side;
-  const terms=Object.keys(b).map(a=>[a,a+' ≈ '+f(b[a],z>=1.5?3:2),a===side?'blue':'ink']);
+  const terms=Object.keys(b).map(a=>[a,a+' ≈ '+f(b[a],2),a===side?'blue':'ink']);
   const lines=[[['x','C = ('+f(x)+', '+f(y)+')','gold'],...terms]];
   if(z>=1.5)lines.push([[k,'Base ≈ '+f(b[k],3),'blue'],'×',['x','height ≈ '+f(4*y/b[k],3),'gold'],'÷ 2 ≈ '+f(2*y,3)]);
   if(z>=2.5)lines.push(['∠C ≈ '+f(Math.atan2(4*y,x*x-4*x+y*y)*180/Math.PI,3)+'°']);
@@ -23,7 +23,7 @@ add({id:'vector',group,native:true,title:'Orthogonal projection',
  snaps:{angle:[-Math.PI/3,-Math.PI/4,0,Math.PI/4,Math.PI/3],vectorX:[-3,-2,-1,0,1,2,3],vectorY:[-2,-1,0,1,2]},
  mapping:{vector:{object:'vector',handle:'vectorX'},direction:{object:'direction',handle:'angle'},residual:{object:'residual'}},
  read({angle:a,vectorX:x,vectorY:y},z){
-  const c=Math.cos(a),s=Math.sin(a),d=x*c+y*s,l=Math.abs(y*c-x*s),v=Math.hypot(x,y),r=z>=1.5?3:2;
+  const c=Math.cos(a),s=Math.sin(a),d=x*c+y*s,l=Math.abs(y*c-x*s),v=Math.hypot(x,y),r=2;
   const lines=[[['vector','‖v‖ ≈ '+f(v,r),'blue'],['direction','θ ≈ '+f(a*180/Math.PI,2)+'°','green'],['residual','‖v − p‖ ≈ '+f(l,r),'gold']]];
   if(z>=1.5)lines.push([['direction','p ≈ ('+f(c*d,3)+', '+f(s*d,3)+')','green']]);
   if(z>=2.5)lines.push(['‖v‖² = ‖p‖² + ‖v − p‖² ≈ '+f(v*v,4)]);
@@ -47,7 +47,7 @@ add({id:'sphere',group,native:true,title:'A slice of the sphere',
  snaps:{height:[-.95,-Math.SQRT1_2,-.5,0,.5,Math.SQRT1_2,.95]},mapping:{height:{handle:'height',object:'cutting-plane'}},
  read({height:h,elevation},z){
   const rr=1-h*h;
-  const lines=[['A(h) = π(1 −',['height','h²','gold'],') ≈ '+f(Math.PI*rr,z>=1.5?4:2),['height','h ≈ '+f(h,3),'gold']]];
+  const lines=[['A(h) = π(1 −',['height','h²','gold'],') ≈ '+f(Math.PI*rr,2),['height','h ≈ '+f(h,2),'gold']]];
   if(z>=1.5)lines.push(['r ≈ '+f(Math.sqrt(rr),4),'Diameter ≈ '+f(2*Math.sqrt(rr),4)]);
   if(z>=2.5)lines.push(['dA / dh = −2πh ≈ '+f(-2*Math.PI*h,4)]);
   return [lines,{height:['Plane height',Math.abs(elevation)>1.48?'Adjust the height with the slider below the sphere.':'Move the plane toward zero to maximize the area.']}];
@@ -56,20 +56,21 @@ add({id:'sphere',group,native:true,title:'A slice of the sphere',
 function frameBridge(){
  const root=document.documentElement;
  const send=(type,data)=>parent.postMessage({channel:'md8',type,data},'*');
- let api,initial;
+ let api,initial,polish;
  let scheduled=false;
  function refresh(){
   if(scheduled)return;
   scheduled=true;requestAnimationFrame(()=>{
    scheduled=false;
    const vp=document.getElementById('md-viewport');
-   send('state',{view:api.snapshot(),history:api.historyState(),box:root.getAttribute('viewBox'),snap:vp?.getAttribute('data-md-snap'),error:root.getAttribute('data-md-status')});
+   send('state',{view:api.snapshot(),history:api.historyState(),available:polish?.available(),box:root.getAttribute('viewBox'),snap:vp?.getAttribute('data-md-snap'),error:root.getAttribute('data-md-status')});
   });
  }
  function ready(){
   if(root.hasAttribute('data-md-error')){send('error',root.getAttribute('data-md-error'));return}
   if(!root.mathDiagrams)return;
   observer.disconnect();api=root.mathDiagrams;initial=api.snapshot();
+  polish=parent.mdPresentation.native(frameElement.id,root);
   root.addEventListener('md-target',e=>send('target',e.detail));
   root.addEventListener('md-change',refresh);
   for(const name of ['pointerup','pointercancel','keydown'])root.addEventListener(name,refresh);
@@ -87,6 +88,7 @@ function frameBridge(){
      return;
     }
     if(type==='link'){
+      polish?.focus(value?.term||'','linked');
       if(value&&value.object&&!document.getElementById('md-object-'+value.object)){
         if(value.handle&&document.getElementById('md-handle-'+value.handle))api.highlight({handle:value.handle});
         else api.highlight({});
@@ -119,7 +121,7 @@ function mountNative(demo,stored){
   frame.contentWindow?.postMessage({channel:'md8',type,value},'*');
  }
  function action(type,value){
-  if(type==='link'){key=value;describe(key,links,'');send('link',demo.mapping[value]||{});return}
+  if(type==='link'){key=links[value]?value:'';describe(key,links,'');send('link',key?{...demo.mapping[key],term:key}:{});return}
   send(type,type==='snap'?snaps():value);
  }
  function receive(e){
@@ -130,7 +132,7 @@ function mountNative(demo,stored){
   }else if(type==='state'){
    view=data.view;
    const b=data.box.split(/\s+/).map(Number);if(b.length===4&&b[2]>0&&b[3]>0)frame.style.aspectRatio=b[2]+' / '+b[3];
-   const [rows,info]=demo.read(view.params,view.zoom);links=info;
+   const [rows,info]=demo.read(view.params,view.zoom);links=Object.fromEntries(Object.entries(info).filter(([k])=>!data.available||data.available.includes(k)));if(!links[key])key='';
    marker=data.snap?'Snap · '+f(view.params[data.snap],3):data.error||'';
    status(view.zoom,view.params,data.history.undo,data.history.redo);equations(rows,links);describe(key,links,marker);
   }else if(type==='target'){

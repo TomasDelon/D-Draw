@@ -5,7 +5,7 @@ const seq=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n,i));
 const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const polar=(c,r,a)=>[c[0]+r*cos(a),c[1]-r*sin(a)];
 const arc=(c,r,a,b)=>seq(60,t=>polar(c,r,a+(b-a)*t));
-const frac=(g)=>g.zoom>=2.5?4:g.zoom>=1.5?3:2;
+const frac=(g)=>2;
 const dash={w:1.4,dash:'5 5'};
 const click=(name)=>({click:s=>({[name]:1-s[name]})});
 const slide={cursor:'ew-resize'};

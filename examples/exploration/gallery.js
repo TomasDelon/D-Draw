@@ -2,40 +2,46 @@ const groups=Array.from(new Set(cases.map(c=>c.group)));
 cases.sort((a,b)=>groups.indexOf(a.group)-groups.indexOf(b.group));
 const visited=new Set(),states=new Map(),pad=n=>String(n).padStart(2,'0');
 let demo,player,current=0,level=1,lastEquations='',linked='',formulaInfo={};
+// Keep the expression DOM stable while pointer-driven values update.
+const equationFocus=presentation.focusTimer((k,d)=>{
+ eq.classList.toggle('tracing',!!d);
+ for(const t of eq.querySelectorAll('[data-term]'))t.classList.toggle('active',t.dataset.term===k);
+});
 function describe(k,links,marker){
- linked=k||'';
- eq.classList.toggle('tracing',!!linked&&!!links[linked]);
- for(const t of eq.querySelectorAll('[data-term]'))t.classList.toggle('active',t.dataset.term===linked);
- const [label,desc]=links[linked]||['',level>=2.5?'Fine detail · Drag empty space to explore the enlarged view.':level>=1.5?'Closer view · Zoom in again for finer detail.':'Hover over a formula term to find it in the drawing.'];
+ linked=k&&links[k]?k:'';
+ equationFocus.set(linked,'hover');equationFocus.refresh();
+ const [label,desc]=links[linked]||['',''];
  $('property').textContent=marker||label;$('explain').textContent=desc;
 }
 function equations(rows,links){
  formulaInfo=links;
- const next=JSON.stringify(rows);
+ const next=JSON.stringify([rows,Object.keys(links)]);
  if(next===lastEquations)return;
  lastEquations=next;
- const focused=eq.contains(document.activeElement)?document.activeElement.dataset.term:'';
- eq.replaceChildren();
- for(const row of rows){
-  const line=document.createElement('div');eq.append(line);
-  for(const term of row){
-   if(Array.isArray(term)){
-    const [k,s,c]=term;
-    const t=document.createElement('button');t.dataset.term=k;t.textContent=s;t.style.color=color(c||'ink');t.className='term';
-    if(links[k])t.setAttribute('aria-label',s+'. '+links[k].join('. '));
-    line.append(t);
-   }else line.append(String(term));
+ for(const [i,row] of rows.entries()){
+  const line=eq.children[i]||document.createElement('div');if(!line.isConnected)eq.append(line);
+  for(const [j,term] of row.entries()){
+   const [k,s,c]=Array.isArray(term)?term:['',String(term),'ink'];
+   const enabled=!!k&&!!links[k],tag=enabled?'BUTTON':'SPAN';
+   let t=line.children[j];
+   if(!t||t.tagName!==tag){const n=document.createElement(tag);if(t)t.replaceWith(n);else line.append(n);t=n}
+   if(enabled){t.dataset.term=k;t.type='button';t.className='term';t.setAttribute('aria-label',s+'. '+links[k].join('. '))}
+   else{t.removeAttribute('data-term');t.removeAttribute('aria-label');t.className='formula-text'}
+   t.style.color=color(c||'ink');presentation.setTerm(t,s);
   }
+  while(line.children.length>row.length)line.lastChild.remove();
  }
- if(focused)Array.from(eq.querySelectorAll('button')).find(t=>t.dataset.term===focused)?.focus({preventScroll:true});
+ while(eq.children.length>rows.length)eq.lastChild.remove();
+ equationFocus.refresh();
 }
+function termAt(target){return target?.closest?.('button[data-term]')}
 function link(t){player?.action('link',t?.dataset.term||'')}
-eq.addEventListener('pointerover',e=>{if(e.pointerType!=='touch'&&e.target.dataset.term)link(e.target)});
-eq.addEventListener('pointerout',e=>{if(e.pointerType!=='touch'&&e.target.dataset.term)link(null)});
-eq.addEventListener('focusin',e=>link(e.target));
-eq.addEventListener('focusout',e=>link(null));
+eq.addEventListener('pointerover',e=>{const t=termAt(e.target);if(e.pointerType!=='touch'&&t&&t!==termAt(e.relatedTarget))link(t)});
+eq.addEventListener('pointerout',e=>{const t=termAt(e.target);if(e.pointerType!=='touch'&&t&&t!==termAt(e.relatedTarget))link(null)});
+eq.addEventListener('focusin',e=>link(termAt(e.target)));
+eq.addEventListener('focusout',e=>{if(termAt(e.target)!==termAt(e.relatedTarget))link(null)});
 let timeout;
-eq.addEventListener('click',e=>{if(!e.target.dataset.term)return;link(e.target);clearTimeout(timeout);timeout=setTimeout(()=>link(null),2200)});
+eq.addEventListener('click',e=>{const t=termAt(e.target);if(!t)return;link(t);clearTimeout(timeout);timeout=setTimeout(()=>link(null),2200)});
 function status(z,p,back,forward){
  level=z;
  $('fit').textContent=Math.round(z*100)+'%';$('out').disabled=z<=1.000001;$('in').disabled=z>=(demo.native?6:4);
@@ -74,6 +80,7 @@ function go(index){
  demo=cases[current];visited.add(demo.id);
  $('title').textContent=demo.title;$('group').textContent=demo.group;
  $('hint').textContent=demo.hint;$('note').textContent=demo.note;
+ $('currentGuide').textContent=demo.hint+' '+demo.note;
  $('index').textContent=pad(current+1)+' / '+cases.length;
  $('count').textContent=cases.length;
  $('progress').textContent=visited.size+' of '+cases.length+' diagrams opened';

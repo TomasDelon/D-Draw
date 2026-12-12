@@ -17,7 +17,7 @@ function ray(g,o,p,c,key){
  g.dot(p,c,{key,r:3.5});
 }
 const at=(o,a,r)=>[o[0]+r*cos(a),o[1]-r*sin(a)], arc=(o,a,r)=>Array.from({length:65},(_,i)=>at(o,a*i/64,r));
-const num=(v,g)=>f(v,g.zoom>=2.5?5:g.zoom>=1.5?3:2);
+const num=(v,g)=>f(v,2);
 add({id:'turn',group:'Geometry',title:'A right angle by feel',
  hint:'Sweep B along the arc. Try stopping just short of 90° with Snap on, then hold Alt and try again.',
  note:'At 90° the projection vanishes. The dot product changes sign as the angle passes through a right angle.',

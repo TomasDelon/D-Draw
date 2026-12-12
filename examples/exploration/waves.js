@@ -3,7 +3,7 @@
 const {PI:π,sin,cos,acos,abs,atan2,hypot,exp,sqrt,max,min}=Math,τ=2*π;
 const sample=(n,a,b,f)=>Array.from({length:n+1},(_,i)=>f(a+(b-a)*i/n));
 const plus=([x,y],[u,v])=>[x+u,y+v];
-const fmt=(g,x)=>g.f(x,g.zoom>=2.5?4:g.zoom>=1.5?3:2);
+const fmt=(g,x)=>g.f(x,2);
 const radians=(g,t)=>fmt(g,t/π)+'π';
 const ray=(r,t)=>[r*cos(t),-r*sin(t)];
 const soft={w:1.15,opacity:.8};

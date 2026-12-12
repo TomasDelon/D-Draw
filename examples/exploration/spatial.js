@@ -1,7 +1,7 @@
 // Orthographic 3D scenes. The right panel is always a second mathematical view.
 (()=>{
 const {PI:π,cos,sin,sqrt,abs,hypot,atan2,max,min}=Math,τ=2*π;
-const digits=g=>g.zoom>=2.5?4:g.zoom>=1.5?3:2;
+const digits=g=>2;
 const range=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
 const sample=(n,a,b,f)=>range(n+1,i=>f(a+(b-a)*i/n));
 const dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0);

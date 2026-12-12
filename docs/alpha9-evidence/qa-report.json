@@ -1,0 +1,50 @@
+{
+  "nativeRevealFade": true,
+  "nativeFocus": true,
+  "progressiveFocus": true,
+  "stableNumbers": {
+    "stable": true,
+    "values": [
+      [
+        "1.90",
+        62.171875
+      ],
+      [
+        "1.87",
+        62.171875
+      ],
+      [
+        "1.80",
+        62.171875
+      ],
+      [
+        "2.00",
+        62.171875
+      ],
+      [
+        "\u22129.99",
+        62.171875
+      ],
+      [
+        "10.00",
+        62.171875
+      ],
+      [
+        "\u221210.00",
+        62.171875
+      ]
+    ],
+    "formatted": [
+      "1.90",
+      "1.80",
+      "2.00",
+      "0.00",
+      "2",
+      "2.0"
+    ]
+  },
+  "dragCompleted": true,
+  "phoneOverflow": [],
+  "touchFirstTap": true,
+  "errors": []
+}

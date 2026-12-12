@@ -37,7 +37,7 @@ function display(g,x,d=3){
   return g.f(x,d);
 }
 const vertical={cursor:'ns-resize'},horizontal={cursor:'ew-resize'};
-const precision=g=>g.zoom>=2.5?5:g.zoom>=1.5?4:3;
+const precision=g=>3;
 
 add({
   id:'line-system',group:'Algebra',title:'Two lines, how many solutions?',
@@ -134,7 +134,7 @@ add({
     const L=[X(lo),308],R=[X(hi),308],T=[X(s.seed),308];
     g.line(L,R,'light',{w:3});g.line(L,T,'green',{key:'start',w:2.5});
     for(const n of [-2,-1,0,1]){
-      g.line([X(n),303],[X(n),313],'muted',{w:1});g.text([X(n),328],g.f(n),'muted',{size:15});
+      g.line([X(n),303],[X(n),313],'muted',{w:1});g.text([X(n),328],g.f(n,0),'muted',{size:15});
     }
     g.dot(T,'green',{key:'start'});
     g.text([504,308],'x₀ ≈ '+f(s.seed),'green',{size:18,key:'start'});
@@ -182,7 +182,7 @@ add({
       if(mass[i]>0)g.poly(shape,c,{closed:true,key:selected?'event':key,fill:c,fillOpacity:selected ? .50 : .19,w:1.5});
       g.text([x,258],String(i),c,{key:selected?'event':key,size:i===k?21:16});
       if(i===k)g.line([x-9,274],[x+9,274],'gold',{w:2.5,key:'event'});
-      if(g.zoom>=1.5&&(g.zoom>=2.5||mass[i]>.012))g.text([x,y-11],g.f(100*mass[i],g.zoom>=2.5?2:1)+'%',c,{size:14,key});
+      if(g.zoom>=1.5&&(g.zoom>=2.5||mass[i]>.012))g.text([x,y-11],g.f(100*mass[i],1)+'%',c,{size:14,key});
       const name=i+(i===1?' success':' successes');
       g.link(key,name,'Probability of exactly '+name+' at the current setting is about '+num(mass[i])+'.');
       g.target(key,[[x,Math.min(y,230)],[x,259]],i===k?'Change the event':'Select '+name,null,{
