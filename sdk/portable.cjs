@@ -86,6 +86,21 @@ function buildPortable(entry,options,toolkit){
  const title=escape(entry.title),metadata=native?'<metadata id="md-config">'+escape(JSON.stringify(config))+'</metadata>':'';
  const poster='<g id="md-poster"><rect width="'+w+'" height="'+total+'" fill="'+snapshot.palette.paper+'"/>'+artwork+formulaPoster(rows,w,h,snapshot.palette,(native?14:17)*(design?.typography.scale??1),design)+'</g>';
  const shell='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+w+' '+total+'" width="'+w+'" height="'+total+'" role="img" aria-label="'+title+'"><title>'+title+'</title>'+metadata+poster;
+ if(toolkit.sampler){
+  const capture=vm.runInContext(`params=>{
+   demo.validate(params);
+   return {...captureStudy(demo,params),observations:demo.observe(params)};
+  }`,ctx);
+  const initial=structuredClone(vm.runInContext('demo.initial',ctx));
+  function frame(params){
+   const {nodes,rows,observations}=capture(params);
+   if(rows.length!==snapshot.rows.length)throw Error('Variable layout is not supported in a timeline');
+   const footer=formulaPoster(rows,w,h,snapshot.palette,17*(design?.typography.scale??1),design);
+   return {nodes,footer,observations:structuredClone(observations)};
+  }
+  const header=shell.slice(0,shell.indexOf('/>',shell.indexOf('<rect '))+2);
+  return {initial,frame,header,node,attrs,escape};
+ }
  let program='',script='';
  if(options.format!=='static-svg'){
   let runtime=runtimeSource(!native).replace('window.mdPresentation=presentation;','');

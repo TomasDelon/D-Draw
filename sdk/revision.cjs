@@ -82,32 +82,38 @@ function rebuildRevision(manifest){
  if(result.manifest.revisionId!==m.revisionId)throw Error('Rebuild does not reproduce the recorded revision');
  verifyRevision(m,result.artifact);return result;
 }
-// Embed only the source and lineage needed to reproduce this section.
+// Embed only the source and lineage needed to reproduce this drawing.
 // Exact comparison detects diverging edits. It does not authenticate the author.
 function embed({source,parentRevisionId,revisionId},artifact){
  const data=Buffer.from(canonical({sdkVersion,source,parentRevisionId,revisionId})).toString('base64');
  if(data.length>65536)throw RangeError('Portable metadata too large');
+ if(artifact.length+data.length+64>2097152)throw RangeError('Portable drawing exceeds the recovery limit');
  return artifact.replace('>', '><metadata id="dd-source">'+data+'</metadata>');
+}
+function assertPortable(source){
+ if(typeof source?.input!=='string'||!require('./formats.cjs').sectionFormats.includes(source.options?.format??'interactive-svg'))throw TypeError('Expected a portable SVG drawing');
+ if(source.input.startsWith('cut('))require('./cut.cjs').parseCut(source.input);
+ else require('./drawing.cjs').expandDrawing(source.input);
 }
 function shareRevision(manifest,artifact){
  if(artifact===undefined)throw TypeError('Expected original SVG');
  verifyRevision(manifest,artifact);
- require('./cut.cjs').parseCut(manifest.source.input);
+ assertPortable(manifest.source);
  const result=rebuildRevision(manifest);
  return embed(result.manifest,result.artifact);
 }
 function recoverRevision(svg){
  // Never load, evaluate or import the supplied document. Only recompile the bounded grammar.
- if(typeof svg!=='string'||svg.length>262144)throw TypeError('Invalid portable section');
+ if(typeof svg!=='string'||svg.length>2097152)throw TypeError('Invalid portable drawing');
  const match=/<metadata id="dd-source">([A-Za-z0-9+/=]+)<\/metadata>/.exec(svg);
- if(!match||match[1].length>65536)throw Error('Missing or invalid section metadata');
+ if(!match||match[1].length>65536)throw Error('Missing or invalid drawing metadata');
  let data;
  try{data=JSON.parse(Buffer.from(match[1],'base64').toString('utf8'))}
- catch{throw Error('Invalid section metadata')}
+ catch{throw Error('Invalid drawing metadata')}
  if(data?.sdkVersion!==sdkVersion)throw Error('SDK version mismatch');
  const {source,parentRevisionId}=data;
  if(parentRevisionId!==null&&!hex(parentRevisionId))throw Error('Invalid parent revision');
- require('./cut.cjs').parseCut(source?.input);
+ assertPortable(source);
  const result=compile(normalizeSource(source.input,source.options),parentRevisionId);
  if(embed(result.manifest,result.artifact)!==svg)throw Error('Portable SVG conflict: preserve the edited file and reconcile the source');
  return result;

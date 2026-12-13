@@ -131,13 +131,21 @@ function normalize(input,options={}){
  if(schemaVersion!==undefined&&schemaVersion!==1)throw RangeError('Unsupported diagram schema version');
  const specKind=kind??'curve';
  if(!Object.hasOwn(specFiles,specKind))throw new UnsupportedCapabilityError('Unsupported mathematical family: '+specKind,['kind']);
- const spec=({curve:validateCurveStudy,projection:validateProjection,construction:validateConstruction,'sphere-section':validateSphereSection})[specKind](data,options.profile);
+ const spec=({curve:validateCurveStudy,projection:validateProjection,construction:validateConstruction,'sphere-section':validateSphereSection})[specKind](data,options.profile,specKind==='construction'&&options.format==='static-svg');
  if(options.preset!=null&&!spec.presets?.some(p=>p[0]===options.preset))throw RangeError('Unknown preset '+options.preset+' for '+spec.id);
  if(catalogMap.has(spec.id))throw Error('Custom ID conflicts with catalog');return {id:spec.id,title:spec.title,native:false,kind:'spec',specKind,spec,preset:options.preset};
 }
 const {buildPortable}=require('./portable.cjs');
 const {makeInlineModule,makeInlinePage}=require('./inline-page.cjs');
-function portableSVG(entry,options){return buildPortable(entry,options,{read,nativeIndex,factory,getFamily,pruneFamily,presentationSource,runtimeSource,quantitySource,stripFunction,specSource,specRegister})}
+function portableSVG(entry,options,sampler=false){return buildPortable(entry,options,{sampler,read,nativeIndex,factory,getFamily,pruneFamily,presentationSource,runtimeSource,quantitySource,stripFunction,specSource,specRegister})}
+// Use exactly the same validated, compiler-owned study as the poster and document.
+function captureFrames(input,profile,theme){
+ const options={format:'static-svg',profile:resolveProfile(profile),theme};
+ const entry=normalize(input,options);
+ if(entry.kind!=='spec')throw TypeError('Expected a data study');
+ const coverage=assertCapabilities(entry,options.profile);
+ return {...portableSVG(entry,options,true),coverage,spec:entry.spec};
+}
 function renderDiagram(input,options={}){
  let profileInfo;
  if(options.profile!==undefined){const profile=resolveProfile(options.profile,options.theme!==undefined?{theme:options.theme}:undefined,options.posterQuality!==undefined?{rendering:{posterQuality:options.posterQuality}}:undefined);profileInfo=profileDescription(profile,options.hostTheme);options={...options,theme:profileInfo.theme,posterQuality:options.posterQuality??profile.rendering.posterQuality,profile};}
@@ -180,7 +188,7 @@ async function renderBatch(inputs,{parallel=false,concurrency=2,...options}={}){
  })));return results}finally{await Promise.all(workers.map(w=>w.terminate()))}
 }
 
-module.exports={listDiagrams,renderDiagram,renderCollection,renderBatch,renderStatic,renderInlinePage,...require('./configured.cjs')};
+module.exports={captureFrames,listDiagrams,renderDiagram,renderCollection,renderBatch,renderStatic,renderInlinePage,...require('./configured.cjs')};
 if(!isMainThread&&workerData?.pool){parentPort.on('message',({index,input,options})=>{try{parentPort.postMessage({index,result:renderDiagram(input,options)})}catch(e){parentPort.postMessage({index,error:e.message})}})}
 else if(require.main===module){
  try{

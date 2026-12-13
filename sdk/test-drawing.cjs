@@ -1,0 +1,39 @@
+const assert=require('node:assert/strict');
+const {expandDrawing,createRevision,generateDiagram,rebuildRevision}=require('./index.cjs');
+const source=`A=(-3,-1)
+B=(3,-1)
+C=drag(1,2)
+H=foot(C,A,B)
+polygon(A,B,C).fill
+segment(C,H).dash
+right(A,H,C)
+labels(A,B,C)`;
+const graph=expandDrawing(source).spec;
+assert.deepEqual(graph.points.map(p=>p.type),['fixed','fixed','free','projection']);
+assert.equal(graph.points[3].label,null);
+assert.equal(graph.shapes[1].dashed,true);
+assert.equal(graph.shapes[2].type,'right-angle');
+const still=s=>generateDiagram(s,{format:'static-svg'}).svg;
+assert.equal(still(source),still(graph));
+assert.doesNotMatch(still(source),/NaN|Infinity|<script/);
+assert.match(still('A=(0,0);B=(1,1);segment(A,B)'),/<line /);
+assert.match(still('A=drag(1,1);B=rotate(A,90);vector(A,B)'),/<polyline /);
+for(const [input,why] of [
+ ['A=(1,2)\nB=mid(A,Z)',/line 2.*Z/i],['A=(1,1);A=(2,2)',/duplicate/i],
+ ['P=mid(P,P)',/line 1/],['A=(1,2);segment(A,A).bad',/bad/],
+ ['A=(0,0);B=drag(0,0);C=foot(A,A,B)',/Degenerate projection/],
+ ['P=drag(0,0);P.x=2',/line 1/],['A=drag(1,2);circle(A,-1)',/radius/],
+ ['A=drag(1,1);evil(A)',/evil/],['A=(1,2);B=drag(1,1);move(A,0,0)',/free/],
+ ['constructor=(1,2)',/name/],['A=(1,NaN)',/number/]
+])assert.throws(()=>still(input),why,input);
+for(const [expression,spec] of [
+ ['project(3,4,1,0)',require('./examples/vector-short.json')],
+ ['normal([0,0,.5],1)',require('./examples/parabola-short.json')],
+ ['secant(sin,-1,1)',{kind:'curve',curve:'sin',at:[-1,1]}],
+ ['tangent(cos,0)',{kind:'curve',curve:'cos',at:0}]
+]){
+ assert.equal(still(expression),still(spec));
+ const r=createRevision(expression);
+ assert.equal(rebuildRevision(r.manifest).artifact,r.artifact);
+}
+console.log('PASS geometry, styles, compiler equivalence, compact calculus, vector projections and rejection cases');

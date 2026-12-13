@@ -1,3 +1,4 @@
+const isDrawing=input=>typeof input==='string'&&/[=(]/.test(input);
 const isCut=input=>typeof input==='string'&&input.startsWith('cut(');
 // Public dual-mode API. The author, not the compiler, owns direct SVG code.
 const crypto=require('node:crypto'),path=require('node:path'),vm=require('node:vm'),fs=require('node:fs'),os=require('node:os');
@@ -61,7 +62,7 @@ function generateDiagram(input,options={}){
 }
 function generateWith(input,options,generatePart){
  const cut=isCut(input);
- const c=context(options,cut);
+ const c=context(options,isDrawing(input));
  if(cut&&['compiled','auto'].includes(c.mode)){
   if(options.variant!==undefined||options.preset!==undefined||options.compress!==undefined)throw TypeError('Section expressions do not accept variants, presets or compression');
   return require('./cut.cjs').renderCut(input,c);
@@ -76,6 +77,12 @@ function generateWith(input,options,generatePart){
   if(input?.kind==='composition'){
    if(c.mode==='compiled')throw TypeError('Use auto or hybrid mode for a composition');
    return require('./composition.cjs').buildComposition(input,options,generatePart);
+  }
+  if(isDrawing(input)){
+   if(options.preset!==undefined||options.variant!==undefined)throw TypeError('Drawing expressions have no preset or variant');
+   const drawing=require('./drawing.cjs').expandDrawing(input);
+   if(c.format==='animated-svg')return require('./motion.cjs').animateDrawing(drawing,c);
+   input=drawing.spec;
   }
   const {renderDiagram}=compiler();
   if(typeof input==='string'&&!registeredIds().has(input))throw RangeError('Unknown registered diagram: '+input);
@@ -92,7 +99,7 @@ function createBuildSession(options){
 }
 async function generateBatch(inputs,{parallel=false,concurrency=2,...options}={}){
  if(!Array.isArray(inputs)||!inputs.length||inputs.length>64)throw RangeError('Expected 1–64 independent diagrams');
- context(options,inputs.every(isCut));
+ context(options,inputs.every(isDrawing));
  if(!parallel)return inputs.map(input=>generateDiagram(input,options));
  const count=Math.max(1,Math.min(4,Math.floor(concurrency)||1,inputs.length)),results=new Array(inputs.length),workers=[];let next=0;
  try{await Promise.all(Array.from({length:count},()=>new Promise((resolve,reject)=>{

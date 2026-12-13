@@ -1,0 +1,55 @@
+const fs=require('node:fs');
+const {expandDrawing}=require('./drawing.cjs');
+const {sampleDrawing}=require('./motion.cjs');
+const {createRevision,reviseRevision,verifyRevision,recoverRevision}=require('./revision.cjs');
+const {deliver}=require('./revision-cli.cjs');
+const text=file=>fs.readFileSync(file,'utf8');
+const read=file=>JSON.parse(text(file));
+const input=value=>value.endsWith('.dd')?text(value).trim():value;
+function pair(file){
+ if(!file.endsWith('.svg'))throw Error('Use an .svg path');
+ return file.slice(0,-4)+'.json';
+}
+function getRevision(svg){
+ const file=pair(svg);
+ const artifact=text(svg);
+ if(artifact.includes('<metadata id="dd-source">'))return recoverRevision(artifact).manifest;
+ const manifest=read(file);
+ verifyRevision(manifest,artifact);
+ if(typeof manifest.source.input!=='string')throw Error('Use revision-source and revision-edit for JSON recipes');
+ return manifest;
+}
+function format(mode){
+ if(!['static','interactive','animated'].includes(mode))throw Error('Choose static, interactive or animated');
+ return mode+'-svg';
+}
+function patch(manifest,[action,value,replacement]){
+ const source=manifest.source.input;
+ let next;
+ if(action==='replace'){
+  if(!value||source.indexOf(value)<0||source.indexOf(value)!==source.lastIndexOf(value))throw Error('The old text must occur exactly once');
+  next=source.replace(value,()=>replacement);
+ }else if(action==='append')next=source+'\n'+value;
+ else if(action==='mode')return {op:'add',path:'/options/format',value:format(value)};
+ else if(action==='theme')return {op:'add',path:'/options/theme',value};
+ else throw Error('Use append, replace, mode or theme');
+ return {op:'replace',path:'/input',value:next};
+}
+function runDrawingCommand(cmd,args){
+ const [first,second,third,fourth]=args;
+ if(cmd==='source'&&args.length===1)return console.log(getRevision(first).source.input);
+ if(cmd==='expand'&&args.length===1)return console.log(JSON.stringify(expandDrawing(input(first))));
+ if(cmd==='sample'&&args.length===2)return console.log(JSON.stringify(sampleDrawing(input(first),Number(second)).observations));
+ if(cmd==='draw'&&args.length>=2&&args.length<=4){
+  const settings=fourth?read(fourth):{};
+  const result=createRevision(input(first),{...settings,format:format(third||'interactive')});
+  return deliver(result,second,pair(second),{},true);
+ }
+ if(cmd==='edit'&&args.length===(third==='replace'?5:4)){
+  const manifest=getRevision(first);
+  const result=reviseRevision(manifest,[patch(manifest,args.slice(2))]);
+  return deliver(result,second,pair(second),{},true);
+ }
+ throw Error('Invalid '+cmd+' arguments. See --help');
+}
+module.exports={runDrawingCommand};

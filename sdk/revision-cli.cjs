@@ -8,12 +8,13 @@ function writeNew(file,content){
  try{fs.writeFileSync(fd,content)}catch(error){try{fs.closeSync(fd)}finally{fs.unlinkSync(file)}throw error}
  try{fs.closeSync(fd)}catch(error){fs.unlinkSync(file);throw error}
 }
-function deliver(result,output,manifestFile,extra={}){
+function deliver(result,output,manifestFile,extra={},brief=false){
  const suffix=extension[result.manifest.artifact.format];
  if(!output.endsWith(suffix))throw Error('Output extension must be '+suffix);
  if(manifestFile&&(!manifestFile.endsWith('.json')||path.resolve(output)===path.resolve(manifestFile)))throw Error('Manifest requires a distinct .json path');
  writeNew(output,result.artifact);
  if(manifestFile){try{writeNew(manifestFile,JSON.stringify(result.manifest,null,2)+'\n')}catch(error){fs.unlinkSync(output);throw error}}
+ if(brief)return console.log(output);
  console.log(JSON.stringify({...extra,revisionId:result.manifest.revisionId,parentRevisionId:result.manifest.parentRevisionId,artifact:result.manifest.artifact},null,2));
 }
 function runComponentCommand(cmd,args){
@@ -54,7 +55,7 @@ function runRevisionCommand(cmd,args){
   deliver(recoverRevision(fs.readFileSync(file,'utf8')),out,manifest);
  }else if(cmd==='revision-create'){
   const [input,output,manifestFile,settings]=args;
-  deliver(createRevision(input.endsWith('.json')?read(input):input,settings?read(settings):{}),output,manifestFile);
+  deliver(createRevision(input.endsWith('.json')?read(input):input.endsWith('.dd')?fs.readFileSync(input,'utf8').trim():input,settings?read(settings):{}),output,manifestFile);
  }else if(cmd==='revision-edit'){
   const [previous,patch,output,manifestFile]=args;
   deliver(reviseRevision(read(previous),read(patch)),output,manifestFile);
@@ -78,4 +79,4 @@ function runRevisionCommand(cmd,args){
   console.log(JSON.stringify(verifyRevision(read(manifest),artifact?fs.readFileSync(artifact):undefined),null,2));
  }
 }
-module.exports={runRevisionCommand,runComponentCommand};
+module.exports={deliver,runRevisionCommand,runComponentCommand};

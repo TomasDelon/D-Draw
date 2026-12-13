@@ -14,7 +14,7 @@ const absmax=r=>Math.max(...r.map(Math.abs)),intAdd=(a,b)=>[a[0]+b[0],a[1]+b[1]]
 const distanceMax=(a,b)=>Math.hypot(...a.map((r,i)=>absmax(intSub(r,b[i]))));
 const distanceMin=(a,b)=>Math.hypot(...a.map((r,i)=>Math.max(0,r[0]-b[i][1],b[i][0]-r[1])));
 const fixed=p=>p.map(x=>[x,x]);
-function validateConstruction(s,profile){
+function validateConstruction(s,profile,allowFixed=false){
  record(s,['id','title','viewport','coordinates','points','shapes','readouts','presets'],'construction spec');
  const name=id(s.id),title=text(s.title,'title');record(s.viewport,['x','y'],'viewport');const viewport={x:range(s.viewport.x),y:range(s.viewport.y)};
  const coordinates=s.coordinates??'geometry';check(['geometry','cartesian'].includes(coordinates),'Invalid coordinate context');
@@ -54,7 +54,7 @@ function validateConstruction(s,profile){
   if(dependencies.length)o.dependencies=[...new Set(dependencies.flatMap(p=>p.dependencies))];
   check(o.bounds.flat().every(v=>Number.isFinite(v)&&Math.abs(v)<1e5),'Unbounded point '+key);by.set(key,o);return o;
  });
- check(points.some(p=>p.type==='free'),'At least one free point is required for interactive construction');
+ check(allowFixed||points.some(p=>p.type==='free'),'At least one free point is required for interactive construction');
  // The renderer uses parameter keys derived from point IDs. Reject collisions.
  const parameters=points.filter(p=>p.type==='free').flatMap(p=>[p.id+'X',p.id+'Y']);check(new Set(parameters).size===parameters.length,'Duplicate state keys');
  const shapes=arr(s.shapes??[],0,64,'shapes').map(n=>{
