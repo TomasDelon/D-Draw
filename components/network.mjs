@@ -1,5 +1,5 @@
 import {Figure2D,palette2D} from './planar.mjs';
-import {circle,path} from '../engine/src/core.js';
+import {circle,path,group} from '../engine/src/core.js';
 import {arrow} from '../engine/src/geometry.js';
 import {renderMath} from '../engine/src/mathjax.js';
 import {centered} from './placement.mjs';
@@ -41,7 +41,7 @@ function connect(a,b,tex,{bend=0,offset=19,fit=true,attrs=palette2D.orange,fontS
   const t=trim(a.r+1),s=1-trim(b.r+2);
   const c=add(at(t),add(d,n,4*bend*(1-2*t)),(s-t)/2);
   const labelAt=add(mid,n,bend+(bend<0?-1:1)*offset);
-  return [path('M'+at(t)+' Q'+c+' '+at(s),{...attrs,'marker-end':'url(#'+marker+')'}),
+  return [path('M'+at(t)+' Q'+c+' '+at(s),{...attrs,...(marker?{'marker-end':'url(#'+marker+')'}:{})}),
     ...(tex?[centered(tex,...labelAt,pos(fontSize))]:[])];
 }
 
@@ -54,27 +54,28 @@ function self(a,tex,{side='top',size=56,fontSize=19,attrs=palette2D.blue},marker
   const c=sign=>p(r+size,sign*w*1.36);
   const b=sign=>p(r+size*.16,sign*w*1.35);
   return [path('M'+at(-1)+' C'+b(-1)+' '+c(-1)+' '+tip+' C'+c(1)+' '+b(1)+' '+at(1),
-    {...attrs,'marker-end':'url(#'+marker+')'}),
+    {...attrs,...(marker?{'marker-end':'url(#'+marker+')'}:{})}),
     ...(tex?[centered(tex,...p(r+size*.48,0),pos(fontSize))]:[])];
 }
 
 export function DirectedGraph(options,draw){
   return Figure2D(options,marker=>{
     const vertices=[],links=[],nodes=[],extras=[];
-    const state=(tex,at,{r=27,fontSize=21,attrs,initial=false,final=false}={})=>{
+    const state=(tex,at,{r=27,fontSize=21,attrs,initial=false,final=false,id,initialAttrs=palette2D.axis,initialMarker=marker}={})=>{
       if(!Array.isArray(at)||at.length!==2||!at.every(Number.isFinite))throw RangeError('Expected two pixel coordinates');
       pos(r);pos(fontSize);
       if(vertices.some(v=>length(delta(at,v.at))<=r+v.r+5))throw RangeError('Overlapping states');
       const v=Object.freeze({at:Object.freeze([...at]),r});
       vertices.push(v);
       const style={...palette2D.blue,fill:palette2D.blue.stroke,'fill-opacity':.09,...attrs};
-      nodes.push(circle(...at,r,style));
-      if(final)nodes.push(circle(...at,pos(r-5),{...style,fill:'none','stroke-width':1.45}));
+      const artwork=[circle(...at,r,style)];
+      if(final)artwork.push(circle(...at,pos(r-5),{...style,fill:'none','stroke-width':id===undefined||attrs?.['stroke-width']===undefined?1.45:attrs['stroke-width']*.7}));
       if(initial){
         const d=direction(initial===true?'left':initial);
-        nodes.push(arrow(add(at,d,r+37),add(at,d,r+2),marker,palette2D.axis));
+        artwork.push(arrow(add(at,d,r+37),add(at,d,r+2),initialMarker||marker,{...initialAttrs,...(!initialMarker?{'marker-end':null}:{})}));
       }
-      nodes.push(centered(tex,...at,fontSize));
+      if(tex||id===undefined)artwork.push(centered(tex,...at,fontSize));
+      nodes.push(...(id===undefined?artwork:[group(artwork,{'data-node-id':id})]));
       return v;
     };
     function edge(a,b,tex='',opts={}){
@@ -85,10 +86,11 @@ export function DirectedGraph(options,draw){
     const note=(tex,at,size=18)=>{extras.push(centered(tex,...at,size))};
     draw({state,edge,loop,note});
     const curves=links.flatMap(({a,b,tex,opts})=>{
-      if(a===b)return self(a,tex,opts,marker);
+      const edgeMarker=opts.directed===false?null:(Object.hasOwn(opts,'marker')?opts.marker:marker);
       const mutual=links.some(e=>e.a===b&&e.b===a);
       const bend=mutual?Math.min(46,length(delta(a.at,b.at))*.23):0;
-      return connect(a,b,tex,{bend,...opts},marker);
+      const artwork=a===b?self(a,tex,opts,edgeMarker):connect(a,b,tex,{bend,...opts},edgeMarker);
+      return opts.id===undefined?artwork:[group(artwork,{'data-edge-id':opts.id})];
     });
     return [...curves,...nodes,...extras];
   });
