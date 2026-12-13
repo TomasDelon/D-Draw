@@ -14,6 +14,8 @@ Elegir una sintaxis declarativa mínima a partir de una sección de esfera con p
 
 ## Decisions so far
 
+- [Animación autónoma del corte](issues/01-animation.md) viable con dos transformaciones sincronizadas y cámara fija.
+
 ## Not yet specified
 
 Hasta dónde se generaliza la sintaxis fuera de la esfera y qué personalizaciones del SVG se pueden conservar tras recompilar.
