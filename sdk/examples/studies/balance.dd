@@ -1,0 +1,8 @@
+A=(-2,0)
+P=drag(2,1)
+M=mix(A,P,.25).tertiary
+segment(A,P)
+circle(A,.24).fill
+circle(P,.14).secondary.fill
+names(M)
+move(P,1,2)

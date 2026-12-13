@@ -1,0 +1,11 @@
+A=(-3,-1)
+B=(3,-1)
+C=drag(1,1)
+D=shift(C,-2,0)
+E=mid(A,D)
+F=mid(B,C)
+polygon(A,B,C,D)
+segment(E,F).secondary
+names(E,F)
+move(C,2,2)
+fit()

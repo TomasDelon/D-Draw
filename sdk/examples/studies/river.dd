@@ -1,0 +1,10 @@
+O=(0,0)
+A=(2,0)
+P=drag(-1,2)
+Q=translate(P,O,A)
+vector(O,P)
+vector(P,Q).secondary
+vector(O,Q).tertiary
+segment(O,A).dash
+move(P,-2,3)
+fit()

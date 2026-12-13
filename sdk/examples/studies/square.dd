@@ -1,0 +1,9 @@
+O=(0,0)
+P=drag(2,0)
+Q=rotate(P,90)
+C=sum(P,Q)
+polygon(O,P,C,Q).fill
+right(Q,O,P)
+path(P,Q).dash
+move(P,1,1)
+fit()

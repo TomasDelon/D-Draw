@@ -1,0 +1,7 @@
+O=(0,0)
+P=on(O,2,20)
+Q=rotate(P,60).secondary
+circle(O,2).muted
+polygon(O,P,Q).fill
+spin(P)
+fit()

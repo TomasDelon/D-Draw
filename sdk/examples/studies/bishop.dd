@@ -1,0 +1,10 @@
+A=(-2,0)
+B=(2,0)
+M=mid(A,B)
+P=drag(0,1,-.01,.01,.8,3)
+Q=map(P,0,0,0,1).hide
+polygon(A,B,Q)
+segment(M,Q).dash
+right(B,M,Q)
+names(A,B,M)
+move(P,0,3)

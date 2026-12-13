@@ -1,0 +1,8 @@
+O=(1,1)
+P=drag(3,2)
+Q=rotate(P,180,O)
+vector(O,P)
+vector(O,Q).secondary
+names(O)
+move(P,2,3)
+fit()

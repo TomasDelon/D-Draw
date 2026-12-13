@@ -1,0 +1,11 @@
+A=(0,-2)
+B=(0,2)
+P=drag(2,.5)
+Q=reflect(P,A,B)
+M=mid(P,Q)
+polygon(A,P,B,Q).fill
+segment(A,B).dash
+segment(P,Q).dash
+right(P,M,B)
+move(P,1,-.8)
+fit()

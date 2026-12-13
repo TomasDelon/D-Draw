@@ -1,0 +1,11 @@
+O=(0,0)
+A=(2,0).hide
+B=(0,2).hide
+P=drag(2,1)
+Q=reflect(P,O,A)
+C=reflect(Q,O,B).secondary
+path(P,Q,C).dash
+segment(P,C)
+axes()
+move(P,1,2)
+fit()

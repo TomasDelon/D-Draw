@@ -1,0 +1,4 @@
+P=drag(0,0,-3,3,-2,2)
+trace(P).primary
+wave(P,3,2,1,2)
+time(5)

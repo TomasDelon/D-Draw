@@ -1,0 +1,3 @@
+secant(cos,-2.8,2.8)
+move(P,-.4)
+move(Q,.4)

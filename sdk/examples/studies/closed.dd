@@ -1,0 +1,6 @@
+O=(0,0)
+A=(3,0)
+P=drag(2,2)
+vectors(O,A,P)
+vector(P,O).secondary
+move(P,1,3)

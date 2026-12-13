@@ -1,0 +1,11 @@
+O=(0,0)
+A=(3,0)
+P=drag(.5,2)
+Q=sum(A,P)
+M=mid(O,Q).secondary
+polygon(O,A,Q,P)
+segment(O,Q).dash
+segment(A,P).dash
+names(M)
+move(P,-.8,1)
+fit()

@@ -1,0 +1,9 @@
+O=(0,0)
+A=(3,0)
+P=drag(0,2)
+M=mid(A,P)
+vector(O,A)
+vector(O,P)
+segment(A,P).dash
+vector(O,M).secondary
+move(P,-1,3)

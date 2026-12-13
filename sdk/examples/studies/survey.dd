@@ -1,0 +1,9 @@
+A=(-3,-1)
+B=(3,1)
+P=drag(-1,2)
+H=foot(P,A,B)
+line(A,B)
+segment(P,H).secondary
+right(P,H,B)
+names(P,H)
+move(P,.4,3)

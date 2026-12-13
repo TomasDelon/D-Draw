@@ -1,0 +1,9 @@
+O=(0,0)
+P=on(O,2,35)
+A=map(P,1,0,0,0)
+B=map(P,0,0,0,1)
+path(A,P,B).dash
+vector(O,A)
+vector(O,B).secondary
+trace(P)
+spin(P)

@@ -1,0 +1,8 @@
+O=(0,0)
+P=drag(2,1)
+Q=mix(O,P,1.5).secondary
+segment(O,P)
+segment(P,Q).secondary.dash
+names(O,P,Q)
+move(P,1,2)
+fit()

@@ -1,0 +1,8 @@
+O=(-1,0)
+P=drag(1,0)
+Q=rotate(P,120,O)
+path(P,O,Q)
+segment(P,Q).secondary.dash
+names(O)
+move(P,2,1)
+fit()

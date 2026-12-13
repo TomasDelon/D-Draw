@@ -1,0 +1,7 @@
+A=(-2,0).hide
+B=(2,0).hide
+P=drag(0,.15,-.1,.1,0,3.5)
+line(A,B)
+circle(P,.15).secondary.fill
+flight(P,0,.15,3)
+time(4)

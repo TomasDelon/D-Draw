@@ -1,0 +1,9 @@
+O=(0,0)
+P=drag(3,2)
+A=map(P,1,0,0,0)
+B=map(P,0,0,0,1)
+M=mid(O,P)
+polygon(O,A,P,B)
+segment(O,P).secondary
+segment(A,B).secondary
+move(P,4,1)

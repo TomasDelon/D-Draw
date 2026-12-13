@@ -1,0 +1,10 @@
+O=(0,0)
+P=on(O,2,60)
+B=rotate(P,90)
+Q=scale(B,.5)
+C=sum(P,Q)
+vectors(O,P,C)
+vector(O,B).muted
+vector(O,C).secondary
+spin(P)
+fit()

@@ -1,0 +1,9 @@
+O=(0,0)
+A=(0,2).hide
+P=on(O,2,35)
+H=foot(P,O,A).secondary
+circle(O,2)
+line(O,A).muted
+segment(P,H).dash
+vector(O,H).secondary
+spin(P)

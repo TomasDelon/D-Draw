@@ -1,0 +1,9 @@
+A=(-3,-3).hide
+B=(3,3).hide
+P=drag(2,-1)
+Q=map(P,0,1,1,0)
+line(A,B)
+segment(P,Q).secondary.dash
+axes()
+move(P,1,-2)
+fit()

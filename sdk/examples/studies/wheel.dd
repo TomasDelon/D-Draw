@@ -1,0 +1,7 @@
+O=(0,0)
+P=on(O,2,25)
+M=mid(O,P).secondary
+circle(O,2)
+trace(M).secondary
+segment(O,P)
+spin(P)

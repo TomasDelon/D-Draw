@@ -1,0 +1,10 @@
+O=(0,0).hide
+P=on(O,2,45)
+Q=scale(P,-1)
+A=shift(P,1,0)
+B=shift(Q,-1,0)
+vector(P,A)
+vector(Q,B).secondary
+segment(P,Q).dash
+swing(P,90)
+fit()

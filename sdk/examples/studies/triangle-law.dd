@@ -1,0 +1,7 @@
+O=(0,0)
+P=drag(2,1)
+Q=shift(P,-1,2)
+vectors(O,P,Q)
+vector(O,Q).secondary
+move(P,3,0)
+fit()

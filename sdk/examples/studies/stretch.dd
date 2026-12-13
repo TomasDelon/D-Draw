@@ -1,0 +1,9 @@
+O=(0,0)
+A=(2,0)
+P=drag(1,2)
+B=map(A,2,0,0,.5)
+Q=map(P,2,0,0,.5)
+polygon(O,A,P).fill
+polygon(O,B,Q).secondary.dash
+move(P,0,3)
+fit()

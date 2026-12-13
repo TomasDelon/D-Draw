@@ -1,0 +1,9 @@
+O=(0,0)
+P=on(O,2,30)
+Q=map(P,1,.75,0,1)
+circle(O,2)
+trace(Q).secondary
+vector(O,Q).secondary
+segment(P,Q).dash
+spin(P)
+fit()

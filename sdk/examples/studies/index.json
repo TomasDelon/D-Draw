@@ -214,5 +214,389 @@
     "group": "Space",
     "title": "A narrow waist",
     "description": "The middle circle of this one-sheet hyperboloid has half the area of an end circle."
+  },
+  {
+    "key": "midline",
+    "group": "Geometry",
+    "title": "Triangle midline",
+    "description": "Compare the line joining two midpoints with the base."
+  },
+  {
+    "key": "bishop",
+    "group": "Geometry",
+    "title": "Perpendicular bisector",
+    "description": "Drag the vertex along the bisector and compare the equal side lengths."
+  },
+  {
+    "key": "equilateral",
+    "group": "Geometry",
+    "title": "Equilateral construction",
+    "description": "Rotate a radius by sixty degrees to complete the triangle."
+  },
+  {
+    "key": "square",
+    "group": "Geometry",
+    "title": "Square on a moving side",
+    "description": "Use a quarter turn and a translation to preserve all four sides."
+  },
+  {
+    "key": "diameter",
+    "group": "Geometry",
+    "title": "Antipodal points",
+    "description": "The midpoint of the two ends of a diameter stays fixed."
+  },
+  {
+    "key": "trapezoid",
+    "group": "Geometry",
+    "title": "Trapezoid median",
+    "description": "The midsegment length is the mean of the parallel base lengths."
+  },
+  {
+    "key": "kite",
+    "group": "Geometry",
+    "title": "Kite symmetry",
+    "description": "Reflection makes the vertical diagonal a perpendicular bisector."
+  },
+  {
+    "key": "parallelogram",
+    "group": "Geometry",
+    "title": "Bisecting diagonals",
+    "description": "Watch the two diagonals share a midpoint."
+  },
+  {
+    "key": "exterior",
+    "group": "Geometry",
+    "title": "External division",
+    "description": "Extend a moving segment by half its length."
+  },
+  {
+    "key": "nine",
+    "group": "Geometry",
+    "title": "Medial triangle",
+    "description": "The three midpoint segments enclose one quarter of the area."
+  },
+  {
+    "key": "origin",
+    "group": "Transformations",
+    "title": "Central symmetry",
+    "description": "Half a turn around a displaced center reverses a vector."
+  },
+  {
+    "key": "glide",
+    "group": "Transformations",
+    "title": "Glide reflection",
+    "description": "Reflect a point across the horizontal axis and translate the image."
+  },
+  {
+    "key": "stretch",
+    "group": "Transformations",
+    "title": "Reciprocal scaling",
+    "description": "A doubled width offsets a halved height, preserving area."
+  },
+  {
+    "key": "dilation",
+    "group": "Transformations",
+    "title": "Negative homothety",
+    "description": "Reverse the ray and double its length about the marked center."
+  },
+  {
+    "key": "swap",
+    "group": "Transformations",
+    "title": "Coordinate swap",
+    "description": "Exchange the coordinates across the line y = x."
+  },
+  {
+    "key": "fold",
+    "group": "Transformations",
+    "title": "Double reflection",
+    "description": "Two reflections in perpendicular axes make a half turn."
+  },
+  {
+    "key": "flatten",
+    "group": "Transformations",
+    "title": "Rank one map",
+    "description": "A singular linear map collapses an orbit onto a line."
+  },
+  {
+    "key": "skew",
+    "group": "Transformations",
+    "title": "Oblique basis",
+    "description": "A shear sends a circular orbit to an ellipse of equal area."
+  },
+  {
+    "key": "pivot",
+    "group": "Transformations",
+    "title": "Off-center rotation",
+    "description": "Rotate through a fixed angle around a nonzero pivot."
+  },
+  {
+    "key": "reciprocal",
+    "group": "Transformations",
+    "title": "Reciprocal radii",
+    "description": "A circular orbit outside the inversion circle maps to a smaller orbit inside."
+  },
+  {
+    "key": "triangle-law",
+    "group": "Vectors",
+    "title": "Head to tail",
+    "description": "Move the first arrow while preserving the displacement of the second."
+  },
+  {
+    "key": "closed",
+    "group": "Vectors",
+    "title": "Closed force triangle",
+    "description": "Add the balancing vector needed to close the triangle."
+  },
+  {
+    "key": "basis",
+    "group": "Vectors",
+    "title": "Moving basis",
+    "description": "Add a fixed multiple of a rotating perpendicular basis vector."
+  },
+  {
+    "key": "average",
+    "group": "Vectors",
+    "title": "Vector average",
+    "description": "The mean of two position vectors ends at the midpoint."
+  },
+  {
+    "key": "relative",
+    "group": "Vectors",
+    "title": "Relative velocity",
+    "description": "Subtract a moving reference velocity from a fixed velocity."
+  },
+  {
+    "key": "tangent-field",
+    "group": "Vectors",
+    "title": "Tangential velocity",
+    "description": "Check that the velocity stays perpendicular to the radius."
+  },
+  {
+    "key": "radial",
+    "group": "Vectors",
+    "title": "Inward radial field",
+    "description": "Compare the direction of an inward vector around an orbit."
+  },
+  {
+    "key": "couple",
+    "group": "Vectors",
+    "title": "Opposing parallel forces",
+    "description": "Equal and opposite forces with separated lines of action form a couple."
+  },
+  {
+    "key": "work",
+    "group": "Vectors",
+    "title": "Vanishing component",
+    "description": "Rotate the projection axis until it is perpendicular to the vector."
+  },
+  {
+    "key": "incline",
+    "group": "Vectors",
+    "title": "Downslope component",
+    "description": "Resolve a vertical vector against a tilted line."
+  },
+  {
+    "key": "harmonic",
+    "group": "Motion",
+    "title": "Simple harmonic motion",
+    "description": "Project a uniform orbit onto a vertical diameter."
+  },
+  {
+    "key": "phase",
+    "group": "Motion",
+    "title": "Quadrature",
+    "description": "Two signals separated by a quarter period form a circular orbit."
+  },
+  {
+    "key": "figure-eight",
+    "group": "Motion",
+    "title": "Frequency doubling",
+    "description": "One horizontal cycle meets two vertical cycles at a central crossing."
+  },
+  {
+    "key": "bow",
+    "group": "Motion",
+    "title": "Third harmonic",
+    "description": "A triple frequency bends a horizontal oscillation into a cubic curve."
+  },
+  {
+    "key": "beats",
+    "group": "Motion",
+    "title": "Frequency mixing",
+    "description": "Compare the sum and difference of two synchronized oscillations."
+  },
+  {
+    "key": "polarization",
+    "group": "Motion",
+    "title": "Elliptical polarization",
+    "description": "Follow the tip of a vector with unequal orthogonal amplitudes."
+  },
+  {
+    "key": "wheel",
+    "group": "Motion",
+    "title": "Rotating spoke",
+    "description": "Compare the speeds at two distances along the same spoke."
+  },
+  {
+    "key": "spring",
+    "group": "Motion",
+    "title": "Two opposed oscillators",
+    "description": "Equal displacements in opposite directions keep the midpoint fixed."
+  },
+  {
+    "key": "rocker",
+    "group": "Motion",
+    "title": "Rocker arm",
+    "description": "An offset pivot gives the two ends of a lever different ranges of motion."
+  },
+  {
+    "key": "fall",
+    "group": "Motion",
+    "title": "Vertical rebound",
+    "description": "Inspect the parabolic height of a vertical toss during one pass."
+  },
+  {
+    "key": "line-slope",
+    "group": "Calculus",
+    "title": "Constant derivative",
+    "description": "A tangent to a linear graph always coincides with the graph."
+  },
+  {
+    "key": "maximum",
+    "group": "Calculus",
+    "title": "Stationary maximum",
+    "description": "Find the horizontal tangent at the top of a concave parabola."
+  },
+  {
+    "key": "quartic",
+    "group": "Calculus",
+    "title": "Flat minimum",
+    "description": "Compare how slowly a fourth power rises near the origin."
+  },
+  {
+    "key": "inflection",
+    "group": "Calculus",
+    "title": "Stationary inflection",
+    "description": "A horizontal tangent can cross the curve without a local extremum."
+  },
+  {
+    "key": "sine-normal",
+    "group": "Calculus",
+    "title": "Normal to a wave",
+    "description": "The normal becomes vertical at a crest of the sine wave."
+  },
+  {
+    "key": "cubic-normal",
+    "group": "Calculus",
+    "title": "Normal at an inflection",
+    "description": "Compare the normal directions on either side of the origin."
+  },
+  {
+    "key": "symmetric",
+    "group": "Calculus",
+    "title": "Symmetric difference",
+    "description": "Compare the centered difference of sine with its slope at zero."
+  },
+  {
+    "key": "even",
+    "group": "Calculus",
+    "title": "Even function chords",
+    "description": "Symmetric samples of cosine produce a horizontal chord."
+  },
+  {
+    "key": "cubic-rate",
+    "group": "Calculus",
+    "title": "Mean rate of change",
+    "description": "Compare a cubic secant with its limit at the fixed point x = 1."
+  },
+  {
+    "key": "double-well",
+    "group": "Calculus",
+    "title": "Two minima",
+    "description": "Trace the stationary points of a quartic with two equal wells."
+  },
+  {
+    "key": "light",
+    "group": "Applications",
+    "title": "Reflection at a mirror",
+    "description": "Use a virtual image to compare incident and reflected directions."
+  },
+  {
+    "key": "shadow",
+    "group": "Applications",
+    "title": "Shadow on a floor",
+    "description": "The horizontal shadow of a rotating rod shortens as it rises."
+  },
+  {
+    "key": "balance",
+    "group": "Applications",
+    "title": "Center of mass",
+    "description": "Masses in a three to one ratio balance one quarter along the span."
+  },
+  {
+    "key": "bridge",
+    "group": "Applications",
+    "title": "Bridge truss",
+    "description": "Watch the two braces share the midpoint of a rectangular bay."
+  },
+  {
+    "key": "survey",
+    "group": "Applications",
+    "title": "Survey offset",
+    "description": "Locate the closest point on an oblique survey line."
+  },
+  {
+    "key": "bearing",
+    "group": "Applications",
+    "title": "Perpendicular course",
+    "description": "Turn a heading clockwise by ninety degrees without changing speed."
+  },
+  {
+    "key": "lens",
+    "group": "Applications",
+    "title": "Pinhole projection",
+    "description": "Rays passing through a pinhole produce an inverted half-size image."
+  },
+  {
+    "key": "ramp",
+    "group": "Applications",
+    "title": "Ramp grade",
+    "description": "Compare vertical rise with horizontal run on an adjustable ramp."
+  },
+  {
+    "key": "river",
+    "group": "Applications",
+    "title": "Crossing a current",
+    "description": "Add the river current to a swimmer’s velocity to find the ground track."
+  },
+  {
+    "key": "range",
+    "group": "Applications",
+    "title": "Unequal launch heights",
+    "description": "Compare a projectile path with the straight line joining its endpoints."
+  },
+  {
+    "key": "frustum",
+    "group": "Space",
+    "title": "Conical frustum",
+    "description": "A linear taper retains a nonzero radius at the upper rim."
+  },
+  {
+    "key": "barrel",
+    "group": "Space",
+    "title": "Barrel profile",
+    "description": "The widest cut occurs at midheight and both end radii are equal."
+  },
+  {
+    "key": "waist",
+    "group": "Space",
+    "title": "Quadratic neck",
+    "description": "Compare a quadratic minimum radius with the hyperboloid section."
+  },
+  {
+    "key": "horn",
+    "group": "Space",
+    "title": "Quadratic horn",
+    "description": "A quadratic taper narrows faster than a cone near its tip."
   }
 ]

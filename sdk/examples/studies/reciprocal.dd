@@ -1,0 +1,8 @@
+O=(0,0)
+P=on(O,3,20)
+Q=inverse(P,O,2).secondary
+circle(O,2).muted
+path(O,Q,P)
+trace(Q).secondary
+spin(P)
+fit()

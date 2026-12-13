@@ -1,0 +1,11 @@
+A=(-3,0).hide
+B=(3,0).hide
+O=(0,0)
+P=drag(-2,2)
+Q=scale(P,-1)
+C=reflect(Q,A,B)
+line(A,B)
+vectors(P,O,C)
+segment(O,Q).dash
+move(P,-1,3)
+fit()

@@ -1,0 +1,9 @@
+A=(-3,-1)
+B=(3,-1)
+C=drag(0,2)
+D=mid(A,C)
+E=mid(B,C)
+F=mid(A,B)
+polygon(A,B,C)
+polygon(D,E,F).secondary.fill
+move(C,-1,3)

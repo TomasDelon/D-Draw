@@ -1,0 +1,8 @@
+O=(0,0)
+P=drag(2,0,.7,3,-.1,.1)
+Q=scale(P,-1).secondary
+segment(P,Q).dash
+circle(P,.14).fill
+circle(Q,.14).secondary.fill
+move(P,.7,0)
+fit()

@@ -1,0 +1,11 @@
+O=(0,0)
+P=on(O,2,15)
+Q=rotate(P,90).hide
+A=scale(Q,.6).hide
+B=sum(P,A)
+circle(O,2)
+segment(O,P)
+vector(P,B).secondary
+right(O,P,B)
+spin(P)
+fit()

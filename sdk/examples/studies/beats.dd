@@ -1,0 +1,7 @@
+P=drag(0,0,-2,2,-2,2)
+Q=map(P,.5,.5,.5,-.5).secondary
+trace(Q).secondary
+segment(P,Q).dash
+wave(P,2,2,3,4)
+time(10)
+fit()

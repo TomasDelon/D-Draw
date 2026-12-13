@@ -1,0 +1,7 @@
+O=(0,0)
+P=on(O,3,155)
+Q=scale(P,-.5)
+trace(P)
+trace(Q).secondary
+segment(P,Q)
+swing(P,50)
