@@ -1,0 +1,96 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D Draw | Sección de esfera</title>
+<style>
+body{font:15px/1.45 var(--font-sans,system-ui);color:var(--foreground,#19364b);max-width:740px;margin:auto}
+p{margin:6px 0}main{background:#f5f9fc;border-radius:16px;margin:12px 0;overflow:hidden}
+svg,img{display:block;width:100%;height:330px;touch-action:none;cursor:grab}
+button{color:inherit;background:var(--secondary,#edf3f7);border:1px solid var(--border,#cbdbe5);border-radius:8px;font:inherit;padding:5px 10px;margin:3px 2px;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#076c74;color:white}
+output{display:block;font-variant-numeric:tabular-nums;font-size:13px;margin:8px 0}
+nav{margin-top:12px;border-top:1px solid var(--border,#d6e0e6);padding-top:10px}
+input{vertical-align:middle;width:45%;accent-color:#076c74}
+</style>
+<body>
+<p><strong>Sección de esfera</strong> ¿Cómo cambia el corte al mover el plano y qué se conserva al girar la vista?</p>
+<div id="modes"><button aria-pressed="true" onclick="mode(false)">Explorar</button><button onclick="mode(true)">SVG animado sin scripts</button></div>
+<main id="stage"></main>
+<section id="panel">
+<p>Arrastra el plano azul para desplazarlo. Arrastra fuera del plano para girar. Usa la rueda para acercar la vista.</p>
+<output id="metrics"></output>
+<label>Altura <input id="level" type="range" min="-1" max="1" step=".001" oninput="change({h:+this.value})"></label>
+<button onclick="zoom(.8)">−</button><button onclick="zoom(1.25)">+</button><button onclick="reset()">Restablecer</button>
+<nav id="tabs"></nav><p id="guide"></p><div id="steps"></div>
+</section>
+<p id="info" hidden>Un ciclo de seis segundos entre ambas zonas polares. La imagen se reproduce sin el código de los controles.</p>
+<script>
+// Prototipo desechable. Misma base ortográfica que source/section.js, con R = 1.
+const initial={h:.32,a:.57,e:.37,z:1}
+function figure({h,a,e,z},motion=false){
+ const {sin,cos,sqrt,PI}=Math, f=x=>+x.toFixed(5), r=t=>sqrt(Math.max(0,1-t*t))
+ const point=([x,y])=>[f(100*(-x*sin(a)+y*cos(a))),f(100*sin(e)*(x*cos(a)+y*sin(a)))]
+ const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>point([1.06*x,1.06*y])).join(' ')
+ const meridians=[0,PI/2].map(b=>{
+  const [x,y]=point([cos(b),sin(b)])
+  return '<circle r="1" transform="matrix('+[x,y,0,100*cos(e),0,0].join(' ')+')" vector-effect="non-scaling-stroke"/>'
+ }).join('')
+ const dy=t=>f(-100*cos(e)*t)
+ const heights=motion?Array.from({length:193},(_,i)=>.99*cos(2*PI*i/192)):[h]
+ const anim=(type,fn)=>motion?'<animateTransform attributeName="transform" type="'+type+'" dur="6s" repeatCount="indefinite" values="'+heights.map(fn).join(';')+'"/>':''
+ const start=heights[0]
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -185 360 370" aria-label="Plano horizontal que corta una esfera">
+ <g transform="scale(${z})">
+ <circle r="100" fill="#4386af" fill-opacity=".08" stroke="#487498" stroke-width="1.5"/>
+ <g fill="none" stroke="#7b9fbb" stroke-opacity=".65" stroke-dasharray="4 4">${meridians}<ellipse rx="100" ry="${f(100*Math.abs(sin(e)))}"/></g>
+ <g data-plane="" cursor="ns-resize" transform="translate(0 ${dy(start)})">${anim('translate',t=>'0 '+dy(t))}
+ <polygon points="${corners}" fill="#438cdc" fill-opacity=".19" stroke="#377ccc" stroke-width="1.35"/>
+ <g transform="scale(1 ${f(sin(e))})"><g transform="scale(${f(r(start))})">${anim('scale',t=>f(r(t)))}
+ <circle r="100" fill="#00a393" fill-opacity=".19" stroke="#007d72" stroke-width="3" vector-effect="non-scaling-stroke"/>
+ </g></g>${!motion&&Math.abs(h)===1?'<circle r="2" fill="#007d72"/>':''}</g></g></svg>`
+}
+</script>
+<script>
+let state={...initial},drag
+const clamp=(x,l,u)=>Math.max(l,Math.min(u,x))
+function change(p){
+ Object.assign(state,p)
+ const {h,a,e,z}=state
+ stage.innerHTML=figure(state)
+ level.value=h
+ metrics.textContent=['Altura '+h.toFixed(3),'Radio '+Math.sqrt(1-h*h).toFixed(3),'Giro '+Math.round(a*180/Math.PI)%360+'°','Elevación '+Math.round(e*180/Math.PI)+'°','Zoom '+Math.round(z*100)+'%'].join('     /     ')
+}
+function reset(){change(initial)}
+function zoom(k){change({z:clamp(state.z*k,.65,2.4)})}
+function mode(animated){
+ panel.hidden=animated;info.hidden=!animated
+ Array.from(modes.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(animated)))
+ if(animated){stage.innerHTML='<img alt="Sección animada">';stage.firstChild.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(figure(initial,true))}
+ else change({})
+}
+stage.onpointerdown=ev=>{
+ if(panel.hidden)return
+ stage.setPointerCapture(ev.pointerId)
+ drag={...state,x:ev.clientX,y:ev.clientY,plane:ev.target.closest('[data-plane]'),scale:stage.firstChild.getScreenCTM().a}
+}
+stage.onlostpointercapture=()=>drag=null
+stage.onpointermove=ev=>{
+ if(!drag)return
+ const {x,y,h,a,e,z,plane,scale}=drag,dy=ev.clientY-y
+ if(plane)change({h:clamp(h-dy/(100*Math.cos(e)*z*scale),-1,1)})
+ else change({a:a+(ev.clientX-x)/110,e:clamp(e+dy/120,.075,1.4)})
+}
+stage.onwheel=ev=>{if(!panel.hidden){ev.preventDefault();zoom(Math.exp(-ev.deltaY*.001))}}
+const scenarios=[
+ ['Ecuador','El corte alcanza su radio máximo al pasar por el centro.',[['Bajar',{h:-.6}],['Centrar',{h:0}],['Subir',{h:.6}]]],
+ ['Polo','El corte se reduce a un punto. Al regresar se recupera el círculo.',[['Acercarse',{h:.99}],['Tocar',{h:1}],['Volver',{h:.9}]]],
+ ['Cámara','El radio permanece constante al cambiar la vista.',[['Girar',{a:1.6,e:.7}],['Acercar',{z:1.45}],['Alejar',{z:.8}]]]]
+function scenario(i){
+ reset()
+ Array.from(tabs.children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ guide.textContent=scenarios[i][1]
+ steps.replaceChildren()
+ for(const [name,p] of scenarios[i][2]){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>change(p);steps.append(b)}
+}
+scenarios.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>scenario(i);tabs.append(b)})
+scenario(0)
+</script></body></html>
