@@ -1,0 +1,185 @@
+{
+  "version": "149.0.7827.0",
+  "results": [
+    {
+      "key": "altitude",
+      "samples": 772,
+      "keyError": 0.0005795086882876635,
+      "betweenError": 0.03971479680656102
+    },
+    {
+      "key": "median",
+      "samples": 1351,
+      "keyError": 0.0006641935848302045,
+      "betweenError": 0.038152630153277675
+    },
+    {
+      "key": "varignon",
+      "samples": 1544,
+      "keyError": 0.0006655455205595831,
+      "betweenError": 0.028492321065984254
+    },
+    {
+      "key": "thales",
+      "samples": 772,
+      "keyError": 0.000515383024736332,
+      "betweenError": 0.05679446070903913
+    },
+    {
+      "key": "chord",
+      "samples": 965,
+      "keyError": 0.0006363580783488161,
+      "betweenError": 0.054996134966095456
+    },
+    {
+      "key": "similar",
+      "samples": 965,
+      "keyError": 0.000677944059861809,
+      "betweenError": 0.035613381694718296
+    },
+    {
+      "key": "perpendicular",
+      "samples": 772,
+      "keyError": 0.0006381448386602308,
+      "betweenError": 0.047434232889254586
+    },
+    {
+      "key": "division",
+      "samples": 579,
+      "keyError": 0.0006828428600758152,
+      "betweenError": 0.0444672145076202
+    },
+    {
+      "key": "mirror",
+      "samples": 579,
+      "keyError": 0.0006580335850062383,
+      "betweenError": 0.020562031631368934
+    },
+    {
+      "key": "rotation",
+      "samples": 772,
+      "keyError": 0.0006104982507927552,
+      "betweenError": 0.055717632762697984
+    },
+    {
+      "key": "shear",
+      "samples": 772,
+      "keyError": 0.0006223690977292511,
+      "betweenError": 0.032506142901605
+    },
+    {
+      "key": "ellipse",
+      "samples": 772,
+      "keyError": 0.0006697150515975717,
+      "betweenError": 0.08505413343195395
+    },
+    {
+      "key": "inversion",
+      "samples": 772,
+      "keyError": 0.0006757191941648696,
+      "betweenError": 0.6797024353300697
+    },
+    {
+      "key": "translate",
+      "samples": 1158,
+      "keyError": 0.0006604302662439086,
+      "betweenError": 0.015368357466537443
+    },
+    {
+      "key": "projection",
+      "samples": 579,
+      "keyError": 0.0007010127217677409,
+      "betweenError": 0.021236509949264352
+    },
+    {
+      "key": "oblique",
+      "samples": 579,
+      "keyError": 0.0006191123977285164,
+      "betweenError": 0.008708617082459227
+    },
+    {
+      "key": "addition",
+      "samples": 772,
+      "keyError": 0.000553416653272201,
+      "betweenError": 0.03656491208294529
+    },
+    {
+      "key": "difference",
+      "samples": 772,
+      "keyError": 0.0005526236413606433,
+      "betweenError": 0.03188693654710312
+    },
+    {
+      "key": "components",
+      "samples": 965,
+      "keyError": 0.0005727760993918785,
+      "betweenError": 0.055615125340942775
+    },
+    {
+      "key": "tangent",
+      "samples": 193,
+      "keyError": 0.000567616045730351,
+      "betweenError": 0.15150780662152638
+    },
+    {
+      "key": "normal",
+      "samples": 193,
+      "keyError": 0.000567658561095403,
+      "betweenError": 0.1362320183820111
+    },
+    {
+      "key": "limit",
+      "samples": 386,
+      "keyError": 0.000647609832734866,
+      "betweenError": 0.06754767740441806
+    },
+    {
+      "key": "cubic",
+      "samples": 193,
+      "keyError": 0.0006135935245520923,
+      "betweenError": 0.26664309536821607
+    },
+    {
+      "key": "cosine",
+      "samples": 193,
+      "keyError": 0.0006443261926585373,
+      "betweenError": 0.2976527567310906
+    },
+    {
+      "key": "chord-slope",
+      "samples": 386,
+      "keyError": 0.0006796313248137884,
+      "betweenError": 0.12428687274108631
+    },
+    {
+      "key": "pendulum",
+      "samples": 579,
+      "keyError": 0.0006038301891334838,
+      "betweenError": 0.02410301144084482
+    },
+    {
+      "key": "flight",
+      "samples": 386,
+      "keyError": 0.0006793237159136741,
+      "betweenError": 0.0778184143349634
+    },
+    {
+      "key": "lissajous",
+      "samples": 386,
+      "keyError": 0.0006605512472911184,
+      "betweenError": 0.5778918460881007
+    },
+    {
+      "key": "orbit",
+      "samples": 579,
+      "keyError": 0.0006716680440948652,
+      "betweenError": 0.08706174983311345
+    },
+    {
+      "key": "phasor",
+      "samples": 965,
+      "keyError": 0.000637296966632333,
+      "betweenError": 0.055667201382835374
+    }
+  ]
+}

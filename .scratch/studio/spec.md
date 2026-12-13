@@ -1,6 +1,6 @@
 # Expanded D Draw beta
 
-Status: ready-for-agent
+Status: implementation complete, awaiting milestone review. See the [verification report](report.md).
 
 Review base 1bc160d. Tomás requested a much larger delivery before the next checkpoint. Complete the whole scope independently. Measure it by independently useful drawings, operations, edits and outputs, not elapsed time alone. Keep the prior beta usable. No external publication.
 

@@ -1,6 +1,6 @@
 # D Draw beta delivery plan
 
-Current milestone: [expanded authoring beta](../studio/spec.md) authorized. Continue to the consolidated review before release stabilization.
+Current milestone: [expanded authoring beta](../studio/spec.md) implemented. Review the [evidence](../studio/report.md) before approving stabilization with real publication tasks.
 
 ## 1. Authoring direction
 

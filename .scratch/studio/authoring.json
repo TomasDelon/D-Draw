@@ -1,0 +1,70 @@
+{
+  "tokenizer": "o200k_base",
+  "studies": 8,
+  "tokens": 113,
+  "jsonTokens": 181,
+  "handoff": {
+    "source": 81,
+    "addition": 15,
+    "replace": 7,
+    "returnPath": 3
+  },
+  "records": [
+    {
+      "key": "projection",
+      "diagram": "project(3,4,1,0)",
+      "json": "{\"kind\":\"projection\",\"vector\":[3,4],\"onto\":[1,0]}",
+      "tokens": 10,
+      "jsonTokens": 17
+    },
+    {
+      "key": "oblique",
+      "diagram": "project(-3,2,1,-.15)",
+      "json": "{\"kind\":\"projection\",\"vector\":[-3,2],\"onto\":[1,-0.15]}",
+      "tokens": 11,
+      "jsonTokens": 20
+    },
+    {
+      "key": "tangent",
+      "diagram": "tangent([0,0,.5],-1.6)",
+      "json": "{\"kind\":\"curve\",\"curve\":[0,0,0.5],\"at\":-1.6}",
+      "tokens": 14,
+      "jsonTokens": 22
+    },
+    {
+      "key": "normal",
+      "diagram": "normal([0,0,.5],-1.5)",
+      "json": "{\"kind\":\"curve\",\"curve\":[0,0,0.5],\"at\":-1.5,\"normal\":true}",
+      "tokens": 13,
+      "jsonTokens": 26
+    },
+    {
+      "key": "limit",
+      "diagram": "secant(sin,0,2.5)",
+      "json": "{\"kind\":\"curve\",\"curve\":\"sin\",\"at\":[0,2.5]}",
+      "tokens": 11,
+      "jsonTokens": 17
+    },
+    {
+      "key": "cubic",
+      "diagram": "tangent([0,-1.2,0,.5],-1.5)\ndomain(-1.7,1.7)",
+      "json": "{\"kind\":\"curve\",\"curve\":[0,-1.2,0,0.5],\"at\":-1.5,\"domain\":[-1.7,1.7]}",
+      "tokens": 28,
+      "jsonTokens": 37
+    },
+    {
+      "key": "cosine",
+      "diagram": "tangent(cos,-2.8)",
+      "json": "{\"kind\":\"curve\",\"curve\":\"cos\",\"at\":-2.8}",
+      "tokens": 9,
+      "jsonTokens": 16
+    },
+    {
+      "key": "chord-slope",
+      "diagram": "secant([0,0,.5],-1.8,-.6)",
+      "json": "{\"kind\":\"curve\",\"curve\":[0,0,0.5],\"at\":[-1.8,-0.6]}",
+      "tokens": 17,
+      "jsonTokens": 26
+    }
+  ]
+}

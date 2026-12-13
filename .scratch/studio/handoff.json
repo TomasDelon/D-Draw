@@ -1,0 +1,188 @@
+{
+  "node": "v24.24.0",
+  "platform": "linux",
+  "arch": "arm64",
+  "tokenizer": "o200k_base",
+  "stats": [
+    {
+      "key": "altitude",
+      "mode": "static",
+      "inputTokens": 81,
+      "svgTokens": 856,
+      "sourceResponseTokens": 81,
+      "createResponseTokens": 3,
+      "shareResponseTokens": 10,
+      "editResponseTokens": 3,
+      "editArgumentTokens": 16,
+      "svgBytes": 2616,
+      "coldMs": [
+        86.04,
+        84.87,
+        83.3,
+        87.38,
+        85.78
+      ],
+      "medianMs": 85.78
+    },
+    {
+      "key": "altitude",
+      "mode": "interactive",
+      "inputTokens": 81,
+      "svgTokens": 19786,
+      "sourceResponseTokens": 81,
+      "createResponseTokens": 3,
+      "shareResponseTokens": 10,
+      "editResponseTokens": 3,
+      "editArgumentTokens": 16,
+      "svgBytes": 31479,
+      "coldMs": [
+        87.92,
+        115.33,
+        87.76,
+        86.36,
+        86.9
+      ],
+      "medianMs": 87.76
+    },
+    {
+      "key": "altitude",
+      "mode": "animated",
+      "inputTokens": 81,
+      "svgTokens": 9200,
+      "sourceResponseTokens": 81,
+      "createResponseTokens": 3,
+      "shareResponseTokens": 10,
+      "editResponseTokens": 3,
+      "editArgumentTokens": 16,
+      "svgBytes": 19430,
+      "coldMs": [
+        107.48,
+        105.78,
+        114.44,
+        113.64,
+        110.12
+      ],
+      "medianMs": 110.12
+    },
+    {
+      "key": "limit",
+      "mode": "static",
+      "inputTokens": 16,
+      "svgTokens": 3489,
+      "sourceResponseTokens": 16,
+      "createResponseTokens": 3,
+      "shareResponseTokens": 10,
+      "editResponseTokens": 3,
+      "editArgumentTokens": 3,
+      "svgBytes": 7796,
+      "coldMs": [
+        95.51,
+        94.42,
+        89.91,
+        88.58,
+        91.78
+      ],
+      "medianMs": 91.78
+    },
+    {
+      "key": "limit",
+      "mode": "interactive",
+      "inputTokens": 16,
+      "svgTokens": 24910,
+      "sourceResponseTokens": 16,
+      "createResponseTokens": 3,
+      "shareResponseTokens": 10,
+      "editResponseTokens": 3,
+      "editArgumentTokens": 3,
+      "svgBytes": 40267,
+      "coldMs": [
+        95.14,
+        102.47,
+        91.57,
+        93.35,
+        90.42
+      ],
+      "medianMs": 93.35
+    },
+    {
+      "key": "limit",
+      "mode": "animated",
+      "inputTokens": 16,
+      "svgTokens": 6638,
+      "sourceResponseTokens": 16,
+      "createResponseTokens": 3,
+      "shareResponseTokens": 10,
+      "editResponseTokens": 3,
+      "editArgumentTokens": 3,
+      "svgBytes": 14103,
+      "coldMs": [
+        144.44,
+        154.39,
+        149.41,
+        153.06,
+        153.19
+      ],
+      "medianMs": 153.06
+    },
+    {
+      "key": "sphere",
+      "mode": "static",
+      "inputTokens": 9,
+      "svgTokens": 458,
+      "sourceResponseTokens": 10,
+      "createResponseTokens": 3,
+      "shareResponseTokens": 10,
+      "editResponseTokens": 3,
+      "editArgumentTokens": 3,
+      "svgBytes": 1261,
+      "coldMs": [
+        66.67,
+        66.87,
+        65.97,
+        66.65,
+        66.96
+      ],
+      "medianMs": 66.67
+    },
+    {
+      "key": "sphere",
+      "mode": "interactive",
+      "inputTokens": 9,
+      "svgTokens": 1999,
+      "sourceResponseTokens": 10,
+      "createResponseTokens": 3,
+      "shareResponseTokens": 10,
+      "editResponseTokens": 3,
+      "editArgumentTokens": 3,
+      "svgBytes": 6309,
+      "coldMs": [
+        69.07,
+        64,
+        69.11,
+        65.76,
+        66.74
+      ],
+      "medianMs": 66.74
+    },
+    {
+      "key": "sphere",
+      "mode": "animated",
+      "inputTokens": 9,
+      "svgTokens": 6666,
+      "sourceResponseTokens": 10,
+      "createResponseTokens": 3,
+      "shareResponseTokens": 10,
+      "editResponseTokens": 3,
+      "editArgumentTokens": 3,
+      "svgBytes": 11832,
+      "coldMs": [
+        64.52,
+        66.1,
+        66.3,
+        68.56,
+        70.39
+      ],
+      "medianMs": 66.3
+    }
+  ]
+}

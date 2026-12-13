@@ -17,3 +17,11 @@ Scientific illustrations built from a mathematical description, with an appearan
 **Timeline** — The values a parameter takes at key moments and the rule for moving between them.
 
 **Design profile** — Shared visual choices for a set of figures, independent of the mathematical relationships.
+
+**Study** — An editable example of a figure, including its initial values and any planned motion. One study can produce several SVGs.
+
+**Editable SVG** — An SVG that carries the source and settings for its revision. An editor checks that the source reproduces the drawing before applying changes.
+
+**Trajectory** — The path a point follows during planned motion. A trace draws that path on the figure.
+
+**Sample** — The calculated state of a study at one instant. A frame is a static rendering of that state.
