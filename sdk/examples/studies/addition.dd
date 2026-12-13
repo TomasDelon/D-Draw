@@ -1,0 +1,12 @@
+O=(0,0)
+A=(2,.3)
+B=drag(-.5,2,-1,1.6,.8,2.5)
+C=sum(A,B).tertiary
+vector(O,A)
+vector(O,B).secondary
+vector(O,C).tertiary
+segment(A,C).secondary.dash
+segment(B,C).primary.dash
+labels(A,B,C)
+view(-1.6,4.3,-.6,3.4)
+move(B,1.5,1.1)

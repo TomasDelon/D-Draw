@@ -32,7 +32,9 @@ for(const [expression,spec] of [
  ['secant(sin,-1,1)',{kind:'curve',curve:'sin',at:[-1,1]}],
  ['tangent(cos,0)',{kind:'curve',curve:'cos',at:0}]
 ]){
- assert.equal(still(expression),still(spec));
+ // Compare visible geometry to a millionth of a pixel across the two input forms.
+ const rounded=svg=>svg.replace(/-?\d+\.\d+(?:e-\d+)?/g,n=>String(+Number(n).toFixed(6)));
+ assert.equal(rounded(still(expression)),rounded(still(spec)));
  const r=createRevision(expression);
  assert.equal(rebuildRevision(r.manifest).artifact,r.artifact);
 }

@@ -1,0 +1,12 @@
+O=(0,0)
+P=on(O,2,37)
+U=map(P,1,0,0,0).secondary
+V=map(P,0,0,0,1).tertiary
+axes()
+circle(O,2).muted.dash
+segment(U,P).muted.dash
+segment(V,P).muted.dash
+vector(O,P)
+vector(O,U).secondary
+vector(O,V).tertiary
+spin(P)

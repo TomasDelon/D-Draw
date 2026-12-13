@@ -1,6 +1,6 @@
 // The authoring surface is deliberately smaller than the validated SDK data model.
 // Parse flat commands only. No evaluation, identifiers as property paths, or implicit code.
-const {reserved}=require('./json-data.cjs');
+const {reserved}=require('./canonical.cjs');
 const math=require('./source/construction-model.js');
 const roles=['primary','secondary','tertiary','quaternary','ink','muted','grid','warning'];
 const sides=['above','below','left','right'];

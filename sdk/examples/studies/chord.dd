@@ -1,0 +1,10 @@
+O=(0,0).below
+A=(2,0).right
+B=on(O,2,40)
+M=mid(A,B).secondary
+circle(O,2).muted
+segment(A,B).primary
+segment(O,M).secondary
+right(O,M,A).secondary
+labels(O,A,B)
+swing(B,114)

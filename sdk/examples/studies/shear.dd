@@ -1,0 +1,10 @@
+O=(0,0)
+A=(2,0)
+P=drag(.5,2,0,1,.5,2.5)
+Q=map(P,1,1,0,1).secondary
+polygon(O,A,P).primary.fill
+polygon(O,A,Q).secondary.fill
+segment(P,Q).dash.muted
+labels(P,Q)
+view(-.6,4.2,-.5,3)
+move(P,.7,.7)

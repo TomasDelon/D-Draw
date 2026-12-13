@@ -1,0 +1,45 @@
+// Bundle trusted SDK sources at build time. The editor only parses user data.
+const fs=require('node:fs'),path=require('node:path');
+const {collect,loader,root}=require('../../scripts/modules.cjs');
+const {resolveProfile,runtimeProfile,digest}=require('../profiles.cjs');
+const {renderDiagram}=require('../compiler.cjs');
+const {expandDrawing}=require('../drawing.cjs');
+const {validateConstruction}=require('../validate-construction.cjs');
+const {validateCurveStudy}=require('../validate.cjs');
+const {validateProjection}=require('../validate-projection.cjs');
+const {json}=require('../svg-markup.cjs');
+const sdk=path.dirname(__dirname);
+const read=file=>fs.readFileSync(path.join(sdk,file),'utf8');
+const out=path.join(sdk,'output/studio');
+const studies=require('../examples/studies/index.json').map(item=>({...item,source:read('examples/studies/'+item.key+'.dd').trim()}));
+
+// The live runtime is compiler-owned and invariant for each kind and theme.
+// Extract the one data slot from an actual uncompressed export. Fail the build
+// if the SDK ever changes this contract. No text from the editor is evaluated.
+function interactiveTemplate(source,profile){
+ const input=expandDrawing(source).spec;
+ const {kind,...data}=input;
+ const normalized=({projection:validateProjection,curve:validateCurveStudy,construction:validateConstruction})[kind](data,profile);
+ const {svg}=renderDiagram(input,{profile,format:'interactive-svg',compress:false});
+ const parts=svg.slice(svg.indexOf('<style>'),-6).split(json(normalized));
+ if(parts.length!==2)throw Error('Missing unique compiled study data slot for '+source);
+ return parts;
+}
+const themes={};
+for(const theme of ['light','dark']){
+ const profile=resolveProfile({theme});
+ const fixtures={projection:'project(3,4,1,0)',curve:'tangent(sin,0)',construction:'A=drag(0,0)',trace:'A=drag(0,0);move(A,1,1);trace(A)'};
+ const programs=Object.fromEntries(Object.entries(fixtures).map(([k,source])=>[k,interactiveTemplate(source,profile)]));
+ themes[theme]={design:runtimeProfile(profile,theme),profileHash:digest(profile),programs};
+}
+const modules=collect(['canonical.cjs','cut-svg.cjs','drawing.cjs','motion-svg.cjs','validate-construction.cjs','validate-projection.cjs','validate.cjs','svg-markup.cjs','trace-layer.cjs'].map(x=>'sdk/'+x),true);
+// Preserve whitespace of emitted functions because it contributes to revision digests.
+for(const [id,module] of modules)module.out=fs.readFileSync(path.join(root,id),'utf8');
+const data={version:require('../package.json').version,themes,studies};
+const studyCode=['study-core','coordinates','construction','projection','declarative'].map(file=>read('source/'+file+'.js')).join('\n;\n');
+const runtime=read('scripts/studio-runtime.js').replace('/*STUDY*/',()=>studyCode);
+const script=[loader(modules,true),'const data='+json(data),runtime,read('scripts/studio-ui.js')].join('\n;\n');
+const html=read('scripts/studio.html').replace('/*STUDIO*/',()=>script.replace(/<\/script/gi,'<\\/script'));
+fs.mkdirSync(out,{recursive:true});
+fs.writeFileSync(path.join(out,'index.html'),html);
+console.log(studies.length,'studies',Buffer.byteLength(html),'bytes',out);

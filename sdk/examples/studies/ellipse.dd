@@ -1,0 +1,9 @@
+O=(0,0)
+P=on(O,2,35)
+Q=map(P,1.6,0,0,.65).secondary
+circle(O,2).muted
+trace(Q).secondary
+vector(O,P)
+vector(O,Q).secondary
+view(-3.8,3.8,-2.5,2.5)
+spin(P)

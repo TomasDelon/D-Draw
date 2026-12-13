@@ -1,0 +1,11 @@
+A=(-3,-1).hide
+B=(3,1).hide
+P=drag(-1,1.5,-2,1,1,2)
+Q=reflect(P,A,B).secondary.below
+M=mid(P,Q).muted
+line(A,B).muted
+segment(P,Q).dash
+right(P,M,B).tertiary
+labels(P,Q)
+view(-3.8,3.8,-3.3,3.3)
+move(P,1,1.8)

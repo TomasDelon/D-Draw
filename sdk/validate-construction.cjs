@@ -14,7 +14,7 @@ const absmax=r=>Math.max(...r.map(Math.abs)),intAdd=(a,b)=>[a[0]+b[0],a[1]+b[1]]
 const distanceMax=(a,b)=>Math.hypot(...a.map((r,i)=>absmax(intSub(r,b[i]))));
 const distanceMin=(a,b)=>Math.hypot(...a.map((r,i)=>Math.max(0,r[0]-b[i][1],b[i][0]-r[1])));
 const fixed=p=>p.map(x=>[x,x]);
-function validateConstruction(s,profile,allowFixed=false){
+function validateConstruction(s,profile,allowFixed=false,tight=false){
  record(s,['id','title','viewport','coordinates','points','shapes','readouts','presets','traces'],'construction spec');
  const name=id(s.id),title=text(s.title,'title');record(s.viewport,['x','y'],'viewport');const viewport={x:range(s.viewport.x),y:range(s.viewport.y)};
  const coordinates=s.coordinates??'geometry';check(['geometry','cartesian'].includes(coordinates),'Invalid coordinate context');
@@ -43,6 +43,12 @@ function validateConstruction(s,profile,allowFixed=false){
    const p=point(n.point),[a,b]=refs(n.line,2);dependencies=[p,a,b];o.point=n.point;o.line=n.line.slice();
    check(distanceMin(a.bounds,b.bounds)>.0001,'Projection line may collapse; use separated point domains');const D=distanceMax(a.bounds,p.bounds);
    o.bounds=a.bounds.map(r=>intAdd(r,[-D,D]));
+   if(tight&&a.type==='fixed'&&b.type==='fixed'){
+    // Orthogonal projection onto a fixed line is affine. Extremes occur at box corners.
+    const d=M.sub(b.at,a.at),den=d[0]**2+d[1]**2;
+    const t=p.bounds[0].flatMap(x=>p.bounds[1].map(y=>((x-a.at[0])*d[0]+(y-a.at[1])*d[1])/den));
+    o.bounds=a.at.map((v,i)=>{const values=t.map(k=>v+k*d[i]);return [Math.min(...values),Math.max(...values)]});
+   }
   }else if(n.type==='inversion'){
    const p=point(n.point),c=point(n.center);check(c.type==='fixed','Inversion center must be fixed in version 1');dependencies=[p,c];o.point=n.point;o.center=n.center;o.radius=num(n.radius,'inversion radius');check(o.radius>0,'Expected positive radius');
    let lower=distanceMin(p.bounds,c.bounds);if(p.type==='free'&&p.domain.type!=='box'&&M.norm(M.sub(p.domain.center,c.at))<1e-10)lower=p.domain.min??p.domain.radius;

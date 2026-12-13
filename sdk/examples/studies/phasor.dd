@@ -1,0 +1,12 @@
+O=(0,0)
+A=(-2,0).hide
+B=(2,0).hide
+P=on(O,2,50)
+H=foot(P,A,B).tertiary
+line(A,B).muted
+circle(O,2).muted
+vector(O,P)
+segment(P,H).secondary.dash
+circle(H,.09).tertiary.fill
+spin(P)
+time(4)

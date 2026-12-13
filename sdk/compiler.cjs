@@ -125,15 +125,7 @@ function specSource(entry){
 }
 // Attach the sampled trajectory only to studies that request it. Other
 // construction programs retain their original bytes and revision identities.
-function installTraces(demo){
- const {P}=coordinateFrame(demo.spec.viewport);
- const paths=demo.spec.traces.map(t=>({...t,points:t.samples.map(P)}));
- const draw=demo.staticDraw;
- demo.staticDraw=(g,p)=>{
-  for(const path of paths)g.poly(path.points,path.color,{w:1.55,dash:path.dashed?'5 4':undefined});
-  draw(g,p);
- };
-}
+const installTraces=require('./trace-layer.cjs');
 function specRegister(entry){
  const register=registerNames[entry.specKind]+'('+json(entry.spec)+',customRanges);';
  return entry.spec.traces?register+'('+installTraces+')(cases.at(-1));':register;
@@ -145,7 +137,8 @@ function normalize(input,options={}){
  if(schemaVersion!==undefined&&schemaVersion!==1)throw RangeError('Unsupported diagram schema version');
  const specKind=kind??'curve';
  if(!Object.hasOwn(specFiles,specKind))throw new UnsupportedCapabilityError('Unsupported mathematical family: '+specKind,['kind']);
- const spec=({curve:validateCurveStudy,projection:validateProjection,construction:validateConstruction,'sphere-section':validateSphereSection})[specKind](data,options.profile,specKind==='construction'&&options.format==='static-svg');
+ const spec=({curve:validateCurveStudy,projection:validateProjection,construction:validateConstruction,'sphere-section':validateSphereSection})[specKind](data,options.profile,specKind==='construction'&&options.format==='static-svg',!!options.drawing);
+ if(options.drawing)require('./svg-markup.cjs').stabilizeSamples(spec);
  if(options.preset!=null&&!spec.presets?.some(p=>p[0]===options.preset))throw RangeError('Unknown preset '+options.preset+' for '+spec.id);
  if(catalogMap.has(spec.id))throw Error('Custom ID conflicts with catalog');return {id:spec.id,title:spec.title,native:false,kind:'spec',specKind,spec,preset:options.preset};
 }
@@ -154,7 +147,7 @@ const {makeInlineModule,makeInlinePage}=require('./inline-page.cjs');
 function portableSVG(entry,options,sampler=false){return buildPortable(entry,options,{sampler,read,nativeIndex,factory,getFamily,pruneFamily,presentationSource,runtimeSource,quantitySource,stripFunction,specSource,specRegister})}
 // Use exactly the same validated, compiler-owned study as the poster and document.
 function captureFrames(input,profile,theme){
- const options={format:'static-svg',profile:resolveProfile(profile),theme};
+ const options={format:'static-svg',drawing:true,profile:resolveProfile(profile),theme};
  const entry=normalize(input,options);
  if(entry.kind!=='spec')throw TypeError('Expected a data study');
  const coverage=assertCapabilities(entry,options.profile);

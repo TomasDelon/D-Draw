@@ -1,0 +1,8 @@
+O=(0,0)
+P=on(O,2,15)
+Q=rotate(P,90).secondary
+circle(O,2).muted
+vector(O,P)
+vector(O,Q).secondary
+right(P,O,Q).tertiary
+spin(P)

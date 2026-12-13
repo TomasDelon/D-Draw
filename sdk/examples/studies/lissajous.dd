@@ -1,0 +1,5 @@
+P=drag(0,0,-3,3,-2,2).tertiary
+trace(P).secondary
+circle(P,.085).tertiary.fill
+wave(P,3,2,2,3)
+time(8)

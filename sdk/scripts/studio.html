@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D Draw · Scientific illustration studio</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#172e35;--muted:#52666e;--accent:#116b61;--border:#d9e2e1;--paper:#fcfcfc;--pale:#e5f3ee;--bg:#f4f7f6;--surface:white}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body.dark{color-scheme:dark;--ink:#e3efef;--muted:#a6bbc3;--accent:#7ed4c0;--border:#314348;--paper:#101010;--pale:#153b39;--bg:#142126;--surface:#1a2a30}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select,.button{background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer;padding:8px 13px;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+button:disabled,a[aria-disabled=true]{opacity:.48;cursor:default}
+a[aria-disabled=true]{pointer-events:none}
+button:hover:not(:disabled),.button:hover,select:hover{border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+svg{display:block}
+header{background:var(--surface);border-bottom:1px solid var(--border)}
+header>div,.row,.toolbar,.foot,.subhead,.mode,.top,.brand,.cluster,.pager{display:flex;align-items:center}
+header>div,.toolbar,.foot,.subhead,.top,.row{justify-content:space-between}
+header>div,main{max-width:1510px;margin:auto;padding:0 3.2%}
+header>div{min-height:74px;gap:10px}
+.brand{font-weight:680;letter-spacing:-.9px;font-size:24px;gap:11px}
+.brand svg{color:var(--accent)}
+.brand small{font-size:11px;font-weight:600;letter-spacing:1.3px;background:var(--pale);color:var(--accent);border-radius:5px;padding:4px 7px;margin-left:4px}
+.cluster{gap:8px;flex-wrap:wrap}
+main{padding-top:27px;padding-bottom:38px}
+.toolbar{gap:15px;flex-wrap:wrap;margin-bottom:20px}
+.pager{gap:7px;min-width:0}
+.pager button{padding:8px 11px;font-size:18px}
+select{max-width:300px;min-width:210px}
+.mode{padding:4px;border:1px solid var(--border);background:var(--surface);border-radius:11px;gap:3px}
+.mode button{border:0;background:transparent;padding:7px 17px;color:var(--muted)}
+.mode button[aria-pressed=true]{color:var(--accent);background:var(--pale);font-weight:650}
+.workspace{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(315px,1fr);gap:20px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);min-width:0;overflow:hidden;display:flex;flex-direction:column}
+.scene{background:var(--paper);position:relative;display:grid;place-items:center;min-height:385px;flex:1}
+.scene iframe,.scene img{border:0;display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+.description{padding:23px 26px 0;background:var(--paper)}
+h1{font-size:clamp(23px,2.4vw,32px);line-height:1.23;letter-spacing:-.9px;font-weight:600;margin:6px 0 8px}
+p{margin:0;color:var(--muted)}
+.eyebrow{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:1.55px;text-transform:uppercase}
+.foot{gap:10px;border-top:1px solid var(--border);padding:14px 20px;font-size:13px;color:var(--muted);min-height:60px}
+.foot b{font-weight:500;white-space:nowrap}
+.top{padding:14px 18px;border-bottom:1px solid var(--border);gap:10px}
+.top strong{font-size:15px;font-weight:600}
+.link{border:0;background:transparent;color:var(--accent);padding:5px;font-weight:550;font-size:13px}
+textarea{background:var(--surface);width:100%;border:0;resize:vertical;min-height:255px;flex:1;display:block;font:14px/1.72 ui-monospace,"SFMono-Regular",Consolas,monospace;padding:17px 19px;tab-size:2;white-space:pre;overflow:auto;color:var(--ink)}
+textarea:focus{outline:none;box-shadow:inset 3px 0 var(--accent)}
+.status{font-size:13px;padding:12px 18px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere;border-block:1px solid var(--border)}
+.status.bad{color:#aa3c28;background:#fff2ec}
+.status.good{color:var(--accent)}
+.actions{padding:17px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.button.primary{grid-column:span 2;color:white;background:#116b61;border-color:#116b61;padding:11px}
+.button.primary:hover{background:#0d514b;color:white}
+.note{grid-column:span 2;font-size:12px;color:var(--muted);margin:3px 0}
+details{margin-top:20px;padding:17px 21px;border-radius:12px;border:1px solid var(--border);background:var(--surface)}
+summary{cursor:pointer;color:var(--accent);font-weight:600}
+.guide{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));font-size:14px;margin-top:12px}
+h2{font-size:15px;margin:6px 0}
+code{font:13px/1.55 ui-monospace,monospace;color:var(--accent);overflow-wrap:anywhere}
+.subhead{margin:32px 0 14px;gap:10px;flex-wrap:wrap}
+.subhead h2{font-size:21px;letter-spacing:-.5px}
+#filters{margin-bottom:15px}
+#filters button[aria-pressed=true]{background:var(--pale);border-color:var(--pale);color:var(--accent)}
+#library{display:grid;grid-template-columns:repeat(auto-fill,minmax(198px,1fr));gap:13px}
+#library button{display:flex;flex-direction:column;align-items:stretch;text-align:left;white-space:normal;overflow:hidden;padding:0;gap:0;justify-content:flex-start;border-radius:11px}
+#library img{background:var(--paper);width:100%;height:128px;object-fit:contain}
+#library span{display:block;padding:12px 14px;border-top:1px solid var(--border)}
+#library [aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+#library [hidden]{display:none}
+#search{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;width:210px;font-size:14px}
+#toast{font-size:13px;color:var(--muted)}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.scene{min-height:330px}textarea{min-height:210px}.description{padding:18px 19px 0}.toolbar{margin-bottom:13px}.foot{padding:12px 15px}main{padding-top:17px}.brand{font-size:21px}header>div{min-height:61px}}
+@media(max-width:580px){.brand small,#toast{display:none}.brand{gap:6px}header button{padding:6px 8px;font-size:13px}.pager,.mode{width:100%}.pager select{flex:1;min-width:0;max-width:none}.mode button{flex:1;padding:7px 5px}.scene{min-height:250px}#library{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#library img{height:100px}#library span{padding:9px;font-size:13px}#search{width:100%}.workspace{gap:12px}.foot{flex-wrap:wrap}textarea{font-size:13px;min-height:225px}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M8 4h8a14 14 0 010 28H8Z"/><ellipse cx="17" cy="18" rx="15.7" ry="5.6" transform="rotate(-32 17 18)"/><circle cx="29" cy="10" r="2" fill="currentColor"/></svg>D Draw <small>STUDIO</small></div>
+<div class="cluster"><span id="toast" role="status"></span><input id="file" type="file" accept=".dd,.svg" hidden><button id="open">Open file</button><button id="theme">Dark theme</button></div>
+</div></header>
+<main>
+<div class="toolbar">
+<div class="pager"><button id="previous" aria-label="Previous study">←</button><select id="example" aria-label="Choose a study"></select><button id="next" aria-label="Next study">→</button></div>
+<div class="mode" aria-label="Export mode"><button data-mode="static-svg">Static</button><button data-mode="interactive-svg" aria-pressed="true">Interactive</button><button data-mode="animated-svg">Animated</button></div>
+</div>
+<div class="workspace">
+<section class="panel">
+<div class="description"><div class="eyebrow" id="category"></div><h1 id="title"></h1><p id="description"></p></div>
+<div class="scene" id="preview"></div>
+<div class="foot"><span id="hint"></span><b id="bytes"></b></div>
+</section>
+<section class="panel">
+<div class="top"><strong>Drawing source</strong><div class="cluster"><button id="reset" class="link">Reset</button><button id="copy" class="link">Copy</button></div></div>
+<textarea id="source" aria-label="Drawing source" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<div id="status" role="status" class="status"></div>
+<div class="actions">
+<a id="portable" class="button primary">Save editable SVG</a>
+<a id="plain" class="button">Plain SVG</a><a id="raw" class="button">Source .dd</a>
+<p class="note">Editable SVG includes the source and settings. Gestures are temporary. Save the source to keep your edits.</p>
+</div>
+</section>
+</div>
+<details><summary>Notation and controls</summary>
+<div class="guide">
+<div><h2>Points</h2><p><code>A=(0,0)</code> fixes a point. <code>B=drag(2,1)</code> gives it a drag box. Add four bounds to choose the box. <code>C=on(A,2,45)</code> constrains C to a circle around A. Angles use degrees.</p></div>
+<div><h2>Relationships</h2><p><code>M=mid(A,B)</code>, <code>H=foot(C,A,B)</code>, <code>Q=rotate(B,90)</code>, <code>G=centroid(A,B,C)</code>. Define inputs first. Separate commands with a newline or semicolon.</p></div>
+<div><h2>Appearance</h2><p><code>polygon(A,B,C).fill</code>, <code>segment(C,H).secondary.dash</code>, <code>labels(A,B)</code>, <code>axes()</code>. Use <code>view(-4,4,-3,3)</code> for explicit bounds.</p></div>
+<div><h2>Motion</h2><p>Move a draggable point to a destination and back with <code>move(B,1,2)</code>. Use <code>spin(C)</code> on a circle. <code>trace(C)</code> draws a planned path. <code>time(4)</code> sets loop seconds.</p></div>
+<div><h2>Files</h2><p>Open a .dd file or an editable export from this studio. Files stay local. Changes are kept in this tab until it closes. Use the SDK for verified CLI revisions and GIF exports.</p></div>
+</div></details>
+<div class="subhead"><h2 id="count">Study library</h2><input type="search" id="search" aria-label="Search studies" placeholder="Search studies"></div>
+<div class="cluster" id="filters"></div><div id="library"></div>
+</main>
+<script>/*STUDIO*/</script>
+</body></html>

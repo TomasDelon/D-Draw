@@ -1,0 +1,194 @@
+[
+  {
+    "key": "altitude",
+    "group": "Geometry",
+    "title": "Triangle altitude",
+    "description": "Move C. Its perpendicular foot stays on the base, even as the triangle changes shape."
+  },
+  {
+    "key": "median",
+    "group": "Geometry",
+    "title": "Balancing point",
+    "description": "The centroid stays two thirds of the way from a vertex to the opposite midpoint."
+  },
+  {
+    "key": "varignon",
+    "group": "Geometry",
+    "title": "Varignon’s parallelogram",
+    "description": "The four edge midpoints form a parallelogram for every position of the moving vertex."
+  },
+  {
+    "key": "thales",
+    "group": "Geometry",
+    "title": "Angle in a semicircle",
+    "description": "The two sides meeting at P remain perpendicular while P moves around the diameter."
+  },
+  {
+    "key": "chord",
+    "group": "Geometry",
+    "title": "Bisecting a chord",
+    "description": "The segment from the center to the midpoint is perpendicular to the chord."
+  },
+  {
+    "key": "similar",
+    "group": "Geometry",
+    "title": "Homothetic triangles",
+    "description": "The smaller triangle is the image of the larger one under a dilation centered at the origin."
+  },
+  {
+    "key": "perpendicular",
+    "group": "Geometry",
+    "title": "Two projections",
+    "description": "A point and its perpendicular feet form a rectangle with the origin."
+  },
+  {
+    "key": "division",
+    "group": "Geometry",
+    "title": "Internal division",
+    "description": "A weighted point stays one quarter of the distance from A to B."
+  },
+  {
+    "key": "mirror",
+    "group": "Transformations",
+    "title": "Reflection in a line",
+    "description": "P and Q are symmetric about the sloped mirror. Their midpoint lies on it."
+  },
+  {
+    "key": "rotation",
+    "group": "Transformations",
+    "title": "Quarter turn",
+    "description": "The two radius vectors stay the same length and make a right angle."
+  },
+  {
+    "key": "shear",
+    "group": "Transformations",
+    "title": "Area-preserving shear",
+    "description": "The shear changes horizontal position in proportion to height while preserving area."
+  },
+  {
+    "key": "ellipse",
+    "group": "Transformations",
+    "title": "Circle to ellipse",
+    "description": "An anisotropic linear map transforms a circular path into an ellipse."
+  },
+  {
+    "key": "inversion",
+    "group": "Transformations",
+    "title": "Inversion of a line",
+    "description": "As P follows a horizontal line, its inverse Q traces a circular arc. Their radial distances have constant product."
+  },
+  {
+    "key": "translate",
+    "group": "Transformations",
+    "title": "Translation",
+    "description": "Every corresponding vertex moves by the same vector, independent of the shape."
+  },
+  {
+    "key": "projection",
+    "group": "Vectors",
+    "title": "Orthogonal decomposition",
+    "description": "Rotate the direction line. The parallel and perpendicular components still sum to the original vector."
+  },
+  {
+    "key": "oblique",
+    "group": "Vectors",
+    "title": "Signed projection",
+    "description": "A direction with a negative slope makes the sign of the projected component visible."
+  },
+  {
+    "key": "addition",
+    "group": "Vectors",
+    "title": "Vector addition",
+    "description": "The diagonal of the parallelogram equals the sum of its adjacent sides."
+  },
+  {
+    "key": "difference",
+    "group": "Vectors",
+    "title": "Relative displacement",
+    "description": "The vector from A to B is a translated copy of B minus A."
+  },
+  {
+    "key": "components",
+    "group": "Vectors",
+    "title": "Cartesian components",
+    "description": "The horizontal and vertical components of a rotating unit direction change together."
+  },
+  {
+    "key": "tangent",
+    "group": "Calculus",
+    "title": "Tangent to a parabola",
+    "description": "The tangent slope changes sign at the stationary point."
+  },
+  {
+    "key": "normal",
+    "group": "Calculus",
+    "title": "Tangent and normal",
+    "description": "The dashed normal remains perpendicular to the tangent, including at the vertex."
+  },
+  {
+    "key": "limit",
+    "group": "Calculus",
+    "title": "Secant limit",
+    "description": "As Q approaches P on the sine curve the secant converges to the tangent."
+  },
+  {
+    "key": "cubic",
+    "group": "Calculus",
+    "title": "Two stationary points",
+    "description": "A tangent tracks the slope of a cubic with two turning points."
+  },
+  {
+    "key": "cosine",
+    "group": "Calculus",
+    "title": "Cosine derivative",
+    "description": "The tangent is horizontal at the maximum and steepest at the zero crossings."
+  },
+  {
+    "key": "chord-slope",
+    "group": "Calculus",
+    "title": "Symmetric difference",
+    "description": "Two endpoints move along a quadratic while keeping their separation constant."
+  },
+  {
+    "key": "pendulum",
+    "group": "Motion",
+    "title": "Pendulum arc",
+    "description": "A fixed-length rod swings through an arc with a cosine angle law. This illustrates the small-angle model."
+  },
+  {
+    "key": "flight",
+    "group": "Motion",
+    "title": "Projectile path",
+    "description": "A quadratic height law produces a parabolic arc. The return retraces the flight in reverse."
+  },
+  {
+    "key": "lissajous",
+    "group": "Motion",
+    "title": "Coupled oscillators",
+    "description": "Two perpendicular oscillations with a frequency ratio of 2 to 3 trace a closed Lissajous curve."
+  },
+  {
+    "key": "orbit",
+    "group": "Motion",
+    "title": "Elliptic orbit geometry",
+    "description": "The two foci stay fixed and the sum of the distances to them is constant. The motion uses uniform parameter speed."
+  },
+  {
+    "key": "phasor",
+    "group": "Motion",
+    "title": "Circular motion and its shadow",
+    "description": "The projection of uniform circular motion onto a diameter follows a cosine law."
+  },
+  {
+    "key": "sphere",
+    "group": "Space",
+    "title": "Sphere section",
+    "description": "At the equator the section has maximum radius. At either pole it becomes a point."
+  },
+  {
+    "key": "cylinder",
+    "group": "Space",
+    "title": "Cylinder section",
+    "description": "The circular cross section has constant radius at all heights between the caps."
+  }
+]

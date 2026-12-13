@@ -1,0 +1,14 @@
+O=(0,0).left
+X=(4,0).hide
+Y=(0,3).hide
+A=drag(3,1,.5,3.8,.4,2.8)
+P=foot(A,O,X).below
+Q=foot(A,O,Y).left
+axes()
+polygon(O,P,A,Q).primary.fill
+segment(O,A).secondary
+right(O,P,A)
+right(O,Q,A)
+labels(P,Q,A)
+move(A,1,2.5)
+view(-.5,4,-.5,3)
