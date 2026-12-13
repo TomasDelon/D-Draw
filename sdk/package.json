@@ -9,6 +9,8 @@
   "scripts": {
     "test": "node test-compiler.cjs",
     "test:diagnostics": "node test-diagnostics.cjs",
+    "test:autonomy": "node benchmarks/ai-autonomy/test.cjs",
+    "test:visual": "node test-audit-visual.cjs",
     "test:browser": "python3 test-browser.py single && python3 test-browser.py matrix && python3 test-browser.py gestures",
     "test:portable": "node test-portable.cjs && python3 test-portable-browser.py matrix light && python3 test-portable-browser.py matrix dark && python3 test-portable-browser.py integration",
     "test:inline": "node test-inline.cjs && python3 test-inline-browser.py",
@@ -17,7 +19,7 @@
     "test:index": "node scripts/build-index.cjs --check",
     "report": "node scripts/report.cjs",
     "test:all": "node scripts/verify.cjs",
-    "test:suites": "npm run test:index && npm test && npm run test:portable && npm run test:inline && npm run test:browser && npm run test:dual && npm run test:alpha17 && node test-engine.cjs && npm run test:infrastructure && node test-package.cjs && npm run test:engines && npm run test:gallery && npm run test:theme && npm run test:qualification && npm run test:composition-browser",
+    "test:suites": "npm run test:index && npm test && npm run test:portable && npm run test:inline && npm run test:browser && npm run test:dual && npm run test:alpha17 && node test-engine.cjs && npm run test:infrastructure && node test-package.cjs && npm run test:engines && npm run test:gallery && npm run test:theme && npm run test:qualification && npm run test:composition-browser && npm run test:diagnostics && npm run test:autonomy && npm run test:visual",
     "test:alpha17": "node test-alpha17.cjs && python3 test-alpha17-browser.py && python3 test-compatible-browser.py && node benchmarks/varignon/test.cjs",
     "build:index": "node scripts/build-index.cjs",
     "test:infrastructure": "node test-revision.cjs && node test-components.cjs && node test-hybrid.cjs && node test-incremental.cjs && node test-composition.cjs",

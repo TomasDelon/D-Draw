@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "benchmark": "Math Diagrams offline AI autonomy submissions",
+  "sdkVersion": "1.3.0-dev.0",
+  "scope": [
+    "midpoint"
+  ],
+  "passed": false,
+  "visualInteraction": "not-run",
+  "dimensions": {
+    "correctness": {
+      "passed": 1,
+      "failed": 1,
+      "notRun": 0
+    },
+    "autonomy": {
+      "passed": 1,
+      "failed": 0,
+      "notRun": 0
+    },
+    "reproducibility": {
+      "passed": 1,
+      "failed": 0,
+      "notRun": 0
+    },
+    "visualInteraction": {
+      "passed": 0,
+      "failed": 0,
+      "notRun": 1
+    }
+  },
+  "results": [
+    {
+      "task": "midpoint",
+      "file": "/home/tomas/Workspace/math-diagrams-infrastructure/docs/ai-autonomy-trial-2026-12-13/original/candidate.json",
+      "passed": false,
+      "checks": [
+        {
+          "dimension": "correctness",
+          "name": "submission contract and artifact",
+          "status": "passed"
+        },
+        {
+          "dimension": "autonomy",
+          "name": "appropriate declared and observed route",
+          "status": "passed",
+          "evidence": {
+            "rationale": "The SDK midpoint operator computes M=(A+B)/2 directly for two independent free points in the closed box [-2,2]^2. This preserves 2M=A+B and AM=|AB|/2, including A=B, without a division by segment length. The single distance readout measures A to M.",
+            "limits": "Route inferred from submitted source; no process telemetry."
+          }
+        },
+        {
+          "dimension": "correctness",
+          "name": "task semantics and mathematical oracle",
+          "status": "failed",
+          "error": "Expected values to be strictly equal:\n\n'M' !== 'AB'\n"
+        },
+        {
+          "dimension": "reproducibility",
+          "name": "two cold builds, actual artifact and source preservation",
+          "status": "passed",
+          "evidence": {
+            "artifactSha256": "64cbea996d565e780e3bc297011ea276f5689d3cdfd93022746113c5f64adeb0",
+            "submissionSha256": "906dc8cbd07ff536159bdbd73947d4a1c3e429146272148416d2161470f141ac",
+            "bytes": 30404
+          }
+        },
+        {
+          "dimension": "visualInteraction",
+          "name": "browser rendering, interaction and human visual review",
+          "status": "not-run",
+          "reason": "Offline Node evaluator does not launch a browser or infer aesthetics. See README browser protocol."
+        }
+      ]
+    }
+  ]
+}

@@ -49,6 +49,8 @@ function midpoint(input) {
   assert(!spec.shapes[0].showWhen, 'segment must be visible initially');
   assert.equal(spec.readouts.length, 1); assert.equal(spec.readouts[0].kind, 'distance');
   assert.deepEqual(spec.readouts[0].points, ['A','M']);
+  assert.equal(spec.readouts[0].label, 'AM');
+  assert.equal(spec.readouts[0].link, 'AB');
   let samples = 0;
   for (const ax of [-2,-1,0,1,2]) for (const ay of [-2,-1,0,1,2])
     for (const bx of [-2,-1,0,1,2]) for (const by of [-2,-1,0,1,2]) {

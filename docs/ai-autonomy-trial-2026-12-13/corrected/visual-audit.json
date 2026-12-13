@@ -1,0 +1,160 @@
+{
+  "passed": true,
+  "browser": "chromium",
+  "browserVersion": "153.0.8010.12",
+  "visual": {
+    "status": "passed",
+    "samples": [
+      {
+        "sampleIndex": 0,
+        "action": "initial",
+        "state": {
+          "version": 1,
+          "id": "midpoint",
+          "theme": "light",
+          "dimensions": [
+            640,
+            401
+          ],
+          "parameters": {
+            "AX": -1,
+            "AY": 0,
+            "BX": 1,
+            "BY": 0
+          },
+          "observations": {
+            "points": {
+              "A": [
+                -1,
+                0
+              ],
+              "B": [
+                1,
+                0
+              ],
+              "M": [
+                0,
+                0
+              ]
+            },
+            "quantities": {
+              "quantity-0": 1
+            }
+          },
+          "viewport": {
+            "zoom": 1,
+            "center": [
+              320,
+              180
+            ]
+          }
+        },
+        "status": "passed",
+        "labels": [
+          {
+            "index": 0,
+            "id": "point-A",
+            "selector": "[data-label-id=\"point-A\"]",
+            "matchedSelectors": [
+              "#canvas text"
+            ],
+            "box": {
+              "x": 408.2109375,
+              "y": 310.25,
+              "width": 18,
+              "height": 29
+            }
+          },
+          {
+            "index": 1,
+            "id": "point-B",
+            "selector": "[data-label-id=\"point-B\"]",
+            "matchedSelectors": [
+              "#canvas text"
+            ],
+            "box": {
+              "x": 534.2109375,
+              "y": 265.25,
+              "width": 16,
+              "height": 29
+            }
+          },
+          {
+            "index": 2,
+            "id": "point-M",
+            "selector": "[data-label-id=\"point-M\"]",
+            "matchedSelectors": [
+              "#canvas text"
+            ],
+            "box": {
+              "x": 490.875,
+              "y": 287.75,
+              "width": 24,
+              "height": 29
+            }
+          }
+        ],
+        "offCanvas": [],
+        "overlaps": [],
+        "viewport": {
+          "x": 0,
+          "y": 0,
+          "width": 960,
+          "height": 660
+        }
+      }
+    ],
+    "warnings": [],
+    "skippedStates": 0,
+    "coordinateSpace": "SVG document screen CSS pixels",
+    "options": {
+      "selectors": [
+        "#canvas text"
+      ],
+      "excludeSelectors": [],
+      "allowOverlaps": [],
+      "maxElements": 32,
+      "maxStates": 8,
+      "minOverlapRatio": 0.12,
+      "minOverlapArea": 4,
+      "viewportTolerance": 1
+    }
+  },
+  "assertions": [
+    {
+      "action": "initial",
+      "passed": true,
+      "results": [
+        {
+          "name": "initial midpoint x",
+          "left": 0,
+          "right": 0,
+          "tolerance": 1e-8,
+          "relation": "equal",
+          "passed": true
+        },
+        {
+          "name": "initial midpoint y",
+          "left": 0,
+          "right": 0,
+          "tolerance": 1e-8,
+          "relation": "equal",
+          "passed": true
+        },
+        {
+          "name": "initial half-distance",
+          "left": 1,
+          "right": 1,
+          "tolerance": 1e-8,
+          "relation": "equal",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "exportedStatic": true,
+  "fallbackVisible": true,
+  "gesturesChanged": []
+}

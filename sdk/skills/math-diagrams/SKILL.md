@@ -81,4 +81,8 @@ Use a finite positive viewBox, accessible title, literal initial artwork, stable
 - Open the actual file in an authorized compatible browser. Test drag, keyboard, supported zoom, narrow viewport, no-script initial artwork and script-free export. Record browser/version and skipped checks; skipped means unverified.
 - Deliver artifact links plus source/settings/manifest, verification results and limitations. Syntax checks cannot establish visual quality.
 
+For a thrown error, use `diagnoseError(error)` or `--json-errors`; unknown errors stay unknown. Follow the next step only after checking its reference. See [diagnostic codes](../../DIAGNOSTICS.md).
+
+For reviewed scripts only, `auditSVG(svg,{reviewed:true,checks:[...],visual:{selectors:['[data-label-id]']}})` samples label overlap and viewport overflow across initial/preset/gesture states. It executes reviewed code in an offline browser; requires Python Playwright. This is a geometry heuristic, not a pixel review or proof. `not-run` and `not-applicable` are not passes. See [visual audit limits](../../VISUAL-VALIDATION.md).
+
 Keep equal coordinate scales, labels attached to anchors, fixed labels stable, and readouts sized for maximum precision. Reveal cues near real targets/focus/touch; keep geometry readable during drag. Update once per frame, commit the final pointer position on release, respect reduced motion and avoid lagging smoothing. Keep navigation/settings outside the illustration. For independent batches use `generateBatch` sequentially with one shared profile by default.

@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "task": "midpoint",
+  "route": "compiled",
+  "rationale": "The SDK midpoint operator computes M=(A+B)/2 directly for two independent free points in the closed box [-2,2]^2. This preserves 2M=A+B and AM=|AB|/2, including A=B, without a division by segment length. The single distance readout measures A to M.",
+  "input": {
+    "schemaVersion": 1,
+    "kind": "construction",
+    "id": "midpoint",
+    "title": "Midpoint of AB",
+    "viewport": {
+      "x": [
+        -3,
+        3
+      ],
+      "y": [
+        -3,
+        3
+      ]
+    },
+    "coordinates": "geometry",
+    "points": [
+      {
+        "id": "A",
+        "type": "free",
+        "initial": [
+          -1,
+          0
+        ],
+        "domain": {
+          "type": "box",
+          "x": [
+            -2,
+            2
+          ],
+          "y": [
+            -2,
+            2
+          ]
+        },
+        "label": "A",
+        "labelSide": "below",
+        "visible": true,
+        "color": "primary"
+      },
+      {
+        "id": "B",
+        "type": "free",
+        "initial": [
+          1,
+          0
+        ],
+        "domain": {
+          "type": "box",
+          "x": [
+            -2,
+            2
+          ],
+          "y": [
+            -2,
+            2
+          ]
+        },
+        "label": "B",
+        "labelSide": "above",
+        "visible": true,
+        "color": "secondary"
+      },
+      {
+        "id": "M",
+        "type": "midpoint",
+        "points": [
+          "A",
+          "B"
+        ],
+        "label": "M",
+        "labelSide": "right",
+        "visible": true,
+        "color": "tertiary"
+      }
+    ],
+    "shapes": [
+      {
+        "id": "AB",
+        "type": "segment",
+        "points": [
+          "A",
+          "B"
+        ],
+        "color": "ink"
+      }
+    ],
+    "readouts": [
+      {
+        "kind": "distance",
+        "points": [
+          "A",
+          "M"
+        ],
+        "label": "AM",
+        "link": "AB",
+        "decimals": 2
+      }
+    ]
+  },
+  "options": {
+    "theme": "light",
+    "format": "interactive-svg"
+  },
+  "artifact": "midpoint.corrected.svg"
+}

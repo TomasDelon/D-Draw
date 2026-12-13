@@ -51,7 +51,9 @@ assert.equal(outside.visual.warnings[0].kind,'off-canvas');assert(outside.visual
 const hidden=run(a+`<g display="none">${b}</g>`+label('opacity',100,100,'opacity="0"')+label('visibility',100,100,'visibility="hidden"')+`<defs>${b.replace('"b"','"defs"')}</defs>`);
 assert.equal(hidden.visual.status,'passed');assert.equal(hidden.visual.samples[0].labels.length,1);
 const transformed=run(`<g transform="translate(1000 0)">${a}</g>`);
-assert.equal(transformed.visual.warnings[0].kind,'off-canvas');assert(transformed.visual.samples[0].labels[0].box.x>=1100);
+assert.equal(transformed.visual.warnings[0].kind,'off-canvas');
+// Glyph bounds begin a fraction left of the text anchor in Firefox.
+assert(transformed.visual.samples[0].labels[0].box.x>=1099);
 const group=run(`<g data-label-id="group">${a}<path d="M100 100h20v20h-20z"/></g>`);
 assert.equal(group.visual.samples[0].overlaps.length,0);
 assert.equal(run('<text x="100" y="100">unmarked</text>').visual.status,'not-applicable');

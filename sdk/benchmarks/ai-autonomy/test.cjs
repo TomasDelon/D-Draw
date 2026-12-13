@@ -25,6 +25,8 @@ test('all six handwritten fixtures pass deterministic dimensions; browser never 
 test('wrong route fails even with correct artifact',()=>changed('recipe',c=>c.route='direct'));
 test('wrong recipe fails',()=>changed('recipe',c=>c.input='triangle'));
 test('wrong midpoint dependency fails',()=>changed('midpoint',c=>c.input.points[2].points=['A','A']));
+test('wrong midpoint readout label fails',()=>changed('midpoint',c=>c.input.readouts[0].label='MA'));
+test('wrong midpoint readout link fails',()=>changed('midpoint',c=>c.input.readouts[0].link='M'));
 test('hidden midpoint fails',()=>changed('midpoint',c=>c.input.points[2].visible=false));
 test('modified parent source fails lineage',()=>changed('revision',c=>c.parent.source.input.title='forged'));
 test('unrequested patch fails',()=>changed('revision',c=>c.patch[0].value=1.3));
