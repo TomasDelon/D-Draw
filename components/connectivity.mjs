@@ -35,13 +35,14 @@ export function layerPositions(layers,{direction='right',box=[72,58,448,242]}={}
 }
 // Trusted authoring API: uses the resolved SDK profile for colors, strokes,
 // arrowheads, typography and theme. The graph renderer owns path geometry.
-export function GraphFigure({id='graph',title,description='',nodes,edges,notes=[],routing='compact'},{profile,theme}={}){
+export function GraphFigure({id='graph',title,description='',nodes,edges,notes=[]},{profile,theme}={}){
   if(!idOK(id)||!/^[A-Za-z]/.test(id)||typeof title!=='string'||!title.trim())throw new TypeError('A valid figure ID and title are required');
   if(!['light','dark'].includes(theme)||!profile?.palette?.[theme]||!profile.geometry||!profile.typography||!profile.vectors)throw new TypeError('Pass a resolved SDK profile and theme');
-  if(!['compact','standard'].includes(routing))throw new RangeError('Routing must be compact or standard');
   if(!Array.isArray(nodes)||!nodes.length||nodes.length>64||!Array.isArray(edges)||edges.length>256||!Array.isArray(notes))throw new RangeError('Expected 1–64 nodes, at most 256 edges and a notes array');
   const ids=uniqueIds(nodes); uniqueIds(edges);
-  const c=profile.palette[theme],stroke=profile.geometry.strokeScale,point=profile.geometry.pointScale,font=profile.typography.scale;
+  const fallback=profile.palette[theme];
+  const c=Object.fromEntries([...ROLES,'paper'].map(k=>[k,`var(--md-${k},${fallback[k]})`]));
+  const stroke=profile.geometry.strokeScale,point=profile.geometry.pointScale,font=profile.typography.scale;
   const role=(r,fallback)=>{const k=r??fallback;if(!ROLES.includes(k))throw new RangeError('Unknown semantic role: '+k);return k;};
   const roles=new Set(['ink']);
   for(const n of nodes){
@@ -70,7 +71,7 @@ export function GraphFigure({id='graph',title,description='',nodes,edges,notes=[
     if(e.offset!==undefined)bounded(e.offset,0,50,'Label offset');
   }
   const markerId=r=>profile.vectors.arrowhead==='none'?null:'graph-'+id+'-'+r;
-  const scene=DirectedGraph({id,title,description,routing},({state,edge,note})=>{
+  const scene=DirectedGraph({id,title,description},({state,edge,note})=>{
     const handles=new Map(nodes.map(n=>{
       const color=c[role(n.role,'primary')],shape=n.shape??'circle';
       return [n.id,state(n.label??'',n.at,{
@@ -86,7 +87,7 @@ export function GraphFigure({id='graph',title,description='',nodes,edges,notes=[
       edge(handles.get(e.from),handles.get(e.to),e.label??'',{
         id:e.id,marker:markerId(k),directed:e.directed!==false,
         ...(e.bend===undefined?{}:{bend:e.bend}),...(e.offset===undefined?{}:{offset:e.offset}),
-        ...(e.side===undefined?{}:{side:e.side}),size:e.loopSize??(routing==='compact'?40:56),
+        ...(e.side===undefined?{}:{side:e.side}),...(e.loopSize===undefined?{}:{size:e.loopSize}),
         fontSize:bounded(e.fontSize??16,8,32,'Edge font size')*font,
         attrs:{stroke:c[k],fill:'none','stroke-width':bounded(e.width??1.55,.45,4,'Edge width')*stroke,
           'stroke-opacity':bounded(e.opacity??1,0,1,'Edge opacity'),
@@ -98,10 +99,10 @@ export function GraphFigure({id='graph',title,description='',nodes,edges,notes=[
   scene.attrs={...scene.attrs,color:c.ink};
   const markers=[...roles].filter(r=>markerId(r)).map(r=>{
     const markerName=markerId(r),{arrowSize,arrowhead}=profile.vectors;
-    const d=arrowhead==='filled'?'M1.3 1.4L8.8 5L1.3 8.6Z':'M1.3 1.4L8.8 5L1.3 8.6';
-    const head=path(d,{stroke:c[r],fill:arrowhead==='filled'?c[r]:'none','stroke-width':1.3,'stroke-linecap':'round','stroke-linejoin':'round'});
+    const d=arrowhead==='filled'?'M1.3 1.3L9 5L1.3 8.7Z':'M1.3 1.3L9 5L1.3 8.7';
+    const head=path(d,{stroke:c[r],fill:arrowhead==='filled'?c[r]:'none','stroke-width':1.2,'stroke-linecap':'round','stroke-linejoin':'round'});
     return {kind:'element',tag:'defs',attrs:{},children:[{kind:'element',tag:'marker',attrs:{
-      id:markerName,viewBox:'0 0 10 10',refX:8.8,refY:5,markerWidth:arrowSize*.72,markerHeight:arrowSize*.72,
+      id:markerName,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:arrowSize*.94,markerHeight:arrowSize*.94,
       markerUnits:'userSpaceOnUse',orient:'auto',overflow:'visible'
     },children:[head]}]};
   });

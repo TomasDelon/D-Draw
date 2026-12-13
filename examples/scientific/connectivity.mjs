@@ -6,8 +6,8 @@ import {prepareDirect,acceptDirect} from '../../sdk/generation.cjs';
 export function automaton(active='q0'){
   const nodes=[{id:'q0',at:[140,150],label:'q_0',r:27,initial:true,final:true},{id:'q1',at:[380,150],label:'q_1',r:27}].map(n=>({...n,role:n.id===active?'tertiary':'primary'}));
   const edges=[
-    {id:'zero0',from:'q0',to:'q0',label:'0',side:'top',loopSize:40},
-    {id:'zero1',from:'q1',to:'q1',label:'0',side:'top',loopSize:40},
+    {id:'zero0',from:'q0',to:'q0',label:'0',side:'top',loopSize:48},
+    {id:'zero1',from:'q1',to:'q1',label:'0',side:'top',loopSize:48},
     {id:'one01',from:'q0',to:'q1',label:'1',bend:32,offset:12},
     {id:'one10',from:'q1',to:'q0',label:'1',bend:32,offset:12}
   ].map(e=>({...e,role:'muted'}));
