@@ -1,4 +1,4 @@
-# Elegir la sintaxis y la forma de entrega
+# Approve the beta authoring direction
 
 Type: grilling
 Status: open
@@ -6,6 +6,4 @@ Blocked by: 01, 02, 03
 
 ## Question
 
-¿Qué alternativa prefiere Tomás tras ver las tres salidas y la segunda edición?
-
-Presentar los ejemplos reproducibles, los costes y las capacidades que quedarían fuera. Acordar qué debe pasar a la especificación y qué necesita otra iteración.
+Does Tomás approve the [recommended product contract and milestone plan](../../beta/plan.md) for a working beta? Capture the actual decision before starting production changes.

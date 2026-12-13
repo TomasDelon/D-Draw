@@ -1,26 +1,23 @@
-# D Draw · Una figura, tres salidas
+# D Draw · One figure, three outputs
 
 ## Destination
 
-Elegir una sintaxis declarativa mínima a partir de una sección de esfera con plano móvil. La misma fuente debe producir SVG estático, interactivo y animado, y permitir que otra IA personalice la figura sin reconstruirla.
+Choose a compact mathematical description for a moving sphere section. A second author must be able to edit it and regenerate static, interactive and animated SVG.
 
 ## Notes
 
-- Aplicar wayfinder y prototype. Consultar el [glosario](../../GLOSSARY.md). Aislar los experimentos. Conservar las capacidades anteriores, incluidos GIF y las interfaces actuales.
-- Partir de la [receta existente](../../sdk/examples/section-short.json). Mantener el estilo compartido, sin valores ni fórmulas por defecto. Las etiquetas deben moverse suavemente.
-- Priorizar animación autónoma, automática, sin conexión ni JavaScript. Esta condición se refiere a la salida animada.
-- Investigación previa en la rama local research/svg-animation, archivo docs/research/svg-animation.md. La API anterior incrusta un reproductor JS. La exportación de referencia con height [0, 0.8, 0] en cuatro segundos y bucle ocupa 1 723 188 bytes. Es una medición de ese archivo concreto.
-- Registrar entradas, resultados, versiones, tokens de creación y edición, bytes y tiempo de generación. Evaluar primero la corrección matemática y visual.
+Use wayfinder and prototype with the [glossary](../../GLOSSARY.md). See the [milestones](../beta/plan.md). Keep existing APIs, GIF and design profiles. Keep optional annotations off and move labels smoothly. Use offline automatic animation without JavaScript. The earlier JavaScript player for heights [0, 0.8, 0] over four seconds weighed 1,723,188 bytes and has different features. See local branch research/svg-animation, docs/research/svg-animation.md.
 
 ## Decisions so far
 
-- [Animación autónoma del corte](issues/01-animation.md) viable con dos transformaciones sincronizadas y cámara fija.
-- [Una descripción para las tres salidas](issues/02-source.md) muestra que cut es la opción más breve en las 32 clases del fragmento ensayado.
+- [Standalone animation](issues/01-animation.md) works with two synchronized transforms. Continuous orbit was approved.
+- [One description](issues/02-source.md) found a unique shortest form within a finite comparison.
+- [Source recovery](issues/03-edit.md) verified both delivery paths and identified loss cases.
 
 ## Not yet specified
 
-Hasta dónde se generaliza la sintaxis fuera de la esfera y qué personalizaciones del SVG se pueden conservar tras recompilar.
+Which relationships beyond horizontal sections justify new syntax, and which rendered edits should become explicit source operations.
 
 ## Out of scope
 
-Migrar el lenguaje, reemplazar el motor o crear un orquestador durante esta prueba.
+Replacing the renderer, migrating languages or building an orchestration service for this experiment.
