@@ -24,7 +24,8 @@ for(const [key,sha] of Object.entries(sources)){
  const input=direct?{...JSON.parse(read(key+'/manifest.json')),svg:src}:JSON.parse(src);
  if(direct)assert.equal(generateDiagram({kind:'binomial-mass',n:4}).status,'needs-direct-authoring');
  const start=performance.now();
- const {svg,mode,status,validation}=generateDiagram(input);
+ // Frozen artwork attests to the original label timing. Keep its manifest unchanged.
+ const {svg,mode,status,validation}=generateDiagram(input,direct?{profile:{animation:{labelMs:48}}}:{});
  assert.equal(status,'ready');assert.equal(mode,direct?'direct':'compiled');
  if(direct){assert.equal(svg,src);assert.deepEqual(validation.reviewWarnings,[])}
  const url=new URL(key+'.svg',out);

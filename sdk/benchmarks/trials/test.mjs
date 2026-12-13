@@ -29,15 +29,18 @@ const trials=[
   {name:'conjugate',file:'b/conjugate.svg',id:'complex-conjugate',digest:'665c637f1f58ddd7699d1ec5581370757670155adcc133437734d246f17bb5a3',
    target:'#cj-z',key:'#cj-z',delta:[-108,90],poster:'#cj-z',edges:[[0,0],[3,0],[0,-2],[6,4],[-6,-4],[8,-9],[-3.75,2.25]]}
 ];
-const profile=prepareDirect();
+// These submissions attest to the original 48 ms label timing. Run them
+// against that exact profile even when the product defaults evolve.
+const trialOptions={profile:{animation:{labelMs:48}}};
+const profile=prepareDirect(trialOptions);
 assert.equal(profile.profileHash,'e11e0a364df55c1690782d693ebc3b2832de41d80090642b2852549f7f081069');
 function build(t) {
   const source=readFileSync(new URL(t.file,import.meta.url),'utf8');
   assert.equal(sha(source),t.digest,'Trial source changed: '+t.file);
   const compiled=t.file.endsWith('.json');
-  const result=compiled?generateDiagram(JSON.parse(source),{mode:'compiled'}):acceptDirect({
+  const result=compiled?generateDiagram(JSON.parse(source),{...trialOptions,mode:'compiled'}):acceptDirect({
     kind:'direct-svg',id:t.id,svg:source,profileHash:profile.profileHash,theme:'light',format:'interactive-svg'
-  });
+  },trialOptions);
   assert.equal(result.status,'ready');assert.equal(result.id,t.id);
   if(!compiled){assert.equal(result.svg,source);assert.deepEqual(result.validation.reviewWarnings,[]);}
   const path=join(output,t.name+'.svg');writeFileSync(path,result.svg);

@@ -14,9 +14,13 @@ function figure(id, title, description, category, formula, s, cam = defaultCamer
     const origin = [34, 262];
     const marker = "triad-" + id;
     const triad = [arrowMarker(marker)];
-    for (const [v, t] of [[[1, 0, 0], "x"], [[0, 1, 0], "y"], [[0, 0, 1], "z"]]) {
-      const c = r.camera.coordinates(v), end = [origin[0] + 23 * c[0], origin[1] + 23 * c[1]];
-      triad.push(arrow(origin, end, marker, { "stroke-opacity": 0.55, "stroke-width": 0.9 }), label(t, end[0] + 7 * Math.sign(c[0] || 1), end[1] + (c[1] < 0 ? -3 : 10), { fontSize: 11, attrs: { opacity: 0.65 } }));
+    // Tilt the full-length guide first. Scaling an already rounded unit
+    // projection can move the endpoint by one ulp between math libraries.
+    const length = 23, tilt = length * Math.sin(cam.elevation);
+    const x = Math.cos(cam.azimuth), y = Math.sin(cam.azimuth);
+    for (const [dx, dy, t] of [[-length*y, tilt*x, "x"], [length*x, tilt*y, "y"], [0, -length*Math.cos(cam.elevation), "z"]]) {
+      const end = [origin[0] + dx, origin[1] + dy];
+      triad.push(arrow(origin, end, marker, { "stroke-opacity": 0.55, "stroke-width": 0.9 }), label(t, end[0] + 7 * Math.sign(dx || 1), end[1] + (dy < 0 ? -3 : 10), { fontSize: 11, attrs: { opacity: 0.65 } }));
     }
     return { viewBox: [0, 0, 520, 300], title, description, attrs: { stroke: "currentColor", fill: "none", "stroke-width": 1.15, "stroke-linecap": "round", "stroke-linejoin": "round" }, children: [m(formula, 260, 32, 20), ...r.nodes, ...triad, ...overlay?.(r) ?? []] };
   }
