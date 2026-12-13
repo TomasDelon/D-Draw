@@ -46,6 +46,7 @@ try{
  assert.equal(full.registered.length,28);
  const briefText=cli('capabilities','--brief');
  const brief=JSON.parse(briefText);
+ assert.equal(brief.drawings.extension,'.dd');
  assert.deepEqual(brief.registered,full.registered.map(recipe=>recipe.id));
  assert.deepEqual(brief.configuredAlternatives,full.configuredAlternatives.map(recipe=>recipe.id));
  for(const key of ['modes','compiledFamilies','defaultFormat','profileSchema'])
@@ -80,7 +81,7 @@ try{
  fs.writeFileSync(path.join(dir,'unknown.json'),'{"kind":"new-disciplinary-family"}');
  assert.throws(()=>cli('generate','unknown.json','absent.svg'),err=>err.status===3 && JSON.parse(err.stdout).status==='needs-direct-authoring');
  assert(!fs.existsSync(path.join(dir,'absent.svg')));
- for(const f of ['SKILL.md','GUIDE.md','references/compact.md','references/direct-authoring.md','references/curve-studies.md','references/constructions.md','references/revisions.md']){
+ for(const f of ['SKILL.md','GUIDE.md','references/compact.md','references/direct-authoring.md','references/curve-studies.md','references/constructions.md','references/revisions.md','references/drawings.md','references/sections.md']){
    assert(fs.statSync(path.join(dir,installed,'skills/math-diagrams',f)).size>0);
  }
  assert(fs.readFileSync(path.join(dir,'demo.svg'),'utf8').includes('#315b91'));

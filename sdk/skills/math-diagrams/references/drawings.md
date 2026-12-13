@@ -1,0 +1,50 @@
+# Author a scientific drawing
+
+Use Node 20+ in the SDK directory. Keep the generated SVG and matching JSON. The CLI writes new files exclusively. For example, take a known altitude, check the foot at the far end of the motion, then annotate the midpoint of the base.
+
+```sh
+node generate-cli.cjs studies altitude > triangle.dd
+node generate-cli.cjs sample triangle.dd .5
+node generate-cli.cjs draw triangle.dd a.svg
+node generate-cli.cjs edit a.svg b.svg append 'M=mid(A,B).below.tertiary;labels(M)'
+node generate-cli.cjs edit b.svg c.svg mode animated
+node generate-cli.cjs edit c.svg d.svg theme dark
+node generate-cli.cjs revision-share d.json d.svg editable.svg
+node generate-cli.cjs source editable.svg
+node generate-cli.cjs edit editable.svg e.svg replace '1.8,1.4' '1.6,1.4'
+```
+
+The example below adds a duration to a different source. Use `replace` only when the old text occurs exactly once. Preserve the original on a conflict. An editable export reveals its source, including comments and settings. Integrity verification checks reproducibility, not identity.
+
+```sh
+node generate-cli.cjs draw 'O=(0,0);P=on(O,2,0);vector(O,P);spin(P)' orbit.svg animated
+node generate-cli.cjs edit orbit.svg slow.svg append 'time(8)'
+node generate-cli.cjs frame examples/studies/flight.dd .25 peak.svg
+node generate-cli.cjs gif examples/studies/pendulum.dd pendulum.gif 640 20
+```
+
+## Language
+
+Use one drawing family per file. Write commands on separate lines or separate them with semicolons. Use ordinary decimals, case-sensitive names and earlier references. A hash starts a comment in a 2D study. Limits are 8192 UTF-16 code units, 128 commands, eight simultaneous tracks and four traces. Underlying SDK constraints still apply. Use `expand` to inspect generated data when debugging. It includes track descriptions, so it differs from a standalone SDK input.
+
+| Intention | Forms |
+| --- | --- |
+| Fixed or draggable | `A=(0,0)`, `P=drag(1,2)`, `P=drag(1,2,-3,3,0,4)`. The short box extends 1.5 units in each direction. |
+| Circle or annulus | `P=on(A,2,30)`, `P=ring(A,2,30,1,3)`. Fixed center, initial radius, degrees and optional lower and upper radii. |
+| Derived points | `M=mid(A,B)`, `T=mix(A,B,.25)`, `H=foot(P,A,B)`, `G=centroid(A,B,C)`, `S=sum(A,B)`, `D=diff(A,B)`. Sum and difference use position vectors. |
+| Transformations | `Q=reflect(P,A,B)`, `Q=inverse(P,O,2)`, `Q=rotate(P,60,O)`, `Q=scale(P,2,O)`, `Q=shift(P,1,2)`, `Q=map(P,1,.5,0,1,0,0)`. The matrix is row-major with optional translation. Rotation and scaling default to the origin. |
+| Geometry | `segment(A,B)`, `line(A,B)`, `vector(A,B)`, `circle(O,2)`, `polygon(A,B,C).fill`, `right(A,H,C)`. Place the right-angle marker at H only if the underlying geometry warrants it. |
+| Style and viewport | `.primary`, `.secondary`, `.tertiary`, `.quaternary`, `.ink`, `.muted`, `.grid`, `.warning`. Shapes accept `.dash`. Circles and polygons accept `.fill`. Points accept `.hide` and label sides `.above`, `.below`, `.left`, `.right`. Use `labels(A,B)`, `axes()`, `view(-4,4,-3,3)`. Check moving derived points at the extremes. |
+| Optional readouts | `x(P)`, `y(P)`, `distance(A,B)`, `angle(A,B,C)`, `area(A,B,C)`, `dot(A,B,C,D)`. For dot, use endpoints of two arrows. |
+| Calculus | Start with `tangent(sin,0)`, `normal([0,0,.5],1)` or `secant(cos,-1,1)`. Use sin, cos or coefficients starting with the constant term. Add `domain(-2,2)`, `equation()`, `read(x,slope)` or `move(P,1)`. A secant also has Q. Inputs to the trig functions are radians. |
+| Projection | `project(3,4,1,0)` gives vector and line direction. Optionally add `move(direction,45)` in degrees or `read(length,projection)`. |
+| Space | Use a single [section expression](sections.md), such as `cut(cone(2),-.5).radius`. |
+
+## Motion and delivery
+
+- Use `move(P,2,1)` for a box point, `spin(P)` or `swing(P,60)` for a circle point. The swing angle is relative to the starting angle. Keep the complete trajectory inside the domain.
+- `ellipse(P,2,1)` starts at the right extreme. `wave(P,2,1,2,3)` uses two amplitudes and integer frequencies 1 through 8. `flight(P,3,0,2)` adds a parabolic arc two units above the straight path at its midpoint and retraces it. These are geometric illustrations.
+- `trace(P)` plots a planned path, including for dependent points. A drag leaves that planned path in place. `time(4)` sets loop duration from 0.5 to 30 seconds. Default is six seconds.
+- Static SVG accepts fixed constructions. Interactive constructions require a free point. Open interactive SVG as its own document to use scripts. An image tag shows its poster. Animated SVG loops without JavaScript in compatible viewers. It requires visible motion and constant labels. Omit numeric readouts. Interpolation approximates trajectories between samples.
+- `sample` returns calculated observations at phase 0 through 1. `frame` saves a plain static SVG at that phase. `gif` requires local FFmpeg with librsvg, an even width and 2 through 600 frames. Keep the original .dd file alongside these derivatives.
+- Use a fourth argument after the output mode for a settings JSON file, e.g. `node generate-cli.cjs draw triangle.dd print.svg static examples/settings-technical.json`. Use full JSON for advanced constraints, grouped or linked views and host integration. Existing graph and automaton tools remain separate.

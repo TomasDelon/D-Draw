@@ -2,6 +2,19 @@
 
 Use `cut(sphere(2),1)` or `cut(cylinder(2),1)` for a radius of 2 and a horizontal plane at height 1. The solid is centered at the origin. Cylinder caps are at ±R. Use ordinary decimals with R positive and |h| ≤ R. Append `.radius` only if a radius segment is requested. At the sphere poles the section collapses to a point.
 
+Use `cut(solid(R),h)` with a horizontal plane. The new wireframes use the same height interval. With t = h/R, multiply the following factors by R to obtain the section radius.
+
+| Solid | Radius factor |
+| --- | --- |
+| sphere | √(1 − t²) |
+| cylinder | 1 |
+| cone | (1 − t)/2 |
+| bicone | absolute value of t |
+| paraboloid | √((1 + t)/2) |
+| hyperboloid | √((1 + t²)/2) |
+
+For example, `node generate-cli.cjs sample 'cut(cone(2),0)' 0` gives radius 1 at midheight. These are bounded surfaces of revolution. The plane moves vertically. Rotating the view leaves the cutting plane horizontal.
+
 Run in the SDK directory with unused paths. Default output is interactive SVG. For a still or a six-second, looping, script-free SVG, add the corresponding JSON settings file as the last argument.
 
 ```sh

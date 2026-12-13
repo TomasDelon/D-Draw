@@ -31,9 +31,9 @@ try{
  else if(cmd==='capabilities'){
   const catalog=capabilities();
   if(args[0]==='--brief'){
-   const {modes,compiledFamilies,sections,defaultFormat,profileSchema,registered,configuredAlternatives}=catalog;
+   const {modes,compiledFamilies,drawings,sections,defaultFormat,profileSchema,registered,configuredAlternatives}=catalog;
    console.log(JSON.stringify({
-    modes,compiledFamilies,sections,defaultFormat,profileSchema,
+    modes,compiledFamilies,drawings,sections,defaultFormat,profileSchema,
     registered:registered.map(recipe=>recipe.id),
     configuredAlternatives:configuredAlternatives.map(recipe=>recipe.id)
    }));

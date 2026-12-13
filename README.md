@@ -6,7 +6,16 @@ D Draw keeps the existing package and command names during the beta. From `sdk/`
 
 ## Using D Draw
 
-**Functional beta** — [Author horizontal sections](sdk/skills/math-diagrams/references/sections.md) with `cut(sphere(2),1)`. Export static, interactive or animated SVG and recover editable source. Existing JSON recipes remain available.
+**D Draw Studio beta** supports [compact scientific drawings](sdk/skills/math-diagrams/references/drawings.md) and [six horizontal sections](sdk/skills/math-diagrams/references/sections.md). From the repository's SDK directory run `npm run build:studio`, then open `output/studio/index.html` locally. The single HTML file includes the compiler and 36 studies. No server is needed.
+
+```sh
+node generate-cli.cjs studies altitude > demo.dd
+node generate-cli.cjs draw demo.dd example.svg interactive
+node generate-cli.cjs edit example.svg loop.svg mode animated
+node generate-cli.cjs source loop.svg
+```
+
+Open an interactive SVG as a document. In image mode it shows the initial poster. Animated SVG plays without JavaScript in viewers that support SVG animation. Studio can reopen its own editable exports. Keep the matching SDK build for CLI revisions and keep the .dd file for long-term authoring. Changes made by dragging are temporary.
 
 
 - **Agent with files** — follow the [local skill](sdk/skills/math-diagrams/SKILL.md). Run `node sdk/generate-cli.cjs revision-create vector figure.svg figure.json` from the repository root with unused output names. Keep the JSON for edits. This route needs only Node 20+ for registered recipes.
@@ -26,7 +35,7 @@ node cli.mjs examples/scientific/dense.json
 node cli.mjs examples/scientific/parity.json
 ```
 
-The first four inputs also work as interactive SDK revisions. GIF export requires FFmpeg with librsvg. Static graphs use the checkout and Python 3. The MCP interactive tool still accepts only registered recipe IDs.
+The first four inputs also work as interactive SDK revisions. GIF export requires FFmpeg with librsvg. Static graphs use the checkout and Python 3. The MCP tool `render_interactive` retains its registered IDs. For new work, request `get_study` with `{}`, then `{"key":"altitude"}`. Pass the returned source to `draw_study` with `format` set to `values` for a numerical check or `static`, `interactive` or `animated` for an editable SVG. No paths or arbitrary programs are accepted. SVG resources carry source and settings. Some clients include the entire resource in model context.
 
 ## Earlier examples
 

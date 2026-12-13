@@ -1,7 +1,16 @@
 # Math Diagrams 1.3 development branch
 
 
-**Functional beta** — [Author horizontal sections](skills/math-diagrams/references/sections.md) with `cut(sphere(2),1)`. Export static, interactive or animated SVG and recover editable source. Existing JSON recipes remain available.
+**D Draw Studio beta** supports [compact scientific drawings](skills/math-diagrams/references/drawings.md) and [six horizontal sections](skills/math-diagrams/references/sections.md). From the repository's SDK directory run `npm run build:studio`, then open `output/studio/index.html` locally. The single HTML file includes the compiler and 36 studies. No server is needed.
+
+```sh
+node generate-cli.cjs studies altitude > demo.dd
+node generate-cli.cjs draw demo.dd example.svg interactive
+node generate-cli.cjs edit example.svg loop.svg mode animated
+node generate-cli.cjs source loop.svg
+```
+
+Open an interactive SVG as a document. In image mode it shows the initial poster. Animated SVG plays without JavaScript in viewers that support SVG animation. Studio can reopen its own editable exports. Keep the matching SDK build for CLI revisions and keep the .dd file for long-term authoring. Changes made by dragging are temporary.
 
 The [1.2 validation guide](VALIDATION-1.2.md) covers migration, the test matrix, authoring trials and offline packaging.
 

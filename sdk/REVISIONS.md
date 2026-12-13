@@ -63,8 +63,8 @@ The command `revision-series first.json patches.json final.svg final.json` accep
 
 Each manifest records the SDK version and the selected route. A supplied `auto` setting resolves to `compiled` or `hybrid`. For an unknown family, first use normal automatic generation to obtain a direct authoring request. Keep standalone direct SVG source with its own submission manifest.
 
-## Portable sections
+## Portable drawings
 
-Use [section authoring](skills/math-diagrams/references/sections.md) for examples. The revision API accepts section strings and three SVG modes. The optional shareRevision(manifest, artifact) returns an SVG containing encoded source, settings, SDK version, revision ID and parent ID. recoverRevision(svg) validates regeneration and returns the original artifact and manifest. Verify the original pair before sharing. Only section expressions support these portable copies. The general revision-source command also reads existing revision manifests.
+Use [section authoring](skills/math-diagrams/references/sections.md) for examples. The revision API accepts section strings and [compact studies](skills/math-diagrams/references/drawings.md) in three SVG modes. The optional shareRevision(manifest, artifact) returns an SVG containing encoded source, settings, SDK version, revision ID and parent ID. recoverRevision(svg) validates regeneration and returns the original artifact and manifest. Verify the original pair before sharing. Portable copies support compact source strings. Keep the sidecar for JSON, catalog IDs and compositions. The general revision-source command also reads existing revision manifests.
 
 The compact response contains only the input. Preserve the manifest for rendering options and lineage. Manual edits are never merged. For deterministic revisions keep the exact SDK build and runtime alongside long-lived projects.

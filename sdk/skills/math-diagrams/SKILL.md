@@ -1,22 +1,21 @@
 ---
 name: math-diagrams
-description: Create, edit and verify scientific diagrams with D Draw. Export static, interactive or animated SVG and browser-ready HTML.
+description: Create, edit and verify D Draw scientific illustrations, static and interactive SVG, script-free SVG animation and GIF.
 ---
 
 # D Draw
 
-Use Node 20+ in the SDK directory. Keep the SVG and revision manifest. Use fresh filenames.
+Use Node 20+ from the SDK directory. Keep source. Write to unused names.
 
 ```sh
-node generate-cli.cjs capabilities --brief
-node generate-cli.cjs revision-create 'cut(sphere(2),1)' a.svg a.json
-node generate-cli.cjs revision-source a.json a.svg
+node generate-cli.cjs studies
+node generate-cli.cjs studies altitude
+node generate-cli.cjs draw 'tangent(sin,0);move(P,2)' a.svg animated
+node generate-cli.cjs source a.svg
+node generate-cli.cjs edit a.svg b.svg replace 'move(P,2)' 'move(P,1)'
 ```
 
-- [Sections](references/sections.md) support sphere or cylinder, optional `.radius`, portable source and script-free animation via a final `examples/animated.json` argument.
-- Substitute a registered ID or [compact JSON](references/compact.md) for projections, curves, GIFs or two-view sphere sections.
-- [Edit and verify](references/revisions.md) via patches. Preserve manual changes. Avoid reading full SVGs into context.
-- [Guide](GUIDE.md) covers profiles, constructions, hybrid and direct SVG. Review scripts before execution.
-- Static graphs use `node cli.mjs graph.json` in the full repository. MCP supports registered interactive and static catalog items.
-
-Keep grids, numbers, values and function captions opt-in. Separate quantities with whitespace. Check geometry, interaction, poster and warnings. Report skipped checks.
+- Start with a short [drawing](references/drawings.md) or [3D section](references/sections.md). Reuse a study by key. Inspect the math with `sample`. Request only source for edits. Keep the matching JSON beside each SVG.
+- Use [compact JSON](references/compact.md), registered IDs from `capabilities --brief` or [composition](references/revisions.md) when needed. The [guide](GUIDE.md) covers custom work.
+- In an MCP-only client, call `get_study` with no arguments, then with a key. Pass its text to `draw_study`. Use format `values` for a numerical check and `static`, `interactive` or `animated` for a source-bearing SVG.
+- Keep grids, numbers, values and equations opt-in. Preserve manual edits. Check geometry, warnings, interaction and fallback. Report skipped checks. Never execute an imported SVG to recover its source.
