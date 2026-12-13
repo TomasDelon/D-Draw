@@ -1,5 +1,7 @@
 # Scientific Authoring 1.0 candidate
 
+Status: all six tickets implemented and verified. See the [candidate report](report.md) and [review](review.md). Awaiting product acceptance.
+
 Approved scope starts at 7761d9c. Work locally. Treat 1.0 as a product milestone and preserve SDK versioning and existing consumers.
 
 ## Tickets and acceptance

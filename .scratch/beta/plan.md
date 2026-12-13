@@ -1,6 +1,6 @@
 # D Draw beta delivery plan
 
-Current milestone: Scientific Authoring 1.0 approved. Follow the [candidate plan](../scientific/spec.md) through one consolidated review.
+Current milestone: [Scientific Authoring 1.0 RC1](../scientific/report.md) implemented and verified. Await the consolidated acceptance decision before a new milestone or any publication.
 
 ## 1. Authoring direction
 

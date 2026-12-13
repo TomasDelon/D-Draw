@@ -101,3 +101,5 @@ acc8524a2369716fb8b53e1152c97d5ea458c893fa44b4dc61247aa638b12a55  D-Draw-Scienti
 737eb7cd38356fc638c7c3b3a3673dff89ef89b9f01b4b23fd56042326f2592f  index.html
 2b98ea9c5228ad877a3082a6ebb58b7edfc2a27cf48eac16649b078589e976d5  D-Draw-100-GIFs.zip
 ```
+
+The [verified SDK receipt](verified.json) binds the shipped source to the tested output. The [full regression results](sdk-results.json) cover 109 engine checks and the 120-example legacy gallery in each engine. All checksums for the 13 SDK distribution files passed. Rebuilding the extracted 387-file source set with TypeScript 5.8.3 reproduced the shipped editor byte for byte. Historical evidence remains in place. The complete [local Git bundle](../../output/rc/D-Draw-Scientific-1.0-rc1.bundle) includes development history and checks. Generated downloads are separate.
