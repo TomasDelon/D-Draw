@@ -1,4 +1,5 @@
 // Local MCP over newline-delimited JSON-RPC. Only named, trusted drawings run.
+import sdk from './sdk/generation.cjs';
 import { once } from 'node:events';
 import { list, draw } from './catalog.mjs';
 import { png } from './raster.mjs';
@@ -26,6 +27,10 @@ const tools = [
     id, props: { type: 'object', description: 'Only the keys from get_example. Omitted values use the original defaults.' },
     theme: { ...choices('light', 'dark', 'inherit'), default: 'light' },
     format: { ...choices('png', 'svg'), default: 'png' }, width: { ...integer(320, 2080), default: 1040 },
+  }, ['id']),
+  tool('render_interactive', 'Return a standalone scripted SVG from a D Draw recipe. Open as a browser document for interaction.', {
+    id: choices(...sdk.capabilities().registered.map(recipe => recipe.id)),
+    theme: { ...choices('light', 'dark'), default: 'light' },
   }, ['id']),
 ];
 
@@ -64,6 +69,14 @@ async function call({ name, arguments: args = {} }) {
   validate(args, spec.inputSchema.properties, spec.inputSchema.required);
   if (name === 'get_component') return [text(describeComponent(args.name))];
   if (name === 'search_examples') return [text(search(args))];
+  if (name === 'render_interactive') {
+    const { id, theme = 'light' } = args;
+    const { svg } = sdk.generateDiagram(id, { mode: 'compiled', theme });
+    return [{ type: 'resource', annotations: { audience: ['user'] }, resource: {
+      uri: 'math-diagrams://interactive/' + encodeURIComponent(id) + '.svg?theme=' + theme,
+      mimeType: 'image/svg+xml', text: svg,
+    } }];
+  }
   const item = entries.get(args.id);
   if (!item) throw Error('Unknown id. Use search_examples to find an illustration.');
   if (name === 'get_example') return [text(item)];

@@ -13,3 +13,11 @@ From sdk/ run `node test-package.cjs`, `npm run test:diagnostics` and `npm run t
 Node 24.24.0 with local FFmpeg passed 202/203 root tests. Only orthogonal-projection differed in a separate scan of all 68 reference hashes. Node 22.23.5 produced the same mismatch before edits. Preserve the reference and investigate the difference. Browser interaction, cross-platform visual equivalence and independent review remain open. The Pocock starter bundle was absent, so these checks were run directly.
 
 Static graphs use the root GraphFigure API in docs/SCIENTIFIC-CONNECTIVITY.md. They are outside the portable recipe registry. Next measure how much input is needed for an editable graph using the existing renderer and shared profile.
+
+## Local skill and optional MCP adapter
+
+Use the CLI by default. Codex CLI 0.177.3 returned one enabled math-diagrams skill from the SDK via skills/list in the checkout. This checks discovery only. The skill entry fell from 1,415 to 329 o200k_base tokens compared with 8b0c83f. The guide loads separately. The offline npm consumer test passed with zero runtime npm dependencies.
+
+The stdio test failed on the missing tool before implementation, then passed with local FFmpeg. A separate Node 24.24.0 comparison checked all 28 IDs × two themes byte-for-byte against generateDiagram. A vector SVG also matched revision-create. The user audience annotation is a hint. Actual client context usage remains unmeasured.
+
+Chromium 149.0.7827.0 on Linux arm64 with Python Playwright 1.61.0 passed test-portable-browser.py integration and matrix in light and dark (30 diagrams and 112 presets each, no reported network requests or page errors). This exercises the existing host and compiled fixtures. No new in-browser compiler. Firefox, WebKit and automatic agent invocation were not exercised in this run.

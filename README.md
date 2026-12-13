@@ -4,6 +4,14 @@ D Draw keeps the existing package and command names during the beta. From `sdk/`
 
 **[Portable SDK 1.3 development](sdk/README.md)** · [AI authoring skill](sdk/skills/math-diagrams/SKILL.md) · [Browser tests and limits](sdk/RELEASE.md)
 
+## Using D Draw
+
+- **Agent with files** — follow the [local skill](sdk/skills/math-diagrams/SKILL.md). Run `node sdk/generate-cli.cjs revision-create vector figure.svg figure.json` from the repository root with unused output names. Keep the JSON for edits. This route needs only Node 20+ for registered recipes.
+- **Browser** — open the compiled SVG as a document, or embed it with [mountDiagram](sdk/host.mjs). An image tag displays the static poster. Compile in Node and reuse the artifact offline.
+- **MCP-only client** — point its stdio launcher at `node` with the absolute path to `server.mjs` as its argument. Call `render_interactive` with `{"id":"vector"}` and optionally `"theme":"dark"`. The tool schema lists the registered IDs. Save the returned SVG resource as a document. The resource is marked for the user, but clients may still forward the entire SVG to the model. This adapter returns no revision manifest. The existing `render_diagram` uses a separate static catalog.
+
+## Earlier examples
+
 Start in `sdk/` to create a single interactive SVG, use a design profile, or build the offline gallery with `npm run gallery`. The material below documents earlier work.
 
 For graph drawings, see [scientific connectivity](docs/SCIENTIFIC-CONNECTIVITY.md). The root JavaScript library provides the graph API and routes static SVGs through the SDK direct validator. Run `node checks/scientific-connectivity.mjs` and open `output/scientific-connectivity/connectivity.html` to inspect all 13 models offline.

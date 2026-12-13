@@ -1,4 +1,5 @@
 import test from 'node:test';
+import sdk from '../sdk/generation.cjs';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -35,7 +36,19 @@ test('MCP client discovers, adjusts and exports real diagrams via stdio', { time
   assert.ok(init.capabilities.tools);
   send({ method: 'notifications/initialized' });
   const { tools } = await request('tools/list');
-  assert.deepEqual(tools.map(x => x.name), ['get_component', 'search_examples', 'get_example', 'render_diagram']);
+  assert.deepEqual(tools.map(x => x.name), ['get_component', 'search_examples', 'get_example', 'render_diagram', 'render_interactive']);
+  const interactive = tools.find(t => t.name === 'render_interactive');
+  assert.deepEqual(interactive.inputSchema.properties.id.enum, sdk.capabilities().registered.map(r => r.id));
+  for (const args of [{ id: 'vector' }, { id: 'turn', theme: 'dark' }]) {
+    const result = await first('render_interactive', args);
+    assert.equal(result.type, 'resource');
+    assert.deepEqual(result.annotations.audience, ['user']);
+    assert.equal(result.resource.mimeType, 'image/svg+xml');
+    assert.equal(result.resource.text, sdk.generateDiagram(args.id, { theme: args.theme ?? 'light' }).svg);
+    assert.match(result.resource.text, /<script /);
+  }
+  for (const args of [{}, { id: 'unknown' }, { id: 'turn', theme: 'invalid' }, { id: 'turn', path: 'file.svg' }])
+    assert.equal((await call('render_interactive', args)).isError, true);
   const ref=JSON.parse((await first('get_component',{name:'ParaboloidSectionStudy'})).text);assert.equal(ref.dimension,'3D');assert.match(ref.signature,/ParaboloidSectionStudy/);
   const newFigure=await first('render_diagram',{id:'riemann-study',props:{n:12,method:'right'},format:'svg'});assert.match(newFigure.resource.text,/S_\{12\}/);
   const matches = JSON.parse((await first('search_examples', { dimension: 3, query: 'TORUS' })).text).matches;
