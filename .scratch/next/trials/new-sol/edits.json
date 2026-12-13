@@ -1,0 +1,68 @@
+{
+  "R01": [
+    "replace",
+    "C=(2,4)",
+    "C=(4,4)"
+  ],
+  "R02": [
+    "append",
+    "segment(P,H).secondary.dash"
+  ],
+  "R03": [
+    "replace",
+    "A=(0,0).hide;B=(6,0).hide;P=slide(A,B,0);M=mid(A,P).hide;N=shift(M,0,1).hide;segment(A,B).muted;line(M,N).secondary;labels(P);move(P,6,0);view(-.8,6.8,-2,2)",
+    "A=(0,0).hide;B=(4,0).hide;P=slide(A,B,0);M=mid(A,P).hide;N=shift(M,0,1).hide;segment(A,B).muted;line(M,N).secondary;labels(P);move(P,4,0);view(-.8,6.8,-2,2)"
+  ],
+  "R04": [
+    "replace",
+    "O=(0,0);Q=(6,0);circle(O,5).primary;circle(Q,5).secondary;I=intersect(O,5,Q,5,1).tertiary.above;J=intersect(O,5,Q,5,-1).tertiary.below;labels(O,Q,I,J);view(-5.8,11.8,-5.8,5.8)",
+    "O=(0,0);Q=(6,0);circle(O,5).primary;circle(Q,3).secondary;I=intersect(O,5,Q,3,1).tertiary.above;J=intersect(O,5,Q,3,-1).tertiary.below;labels(O,Q,I,J);view(-5.8,11.8,-5.8,5.8)"
+  ],
+  "R05": [
+    "replace",
+    "arc(O,1,0,180)",
+    "arc(O,1,30,120)"
+  ],
+  "R06": [
+    "replace",
+    "C=(0,3)",
+    "C=(0,6)"
+  ],
+  "R07": [
+    "replace",
+    "A=(0,1).hide;B=(-1,-1).left.primary;C=(0,4).hide;D=(-1,5).left.secondary;I=meet(A,B,C,D).tertiary;axes();line(A,B).primary;line(C,D).secondary;label(B,y_equals_2x_plus_1);label(D,y_equals_4_minus_x);labels(I);view(-4,6,-3,10)",
+    "A=(0,1).hide;B=(-1,-1).left.primary;C=(0,7).hide;D=(-1,8).left.secondary;I=meet(A,B,C,D).tertiary;axes();line(A,B).primary;line(C,D).secondary;label(B,y_equals_2x_plus_1);label(D,y_equals_7_minus_x);labels(I);view(-4,6,-3,10)"
+  ],
+  "R08": [
+    "append",
+    "F=(2,2,-2).hide;segment(A,F).secondary"
+  ],
+  "R09": [
+    "append",
+    "O=(0,0,0).hide;C=foot(O,H);label(C,Center)"
+  ],
+  "R11": [
+    "append",
+    "M=mid(A,G);label(M,Seven)"
+  ],
+  "R13": [
+    "append",
+    "M=(0,-2,0);segment(A,M).secondary;label(M,Midpoint)"
+  ],
+  "R16": [
+    "append",
+    "D=map(U,0,0,1,0,1,0).hide;T=translate(P,O,D).hide;line(P,T).tertiary"
+  ],
+  "R17": [
+    "append",
+    "label(M,xMinus1_y2);label(N,x1_yMinus2)"
+  ],
+  "R18": [
+    "append",
+    "K=(.55,.43).tertiary;label(K,OneSixth)"
+  ],
+  "R20": [
+    "append",
+    "A=(-1,2).secondary;B=(3,2).secondary;line(A,B).secondary.dash"
+  ]
+}

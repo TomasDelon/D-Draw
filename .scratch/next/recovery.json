@@ -1,0 +1,44 @@
+[
+  {
+    "key": "case-47",
+    "format": "animated-svg",
+    "reference": {
+      "sharedBytes": 162999,
+      "medianMs": 63.911403000000064,
+      "p95Ms": 74.636258
+    },
+    "release": {
+      "sharedBytes": 18777,
+      "medianMs": 50.49041500000021,
+      "p95Ms": 57.786493000000064
+    }
+  },
+  {
+    "key": "case-07",
+    "format": "interactive-svg",
+    "reference": {
+      "sharedBytes": 32586,
+      "medianMs": 6.1483109999999215,
+      "p95Ms": 8.769523999999365
+    },
+    "release": {
+      "sharedBytes": 32586,
+      "medianMs": 6.055591000000277,
+      "p95Ms": 8.543684000000212
+    }
+  },
+  {
+    "key": "case-37",
+    "format": "static-svg",
+    "reference": {
+      "sharedBytes": 3529,
+      "medianMs": 1.1148059999995894,
+      "p95Ms": 1.483607999999549
+    },
+    "release": {
+      "sharedBytes": 3529,
+      "medianMs": 1.1467259999999442,
+      "p95Ms": 3.0458550000003015
+    }
+  }
+]

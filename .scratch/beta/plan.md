@@ -1,6 +1,6 @@
 # D Draw beta delivery plan
 
-Tomás approved [2.0](../v2/report.md) as the reference and the [whole development cycle](../next/plan.md). Continue across checkpoints A through D. Use Sol or Terra for every subagent. Astra coordinates. No external publication.
+Tomás approved [2.0](../v2/report.md) as the reference and the [whole development cycle](../next/plan.md). Checkpoints A through D have a [local evaluation and a pending product decision](../next/report.md). Keep the 2.0 reference in place. Use Sol or Terra for every subagent. Astra coordinates. No external publication.
 
 ## 1. Authoring direction
 

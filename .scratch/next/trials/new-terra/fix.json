@@ -1,0 +1,7 @@
+{
+  "R22": "O=(0,0);A=(3,0);B=(3,4);vectors(O,A,B);vector(O,B).tertiary;label(A,Three_m);label(B,Four_m);view(-1,5,-1,5)",
+  "R25": "O=(0,0);E=(6,0);W=(-8,0);R=(-2,0);vector(O,E).primary;vector(O,W).secondary;vector(O,R).tertiary;label(E,Six_N);label(W,Eight_N);label(R,Two_N);view(-9,7,-2,2)",
+  "R26": "A=(-2,0).hide;B=(2,0).hide;P=slide(A,B,.5);O=(0,0).hide;F=scale(P,-2,O).hide;Q=sum(P,F).hide;W=(-4,0).hide;U=mix(W,P,.2).hide;V=mix(W,P,.4).hide;X=mix(W,P,.6).hide;Y=mix(W,P,.8).hide;U1=shift(U,0,.4).hide;V1=shift(V,0,-.4).hide;X1=shift(X,0,.4).hide;Y1=shift(Y,0,-.4).hide;path(W,U1,V1,X1,Y1,P).secondary;circle(P,.2).fill;vector(P,Q).primary;view(-5,5,-2,2)",
+  "R35": "data()\nscatter()\nx(\"x\",\"\",0,5)\ny(\"y\",\"\",0,9)\nrow(1,3)\nrow(2,5)\nrow(3,4)\nrow(4,8)",
+  "R40": "data()\ndots()\nx(\"Value\",\"\",0,10)\nvalues(2,4,4,6,9)"
+}

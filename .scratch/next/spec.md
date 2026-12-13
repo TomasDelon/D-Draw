@@ -1,6 +1,6 @@
 # Scientific authoring cycle
 
-Status: ready-for-agent
+Status: ready-for-human
 
 ## Problem statement
 
@@ -21,10 +21,10 @@ Follow the [approved plan](plan.md) and its four internal checkpoints. Use the e
 7. As a reader, I want to make diagrams readable throughout motion so that I can follow labels without jumps.
 8. As a reader, I want to improve spatial views so that I can see either side of the plane.
 9. As a reader, I want to match output modes so that the same state means the same thing in each viewer.
-10. As a creator, I want to compact automata so that my two-state example is legible.
-11. As a creator, I want to connectivity and diagrams so that I can revise edges independently.
+10. As a creator, I want to draw compact automata so that my two-state example is legible.
+11. As a creator, I want to draw networks so that I can revise edges independently.
 12. As a creator, I want to calculus and physics so that I can demonstrate changing relationships.
-13. As a creator, I want to data and statistics so that I can verify values and units.
+13. As a creator, I want to plot observations and distributions so that I can verify values and units.
 14. As a creator, I want to reuse appearance and composition so that a collection shares its design.
 15. As a creator, I want to retrieve only what is needed so that the model reads only relevant examples.
 16. As a creator, I want to personalize existing work so that another author can recover and revise the source.

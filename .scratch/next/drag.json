@@ -1,0 +1,47 @@
+[
+  {
+    "study": "case-07",
+    "reference": {
+      "n": 268,
+      "median": 16.7,
+      "p95": 16.8,
+      "max": 16.8
+    },
+    "release": {
+      "n": 265,
+      "median": 16.7,
+      "p95": 16.8,
+      "max": 16.8
+    }
+  },
+  {
+    "study": "altitude",
+    "reference": {
+      "n": 264,
+      "median": 16.7,
+      "p95": 16.7,
+      "max": 16.8
+    },
+    "release": {
+      "n": 266,
+      "median": 16.7,
+      "p95": 16.7,
+      "max": 16.8
+    }
+  },
+  {
+    "study": "case-47",
+    "reference": {
+      "n": 265,
+      "median": 16.7,
+      "p95": 16.7,
+      "max": 16.8
+    },
+    "release": {
+      "n": 264,
+      "median": 16.7,
+      "p95": 16.7,
+      "max": 16.8
+    }
+  }
+]

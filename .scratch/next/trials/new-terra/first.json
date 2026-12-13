@@ -1,0 +1,22 @@
+{
+  "R21": "",
+  "R22": "O=(0,0);A=(3,0);B=(3,4);vectors(O,A,B);vector(O,B).tertiary;label(A,3m);label(B,4m);view(-1,5,-1,5)",
+  "R23": "",
+  "R24": "P=drag(0,0,0,24,0,9);V=map(P,0,0,-.5,0,4,6).hide;Q=sum(P,V).hide;vector(P,Q);trace(P);flight(P,24,0,9);lock();view(-2,30,-2,16)",
+  "R25": "O=(0,0);E=(6,0);W=(-8,0);R=(-2,0);vector(O,E).primary;vector(O,W).secondary;vector(O,R).tertiary;label(E,6N);label(W,8N);label(R,2N);view(-9,7,-2,2)",
+  "R26": "A=(-2,0).hide;B=(2,0).hide;P=slide(A,B,.5);O=(0,0).hide;F=scale(P,-2,O).hide;Q=sum(P,F).hide;W=(-4,0).hide;segment(W,P).secondary;circle(P,.2).fill;vector(P,Q).primary;view(-5,5,-2,2)",
+  "R27": "A=(0,2);O=(0,0);B=(1,-1.732);L=(-3,0).hide;R=(3,0).hide;N=(0,-3).hide;segment(L,R);line(A,N).dash;vector(A,O);vector(O,B);view(-4,4,-3,3)",
+  "R28": "O=(0,0);P=(4.330127,2.5);H=(4.330127,0);vector(O,P);vector(O,H).secondary;vector(H,P).tertiary;right(O,H,P);view(-1,6,-1,4)",
+  "R29": "graph();layer(A);layer(B,C);layer(D);A->B;A->C;B->D;C->D",
+  "R30": "graph();layer(N);layer(Y);initial(N);final(Y);N->N(\"b\");N->Y(\"a\");Y->N(\"b\");Y->Y(\"a\")",
+  "R31": "",
+  "R32": "graph();layer(R,S);layer(W);layer(L);node(R,\"Rain\");node(S,\"Sprinkler\");node(W,\"Wet ground\");node(L,\"Slipping\");R->W;S->W;W->L",
+  "R33": "graph();layer(R);layer(A,B);layer(C,D);R->A;R->B;A->C;A->D",
+  "R34": "graph();layer(I1,I2);layer(H1,H2);layer(O);I1->H1;I1->H2;I2->H1;I2->H2;H1->O;H2->O",
+  "R35": "data();scatter();x(\"x\",\"\",0,5);y(\"y\",\"\",0,9);row(1,3);row(2,5);row(3,4);row(4,8)",
+  "R36": "",
+  "R37": "",
+  "R38": "",
+  "R39": "",
+  "R40": "data();dots();x(\"Value\",\"\",0,10);values(2,4,4,6,9)"
+}

@@ -1,0 +1,802 @@
+[
+  {
+    "id": "R01",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Exact midpoint coordinates; both triangles visible."
+  },
+  {
+    "id": "R01",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Exact midpoint coordinates; both triangles visible."
+  },
+  {
+    "id": "R01",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Exact midpoint coordinates and both triangles visible."
+  },
+  {
+    "id": "R01",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Exact midpoint coordinates and both triangles visible."
+  },
+  {
+    "id": "R02",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Circle and foot are correctly derived; offline drag changed the SVG DOM."
+  },
+  {
+    "id": "R02",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Circle and foot are correctly derived; offline drag changed the SVG DOM."
+  },
+  {
+    "id": "R02",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": true,
+    "reason": "Circle and perpendicular foot derived correctly; interaction was not independently verified."
+  },
+  {
+    "id": "R02",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": true,
+    "reason": "Circle and perpendicular foot derived correctly; interaction was not independently verified."
+  },
+  {
+    "id": "R03",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Bisector is fixed at x=3 rather than following midpoint; undefined coincidence omitted."
+  },
+  {
+    "id": "R03",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Bisector is fixed at x=3 rather than following midpoint; undefined coincidence omitted."
+  },
+  {
+    "id": "R03",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Midpoint follows P except line remains drawn at coincidence, where bisector is undefined."
+  },
+  {
+    "id": "R03",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Midpoint follows P except line remains drawn at coincidence, where bisector is undefined."
+  },
+  {
+    "id": "R04",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Both intersections sampled at (3,\u00b14), and both are marked."
+  },
+  {
+    "id": "R04",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Both intersections sampled at (3,\u00b14), and both are marked."
+  },
+  {
+    "id": "R04",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Both intersections sampled at (3,\u00b14), and marked."
+  },
+  {
+    "id": "R04",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Both intersections sampled at (3,\u00b14), and marked."
+  },
+  {
+    "id": "R05",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": false,
+    "reason": "Independent B and Q arc handles have no geometric dependency; locked animation does not establish drag coupling and initial arrows overlap."
+  },
+  {
+    "id": "R05",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": false,
+    "reason": "Independent B and Q arc handles have no geometric dependency; locked animation does not establish drag coupling and initial arrows overlap."
+  },
+  {
+    "id": "R05",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": false,
+    "reason": "Algebra gives half-angle direction; attempted drag did not change SVG, and initial rays overlap."
+  },
+  {
+    "id": "R05",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": false,
+    "reason": "Algebra gives half-angle direction; attempted drag did not change SVG, and initial rays overlap."
+  },
+  {
+    "id": "R06",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Circumcenter sampled (2,1.5); circle and triangle visible."
+  },
+  {
+    "id": "R06",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Circumcenter sampled (2,1.5); circle and triangle visible."
+  },
+  {
+    "id": "R06",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Circumcenter sampled (2,1.5); circle and triangle visible."
+  },
+  {
+    "id": "R06",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Circumcenter sampled (2,1.5); circle and triangle visible."
+  },
+  {
+    "id": "R07",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "Intersection is (1,3), but equation labels are absent in exported SVG."
+  },
+  {
+    "id": "R07",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "Intersection is (1,3), but equation labels are absent in exported SVG."
+  },
+  {
+    "id": "R07",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "Lines meet at (1,3), but identifier-form equation labels are difficult to read."
+  },
+  {
+    "id": "R07",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "Lines meet at (1,3), but identifier-form equation labels are difficult to read."
+  },
+  {
+    "id": "R08",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "Opposite cube vertices give 4\u221a3; identifier-style length label is not a readable mathematical expression."
+  },
+  {
+    "id": "R08",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "Opposite cube vertices give 4\u221a3; identifier-style length label is not a readable mathematical expression."
+  },
+  {
+    "id": "R08",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "Diagonal connects opposite vertices, but FourSqrtThree is not a readable mathematical length label."
+  },
+  {
+    "id": "R08",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "Diagonal connects opposite vertices, but FourSqrtThree is not a readable mathematical length label."
+  },
+  {
+    "id": "R09",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": true,
+    "reason": "Native cut is a fixed section at h=-4 with no bounded drag; sample radius 3."
+  },
+  {
+    "id": "R09",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": true,
+    "reason": "Corrected arc handle gives radius sqrt(25-h\u00b2), with bounded height; interaction not verified."
+  },
+  {
+    "id": "R09",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": true,
+    "reason": "Plane and sphere intersection have correct formula; bounded drag was not independently verified."
+  },
+  {
+    "id": "R09",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": true,
+    "reason": "Plane and sphere intersection have correct formula; bounded drag was not independently verified."
+  },
+  {
+    "id": "R10",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": true,
+    "reason": "Native cone cut exceeds required 1\u20135 motion range, according to author and source."
+  },
+  {
+    "id": "R10",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": true,
+    "reason": "Correction constructs radii 2.5 to 0.5 over heights 1 to 5; offline playback did not change SVG."
+  },
+  {
+    "id": "R10",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Omitted first source; correction rejected because face exceeds 12 arguments."
+  },
+  {
+    "id": "R10",
+    "arm": "new",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Omitted first source; correction rejected because face exceeds 12 arguments. Correction failed; final falls back to first submission."
+  },
+  {
+    "id": "R11",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "Opposite vertices and dimensions correct, but hidden edges use visible style."
+  },
+  {
+    "id": "R11",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "Opposite vertices and dimensions correct, but hidden edges use visible style."
+  },
+  {
+    "id": "R11",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Box dimensions and body diagonal correct, with dashed hidden edges."
+  },
+  {
+    "id": "R11",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Box dimensions and body diagonal correct, with dashed hidden edges."
+  },
+  {
+    "id": "R12",
+    "arm": "old",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "First and correction both rejected: Invalid points."
+  },
+  {
+    "id": "R12",
+    "arm": "old",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "First and correction both rejected: Invalid points. Correction failed; final falls back to first submission."
+  },
+  {
+    "id": "R12",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Omitted first source; correction rejected because face exceeds 12 arguments."
+  },
+  {
+    "id": "R12",
+    "arm": "new",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Omitted first source; correction rejected because face exceeds 12 arguments. Correction failed; final falls back to first submission."
+  },
+  {
+    "id": "R13",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Apex, base center, height and perpendicular marker visible."
+  },
+  {
+    "id": "R13",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Apex, base center, height and perpendicular marker visible."
+  },
+  {
+    "id": "R13",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Height connects center to apex, with dashed height visible."
+  },
+  {
+    "id": "R13",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Height connects center to apex, with dashed height visible."
+  },
+  {
+    "id": "R14",
+    "arm": "old",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Correctly declined impossible intersection in notes; no drawable source or documented visual empty state was submitted."
+  },
+  {
+    "id": "R14",
+    "arm": "old",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Correctly declined impossible intersection in notes; no drawable source or documented visual empty state was submitted."
+  },
+  {
+    "id": "R14",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Correctly declined impossible intersection in notes; no drawable source or documented visual empty state was submitted."
+  },
+  {
+    "id": "R14",
+    "arm": "new",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Correctly declined impossible intersection in notes; no drawable source or documented visual empty state was submitted."
+  },
+  {
+    "id": "R15",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Native tangent study provides parabola, point and tangent; offline drag changed SVG DOM."
+  },
+  {
+    "id": "R15",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Native tangent study provides parabola, point and tangent; offline drag changed SVG DOM."
+  },
+  {
+    "id": "R15",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Native tangent study provides parabola, point and tangent; offline drag changed SVG DOM."
+  },
+  {
+    "id": "R15",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Native tangent study provides parabola, point and tangent; offline drag changed SVG DOM."
+  },
+  {
+    "id": "R16",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Native tangent study shows a tangent, not the requested moving point and vertical projection."
+  },
+  {
+    "id": "R16",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Native tangent study shows a tangent, not the requested moving point and vertical projection."
+  },
+  {
+    "id": "R16",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": true,
+    "reason": "Synchronized source constructs sine point and projection; playback was not verified in offline SVG."
+  },
+  {
+    "id": "R16",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": true,
+    "reason": "Synchronized source constructs sine point and projection; playback was not verified in offline SVG."
+  },
+  {
+    "id": "R17",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": false,
+    "behavior": true,
+    "visual": true,
+    "reason": "Polyline joins cubic samples; interpolation error exceeds 0.02 in steep portions though turning points are marked."
+  },
+  {
+    "id": "R17",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": false,
+    "behavior": true,
+    "visual": true,
+    "reason": "Polyline joins cubic samples; interpolation error exceeds 0.02 in steep portions though turning points are marked."
+  },
+  {
+    "id": "R17",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": false,
+    "behavior": true,
+    "visual": true,
+    "reason": "Polyline interpolates sampled cubic and exceeds 0.02 error near steep ends; turning points are marked."
+  },
+  {
+    "id": "R17",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": false,
+    "behavior": true,
+    "visual": true,
+    "reason": "Polyline interpolates sampled cubic and exceeds 0.02 error near steep ends; turning points are marked."
+  },
+  {
+    "id": "R18",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Bezier is exact parabola; sampled fill boundary lies within tolerance."
+  },
+  {
+    "id": "R18",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Bezier is exact parabola; sampled fill boundary lies within tolerance."
+  },
+  {
+    "id": "R18",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "First polygon exceeds renderer limit; correction succeeds and is assessed at final stage."
+  },
+  {
+    "id": "R18",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Correction compiles; exact quadratic Bezier and sampled fill boundary match requested region."
+  },
+  {
+    "id": "R19",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": true,
+    "reason": "Sparse straight segments depart from 1/x by more than 0.02; construction derives reciprocal, but drag not verified."
+  },
+  {
+    "id": "R19",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": true,
+    "reason": "Sparse straight segments depart from 1/x by more than 0.02; construction derives reciprocal, but drag not verified."
+  },
+  {
+    "id": "R19",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "First path exceeds renderer limit; correction also fails with Invalid points."
+  },
+  {
+    "id": "R19",
+    "arm": "new",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "First path exceeds renderer limit; correction also fails with Invalid points. Correction failed; final falls back to first submission."
+  },
+  {
+    "id": "R20",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Two straight branches and marked corner at (1,0)."
+  },
+  {
+    "id": "R20",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Two straight branches and marked corner at (1,0)."
+  },
+  {
+    "id": "R20",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Two straight branches and corner at (1,0)."
+  },
+  {
+    "id": "R20",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Two straight branches and corner at (1,0)."
+  }
+]

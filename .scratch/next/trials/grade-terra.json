@@ -1,0 +1,802 @@
+[
+  {
+    "id": "R21",
+    "arm": "old",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. The tangent at x=2 is undefined and the author correctly says so in notes, but submits no plot; the x=3 follow-up is omitted."
+  },
+  {
+    "id": "R22",
+    "arm": "old",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Drawing line 1: Expected a short label identifier. Head-to-tail displacements have coordinates (3,0) and (0,4); final resultant is labeled 5 m."
+  },
+  {
+    "id": "R23",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Reflection is symmetric but begins at 20 degrees rather than the specified 45 degrees; final reflected-angle arc is missing."
+  },
+  {
+    "id": "R24",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Parabola and velocity map are correct during the forward leg, but animation retraces, adding an unrequested return leg; playback behavior not fully verified."
+  },
+  {
+    "id": "R25",
+    "arm": "old",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Drawing line 1: Expected a short label identifier. Forces share tails; final must change westward force and resultant to eastward 2 N."
+  },
+  {
+    "id": "R26",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": false,
+    "reason": "The force is proportional to -2x; final force formula label is missing. Drag evidence is inconclusive."
+  },
+  {
+    "id": "R27",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Vertical incident ray and transmitted ray are at the requested angles to the normal."
+  },
+  {
+    "id": "R28",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Component coordinates match the requested angle; final viewport excludes the new endpoint."
+  },
+  {
+    "id": "R29",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The directed graph edges match the requested topology and reversal."
+  },
+  {
+    "id": "R30",
+    "arm": "old",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. Two-state transitions and accepting rings match the specified machine and edit."
+  },
+  {
+    "id": "R31",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "The source binds triangle edges to draggable vertices and final adds C\u2013D; generic browser drag did not verify every vertex."
+  },
+  {
+    "id": "R32",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The directed causal graph has the requested arrows and keeps Sprinkler after removal."
+  },
+  {
+    "id": "R33",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The directed tree has the requested parent-child edges and final adds B\u2013E."
+  },
+  {
+    "id": "R34",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The layered graph has six directed edges initially and removes I2\u2013H1 in the final."
+  },
+  {
+    "id": "R35",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "The four source points have the requested coordinates, but axes lack x/y labels and numeric scale."
+  },
+  {
+    "id": "R36",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "The source makes line marks at the correct heights, not bars."
+  },
+  {
+    "id": "R37",
+    "arm": "old",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. The corrected source has five positions and an adjustable point, but dots have no numbered scale; final mean label appears at the baseline. Drag and changing mean were not verified."
+  },
+  {
+    "id": "R38",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "Coordinates and gap are correct, but required axis labels and numeric scale are missing."
+  },
+  {
+    "id": "R39",
+    "arm": "old",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown generation mode or format. The author submits no animated trajectory or follow-up highlight."
+  },
+  {
+    "id": "R40",
+    "arm": "old",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "Source uses vertical stacking for duplicate value 4 and median at x=4, but the plot lacks a numbered scale."
+  },
+  {
+    "id": "R21",
+    "arm": "old",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. The tangent at x=2 is undefined and the author correctly says so in notes, but submits no plot; the x=3 follow-up is omitted."
+  },
+  {
+    "id": "R22",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Head-to-tail displacements have coordinates (3,0) and (0,4); final resultant is labeled 5 m."
+  },
+  {
+    "id": "R23",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Reflection is symmetric but begins at 20 degrees rather than the specified 45 degrees; final reflected-angle arc is missing."
+  },
+  {
+    "id": "R24",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Parabola and velocity map are correct during the forward leg, but animation retraces, adding an unrequested return leg; playback behavior not fully verified."
+  },
+  {
+    "id": "R25",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Forces share tails; final must change westward force and resultant to eastward 2 N. The edit was omitted, leaving the original westward force and resultant."
+  },
+  {
+    "id": "R26",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "The force is proportional to -2x; final force formula label is missing. Drag evidence is inconclusive. No requested F=-2x label was added."
+  },
+  {
+    "id": "R27",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Vertical incident ray and transmitted ray are at the requested angles to the normal."
+  },
+  {
+    "id": "R28",
+    "arm": "old",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Initial point outside viewport: P. Component coordinates match the requested angle; final viewport excludes the new endpoint."
+  },
+  {
+    "id": "R29",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The directed graph edges match the requested topology and reversal."
+  },
+  {
+    "id": "R30",
+    "arm": "old",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. Two-state transitions and accepting rings match the specified machine and edit."
+  },
+  {
+    "id": "R31",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": false,
+    "reason": "The source binds triangle edges to draggable vertices and final adds C\u2013D; generic browser drag did not verify every vertex. The browser drag attempt did not establish displacement of the added vertex."
+  },
+  {
+    "id": "R32",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The directed causal graph has the requested arrows and keeps Sprinkler after removal."
+  },
+  {
+    "id": "R33",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The directed tree has the requested parent-child edges and final adds B\u2013E."
+  },
+  {
+    "id": "R34",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The layered graph has six directed edges initially and removes I2\u2013H1 in the final."
+  },
+  {
+    "id": "R35",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "The four source points have the requested coordinates, but axes lack x/y labels and numeric scale."
+  },
+  {
+    "id": "R36",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The first source uses thin lines rather than bars; corrected final uses filled polygons on a common zero baseline."
+  },
+  {
+    "id": "R37",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "The corrected source has five positions and an adjustable point, but dots have no numbered scale; final mean label appears at the baseline. Drag and changing mean were not verified."
+  },
+  {
+    "id": "R38",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "The points and adjacent line segments preserve the gap initially and fill it in the final; axis labels are absent initially and final lacks numeric scale."
+  },
+  {
+    "id": "R39",
+    "arm": "old",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown generation mode or format. The author submits no animated trajectory or follow-up highlight."
+  },
+  {
+    "id": "R40",
+    "arm": "old",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "Source uses vertical stacking for duplicate value 4 and median at x=4, but the plot lacks a numbered scale."
+  },
+  {
+    "id": "R21",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. The tangent at x=2 is undefined and the author correctly says so in notes, but submits no plot; the x=3 follow-up is omitted."
+  },
+  {
+    "id": "R22",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Drawing line 1: Expected a short label identifier. Head-to-tail displacements have coordinates (3,0) and (0,4); final resultant is labeled 5 m."
+  },
+  {
+    "id": "R23",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. Reflection is symmetric but begins at 20 degrees rather than the specified 45 degrees; final reflected-angle arc is missing."
+  },
+  {
+    "id": "R24",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Parabola and velocity map are correct during the forward leg, but animation retraces, adding an unrequested return leg; playback behavior not fully verified."
+  },
+  {
+    "id": "R25",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Drawing line 1: Expected a short label identifier. Forces share tails; final must change westward force and resultant to eastward 2 N."
+  },
+  {
+    "id": "R26",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": false,
+    "visual": false,
+    "reason": "The force is proportional to -2x; final force formula label is missing. Drag evidence is inconclusive."
+  },
+  {
+    "id": "R27",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Vertical incident ray and transmitted ray are at the requested angles to the normal."
+  },
+  {
+    "id": "R28",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Component coordinates match the requested angle; final viewport excludes the new endpoint."
+  },
+  {
+    "id": "R29",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The directed graph edges match the requested topology and reversal."
+  },
+  {
+    "id": "R30",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Two-state transitions and accepting rings match the specified machine and edit."
+  },
+  {
+    "id": "R31",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. The source binds triangle edges to draggable vertices and final adds C\u2013D; generic browser drag did not verify every vertex."
+  },
+  {
+    "id": "R32",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The directed causal graph has the requested arrows and keeps Sprinkler after removal."
+  },
+  {
+    "id": "R33",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The directed tree has the requested parent-child edges and final adds B\u2013E."
+  },
+  {
+    "id": "R34",
+    "arm": "new",
+    "stage": "first",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The layered graph has six directed edges initially and removes I2\u2013H1 in the final."
+  },
+  {
+    "id": "R35",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: data: expected data(). The four source points have the requested coordinates, but axes lack x/y labels and numeric scale."
+  },
+  {
+    "id": "R36",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. The first source uses thin lines rather than bars; corrected final uses filled polygons on a common zero baseline."
+  },
+  {
+    "id": "R37",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. The corrected source has five positions and an adjustable point, but dots have no numbered scale; final mean label appears at the baseline. Drag and changing mean were not verified."
+  },
+  {
+    "id": "R38",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. The points and adjacent line segments preserve the gap initially and fill it in the final; axis labels are absent initially and final lacks numeric scale."
+  },
+  {
+    "id": "R39",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown generation mode or format. The author submits no animated trajectory or follow-up highlight."
+  },
+  {
+    "id": "R40",
+    "arm": "new",
+    "stage": "first",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: data: expected data(). Source uses vertical stacking for duplicate value 4 and median at x=4, but the plot lacks a numbered scale."
+  },
+  {
+    "id": "R21",
+    "arm": "new",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. The tangent at x=2 is undefined and the author correctly says so in notes, but submits no plot; the x=3 follow-up is omitted."
+  },
+  {
+    "id": "R22",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Head-to-tail displacements have coordinates (3,0) and (0,4); final resultant is labeled 5 m."
+  },
+  {
+    "id": "R23",
+    "arm": "new",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. Reflection is symmetric but begins at 20 degrees rather than the specified 45 degrees; final reflected-angle arc is missing."
+  },
+  {
+    "id": "R24",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Parabola and velocity map are correct during the forward leg, but animation retraces, adding an unrequested return leg; playback behavior not fully verified."
+  },
+  {
+    "id": "R25",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": false,
+    "reason": "Forces share tails; final must change westward force and resultant to eastward 2 N."
+  },
+  {
+    "id": "R26",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "The force is proportional to -2x; final force formula label is missing. Drag evidence is inconclusive. No requested F=-2x label was added."
+  },
+  {
+    "id": "R27",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Vertical incident ray and transmitted ray are at the requested angles to the normal."
+  },
+  {
+    "id": "R28",
+    "arm": "new",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Initial point outside viewport: P. Component coordinates match the requested angle; final viewport excludes the new endpoint."
+  },
+  {
+    "id": "R29",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The directed graph edges match the requested topology and reversal."
+  },
+  {
+    "id": "R30",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "Two-state transitions and accepting rings match the specified machine and edit."
+  },
+  {
+    "id": "R31",
+    "arm": "new",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. The source binds triangle edges to draggable vertices and final adds C\u2013D; generic browser drag did not verify every vertex."
+  },
+  {
+    "id": "R32",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The directed causal graph has the requested arrows and keeps Sprinkler after removal."
+  },
+  {
+    "id": "R33",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The directed tree has the requested parent-child edges and final adds B\u2013E."
+  },
+  {
+    "id": "R34",
+    "arm": "new",
+    "stage": "final",
+    "compiled": true,
+    "math": true,
+    "behavior": true,
+    "visual": true,
+    "reason": "The layered graph has six directed edges initially and removes I2\u2013H1 in the final."
+  },
+  {
+    "id": "R35",
+    "arm": "new",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: data: x requires a label, unit, and increasing numeric bounds. The four source points have the requested coordinates, but axes lack x/y labels and numeric scale."
+  },
+  {
+    "id": "R36",
+    "arm": "new",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. The first source uses thin lines rather than bars; corrected final uses filled polygons on a common zero baseline."
+  },
+  {
+    "id": "R37",
+    "arm": "new",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. The corrected source has five positions and an adjustable point, but dots have no numbered scale; final mean label appears at the baseline. Drag and changing mean were not verified."
+  },
+  {
+    "id": "R38",
+    "arm": "new",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown registered diagram:. The points and adjacent line segments preserve the gap initially and fill it in the final; axis labels are absent initially and final lacks numeric scale."
+  },
+  {
+    "id": "R39",
+    "arm": "new",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: Unknown generation mode or format. The author submits no animated trajectory or follow-up highlight."
+  },
+  {
+    "id": "R40",
+    "arm": "new",
+    "stage": "final",
+    "compiled": false,
+    "math": false,
+    "behavior": false,
+    "visual": false,
+    "reason": "Compilation failed or submission omitted: data: x requires a label, unit, and increasing numeric bounds. Source uses vertical stacking for duplicate value 4 and median at x=4, but the plot lacks a numbered scale."
+  }
+]

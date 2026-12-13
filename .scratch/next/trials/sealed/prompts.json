@@ -1,0 +1,282 @@
+[
+  {
+    "id": "R01",
+    "family": "planar geometry",
+    "mode": "static",
+    "brief": "Draw triangle A=(0,0), B=(6,0), C=(2,4), with its three side midpoints joined as a smaller triangle.",
+    "edit": "Move C to (4,4)."
+  },
+  {
+    "id": "R02",
+    "family": "planar geometry",
+    "mode": "interactive",
+    "brief": "Draw a circle centered at (0,0) with radius 5 and a draggable point P constrained to its circumference; show the projection of P onto the horizontal diameter.",
+    "edit": "Add the segment joining P to its projection."
+  },
+  {
+    "id": "R03",
+    "family": "planar geometry",
+    "mode": "animated",
+    "brief": "Animate a point on the segment from (0,0) to (6,0) and back. Show its perpendicular bisector throughout.",
+    "edit": "Change the far endpoint of the motion to (4,0)."
+  },
+  {
+    "id": "R04",
+    "family": "planar geometry",
+    "mode": "static",
+    "brief": "Draw two circles centered at (0,0) and (6,0), each radius 5, and mark both intersection points.",
+    "edit": "Change the second radius to 3."
+  },
+  {
+    "id": "R05",
+    "family": "planar geometry",
+    "mode": "interactive",
+    "brief": "Draw rays from O=(0,0) through A=(4,0) and a draggable point B on the upper unit semicircle. Show their internal angle bisector.",
+    "edit": "Limit B to angles from 30° to 120°."
+  },
+  {
+    "id": "R06",
+    "family": "planar geometry",
+    "mode": "static",
+    "brief": "Show triangle A=(0,0), B=(4,0), C=(0,3) and its circumcircle, marking the center.",
+    "edit": "Move C to (0,6)."
+  },
+  {
+    "id": "R07",
+    "family": "planar geometry",
+    "mode": "static",
+    "brief": "Show the intersection of y=2x+1 and y=-x+4, with both lines labeled.",
+    "edit": "Change the second line to y=-x+7."
+  },
+  {
+    "id": "R08",
+    "family": "spatial geometry",
+    "mode": "static",
+    "brief": "Show a cube of side 4 with a diagonal joining opposite vertices, and label its length.",
+    "edit": "Add a diagonal across one square face."
+  },
+  {
+    "id": "R09",
+    "family": "spatial geometry",
+    "mode": "interactive",
+    "brief": "Show a sphere of radius 5 centered at the origin cut by a horizontal plane z=h, with a draggable h from -4 to 4.",
+    "edit": "Mark the center of the circular section."
+  },
+  {
+    "id": "R10",
+    "family": "spatial geometry",
+    "mode": "animated",
+    "brief": "Show a right circular cone of height 6 and base radius 3 with a horizontal slicing plane moving from height 1 to 5 and back.",
+    "edit": "Mark the section radius."
+  },
+  {
+    "id": "R11",
+    "family": "spatial geometry",
+    "mode": "static",
+    "brief": "Draw a rectangular box with side lengths 2, 3 and 6, showing one space diagonal.",
+    "edit": "Label the length of that diagonal."
+  },
+  {
+    "id": "R12",
+    "family": "spatial geometry",
+    "mode": "interactive",
+    "brief": "Show a cylinder of radius 2 and height 5 with a draggable horizontal section height between 0 and 5.",
+    "edit": "Add the cylinder axis."
+  },
+  {
+    "id": "R13",
+    "family": "spatial geometry",
+    "mode": "static",
+    "brief": "Draw a square pyramid with base side 4 and height 3, with apex over the base center. Mark the perpendicular height.",
+    "edit": "Mark the slant height to the midpoint of a base edge."
+  },
+  {
+    "id": "R14",
+    "family": "spatial geometry",
+    "mode": "static",
+    "brief": "Draw a sphere of radius 2 and a plane at distance 3 from its center. Request their intersection circle.",
+    "edit": "Move the plane to distance 2 from the center."
+  },
+  {
+    "id": "R15",
+    "family": "analysis",
+    "mode": "interactive",
+    "brief": "Plot y=x² on [-2,2], with a draggable point at x=a and its tangent.",
+    "edit": "Add a marker where the tangent crosses the y-axis."
+  },
+  {
+    "id": "R16",
+    "family": "analysis",
+    "mode": "animated",
+    "brief": "Animate a point along y=sin(x) from x=0 to x=2π and back, showing its vertical projection onto the x-axis.",
+    "edit": "Add the tangent line at the moving point."
+  },
+  {
+    "id": "R17",
+    "family": "analysis",
+    "mode": "static",
+    "brief": "Plot y=x³-3x on [-2.5,2.5] and mark its turning points.",
+    "edit": "Label the turning points with coordinates."
+  },
+  {
+    "id": "R18",
+    "family": "analysis",
+    "mode": "static",
+    "brief": "Show the graphs y=x and y=x² on [0,1], shading the region between them.",
+    "edit": "Label the area of that region."
+  },
+  {
+    "id": "R19",
+    "family": "analysis",
+    "mode": "interactive",
+    "brief": "Plot y=1/x with a draggable point whose x value is constrained to [1,4]; show its coordinate projection to both axes.",
+    "edit": "Change the permitted x range to [2,5]."
+  },
+  {
+    "id": "R20",
+    "family": "analysis",
+    "mode": "static",
+    "brief": "Plot y=|x-1| on [-2,4], marking its corner.",
+    "edit": "Add the horizontal line y=2 and mark its intersections with the curve."
+  },
+  {
+    "id": "R21",
+    "family": "analysis",
+    "mode": "static",
+    "brief": "Draw y=1/(x-2) on [0,4] and show the tangent at x=2.",
+    "edit": "Instead show the tangent at x=3."
+  },
+  {
+    "id": "R22",
+    "family": "physics",
+    "mode": "static",
+    "brief": "Draw a displacement of 3 m east followed head-to-tail by 4 m north, with a resultant from start to finish.",
+    "edit": "Label the resultant magnitude."
+  },
+  {
+    "id": "R23",
+    "family": "physics",
+    "mode": "interactive",
+    "brief": "Show a ray striking a horizontal mirror at the origin from (-3,3), with an outgoing reflected ray. Let the incidence angle vary from 20° to 70° from the normal.",
+    "edit": "Add an arc labeling the reflected angle."
+  },
+  {
+    "id": "R24",
+    "family": "physics",
+    "mode": "animated",
+    "brief": "Animate a projectile with initial velocity (4,6) m/s under gravity 2 m/s², from launch until it returns to launch height; show its velocity vector.",
+    "edit": "Add a marker at the highest point."
+  },
+  {
+    "id": "R25",
+    "family": "physics",
+    "mode": "static",
+    "brief": "Draw two forces of 6 N east and 8 N west applied at the same point, with their resultant.",
+    "edit": "Replace the westward force by 4 N."
+  },
+  {
+    "id": "R26",
+    "family": "physics",
+    "mode": "interactive",
+    "brief": "Draw a mass on a horizontal spring with equilibrium at x=0. Let its position vary from -2 to 2 and show a restoring force proportional to -x.",
+    "edit": "Label the force as F=-2x."
+  },
+  {
+    "id": "R27",
+    "family": "physics",
+    "mode": "static",
+    "brief": "Show a light ray going from (0,2) through (0,0) into a lower medium at 30° to the vertical normal.",
+    "edit": "Make the transmitted angle zero."
+  },
+  {
+    "id": "R28",
+    "family": "physics",
+    "mode": "static",
+    "brief": "Draw a vector of magnitude 5 at 30° above the positive horizontal and its orthogonal components.",
+    "edit": "Change the angle to 60°."
+  },
+  {
+    "id": "R29",
+    "family": "connectivity",
+    "mode": "static",
+    "brief": "Draw a directed graph A→B, A→C, B→D, C→D with clearly labeled nodes.",
+    "edit": "Reverse only B→D."
+  },
+  {
+    "id": "R30",
+    "family": "connectivity",
+    "mode": "static",
+    "brief": "Draw a two-state machine for strings over {a,b} that end in a: initial state N, accepting state Y.",
+    "edit": "Make N accepting too."
+  },
+  {
+    "id": "R31",
+    "family": "connectivity",
+    "mode": "interactive",
+    "brief": "Draw an undirected triangle graph with vertices A, B and C; make the vertices draggable while edges stay attached.",
+    "edit": "Add a fourth vertex D connected only to C."
+  },
+  {
+    "id": "R32",
+    "family": "connectivity",
+    "mode": "static",
+    "brief": "Draw a causal graph with Rain→Wet ground, Sprinkler→Wet ground, and Wet ground→Slipping.",
+    "edit": "Remove the Sprinkler→Wet ground arrow."
+  },
+  {
+    "id": "R33",
+    "family": "connectivity",
+    "mode": "static",
+    "brief": "Draw a rooted directed tree with root R, children A and B, and leaves C and D under A.",
+    "edit": "Add leaf E under B."
+  },
+  {
+    "id": "R34",
+    "family": "connectivity",
+    "mode": "static",
+    "brief": "Draw three layers of nodes: inputs I1,I2; hidden H1,H2; output O, with all edges from each input to each hidden node and from each hidden node to O.",
+    "edit": "Remove the edge I2→H1."
+  },
+  {
+    "id": "R35",
+    "family": "data",
+    "mode": "static",
+    "brief": "Plot paired observations (1,3), (2,5), (3,4), (4,8) on labeled x and y axes.",
+    "edit": "Replace (3,4) by (3,7)."
+  },
+  {
+    "id": "R36",
+    "family": "data",
+    "mode": "static",
+    "brief": "Draw a bar chart for counts A=4, B=7, C=2 with a zero baseline and labeled categories.",
+    "edit": "Change B to 5."
+  },
+  {
+    "id": "R37",
+    "family": "data",
+    "mode": "interactive",
+    "brief": "Show a dot plot of values 1,2,2,4,5; make the final observation adjustable from 3 to 6.",
+    "edit": "Add a marker for the arithmetic mean."
+  },
+  {
+    "id": "R38",
+    "family": "data",
+    "mode": "static",
+    "brief": "Draw a line chart for temperatures 10, 12, missing, 15 at hours 0,1,2,3. Label axes with hours and °C.",
+    "edit": "Replace the missing value with 14 °C."
+  },
+  {
+    "id": "R39",
+    "family": "data",
+    "mode": "animated",
+    "brief": "Animate a point across observed times 0,1,2,3 with measured values 2,4,3,5, following straight segments between observations and then returning to the start.",
+    "edit": "Highlight the point at time 2."
+  },
+  {
+    "id": "R40",
+    "family": "data",
+    "mode": "static",
+    "brief": "Plot the five observations 2,4,4,6,9 and mark their median.",
+    "edit": "Replace 9 by 3."
+  }
+]

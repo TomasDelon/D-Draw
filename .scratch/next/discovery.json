@@ -1,0 +1,146 @@
+{
+  "output/v2/extracted/sdk": {
+    "sphere": {
+      "search": {
+        "status": 0,
+        "tokens": 17,
+        "excerpt": "sphere\ncase-35\ncase-36\ncase-46\ncase-47"
+      },
+      "best": {
+        "status": 1,
+        "tokens": 7,
+        "excerpt": "Invalid studies arguments. See --help"
+      }
+    },
+    "perpendicular": {
+      "search": {
+        "status": 0,
+        "tokens": 56,
+        "excerpt": "altitude\nthales\nchord\nperpendicular\nprojection\nnormal\nlissajous\nbishop\nkite\nfold\nbasis\ntangent-field"
+      },
+      "best": {
+        "status": 1,
+        "tokens": 7,
+        "excerpt": "Invalid studies arguments. See --help"
+      }
+    },
+    "parity": {
+      "search": {
+        "status": 0,
+        "tokens": 0,
+        "excerpt": ""
+      },
+      "best": {
+        "status": 1,
+        "tokens": 7,
+        "excerpt": "Invalid studies arguments. See --help"
+      }
+    },
+    "histogram": {
+      "search": {
+        "status": 0,
+        "tokens": 0,
+        "excerpt": ""
+      },
+      "best": {
+        "status": 1,
+        "tokens": 7,
+        "excerpt": "Invalid studies arguments. See --help"
+      }
+    },
+    "reflection": {
+      "search": {
+        "status": 0,
+        "tokens": 18,
+        "excerpt": "mirror\nkite\nglide\nfold\nlight\ncase-15\ncase-28"
+      },
+      "best": {
+        "status": 1,
+        "tokens": 7,
+        "excerpt": "Invalid studies arguments. See --help"
+      }
+    },
+    "help": {
+      "status": 0,
+      "tokens": 388,
+      "excerpt": "Commands:\n  studies [key | --find query]\n  frame <expression|file.dd> <phase 0..1> output.svg\n  gif "
+    },
+    "error": {
+      "status": 1,
+      "tokens": 9,
+      "excerpt": "Drawing line 1: Unknown drawing command graph"
+    }
+  },
+  "output/cycle/extracted/sdk": {
+    "sphere": {
+      "search": {
+        "status": 0,
+        "tokens": 22,
+        "excerpt": "sphere\ncase-35\ncase-36\ncase-46\ncase-47\ncycle-space-perpendicular"
+      },
+      "best": {
+        "status": 0,
+        "tokens": 22,
+        "excerpt": "{\"key\":\"sphere\",\"mode\":\"interactive-svg\",\"source\":\"cut(sphere(2),1).radius\"}"
+      }
+    },
+    "perpendicular": {
+      "search": {
+        "status": 0,
+        "tokens": 61,
+        "excerpt": "altitude\nthales\nchord\nperpendicular\nprojection\nnormal\nlissajous\nbishop\nkite\nfold\nbasis\ntangent-field"
+      },
+      "best": {
+        "status": 0,
+        "tokens": 135,
+        "excerpt": "{\"key\":\"perpendicular\",\"mode\":\"interactive-svg\",\"source\":\"O=(0,0).left\\nX=(4,0).hide\\nY=(0,3).hide\\n"
+      }
+    },
+    "parity": {
+      "search": {
+        "status": 0,
+        "tokens": 5,
+        "excerpt": "cycle-graph-parity"
+      },
+      "best": {
+        "status": 0,
+        "tokens": 103,
+        "excerpt": "{\"key\":\"cycle-graph-parity\",\"mode\":\"static-svg\",\"source\":\"graph()\\nid(parity)\\ntitle(\\\"Even parity o"
+      }
+    },
+    "histogram": {
+      "search": {
+        "status": 0,
+        "tokens": 0,
+        "excerpt": ""
+      },
+      "best": {
+        "status": 0,
+        "tokens": 1,
+        "excerpt": "null"
+      }
+    },
+    "reflection": {
+      "search": {
+        "status": 0,
+        "tokens": 26,
+        "excerpt": "mirror\nkite\nglide\nfold\nlight\ncase-15\ncase-28\ncycle-science-mirror-reflection"
+      },
+      "best": {
+        "status": 0,
+        "tokens": 88,
+        "excerpt": "{\"key\":\"light\",\"mode\":\"interactive-svg\",\"source\":\"A=(-3,0).hide\\nB=(3,0).hide\\nO=(0,0)\\nP=drag(-2,2)"
+      }
+    },
+    "help": {
+      "status": 0,
+      "tokens": 392,
+      "excerpt": "Commands:\n  studies [key | --find query | --best query]\n  frame <expression|file.dd> <phase 0..1> ou"
+    },
+    "error": {
+      "status": 1,
+      "tokens": 5,
+      "excerpt": "Unknown graph node: G"
+    }
+  }
+}

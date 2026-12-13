@@ -1,0 +1,19 @@
+{
+  "R01": ["replace","C=(2,4)","C=(4,4)"],
+  "R02": ["append","segment(P,Q).secondary"],
+  "R03": ["replace","B=(6,0);P=slide(A,B,0).above.secondary;M=mid(A,B).hide;D=rotate(B,90,M).hide;segment(A,B);line(M,D).muted.dash;move(P,6,0)","B=(4,0);P=slide(A,B,0).above.secondary;M=mid(A,B).hide;D=rotate(B,90,M).hide;segment(A,B);line(M,D).muted.dash;move(P,4,0)"],
+  "R04": ["replace","circle(B,5).secondary;P=intersect(A,5,B,5,1).tertiary;Q=intersect(A,5,B,5,-1)","circle(B,3).secondary;P=intersect(A,5,B,3,1).tertiary;Q=intersect(A,5,B,3,-1)"],
+  "R05": ["replace","B=arc(O,1,0,180).above;Q=arc(O,1,0,90).hide;C=scale(B,4,O).hide;D=scale(Q,3,O).hide;vector(O,A);vector(O,C);vector(O,D).secondary;labels(O,A,B);swing(B,180);swing(Q,90)","B=arc(O,1,30,120).above;Q=arc(O,1,15,60).hide;C=scale(B,4,O).hide;D=scale(Q,3,O).hide;vector(O,A);vector(O,C);vector(O,D).secondary;labels(O,A,B);swing(B,90);swing(Q,45)"],
+  "R06": ["replace","C=(0,3)","C=(0,6)"],
+  "R07": ["replace","C=(0,4).left;D=(4,0).hide;P=meet(A,B,C,D).tertiary;axes();line(A,B);line(C,D).secondary;label(B,yEquals2xPlus1);label(C,yEqualsMinusxPlus4);labels(B,C,P);view(-2,5,-2,7)","C=(0,7).left;D=(7,0).hide;P=meet(A,B,C,D).tertiary;axes();line(A,B);line(C,D).secondary;label(B,yEquals2xPlus1);label(C,yEqualsMinusxPlus7);labels(B,C,P);view(-2,6,-2,9)"],
+  "R08": ["append","C=(2,2,-2).hide;segment(A,C).tertiary"],
+  "R09": ["replace","H=map(P,0,0,0,1).hide","H=map(P,0,0,0,1).tertiary"],
+  "R10": ["append","segment(H,J).tertiary"],
+  "R11": ["append","M=mid(A,G);label(M,dEquals7)"],
+  "R13": ["append","M=(0,-2,0).hide;segment(A,M).tertiary"],
+  "R15": ["replace","tangent([0,0,1],1);domain(-2,2)","A=(-2,4).hide;B=(0,-4).hide;C=(2,4).hide;P=drag(-2,4,-2,2,0,4).secondary;X=map(P,0,0,-2,-1,-1,0).hide;Y=map(P,0,0,2,-1,1,0).hide;Z=map(P,0,0,0,-1).tertiary;axes();bezier(A,B,C);line(X,Y).secondary;labels(P);flight(P,2,4,-4);lock();view(-2.5,2.5,-4.7,4.7)"],
+  "R17": ["append","label(G,MinusOneCommaTwo);label(O,OneCommaMinusTwo);labels(G,O)"],
+  "R18": ["append","M=(.5,.4).tertiary;label(M,AreaEqualsOneSixth);labels(M)"],
+  "R19": ["replace","A=(1,0).hide;B=(4,0).hide","A=(2,0).hide;B=(5,0).hide"],
+  "R20": ["append","D=(-1,2).secondary;E=(3,2).secondary;line(D,E).secondary"]
+}

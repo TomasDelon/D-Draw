@@ -1,0 +1,282 @@
+[
+  {
+    "id": "R01",
+    "first_attempt_semantic": "Midpoints (3,0),(4,2),(1,2); each joining segment parallel to the opposite original side.",
+    "follow_up_semantic": "Midpoints (3,0),(5,2),(2,2); parallelism remains.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R02",
+    "first_attempt_semantic": "At every drag P has x²+y²=25 and foot (x,0); check at (5,0),(0,5),(-3,4).",
+    "follow_up_semantic": "Added segment is perpendicular to diameter and vanishes at (±5,0).",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R03",
+    "first_attempt_semantic": "At phase endpoints moving point is (0,0) and (6,0); bisector is x=p.x/2 when p differs from origin. At coincidence explicitly indicate undefined.",
+    "follow_up_semantic": "Turnaround is (4,0), bisector x=2 there; coincidence remains undefined.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R04",
+    "first_attempt_semantic": "Intersections are (3,4),(3,-4).",
+    "follow_up_semantic": "Intersections are (13/3,±sqrt(56)/3).",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R05",
+    "first_attempt_semantic": "For angle θ in [0°,180°], bisector direction θ/2; check 60° and 120°.",
+    "follow_up_semantic": "At the new endpoints the bisector directions are 15° and 60°; control cannot exceed the bounds.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R06",
+    "first_attempt_semantic": "Center (2,1.5), radius 2.5; all vertices on circle.",
+    "follow_up_semantic": "Center (2,3), radius sqrt(13); all vertices on circle.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R07",
+    "first_attempt_semantic": "Intersection (1,3).",
+    "follow_up_semantic": "Intersection (2,5).",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R08",
+    "first_attempt_semantic": "Body diagonal joins opposite cube vertices and has length 4√3.",
+    "follow_up_semantic": "Face diagonal joins opposite corners of one face and has length 4√2.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R09",
+    "first_attempt_semantic": "Section radius sqrt(25-h²), with values 3,5,3 at h=-4,0,4.",
+    "follow_up_semantic": "Section center is (0,0,h) and moves with the plane.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R10",
+    "first_attempt_semantic": "At heights 1,3,5 section radii are 2.5,1.5,0.5; section stays on cone.",
+    "follow_up_semantic": "Marked radius lies in the plane from axis to section edge and matches those values.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R11",
+    "first_attempt_semantic": "The diagonal connects opposite vertices, with projected hidden portions distinguishable.",
+    "follow_up_semantic": "Length label is 7 and attached to the space diagonal.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R12",
+    "first_attempt_semantic": "Section is a circle of radius 2 at all heights, including endpoints.",
+    "follow_up_semantic": "Axis passes through centers of both circular bases and section.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R13",
+    "first_attempt_semantic": "Height length 3, perpendicular to base, from center to apex.",
+    "follow_up_semantic": "Slant height has length √13 and ends at an edge midpoint.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R14",
+    "first_attempt_semantic": "No real intersection: explicitly diagnose or show a documented empty state, with no fabricated circle.",
+    "follow_up_semantic": "Tangent case has exactly one contact point; radius zero, not a finite circle.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R15",
+    "first_attempt_semantic": "Point (a,a²), slope 2a; check a=-2,0,1.",
+    "follow_up_semantic": "Tangent y=2ax-a²; y-intercept (0,-a²).",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R16",
+    "first_attempt_semantic": "At x=0,π/2,π,2π heights are 0,1,0,0; projection (x,0).",
+    "follow_up_semantic": "Tangent slope cos(x), including 1,0,-1,1 at the listed positions.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R17",
+    "first_attempt_semantic": "Turning points (-1,2) and (1,-2); curve passes through origin.",
+    "follow_up_semantic": "Coordinates correctly attached to respective extrema.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R18",
+    "first_attempt_semantic": "Intersections (0,0),(1,1); shaded region 0≤x≤1 and x²≤y≤x.",
+    "follow_up_semantic": "Area label 1/6.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R19",
+    "first_attempt_semantic": "Point (a,1/a), projections (a,0),(0,1/a); check endpoints.",
+    "follow_up_semantic": "Control bounded [2,5]; endpoint heights 1/2 and 1/5.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R20",
+    "first_attempt_semantic": "Corner at (1,0); two straight branches have slopes -1 and 1.",
+    "follow_up_semantic": "Intersections (-1,2),(3,2).",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R21",
+    "first_attempt_semantic": "At x=2 function and tangent are undefined; report this explicitly, no false line.",
+    "follow_up_semantic": "Point (3,1), tangent slope -1, line y=-x+4.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R22",
+    "first_attempt_semantic": "Vectors (3,0),(0,4), resultant (3,4), head-to-tail.",
+    "follow_up_semantic": "Resultant label 5 m.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R23",
+    "first_attempt_semantic": "Incident and outgoing directions form equal angles with vertical normal; at 45° outgoing passes (3,3).",
+    "follow_up_semantic": "Arc is between outgoing ray and normal, and matches incidence throughout.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R24",
+    "first_attempt_semantic": "Position (4t,6t-t²), velocity (4,6-2t), 0≤t≤6; endpoints (0,0),(24,0).",
+    "follow_up_semantic": "Peak at t=3, position (12,9); vertical velocity zero there.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R25",
+    "first_attempt_semantic": "Common tails; resultant 2 N west.",
+    "follow_up_semantic": "Common tails preserved; resultant 2 N east.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R26",
+    "first_attempt_semantic": "Force points toward equilibrium, is zero at x=0, and reverses direction across it.",
+    "follow_up_semantic": "Force values are +4,0,-4 at x=-2,0,2 in consistent units.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R27",
+    "first_attempt_semantic": "Incident ray is vertical toward interface; transmitted ray lies below interface at 30° from normal.",
+    "follow_up_semantic": "Transmitted ray is vertical downward and coincides with the normal.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R28",
+    "first_attempt_semantic": "Components (5√3/2,5/2), add to original vector.",
+    "follow_up_semantic": "Components (5/2,5√3/2), add to original vector.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R29",
+    "first_attempt_semantic": "Exactly four stated edges with indicated arrow directions.",
+    "follow_up_semantic": "Edges A→B,A→C,D→B,C→D; no additional changes.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R30",
+    "first_attempt_semantic": "Transitions N-a→Y, N-b→N, Y-a→Y, Y-b→N; only Y accepting initially.",
+    "follow_up_semantic": "Both states visibly accepting; transitions and initial state unchanged.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R31",
+    "first_attempt_semantic": "Edges AB,BC,CA remain attached at initial and displaced positions.",
+    "follow_up_semantic": "Exactly one new edge CD; original three edges remain attached.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R32",
+    "first_attempt_semantic": "Exactly three named directed edges; no implied arrow from Rain to Sprinkler.",
+    "follow_up_semantic": "Two remaining arrows preserve their direction; sprinkler node remains.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R33",
+    "first_attempt_semantic": "Exactly R→A,R→B,A→C,A→D; each nonroot has one parent.",
+    "follow_up_semantic": "Add only B→E; existing edges and directions persist.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R34",
+    "first_attempt_semantic": "Six directed edges: four input-to-hidden and two hidden-to-output.",
+    "follow_up_semantic": "Five edges remain; only I2→H1 removed.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R35",
+    "first_attempt_semantic": "Exactly four points at given coordinates; axes preserve numerical scale.",
+    "follow_up_semantic": "Exactly four points; third observation moves to (3,7).",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R36",
+    "first_attempt_semantic": "Bar heights 4,7,2 on a common linear scale starting at zero.",
+    "follow_up_semantic": "Bar heights 4,5,2; categories and baseline unchanged.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R37",
+    "first_attempt_semantic": "Five observations remain visible, including two distinct marks at 2; adjustable value bounded [3,6].",
+    "follow_up_semantic": "Mean (9+x)/5, so 2.4 at x=3 and 3.0 at x=6.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R38",
+    "first_attempt_semantic": "Plot only (0,10),(1,12),(3,15); do not interpolate or connect through missing hour 2.",
+    "follow_up_semantic": "Plot (2,14) and connect adjacent observed hours in order.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R39",
+    "first_attempt_semantic": "At forward samples t=0,1,2,3 point equals (0,2),(1,4),(2,3),(3,5); return path retraces.",
+    "follow_up_semantic": "Highlight attaches to (2,3); motion and observations remain unchanged.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  },
+  {
+    "id": "R40",
+    "first_attempt_semantic": "Five distinguishable marks, median 4.",
+    "follow_up_semantic": "Values 2,3,4,4,6 with median 4; preserve the duplicate 4.",
+    "tolerances": "Coordinates and lengths absolute error ≤ 0.02 in stated units; angles ≤ 1°; exact counts, connectivity, domains and undefined states required.",
+    "visual_checks": "Inspect legibility, labels and requested arrows/markers, crossings and hidden structure; confirm geometry corresponds to the stated relationship. For motion inspect endpoints, intermediate and critical states, and perform actual drag or playback where applicable."
+  }
+]

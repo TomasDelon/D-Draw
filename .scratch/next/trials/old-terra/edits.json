@@ -1,0 +1,66 @@
+{
+  "R22": [
+    "append",
+    "label(O,Resultant_5m)"
+  ],
+  "R24": [
+    "append",
+    "H=(12,9);label(H,Peak)"
+  ],
+  "R27": [
+    "replace",
+    "B=(1,-1.732)",
+    "B=(0,-2)"
+  ],
+  "R28": [
+    "replace",
+    "P=(4.3301,2.5);H=(4.3301,0)",
+    "P=(2.5,4.3301);H=(2.5,0)"
+  ],
+  "R29": [
+    "replace",
+    "vector(B,D)",
+    "vector(D,B)"
+  ],
+  "R31": [
+    "append",
+    "D=drag(4,-1);segment(C,D);labels(D)"
+  ],
+  "R32": [
+    "replace",
+    "vector(S,W);",
+    ""
+  ],
+  "R33": [
+    "append",
+    "E=(3,-1);vector(B,E);labels(E)"
+  ],
+  "R34": [
+    "replace",
+    "vector(I2,H1);",
+    ""
+  ],
+  "R35": [
+    "replace",
+    "C=(3,4)",
+    "C=(3,7)"
+  ],
+  "R36": [
+    "replace",
+    "G=(2.4,7);H=(1.6,7)",
+    "G=(2.4,5);H=(1.6,5)"
+  ],
+  "R37": [
+    "append",
+    "M=map(P,.2,0,0,0,1.8,0);label(M,Mean)"
+  ],
+  "R38": [
+    "append",
+    "C=(2,14);segment(B,C);segment(C,D)"
+  ],
+  "R40": [
+    "replace",
+    "E=(9,1)",
+    "E=(3,1)"
+  ]
+}

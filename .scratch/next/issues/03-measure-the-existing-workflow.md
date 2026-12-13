@@ -8,3 +8,7 @@ Run the development tasks through the packaged skill and CLI. Keep reserved prom
 
 - [x] Demonstrate the outcome at the agreed public interface.
 - [x] Record results, limitations and a reproducible check under the [cycle plan](../plan.md).
+
+## Comments
+
+Development attempts, corrections and replay diagnostics are in trials/devsol and trials/devterra. Provider billing and complete agent traces were unavailable. See the [cycle report](../report.md).

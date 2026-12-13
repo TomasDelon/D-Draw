@@ -1,0 +1,58 @@
+{
+  "R22": [
+    "append",
+    "M=mid(O,B);label(M,Five_m)"
+  ],
+  "R24": [
+    "append",
+    "H=(12,9);label(H,Peak)"
+  ],
+  "R25": [
+    "replace",
+    "O=(0,0);E=(6,0);W=(-8,0);R=(-2,0);vector(O,E).primary;vector(O,W).secondary;vector(O,R).tertiary;label(E,Six_N);label(W,Eight_N);label(R,Two_N);view(-9,7,-2,2)",
+    "O=(0,0);E=(6,0);W=(-4,0);R=(2,0);vector(O,E).primary;vector(O,W).secondary;vector(O,R).tertiary;label(E,Six_N);label(W,Four_N);label(R,Two_N);view(-9,7,-2,2)"
+  ],
+  "R27": [
+    "replace",
+    "B=(1,-1.732)",
+    "B=(0,-2)"
+  ],
+  "R28": [
+    "replace",
+    "P=(4.330127,2.5);H=(4.330127,0)",
+    "P=(2.5,4.330127);H=(2.5,0)"
+  ],
+  "R29": [
+    "replace",
+    "B->D",
+    "D->B"
+  ],
+  "R30": [
+    "append",
+    "final(N)"
+  ],
+  "R32": [
+    "replace",
+    "S->W;",
+    ""
+  ],
+  "R33": [
+    "append",
+    "layer(E);B->E"
+  ],
+  "R34": [
+    "replace",
+    "I2->H1;",
+    ""
+  ],
+  "R35": [
+    "replace",
+    "row(3,4)",
+    "row(3,7)"
+  ],
+  "R40": [
+    "replace",
+    "values(2,4,4,6,9)",
+    "values(2,4,4,6,3)"
+  ]
+}
