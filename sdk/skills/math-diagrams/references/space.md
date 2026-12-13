@@ -8,7 +8,7 @@ space();O=(0,0,0);A=(1,1,0);B=(1,-1,0);C=cross(A,B);vector(O,A);vector(O,B);vect
 space();H=plane(0,0,1,0);K=plane(1,0,0,1);meet(H,K)
 ```
 
-- `plane(a,b,c,d)` means ax + by + cz = d. The signed offset is d divided by the normal length. Use `F=foot(A,H)` to project onto plane H. `meet(H,K)` draws the intersection line. `cut(S,H)` moves H along its normal through an origin-centered sphere. Append `.radius` only if requested. Use `H=plane(1,0,0,0).hide` to show the great circle without the patch.
+- `plane(a,b,c,d)` means ax + by + cz = d. The signed offset is d divided by the normal length. Use `F=foot(A,H)` to project onto plane H. `meet(H,K)` draws the intersection line. `cut(S,H)` moves H along its normal through an origin-centered sphere. Append `.radius` only if requested. A plane driving a section cannot also define a fixed foot or intersection line. Use `H=plane(1,0,0,0).hide` to show the great circle without the patch.
 - Points use `P=(x,y,z)`, `M=mid(A,B)` or `C=cross(A,B)` for position vectors. Use `segment(A,B)`, `vector(A,B)`, `line(A,B)`, `face(A,B,C).fill`. Named objects accept `style`, `hide`, `show`. Points accept `names` and `label`.
 - `cube(2)` is centered at the origin. `pyramid(2,3).fill` has a square base in z=0 and an apex at z=3. `tetra(A,B,C,D)` takes four spatial vertices. Back edges on these convex solids use dashes. This does not resolve occlusion between separate objects.
 - `helix(1,2,2)` uses radius, pitch per revolution and 1 to 8 full turns centered on z=0. `surface(saddle,1)` shows z=x²−y² on [−1,1]². Use bowl for z=x²+y². These are bounded wireframes. Use `cut(cone(3),-1)` without `space()` for the older horizontal cuts.

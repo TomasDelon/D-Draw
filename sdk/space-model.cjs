@@ -155,6 +155,7 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
  check(!section||!referencedPlanes.has(section.plane),'A moving section plane cannot also define a fixed foot or line');
  let size=0;
  for(const p of parts){
+  check(!p.label||p.label.length<=24,'Use labels of up to 24 characters');
   const vertices=p.vertices||p.path||p.paths?.flat()||[];
   size+=vertices.length;
   for(const v of vertices)extent=Math.max(extent,length(v));
@@ -162,6 +163,6 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
  }
  check(size<=740,'Reduce spatial sampling complexity');
  check(parts.some(p=>p.visible!==false),'Define visible geometry after space()');
- return {spec:{kind:'space',parts,extent:extent||1,observations},seconds};
+ return {spec:{kind:'space',parts,extent:Math.max(extent,.001),observations},seconds};
 }
 module.exports={spatialModel};

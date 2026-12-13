@@ -13,10 +13,11 @@ function circum(a,b,c){
  return add(a,[(m*v[1]-n*u[1])/det,(n*u[0]-m*v[0])/det]);
 }
 function intersect(a,r,b,s,side){
- const d=norm(sub(b,a));
- requireGeometry(r>0&&s>0&&d>1e-9&&d<=r+s&&d>=Math.abs(r-s),'Circles must intersect at one or two points');
+ const d=norm(sub(b,a)),tol=16*Number.EPSILON*Math.max(d,r,s);
+ requireGeometry(r>0&&s>0&&d>1e-9&&d<=r+s+tol&&d>=Math.abs(r-s)-tol,'Circles must intersect at one or two points');
  requireGeometry(Math.abs(side)===1,'Select circle intersection side 1 or -1');
- const x=(d*d+r*r-s*s)/(2*d),y=side*Math.sqrt(Math.max(0,r*r-x*x));
+ const tangent=Math.min(Math.abs(d-r-s),Math.abs(d-Math.abs(r-s)))<=tol;
+ const x=(d*d+(r-s)*(r+s))/(2*d),y=tangent?0:side*Math.sqrt(Math.max(0,r*r-x*x));
  const [u,v]=mul(sub(b,a),1/d);
  return add(a,[x*u-y*v,x*v+y*u]);
 }

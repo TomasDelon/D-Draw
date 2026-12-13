@@ -11,7 +11,7 @@ function project(model,camera){
  const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
  const delta=([x,y,z])=>[scale*(y*cos(az)-x*sin(az)),scale*((x*cos(az)+y*sin(az))*sin(el)-z*cos(el))];
  const screen=v=>add([220,180],delta(v)).map(f);
- const nodes=[];
+ const nodes=[],dots=[];
  let normal,section;
  function emit(tag,attrs,text){
   nodes.push({tag,attrs:{...attrs,'data-link':String(nodes.length)},text});
@@ -52,12 +52,12 @@ function project(model,camera){
     const {n,u,v}=p.plane,center=mul(n,h),radius=Math.sqrt(Math.max(0,p.r*p.r-h*h));
     section={center,radius,offset:h,normal:n,area:PI*radius*radius};
     const ring=Array.from({length:96},(_,i)=>add(center,mul(add(mul(u,cos(i*PI/48)),mul(v,sin(i*PI/48))),radius)));
-    path(ring,{...style(p,'secondary',3),fill:colors[p.color||'secondary'],'fill-opacity':.14},true);
+    path(ring,{...style(p,'secondary',3),fill:colors[p.color||'secondary'],'fill-opacity':p.fill?.28:.14},true);
     if(p.mark)path([center,ring[0]],style({},'tertiary',2.3));
     break;
    }
    case 'wire':{
-    if(p.fill)path(p.base,{...paint,fill:paint.stroke,'fill-opacity':.17},true);
+    if(p.fill)path(p.base,{stroke:'none',fill:paint.stroke,'fill-opacity':.17},true);
     for(const edge of p.edges){
      const back=edge.normals.every(n=>dot(n,view)<-1e-8);
      path(edge.path,{...paint,'stroke-dasharray':back||p.dashed?'5 4':'none',opacity:back?.5:1});
@@ -73,17 +73,20 @@ function project(model,camera){
    }
    case 'point':{
     const [cx,cy]=screen(p.at);
+    dots.push([cx,cy]);
     emit('circle',{cx,cy,r:3.3,fill:colors[p.color||'ink']});
     if(p.label){
-     const [dx,dy]={above:[0,-16],below:[0,16],left:[-17,0],right:[17,0]}[p.labelSide||p.autoSide||'above'];
-     emit('text',{x:f(cx+dx),y:f(cy+dy),fill:colors[p.color||'ink'],'text-anchor':'middle','dominant-baseline':'central','font-size':16,'font-style':'italic'},p.label);
+     const [dx,dy]=model.offsets[p.labelSide||p.autoSide||'above'];
+     const half=Math.min(210,8*p.label.length+3);
+     const x=Math.max(half,Math.min(440-half,cx+dx));
+     emit('text',{x:f(x),y:f(cy+dy),fill:colors[p.color||'ink'],'text-anchor':'middle','dominant-baseline':'central','font-size':16,'font-style':'italic'},p.label);
     }
     break;
    }
    default:path(p.path,p.fill?{...paint,fill:paint.stroke,'fill-opacity':.15}:paint,p.type==='face');
   }
  }
- return {nodes,normal,section};
+ return {nodes,normal,section,dots};
 }
 
 function interact(model,initial,project,limit,zoomable){
@@ -142,22 +145,22 @@ function spaceRenderer(drawing,colors,zoom=true){
  const initial={az:.29,el:.42,zoom:1,h:section?Math.max(-limit,Math.min(limit,section.plane.offset)):0};
  // Budget for the farthest plane corner over the entire orbit.
  const size=section?92:parts.some(p=>p.type==='plane'&&p.visible!==false||p.type==='line')?108:134;
- const model=JSON.parse(JSON.stringify({parts,extent:spec.extent,colors,size},(_,v)=>typeof v==='number'?+v.toFixed(12):v));
+ const model=JSON.parse(JSON.stringify({parts,extent:spec.extent,colors,size,offsets:{above:[0,-16],below:[0,16],left:[-17,0],right:[17,0]}},(_,v)=>typeof v==='number'?+v.toFixed(12):v));
  // Choose a side once, so labels follow the point continuously through rotations.
- const dots=project(model,initial).nodes.filter(n=>n.tag==='circle'&&n.attrs.r===3.3);
- const occupied=dots.map(({attrs})=>[attrs.cx,attrs.cy]);
+ const occupied=project(model,initial).dots;
  let i=0;
  for(const p of model.parts){
   if(p.type!=='point'||p.visible===false)continue;
   const [x,y]=occupied[i++];
   if(!p.label)continue;
-  const offsets={above:[0,-16],below:[0,16],left:[-17,0],right:[17,0]};
+  const offsets=model.offsets;
   let best=-Infinity,position;
   for(const [side,[dx,dy]] of Object.entries(offsets)){
    if(p.labelSide&&side!==p.labelSide)continue;
    const a=x+dx,b=y+dy;
    const clearance=Math.min(40,...occupied.filter(([u,v])=>x!==u||y!==v).map(([u,v])=>Math.hypot(u-a,v-b)));
-   const score=clearance+((x-220)*dx+(y-180)*dy)/200;
+   const overflow=Math.max(0,8*p.label.length+3-Math.min(a,440-a));
+   const score=clearance-overflow+((x-220)*dx+(y-180)*dy)/200;
    if(score>best){best=score;position=[a,b];p.autoSide=side}
   }
   if(position)occupied.push(position);
@@ -177,7 +180,7 @@ function spaceRenderer(drawing,colors,zoom=true){
   const header='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 360" role="'+(live?'group" tabindex="0" style="touch-action:none;cursor:grab':'img')+'"><title>'+title+'</title><g>';
   const {nodes,section:values}=frame(phase);
   const observations={...spec.observations,...values};
-  if(format==='animated-svg')return {id,title,observations,svg:motionSVG({tracks:[1],spec,seconds},{header,frame,node,attrs,escape,depth:true})};
+  if(format==='animated-svg')return {id,title,observations,svg:motionSVG({moving:true,spec,seconds},{header,frame,node,attrs,escape,depth:true})};
   const body=nodes.map(n=>node(n).replace(/^<polygon /,n.attrs['data-plane']?'<polygon data-plane="true" ':'<polygon ')).join('');
   const script=live?'<script>'+cdata(';('+interact+')('+json(model)+','+json(initial)+','+project+','+limit+','+zoom+')')+'</script>':'';
   return {id,title,observations,svg:header+body+'</g>'+script+'</svg>'};

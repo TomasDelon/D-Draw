@@ -50,7 +50,7 @@ function animatedNode(series,seconds,study){
 }
 
 function motionSVG(drawing,study){
- if(!drawing.tracks.length)throw TypeError('Add motion, for example move(P,1) or spin(A)');
+ if(!drawing.moving&&!drawing.tracks.length)throw TypeError('Add motion, for example move(P,1) or spin(A)');
  if(drawing.spec.readouts?.length)throw TypeError('Omit numerical readouts for script-free animation');
  const n=96,keys=new Set(),frames=[];
  for(let i=0;i<=n;i++){

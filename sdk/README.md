@@ -1,7 +1,7 @@
 # Math Diagrams 1.3 development branch
 
 
-**D Draw Studio candidate** supports [compact scientific drawings](skills/math-diagrams/references/drawings.md) and [ten horizontal sections](skills/math-diagrams/references/sections.md). From the repository's SDK directory run `npm run build:studio`, then open `output/studio/index.html` locally. The single HTML file includes the compiler and 100 studies. No server is needed.
+**D Draw Studio 2.0 local candidate** supports [compact scientific drawings](skills/math-diagrams/references/drawings.md), [spatial constructions](skills/math-diagrams/references/space.md) and [ten horizontal sections](skills/math-diagrams/references/sections.md). From the repository's SDK directory run `npm run build:studio`, then open `output/studio/index.html` locally. The single HTML file includes the compiler and 150 studies. No server is needed.
 
 ```sh
 node generate-cli.cjs studies altitude > demo.dd

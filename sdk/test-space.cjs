@@ -27,3 +27,7 @@ for(const s of ['H=plane(0,0,0,1)','cube(-1)','S=sphere(2);H=plane(1,0,0,3);cut(
  assert.throws(()=>sampleDrawing('space();'+s,0),s);
 console.log('PASS spatial geometry, projections, sections, recovery and script-free playback');
 assert.throws(()=>sampleDrawing(cut+';P=(0,0,0);F=foot(P,H)',0),/moving section plane/);
+const tiny=sampleDrawing('space();A=(0.0000000000001,0,0)',0);
+assert.doesNotMatch(tiny.svg,/NaN|Infinity/);
+assert.match(sampleDrawing('space();pyramid(2,3).fill',0).svg,/polygon stroke="none"/);
+assert.match(sampleDrawing(cut+'.fill',0).svg,/fill-opacity="0.28"/);

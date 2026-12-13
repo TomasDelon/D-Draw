@@ -1,17 +1,23 @@
 const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const {pathToFileURL}=require('node:url');
 const engine=require('playwright')[process.env.STUDIO_BROWSER||'chromium'];
 const {createRevision}=require('./revision.cjs');
 const {readStudy}=require('./studies.cjs');
 async function run(){
  const browser=await engine.launch({executablePath:engine.name()==='chromium'?process.env.CHROMIUM_PATH:undefined});
+ const tmp=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"draw-"));
  try{
-  const page=await browser.newPage({offline:true,viewport:{width:660,height:540}});
+  const page=await browser.newPage({viewport:{width:660,height:540}});
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
   async function load(source,format='interactive-svg'){
    const svg=createRevision(source,{format}).artifact;
-   await page.goto('data:image/svg+xml;base64,'+Buffer.from(svg).toString('base64'));
+   const file=path.join(tmp,fs.readdirSync(tmp).length+'.svg');
+   fs.writeFileSync(file,svg);
+   await page.goto(pathToFileURL(file).href);
+   await page.waitForFunction(()=>document.documentElement.localName==='svg');
   }
   async function drag(x,y,dx,dy){
    await page.mouse.move(x,y);await page.mouse.down();
@@ -64,14 +70,18 @@ async function run(){
    assert.equal(await page.locator('script').count(),0);
    async function still(t){
     await page.evaluate(t=>{const svg=document.documentElement;svg.pauseAnimations();svg.setCurrentTime(t)},t);
-    return page.screenshot();
+    return page.evaluate(()=>Array.from(document.querySelectorAll('polyline,polygon'),el=>{
+     const list=el.animatedPoints;
+     return Array.from({length:list.numberOfItems},(_,i)=>[list.getItem(i).x,list.getItem(i).y]);
+    }).flat(2));
    }
    const a=await still(0),b=await still(1.5);
-   assert.ok(!a.equals(b));
-   assert.ok(a.equals(await still(6)),'loop seam');
+   assert.ok(a.length&&a.some((x,i)=>Math.abs(x-b[i])>5));
+   const end=await still(6);
+   assert.ok(a.every((x,i)=>Math.abs(x-end[i])<.01),'loop seam');
   }
   assert.deepEqual(errors,[]);
   console.log('PASS',engine.name(),browser.version(),'domains, camera, cut drag, hidden edges, script-free playback');
- }finally{await browser.close()}
+ }finally{await browser.close();fs.rmSync(tmp,{recursive:true})}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

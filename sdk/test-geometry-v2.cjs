@@ -39,3 +39,7 @@ assert.deepEqual(bezier.spec.traces[0].samples[128],[0,1.5]);
 assert.throws(()=>expandDrawing('plot(eval,0,1)'));
 assert.deepEqual(points('A=(1,2);B=(-2,-1);M=mid(A,B);N=rotate(A,90,M)').N,[-2,2]);
 assert.throws(()=>points('A=drag(1,2);B=(-2,-1);M=mid(A,B);N=rotate(A,90,M)'),/fixed center/);
+for(const [d,r] of [[.1,.4],[.7,.4]]){
+ const {X}=points('A=(0,0);B=('+d+',0);X=intersect(A,'+r+',B,0.3,1)');
+ close(X[0],.4);close(X[1],0);
+}

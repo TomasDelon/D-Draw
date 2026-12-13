@@ -11,7 +11,7 @@ const {json,stabilizeSamples}=require('../svg-markup.cjs');
 const sdk=path.dirname(__dirname);
 const read=file=>fs.readFileSync(path.join(sdk,file),'utf8');
 const out=path.join(sdk,'output/studio');
-const studies=require('../examples/studies/index.json').concat(require('../examples/studies/problems.json')).map(item=>({...item,source:read('examples/studies/'+item.key+'.dd').trim()}));
+const studies=require('../studies.cjs').studies.map(item=>({...item,source:read('examples/studies/'+item.key+'.dd').trim()}));
 
 // The live runtime is compiler-owned and invariant for each kind and theme.
 // Extract the one data slot from an actual uncompressed export. Fail the build

@@ -122,7 +122,7 @@ function expandDrawing(source){
    case 'arc':{
     arity(c,4);
     const center=fixed(a),radius=number(b),start=number(d),end=number(args[3]);
-    check(radius>0&&end>start&&end-start<=360&&Math.abs(start)<=360,'Use a positive radius and an increasing arc up to 360 degrees');
+    check(radius>=.001&&end>start&&end-start<=360&&Math.abs(start)<=360,'Use a positive radius and an increasing arc up to 360 degrees');
     const t=start*Math.PI/180;
     return {type:'free',initial:math.add(center,[radius*trig(Math.cos(t)),radius*trig(Math.sin(t))]),domain:{type:'arc',center,radius,start,end}};
    }

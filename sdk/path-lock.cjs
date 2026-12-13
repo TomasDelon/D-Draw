@@ -68,6 +68,7 @@ function lockProgram(kind,tracks){
  const {json}=require('./svg-markup.cjs');
  const {parameters}=require('./trajectory.cjs');
  // The original single-turn program is embedded verbatim in RC2 revisions.
+ if(!String(parameters).includes('t*(a??1)'))throw Error('Check legacy trajectory serialization');
  const solver=tracks.some(t=>t.op==='spin'&&t.values.length)?parameters:String(parameters).replace('t*(a??1)','t');
  return '('+installLock+')(cases.at(-1),'+json(kind)+','+json(tracks)+','+solver+');';
 }

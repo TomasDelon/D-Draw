@@ -15,7 +15,7 @@ fs.renameSync(path.join(dest,'package'),path.join(dest,'sdk'));
 fs.unlinkSync(path.join(dest,tar.filename));
 const pack=path.join(dest,'sdk');
 const {createRevision,recoverRevision,shareRevision}=require(pack);
-const {readStudy,keys,problems}=require(path.join(pack,'studies.cjs'));
+const {readStudy,keys,problems,studies}=require(path.join(pack,'studies.cjs'));
 const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const cli=(...args)=>exec(process.execPath,['sdk/generate-cli.cjs',...args]);
 exec(process.execPath,['scripts/studio-build.cjs'],sdk);
@@ -25,7 +25,7 @@ const index=[];
 for(const theme of ['light','dark']){
  const folder=path.join(dest,'drawings',theme);
  fs.mkdirSync(folder,{recursive:true});
- for(const {key,mode:only} of [...keys.map(key=>({key})),...problems]){
+ for(const {key,mode:only} of studies){
   const source=readStudy(key);
   for(const mode of only?[only.split('-')[0]]:['static','interactive','animated']){
    const options={format:mode+'-svg',theme};
@@ -45,7 +45,8 @@ for(const theme of ['light','dark']){
 const allGifs=process.argv.includes('--all-gifs');
 if(allGifs||process.argv.includes('--gif')){
  fs.mkdirSync(path.join(dest,'gif'));
- for(const key of allGifs?keys:['altitude','rotation','projection','limit','pendulum','sphere','case-26','case-40','case-47']){
+ const moving=allGifs?studies.filter(({key})=>require(path.join(pack,'motion.cjs')).drawingSampler(readStudy(key)).moving).map(item=>item.key):[];
+ for(const key of allGifs?moving:['altitude','rotation','projection','limit','pendulum','sphere','case-26','case-40','case-47']){
   const name='gif/'+key+'.gif';
   cli('gif','sdk/examples/studies/'+key+'.dd',name,'480','15');
   const args=['-v','error','-select_streams','v','-count_frames','-show_entries','stream=nb_read_frames,width,codec_name','-of','json'];
