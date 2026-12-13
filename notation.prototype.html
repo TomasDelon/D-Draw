@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Throwaway notation experiment</title>
+<h1>What survives a change of endpoint?</h1>
+<button onclick="show(0)">One segment</button>
+<button onclick="show(1)">Reuse the segment</button>
+<button onclick="show(2)">Rename one point</button>
+<p><label>Second point <input id="name" value="B" oninput="show(1)"></label></p>
+<pre id="result"></pre><script>
+function show(i){
+const b=i===2?'Base':nameInput.value;
+result.textContent=JSON.stringify({scenario:i,joined:'P=on(A'+b+',.3)',explicit:'P=slide(A,'+b+',.3)',named:'s=segment(A,'+b+');P=on(s,.3)',extra:i?'H=foot(Q,A,'+b+')':''},null,2);
+}
+const nameInput=document.getElementById('name');show(0);
+</script>
