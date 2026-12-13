@@ -3,5 +3,4 @@ P=on(O,2,10)
 Q=scale(P,-1).secondary
 circle(O,2)
 segment(P,Q)
-names(O)
 spin(P)

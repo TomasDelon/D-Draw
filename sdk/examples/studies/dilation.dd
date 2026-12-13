@@ -1,5 +1,5 @@
 O=(0,0)
-P=drag(1,1)
+P=drag(1,1,1,2,0,1)
 Q=scale(P,-2)
 vectors(Q,O,P)
 names(O,P,Q)

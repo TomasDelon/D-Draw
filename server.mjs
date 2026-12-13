@@ -35,7 +35,7 @@ const tools = [
     id: choices(...sdk.capabilities().registered.map(recipe => recipe.id)),
     theme: { ...choices('light', 'dark'), default: 'light' },
   }, ['id']),
-  tool('get_study', 'List D Draw study keys, or fetch one editable example as compact text.', { key: id }),
+  tool('get_study', 'List study keys, filter by query, or fetch compact source by key.', { key: id, query: id }),
   tool('draw_study', 'Compile D Draw text, e.g. tangent(sin,0);move(P,2). Use values to inspect a phase without receiving SVG. SVG includes source and settings.', {
     source: { type: 'string', minLength: 1, maxLength: 8192 },
     format: { ...choices('static','interactive','animated','values'), default: 'static' },
@@ -79,6 +79,10 @@ async function call({ name, arguments: args = {} }) {
   validate(args, spec.inputSchema.properties, spec.inputSchema.required);
   if (name === 'get_component') return [text(describeComponent(args.name))];
   if (name === 'search_examples') return [text(search(args))];
+  if (name === 'get_study' && args.query !== undefined) {
+    if (args.key !== undefined) throw Error('Use either query or key.');
+    return [text(studies.findStudies(args.query))];
+  }
   if (name === 'get_study') return [args.key ? { type: 'text', text: studies.readStudy(args.key) } : text(studies.keys)];
   if (name === 'draw_study') {
     const { source, format = 'static', theme = 'light', phase } = args;

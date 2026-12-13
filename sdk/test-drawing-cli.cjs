@@ -16,6 +16,9 @@ try{
  const original=read('one.svg');
  assert.ok(cli('studies').split('\n').includes('altitude'));
  assert.match(cli('studies','altitude'),/foot\(C,A,B\)/);
+ assert.equal(cli('studies','--find','conical frustum'),'frustum');
+ assert.equal(cli('studies','--find','unknown topic'),'');
+ assert.throws(()=>cli('studies','--find','  '),/query/);
  assert.throws(()=>cli('studies','../altitude'),/Unknown/);
  cli('frame','a.dd','.25','at.svg');
  assert.doesNotMatch(read('at.svg'),/<script|<animate/);

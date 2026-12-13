@@ -1,6 +1,6 @@
 A=(0,-2)
 B=(0,2)
-P=drag(2,.5)
+P=drag(2,.5,1,2.5,-.9,.9)
 Q=reflect(P,A,B)
 M=mid(P,Q)
 polygon(A,P,B,Q).fill

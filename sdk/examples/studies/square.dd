@@ -1,5 +1,5 @@
 O=(0,0)
-P=drag(2,0)
+P=drag(2,0,1,2,-.25,1)
 Q=rotate(P,90)
 C=sum(P,Q)
 polygon(O,P,C,Q).fill

@@ -39,6 +39,8 @@ test('MCP client discovers, adjusts and exports real diagrams via stdio', { time
   assert.deepEqual(tools.map(x => x.name), ['get_component', 'search_examples', 'get_example', 'render_diagram', 'render_interactive', 'get_study', 'draw_study']);
   const keys = JSON.parse((await first('get_study', {})).text);
   assert.ok(keys.includes('altitude'));
+  assert.deepEqual(JSON.parse((await first('get_study',{query:'conical frustum'})).text),['frustum']);
+  assert.equal((await call('get_study',{query:'cone',key:'cone'})).isError,true);
   const source = (await first('get_study', { key: 'altitude' })).text;
   assert.match(source, /foot\(C,A,B\)/);
   const values = JSON.parse((await first('draw_study', { source, format: 'values', phase: .5 })).text);

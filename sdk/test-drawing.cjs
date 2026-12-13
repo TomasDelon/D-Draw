@@ -64,3 +64,8 @@ assert.ok(fit.viewport.x[0]<-3&&fit.viewport.y[1]>3);
 const named=expandDrawing('A=(-2,0).below;B=(2,0);C=(0,2);polygon(A,B,C);names()').spec;
 assert.equal(named.points[0].labelSide,'below');
 assert.equal(named.points[2].labelSide,'above');
+const crossing=expandDrawing('A=(-2,0);B=(2,0);M=mid(A,B);path(A,M,B);C=(0,2);segment(M,C);names(M)').spec;
+assert.equal(crossing.points[2].labelSide,'below');
+const vertical=expandDrawing('A=(0,-2).hide;B=(0,2).hide;M=mid(A,B);segment(A,B);names(M)').spec;
+assert.ok(['left','right'].includes(vertical.points[2].labelSide));
+assert.equal(require('./motion.cjs').sampleDrawing('O=(0,0);P=on(O,3,0);Q=inverse(P,O,2);product(O,P,Q)',0).observations.quantities['quantity-0'],4);

@@ -42,3 +42,11 @@ The CLI keeps an SVG and matching JSON as a pair. Open the **editable.svg** copy
 - **exports.json** lists file hashes and revision IDs. **sdk/THIRD-PARTY-NOTICES.md** and **sdk/MathJax-LICENSE.txt** describe bundled materials.
 
 Only open interactive documents from a trusted source. The offline editor validates an editable import before generating its own preview. Integrity checks do not prove who authored a file.
+
+## Scientific Authoring 1.0 candidate
+
+The editor includes 100 studies. Search for “midline”, “polarization” or “frustum”. In the first example, replace the line defining the highlighted segment with `path(A,D,E,B).secondary`. Change `names(A,B,C,D,E)` to `names(D,E)` to keep just two point names. Use `fit()` for a conservative view of derived geometry. Use explicit label sides for particular publication layouts.
+
+From the extracted folder, run `node sdk/generate-cli.cjs studies --find "perpendicular"` to discover examples without loading the complete list. The [drawing guide](sdk/skills/math-diagrams/references/drawings.md) covers the compact syntax and its limits.
+
+Keep your original files and application folder. Extract the candidate into a new folder. Import an editable copy, then save under a fresh name. The underlying SDK retains its development package identity. No installation or format conversion is required to open the editor. To roll back, reopen the previous folder and original sources. Earlier editors do not recognize newer commands. Keep plain SVG for readers who do not need to edit.

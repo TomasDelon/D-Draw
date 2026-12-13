@@ -1,6 +1,6 @@
 A=(-3,0).hide
 B=(3,0).hide
-P=drag(-2,1.8)
+P=drag(-2,1.8,-2,-1,.6,2)
 Q=reflect(P,A,B)
 C=shift(Q,3,0).secondary
 line(A,B)

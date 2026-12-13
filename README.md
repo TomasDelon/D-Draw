@@ -6,7 +6,7 @@ D Draw keeps the existing package and command names during the beta. From `sdk/`
 
 ## Using D Draw
 
-**D Draw Studio beta** supports [compact scientific drawings](sdk/skills/math-diagrams/references/drawings.md) and [six horizontal sections](sdk/skills/math-diagrams/references/sections.md). From the repository's SDK directory run `npm run build:studio`, then open `output/studio/index.html` locally. The single HTML file includes the compiler and 36 studies. No server is needed. See the [Studio walkthrough](STUDIO.md). From the repository root, build a complete example collection with `node scripts/studio-examples.cjs output/my-studio --gif`. Omit `--gif` if FFmpeg is unavailable.
+**D Draw Studio candidate** supports [compact scientific drawings](sdk/skills/math-diagrams/references/drawings.md) and [ten horizontal sections](sdk/skills/math-diagrams/references/sections.md). From the repository's SDK directory run `npm run build:studio`, then open `output/studio/index.html` locally. The single HTML file includes the compiler and 100 studies. No server is needed. See the [Studio walkthrough](STUDIO.md). From the repository root, build a complete example collection with `node scripts/studio-examples.cjs output/my-studio --gif`. Omit `--gif` if FFmpeg is unavailable.
 
 ```sh
 node generate-cli.cjs studies altitude > demo.dd

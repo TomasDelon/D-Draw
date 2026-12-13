@@ -1,7 +1,7 @@
 O=(0,0)
 P=on(O,2,110)
 Q=rotate(P,-90)
-vectors(O,P)
+vector(O,P)
 vector(O,Q).secondary
 axes()
 swing(P,-100)

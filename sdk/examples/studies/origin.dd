@@ -1,5 +1,5 @@
 O=(1,1)
-P=drag(3,2)
+P=drag(3,2,2,3.2,1.5,3)
 Q=rotate(P,180,O)
 vector(O,P)
 vector(O,Q).secondary

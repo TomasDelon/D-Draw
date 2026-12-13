@@ -12,6 +12,10 @@ Use `cut(solid(R),h)` with a horizontal plane. The new wireframes use the same h
 | bicone | absolute value of t |
 | paraboloid | √((1 + t)/2) |
 | hyperboloid | √((1 + t²)/2) |
+| frustum | (3 − t)/4 |
+| barrel | 1 − t²/2 |
+| waist | (1 + t²)/2 |
+| horn | (1 − t)²/4 |
 
 For example, `node generate-cli.cjs sample 'cut(cone(2),0)' 0` gives radius 1 at midheight. These are bounded surfaces of revolution. The plane moves vertically. Rotating the view leaves the cutting plane horizontal.
 

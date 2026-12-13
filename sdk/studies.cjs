@@ -1,7 +1,16 @@
 const fs=require('node:fs'),path=require('node:path');
-const keys=require('./examples/studies/index.json').map(item=>item.key);
+const catalog=require('./examples/studies/index.json');
+const keys=catalog.map(item=>item.key);
 function readStudy(key){
  if(!keys.includes(key))throw Error('Unknown study. Request the list for valid keys');
  return fs.readFileSync(path.join(__dirname,'examples/studies',key+'.dd'),'utf8').trim();
 }
-module.exports={keys:Object.freeze(keys),readStudy};
+function findStudies(query){
+ if(typeof query!=='string'||!query.trim()||query.length>100)throw Error('Use a search query of 1 to 100 characters');
+ const terms=query.trim().toLowerCase().split(/\s+/);
+ return catalog.filter(({key,title,description,group})=>{
+  const text=[key,title,description,group].join(' ').toLowerCase();
+  return terms.every(term=>text.includes(term));
+ }).map(item=>item.key);
+}
+module.exports={keys:Object.freeze(keys),readStudy,findStudies};
