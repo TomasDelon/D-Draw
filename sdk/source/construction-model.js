@@ -11,9 +11,8 @@ const constructionMath=(()=>{
   const r=domain.type==='circle'?domain.radius:clamp(l,domain.min,domain.max);
   return add(domain.center,mul(u,r/l));
  }
- function evaluate(spec,params){
-  const points=Object.create(null);
-  for(const n of spec.points){let p;
+ function computePoint(n,points,params){
+   let p;
    switch(n.type){
     case 'fixed':p=n.at;break;
     case 'free':p=constrain([params[n.id+'X'],params[n.id+'Y']],n.domain,n.initial);break;
@@ -23,8 +22,12 @@ const constructionMath=(()=>{
     case 'affine':p=add(n.matrix.map(row=>dot(row,points[n.point])),n.offset);break;
     default:throw RangeError('Unknown point operator');
    }
-   if(!p.every(Number.isFinite))throw RangeError('Nonfinite point '+n.id);points[n.id]=p;
-  }
+   if(!p.every(Number.isFinite))throw RangeError('Nonfinite point '+n.id);
+   return p;
+ }
+ function evaluate(spec,params){
+  const points=Object.create(null);
+  for(const n of spec.points)points[n.id]=computePoint(n,points,params);
   return points;
  }
  function quantity(q,p){const a=q.points?.map(k=>p[k]);switch(q.kind){
@@ -36,7 +39,49 @@ const constructionMath=(()=>{
   case 'angle':{const u=sub(a[0],a[1]),v=sub(a[2],a[1]);return norm(u)*norm(v)<1e-12?null:Math.atan2(Math.abs(cross(u,v)),dot(u,v))*180/Math.PI}
   default:throw RangeError('Unknown quantity');
  }}
+ // One cache per validated construction. Dependencies refer to free points,
+ // including indirect inputs reached through intermediate operators.
+ function incremental(spec,projectShape,report){
+  const inputs=spec.points.filter(n=>n.type==='free').map(n=>[n.id,n.id+'X',n.id+'Y']);
+  const dependencies=new Map(spec.points.map(n=>[n.id,n.dependencies]));
+  const reads=spec.readouts.map(q=>[q,[...new Set((q.points??[q.point]).flatMap(id=>dependencies.get(id)))]]);
+  let previous,coordinates,reveal;
+  return params=>{
+   const changed=new Set(),values=[];
+   for(const [id,x,y] of inputs){
+    const i=values.length;
+    if(!previous||!Object.is(params[x],coordinates[i])||!Object.is(params[y],coordinates[i+1]))changed.add(id);
+    values.push(params[x],params[y]);
+   }
+   if(previous&&!changed.size&&reveal===params.reveal){
+    if(report)report({points:0,quantities:0,shapes:0});
+    return previous;
+   }
+   const affected=ids=>!previous||ids.some(id=>changed.has(id));
+   const points=Object.create(null),quantities={},shapes=Object.create(null);
+   let np=0,nq=0,ns=0;
+   for(const n of spec.points){
+    if(affected(n.dependencies)){points[n.id]=computePoint(n,points,params);np++}
+    else points[n.id]=previous.points[n.id];
+   }
+   for(const [q,ids] of reads){
+    if(affected(ids)){quantities[q.id]=quantity(q,points);nq++}
+    else quantities[q.id]=previous.quantities[q.id];
+   }
+   for(const n of spec.shapes){
+    // An absent entry is an uncomputed hidden shape. A computed shape can
+    // legitimately be undefined after clipping or at a degenerate angle.
+    if(!affected(n.dependencies)&&Object.hasOwn(previous.shapes,n.id))shapes[n.id]=previous.shapes[n.id];
+    else if(!n.showWhen||n.showWhen===params.reveal){shapes[n.id]=projectShape(n,points);ns++}
+   }
+   // Publish only after every operation succeeded. A rejected edit cannot
+   // poison the last valid frame, even when params was mutated in place.
+   coordinates=values;reveal=params.reveal;previous={points,quantities,shapes};
+   if(report)report({points:np,quantities:nq,shapes:ns});
+   return previous;
+  };
+ }
  function initial(spec){const p={};for(const n of spec.points)if(n.type==='free'){p[n.id+'X']=n.initial[0];p[n.id+'Y']=n.initial[1]}if(spec.groups.length)p.reveal='none';return p}
- return {add,sub,mul,dot,cross,norm,constrain,evaluate,quantity,initial,inv};
+ return {add,sub,mul,dot,cross,norm,constrain,evaluate,incremental,quantity,initial,inv};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=constructionMath;

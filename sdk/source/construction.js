@@ -1,22 +1,35 @@
 // The graph describes mathematical relationships, not screen coordinates or events.
 function registerConstruction(s,ranges){
  const M=constructionMath,frame=coordinateFrame(s.viewport),{P,inverse,u,bounds}=frame,pointMap=new Map(s.points.map(p=>[p.id,p]));
- const initial=M.initial(s),fixedValues=M.evaluate(s,initial),colorMap=new Map([...s.points,...s.shapes].map(p=>[p.id,p.color]));
+ const evaluate=M.incremental(s,geometry),initial=M.initial(s),fixed=evaluate(initial),colorMap=new Map([...s.points,...s.shapes].map(p=>[p.id,p.color]));
  function point(n,q,g){if(!n.visible)return;const p=P(q);g.dot(p,n.color,{key:n.id,r:3.3});if(!n.label)return;
   const offset={above:[0,-15],below:[0,15],left:[-15,0],right:[15,0]}[n.labelSide],xy=[p[0]+offset[0],p[1]+offset[1]];
   if(xy[0]<bounds.left-12)xy[0]=p[0]+15;if(xy[0]>bounds.right+12)xy[0]=p[0]-15;if(xy[1]<22)xy[1]=p[1]+16;if(xy[1]>337)xy[1]=p[1]-16;
   g.text(xy,n.label,n.color,{key:n.id,italic:true,id:'point-'+n.id,...(n.dependencies.length?{follow:p}:{fixed:true})});
  }
- function shape(n,p,g){const key=n.id,c=n.color,opts={key,w:2,dash:n.dashed?'4 3':undefined};
-  if(n.type==='circle'){g.circle(P(p[n.center]),n.radius*u,c,{...opts,fill:n.fill||'none',fillOpacity:n.fill ? .10 : undefined});return}
+ // Only viewport geometry is retained. Color, zoom, arrowheads and hit
+ // targets are resolved again for the current drawing context.
+ function geometry(n,p){
+  if(n.type==='circle')return P(p[n.center]);
   const q=n.points.map(k=>p[k]);
   if(n.type==='right-angle'){
    const [a,b,c0]=q,U=M.sub(a,b),V=M.sub(c0,b),lu=M.norm(U),lv=M.norm(V);if(Math.min(lu,lv)*u<7||Math.abs(M.dot(U,V))>1e-7*lu*lv)return;
    const l=Math.min(9/u,lu*.3,lv*.3),x=M.mul(U,l/lu),y=M.mul(V,l/lv);
-   g.poly([P(M.add(b,x)),P(M.add(b,M.add(x,y))),P(M.add(b,y))],c,{...opts,w:1.2});return;
+   return [P(M.add(b,x)),P(M.add(b,M.add(x,y))),P(M.add(b,y))];
   }
-  if(n.type==='polygon'){g.poly(q.map(P),c,{...opts,closed:true,fill:n.fill||'none',fillOpacity:n.fill ? .10 : undefined});return}
-  const seg=frame.clip(q[0],q[1],n.type==='line'?-Infinity:0,n.type==='line'?Infinity:1);if(!seg)return;
+  if(n.type==='polygon')return q.map(P);
+  return frame.clip(q[0],q[1],n.type==='line'?-Infinity:0,n.type==='line'?Infinity:1);
+ }
+ function shape(n,seg,g){
+  if(!seg)return;
+  const key=n.id,c=n.color,opts={key,w:2,dash:n.dashed?'4 3':undefined};
+  if(n.type==='right-angle'){g.poly(seg,c,{...opts,w:1.2});return}
+  if(n.type==='circle'||n.type==='polygon'){
+   const paint={...opts,fill:n.fill||'none',fillOpacity:n.fill ? .10 : undefined};
+   if(n.type==='circle')g.circle(seg,n.radius*u,c,paint);
+   else g.poly(seg,c,{...paint,closed:true});
+   return;
+  }
   if(n.type==='vector')configuredArrow(g,...seg,c,key,opts.dash);else g.line(...seg,c,opts);
   if(n.toggle)g.target(key,seg,'Reveal or hide '+n.toggle,null,{click:base=>({reveal:base.reveal===n.toggle?'none':n.toggle})});
  }
@@ -27,17 +40,17 @@ function registerConstruction(s,ranges){
   const v=M.constrain(p,domain,n.initial);return {[n.id+'X']:v[0],[n.id+'Y']:v[1]};
  }
  add({id:s.id,title:s.title,group:'Construction',initial,presets:s.presets,spec:s,smoothSnap:true,
-  observe(params){const points=M.evaluate(s,params);return {points,quantities:Object.fromEntries(s.readouts.map(q=>[q.id,M.quantity(q,points)]))}},
+  observe(params){const {points,quantities}=evaluate(params);return {points,quantities}},
   validate(params){for(const n of s.points)if(n.type==='free'){const p=[params[n.id+'X'],params[n.id+'Y']];if(M.norm(M.sub(M.constrain(p,n.domain,n.initial),p))>1e-8)throw RangeError('Point outside domain: '+n.id)}if(s.groups.length&&!['none',...s.groups].includes(params.reveal))throw RangeError('Unknown reveal group')},
-  staticDraw(g){configuredCoordinates(g,frame,s.coordinates==='cartesian');for(const n of s.shapes)if(n.static)shape(n,fixedValues,g);for(const n of s.points)if(!n.dependencies.length)point(n,fixedValues[n.id],g)},
-  draw(params,g){const p=M.evaluate(s,params);
-   for(const n of s.shapes){if(n.showWhen&&params.reveal!==n.showWhen)continue;if(!n.static)shape(n,p,g);g.link(n.id,n.id,n.type==='right-angle'?'Perpendicular directions':'Mathematical '+n.type)}
+  staticDraw(g){configuredCoordinates(g,frame,s.coordinates==='cartesian');for(const n of s.shapes)if(n.static)shape(n,fixed.shapes[n.id],g);for(const n of s.points)if(!n.dependencies.length)point(n,fixed.points[n.id],g)},
+  draw(params,g){const {points:p,quantities,shapes}=evaluate(params);
+   for(const n of s.shapes){if(n.showWhen&&params.reveal!==n.showWhen)continue;if(!n.static)shape(n,shapes[n.id],g);g.link(n.id,n.id,n.type==='right-angle'?'Perpendicular directions':'Mathematical '+n.type)}
    for(const n of s.points){if(n.dependencies.length)point(n,p[n.id],g);if(n.visible)g.link(n.id,n.label??n.id,n.type==='free'?'Movable constrained point':'Point defined by '+n.type);
     if(!n.visible)continue;if(n.type==='free')g.handle(n.id,P(p[n.id]),'Move '+(n.label??n.id),q=>move(n,q,g));
     else if(n.type==='inversion'&&n.draggable){const free=pointMap.get(n.point),c=p[n.center];g.handle(n.id,P(p[n.id]),'Move inverse point',q=>{const x=inverse(q);if(M.norm(M.sub(x,c))<1e-8)return {};return move(free,P(M.inv(x,c,n.radius)),g)})}
    }
    // Bound numbers before layout; all readout identities are stable.
-   const rows=[];for(const q of s.readouts){const value=M.quantity(q,p),term=[q.link,q.label+' ≈ '+(value===null?'undefined':g.f(value,q.decimals)+(q.kind==='angle'?'°':'')),colorMap.get(q.link)||'ink',[q.range]];rows.push(term)}
+   const rows=[];for(const q of s.readouts){const value=quantities[q.id],term=[q.link,q.label+' ≈ '+(value===null?'undefined':g.f(value,q.decimals)+(q.kind==='angle'?'°':'')),colorMap.get(q.link)||'ink',[q.range]];rows.push(term)}
    for(let i=0;i<rows.length;i+=3)g.formula(...rows.slice(i,i+3).flatMap((t,j)=>j?['  ·  ',t]:[t]));
   }
  });

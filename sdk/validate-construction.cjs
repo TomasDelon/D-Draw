@@ -91,7 +91,7 @@ function validateConstruction(s,profile){
  spec.warnings=warnings;
  // A preset assigns only bounded free-point coordinates and one reveal group.
  spec.presets=arr(s.presets??[],0,24,'presets').map(v=>{
-  record(v,['name','points','reveal'],'preset');const p={};check(v.points&&Object.getPrototypeOf(v.points)===Object.prototype,'Expected preset points');for(const [k,value] of Object.entries(v.points)){const q=point(k);check(q.type==='free','Preset can only change a free point');const x=pair(value);check(M.norm(M.sub(M.constrain(x,q.domain,q.initial),x))<1e-8,'Preset outside point domain');p[k+'X']=x[0];p[k+'Y']=x[1]}
+  record(v,['name','points','reveal'],'preset');const p={};check(v.points&&Object.getPrototypeOf(v.points)===Object.prototype,'Expected preset points');for(const k of Object.keys(v.points).sort()){const value=v.points[k],q=point(k);check(q.type==='free','Preset can only change a free point');const x=pair(value);check(M.norm(M.sub(M.constrain(x,q.domain,q.initial),x))<1e-8,'Preset outside point domain');p[k+'X']=x[0];p[k+'Y']=x[1]}
   if(v.reveal!==undefined){check(v.reveal==='none'||groups.has(v.reveal),'Unknown preset reveal group');p.reveal=v.reveal}return [text(v.name,'preset name',40),p];
  });
  check(new Set(spec.presets.map(p=>p[0])).size===spec.presets.length,'Duplicate preset name');return spec;

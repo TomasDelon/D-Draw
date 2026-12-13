@@ -64,7 +64,7 @@ function validateCurveStudy(s,profile){
  const count=profile?.rendering?.curveSamples??256;
  const samples=Array.from({length:count+1},(_,i)=>{const x=viewport.x[0]+(viewport.x[1]-viewport.x[0])*i/count;return [x,evaluate(curve,x)]});
  if(samples.some(p=>!Number.isFinite(p[1])||Math.abs(p[1])>1e6))fail('Curve outside supported magnitude');
- const presets=array(s.presets??[],0,24,'presets').map(p=>{record(p,['name','points'],'curve preset');if(!p.points||Object.getPrototypeOf(p.points)!==Object.prototype)fail('Expected preset points');const patch={};for(const [k,v]of Object.entries(p.points)){const q=requirePoint(k);if(q.fixed||!Number.isFinite(v)||v<q.x.min||v>q.x.max)fail('Invalid preset point');patch[k]=v}return [label(p.name,'preset name',40),patch]});if(new Set(presets.map(p=>p[0])).size!==presets.length)fail('Duplicate preset name');
+ const presets=array(s.presets??[],0,24,'presets').map(p=>{record(p,['name','points'],'curve preset');if(!p.points||Object.getPrototypeOf(p.points)!==Object.prototype)fail('Expected preset points');const patch={};for(const k of Object.keys(p.points).sort()){const v=p.points[k],q=requirePoint(k);if(q.fixed||!Number.isFinite(v)||v<q.x.min||v>q.x.max)fail('Invalid preset point');patch[k]=v}return [label(p.name,'preset name',40),patch]});if(new Set(presets.map(p=>p[0])).size!==presets.length)fail('Duplicate preset name');
  return {id,title,curve,viewport,points,constructions,readouts,samples,presets};
 }
 module.exports={validateCurveStudy,bounds,evaluate};
