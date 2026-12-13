@@ -1,0 +1,9 @@
+56bc477ec383c5a56163e42a2608a5ed6d7e7b3e HEAD
+56bc477ec383c5a56163e42a2608a5ed6d7e7b3e refs/heads/beta/ai-authoring
+f2ca253f7b7e5bf9c55d2e66d2afeda8f3dafd20 refs/heads/prototype/v2-notation
+6c835d28097dc3970d5139cec1b4d09e24fad4a007f9cf2cb5f9c2e0758253a9  output/v2/D-Draw-2.0-rc1.zip
+ab4b177dd536bb16c6e45d9cf3c55eeec69e068ab3741011c659ba239360513b  output/v2/D-Draw-2.0.bundle
+237b964bb3c779ebac472e849f3a1dec332f8fd63c6538e580c3fe2ec9b6f503  output/v2/D-Draw-trial-packages.zip
+PASS reference Studio matches 56bc477 rebuild
+{"tasks":50,"frames":2354,"comparisons":70063}
+The root library includes graph layout, diagram components, animations and media exports. The SDK has 28 registered diagrams, 150 studies and three SVG modes. Preserved exports include 700 SVGs and nine GIFs. The portable CLI lacks a compact graph entry and rejects a foot on a moving plane. Keep the two previous archive folders for rollback.

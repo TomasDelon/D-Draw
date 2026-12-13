@@ -1,8 +1,6 @@
 # D Draw beta delivery plan
 
-The [AI Authoring and Geometric Language 2.0](../v2/spec.md) implementation and verification are complete. [RC1 evidence and limits](../v2/report.md) await one local beta decision. RC2 of the previous milestone is preserved. No publication is authorized.
-
-The [proposed next work cycle](../next/plan.md) combines the baseline decision and the full local work plan in one approval. Its internal checkpoints require progress updates only.
+Tomás approved [2.0](../v2/report.md) as the reference and the [whole development cycle](../next/plan.md). Continue across checkpoints A through D. Use Sol or Terra for every subagent. Astra coordinates. No external publication.
 
 ## 1. Authoring direction
 

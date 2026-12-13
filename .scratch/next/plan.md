@@ -1,6 +1,8 @@
 # D Draw · From a scientific brief to an editable figure
 
-**Proposed work cycle, awaiting one decision.** Use the [verified 2.0 candidate](../v2/report.md) at 56bc477 as the local reference. Preserve that checkout's deliverables and the earlier RC2. The proposed approval covers all four stages, the test interfaces and the local delivery below. Stages are internal checkpoints. The next planned product decision is acceptance of the complete cycle.
+**Approved for local development.** Use the [verified 2.0 candidate](../v2/report.md) at 56bc477 as the local reference. Preserve that checkout's deliverables and the earlier RC2. Approval covers all four stages, the test interfaces and the local delivery below. Stages are internal checkpoints. The next planned product decision is acceptance of the complete cycle.
+
+Use Sol or Terra for figure generation, evaluation and every subagent. Astra coordinates the cycle. No Astra subagents.
 
 ## The experience we want
 
@@ -12,7 +14,7 @@ Use that example as the first end-to-end demonstration. Repeat the workflow with
 
 - Work in English. Use Matt Pocock's research, domain modeling, prototype, codebase design, TDD and review practices where each helps. Keep upstream skills intact. Use the existing local tracker, Git, SDK, Studio, CLI and optional MCP adapter.
 - Plan for several substantial work sessions. Progress is measured by working outcomes and evidence. No artificial timer, scheduled job, cloud worker or custom orchestration system. When an active session ends, leave a usable checkpoint. Resume from it when work continues.
-- On approval, record the reference commit and archive checksums, publish the specification and one local issue per approved slice. Start with 01 and 02. Continue through all unblocked work without asking for ticket approval. A blocked item does not stop independent work.
+- Record the reference commit and archive checksums, publish the specification and one local issue per approved slice. Start with 01 and 02. Continue through all unblocked work without asking for ticket approval. A blocked item does not stop independent work.
 - Choose reversible implementation details autonomously. Reorder, split, merge or replace work when evidence warrants it. Record the observation, decision, affected checks and next action in the tracker. Preserve the original benchmark, failures and acceptance criteria. Report any unmet goal explicitly.
 - Escalate only if the product objective changes, an existing public contract must break, a new runtime or service becomes necessary, or an action requires additional authorization. Include evidence, consequences, alternatives and a recommendation. No public release, remote rename, paid operation, global configuration change or destructive migration is included.
 - End each stage with a runnable demonstration, a local commit, reproducible checks and a short update. Continue automatically. At the end deliver one consolidated recommendation, known limitations and a rollback path.
@@ -25,7 +27,7 @@ The existing [spatial guide](../../sdk/skills/math-diagrams/references/space.md)
 
 ## Work sequence
 
-The numbers identify proposed slices, not separate approval requests. Dependencies describe technical blockers. A dash means work may start immediately. Each slice includes the smallest useful public example, a failing behavioral check where applicable, the implementation, an edit, documentation and verification.
+The numbers identify approved slices, not separate approval requests. Dependencies describe technical blockers. A dash means work may start immediately. Each slice includes the smallest useful public example, a failing behavioral check where applicable, the implementation, an edit, documentation and verification.
 
 ### A. Make correctness measurable and fix the first real failure
 
@@ -73,7 +75,7 @@ Use 60 development briefs and 40 reserved briefs across planar geometry, spatial
 
 Score the first attempt separately for compilation, mathematical correctness, requested behavior and legibility. The primary metric is the fraction passing all four. Report denominators, skipped tasks, unsupported tasks, corrections and representative failures. Use explicit numerical tolerances per task. Check visual results at endpoints, critical events and intermediate phases, plus actual gestures. Independent visual review must inspect arrows, misleading overlaps, hidden structures and labels that bounding boxes miss.
 
-### Proposed acceptance targets
+### Acceptance targets
 
 - On the 40 reserved briefs, target at least 34 fully correct first attempts and 38 after at most one correction. Report actuals even if missed. Never pass a mathematically wrong example as a gallery solution.
 - Require every delivered example to pass its declared semantic checks, round-trip verification and applicable output-mode checks. Invalid requests must produce an explicit diagnostic or documented undefined state.
