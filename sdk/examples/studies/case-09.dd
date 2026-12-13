@@ -1,0 +1,10 @@
+A=(-2,0)
+B=(2,0)
+D=(-3,2).hide
+E=(3,2).hide
+C=slide(D,E,.6)
+G=centroid(A,B,C).secondary
+triangle(A,B,C).fill
+segment(D,E).muted.dash
+names(A,B,C,G)
+fit()

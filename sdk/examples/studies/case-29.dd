@@ -1,0 +1,8 @@
+A=(-3,0)
+B=(3,0)
+C=(0,2)
+V=shift(C,1.6,0).secondary
+D=(0,4).hide
+bezier(A,D,B)
+vector(C,V).secondary
+view(-3.6,3.6,-.5,3)

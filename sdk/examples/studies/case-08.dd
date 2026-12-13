@@ -1,0 +1,10 @@
+A=(-3,0).hide
+B=(3,0).hide
+O=(0,0).hide
+P=arc(O,3,0,180)
+H=foot(P,A,B).secondary
+segment(A,B)
+segment(P,H).dash
+trace(P).primary
+swing(P,180)
+view(-4,4,-.7,3.8)

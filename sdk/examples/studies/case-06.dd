@@ -1,0 +1,9 @@
+A=(1,2)
+B=(-2,-1)
+M=mid(A,B).right.secondary
+N=shift(M,-1,1).hide
+segment(A,B).muted.dash
+line(M,N).secondary
+right(A,M,N)
+names()
+fit()

@@ -1,0 +1,5 @@
+A=(-2,0)
+B=(0,3)
+C=(2,0)
+path(A,B,C).muted.dash
+bezier(A,B,C).primary

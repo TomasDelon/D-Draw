@@ -65,6 +65,7 @@ function study(command){
 }
 
 function expandDrawing(source){
+ if(typeof source==='string'&&source.startsWith('space()'))return require('./space-model.cjs').spatialModel(source,{parseStatement,number,arity,style,identifier,reserved});
  check(typeof source==='string'&&source.length<=8192,'Drawing source must be at most 8192 characters');
  const points=[],shapes=[],readouts=[],tracks=[],traces=[],by=new Map();
  const plots=[],names=new Set(),objects=new Map();
@@ -72,8 +73,15 @@ function expandDrawing(source){
  const ref=id=>{check(by.has(id),'Unknown point '+id+' (define it first)');return id};
  function fixed(id){
   const n=by.get(ref(id));
-  check(n.type==='fixed',id+' must be a fixed center');
-  return n.at;
+  if(n.type==='fixed')return n.at;
+  // Dependencies are topologically ordered, including internal affine helpers.
+  const moving=new Set();
+  for(const p of points){
+   const refs=[p.point,p.center,...p.points||[],...p.line||[]];
+   if(p.type==='free'||refs.some(k=>moving.has(k)))moving.add(p.id);
+  }
+  check(!moving.has(id),id+' must be a fixed center');
+  return math.evaluate({points},math.initial({points,groups:[]}))[id];
  }
  function add(id,data,attrs={}){
   check(identifier.test(id)&&!reserved.has(id)&&!['none','reveal','toString'].includes(id),'Invalid point name '+id);

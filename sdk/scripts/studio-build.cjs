@@ -11,7 +11,7 @@ const {json,stabilizeSamples}=require('../svg-markup.cjs');
 const sdk=path.dirname(__dirname);
 const read=file=>fs.readFileSync(path.join(sdk,file),'utf8');
 const out=path.join(sdk,'output/studio');
-const studies=require('../examples/studies/index.json').map(item=>({...item,source:read('examples/studies/'+item.key+'.dd').trim()}));
+const studies=require('../examples/studies/index.json').concat(require('../examples/studies/problems.json')).map(item=>({...item,source:read('examples/studies/'+item.key+'.dd').trim()}));
 
 // The live runtime is compiler-owned and invariant for each kind and theme.
 // Extract the one data slot from an actual uncompressed export. Fail the build
@@ -33,7 +33,7 @@ for(const theme of ['light','dark']){
  const programs=Object.fromEntries(Object.entries(fixtures).map(([k,source])=>[k,interactiveTemplate(source,profile)]));
  themes[theme]={design:runtimeProfile(profile,theme),profileHash:digest(profile),programs};
 }
-const modules=collect(['path-lock.cjs','drawing-document.cjs','cut-svg.cjs','drawing.cjs','motion-svg.cjs','validate-construction.cjs','validate-projection.cjs','validate.cjs','svg-markup.cjs','trace-layer.cjs'].map(x=>'sdk/'+x),true);
+const modules=collect(['space-svg.cjs','path-lock.cjs','drawing-document.cjs','cut-svg.cjs','drawing.cjs','motion-svg.cjs','validate-construction.cjs','validate-projection.cjs','validate.cjs','svg-markup.cjs','trace-layer.cjs'].map(x=>'sdk/'+x),true);
 // Preserve whitespace of emitted functions because it contributes to revision digests.
 for(const [id,module] of modules)module.out=fs.readFileSync(path.join(root,id),'utf8');
 const data={version:require('../package.json').version,themes,studies};

@@ -1,0 +1,8 @@
+A=(-2,0)
+B=(2,0)
+P=intersect(A,3,B,3,1)
+Q=intersect(A,3,B,3,-1)
+circle(A,3)
+circle(B,3).secondary
+chord=segment(P,Q).tertiary
+names()

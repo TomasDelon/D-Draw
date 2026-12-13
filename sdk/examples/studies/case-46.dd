@@ -1,0 +1,4 @@
+space()
+S=sphere(2)
+H=plane(1,0,0,0).hide
+cut(S,H)

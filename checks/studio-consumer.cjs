@@ -10,6 +10,7 @@ const root=path.resolve(process.argv[2]);
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const index=JSON.parse(read('exports.json'));
 const files=index.filter(r=>r.file.endsWith('.svg'));
+const problems=JSON.parse(read('sdk/examples/studies/problems.json'));
 const library=JSON.parse(read('sdk/examples/studies/index.json'));
 const cli=(...args)=>execFileSync(process.execPath,[path.join(root,'sdk/generate-cli.cjs'),...args],{cwd:root,env:{...process.env,NODE_PATH:''},encoding:'utf8'}).trim();
 async function run(){
@@ -20,8 +21,8 @@ async function run(){
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
   await page.goto(pathToFileURL(path.join(root,'index.html')).href);
-  assert.equal(await page.locator('#library button').count(),library.length);
-  assert.equal(files.length,library.length*6);
+  assert.equal(await page.locator('#library button').count(),library.length+problems.length);
+  assert.equal(files.length,library.length*6+2*problems.length);
   assert.equal(new Set(files.map(x=>x.file)).size,files.length);
   for(const entry of index){
    const data=fs.readFileSync(path.join(root,entry.file));

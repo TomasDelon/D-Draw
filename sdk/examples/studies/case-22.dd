@@ -1,0 +1,4 @@
+H=(.69314718056,.5).secondary
+plot(decay,0,4)
+axes()
+label(H,Half)

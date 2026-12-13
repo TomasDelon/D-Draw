@@ -83,6 +83,18 @@ function generateWith(input,options,generatePart){
   if(compact){
    if(options.preset!==undefined||options.variant!==undefined)throw TypeError('Drawing expressions have no preset or variant');
    const drawing=require('./drawing.cjs').expandDrawing(input);
+   if(drawing.spec.kind==='space'){
+    if(!require('./formats.cjs').sectionFormats.includes(c.format))throw TypeError('Space requires SVG');
+    if(options.compress===true)throw TypeError('Space does not support script compression');
+    const {svg,id,title}=require('./space-svg.cjs').spaceRenderer(drawing,c.profile.palette[c.theme],c.profile.interaction.zoom).render(c.format);
+    const {format,theme,profileHash,themeResolution}=c;
+    return {svg,id,title,format,theme,profileHash,themeResolution,status:'ready',mode:'compiled',
+     profileCoverage:require('./profiles.cjs').changedPaths(c.profile).reduce((report,key)=>{
+      const used=key==='theme'||key==='interaction.zoom'&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
+      report[used?'applied':'notApplicable'].push(key);
+      return report;
+     },{applied:[],notApplicable:[],unsupported:[]}),metrics:{bytes:Buffer.byteLength(svg),sha256:hash(svg)}};
+   }
    if(c.format==='animated-svg')return require('./motion.cjs').animateDrawing(drawing,c);
    if(drawing.locked)lockedTracks=drawing.tracks;
    input=drawing.spec;

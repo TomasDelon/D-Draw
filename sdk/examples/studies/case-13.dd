@@ -1,0 +1,13 @@
+A=(-3,0)
+B=(3,0)
+C=(1,4)
+D=mid(B,C)
+E=mid(A,C)
+F=mid(A,B)
+G=centroid(A,B,C).tertiary.right
+polygon(A,B,C)
+segment(A,D).secondary
+segment(B,E).secondary
+segment(C,F).secondary
+labels(G)
+fit()

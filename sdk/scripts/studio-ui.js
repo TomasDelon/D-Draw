@@ -41,7 +41,7 @@
    el.src=blob(result.svg);
    $('preview').replaceChildren(el);
    if(previous)URL.revokeObjectURL(previous.src);
-   $('hint').textContent=live?(source.startsWith('cut(')?'Drag the plane. Shift-drag to orbit. Scroll to zoom.':result.locked?'Drag along the motion path. Scroll to zoom.':'Drag a control point to explore. Scroll to zoom.'):(format==='animated-svg'?'Looping SVG animation without JavaScript.':'Static poster for print and image viewers.');
+   $('hint').textContent=live?(source.startsWith('space()')?'Drag to orbit. Drag a cutting plane along its normal. Scroll to zoom.':source.startsWith('cut(')?'Drag the plane. Shift-drag to orbit. Scroll to zoom.':result.locked?'Drag along the motion path. Scroll to zoom.':'Drag a control point to explore. Scroll to zoom.'):(format==='animated-svg'?'Looping SVG animation without JavaScript.':'Static poster for print and image viewers.');
    $('bytes').textContent=new TextEncoder().encode(result.svg).length.toLocaleString('en-US')+' bytes';
    $('status').className='status good';
    $('status').textContent=!result.portable?'Editable export requires a secure browser context.':result.warnings.length?'Rendered. '+result.warnings[0]+'.':'Ready to export';
@@ -81,6 +81,7 @@
  }
  function choose(item){
   $('toast').textContent='';
+  if(item!==current&&item.mode)format=item.mode;
   current=item;
   $('example').value=item.key;
   $('source').value=drafts.get(item.key)??item.source;
@@ -96,7 +97,7 @@
   let total=0;
   Array.from($('library').children).forEach((el,i)=>{
    const item=list[i];
-   el.hidden=(group!=='All'&&item.group!==group)||![item.title,item.description,item.source].join(' ').toLowerCase().includes(q);
+   el.hidden=(group!=='All'&&item.group!==group)||![item.key,item.title,item.description,item.source].join(' ').toLowerCase().includes(q);
    if(!el.hidden)total++;
   });
   for(const b of $('filters').children)b.setAttribute('aria-pressed',String(b.textContent===group));

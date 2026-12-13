@@ -41,7 +41,7 @@ function runDrawingCommand(cmd,args){
  if(cmd==='studies'&&args.length===2&&first==='--find')
   return console.log(require('./studies.cjs').findStudies(second).join('\n'));
  if(cmd==='studies'&&args.length<=1){
-  const {keys,readStudy}=require('./studies.cjs');
+  const {allKeys:keys,readStudy}=require('./studies.cjs');
   return console.log(args.length?readStudy(first):keys.join('\n'));
  }
  if(cmd==='frame'&&args.length===3&&third.endsWith('.svg')){

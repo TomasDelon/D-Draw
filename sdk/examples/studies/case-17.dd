@@ -1,0 +1,8 @@
+A=(0,0)
+B=(3,0)
+T=(1,0).above.tertiary
+circle(A,1)
+circle(B,2).secondary
+segment(A,B).dash.muted
+labels(T)
+fit()

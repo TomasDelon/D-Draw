@@ -36,6 +36,7 @@ const dd=(()=>{
    return {...cutSVG(cut,{format,theme,profile:design}),observations};
   }
   const drawing=expandDrawing(input);
+  if(drawing.spec.kind==='space')return __load('sdk/space-svg.cjs').spaceRenderer(drawing,design.palette[theme],design.interaction.zoom).render(format,phase);
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format!=='interactive-svg',true);
   stabilizeSamples(spec);
@@ -109,7 +110,7 @@ const dd=(()=>{
   if(options.mode!=='compiled'||Object.keys(options).some(k=>!['mode','format','theme','compress'].includes(k)))
    throw Error('Use the SDK to recover custom settings and export .dd source.');
   const result=render(input,format,theme);
-  const compressed=format==='interactive-svg'&&!input.startsWith('cut(')&&options.compress!==false;
+  const compressed=format==='interactive-svg'&&!input.startsWith('space()')&&!input.startsWith('cut(')&&options.compress!==false;
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !(compressed?await matchesCompressed(artifact,result.svg):result.svg===artifact))
    throw Error('Cannot reproduce this SVG. Preserve it and verify with the original SDK.');

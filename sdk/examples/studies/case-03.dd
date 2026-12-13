@@ -1,0 +1,12 @@
+A=(0,0)
+B=(4,0)
+C=(0,3)
+I=(1,1).hide
+D=foot(I,A,B).below.secondary
+E=foot(I,B,C).right.secondary
+F=foot(I,C,A).left.secondary
+polygon(A,B,C)
+circle(I,1).secondary
+right(B,A,C)
+names()
+fit()

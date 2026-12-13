@@ -1,0 +1,11 @@
+A=(-2,-1)
+B=(3,2)
+O=(0,0).hide
+X=(1,0).hide
+P=slide(A,B,.7)
+H=foot(P,O,X).secondary
+line(O,X).muted
+segment(A,B)
+segment(P,H).secondary.dash
+names(A,B,P,H)
+fit()

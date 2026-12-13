@@ -83,7 +83,7 @@ async function call({ name, arguments: args = {} }) {
     if (args.key !== undefined) throw Error('Use either query or key.');
     return [text(studies.findStudies(args.query))];
   }
-  if (name === 'get_study') return [args.key ? { type: 'text', text: studies.readStudy(args.key) } : text(studies.keys)];
+  if (name === 'get_study') return [args.key ? { type: 'text', text: studies.readStudy(args.key) } : text(studies.allKeys)];
   if (name === 'draw_study') {
     const { source, format = 'static', theme = 'light', phase } = args;
     if (format === 'values') return [text(motion.sampleDrawing(source, phase ?? 0, { theme }).observations)];

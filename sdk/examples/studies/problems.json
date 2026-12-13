@@ -1,0 +1,352 @@
+[
+  {
+    "key": "case-01",
+    "title": "Diagonal intersection",
+    "group": "Challenges",
+    "description": "Draw two intersecting diagonals AC and BD of a convex quadrilateral and mark their intersection X. Use A=(-3,-1), B=(2,-1), C=(1,3), D=(-1,2).",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-02",
+    "title": "Circumcircle",
+    "group": "Challenges",
+    "description": "Construct the circumcircle through A=(0,0), B=(4,0), C=(1,3). Mark its center O.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-03",
+    "title": "Incircle contacts",
+    "group": "Challenges",
+    "description": "Draw a right triangle of legs 3 and 4 and its incircle, with all three contact points.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-04",
+    "title": "Tangent radius",
+    "group": "Challenges",
+    "description": "Construct the tangent to the circle centered at (1,1) of radius 2 at its top point. Show the perpendicular radius.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-05",
+    "title": "Common chord",
+    "group": "Challenges",
+    "description": "Draw the two common points of circles of radius 3 with centers (-2,0) and (2,0), joined by their common chord.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-06",
+    "title": "Equidistant locus",
+    "group": "Challenges",
+    "description": "Show the locus of points equidistant from (1,2) and (-2,-1). Label the midpoint.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-07",
+    "title": "Inclined slider",
+    "group": "Challenges",
+    "description": "Make an interactive point slide on the inclined segment from A=(-2,-1) to B=(3,2) with its perpendicular shadow on the x axis.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "case-08",
+    "title": "Semicircle slider",
+    "group": "Challenges",
+    "description": "Show a sliding point P constrained to the upper semicircle of radius 3, with its vertical projection H on the diameter. Interactive.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "case-09",
+    "title": "Constant area",
+    "group": "Challenges",
+    "description": "Make an interactive triangle with fixed base (-2,0) to (2,0) and apex constrained to y=2, x between -3 and 3. Mark centroid.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "case-10",
+    "title": "Moving orthocenter",
+    "group": "Challenges",
+    "description": "Make a draggable triangle with fixed A=(0,0), B=(3,0) and C near (1,2). Its orthocenter must update.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "case-11",
+    "title": "Angle bisector",
+    "group": "Challenges",
+    "description": "Make two fixed nonparallel lines through (0,0) forming 60 degrees and draw their internal angle bisector.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-12",
+    "title": "Pythagorean squares",
+    "group": "Challenges",
+    "description": "Illustrate Pythagoras with a 3-4-5 triangle and an exterior square on each side.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-13",
+    "title": "Concurrent medians",
+    "group": "Challenges",
+    "description": "Draw three concurrent cevians through the centroid of a scalene triangle. No vertex labels except G at the centroid.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-14",
+    "title": "Inscribed hexagon",
+    "group": "Challenges",
+    "description": "Draw the regular hexagon inscribed in the unit circle, highlight an equilateral triangle of alternate vertices.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-15",
+    "title": "Rotating reflection",
+    "group": "Challenges",
+    "description": "Show an animated point moving once around a circle centered at (1,-1) with radius 2 and its reflection in y=x.",
+    "mode": "animated-svg"
+  },
+  {
+    "key": "case-16",
+    "title": "Four-second traverse",
+    "group": "Challenges",
+    "description": "Animate a point moving from (-2,-1) to (2,2) and back in four seconds, with a dashed trail and a fixed midpoint.",
+    "mode": "animated-svg"
+  },
+  {
+    "key": "case-17",
+    "title": "External tangency",
+    "group": "Challenges",
+    "description": "Draw a dashed line joining the centers of two externally tangent circles of radii 1 and 2. Label their contact T.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-18",
+    "title": "Quadratic tangent",
+    "group": "Challenges",
+    "description": "Plot y=x^2-2x-1 with tangent at x=2, no equation text.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-19",
+    "title": "Sine chord",
+    "group": "Challenges",
+    "description": "Show a sine secant between x=-1 and x=2. Highlight its two end points.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-20",
+    "title": "Cubic extrema",
+    "group": "Challenges",
+    "description": "Make an interactive tangent on y=x^3-3x for -2<=x<=2.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "case-21",
+    "title": "Oblique harmonic",
+    "group": "Challenges",
+    "description": "Plot a unit circle and animate the projection of its revolving radius onto y=x.",
+    "mode": "animated-svg"
+  },
+  {
+    "key": "case-22",
+    "title": "Exponential half-life",
+    "group": "Challenges",
+    "description": "Plot y=exp(-x) on [0,4] and mark the half-life.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-23",
+    "title": "Absolute value",
+    "group": "Challenges",
+    "description": "Draw a piecewise absolute value graph with vertex (1,-1) on [-2,4] and mark its zeros.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-24",
+    "title": "Relative frequencies",
+    "group": "Challenges",
+    "description": "Draw three bars of relative heights 2,5,3 with common baseline and equal widths.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-25",
+    "title": "Quadratic Bézier",
+    "group": "Challenges",
+    "description": "Draw a quadratic Bezier with control points (-2,0),(0,3),(2,0) and a dashed control polygon.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-26",
+    "title": "Harmonic phasors",
+    "group": "Challenges",
+    "description": "Show animated sum of two unit phasors rotating at frequencies 1 and 2, tails connected.",
+    "mode": "animated-svg"
+  },
+  {
+    "key": "case-27",
+    "title": "Balanced oscillation",
+    "group": "Challenges",
+    "description": "Animate two masses on a line keeping center of mass fixed for a mass ratio of 2 to 1.",
+    "mode": "animated-svg"
+  },
+  {
+    "key": "case-28",
+    "title": "Optical reflection",
+    "group": "Challenges",
+    "description": "Make an interactive ray reflecting from y=0 at the origin with incoming source in upper left and equal angles.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "case-29",
+    "title": "Apex velocity",
+    "group": "Challenges",
+    "description": "Illustrate the velocity vector of a projectile at the apex of its parabolic path with endpoints (-3,0),(3,0) and apex (0,2).",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-30",
+    "title": "Two sine periods",
+    "group": "Challenges",
+    "description": "Draw a transverse wave y=sin(x) over two full periods.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-31",
+    "title": "Offset ellipse",
+    "group": "Challenges",
+    "description": "Animate an ellipse centered at (1,1) of horizontal radius 3, vertical radius 2, with a moving point and both foci.",
+    "mode": "animated-svg"
+  },
+  {
+    "key": "case-32",
+    "title": "Closed displacement",
+    "group": "Challenges",
+    "description": "Draw a closed loop with four vectors that sum to zero. Use different colors for opposing pairs.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-33",
+    "title": "Parabolic tangent",
+    "group": "Challenges",
+    "description": "Animate a moving point on the parabola y=x^2 between x=-1 and x=1 with tangent line.",
+    "mode": "animated-svg"
+  },
+  {
+    "key": "case-34",
+    "title": "Unit square shear",
+    "group": "Challenges",
+    "description": "Show a shear mapping the unit square into a parallelogram via (x,y) -> (x+2y,y). Overlay both shapes.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-35",
+    "title": "Oblique sphere section",
+    "group": "Challenges",
+    "description": "Show a sphere of radius 3 cut by the plane x+y+z=1 and mark the section radius.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-36",
+    "title": "Southern latitude",
+    "group": "Challenges",
+    "description": "Show an interactive horizontal slice of a radius 4 sphere starting at height -2 with zoom and orbit.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "case-37",
+    "title": "Cube diagonal",
+    "group": "Challenges",
+    "description": "Draw a cube with hidden edges dashed, show one space diagonal.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-38",
+    "title": "Tetrahedron altitude",
+    "group": "Challenges",
+    "description": "Draw a tetrahedron with a perpendicular altitude from the apex to its opposite face.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-39",
+    "title": "Intersecting planes",
+    "group": "Challenges",
+    "description": "Draw the intersection line of the planes z=0 and x=1 in an oblique 3D view.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-40",
+    "title": "Two-turn helix",
+    "group": "Challenges",
+    "description": "Plot an interactive two-turn helix of radius 1 about the z axis.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "case-41",
+    "title": "Spatial projection",
+    "group": "Challenges",
+    "description": "Draw a point A=(1,1,1) and its perpendicular projection onto the plane z=0. Show the normal vector.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-42",
+    "title": "Cross product",
+    "group": "Challenges",
+    "description": "Draw two perpendicular 3D vectors (1,1,0) and (1,-1,0) with their cross product.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-43",
+    "title": "Cone below center",
+    "group": "Challenges",
+    "description": "Show a movable section through a cone of radius 3 starting at height -1. Interactive.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "case-44",
+    "title": "Parabolic sections",
+    "group": "Challenges",
+    "description": "Show a horizontal slicing plane moving through a paraboloid, with a radius marker. Script-free animation.",
+    "mode": "animated-svg"
+  },
+  {
+    "key": "case-45",
+    "title": "Saddle surface",
+    "group": "Challenges",
+    "description": "Draw a wireframe hyperbolic paraboloid z=x^2-y^2 over the square [-1,1]^2.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-46",
+    "title": "Vertical great circle",
+    "group": "Challenges",
+    "description": "Show a vertical great circle on a translucent sphere. Static.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-47",
+    "title": "Tilted cutting plane",
+    "group": "Challenges",
+    "description": "Show a radius 2 sphere cut by a plane whose unit normal is (0,0.6,0.8), signed offset 1. Interactive orbit.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "case-48",
+    "title": "Square pyramid",
+    "group": "Challenges",
+    "description": "Illustrate a square pyramid of base side 2 and height 3, with the base tinted.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-49",
+    "title": "Plane normal",
+    "group": "Challenges",
+    "description": "Draw a plane through the origin normal to (1,2,2), with that normal shown as an arrow.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "case-50",
+    "title": "Cylinder sweep",
+    "group": "Challenges",
+    "description": "Animate a circular horizontal cut through a cylinder of radius 1.5, starting at height 0. No script.",
+    "mode": "animated-svg"
+  }
+]

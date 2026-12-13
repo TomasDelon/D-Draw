@@ -1,0 +1,11 @@
+A=(0,0)
+B=(3,0)
+C=drag(1,2,.5,2.5,1.6,3)
+H=ortho(A,B,C).secondary
+F=foot(C,A,B).hide
+U=foot(A,B,C).hide
+triangle(A,B,C)
+segment(C,F).muted.dash
+segment(A,U).muted.dash
+label(H,H)
+view(-1,4,-.6,3.6)

@@ -1,0 +1,9 @@
+space()
+A=(1,1,1)
+H=plane(0,0,1,0)
+P=foot(A,H)
+O=(0,0,0)
+N=(0,0,1)
+vector(O,N)
+segment(A,P).dash
+names(A,P)

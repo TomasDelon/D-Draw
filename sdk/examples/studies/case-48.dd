@@ -1,0 +1,2 @@
+space()
+pyramid(2,3).fill

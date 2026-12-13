@@ -42,6 +42,9 @@ function animatedNode(series,seconds,study){
   });
   animate(key,values);
  }
+ if(study.depth)for(const key of ['stroke-dasharray','opacity']){
+  if(attrs[key]!=null)animate(key,frames.map(n=>String(n.attrs[key])),true);
+ }
  if(frames.some(n=>n.text!==text))throw RangeError('Animated labels must stay constant. Narrow the motion range.');
  return '<'+tag+study.attrs(attrs)+'>'+study.escape(text??'')+effects+'</'+tag+'>';
 }

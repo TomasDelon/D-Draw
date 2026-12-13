@@ -37,3 +37,5 @@ close(plot.spec.traces[0].samples[128][1],Math.exp(-2));
 const bezier=expandDrawing('A=(-2,0);B=(0,3);C=(2,0);bezier(A,B,C)');
 assert.deepEqual(bezier.spec.traces[0].samples[128],[0,1.5]);
 assert.throws(()=>expandDrawing('plot(eval,0,1)'));
+assert.deepEqual(points('A=(1,2);B=(-2,-1);M=mid(A,B);N=rotate(A,90,M)').N,[-2,2]);
+assert.throws(()=>points('A=drag(1,2);B=(-2,-1);M=mid(A,B);N=rotate(A,90,M)'),/fixed center/);
