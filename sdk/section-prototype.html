@@ -1,0 +1,166 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D Draw | Secciones</title>
+<style>
+body{font:15px/1.45 var(--font-sans,system-ui);color:var(--foreground,#19364b);max-width:740px;margin:auto}
+p{margin:6px 0}main{background:#f5f9fc;border-radius:16px;margin:12px 0;overflow:hidden}
+svg,img{display:block;width:100%;height:330px;touch-action:none;user-select:none;cursor:grab}
+button{color:inherit;background:var(--secondary,#edf3f7);border:1px solid var(--border,#cbdbe5);border-radius:8px;font:inherit;padding:5px 10px;margin:3px 2px;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#076c74;color:white}
+output{display:block;font-variant-numeric:tabular-nums;font-size:13px;margin:8px 0}
+nav{margin-top:12px;border-top:1px solid var(--border,#d6e0e6);padding-top:10px}
+input{vertical-align:middle;width:45%;accent-color:#076c74}
+</style>
+<body>
+<p><strong>Secciones</strong> ¿Qué necesitas escribir para construir el corte y añadir su radio?</p>
+<div id="forms"></div>
+<input id="expr" style="box-sizing:border-box;width:100%;padding:10px;font:14px monospace" aria-label="Expresión" onkeydown="if(event.key==='Enter')apply()">
+<button onclick="apply()">Aplicar</button><button onclick="edit({mark:!initial.mark})" id="mark"></button><button onclick="edit({solid:initial.solid==='sphere'?'cylinder':'sphere'})" id="solid"></button>
+<span id="error" role="alert"></span><br>
+<div id="modes"><button aria-pressed="true" onclick="mode(false)">Explorar</button><button onclick="mode(true)">SVG animado sin scripts</button><button onclick="mode(2)">Estático</button></div>
+<main id="stage"></main>
+<section id="panel">
+<p>Arrastra fuera del plano para girar en cualquier dirección, incluso por debajo. Arrastra el plano para moverlo o usa la barra de altura.</p>
+<button onclick="change({e:-Math.PI/4})">Desde abajo</button>
+<button onclick="change({e:-Math.PI/2})">Polo sur</button>
+<button id="orbitOnly" aria-pressed="false" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true');change({})">Solo girar</button>
+<output id="metrics"></output>
+<label>Altura <input id="level" type="range" min="-1" max="1" step=".001" oninput="change({h:+this.value})"></label>
+<button onclick="zoom(.8)">−</button><button onclick="zoom(1.25)">+</button><button onclick="reset()">Restablecer</button>
+<nav id="tabs"></nav><p id="guide"></p><div id="steps"></div>
+</section>
+<p id="info" hidden>La exportación parte de la altura escrita en la expresión.</p>
+<script>
+// Prototipo desechable. Misma base ortográfica que source/section.js, con R = 1.
+function formsFor({solid:s,R,h,mark}){
+ const y=+(R*h).toFixed(8),suffix=mark?'.radius':''
+ return [JSON.stringify({kind:s+'-section',radius:R,height:y,...(mark?{show:'radius'}:{})}),
+ 'cut('+s+'('+R+'),'+y+')'+suffix,
+ 'intersect('+s+'('+R+'),plane(z='+y+'))'+suffix]
+}
+function parse(text){
+ for(const solid of ['sphere','cylinder'])for(const R of [1,2])for(let i=-R;i<=R;i++)for(const mark of [false,true]){
+ const value={solid,R,h:i/R,mark}
+ const syntax=formsFor(value).indexOf(text)
+ if(syntax>=0)return {...value,syntax,a:.57,e:.37,z:1}
+ }
+}
+function radius(s,h){return s==='sphere'?Math.sqrt(Math.max(0,1-h*h)):1}
+const initial=parse('cut(sphere(2),1)')
+function figure({h,a,e,z,solid,mark},motion=false){
+ const {sin,cos,sqrt,PI}=Math, f=x=>+x.toFixed(5), r=t=>radius(solid,t)
+ const point=([x,y])=>[f(100*(-x*sin(a)+y*cos(a))),f(100*sin(e)*(x*cos(a)+y*sin(a)))]
+ const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>point([1.06*x,1.06*y])).join(' ')
+ const meridians=[0,PI/2].map(b=>{
+  const [x,y]=point([cos(b),sin(b)])
+  return '<circle r="1" transform="matrix('+[x,y,0,100*cos(e),0,0].join(' ')+')" vector-effect="non-scaling-stroke"/>'
+ }).join('')
+ const dy=t=>f(-100*cos(e)*t)
+ const heights=motion?Array.from({length:193},(_,i)=>cos(Math.acos(h)+2*PI*i/192)):[h]
+ const anim=(type,fn)=>motion?'<animateTransform attributeName="transform" type="'+type+'" dur="6s" repeatCount="indefinite" values="'+heights.map(fn).join(';')+'"/>':''
+ const start=heights[0]
+ // La mitad próxima del corte cambia al pasar al otro lado de la esfera.
+ const b=f(100*Math.abs(sin(e))),front=sin(e)*cos(e)>0?0:1
+ const arc=sweep=>'M-100 0 A100 '+b+' 0 0 '+sweep+' 100 0'
+ const ring=b===0?'<path d="M-100 0H100" stroke="#007d72" stroke-width="3"/>':
+  `<ellipse rx="100" ry="${b}" fill="#00a393" fill-opacity=".19"/>
+   <path d="${arc(front)}" fill="none" stroke="#007d72" stroke-width="3" vector-effect="non-scaling-stroke"/>
+   <path d="${arc(1-front)}" fill="none" stroke="#007d72" stroke-width="3" stroke-dasharray="5 ${f(4*Math.min(1,Math.abs(cos(e))*4))}" vector-effect="non-scaling-stroke"/>`
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-180 -185 360 370" aria-label="Sección horizontal">
+ <g transform="scale(${z})">
+ ${solid==='sphere'?` <circle r="100" fill="#4386af" fill-opacity=".08" stroke="#487498" stroke-width="1.5"/>
+ <g fill="none" stroke="#7b9fbb" stroke-opacity=".65" stroke-dasharray="4 4">${meridians}<ellipse rx="100" ry="${f(100*Math.abs(sin(e)))}"/></g>
+`:`<g stroke="#487498" stroke-width="1.5" fill="#4386af" fill-opacity=".08">
+ <path d="M-100 ${dy(1)}V${dy(-1)}M100 ${dy(1)}V${dy(-1)}"/>
+ ${[-1,1].map(t=>`<ellipse cy="${dy(t)}" rx="100" ry="${b}"/>`).join('')}</g>`}
+ <g data-plane="" cursor="${Math.abs(cos(e))>.2?'ns-resize':'grab'}" transform="translate(0 ${dy(start)})">${anim('translate',t=>'0 '+dy(t))}
+ <polygon points="${corners}" fill="#438cdc" fill-opacity=".19" stroke="#377ccc" stroke-width="1.35"/>
+ <g transform="scale(${f(r(start))})">${anim('scale',t=>f(r(t)))}${ring}
+ ${mark?'<path data-radius="" d="M0 0H100" stroke="#bb4e1b" stroke-width="2.8" vector-effect="non-scaling-stroke"/>':''}</g>
+ ${r(h)===0&&!motion?'<circle r="2" fill="#007d72"/>':''}</g></g></svg>`
+}
+</script>
+<script>
+let state={...initial},view=0
+function apply(keep=false){
+ const value=parse(expr.value.trim())
+ error.textContent=value?'':'Prueba R = 1 o 2 y altura entera entre −R y R. Usa los ejemplos sin espacios.'
+ if(!value)return
+ const sameHeight=initial.h===value.h&&initial.R===value.R
+ Object.assign(initial,value)
+ state={...value,a:state.a,e:state.e,z:state.z,h:keep&&sameHeight?state.h:value.h}
+ mark.textContent=initial.mark?'Quitar radio':'Añadir radio'
+ solid.textContent=initial.solid==='sphere'?'Probar cilindro':'Probar esfera'
+ Array.from(forms.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===value.syntax))
+ mode(view)
+}
+function edit(p){const v={...initial,...p};expr.value=formsFor(v)[v.syntax];apply(true)}
+;['Receta JSON','Breve','Geométrica'].forEach((name,syntax)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>edit({syntax});forms.append(b)
+})
+const clamp=(x,l,u)=>Math.max(l,Math.min(u,x))
+function change(p){
+ Object.assign(state,p)
+ const {h,a,e,z}=state
+ stage.innerHTML=figure(state)
+ if(orbitOnly.getAttribute('aria-pressed')==='true')stage.querySelector('[data-plane]').setAttribute('cursor','grab')
+ level.value=h
+ metrics.textContent=['Altura '+(state.R*h).toFixed(3),'Radio '+(state.R*radius(state.solid,h)).toFixed(3),'Giro '+Math.round(a*180/Math.PI)%360+'°','Elevación '+Math.round(Math.asin(Math.sin(e))*180/Math.PI)+'°','Zoom '+Math.round(z*100)+'%'].join('     /     ')
+}
+function reset(){orbitOnly.setAttribute('aria-pressed','false');change(initial)}
+function zoom(k){change({z:clamp(state.z*k,.65,2.4)})}
+function mode(animated){
+ view=Number(animated)
+ panel.hidden=animated;info.hidden=!animated
+ Array.from(modes.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===view))
+ if(view){stage.innerHTML='<img alt="Sección animada">';stage.firstChild.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(figure(initial,view===1))}
+ else change({})
+}
+function bind(stage,read,change,zoom,disabled,only){
+ let drag
+ const clamp=(x,l,u)=>Math.max(l,Math.min(u,x))
+stage.onpointerdown=ev=>{
+ if(disabled())return
+ stage.setPointerCapture(ev.pointerId)
+ drag={...read(),x:ev.clientX,y:ev.clientY,plane:!ev.shiftKey&&!only()&&Math.abs(Math.cos(state.e))>.2&&ev.target.closest('[data-plane]'),scale:(stage.querySelector("svg")??stage).getScreenCTM().a}
+}
+stage.onlostpointercapture=()=>drag=null
+stage.onpointermove=ev=>{
+ if(!drag)return
+ const {x,y,h,a,e,z,plane,scale}=drag,dy=ev.clientY-y
+ if(plane)change({h:clamp(h-dy/(100*Math.cos(e)*z*scale),-1,1)})
+ else change({a:a+(ev.clientX-x)/110,e:e+dy/105})
+}
+stage.onwheel=ev=>{if(!disabled()){ev.preventDefault();zoom(Math.exp(-ev.deltaY*.001))}}
+}
+bind(stage,()=>state,change,zoom,()=>panel.hidden,()=>orbitOnly.getAttribute('aria-pressed')==='true')
+function interactive(v){
+ return figure(v).replace('</svg>',`<script><![CDATA[
+ (()=>{
+ ${radius}
+ ${figure}
+ ${bind}
+ const root=document.currentScript.ownerSVGElement,state=${JSON.stringify(v)}
+ function update(p){
+ Object.assign(state,p)
+ const doc=new DOMParser().parseFromString(figure(state),'image/svg+xml')
+ root.replaceChild(document.importNode(doc.documentElement.firstElementChild,true),root.firstElementChild)
+ }
+ bind(root,()=>state,update,k=>update({z:Math.max(.65,Math.min(2.4,state.z*k))}),()=>false,()=>false)
+ })()
+ ]]><\/script></svg>`)
+}
+const scenarios=[
+ ['Centro','Compara el radio al cruzar el centro en ambos sólidos.',[['Bajar',{h:-.6}],['Centrar',{h:0}],['Subir',{h:.6}]]],
+ ['Extremo','En la esfera queda un punto. En el cilindro queda la circunferencia de la tapa.',[['Acercarse',{h:.99}],['Tocar',{h:1}],['Volver',{h:.9}]]],
+ ['Cámara','El radio permanece constante al cambiar la vista.',[['Girar',{a:1.6,e:.7}],['Acercar',{z:1.45}],['Alejar',{z:.8}]]]]
+function scenario(i){
+ reset()
+ Array.from(tabs.children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ guide.textContent=scenarios[i][1]
+ steps.replaceChildren()
+ for(const [name,p] of scenarios[i][2]){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>change(p);steps.append(b)}
+}
+scenarios.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>scenario(i);tabs.append(b)})
+edit({});scenario(0)
+</script></body></html>
