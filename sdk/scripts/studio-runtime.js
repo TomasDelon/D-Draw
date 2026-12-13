@@ -50,7 +50,8 @@ const dd=(()=>{
   else{
    const poster=nodes.map(node).join('')+formulaPoster(rows,640,360,design.colors,17,design);
    const [start,end]=programs[spec.traces?'trace':kind];
-   const script=format==='interactive-svg'?start+json(spec)+end:'';
+   const program=kind==='construction'&&!spec.stableLabels?__load('sdk/layout-drawing.cjs').legacyProgram(start):start;
+   const script=format==='interactive-svg'?program+json(spec)+end:'';
    svg=header+poster+'</g>'+script+'</svg>';
   }
   return {svg,observations,id:spec.id,warnings:spec.warnings||[]};

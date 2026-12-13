@@ -65,7 +65,7 @@ function timeline({h,elevation,solid}){
  const times=angles.map(t=>+(t/cycle).toFixed(7)).join(';');
  const animate=(type,value)=>`<animateTransform attributeName="transform" type="${type}" dur="6s" repeatCount="indefinite" keyTimes="${times}" values="${angles.map(t=>value(phase+t)).join(';')}"/>`;
  if(solid!=='sphere'&&solid!=='cylinder'){
-  const r=t=>radiusAt(solid,cos(t));
+  const r=t=>solid==='horn'?+radiusAt(solid,cos(t)).toFixed(6):radiusAt(solid,cos(t));
   return {
    point:['hyperboloid','frustum','barrel','waist'].includes(solid)?'':`<animate attributeName="opacity" dur="6s" repeatCount="indefinite" keyTimes="${times}" values="${angles.map(t=>r(t+phase)<1e-8?1:0).join(';')}"/>`,
    height:animate('translate',t=>'0 '+Number((-100*cos(elevation)*cos(t)).toFixed(6))),
@@ -79,13 +79,20 @@ function timeline({h,elevation,solid}){
  };
 }
 
+// A subpixel taper that rounds to scale zero must display its point marker.
+// Keep sectionAt analytic, independent of the SVG's coordinate precision.
+function displayedProfile(profile){
+ return (solid,h)=>+profile(solid,h).toFixed(6);
+}
 function cutSVG(cut,{format,profile,theme}){
  const state={...cut,azimuth:.57,elevation:.37,magnification:1,colors:profile.palette[theme]};
  const interactive=format==='interactive-svg';
  const title='Horizontal section of a '+cut.solid;
  const original=['sphere','cylinder'].includes(cut.solid);
- const draw=original?scene:surfaceScene(radiusAt);
- const code=original?scene:`(${surfaceScene})(${profileFor(cut.solid)})`;
+ const profileFn=profileFor(cut.solid);
+ const horn=cut.solid==='horn';
+ const draw=original?scene:surfaceScene(horn?displayedProfile(profileFn):profileFn);
+ const code=original?scene:`(${surfaceScene})(${horn?'('+displayedProfile+')('+profileFn+')':profileFn})`;
  const script=interactive?require('./cut-controls.cjs')(state,code,profile.interaction.zoom):'';
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-185 -185 370 370" role="${interactive?'group':'img'}"${interactive?' tabindex="0" zoomAndPan="disable" style="touch-action:none;cursor:grab;user-select:none"':''}>
  <title>${title}</title>${draw(state,format==='animated-svg'?timeline(state):undefined)}${script}</svg>`;

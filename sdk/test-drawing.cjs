@@ -69,3 +69,17 @@ assert.equal(crossing.points[2].labelSide,'below');
 const vertical=expandDrawing('A=(0,-2).hide;B=(0,2).hide;M=mid(A,B);segment(A,B);names(M)').spec;
 assert.ok(['left','right'].includes(vertical.points[2].labelSide));
 assert.equal(require('./motion.cjs').sampleDrawing('O=(0,0);P=on(O,3,0);Q=inverse(P,O,2);product(O,P,Q)',0).observations.quantities['quantity-0'],4);
+const edge='P=drag(0,0,-1,1,-1,1).left;view(-1,1,-1,1);names();move(P,-1,0)';
+for(const phase of [0,.49,.5,1]){
+ const svg=require('./motion.cjs').sampleDrawing(edge,phase).svg;
+ const x=Number(svg.match(/<circle cx="([^"]+)/)[1]);
+ const label=Number(svg.match(/<text .*?translate\(([^ ]+)/)[1]);
+ assert.ok(Math.abs(label-x+15)<1e-6);
+}
+const hidden='P=drag(0,0);Q=scale(P,4).hide;vector(P,Q);move(P,1,1);fit()';
+assert.ok(expandDrawing(hidden).spec.viewport.x[1]>6);
+assert.ok(still('ABCDEFGHIJKLMNOPQRSTUVWXY=(0,0).hide;B=(1,1);names()').includes('>B</text>'));
+assert.match(still('cut(horn(1),.999).radius'),/data-point/);
+const longName=still('A=(0,-2).hide;B=(0,2).hide;Center=mid(A,B);segment(A,B);names()');
+assert.ok(Math.abs(Number(longName.match(/<text .*?translate\(([^ ]+)/)[1])-320)>=45);
+console.log('PASS stable edges, full-domain framing, hidden points and subpixel horn tips');

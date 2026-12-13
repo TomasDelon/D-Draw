@@ -26,17 +26,18 @@ function layout(drawing,names,fit,autoView){
   spec.viewport=autoView(points,spec.shapes,spec.coordinates);
  }
  if(!names.size)return;
+ spec.stableLabels=true;
  const initial=math.initial({...spec,groups:[]});
  const frames=Array.from({length:tracks.length?97:1},(_,i)=>
   math.evaluate(spec,parameters(drawing,initial,i/96)));
 
- const {x,y}=spec.viewport,scale=Math.min(560/(x[1]-x[0]),280/(y[1]-y[0]));
+ const {x,y}=spec.viewport,scale=Math.min(520/(x[1]-x[0]),248/(y[1]-y[0]));
  const lines=edges(spec.shapes);
  const visible=spec.points.filter(p=>p.visible!==false);
  const fixed=visible.filter(p=>p.label&&(!names.has(p.id)||p.labelSide));
- const offset=([x,y],side)=>{
+ const offset=([x,y],side,label)=>{
   const [dx,dy]=directions[side||'above'];
-  return [x+15*dx/scale,y+15*dy/scale];
+  return [x+Math.max(15,9+6*label.length)*dx/scale,y+15*dy/scale];
  };
  for(const p of visible){
   if(!names.has(p.id)||p.labelSide)continue;
@@ -44,8 +45,10 @@ function layout(drawing,names,fit,autoView){
   for(const side of Object.keys(directions)){
    let score=0;
    for(const frame of frames){
-    const [a,b]=offset(frame[p.id],side);
-    if(a<x[0]||a>x[1]||b<y[0]||b>y[1])score+=100;
+    const [a,b]=offset(frame[p.id],side,p.label);
+    const dx=Math.abs(a-(x[0]+x[1])/2)*scale;
+    const dy=Math.abs(b-(y[0]+y[1])/2)*scale;
+    if(dx+6*p.label.length>316||dy+12>178)score+=1e6;
     for(const [from,to,line] of lines){
      const gap=scale*clearance(a,b,frame[from],frame[to],line);
      score+=Math.max(0,10-gap);
@@ -55,7 +58,7 @@ function layout(drawing,names,fit,autoView){
      score+=Math.max(0,16-distance)+1/(1+distance);
     }
     for(const q of fixed){
-     const [u,v]=offset(frame[q.id],q.labelSide);
+     const [u,v]=offset(frame[q.id],q.labelSide,q.label);
      if(Math.abs(a-u)*scale<6*(p.label.length+q.label.length)+4&&Math.abs(b-v)*scale<16)score+=50;
     }
    }
@@ -65,4 +68,9 @@ function layout(drawing,names,fit,autoView){
   fixed.push(p);
  }
 }
-module.exports={layout};
+// A portable SVG verifies the full program bytes. Keep the prior template
+// when a drawing does not request the new label policy.
+function legacyProgram(source){
+ return source.replace(/^  if\(s\.stableLabels\).*\n/m,'');
+}
+module.exports={layout,legacyProgram};

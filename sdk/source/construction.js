@@ -5,6 +5,7 @@ function registerConstruction(s,ranges){
  function point(n,q,g){if(!n.visible)return;const p=P(q);g.dot(p,n.color,{key:n.id,r:3.3});if(!n.label)return;
   const offset={above:[0,-15],below:[0,15],left:[-15,0],right:[15,0]}[n.labelSide],xy=[p[0]+offset[0],p[1]+offset[1]];
   if(xy[0]<bounds.left-12)xy[0]=p[0]+15;if(xy[0]>bounds.right+12)xy[0]=p[0]-15;if(xy[1]<22)xy[1]=p[1]+16;if(xy[1]>337)xy[1]=p[1]-16;
+  if(s.stableLabels){xy[0]=p[0]+Math.sign(offset[0])*Math.max(15,9+6*n.label.length);xy[1]=p[1]+offset[1]}
   g.text(xy,n.label,n.color,{key:n.id,italic:true,id:'point-'+n.id,...(n.dependencies.length?{follow:p}:{fixed:true})});
  }
  // Only viewport geometry is retained. Color, zoom, arrowheads and hit

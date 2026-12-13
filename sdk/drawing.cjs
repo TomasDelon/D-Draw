@@ -202,7 +202,8 @@ function expandDrawing(source){
   switch(op){
    case 'fit':arity(c,0);check(!viewport,'Choose fit or view');fit=true;break;
    case 'names':for(const name of args.length?args:by.keys()){
-    by.get(ref(name)).label=name;names.add(name);
+    const point=by.get(ref(name));
+    if(point.visible!==false){point.label=name;names.add(name)}
    }break;
    case 'view':check(!fit,'Choose fit or view');arity(c,4);viewport={x:args.slice(0,2).map(number),y:args.slice(2).map(number)};break;
    case 'axes':arity(c,0);coordinates='cartesian';break;
@@ -254,7 +255,8 @@ function autoView(points,shapes,coordinates){
  for(const s of shapes)if(s.type==='circle')include(locations[s.center],s.radius);
  for(const p of points)if(p.bounds){
   const radii=shapes.filter(s=>s.type==='circle'&&s.center===p.id).map(s=>s.radius);
-  if(!p.visible&&!radii.length)continue;
+  const endpoint=shapes.some(s=>s.type!=='line'&&s.points?.includes(p.id));
+  if(!p.visible&&!radii.length&&!endpoint)continue;
   for(const i of [0,1])include(p.bounds.map(range=>range[i]),Math.max(0,...radii));
  }
  const axis=i=>{

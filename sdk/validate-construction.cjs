@@ -16,7 +16,7 @@ const distanceMax=(a,b)=>Math.hypot(...a.map((r,i)=>absmax(intSub(r,b[i]))));
 const distanceMin=(a,b)=>Math.hypot(...a.map((r,i)=>Math.max(0,r[0]-b[i][1],b[i][0]-r[1])));
 const fixed=p=>p.map(x=>[x,x]);
 function validateConstruction(s,profile,allowFixed=false,tight=false){
- record(s,['id','title','viewport','coordinates','points','shapes','readouts','presets','traces'],'construction spec');
+ record(s,['id','title','viewport','coordinates','points','shapes','readouts','presets','traces','stableLabels'],'construction spec');
  const name=id(s.id),title=text(s.title,'title');record(s.viewport,['x','y'],'viewport');const viewport={x:range(s.viewport.x),y:range(s.viewport.y)};
  const coordinates=s.coordinates??'geometry';check(['geometry','cartesian'].includes(coordinates),'Invalid coordinate context');
  const by=new Map(),names=new Set(),groups=new Set();
@@ -95,6 +95,10 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
  }));
  const spec={id:name,title,viewport,coordinates,points,shapes,groups:[...groups],readouts,presets:[]},initial=M.initial(spec);
  const vals=M.evaluate(spec,initial);for(const p of points)if(p.visible)check(vals[p.id].every((v,i)=>v>=viewport[i?'y':'x'][0]&&v<=viewport[i?'y':'x'][1]),'Initial point outside viewport: '+p.id);
+ if(s.stableLabels!==undefined){
+  check(typeof s.stableLabels==='boolean','Expected a boolean for stableLabels');
+  if(s.stableLabels)spec.stableLabels=true;
+ }
  const warnings=[];for(const p of points)if(p.visible&&p.bounds.some((r,i)=>r[0]<viewport[i?'y':'x'][0]||r[1]>viewport[i?'y':'x'][1]))warnings.push('Conservative bounds for '+p.id+' extend outside viewport');
  if(s.traces){
   spec.traces=arr(s.traces,1,4,'traces').map(item=>{

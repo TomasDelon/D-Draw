@@ -116,6 +116,7 @@ function browserSource(file){
 function specSource(entry){
  return specFiles[entry.specKind].map(file=>{
   let src=browserSource(file);
+  if(file==='construction.js'&&!entry.spec.stableLabels)src=require('./layout-drawing.cjs').legacyProgram(src);
   if(file==='coordinates.js'&&entry.specKind!=='construction'){
    if(entry.specKind==='projection')src=stripFunction(src,'configuredCoordinates');
    if(entry.specKind==='curve')src=stripFunction(src,'configuredArrow');
