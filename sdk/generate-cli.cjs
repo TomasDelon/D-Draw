@@ -4,7 +4,8 @@ const {generateDiagram,prepareDirect,capabilities}=require('./generation.cjs');
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 try{
  const args=process.argv.slice(2),cmd=args.shift();
- if(cmd==='--version'||cmd==='-v')console.log(require('./package.json').version);
+ if(cmd?.startsWith('revision-'))require('./revision-cli.cjs').runRevisionCommand(cmd,args);
+ else if(cmd==='--version'||cmd==='-v')console.log(require('./package.json').version);
  else if(cmd==='schema')console.log(JSON.stringify(require('./profiles.cjs').profileSchema(),null,2));
  else if(cmd==='check-profile'){
   if(!args.length)throw Error('check-profile requires one or more profile files in order');
@@ -26,5 +27,5 @@ try{
   const [svgFile,manifestFile,output,settings]=args;if(!svgFile||!manifestFile||!output||!output.endsWith('.svg'))throw Error('accept requires SVG, author manifest, output.svg, and optional settings JSON');
   const options=settings?read(settings):{},r=generateDiagram({...read(manifestFile),svg:fs.readFileSync(svgFile,'utf8')},{...options,mode:'direct'});
   fs.writeFileSync(output,r.svg);console.log(JSON.stringify({status:r.status,mode:r.mode,profileHash:r.profileHash,validation:r.validation,metrics:r.metrics},null,2));
- }else{console.error('Commands:\n  --version\n  schema\n  check-profile <profile.json> [overrides.json ...]\n  capabilities\n  context [settings.json]\n  generate <ID|spec.json> <output> [settings.json]\n  verify-state <snapshot.json> <checks.json>\n  audit <reviewed.svg> <plan.json>\n  static-subset <file.svg>\n  accept <author.svg> <manifest.json> <output.svg> [settings.json]');process.exitCode=cmd==='--help'||cmd==='-h'?0:2;}
+ }else{console.error('Commands:\n  --version\n  schema\n  check-profile <profile.json> [overrides.json ...]\n  capabilities\n  context [settings.json]\n  generate <ID|spec.json> <output> [settings.json]\n  verify-state <snapshot.json> <checks.json>\n  audit <reviewed.svg> <plan.json>\n  static-subset <file.svg>\n  accept <author.svg> <manifest.json> <output.svg> [settings.json]\n  revision-create <ID|spec.json> <output> <manifest.json> [settings.json]\n  revision-edit <manifest.json> <patch.json> <output> <new-manifest.json>\n  revision-verify <manifest.json> [artifact]\n  revision-rebuild <manifest.json> <output>');process.exitCode=cmd==='--help'||cmd==='-h'?0:2;}
 }catch(e){console.error(e.message||e);process.exitCode=1;}
