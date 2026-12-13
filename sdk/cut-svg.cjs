@@ -1,6 +1,6 @@
-const {surfaceScene,radiusAt}=require('./surface.cjs');
+const {surfaceScene,radiusAt,solids,profileFor}=require('./surface.cjs');
 const number=String.raw`(-?(?:\d+(?:\.\d+)?|\.\d+))`;
-const grammar=new RegExp(String.raw`^cut\(\s*(sphere|cylinder|cone|bicone|paraboloid|hyperboloid)\(\s*${number}\s*\)\s*,\s*${number}\s*\)(\.radius)?$`);
+const grammar=new RegExp(String.raw`^cut\(\s*(${solids.join('|')})\(\s*${number}\s*\)\s*,\s*${number}\s*\)(\.radius)?$`);
 
 function sectionSpec(input){
  const match=typeof input==='string' && input.length<=256 && grammar.exec(input);
@@ -67,7 +67,7 @@ function timeline({h,elevation,solid}){
  if(solid!=='sphere'&&solid!=='cylinder'){
   const r=t=>radiusAt(solid,cos(t));
   return {
-   point:solid==='hyperboloid'?'':`<animate attributeName="opacity" dur="6s" repeatCount="indefinite" keyTimes="${times}" values="${angles.map(t=>r(t+phase)<1e-8?1:0).join(';')}"/>`,
+   point:['hyperboloid','frustum','barrel','waist'].includes(solid)?'':`<animate attributeName="opacity" dur="6s" repeatCount="indefinite" keyTimes="${times}" values="${angles.map(t=>r(t+phase)<1e-8?1:0).join(';')}"/>`,
    height:animate('translate',t=>'0 '+Number((-100*cos(elevation)*cos(t)).toFixed(6))),
    radius:animate('scale',t=>+r(t).toFixed(6))
   };
@@ -85,7 +85,7 @@ function cutSVG(cut,{format,profile,theme}){
  const title='Horizontal section of a '+cut.solid;
  const original=['sphere','cylinder'].includes(cut.solid);
  const draw=original?scene:surfaceScene(radiusAt);
- const code=original?scene:`(${surfaceScene})(${radiusAt})`;
+ const code=original?scene:`(${surfaceScene})(${profileFor(cut.solid)})`;
  const script=interactive?require('./cut-controls.cjs')(state,code,profile.interaction.zoom):'';
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-185 -185 370 370" role="${interactive?'group':'img'}"${interactive?' tabindex="0" zoomAndPan="disable" style="touch-action:none;cursor:grab;user-select:none"':''}>
  <title>${title}</title>${draw(state,format==='animated-svg'?timeline(state):undefined)}${script}</svg>`;

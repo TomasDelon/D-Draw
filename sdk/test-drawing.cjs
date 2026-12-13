@@ -51,3 +51,16 @@ assert.match(generateDiagram('O=(0,0);A=ring(O,2,0,1,3).hide;B=inverse(A,O,2)').
 for(const line of ['circle(A,-1)','move(A,9,10)','B=drag(1,1,4,0,1,3)']){
  assert.throws(()=>still('A=drag(0,0)\n'+line),/line 2/i);
 }
+
+const abc='A=(0,0);B=(1,0);C=drag(0,1);';
+assert.equal(still(abc+'path(A,B,C).dash'),still(abc+'segment(A,B).dash;segment(B,C).dash'));
+assert.equal(still(abc+'vectors(A,B,C)'),still(abc+'vector(A,B);vector(B,C)'));
+assert.equal(still(abc+'D=translate(C,A,B)'),still(abc+'D=shift(C,1,0)'));
+assert.equal(expandDrawing(abc+'product(A,B,C)').spec.readouts[0].kind,'distanceProduct');
+for(const s of ['path(A)','vectors(A,X)','path(A,B).fill','D=translate(A,C)','fit(2)','names(X)'])
+ assert.throws(()=>expandDrawing(abc+s),/Drawing line 1/);
+const fit=expandDrawing('O=(0,0);P=on(O,1,0);Q=scale(P,3);spin(P);fit()').spec;
+assert.ok(fit.viewport.x[0]<-3&&fit.viewport.y[1]>3);
+const named=expandDrawing('A=(-2,0).below;B=(2,0);C=(0,2);polygon(A,B,C);names()').spec;
+assert.equal(named.points[0].labelSide,'below');
+assert.equal(named.points[2].labelSide,'above');

@@ -9,7 +9,7 @@ async function main(){
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
-  for(const solid of ['sphere','cylinder','cone','bicone','paraboloid','hyperboloid']){
+  for(const solid of ['sphere','cylinder','cone','bicone','paraboloid','hyperboloid','frustum','barrel','waist','horn']){
    const input='cut('+solid+'(2),1).radius';
    const render=format=>generateDiagram(input,{format}).svg;
    const state=()=>page.evaluate(()=>{
@@ -73,7 +73,8 @@ async function main(){
      const r=ring.transform.animVal.getItem(0).matrix.a;
      const h=ring.parentNode.transform.animVal.getItem(0).matrix.f/(-100*Math.cos(.37));
      const expected={sphere:Math.sqrt(Math.max(0,1-h*h)),cylinder:1,cone:(1-h)/2,bicone:Math.abs(h),
-      paraboloid:Math.sqrt(Math.max(0,(1+h)/2)),hyperboloid:Math.sqrt((1+h*h)/2)};
+      paraboloid:Math.sqrt(Math.max(0,(1+h)/2)),hyperboloid:Math.sqrt((1+h*h)/2),
+      frustum:(3-h)/4,barrel:1-h*h/2,waist:(1+h*h)/2,horn:(1-h)**2/4};
      max=Math.max(max,Math.abs(r-expected[solid]));
      min=Math.min(min,r);peak=Math.max(peak,r);
     }

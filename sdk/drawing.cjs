@@ -67,7 +67,8 @@ function study(command){
 function expandDrawing(source){
  check(typeof source==='string'&&source.length<=8192,'Drawing source must be at most 8192 characters');
  const points=[],shapes=[],readouts=[],tracks=[],traces=[],by=new Map();
- let spec,viewport,seconds=6,coordinates='geometry',count=0,internal=0;
+ const names=new Set();
+ let fit=false,spec,viewport,seconds=6,coordinates='geometry',count=0,internal=0;
  const ref=id=>{check(by.has(id),'Unknown point '+id+' (define it first)');return id};
  function fixed(id){
   const n=by.get(ref(id));
@@ -123,6 +124,10 @@ function expandDrawing(source){
     const k=number(b),t=k*Math.PI/180,center=d?fixed(d):[0,0];
     const matrix=op==='scale'?[[k,0],[0,k]]:[[trig(Math.cos(t)),-trig(Math.sin(t))],[trig(Math.sin(t)),trig(Math.cos(t))]];
     return {type:'affine',point:ref(a),matrix,offset:math.sub(center,matrix.map(row=>math.dot(row,center)))};
+   }
+   case 'translate':{
+    arity(c,3);
+    return combine(ref(a),helper(combine(ref(d),ref(b),1,-1)),1,1);
    }
    case 'shift':arity(c,3);return {type:'affine',point:ref(a),matrix:[[1,0],[0,1]],offset:[number(b),number(d)]};
    case 'map':{
@@ -187,16 +192,25 @@ function expandDrawing(source){
    check(traces.length<4,'At most four traces');
    traces.push({point:ref(a),color:attrs.color||'muted',dashed:!!attrs.dashed});return;
   }
+  if(op==='path'||op==='vectors'){
+   arity(c,2,32);
+   for(let i=1;i<args.length;i++)shape({op:op==='path'?'segment':'vector',args:args.slice(i-1,i+1),mods});
+   return;
+  }
   if(['segment','vector','line','polygon','circle','right'].includes(op)){shape(c);return}
   check(!mods.length,'Unexpected modifier on '+op);
   switch(op){
-   case 'view':arity(c,4);viewport={x:args.slice(0,2).map(number),y:args.slice(2).map(number)};break;
+   case 'fit':arity(c,0);check(!viewport,'Choose fit or view');fit=true;break;
+   case 'names':for(const name of args.length?args:by.keys()){
+    by.get(ref(name)).label=name;names.add(name);
+   }break;
+   case 'view':check(!fit,'Choose fit or view');arity(c,4);viewport={x:args.slice(0,2).map(number),y:args.slice(2).map(number)};break;
    case 'axes':arity(c,0);coordinates='cartesian';break;
    case 'labels':for(const name of args.length?args:by.keys())by.get(ref(name)).label=name;break;
-   case 'distance':case 'angle':case 'area':case 'dot':case 'x':case 'y':{
+   case 'product':case 'distance':case 'angle':case 'area':case 'dot':case 'x':case 'y':{
     const ids=args.map(ref);
     if(op==='x'||op==='y')arity(c,1);
-    readouts.push({kind:op,...(['x','y'].includes(op)?{point:a}:{points:ids}),label:op+'('+args.join(',')+')',link:a});
+    readouts.push({kind:op==='product'?'distanceProduct':op,...(['x','y'].includes(op)?{point:a}:{points:ids}),label:op+'('+args.join(',')+')',link:a});
     break;
    }
    default:fail('Unknown drawing command '+op);
@@ -221,6 +235,7 @@ function expandDrawing(source){
  }
  const drawing={spec,tracks,seconds};
  prepareTracks(drawing,traces);
+ if(fit||names.size)require('./layout-drawing.cjs').layout(drawing,names,fit,autoView);
  return drawing;
 }
 
@@ -237,6 +252,11 @@ function autoView(points,shapes,coordinates){
   else include(d.center,d.radius??d.max);
  }
  for(const s of shapes)if(s.type==='circle')include(locations[s.center],s.radius);
+ for(const p of points)if(p.bounds){
+  const radii=shapes.filter(s=>s.type==='circle'&&s.center===p.id).map(s=>s.radius);
+  if(!p.visible&&!radii.length)continue;
+  for(const i of [0,1])include(p.bounds.map(range=>range[i]),Math.max(0,...radii));
+ }
  const axis=i=>{
   const v=samples.map(p=>p[i]),lo=Math.min(...v),hi=Math.max(...v),gap=Math.max(.4,(hi-lo)*.1);
   return [Math.max(-100,lo-gap),Math.min(100,hi+gap)];

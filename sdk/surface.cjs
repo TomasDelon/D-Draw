@@ -46,4 +46,17 @@ function surfaceScene(radiusAt){
  <g transform="scale(${f(radius(h))})" fill="${secondary}" fill-opacity=".15" stroke="${secondary}" stroke-width="3">${motion.radius||''}${path}${line}</g>${point}</g></g>`;
  };
 }
-module.exports={surfaceScene,radiusAt};
+// Existing editable SVGs include the verbatim radiusAt function above.
+function polynomialRadius(solid,h){
+ switch(solid){
+  case 'frustum':return .75-.25*h;
+  case 'barrel':return 1-.5*h*h;
+  case 'waist':return .5+.5*h*h;
+  case 'horn':return ((1-h)/2)**2;
+  default:throw TypeError('Unknown profile');
+ }
+}
+const profiles=['frustum','barrel','waist','horn'];
+const solids=['sphere','cylinder','cone','bicone','paraboloid','hyperboloid',...profiles];
+const profileFor=solid=>profiles.includes(solid)?polynomialRadius:radiusAt;
+module.exports={surfaceScene,solids,profileFor,radiusAt:(solid,h)=>profileFor(solid)(solid,h)};

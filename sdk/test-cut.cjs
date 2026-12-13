@@ -62,7 +62,8 @@ for(const [example,key,value] of [['vector','vector',[2,-3]],['parabola','at',-1
 console.log('PASS tangent fallback, same-geometry metadata changes and JSON reuse');
 const {sampleDrawing}=require('./index.cjs');
 for(const [solid,r] of Object.entries({
- cone:h=>(2-h)/2,bicone:Math.abs,paraboloid:h=>Math.sqrt(2+h),hyperboloid:h=>Math.sqrt(2+h*h/2)
+ cone:h=>(2-h)/2,bicone:Math.abs,paraboloid:h=>Math.sqrt(2+h),hyperboloid:h=>Math.sqrt(2+h*h/2),
+ frustum:h=>1.5-h/4,barrel:h=>2-h*h/4,waist:h=>1+h*h/4,horn:h=>(2-h)**2/8
 })){
  for(const h of [-2,-1,0,1,2]){
   const source='cut('+solid+'(2),'+h+').radius';
@@ -74,4 +75,4 @@ for(const [solid,r] of Object.entries({
   assert.doesNotMatch(render(source,'animated-svg'),/<script|NaN|Infinity/);
  }
 }
-console.log('PASS analytic radii on four further surfaces of revolution');
+console.log('PASS analytic radii on eight further surfaces of revolution');
