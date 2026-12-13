@@ -1,6 +1,6 @@
 ---
 name: math-diagrams
-description: Use D Draw to create, edit, verify and deliver scientific diagrams as interactive or static SVGs and browser-ready HTML.
+description: Use D Draw to create, edit, verify and deliver scientific diagrams as interactive, animated or static SVGs and browser-ready HTML.
 ---
 
 # D Draw
@@ -14,6 +14,8 @@ node generate-cli.cjs revision-verify a.json a.svg
 ```
 
 Replace `vector` with the requested recipe or spec. Use fresh filenames. Deliver the SVG and its editable manifest. For changes, [patch the manifest](references/revisions.md) with `revision-edit` and verify the new pair. Avoid reading large SVGs into context.
+
+For a [sphere or cylinder cut](references/sections.md) use `'cut(sphere(2),1)'` as the revision input. Append `.radius` for a radius. Add `examples/animated.json` for script-free animation or `examples/still.json` for print. Read compact input with `revision-source a.json a.svg`.
 
 Prefer [compact JSON](references/compact.md) for projections, sphere sections, tangents, secants and curve GIFs. For full [curves](references/curve-studies.md), [constructions](references/constructions.md) or [projection](references/projection.json), read only the relevant reference. Consult the [guide](GUIDE.md) for HTML, profiles, components, hybrid, diagnostics and visual checks. Unsupported intent requires [direct authoring](references/direct-authoring.md) or clarification. Review scripts before execution.
 

@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path');
-const {createRevision,reviseRevision,verifyRevision,rebuildRevision}=require('./revision.cjs');
+const {createRevision,reviseRevision,verifyRevision,rebuildRevision,shareRevision,recoverRevision}=require('./revision.cjs');
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
-const extension={'interactive-svg':'.svg','static-svg':'.svg','inline-svg':'.mjs',html:'.html'};
+const extension={'animated-svg':'.svg','interactive-svg':'.svg','static-svg':'.svg','inline-svg':'.mjs',html:'.html'};
 function writeNew(file,content){
  // An exclusive open prevents overwriting an earlier revision or another process's file.
  const fd=fs.openSync(file,'wx');
@@ -34,9 +34,24 @@ function runComponentCommand(cmd,args){
 }
 
 function runRevisionCommand(cmd,args){
- const lengths={'revision-series':[4], 'revision-create':[3,4],'revision-edit':[4],'revision-rebuild':[2],'revision-verify':[1,2]};
+ const lengths={'revision-source':[1,2],'revision-share':[3],'revision-recover':[3],'revision-series':[4], 'revision-create':[3,4],'revision-edit':[4],'revision-rebuild':[2],'revision-verify':[1,2]};
  if(!Object.hasOwn(lengths,cmd)||!lengths[cmd].includes(args.length))throw Error('Invalid revision command or arguments; see --help');
- if(cmd==='revision-create'){
+ if(cmd==='revision-source'){
+  const [file,original]=args;
+  const portable=file.endsWith('.svg');
+  if(portable&&original)throw Error('Use just the portable SVG or a manifest and its original SVG');
+  const manifest=portable?recoverRevision(fs.readFileSync(file,'utf8')).manifest:read(file);
+  verifyRevision(manifest,original?fs.readFileSync(original):undefined);
+  console.log(JSON.stringify(manifest.source.input));
+ }else if(cmd==='revision-share'){
+  const [file,original,out]=args;
+  if(!out.endsWith('.svg'))throw Error('Use a .svg output');
+  writeNew(out,shareRevision(read(file),fs.readFileSync(original)));
+  console.log(JSON.stringify({shared:true,includesSource:true}));
+ }else if(cmd==='revision-recover'){
+  const [file,out,manifest]=args;
+  deliver(recoverRevision(fs.readFileSync(file,'utf8')),out,manifest);
+ }else if(cmd==='revision-create'){
   const [input,output,manifestFile,settings]=args;
   deliver(createRevision(input.endsWith('.json')?read(input):input,settings?read(settings):{}),output,manifestFile);
  }else if(cmd==='revision-edit'){

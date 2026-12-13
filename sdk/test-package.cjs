@@ -49,6 +49,22 @@ try{
  const created=JSON.parse(cli('revision-create',installed+'examples/construction-affine.json','source.svg','source.json'));
  cli('component-extract','source.json','part.json');
  assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'part.json'))).sourceRevisionId,created.revisionId);
+ for(const format of ['static-svg','animated-svg','interactive-svg']){
+   const base='cut-'+format;
+   const source='cut(sphere(2),1)';
+   fs.writeFileSync(dir+'/mode.json',JSON.stringify({format}));
+   cli('revision-create',source,base+'.svg',base+'.json','mode.json');
+   assert.equal(JSON.parse(cli('revision-source',base+'.json',base+'.svg')),source);
+   cli('revision-share',base+'.json',base+'.svg',base+'-share.svg');
+   assert.throws(()=>cli('revision-share',base+'.json',base+'.svg',base+'-share.svg'));
+   assert.equal(JSON.parse(cli('revision-source',base+'-share.svg')),source);
+   cli('revision-recover',base+'-share.svg',base+'-copy.svg',base+'-copy.json');
+   assert.deepEqual(fs.readFileSync(dir+'/'+base+'-copy.svg'),fs.readFileSync(dir+'/'+base+'.svg'));
+   fs.writeFileSync(dir+'/edit.json',JSON.stringify([{op:'replace',path:'/input',value:source+'.radius'}]));
+   cli('revision-edit',base+'-copy.json','edit.json',base+'-new.svg',base+'-new.json');
+   assert.throws(()=>cli('revision-source',base+'.json',base+'-new.svg'),/integrity/);
+   assert.equal(JSON.parse(cli('revision-source',base+'-new.json',base+'-new.svg')),source+'.radius');
+ }
  const bin=path.join(dir,'node_modules','.bin','math-diagrams');
  if(process.platform!=='win32')assert.equal(run(bin,['--version']).trim(),pkg.version);
  fs.writeFileSync(path.join(dir,'unknown.json'),'{"kind":"new-disciplinary-family"}');

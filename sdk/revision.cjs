@@ -2,7 +2,7 @@
 const {canonical,clone,digest,plain,keysAre,sha,hex,own,reserved}=require('./json-data.cjs');
 const {generateDiagram}=require('./generation.cjs');
 const sdkVersion=require('./package.json').version;
-const formats=new Set(['interactive-svg','static-svg','inline-svg','html']);
+const formats=new Set(['interactive-svg','static-svg','inline-svg','html','animated-svg']);
 function normalizeSource(input,options){
  const source=clone({input,options});
  if(typeof source.input!=='string'&&!plain(source.input)||source.input?.kind==='direct-svg')throw TypeError('Compiled revision requires a catalog ID or data-only specification');
@@ -82,4 +82,34 @@ function rebuildRevision(manifest){
  if(result.manifest.revisionId!==m.revisionId)throw Error('Rebuild does not reproduce the recorded revision');
  verifyRevision(m,result.artifact);return result;
 }
-module.exports={createRevision,reviseRevision,verifyRevision,rebuildRevision};
+// Embed only the source and lineage needed to reproduce this section.
+// Exact comparison detects diverging edits. It does not authenticate the author.
+function embed({source,parentRevisionId},artifact){
+ const data=Buffer.from(canonical({sdkVersion,source,parentRevisionId})).toString('base64');
+ if(data.length>65536)throw RangeError('Portable metadata too large');
+ return artifact.replace('>', '><metadata id="dd-source">'+data+'</metadata>');
+}
+function shareRevision(manifest,artifact){
+ if(artifact===undefined)throw TypeError('Expected original SVG');
+ verifyRevision(manifest,artifact);
+ require('./cut.cjs').parseCut(manifest.source.input);
+ const result=rebuildRevision(manifest);
+ return embed(result.manifest,result.artifact);
+}
+function recoverRevision(svg){
+ // Never load, evaluate or import the supplied document. Only recompile the bounded grammar.
+ if(typeof svg!=='string'||svg.length>262144)throw TypeError('Invalid portable section');
+ const match=/<metadata id="dd-source">([A-Za-z0-9+/=]+)<\/metadata>/.exec(svg);
+ if(!match||match[1].length>65536)throw Error('Missing or invalid section metadata');
+ let data;
+ try{data=JSON.parse(Buffer.from(match[1],'base64').toString('utf8'))}
+ catch{throw Error('Invalid section metadata')}
+ if(data?.sdkVersion!==sdkVersion)throw Error('SDK version mismatch');
+ const {source,parentRevisionId}=data;
+ if(parentRevisionId!==null&&!hex(parentRevisionId))throw Error('Invalid parent revision');
+ require('./cut.cjs').parseCut(source?.input);
+ const result=compile(normalizeSource(source.input,source.options),parentRevisionId);
+ if(embed(result.manifest,result.artifact)!==svg)throw Error('Portable SVG conflict: preserve the edited file and reconcile the source');
+ return result;
+}
+module.exports={createRevision,reviseRevision,verifyRevision,rebuildRevision,shareRevision,recoverRevision};

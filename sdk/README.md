@@ -1,5 +1,8 @@
 # Math Diagrams 1.3 development branch
 
+
+**Functional beta** — [Author horizontal sections](skills/math-diagrams/references/sections.md) with `cut(sphere(2),1)`. Export static, interactive or animated SVG and recover editable source. Existing JSON recipes remain available.
+
 The [1.2 validation guide](VALIDATION-1.2.md) covers migration, the test matrix, authoring trials and offline packaging.
 
 Create a single mathematical illustration that can run offline. Give the compiler a JSON specification and a separate design profile, or draw an SVG directly with the same profile. The resulting illustration can run in any viewer that supports its SVG scripting and DOM features. An image viewer shows the initial drawing.
