@@ -1,6 +1,6 @@
 # D Draw beta delivery plan
 
-Current milestone: [functional beta ready for review](report.md). Await Tomás’s approval before starting the release candidate. Review base 265733d.
+Current milestone: [expanded authoring beta](../studio/spec.md) authorized. Continue to the consolidated review before release stabilization.
 
 ## 1. Authoring direction
 
