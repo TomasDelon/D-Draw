@@ -43,6 +43,8 @@ On this Linux arm64 workspace with Node 24.24.0, [108 warm runs per mode](measur
 
 ## Compatibility
 
+The full SDK suite passed. The [verification receipt](verified.json) ties the source digest to the generated outputs. [Browser results](sdk-results.json) record 109 of 109 engine checks and 120 legacy gallery examples per engine. All 13 distribution checksums passed. Rebuilding the extracted source archive reproduced the editor byte for byte. Historical SDK evidence remains unchanged.
+
 The root suite passed all 208 tests, including the original 68 reference hashes and stdio MCP. The previously failing orthogonal projection was isolated to one final coordinate on the orientation guide. Firefox reproduced the archived digest. Computing the tilt at guide length before projecting matched that digest in Node, Chromium, Firefox and WebKit. No reference digest was changed. Frozen authored trials use their attested 48 ms label profile. The live default remains 160 ms.
 
 Studio parity and playback checks succeeded in Chromium 149, Firefox 151 and WebKit 26.5 on Linux. For each engine all 216 files matched SDK output and recovered, and 36 interactive and animated documents were opened. Tests covered editing, invalid input, draft retention, download, tamper rejection, theme changes and a 390 px viewport. HTTP requests were blocked and monitored. WebKit required local file access with request interception. These are engine tests, not certification on physical phones or every viewer.
