@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Throwaway moving foot prototype</title>
+<h1>Does a projection need a separate motion command?</h1>
+<nav><button onclick="show(1)">Initial</button><button onclick="show(1.4)">Coincident</button><button onclick="show(-2)">Opposite tangent</button></nav>
+<label>Plane offset <input id="h" type="range" min="-2" max="2" step=".01" oninput="show(+this.value)"></label>
+<pre id="info"></pre>
+<script>
+function show(d){
+ h.value=d;
+ const P=[1,1,1],n=[0,.6,.8],F=P.map((v,i)=>v+n[i]*(d-1.4));
+ info.textContent=JSON.stringify({d,P,n,derived:'F=foot(P,H)',explicit:'F=foot(P,H);follow(F,H)',F,distance:Math.abs(1.4-d),radius:Math.sqrt(4-d*d)},null,2);
+}
+show(1)
+</script>
