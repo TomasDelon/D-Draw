@@ -15,6 +15,7 @@ Elegir una sintaxis declarativa mínima a partir de una sección de esfera con p
 ## Decisions so far
 
 - [Animación autónoma del corte](issues/01-animation.md) viable con dos transformaciones sincronizadas y cámara fija.
+- [Una descripción para las tres salidas](issues/02-source.md) muestra que cut es la opción más breve en las 32 clases del fragmento ensayado.
 
 ## Not yet specified
 
