@@ -123,7 +123,21 @@ function specSource(entry){
   return src;
  }).join('\n;\n');
 }
-function specRegister(entry){return registerNames[entry.specKind]+'('+json(entry.spec)+',customRanges);'}
+// Attach the sampled trajectory only to studies that request it. Other
+// construction programs retain their original bytes and revision identities.
+function installTraces(demo){
+ const {P}=coordinateFrame(demo.spec.viewport);
+ const paths=demo.spec.traces.map(t=>({...t,points:t.samples.map(P)}));
+ const draw=demo.staticDraw;
+ demo.staticDraw=(g,p)=>{
+  for(const path of paths)g.poly(path.points,path.color,{w:1.55,dash:path.dashed?'5 4':undefined});
+  draw(g,p);
+ };
+}
+function specRegister(entry){
+ const register=registerNames[entry.specKind]+'('+json(entry.spec)+',customRanges);';
+ return entry.spec.traces?register+'('+installTraces+')(cases.at(-1));':register;
+}
 function normalize(input,options={}){
  if(typeof input==='string'){const d=catalogMap.get(input);if(!d)throw RangeError('Unknown diagram '+input);if(options.preset!=null&&!d.presets.includes(options.preset))throw RangeError('Unknown preset '+options.preset+' for '+input);return {...d,kind:'registered',preset:options.preset};}
  if(!input||Object.getPrototypeOf(input)!==Object.prototype)throw TypeError('Expected a data-only diagram specification');

@@ -2,7 +2,7 @@ const fs=require('node:fs');
 const {expandDrawing}=require('./drawing.cjs');
 const {sampleDrawing}=require('./motion.cjs');
 const {createRevision,reviseRevision,verifyRevision,recoverRevision}=require('./revision.cjs');
-const {deliver}=require('./revision-cli.cjs');
+const {deliver,writeNew}=require('./revision-cli.cjs');
 const text=file=>fs.readFileSync(file,'utf8');
 const read=file=>JSON.parse(text(file));
 const input=value=>value.endsWith('.dd')?text(value).trim():value;
@@ -52,4 +52,15 @@ function runDrawingCommand(cmd,args){
  }
  throw Error('Invalid '+cmd+' arguments. See --help');
 }
-module.exports={runDrawingCommand};
+async function exportGif(args){
+ const [first,output,width='640',fps='20']=args;
+ if(args.length<2||args.length>4||!output.endsWith('.gif'))throw Error('Use gif source.dd output.gif [width] [fps]');
+ if(fs.existsSync(output))throw Error('Output already exists');
+ const sampler=require('./motion.cjs').drawingSampler(input(first));
+ if(!sampler.moving)throw Error('GIF requires motion');
+ const {encodeFrames}=await import('./encode.mjs');
+ const bytes=await encodeFrames(t=>sampler.sample(t).svg,{format:'gif',seconds:sampler.seconds,width:Number(width),fps:Number(fps)});
+ writeNew(output,bytes);
+ console.log(output);
+}
+module.exports={runDrawingCommand,exportGif};

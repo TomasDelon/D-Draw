@@ -3,32 +3,7 @@ const {expandDrawing}=require('./drawing.cjs');
 const {profileDescription,resolveProfile}=require('./profiles.cjs');
 const {sha}=require('./json-data.cjs');
 
-function parameters({tracks,spec},initial,phase){
- if(!Number.isFinite(phase)||phase<0||phase>1)throw RangeError('Expected phase in [0,1]');
- const p={...initial};
- if(phase===0||phase===1)return p;
- const t=2*Math.PI*phase,k=(1-Math.cos(t))/2;
- for(const {id,op,values:[a,b,c,d]} of tracks){
-  if(spec.kind==='curve'){p[id]+=(a-p[id])*k;continue}
-  if(spec.kind==='projection'){p.angle+=(a*Math.PI/180-p.angle)*k;continue}
-  const x=id+'X',y=id+'Y';
-  switch(op){
-   case 'move':p[x]+=(a-p[x])*k;p[y]+=(b-p[y])*k;break;
-   case 'ellipse':p[x]+=a*(Math.cos(t)-1);p[y]+=b*Math.sin(t);break;
-   case 'wave':p[x]+=a*Math.sin(c*t);p[y]+=b*Math.sin(d*t);break;
-   case 'flight':{
-    const u=1-Math.abs(2*phase-1);
-    p[x]+=(a-p[x])*u;p[y]+=(b-p[y])*u+4*c*u*(1-u);break;
-   }
-   case 'spin':case 'swing':{
-    const {center,radius}=spec.points.find(n=>n.id===id).domain;
-    const angle=Math.atan2(p[y]-center[1],p[x]-center[0])+(op==='spin'?t:a*k*Math.PI/180);
-    p[x]=center[0]+radius*Math.cos(angle);p[y]=center[1]+radius*Math.sin(angle);break;
-   }
-  }
- }
- return p;
-}
+const {parameters}=require('./trajectory.cjs');
 
 function prepare(drawing,context){
  const study=require('./compiler.cjs').captureFrames(drawing.spec,context.profile,context.theme);
@@ -38,10 +13,12 @@ function prepare(drawing,context){
 }
 
 function drawingSampler(input,options={}){
- const drawing=expandDrawing(input);
  const profile=resolveProfile(options.profile,options.theme?{theme:options.theme}:undefined);
- const prepared=prepare(drawing,profileDescription(profile,options.hostTheme));
- return {seconds:drawing.seconds,sample(phase){
+ const context=profileDescription(profile,options.hostTheme);
+ if(typeof input==='string'&&input.startsWith('cut('))return require('./cut.cjs').sectionSampler(input,context);
+ const drawing=expandDrawing(input);
+ const prepared=prepare(drawing,context);
+ return {seconds:drawing.seconds,moving:drawing.tracks.length>0,sample(phase){
   const result=prepared.frame(phase);
   return {svg:prepared.svg(result),observations:result.observations};
  }};

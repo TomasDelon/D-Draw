@@ -79,4 +79,4 @@ function runRevisionCommand(cmd,args){
   console.log(JSON.stringify(verifyRevision(read(manifest),artifact?fs.readFileSync(artifact):undefined),null,2));
  }
 }
-module.exports={deliver,runRevisionCommand,runComponentCommand};
+module.exports={writeNew,deliver,runRevisionCommand,runComponentCommand};

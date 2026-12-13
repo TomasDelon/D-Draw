@@ -63,7 +63,7 @@ function study(command){
 
 function expandDrawing(source){
  check(typeof source==='string'&&source.length<=8192,'Drawing source must be at most 8192 characters');
- const points=[],shapes=[],readouts=[],tracks=[],by=new Map();
+ const points=[],shapes=[],readouts=[],tracks=[],traces=[],by=new Map();
  let spec,viewport,seconds=6,coordinates='geometry',count=0,internal=0;
  const ref=id=>{check(by.has(id),'Unknown point '+id+' (define it first)');return id};
  function fixed(id){
@@ -179,6 +179,13 @@ function expandDrawing(source){
    return;
   }
   if(id){add(id,point(c),style(mods,true));return}
+  if(op==='trace'){
+   arity(c,1);
+   const attrs=style(mods,false);
+   check(!attrs.fill,'Traces do not support fill');
+   check(traces.length<4,'At most four traces');
+   traces.push({point:ref(a),color:attrs.color||'muted',dashed:!!attrs.dashed});return;
+  }
   if(['segment','vector','line','polygon','circle','right'].includes(op)){shape(c);return}
   check(!mods.length,'Unexpected modifier on '+op);
   switch(op){
@@ -206,13 +213,15 @@ function expandDrawing(source){
   spec={kind:'construction',id:'drawing',title:'Geometric construction',coordinates,points,shapes,readouts,
    viewport:viewport||autoView(points,shapes,coordinates)};
  }
- return {spec,tracks,seconds};
+ const drawing={spec,tracks,seconds};
+ require('./trajectory.cjs').prepareTracks(drawing,traces);
+ return drawing;
 }
 
 // Fit actual initial geometry, declared drag domains and circles. Keep equal scale.
 function autoView(points,shapes,coordinates){
  const locations=math.evaluate({points},math.initial({points,groups:[]}));
- const samples=Object.values(locations);
+ const samples=points.filter(p=>!p.id.startsWith('aux-')).map(p=>locations[p.id]);
  if(coordinates==='cartesian')samples.push([0,0]);
  function include(center,r){
   samples.push(center.map(x=>x-r),center.map(x=>x+r));

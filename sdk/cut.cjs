@@ -70,7 +70,9 @@ function timeline({h,elevation,solid}){
 }
 
 function renderCut(input,c){
- const cut=parseCut(input);
+ return renderState(parseCut(input),c);
+}
+function renderState(cut,c){
  const {format,theme,profileHash,profile}=c;
  if(!require('./formats.cjs').sectionFormats.includes(format))throw RangeError('Sections require an SVG format');
  const state={...cut,azimuth:.57,elevation:.37,magnification:1,colors:profile.palette[theme]};
@@ -87,4 +89,15 @@ function renderCut(input,c){
  <title>${title}</title>${scene(state,format==='animated-svg'?timeline(state):undefined)}${script}</svg>`;
  return {status:'ready',mode:'compiled',id:cut.solid+'-cut',title,format,theme,profileHash,profileCoverage,themeResolution:c.themeResolution,svg,metrics:{bytes:Buffer.byteLength(svg),sha256:sha(svg)}};
 }
-module.exports={renderCut,parseCut};
+function sectionSampler(input,context){
+ const cut=parseCut(input);
+ const size=+input.match(/\(\s*(-?[.0-9]+)\s*\)/)[1];
+ return {seconds:6,moving:true,sample(phase){
+  if(!Number.isFinite(phase)||phase<0||phase>1)throw RangeError('Expected phase in [0,1]');
+  const h=phase===0||phase===1?cut.h:Math.cos(Math.acos(cut.h)+2*Math.PI*phase);
+  const radius=cut.solid==='sphere'?size*Math.sqrt(Math.max(0,1-h*h)):size;
+  const {svg}=renderState({...cut,h},{...context,format:'static-svg'});
+  return {svg,observations:{height:h*size,radius,area:Math.PI*radius*radius}};
+ }};
+}
+module.exports={renderCut,parseCut,sectionSampler};

@@ -40,3 +40,11 @@ assert.throws(()=>generateDiagram('A=drag(0,0)',{format:'animated-svg'}),/motion
 assert.throws(()=>sampleDrawing('A=drag(0,0);move(A,20,20)',.5),/outside/i);
 assert.throws(()=>sampleDrawing(spin,-.2),/phase/);
 console.log('PASS control trajectories, dependent geometry, secant limit, loop closure and immutable playback');
+const lissajous='P=drag(0,0,-3,3,-2,2);wave(P,3,2,2,3);trace(P).secondary';
+assert.match(generateDiagram(lissajous,{format:'static-svg'}).svg,/<polyline points="[^"]{500,}"/);
+assert.equal(sampleDrawing(lissajous,0).svg,generateDiagram(lissajous,{format:'static-svg'}).svg);
+assert.throws(()=>generateDiagram(lissajous.replace(',2,3)',',2.2,3)')),/frequency/);
+assert.throws(()=>generateDiagram('A=drag(1,2);trace(A)'),/motion/);
+assert.throws(()=>generateDiagram('A=drag(0,0);wave(A,3,2,2,3)'),/domain/);
+assert.throws(()=>generateDiagram('tangent(sin,0);move(P,8)'),/domain/);
+assert.throws(()=>generateDiagram('A=drag(0,0);spin(A)'),/angular/);
