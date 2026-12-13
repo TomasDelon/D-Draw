@@ -82,10 +82,10 @@ function generateWith(input,options,generatePart,legacyOutput=false){
   const compact=isDrawing(input);
   if(compact){
    if(options.preset!==undefined||options.variant!==undefined)throw TypeError('Drawing expressions have no preset or variant');
-   const drawing=require('./drawing.cjs').expandDrawing(input);
-   if(legacyOutput&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
-   const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(c.profile,c.theme),
-    source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme}));
+   const drawing=require('./drawing.cjs').expandDrawing(input,!!legacyOutput);
+   if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
+   const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(c.profile,c.theme,!legacyOutput),
+    source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme,classic:!!legacyOutput}));
    if(renderer){
     if(!require('./formats.cjs').sectionFormats.includes(c.format))throw TypeError('This figure requires SVG');
     if(options.compress===true)throw TypeError('This figure does not support script compression');
@@ -99,13 +99,13 @@ function generateWith(input,options,generatePart,legacyOutput=false){
       return report;
      },{applied:[],notApplicable:[],unsupported:[]}),metrics:{bytes:Buffer.byteLength(svg),sha256:hash(svg)}};
    }
-   if(c.format==='animated-svg')return require('./motion.cjs').animateDrawing(drawing,c);
+   if(c.format==='animated-svg')return require('./motion.cjs').animateDrawing(drawing,c,!!legacyOutput);
    if(drawing.locked)lockedTracks=drawing.tracks;
    input=drawing.spec;
   }
   const {renderDiagram}=compiler();
   if(typeof input==='string'&&!registeredIds().has(input))throw RangeError('Unknown registered diagram: '+input);
-  const artifact=renderDiagram(input,{lockedTracks,legacyOutput,drawing:compact,profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
+  const artifact=renderDiagram(input,{lockedTracks,classic:!!legacyOutput,legacyOutput:legacyOutput===true,drawing:compact,profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
   return {...artifact,status:'ready',mode:'compiled',theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution};
  }catch(error){
   if(c.mode!=='auto'||!(error instanceof UnsupportedCapabilityError))throw error;
@@ -131,5 +131,6 @@ function capabilities(){return {version:1,drawings:{extension:'.dd',examples:'st
 const validateStaticSubset=svg=>validateDirectSVG(svg,{format:'static-subset'});
 module.exports={generateDiagram,generateBatch,createBuildSession,prepareDirect,acceptDirect,validateDirectSVG,validateStaticSubset,capabilities,resolveProfile};
 // Only used to verify prior SVG bytes. Never selected by drawing input.
+Object.defineProperty(module.exports,'priorLayout',{value:(input,options)=>generateWith(input,options,generateDiagram,'layout')});
 Object.defineProperty(module.exports,'legacyOutput',{value:(input,options)=>generateWith(input,options,generateDiagram,true)});
 if(!isMainThread&&workerData?.generationPool)parentPort.on('message',({index,input,options})=>{try{parentPort.postMessage({index,result:generateDiagram(input,options)})}catch(e){parentPort.postMessage({index,error:e.message})}});

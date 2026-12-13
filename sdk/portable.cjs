@@ -43,7 +43,7 @@ function buildPortable(entry,options,toolkit){
  // The native registration and readout functions are needed, but the HTML
  // iframe adapter is not. Strip both declarations, not the math.
  const recipeSource=native?stripFunction(stripFunction(family,'frameBridge'),'mountNative'):family;
- const design=options.profile&&(!native||changedPaths(options.profile).some(k=>k!=='theme'&&k!=='rendering.posterQuality'))?runtimeProfile(options.profile,theme):null;
+ const design=options.profile&&(!native||changedPaths(options.profile).some(k=>k!=='theme'&&k!=='rendering.posterQuality'))?runtimeProfile(options.profile,theme,custom&&!options.classic):null;
  if(native&&design)design.original=originalDesign(entry,options.profile,theme);
  const designCode='const designProfile='+json(design)+';\n';
  const core=read('study-core.js'),register=custom?specSource(entry)+'\nconst customRanges={};\n'+specRegister(entry):recipeSource;

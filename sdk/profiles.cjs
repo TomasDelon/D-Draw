@@ -107,9 +107,14 @@ function profileCoverage(entry,p){
  return result;
 }
 function assertCapabilities(entry,p){const report=profileCoverage(entry,p);if(report.unsupported.length)throw new UnsupportedCapabilityError('Unsupported profile settings for '+entry.id+': '+report.unsupported.join(', '),report.unsupported);return report}
-function runtimeProfile(p,theme){
+function runtimeProfile(p,theme,portableFonts=false){
+ const family=portableFonts?portableFont:font;
  const c=p.palette[theme];
- return {...p,theme,colors:{...c,blue:c.primary,green:c.secondary,gold:c.tertiary,purple:c.quaternary,red:c.warning,light:c.grid,none:'none'},fonts:{text:font(p.typography.text),math:font(p.typography.math==='default'?'serif':p.typography.math)}};
+ return {...p,theme,colors:{...c,blue:c.primary,green:c.secondary,gold:c.tertiary,purple:c.quaternary,red:c.warning,light:c.grid,none:'none'},fonts:{text:family(p.typography.text),math:family(p.typography.math==='default'?'serif':p.typography.math)}};
+}
+// Some standalone SVG viewers resolve generic serif to a zero-ink font.
+function portableFont(s){
+ return {serif:'Georgia, Times New Roman, Liberation Serif, serif',sans:'system-ui, Arial, Liberation Sans, sans-serif',mono:'ui-monospace, Courier New, Liberation Mono, monospace'}[s];
 }
 function font(s){return {serif:'Georgia, serif',sans:'system-ui, sans-serif',mono:'ui-monospace, monospace'}[s]}
 function profileDescription(p,hostTheme){return {profile:structuredClone(p),profileHash:digest(p),theme:resolveTheme(p,hostTheme),themeResolution:p.theme==='auto'?(hostTheme?'host':'light-fallback'):'explicit'}}

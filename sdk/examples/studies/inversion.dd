@@ -1,11 +1,11 @@
 O=(0,0).below
 P=drag(-3,1.2,-3,3,1,1.6)
-Q=inverse(P,O,2).secondary.right
+Q=inverse(P,O,2).secondary
 circle(O,2).muted
 trace(Q).secondary
 segment(O,P).primary.dash
 segment(O,Q).secondary
-labels(O,P,Q)
+names(O,P,Q)
 view(-4,4,-4,4)
 move(P,3,1.2)
 lock()

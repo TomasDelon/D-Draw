@@ -4,7 +4,7 @@ P=drag(2.5,0,-2.5,2.5,-1.5,1.5)
 trace(P).secondary
 segment(A,P).primary
 segment(B,P).tertiary
-labels(A,B)
+names(A,B)
 ellipse(P,2.5,1.5)
 time(7)
 lock()

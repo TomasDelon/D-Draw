@@ -7,6 +7,8 @@ description: Create, edit and verify D Draw scientific illustrations, static and
 
 Use Node 20+ from the SDK directory. Keep source. Write to unused names.
 
+Start with the mathematical relationship. Use a sparse textbook figure with equal geometric scale, fine strokes, restrained accents and only the requested annotations. Prefer `names(A,B)` for automatic placement. Check the actual lettering near curves, intersections and moving points at the beginning, middle, and limits. Keep grids, values and equations opt-in. Use graphs or statistical charts only when the user asks for them.
+
 ```sh
 node generate-cli.cjs studies --best altitude
 node generate-cli.cjs studies altitude

@@ -64,9 +64,9 @@ function study(command){
  return {kind:'curve',curve,at:op==='secant'?args.slice(1).map(number):number(args[1]),...(op==='normal'?{normal:true}:{})};
 }
 
-function expandDrawing(source){
+function expandDrawing(source,classic=false){
  const figure=require('./figure.cjs').parseFigure(source);
- if(figure)return figure;
+ if(figure)return classic?{...figure,classic}:figure;
  if(typeof source==='string'&&source.startsWith('space()'))return require('./space-model.cjs').spatialModel(source,{parseStatement,number,arity,style,identifier,reserved});
  check(typeof source==='string'&&source.length<=8192,'Drawing source must be at most 8192 characters');
  const points=[],shapes=[],readouts=[],tracks=[],traces=[],by=new Map();
@@ -244,7 +244,9 @@ function expandDrawing(source){
   if(id){
    check(!args.some(value=>by.has(value)&&math.conditional(by.get(value))),'A conditional intersection cannot define another point');
    const data=point(c),attrs=style(mods,true);
-   if(data.side!==undefined&&!attrs.labelSide)attrs.labelSide=data.side===1?'above':'below';
+   if(data.side!==undefined&&!attrs.labelSide){
+    attrs.labelSide=!classic&&data.type==='line-circle-intersection'?'chord':data.side===1?'above':'below';
+   }
    add(id,data,attrs);return;
   }
   if(op==='plot'||op==='bezier'){
@@ -350,7 +352,7 @@ function expandDrawing(source){
   check(plots.length+traces.length<=4,'At most four plots and traces');
   spec.traces=[...plots,...(spec.traces||[])];
  }
- if(fit||names.size)require('./layout-drawing.cjs').layout(drawing,names,fit,(p,s,c)=>autoView(p,s,c,plots));
+ if(fit||names.size)require('./layout-drawing.cjs').layout(drawing,names,fit,(p,s,c)=>autoView(p,s,c,plots),classic);
  return drawing;
 }
 

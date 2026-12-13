@@ -5,8 +5,8 @@ const {sha}=require('./json-data.cjs');
 
 const {parameters}=require('./trajectory.cjs');
 
-function prepare(drawing,context){
- const study=require('./compiler.cjs').captureFrames(drawing.spec,context.profile,context.theme);
+function prepare(drawing,context,classic){
+ const study=require('./compiler.cjs').captureFrames(drawing.spec,context.profile,context.theme,classic);
  const frame=require('./motion-svg.cjs').followLabels(drawing,phase=>study.frame(parameters(drawing,study.initial,phase)));
  const svg=({nodes,footer})=>study.header+nodes.map(study.node).join('')+footer+'</g></svg>';
  return {...study,frame,svg};
@@ -16,11 +16,11 @@ function drawingSampler(input,options={}){
  const profile=resolveProfile(options.profile,options.theme?{theme:options.theme}:undefined);
  const context=profileDescription(profile,options.hostTheme);
  if(typeof input==='string'&&input.startsWith('cut('))return require('./cut.cjs').sectionSampler(input,context);
- const drawing=expandDrawing(input);
- const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(profile,context.theme),
+ const drawing=expandDrawing(input,options.classic===true);
+ const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(profile,context.theme,!options.classic),
   source=>sampleDrawing(source,0,options));
  if(renderer)return renderer;
- const prepared=prepare(drawing,context);
+ const prepared=prepare(drawing,context,options.classic);
  return {seconds:drawing.seconds,moving:drawing.tracks.length>0,sample(phase){
   const result=prepared.frame(phase);
   return {svg:prepared.svg(result),observations:result.observations};
@@ -28,8 +28,8 @@ function drawingSampler(input,options={}){
 }
 function sampleDrawing(input,phase,options){return drawingSampler(input,options).sample(phase)}
 
-function animateDrawing(drawing,context){
- const study=prepare(drawing,context);
+function animateDrawing(drawing,context,classic){
+ const study=prepare(drawing,context,classic);
  const svg=require('./motion-svg.cjs').motionSVG(drawing,study);
  const {theme,profileHash,themeResolution}=context;
  return {status:'ready',mode:'compiled',format:'animated-svg',theme,profileHash,themeResolution,

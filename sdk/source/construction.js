@@ -6,10 +6,25 @@ function registerConstruction(s,ranges){
  const intersections=s.points.filter(n=>M.conditional?.(n));
  const status=(n,points)=>points[n.id]?'visible':M.intersection(n,points).status;
  // END conditional geometry
- function point(n,q,g){if(!n.visible||!q)return;const p=P(q);g.dot(p,n.color,{key:n.id,r:3.3});if(!n.label)return;
-  const offset={above:[0,-15],below:[0,15],left:[-15,0],right:[15,0]}[n.labelSide],xy=[p[0]+offset[0],p[1]+offset[1]];
+ function point(n,q,g,points){if(!n.visible||!q)return;const p=P(q);g.dot(p,n.color,{key:n.id,r:3.3});if(!n.label)return;
+  const offset={above:[0,-15],below:[0,15],left:[-15,0],right:[15,0],upperLeft:[-15,-15],upperRight:[15,-15],lowerLeft:[-15,15],lowerRight:[15,15],chord:[0,0]}[n.labelSide],xy=[p[0]+offset[0],p[1]+offset[1]];
   if(xy[0]<bounds.left-12)xy[0]=p[0]+15;if(xy[0]>bounds.right+12)xy[0]=p[0]-15;if(xy[1]<22)xy[1]=p[1]+16;if(xy[1]>337)xy[1]=p[1]-16;
   if(s.stableLabels){xy[0]=p[0]+Math.sign(offset[0])*Math.max(15,9+6*n.label.length);xy[1]=p[1]+offset[1]}
+  // BEGIN chord labels
+  if(n.labelSide==='chord'){
+   // Move past the end of the chord, then ease onto the outer bank of
+   // the secant. The two branches stay distinct even at tangency.
+   const [a,b,c]=n.points.map(id=>P((points||fixed.points)[id]));
+   const dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+   const ex=dx/length,ey=dy/length;
+   const height=(p[0]-c[0])*ey-(p[1]-c[1])*ex;
+   const bank=14*Math.tanh(5*height/(u*n.radii[0])+.95);
+   const along=n.side*Math.max(16,9+6*n.label.length);
+   xy[0]=p[0]+ex*along+ey*bank;
+   xy[1]=p[1]+ey*along-ex*bank;
+   g.dot(xy,'paper',{r:9,key:n.id+'-back'});
+  }
+  // END chord labels
   g.text(xy,n.label,n.color,{key:n.id,italic:true,id:'point-'+n.id,...(n.dependencies.length?{follow:p}:{fixed:true})});
  }
  // Only viewport geometry is retained. Color, zoom, arrowheads and hit
@@ -59,7 +74,7 @@ function registerConstruction(s,ranges){
   staticDraw(g){configuredCoordinates(g,frame,s.coordinates==='cartesian');for(const n of s.shapes)if(n.static)shape(n,fixed.shapes[n.id],g);for(const n of s.points)if(!n.dependencies.length)point(n,fixed.points[n.id],g)},
   draw(params,g){const {points:p,quantities,shapes}=evaluate(params);
    for(const n of s.shapes){if(n.showWhen&&params.reveal!==n.showWhen)continue;if(!n.static)shape(n,shapes[n.id],g);g.link(n.id,n.id,n.type==='right-angle'?'Perpendicular directions':'Mathematical '+n.type)}
-   for(const n of s.points){if(n.dependencies.length)point(n,p[n.id],g);if(n.visible)g.link(n.id,n.label??n.id,n.type==='free'?'Movable constrained point':'Point defined by '+n.type);
+   for(const n of s.points){if(n.dependencies.length)point(n,p[n.id],g,p);if(n.visible)g.link(n.id,n.label??n.id,n.type==='free'?'Movable constrained point':'Point defined by '+n.type);
     if(!n.visible)continue;if(n.type==='free')g.handle(n.id,P(p[n.id]),'Move '+(n.label??n.id),q=>move(n,q,g));
     else if(n.type==='inversion'&&n.draggable){const free=pointMap.get(n.point),c=p[n.center];g.handle(n.id,P(p[n.id]),'Move inverse point',q=>{const x=inverse(q);if(M.norm(M.sub(x,c))<1e-8)return {};return move(free,P(M.inv(x,c,n.radius)),g)})}
    }

@@ -6,6 +6,6 @@ M=mid(P,Q).muted
 line(A,B).muted
 segment(P,Q).dash
 right(P,M,B).tertiary
-labels(P,Q)
+names(P,Q)
 view(-5,5,-3.3,3.3)
 move(P,1,1.8)

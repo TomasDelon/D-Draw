@@ -18,7 +18,7 @@ function clearance(a,b,[x,y],[u,v],line){
  const k=line?t:Math.max(0,Math.min(1,t));
  return Math.hypot(a-x-k*dx,b-y-k*dy);
 }
-function layout(drawing,names,fit,autoView){
+function layout(drawing,names,fit,autoView,classic){
  const {spec,tracks}=drawing;
  if(fit){
   const {kind,traces,...data}=spec;
@@ -33,17 +33,20 @@ function layout(drawing,names,fit,autoView){
 
  const {x,y}=spec.viewport,scale=Math.min(520/(x[1]-x[0]),248/(y[1]-y[0]));
  const lines=edges(spec.shapes);
+ const circles=classic?[]:spec.shapes.filter(s=>s.type==='circle');
+ const choices=circles.length?{...directions,upperLeft:[-1,1],upperRight:[1,1],lowerLeft:[-1,-1],lowerRight:[1,-1]}:directions;
  const visible=spec.points.filter(p=>p.visible!==false);
  const fixed=visible.filter(p=>p.label&&(!names.has(p.id)||p.labelSide));
  const offset=([x,y],side,label)=>{
-  const [dx,dy]=directions[side||'above'];
+  const [dx,dy]=choices[side]||directions.above;
   return [x+Math.max(15,9+6*label.length)*dx/scale,y+15*dy/scale];
  };
  for(const p of visible){
   if(!names.has(p.id)||p.labelSide)continue;
   let best=Infinity;
-  for(const side of Object.keys(directions)){
-   let score=0;
+  for(const side of Object.keys(choices)){
+   // Prefer the closer cardinal position when it already clears all marks.
+   let score=directions[side]?0:.25*frames.length;
    for(const frame of frames){
     if(!frame[p.id])continue;
     const [a,b]=offset(frame[p.id],side,p.label);
@@ -54,6 +57,12 @@ function layout(drawing,names,fit,autoView){
      if(!frame[from]||!frame[to])continue;
      const gap=scale*clearance(a,b,frame[from],frame[to],line);
      score+=Math.max(0,10-gap);
+    }
+    for(const circle of circles){
+     const center=frame[circle.center];
+     if(!center)continue;
+     const gap=scale*Math.abs(Math.hypot(a-center[0],b-center[1])-circle.radius);
+     score+=Math.max(0,12-gap);
     }
     for(const q of visible)if(q!==p&&frame[q.id]){
      const [u,v]=frame[q.id],distance=scale*Math.hypot(u-a,v-b);
@@ -75,7 +84,12 @@ function layout(drawing,names,fit,autoView){
 // when a drawing does not request the new label policy.
 const stripConditional=source=>source.replace(/^ +\/\/ BEGIN conditional geometry[\s\S]*? +\/\/ END conditional geometry\n/gm,'');
 function legacyProgram(source,spec){
+ if(!spec.points.some(p=>p.labelSide==='chord'))source=source
+  .replace(/^  \/\/ BEGIN chord labels[\s\S]*?  \/\/ END chord labels\n/m,'')
+  .replace('point(n,q,g,points)','point(n,q,g)').replace('point(n,p[n.id],g,p)','point(n,p[n.id],g)')
+  .replace(',chord:[0,0]','');
  if(!spec.points.some(math.conditional))source=stripConditional(source).replace('if(!n.visible||!q)return;','if(!n.visible)return;');
+ if(!spec.points.some(p=>/^(upper|lower)/.test(p.labelSide)))source=source.replace(/,upperLeft:\[.*?lowerRight:\[15,15\]/,'');
  if(spec.stableLabels)return source;
  return source.replace(/^  if\(s\.stableLabels\).*\n/m,'');
 }

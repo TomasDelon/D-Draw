@@ -2,6 +2,8 @@
 
 Open **index.html** in the extracted collection. No installation or server is needed for the editor. If a chat client shows source code, save the HTML file and open it directly in a browser.
 
+Studio opens with a selection of mathematical illustrations. Search reaches the full collection. Use the “Graphs” and “Data and statistics” filters to open the specialist examples. The gallery fits the initial geometry into each thumbnail. Exports keep the full window for dragging and playback.
+
 ## Start with a scientific question
 
 Search by study key. For each of these examples you can save the source, make a local edit and export an editable copy.

@@ -35,7 +35,7 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
   const common=['id','type','label','color','labelSide','visible'];
   const allowed={fixed:['at'],free:['initial','domain','snap'],orthocenter:['points'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset'],meet:['points'],'line-circle-intersection':['points','radii','side'],'circle-intersection':['points','radii','side']};
   check(Object.hasOwn(allowed,n?.type),'Unsupported point operator');record(n,[...common,...allowed[n.type]],'point');
-  const key=claim(n.id),label=n.label===null?null:text(n.label??key,'point label',24),labelSide=n.labelSide??'above';check(['above','below','left','right'].includes(labelSide),'Invalid label side');
+  const key=claim(n.id),label=n.label===null?null:text(n.label??key,'point label',24),labelSide=n.labelSide??'above';check(['above','below','left','right','upperLeft','upperRight','lowerLeft','lowerRight'].includes(labelSide)||labelSide==='chord'&&n.type==='line-circle-intersection','Invalid label side');
   check(n.visible===undefined||typeof n.visible==='boolean','Invalid point visibility');
   const o={id:key,type:n.type,label,color:color(n.color,n.type==='free'?'primary':'ink'),labelSide,visible:n.visible!==false,dependencies:[],bounds:null};
   let dependencies=[];

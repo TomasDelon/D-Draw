@@ -5,5 +5,5 @@ D=scale(A,.55)
 E=scale(B,.55)
 polygon(O,A,B).primary.fill
 polygon(O,D,E).secondary.fill
-labels(O,B)
+names(O,B)
 move(B,1.1,2.7)

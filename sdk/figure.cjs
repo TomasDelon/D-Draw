@@ -38,7 +38,7 @@ function figureRenderer(drawing,design,poster){
  const {spec}=drawing;
  switch(spec.kind){
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
-  case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design);
+  case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic);
   case 'data':return require('./data-figure.cjs').dataRenderer(spec,colors,design);
   case 'panels':return panelsRenderer(spec,poster);
  }

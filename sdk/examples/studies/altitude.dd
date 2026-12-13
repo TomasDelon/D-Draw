@@ -5,5 +5,5 @@ H=foot(C,A,B).below.secondary
 polygon(A,B,C).fill
 segment(C,H).secondary.dash
 right(A,H,C).secondary
-labels(A,B,C,H)
+names(A,B,C,H)
 move(C,1.8,1.4)

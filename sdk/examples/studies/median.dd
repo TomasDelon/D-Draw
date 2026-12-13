@@ -9,5 +9,5 @@ polygon(A,B,C).fill
 segment(A,E).muted
 segment(B,F).muted
 segment(C,D).tertiary
-labels(C,D,G)
+names(C,D,G)
 move(C,-1.7,2.5)

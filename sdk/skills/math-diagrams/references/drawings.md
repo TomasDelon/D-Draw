@@ -66,7 +66,7 @@ Try `studies cycle-plane-line-circle` for a bounded slider, `studies cycle-plane
 - Search by topic with `node generate-cli.cjs studies --find "perpendicular"`. Fetch a single key with `studies midline`. The search matches every word in the title, key, group or description.
 - Use `path(A,B,C).dash` for two connected segments. Use `vectors(A,B,C)` for arrows from A to B and B to C. Both accept up to 32 ordered points. Repeat the first point to close a chain.
 - `Q=translate(P,A,B)` adds the directed displacement from A to B to P. The displacement can move. `product(O,P,Q)` displays the product of distances OP and OQ in a still or interactive construction.
-- `names(A,B,C)` chooses a stable label side for each point using the planned motion. Omit arguments for all visible points. Explicit sides take priority. `labels` keeps the original fixed defaults.
+- `names(A,B,C)` chooses a stable label side for each point using the planned motion and circle outlines. Omit arguments for all visible points. Line–circle labels follow the chord and ease around the circumference. Explicit sides take priority. `labels` keeps the original fixed defaults.
 - `fit()` includes conservative bounds for visible derived points and circles over the allowed controls. It can leave extra space for correlated motions. Use `view(...)` instead for a deliberate crop. Check long labels, lines crossing labels, arbitrary drags and values near the coordinate limits of ±100.
 
 ## Geometric language 2.0

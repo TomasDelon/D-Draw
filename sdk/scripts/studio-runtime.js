@@ -30,15 +30,16 @@ const dd=(()=>{
  }
  function render(input,format,theme,phase=0,legacyOutput=false){
   if(!['static-svg','animated-svg','interactive-svg'].includes(format)||!['light','dark'].includes(theme))throw Error('Unknown output settings');
-  const {design,programs}=data.themes[theme];
+  const {design:current,priorFonts,programs}=data.themes[theme];
+  const design=legacyOutput?{...current,fonts:priorFonts}:current;
   if(input.startsWith('cut(')){
    const {cut,observations}=sectionAt(input,phase);
    return {...cutSVG(cut,{format,theme,profile:design}),observations};
   }
-  const drawing=expandDrawing(input);
-  if(legacyOutput&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
+  const drawing=expandDrawing(input,!!legacyOutput);
+  if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
   const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design,
-   source=>render(source,'static-svg',theme));
+   source=>render(source,'static-svg',theme,0,legacyOutput));
   if(renderer)return renderer.render(format,phase);
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format!=='interactive-svg',true);
@@ -56,7 +57,8 @@ const dd=(()=>{
    const [start,end]=programs[spec.traces?'trace':kind];
    let program=kind==='construction'?__load('sdk/layout-drawing.cjs').legacyProgram(start,spec):start;
    if(kind==='construction')program=__load('sdk/layout-drawing.cjs').modelProgram(program,spec);
-   if(legacyOutput)program=program.replaceAll('art.getScreenCTM()', 'svg.getScreenCTM()');
+   if(legacyOutput)program=program.replace(json(current.fonts),json(priorFonts));
+   if(legacyOutput===true)program=program.replaceAll('art.getScreenCTM()', 'svg.getScreenCTM()');
    let suffix=end;
    if(drawing.locked&&format==='interactive-svg'){
     const marker='\n;\nfunction quantityRanges';
@@ -117,7 +119,9 @@ const dd=(()=>{
   const compressed=format==='interactive-svg'&&!input.startsWith('space()')&&!input.startsWith('cut(')&&options.compress!==false;
   const matches=svg=>compressed?matchesCompressed(artifact,svg):svg===artifact;
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
-     !await matches(result.svg)&&!(['interactive-svg','animated-svg'].includes(format)&&await matches(render(input,format,theme,0,true).svg)))
+     !await matches(result.svg)&&
+     !await matches(render(input,format,theme,0,'layout').svg)&&
+     !(['interactive-svg','animated-svg'].includes(format)&&await matches(render(input,format,theme,0,true).svg)))
    throw Error('Cannot reproduce this SVG. Preserve it and verify with the original SDK.');
   return {input,format,theme,revisionId};
  }

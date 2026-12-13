@@ -1,8 +1,13 @@
 (()=>{
  const $=id=>document.getElementById(id);
  const list=data.studies;
+ const selection=['altitude','rotation','inversion','cycle-plane-line-circle','thales','varignon',
+  'projection','addition','phasor','tangent','limit','sine-normal','sphere','case-47','cycle-space-perpendicular'];
+ const featured=new Set(selection);
+ const order=key=>featured.has(key)?selection.indexOf(key):selection.length;
+ list.sort((a,b)=>order(a.key)-order(b.key));
  const drafts=new Map();
- let current=list.find(s=>s.key==='altitude'),format='interactive-svg',theme='light',group='All';
+ let current=list.find(s=>s.key==='altitude'),format='interactive-svg',theme='light',group='Mathematics';
  let serial=0,timer;
  const blob=(text,type='image/svg+xml')=>URL.createObjectURL(new Blob([text],{type}));
  function download(id,text,name){
@@ -89,19 +94,41 @@
   refresh();
  }
  function browse(delta){
-  const i=list.indexOf(current);
-  choose(list[(i+delta+list.length)%list.length]);
+  const visible=list.filter((_,i)=>!$('library').children[i]?.hidden);
+  if(!visible.length)return;
+  const i=visible.indexOf(current);
+  choose(visible[i<0?(delta>0?0:visible.length-1):(i+delta+visible.length)%visible.length]);
  }
  function filter(){
   const q=$('search').value.toLowerCase().trim();
   let total=0;
   Array.from($('library').children).forEach((el,i)=>{
    const item=list[i];
-   el.hidden=(group!=='All'&&item.group!==group)||![item.key,item.title,item.description,item.source].join(' ').toLowerCase().includes(q);
+   const excluded=group==='Mathematics'?!q&&!featured.has(item.key):group!=='All'&&item.group!==group;
+   el.hidden=excluded||![item.key,item.title,item.description,item.source].join(' ').toLowerCase().includes(q);
    if(!el.hidden)total++;
   });
   for(const b of $('filters').children)b.setAttribute('aria-pressed',String(b.textContent===group));
   $('count').textContent='Study library ('+total+')';
+ }
+ // Fit only compiler-generated gallery posters. The editable document keeps
+ // the full coordinate window needed for motion and dragging.
+ function thumbnail(svg){
+  const root=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement;
+  const poster=root.querySelector('#md-poster');
+  if(!poster)return svg;
+  const background=poster.firstElementChild;
+  if(background?.localName==='rect')background.remove();
+  root.style.cssText='position:fixed;visibility:hidden;pointer-events:none';
+  document.body.append(root);
+  try{
+   const {x,y,width,height}=poster.getBBox();
+   if(!width&&!height)return svg;
+   const pad=Math.max(18,Math.max(width,height)*.08);
+   const view=[x-pad,y-pad,width+2*pad,height+2*pad];
+   return svg.replace(/^<svg[^>]*>/,tag=>tag.replace(/ (width|height)="[^"]*"/g,'')
+    .replace(/viewBox="[^"]*"/,'viewBox="'+view.join(' ')+'"'));
+  }finally{root.remove()}
  }
  async function thumbnails(){
   const selected=theme;
@@ -110,7 +137,7 @@
    const result=await dd.compile(list[i].source,'static-svg',selected);
    if(selected!==theme)return;
    if(thumb.src)URL.revokeObjectURL(thumb.src);
-   thumb.src=blob(result.svg);
+   thumb.src=blob(thumbnail(result.svg));
   }
  }
  function setTheme(next){
@@ -127,7 +154,7 @@
   card.onclick=()=>{choose(item);window.scrollTo(0,0)};
   $('library').append(card);
  }
- for(const name of new Set(['All',...list.map(s=>s.group)])){
+ for(const name of new Set(['Mathematics',...list.map(s=>s.group),'All'])){
   const b=document.createElement('button');
   b.textContent=name;b.onclick=()=>{group=name;filter()};
   $('filters').append(b);

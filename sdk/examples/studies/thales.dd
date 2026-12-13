@@ -5,6 +5,6 @@ P=on(O,2,32)
 circle(O,2).muted
 polygon(A,P,B).fill
 right(A,P,B).tertiary
-labels(A,B,P)
+names(A,B,P)
 swing(P,116)
 lock()

@@ -259,23 +259,58 @@ function labelPosition(p,pad,occupied,edgeSamples,width,height) {
   return best.slice(0,2);
 }
 
-function graphRenderer(spec, colors, design) {
+// Estimate natural serif advances for layout only. Never stretch the glyphs.
+function measure(value,size,mono){
+  return [...value].reduce((w,ch)=>w+size*(mono ? .63 :
+    /[ilj.,' ]/.test(ch) ? .29 :/[MWmw]/.test(ch) ? .86 :/[A-Z]/.test(ch) ? .7 : .5),0);
+}
+
+// Measure clearance from the actual route, including the text's projected
+// half-width along its normal. Try both banks before moving along the edge.
+function nearEdge(route,halfWidth,halfHeight,occupied,samples,width,height){
+  let best,score=Infinity;
+  for(const t of [.5,.42,.58,.34,.66,.25,.75]){
+    const anchor=route.at(t);
+    const n=normal(unit(sub(route.at(t+.01),route.at(t-.01))));
+    const extent=Math.abs(n[0])*halfWidth+Math.abs(n[1])*halfHeight;
+    for(const step of [3,6,9,12,16,20,24])for(const sign of [1,-1]){
+      const [x,y]=add(anchor,n,sign*(extent+step));
+      const box=[x,y,halfWidth,halfHeight];
+      let gap=Math.min(x-halfWidth,width-x-halfWidth,y-halfHeight,height-y-halfHeight);
+      for(const other of occupied)gap=Math.min(gap,boxGap(box,other));
+      for(const other of samples)gap=Math.min(gap,boxGap(box,other));
+      const cost=Math.max(0,1-gap)*100+step+Math.abs(.5-t)*32;
+      if(cost<score){best=box;score=cost}
+      if(score===3)break;
+    }
+    if(score===3)break;
+  }
+  occupied.push(best);
+  return best.slice(0,2);
+}
+
+function graphRenderer(spec, colors, design, classic=false) {
   const scale=design?.typography.scale??1, strokeScale=design?.geometry.strokeScale??1;
   const font=design?.fonts.text??'system-ui, sans-serif';
+  const mono=font.includes('monospace');
+  const boxWidth=label=>classic?Math.min(148,Math.max(58,label.length*8+16)):
+    Math.max(50,Math.ceil(measure(label,16*scale,mono))+18);
   // Increase the drawing area when fixed-size nodes would consume the route.
   const longest = Math.max(...spec.layers.map(layer => layer.length));
   const across = spec.layout === 'right';
   const columns = across ? spec.layers.length : longest;
   const rows = across ? longest : spec.layers.length;
-  const span = Math.max(44,...spec.nodes.map(n => n.label.length > 3 ? Math.min(148,n.label.length*8+16) : 44));
-  const width = Math.max(520,174+(columns-1)*(span+24));
+  const span = Math.max(44,...spec.nodes.map(n => n.label.length > 3 ? boxWidth(n.label) : 44));
+  const width = Math.max(520,Math.max(174,span+24)+(columns-1)*(span+24));
   const height = Math.max(300,(across ? 122 : 98)+(rows-1)*68);
-  const positions = layerPositions(spec.layers,spec.layout,width,height);
+  const inset=Math.max(0,(span+24-174)/2);
+  const positions = layerPositions(spec.layers,spec.layout,width-2*inset,height);
+  if(inset)for(const p of positions.values())p[0]+=inset;
   const nodes = spec.nodes.map(node => {
     const at = positions.get(node.id);
     const length = [...node.label].length;
     const box = spec.layout !== 'compact' && length > 3 && !node.final;
-    return {...node,at,r:22,w:box ? Math.min(148,Math.max(58,length*8+16)) : 0,h:30};
+    return {...node,at,r:22,w:box ? boxWidth(node.label) : 0,h:classic?30:Math.ceil(16*scale+6)};
   });
   const byId = new Map(nodes.map(node => [node.id,node]));
   const key = edge => [edge.from,edge.to].sort().join('/');
@@ -307,20 +342,25 @@ function graphRenderer(spec, colors, design) {
 
   const text = (value,at,size,color,extra = '') => '<text x="'+point([at[0]])+'" y="'+point([at[1]+size*.32])+
     '" text-anchor="middle" fill="'+color+'" font-size="'+size+'" '+extra+'>'+escape(value)+'</text>';
+  const tip=(end,tangent,color)=>{
+    if(classic)return arrow(end,tangent,color);
+    const along=unit(tangent),cross=normal(along),base=add(end,along,-7);
+    return stroke({d:'M'+point(add(base,cross,3.2))+' L'+point(end)+' L'+point(add(base,cross,-3.2))},color,1.3);
+  };
   const stroke = (route,color,strokeWidth,dashed) => '<path d="'+route.d+'" fill="none" stroke="'+color+
     '" stroke-width="'+strokeWidth*strokeScale+'"'+(dashed?' stroke-dasharray="6 4"':'')+' stroke-linecap="round"/>';
   const edgeBodies = spec.edges.map((edge,i) => {
     const route = geometry[i];
     const color = colors[edge.role];
     return '<g id="'+spec.id+'-edge-'+escape(edge.id)+'" aria-label="'+edge.from+
-      (edge.directed ? ' to ' : ' and ')+edge.to+'">'+stroke(route,color,edge.role === 'muted' ? 1.65 : 2.2,edge.style === 'dashed')+
-      (edge.directed ? arrow(route.end,route.tangent,color) : '')+'</g>';
+      (edge.directed ? ' to ' : ' and ')+edge.to+'">'+stroke(route,color,classic?(edge.role === 'muted' ? 1.65 : 2.2):(edge.role==='muted'?1.2:1.55),edge.style === 'dashed')+
+      (edge.directed ? tip(route.end,route.tangent,color) : '')+'</g>';
   });
   const nodeBodies = nodes.map(node => {
     const [x,y] = node.at;
     const color = colors[node.role];
-    const fill = ' fill="'+colors.paper+'" stroke="'+color+'" stroke-width="'+2*strokeScale+'"';
-    const shape = node.w
+    const fill = ' fill="'+colors.paper+'" stroke="'+color+'" stroke-width="'+(classic?2:1.5)*strokeScale+'"';
+    const shape = node.w&&!classic?'':node.w
       ? '<rect x="'+(x-node.w/2)+'" y="'+(y-node.h/2)+'" width="'+node.w+'" height="'+node.h+'" rx="7"'+fill+'/>'
       : '<circle cx="'+x+'" cy="'+y+'" r="'+node.r+'"'+fill+'/>';
     const ring = node.final ? '<circle cx="'+x+'" cy="'+y+'" r="17" fill="none" stroke="'+color+'" stroke-width="'+1.5*strokeScale+'"/>' : '';
@@ -329,21 +369,27 @@ function graphRenderer(spec, colors, design) {
       const extent = node.w ? node.w/2 : node.r;
       const end = [x-extent-1,y];
       const route = {d:'M'+point([Math.max(4,end[0]-37),y])+' L'+point(end)};
-      start = stroke(route,colors.ink,1.7,false)+arrow(end,[1,0],colors.ink);
+      start = stroke(route,colors.ink,1.7,false)+tip(end,[1,0],colors.ink);
     }
-    const size = (node.w ? 15 : 17)*scale;
+    const size = classic?(node.w ? 15 : 17)*scale:node.w?16*scale:
+      Math.min(18*scale,(node.final?26:35)/measure(node.label,1,mono));
     const maxLength = (node.w || (node.final ? 34 : 44))-10;
     const fit = [...node.label].length*size*.61 > maxLength;
     const state = (node.initial ? ', initial' : '')+(node.final ? ', accepting' : '');
     return '<g id="'+spec.id+'-node-'+node.id+'" aria-label="'+escape(node.label)+state+'">'+start+shape+ring+
-      text(node.label,node.at,size,colors.ink,fit?'textLength="'+maxLength+'" lengthAdjust="spacingAndGlyphs"':'')+'</g>';
+      text(node.label,node.at,size,!classic&&node.w?color:colors.ink,classic&&fit?'textLength="'+maxLength+'" lengthAdjust="spacingAndGlyphs"':!classic&&/^[A-Za-z]$/.test(node.label)?'font-style="italic"':'')+'</g>';
   });
   const occupied = nodes.map(bounds);
   const edgeSamples = geometry.flatMap(route => Array.from({length:25},(_,i) => [...route.at(i/24),1.5,1.5]));
   const edgeLabels = spec.edges.map((edge,i) => {
     if (!edge.label) return '';
     const p = geometry[i].labelAt;
-    const size = 14*scale;
+    const size = (classic?14:15)*scale;
+    if(!classic){
+      const half=measure(edge.label,size,mono)/2;
+      const at=nearEdge(geometry[i],half,size*.43,occupied,edgeSamples,width,height);
+      return text(edge.label,at,size,colors[edge.role],'id="'+spec.id+'-label-'+escape(edge.id)+'"');
+    }
     const pad = Math.min(175,[...edge.label].length*size*.32+4);
     const at = labelPosition(p,pad,occupied,edgeSamples,width,height);
     const fit = ' textLength="'+(pad*2-8)+'" lengthAdjust="spacingAndGlyphs"';
