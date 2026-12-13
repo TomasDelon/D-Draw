@@ -5,6 +5,68 @@ from playwright.sync_api import sync_playwright
 from browser_fixture import application_page
 from xml.etree import ElementTree as ET
 
+# Fixed evaluator; all caller input is data, never JavaScript source.
+VISUAL_SAMPLE = r"""o => {
+ const root=document.querySelector('object').contentDocument.documentElement;
+ const started=performance.now(), labels=[], offCanvas=[], overlaps=[];
+ const result={status:'not-applicable',labels,offCanvas,overlaps};
+ const stop=reason=>({...result,status:'not-run',reason});
+ if(root.querySelectorAll('*').length>20000)return stop('DOM element budget exceeded');
+ const candidates=[...root.querySelectorAll(o.selectors.join(','))];
+ if(candidates.length>o.maxElements)return stop('Candidate element budget exceeded');
+ const excluded=n=>o.excludeSelectors.some(s=>n.closest(s));
+ const visible=n=>{
+  if(n.closest('defs,symbol,clipPath,mask,marker,pattern'))return false;
+  for(let p=n;p&&p.nodeType===1;p=p.parentElement){
+   const s=getComputedStyle(p);
+   if(s.display==='none'||Number(s.opacity)===0||s.contentVisibility==='hidden')return false;
+  }
+  const s=getComputedStyle(n);
+  return s.visibility==='visible' &&
+   ((s.fill!=='none'&&Number(s.fillOpacity)>0)||(s.stroke!=='none'&&Number(s.strokeOpacity)>0&&Number.parseFloat(s.strokeWidth)>0));
+ };
+ const box=b=>({x:b.left,y:b.top,width:b.width,height:b.height});
+ const viewport=box(root.getBoundingClientRect());result.viewport=viewport;
+ if(!(viewport.width>0&&viewport.height>0))return stop('SVG viewport unavailable');
+ const nodes=[];
+ for(const n of candidates){
+  if(performance.now()-started>1500)return stop('Visual sample time budget exceeded');
+  if(excluded(n))continue;
+  // Treat a text tree as one label, and a MathJax/path group as one label.
+  // Union only rendered leaves so hidden children do not enlarge group bounds.
+  const leaves=n.matches('text,path,use')?[n]:[...n.querySelectorAll('text,path,use')];
+  const boxes=leaves.filter(p=>!excluded(p)&&visible(p)).map(p=>p.getBoundingClientRect())
+   .filter(b=>b.width>0&&b.height>0&&[b.left,b.top,b.right,b.bottom].every(Number.isFinite));
+  if(!boxes.length)continue;
+  const x=Math.min(...boxes.map(b=>b.left)),y=Math.min(...boxes.map(b=>b.top));
+  const b={x,y,width:Math.max(...boxes.map(b=>b.right))-x,height:Math.max(...boxes.map(b=>b.bottom))-y};
+  const selector=n.id?'[id="'+CSS.escape(n.id)+'"]':n.hasAttribute('data-label-id')?
+   '[data-label-id="'+CSS.escape(n.getAttribute('data-label-id'))+'"]':null;
+  const label={index:labels.length,id:n.getAttribute('data-label-id')||n.id||null,selector,
+   matchedSelectors:o.selectors.filter(s=>n.matches(s)),box:b};
+  nodes.push(n);labels.push(label);
+  const t=o.viewportTolerance, v=viewport;
+  const overflow={left:Math.max(0,v.x-b.x),top:Math.max(0,v.y-b.y),
+   right:Math.max(0,b.x+b.width-v.x-v.width),bottom:Math.max(0,b.y+b.height-v.y-v.height)};
+  if(Object.values(overflow).some(d=>d>t))offCanvas.push({label:label.index,overflow});
+ }
+ for(let i=0;i<labels.length;i++)for(let j=i+1;j<labels.length;j++){
+  if(performance.now()-started>1500)return stop('Visual sample time budget exceeded');
+  if(nodes[i].contains(nodes[j])||nodes[j].contains(nodes[i]))continue;
+  const a=labels[i].box,b=labels[j].box;
+  const area=Math.max(0,Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x))*
+   Math.max(0,Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y));
+  const ratio=area/Math.min(a.width*a.height,b.width*b.height);
+  if(area>0&&area>=o.minOverlapArea&&ratio>=o.minOverlapRatio){
+   if(overlaps.length>=512)return stop('Overlap evidence budget exceeded');
+   const allowed=o.allowOverlaps.some(([s,t])=>(nodes[i].matches(s)&&nodes[j].matches(t))||(nodes[i].matches(t)&&nodes[j].matches(s)));
+   overlaps.push({labels:[i,j],area,ratio,allowed});
+  }
+ }
+ result.status=labels.length?(offCanvas.length||overlaps.some(p=>!p.allowed)?'warnings':'passed'):'not-applicable';
+ return result;
+}"""
+
 def run(fixture):
     report={'samples':[], 'errors':[], 'externalRequests':[], 'gesturesChanged':[], 'exportedStatic':False,'fallbackVisible':False}
     svg=fixture['svg']
@@ -31,6 +93,13 @@ def run(fixture):
                 if time.monotonic()>deadline: raise RuntimeError("SVG initialization timed out: "+str(report['errors']))
                 page.wait_for_timeout(50)
             assert page.evaluate("document.querySelector('object').contentDocument.contentType")=="image/svg+xml"
+            visual=fixture.get('visual')
+            if visual:
+                # Syntax validation in the browser as well as the public API's
+                # bounded CSS subset, before selectors touch authored content.
+                page.evaluate("o=>{for(const s of [...o.selectors,...o.excludeSelectors,...o.allowOverlaps.flat()])document.createDocumentFragment().querySelector(s)}",visual)
+                report['visual']={'status':'not-run','samples':[],'warnings':[],'skippedStates':0,
+                                  'coordinateSpace':'SVG document screen CSS pixels','options':visual}
             def sample(action):
                 s=page.evaluate("document.querySelector('object').contentDocument.documentElement.mathDiagram.snapshot()")
                 def finite(v):
@@ -39,7 +108,21 @@ def run(fixture):
                         for x in v.values():finite(x)
                     elif isinstance(v,list):
                         for x in v:finite(x)
-                finite(s);report['samples'].append({'action':action,'state':s});return s
+                finite(s);report['samples'].append({'action':action,'state':s})
+                if visual:
+                    v=report['visual']
+                    if len(v['samples'])>=visual['maxStates']:
+                        v['skippedStates']+=1
+                    else:
+                        evidence=page.evaluate(VISUAL_SAMPLE,visual)
+                        index=len(report['samples'])-1
+                        v['samples'].append({'sampleIndex':index,'action':action,'state':s,**evidence})
+                        for finding in evidence['offCanvas']:
+                            v['warnings'].append({'kind':'off-canvas','sampleIndex':index,**finding})
+                        for finding in evidence['overlaps']:
+                            if not finding['allowed']:
+                                v['warnings'].append({'kind':'likely-label-overlap','sampleIndex':index,**finding})
+                return s
             initial=sample('initial')
             for preset in fixture['presets']:
                 page.evaluate("name=>document.querySelector('object').contentDocument.documentElement.mathDiagram.applyPreset(name)",preset);sample('preset:'+preset)
@@ -52,6 +135,11 @@ def run(fixture):
                 for j in range(1,steps+1):
                     page.mouse.move(point[0]+g['dx']*j/steps,point[1]+g['dy']*j/steps);page.wait_for_timeout(18);sample('drag:%d:%d'%(i,j))
                 page.mouse.up();page.wait_for_timeout(80);after=sample('release:'+str(i));report['gesturesChanged'].append(after!=before)
+            if visual:
+                v=report['visual'];statuses=[s['status'] for s in v['samples']]
+                v['status']=('not-run' if v['skippedStates'] or 'not-run' in statuses else
+                             'warnings' if v['warnings'] else
+                             'passed' if 'passed' in statuses else 'not-applicable')
             xml=page.evaluate("document.querySelector('object').contentDocument.documentElement.mathDiagram.exportSVG()")
             doc=ET.fromstring(xml);report['exportedStatic']=doc.tag=='{http://www.w3.org/2000/svg}svg' and not any(n.tag.endswith('}script') for n in doc.iter()) and 'NaN' not in xml and 'Infinity' not in xml
             context.close()
