@@ -15,6 +15,8 @@ async function editor(page){
  const frame=page.frameLocator('#preview iframe');
  await frame.locator('svg:root').waitFor();
  assert.equal(await frame.locator('svg:root').evaluate(s=>Boolean(s.mathDiagram)),true);
+ const disk=frame.locator('#canvas .halo').first();
+ assert.equal(await disk.evaluate(n=>getComputedStyle(n).pointerEvents),'all');
  const original=await page.inputValue('#source');
  await page.fill('#source',original+'\nBAD(0)');
  await page.waitForSelector('.status.bad');

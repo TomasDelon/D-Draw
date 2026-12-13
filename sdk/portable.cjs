@@ -119,7 +119,10 @@ const config=${json(config)};\n`+declarations+setup+`\nreturn mountPortable(root
   }
   const payload=options.compress===false?'':zlib.gzipSync(program,{level:9}).toString('base64');
   const boot=options.compress===false?program:require('./drawing-document.cjs').compressedBoot(payload);
-  script='<style>'+cdata(styledCSS(read('svg-style.css'),design))+'</style><script type="application/ecmascript">'+cdata(boot)+'</script>';
+  // Firefox dispatches clicks on unpainted nested SVG areas to the outer
+  // document. Use the existing invisible handle disk as the hit surface.
+  const handles=options.drawing?'\n#canvas .halo{pointer-events:all}':'';
+  script='<style>'+cdata(styledCSS(read('svg-style.css'),design)+handles)+'</style><script type="application/ecmascript">'+cdata(boot)+'</script>';
  }
  const svg=shell+script+'</svg>';
  return {svg,metrics:{bytes:Buffer.byteLength(svg),posterBytes:Buffer.byteLength(poster),sourceBytes:Buffer.byteLength(program),sha256:crypto.createHash('sha256').update(svg).digest('hex'),diagrams:1,nativeFactories:liveFactories,posterQuality:quality},width:w,height:total,theme};

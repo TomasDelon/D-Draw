@@ -7,7 +7,7 @@ const {expandDrawing}=require('../drawing.cjs');
 const {validateConstruction}=require('../validate-construction.cjs');
 const {validateCurveStudy}=require('../validate.cjs');
 const {validateProjection}=require('../validate-projection.cjs');
-const {json}=require('../svg-markup.cjs');
+const {json,stabilizeSamples}=require('../svg-markup.cjs');
 const sdk=path.dirname(__dirname);
 const read=file=>fs.readFileSync(path.join(sdk,file),'utf8');
 const out=path.join(sdk,'output/studio');
@@ -20,7 +20,8 @@ function interactiveTemplate(source,profile){
  const input=expandDrawing(source).spec;
  const {kind,...data}=input;
  const normalized=({projection:validateProjection,curve:validateCurveStudy,construction:validateConstruction})[kind](data,profile);
- const {svg}=renderDiagram(input,{profile,format:'interactive-svg',compress:false});
+ stabilizeSamples(normalized);
+ const {svg}=renderDiagram(input,{profile,format:'interactive-svg',compress:false,drawing:true});
  const parts=svg.slice(svg.indexOf('<style>'),-6).split(json(normalized));
  if(parts.length!==2)throw Error('Missing unique compiled study data slot for '+source);
  return parts;
