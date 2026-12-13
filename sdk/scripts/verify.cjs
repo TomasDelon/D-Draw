@@ -17,7 +17,7 @@ function sourceFiles(){
    const file=path.posix.join(dir,entry.name);
    if(entry.isDirectory()){
     if(entry.name!=='__pycache__'&&(dir || ['benchmarks','source','examples','skills','scripts'].includes(entry.name)))walk(file);
-   }else if(entry.isFile() && /\.(?:[cm]?js|py|svg|css|html|json|md|txt)$/.test(file))files.push(file);
+   }else if(entry.isFile() && /\.(?:[cm]?js|py|svg|css|html|dd|json|md|txt)$/.test(file))files.push(file);
   }
  }
  walk('');
@@ -33,7 +33,7 @@ function outputs(){
  for(const engine of ['chromium','firefox','webkit']){
   for(const suite of ['engines','theme','trials','qualification'])files.push(suite+'/'+engine);
  }
- return [...files.map(f=>f+'.json'),'gallery/Math-Diagrams.html'];
+ return ['studio/index.html',...files.map(f=>f+'.json'),'gallery/Math-Diagrams.html'];
 }
 const hashes=()=>Object.fromEntries(outputs().map(f=>[f,hash(read('output/'+f))]));
 function check(){

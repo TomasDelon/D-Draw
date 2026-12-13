@@ -61,3 +61,44 @@ function motionSVG(drawing,study){
  return svg;
 }
 module.exports={motionSVG};
+
+// A secant may have two equally good label positions on opposite sides.
+// Follow the anchor exactly. Ease only the angular and radial offset so the
+// label never crosses its own point. Curve tracks retrace the same half cycle.
+function followLabels(drawing,capture){
+ if(drawing.spec.kind!=='curve'||!Array.isArray(drawing.spec.at)||!drawing.tracks.length)return capture;
+ const steps=48;
+ const paths=new Map();
+ function labels(frame){
+  return frame.nodes.filter(n=>n.attrs['data-label-anchor']&&n.tag==='text').map(({attrs})=>{
+   const [x,y]=attrs['data-label-anchor'].split(' ').map(Number);
+   return {attrs,x,y,id:attrs['data-label-id']};
+  });
+ }
+ function prepare(){
+  for(let i=0;i<=steps;i++){
+   for(const {attrs,x,y,id} of labels(capture(i/(steps*2)))){
+    const [a,b]=attrs.transform.slice(10,-1).split(' ').map(Number);
+    const angle=Math.atan2(b-y,a-x),r=Math.hypot(a-x,b-y);
+    if(!paths.has(id))paths.set(id,[]);
+    const path=paths.get(id),last=path.at(-1)||{angle,r};
+    const delta=angle-last.angle;
+    const turn=Math.atan2(Math.sin(delta),Math.cos(delta));
+    path.push({angle:last.angle+Math.max(-.25,Math.min(.25,turn*.45)),r:last.r+(r-last.r)*.35});
+   }
+  }
+ }
+ return phase=>{
+  const frame=capture(phase);
+  if(!phase||phase===1)return frame;
+  if(!paths.size)prepare();
+  const t=2*steps*Math.min(phase,1-phase),i=Math.floor(t);
+  for(const {attrs,x,y,id} of labels(frame)){
+   const path=paths.get(id),a=path[i],b=path[i+1]||a;
+   const angle=a.angle+(t-i)*(b.angle-a.angle),r=a.r+(t-i)*(b.r-a.r);
+   attrs.transform='translate('+(x+r*Math.cos(angle))+' '+(y+r*Math.sin(angle))+')';
+  }
+  return frame;
+ };
+}
+module.exports.followLabels=followLabels;

@@ -14,7 +14,15 @@ assert.equal(graph.points[3].label,null);
 assert.equal(graph.shapes[1].dashed,true);
 assert.equal(graph.shapes[2].type,'right-angle');
 const still=s=>generateDiagram(s,{format:'static-svg'}).svg;
-assert.equal(still(source),still(graph));
+// Compare numeric coordinates individually. Rounding both sides to a fixed
+// grid would reject tiny differences that straddle a rounding boundary.
+function equivalent(a,b){
+ const numbers=/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi;
+ assert.equal(a.replace(numbers,'#'),b.replace(numbers,'#'));
+ const expected=b.match(numbers);
+ a.match(numbers).forEach((value,i)=>assert.ok(Math.abs(value-expected[i])<1e-6,value+' vs '+expected[i]));
+}
+equivalent(still(source),still(graph));
 assert.doesNotMatch(still(source),/NaN|Infinity|<script/);
 assert.match(still('A=(0,0);B=(1,1);segment(A,B)'),/<line /);
 assert.match(still('A=drag(1,1);B=rotate(A,90);vector(A,B)'),/<polyline /);
@@ -32,9 +40,7 @@ for(const [expression,spec] of [
  ['secant(sin,-1,1)',{kind:'curve',curve:'sin',at:[-1,1]}],
  ['tangent(cos,0)',{kind:'curve',curve:'cos',at:0}]
 ]){
- // Compare visible geometry to a millionth of a pixel across the two input forms.
- const rounded=svg=>svg.replace(/-?\d+\.\d+(?:e-\d+)?/g,n=>String(+Number(n).toFixed(6)));
- assert.equal(rounded(still(expression)),rounded(still(spec)));
+ equivalent(still(expression),still(spec));
  const r=createRevision(expression);
  assert.equal(rebuildRevision(r.manifest).artifact,r.artifact);
 }

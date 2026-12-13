@@ -6,6 +6,7 @@ const roles=['primary','secondary','tertiary','quaternary','ink','muted','grid',
 const sides=['above','below','left','right'];
 const fail=message=>{throw new TypeError(message)};
 const check=(condition,message)=>{if(!condition)fail(message)};
+const trig=t=>+t.toFixed(13);
 const numeric=/^-?(?:\d+(?:\.\d+)?|\.\d+)$/;
 const identifier=/^[A-Za-z][A-Za-z0-9_]{0,29}$/;
 function number(raw){
@@ -101,7 +102,7 @@ function expandDrawing(source){
     const circle=op==='on';arity(c,circle?3:5);
     const center=fixed(a),r=number(b),t=number(d)*Math.PI/180;
     check(r>0,'Expected positive radius');
-    const initial=math.add(center,[r*Math.cos(t),r*Math.sin(t)]);
+    const initial=math.add(center,[r*trig(Math.cos(t)),r*trig(Math.sin(t))]);
     return {type:'free',initial,domain:circle?{type:'circle',center,radius:r}:{type:'annulus',center,min:number(args[3]),max:number(args[4])}};
    }
    case 'mid':arity(c,2);return {type:'midpoint',points:args.map(ref)};
@@ -118,7 +119,7 @@ function expandDrawing(source){
    case 'rotate':case 'scale':{
     arity(c,2,3);
     const k=number(b),t=k*Math.PI/180,center=d?fixed(d):[0,0];
-    const matrix=op==='scale'?[[k,0],[0,k]]:[[Math.cos(t),-Math.sin(t)],[Math.sin(t),Math.cos(t)]];
+    const matrix=op==='scale'?[[k,0],[0,k]]:[[trig(Math.cos(t)),-trig(Math.sin(t))],[trig(Math.sin(t)),trig(Math.cos(t))]];
     return {type:'affine',point:ref(a),matrix,offset:math.sub(center,matrix.map(row=>math.dot(row,center)))};
    }
    case 'shift':arity(c,3);return {type:'affine',point:ref(a),matrix:[[1,0],[0,1]],offset:[number(b),number(d)]};

@@ -18,9 +18,29 @@ module.exports={escape,decode,json,cdata,attrs,node,formulaPoster};
 // Different libm implementations can disagree in the last place. Keep full
 // precision in the solver and stabilize only sampled plot data, in drawing units.
 function stabilizeSamples(spec){
+ if(spec.direction&&spec.vector){
+  spec.radius=+spec.radius.toFixed(12);
+  for(const axis of ['x','y'])spec.viewport[axis]=spec.viewport[axis].map(n=>+n.toFixed(12));
+  if(Math.abs(spec.direction.initial)!==Math.PI/2)spec.direction.initial=+spec.direction.initial.toFixed(13);
+ }
  if(spec.curve&&['sin','cos'].includes(spec.curve.type)){
   spec.samples=spec.samples.map(([x,y])=>[x,Number(y.toFixed(11))]);
  }
  return spec;
 }
 module.exports.stabilizeSamples=stabilizeSamples;
+
+// Round the serialized drawing coordinates only. Keep the solver, readouts,
+// text, font names, color values and historical JSON exports untouched.
+function drawingAttrs(a){
+ const result={...a};
+ for(const k of ['cx','cy','x','y','x1','x2','y1','y2','r','points','d','transform']){
+  if(result[k]!=null)result[k]=String(result[k]).replace(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi,v=>String(+Number(v).toFixed(8)));
+ }
+ return attrs(result);
+}
+function drawingNode({tag,attrs:a,text}){
+ return '<'+tag+drawingAttrs(a)+'>'+escape(text??'')+'</'+tag+'>';
+}
+module.exports.drawingNode=drawingNode;
+module.exports.drawingAttrs=drawingAttrs;

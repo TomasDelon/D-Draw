@@ -5,10 +5,10 @@ const dd=(()=>{
  const {parameters}=__load('sdk/trajectory.cjs');
  const {canonical}=__load('sdk/canonical.cjs');
  const {cutSVG,sectionAt}=__load('sdk/cut-svg.cjs');
- const {motionSVG}=__load('sdk/motion-svg.cjs');
+ const {motionSVG,followLabels}=__load('sdk/motion-svg.cjs');
  const constructionMath=__load('sdk/source/construction-model.js');
  const installTraces=__load('sdk/trace-layer.cjs');
- const {node,attrs,escape,formulaPoster,json,stabilizeSamples}=__load('sdk/svg-markup.cjs');
+ const {drawingNode:node,drawingAttrs:attrs,escape,formulaPoster,json,stabilizeSamples}=__load('sdk/svg-markup.cjs');
  const validators={
   construction:__load('sdk/validate-construction.cjs').validateConstruction,
   projection:__load('sdk/validate-projection.cjs').validateProjection,
@@ -40,7 +40,7 @@ const dd=(()=>{
   const spec=validators[kind](raw,design,format==='static-svg',true);
   stabilizeSamples(spec);
   const capture=camera(spec,kind,design,theme);
-  const frame=t=>capture(initial=>parameters(drawing,initial,t));
+  const frame=followLabels(drawing,t=>capture(initial=>parameters(drawing,initial,t)));
   const {nodes,rows,observations}=frame(phase);
   const total=360+(rows.length?15+26*rows.length:0);
   const title=escape(spec.title);

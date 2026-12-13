@@ -7,7 +7,7 @@ const {parameters}=require('./trajectory.cjs');
 
 function prepare(drawing,context){
  const study=require('./compiler.cjs').captureFrames(drawing.spec,context.profile,context.theme);
- const frame=phase=>study.frame(parameters(drawing,study.initial,phase));
+ const frame=require('./motion-svg.cjs').followLabels(drawing,phase=>study.frame(parameters(drawing,study.initial,phase)));
  const svg=({nodes,footer})=>study.header+nodes.map(study.node).join('')+footer+'</g></svg>';
  return {...study,frame,svg};
 }

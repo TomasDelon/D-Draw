@@ -5,7 +5,7 @@ const zlib=require('node:zlib');
 const crypto=require('node:crypto');
 const {runtimeProfile,changedPaths}=require('./profiles.cjs');
 const {buildOriginal,originalDesign,compactMesh}=require('./native-build.cjs');
-const {escape,decode,json,cdata,attrs,node,formulaPoster}=require('./svg-markup.cjs');
+const {escape,decode,json,cdata,formulaPoster}=require('./svg-markup.cjs');
 // The profile affects presentation rules, never coordinates or mathematical constraints.
 function styledCSS(css,p){
  if(!p)return css;
@@ -31,6 +31,8 @@ function liveSources(native,core,{stripFunction,presentationSource}){
  return [presentation,omit(core,drawing)];
 }
 function buildPortable(entry,options,toolkit){
+ const markup=require('./svg-markup.cjs');
+ const {node,attrs}=options.drawing?{node:markup.drawingNode,attrs:markup.drawingAttrs}:markup;
  const {read,nativeIndex,factory,getFamily,pruneFamily,presentationSource,runtimeSource,quantitySource,stripFunction,specSource,specRegister}=toolkit;
  const requestedTheme=options.theme??'light';
  if(!['light','dark','auto'].includes(requestedTheme))throw RangeError('Invalid theme');

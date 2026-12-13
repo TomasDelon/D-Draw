@@ -15,7 +15,7 @@ function radiusAt(solid,h){
 function surfaceScene(radiusAt){
  return function({solid,h,mark,azimuth,elevation,magnification,colors},motion={}){
   const {sin,cos,abs,PI}=Math;
-  const f=n=>+n.toFixed(5);
+  const f=n=>+n.toFixed(6);
   const {muted,primary,secondary,tertiary}=colors;
   const height=z=>-100*cos(elevation)*z;
   const aspect=sin(elevation);

@@ -48,3 +48,22 @@ assert.throws(()=>generateDiagram('A=drag(1,2);trace(A)'),/motion/);
 assert.throws(()=>generateDiagram('A=drag(0,0);wave(A,3,2,2,3)'),/domain/);
 assert.throws(()=>generateDiagram('tangent(sin,0);move(P,8)'),/domain/);
 assert.throws(()=>generateDiagram('A=drag(0,0);spin(A)'),/angular/);
+// The label must follow its own point without jumping to a new side in one frame.
+for(const key of ['limit','chord-slope']){
+ const source=require('./studies.cjs').readStudy(key);
+ const sample=require('./motion.cjs').drawingSampler(source);
+ let previous;
+ for(let i=0;i<=96;i++){
+  const {svg}=sample.sample(i/96);
+  const points=[...svg.matchAll(/<circle cx="([^"]+)" cy="([^"]+)"/g)].map(m=>m.slice(1).map(Number));
+  const labels=[...svg.matchAll(/<text [^>]+transform="translate\(([^ ]+) ([^)]+)\)"[^>]*>[PQ]</g)].map(m=>m.slice(1).map(Number));
+  assert.equal(labels.length,2);
+  const offsets=labels.map((p,j)=>p.map((x,k)=>x-points[j][k]));
+  for(const [j,p] of offsets.entries()){
+   assert.ok(Math.hypot(...p)>15);
+   if(previous)assert.ok(Math.hypot(...p.map((x,k)=>x-previous[j][k]))<10,key+' label jumped at '+i);
+  }
+  previous=offsets;
+ }
+}
+console.log('PASS continuous secant label offsets through coincidence and loop closure');

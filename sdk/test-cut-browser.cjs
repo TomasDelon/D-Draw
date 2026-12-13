@@ -9,7 +9,7 @@ async function main(){
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
-  for(const solid of ['sphere','cylinder']){
+  for(const solid of ['sphere','cylinder','cone','bicone','paraboloid','hyperboloid']){
    const input='cut('+solid+'(2),1).radius';
    const render=format=>generateDiagram(input,{format}).svg;
    const state=()=>page.evaluate(()=>{
@@ -26,7 +26,8 @@ async function main(){
    };
    await drag(187,63);
    const [r,h]=await state();
-   assert.ok(Math.abs(h)<.1&&Math.abs(r-1)<.001);
+   const radiusAt=require('./surface.cjs').radiusAt;
+   assert.ok(Math.abs(h)<.1&&Math.abs(r-radiusAt(solid,0))<.001);
    await page.keyboard.press('Home');
    await page.keyboard.down('Shift');
    await drag(250,-225);
@@ -71,7 +72,9 @@ async function main(){
      root.setCurrentTime(i/400);
      const r=ring.transform.animVal.getItem(0).matrix.a;
      const h=ring.parentNode.transform.animVal.getItem(0).matrix.f/(-100*Math.cos(.37));
-     max=Math.max(max,Math.abs(r-(solid==='sphere'?Math.sqrt(Math.max(0,1-h*h)):1)));
+     const expected={sphere:Math.sqrt(Math.max(0,1-h*h)),cylinder:1,cone:(1-h)/2,bicone:Math.abs(h),
+      paraboloid:Math.sqrt(Math.max(0,(1+h)/2)),hyperboloid:Math.sqrt((1+h*h)/2)};
+     max=Math.max(max,Math.abs(r-expected[solid]));
      min=Math.min(min,r);peak=Math.max(peak,r);
     }
     root.setCurrentTime(0);
@@ -84,8 +87,9 @@ async function main(){
    assert.deepEqual(await state(),poster);
    console.log(solid,metrics);
    assert.ok(metrics.peak>.9999);
-   if(solid==='sphere')assert.ok(metrics.max<.001&&metrics.min<.001);
-   else assert.equal(metrics.min,1);
+   assert.ok(metrics.max<.001);
+   const minimum=Math.min(...[-1,0,1].map(t=>radiusAt(solid,t)));
+   assert.ok(Math.abs(metrics.min-minimum)<.001);
    await page.goto('data:text/html,<img width="400">');
    await page.evaluate(src=>{document.querySelector('img').src=src},url(animated));
    const image=page.locator('img');

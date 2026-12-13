@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const path=require('node:path');
 const fs=require('node:fs');
-const {chromium}=require('playwright');
+const engine=require('playwright')[process.env.STUDIO_BROWSER||'chromium'];
 const {pathToFileURL}=require('node:url');
 const {generateDiagram,recoverRevision,sampleDrawing}=require('./index.cjs');
 const items=require('./examples/studies/index.json');
@@ -62,11 +62,13 @@ async function editor(page){
 }
 
 async function run(){
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+ const browser=await engine.launch({executablePath:engine.name()==='chromium'?process.env.CHROMIUM_PATH:undefined});
+ console.log(engine.name(),browser.version());
  try{
-  const page=await browser.newPage({offline:true,viewport:{width:960,height:750}});
+  const page=await browser.newPage({offline:engine.name()!=='webkit',viewport:{width:960,height:750}});
   page.setDefaultTimeout(5000);
   const errors=[];
+  await page.route(/^https?:/,route=>route.abort());
   page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
   await editor(page);
