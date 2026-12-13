@@ -1,6 +1,6 @@
 # D Draw beta delivery plan
 
-Current milestone: working beta authorized. Review base 265733d.
+Current milestone: [functional beta ready for review](report.md). Await Tomás’s approval before starting the release candidate. Review base 265733d.
 
 ## 1. Authoring direction
 
@@ -8,7 +8,7 @@ A creator describes geometry once. A reader can inspect it as static SVG, manipu
 
 [Evidence](../sphere/map.md) covers continuous orbit, the sphere and cylinder comparison, standalone animation, recovery failures and existing revision support. The finite benchmark justifies trying a shorthand. It does not settle a general language.
 
-**Approval requested** — Adopt the following contract and authorize milestone 2 as a unit.
+**Approved** — Tomás authorized milestone 2 as a unit.
 
 - Keep current JSON and public APIs. Add a small, optional geometric notation that compiles to validated data. Start with horizontal sections and a dependent radius. Test generality on existing vector and curve cases before expanding the grammar. Never evaluate author text as code.
 - Use the existing revision manifest as the editable project record. Let AI clients request just the authoring input. Offer source embedded in SVG for explicit single-file sharing. Warn that sharing includes the description. Never silently overwrite direct SVG edits.
