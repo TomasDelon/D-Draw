@@ -1,0 +1,19 @@
+# D Draw
+
+Scientific illustrations built from a mathematical description, with an appearance shared across figures.
+
+## Language
+
+**Figure** — A scientific illustration defined by its objects, their relationships and the quantities that can change.
+
+**Editable source** — The description an author can revise to generate another version of a figure.
+
+**Static SVG** — A vector drawing of one state of a figure.
+
+**Interactive SVG** — A figure whose state a reader can change, for example by dragging a cutting plane.
+
+**Animated SVG** — A figure whose state changes over time within the SVG document. It can also be interactive.
+
+**Timeline** — The values a parameter takes at key moments and the rule for moving between them.
+
+**Design profile** — Shared visual choices for a set of figures, independent of the mathematical relationships.
