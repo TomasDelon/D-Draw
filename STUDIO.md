@@ -2,6 +2,23 @@
 
 Open **index.html** in the extracted collection. No installation or server is needed for the editor. If a chat client shows source code, save the HTML file and open it directly in a browser.
 
+## Start with a scientific question
+
+Search by study key. For each of these examples you can save the source, make a local edit and export an editable copy.
+
+| Question | Study | Try this |
+| --- | --- | --- |
+| What if a line no longer crosses a circle? | cycle-plane-line-circle | Drag the handle past tangency and back. The two branches disappear and return in the correct order. |
+| Where does a perpendicular land on a moving plane? | cycle-space-perpendicular | Select Interactive and drag the plane. Orbit below it with Shift-drag. Change the coordinates of P. |
+| Which strings does this automaton accept? | cycle-graph-parity | Compare each loop and reciprocal arrow. Change the accepting state from E to O. |
+| How do two cameras show the same section? | cycle-space-pyramid-views | Edit one camera angle. Each panel has its own source. |
+| What does a tied observation do to a CDF? | cycle-data-shelter | Watch the moving probe, then change one of the repeated observations. |
+| How does velocity relate to a circular path? | cycle-science-circular-motion | Pause the animation at a quarter turn and inspect the direction of the arrow. |
+
+Use [graphs](sdk/skills/math-diagrams/references/graph.md) for compact automata, networks and causal diagrams. Use [data](sdk/skills/math-diagrams/references/data.md) for measured quantities with explicit units. Graphs and panel comparisons use static SVG. The CDF sweep also supports animated SVG. A missing reading is represented by `null`.
+
+From the extracted folder, run `node sdk/generate-cli.cjs studies --best "parity"` to get one editable source with its recommended mode. In an MCP client use `get_study` with `best`. The client can request numerical values from `draw_study` before generating an SVG.
+
 ## Try the new geometry
 
 Search for **case-47**. Drag the translucent plane to change the section. Shift-drag to orbit through either pole. Use the wheel to zoom and Home to reset. Append `style(H,warning)` on its own line. Switch between static, interactive and animated exports. Only the interactive file uses JavaScript. For an exact starting position, change the last number in the plane equation and save the source. Gestures are temporary.
@@ -58,15 +75,15 @@ The CLI keeps an SVG and matching JSON as a pair. Open the **editable.svg** copy
 ## What is inside
 
 - **drawings** contains light and dark examples. Open interactive SVG as its own document so its script can handle gestures. An image element shows its poster. Animated SVG plays without scripts where the viewer supports SVG animation.
-- **gif** contains nine ready-to-use examples in the candidate with GIFs. The CLI can encode more using local FFmpeg with librsvg.
-- **sdk/examples/studies** contains all 150 short sources. The SDK needs no runtime npm packages for this workflow. The full source checkout supplies development tools and the optional MCP server.
+- **gif** contains 13 ready-to-use examples in the candidate with GIFs. These examples use a white background to preserve translucent surfaces. The CLI uses local FFmpeg with librsvg and keeps binary transparency, which can drop faint fills.
+- **sdk/examples/studies** contains all 179 short sources. The SDK needs no runtime npm packages for this workflow. The full source checkout supplies development tools and the optional MCP server.
 - **exports.json** lists file hashes and revision IDs. **sdk/THIRD-PARTY-NOTICES.md** and **sdk/MathJax-LICENSE.txt** describe bundled materials.
 
 Only open interactive documents from a trusted source. The offline editor validates an editable import before generating its own preview. Integrity checks do not prove who authored a file.
 
-## AI Authoring and Geometric Language 2.0 candidate
+## Scientific authoring candidate
 
-The editor includes 150 studies. The archive has 700 editable SVGs. Each theme has three exports for each of the original 100 and one requested mode for each of the 50 challenges. Some challenges only define static geometry. Add a motion before requesting an animation of a fixed 2D construction. Search for “midline”, “polarization” or “frustum”. In the first example, replace the line defining the highlighted segment with `path(A,D,E,B).secondary`. Change `names(A,B,C,D,E)` to `names(D,E)` to keep just two point names. Use `fit()` for a conservative view of derived geometry. Use explicit label sides for particular publication layouts.
+The editor includes 179 studies. The archive has 758 editable SVGs. Each theme has three exports for each of the original 100 and one requested mode for each of the 50 challenges and 29 new scientific studies. Some challenges only define static geometry. Add a motion before requesting an animation of a fixed 2D construction. Search for “midline”, “polarization” or “frustum”. In the first example, replace the line defining the highlighted segment with `path(A,D,E,B).secondary`. Change `names(A,B,C,D,E)` to `names(D,E)` to keep just two point names. Use `fit()` for a conservative view of derived geometry. Use explicit label sides for particular publication layouts.
 
 From the extracted folder, run `node sdk/generate-cli.cjs studies --find "perpendicular"` to discover examples without loading the complete list. The [drawing guide](sdk/skills/math-diagrams/references/drawings.md) covers the compact syntax and its limits.
 

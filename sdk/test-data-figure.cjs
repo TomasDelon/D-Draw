@@ -98,3 +98,8 @@ assert.throws(() => parseData(histogram.replace('205,', '179,')), /outside/);
 assert.throws(() => parseData(histogram + '\n' + ' '.repeat(8192)), /8192/);
 assert.throws(() => parseData(histogram + '\nvalues(1)'), /duplicate/);
 assert.match(sample(histogram.replace('Reaction time', '&<plot>')).svg, /&amp;&lt;plot&gt;/);
+
+const compact = sample('data();scatter();title("A; B");x("x","",0,5);y("y","",0,9);row(1,3);row(2,5);row(3,4);row(4,8)');
+assert.match(compact.svg, /A; B/);
+assert.doesNotMatch(compact.svg, /[xy] \(\)/);
+assert.throws(() => parseData(histogram.replace('"ms"', 'null')), /unit/);

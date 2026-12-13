@@ -1,6 +1,6 @@
 # Data and statistics
 
-Start with `data()`, then declare one chart. Write one call per line. A blank
+Start with `data()`, then declare one chart. Separate calls with semicolons or newlines. A blank
 line or a line beginning with `#` is ignored. Arguments use JSON numbers and
 double-quoted strings. Use `null` for a missing reading. A missing reading is
 never plotted as zero. Keep the .dd source to edit individual readings.
@@ -17,7 +17,7 @@ values(12, 16, 20, 21, 28, 32, 40, null)
 - `title("Title")` sets the SVG title.
 - `x("Label", "unit", min, max)` and `y("Label", "unit", min, max)`
   declare linear scales. Use a short unit string such as `"s"`, `"°C"`, or
-  `"unitless"`. Values outside the declared range produce an error.
+  `""` for dimensionless axes. Values outside the declared range produce an error.
 - `histogram()` takes an x scale, `bins(edge, ...)`, and `values(value, ...)`.
   Supply edges from the x minimum to its maximum. Each bin includes its lower
   edge. Only the last bin includes its upper edge. Height is the integer

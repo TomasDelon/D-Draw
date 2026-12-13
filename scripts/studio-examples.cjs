@@ -17,7 +17,7 @@ const pack=path.join(dest,'sdk');
 const {createRevision,recoverRevision,shareRevision}=require(pack);
 const {readStudy,keys,studies}=require(path.join(pack,'studies.cjs'));
 const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-const cli=(...args)=>exec(process.execPath,['sdk/generate-cli.cjs',...args]);
+
 exec(process.execPath,['scripts/studio-build.cjs'],sdk);
 fs.copyFileSync(path.join(sdk,'output/studio/index.html'),path.join(dest,'index.html'));
 fs.copyFileSync(path.join(sdk,'../STUDIO.md'),path.join(dest,'START-HERE.md'));
@@ -42,25 +42,34 @@ for(const theme of ['light','dark']){
  }
  console.log(theme,keys.length*2+studies.length,'verified editable SVGs');
 }
-const allGifs=process.argv.includes('--all-gifs');
-if(allGifs||process.argv.includes('--gif')){
- fs.mkdirSync(path.join(dest,'gif'));
- const moving=allGifs?studies.filter(({key})=>require(path.join(pack,'motion.cjs')).drawingSampler(readStudy(key)).moving).map(item=>item.key):[];
- for(const key of allGifs?moving:['altitude','rotation','projection','limit','pendulum','sphere','case-26','case-40','case-47']){
-  const name='gif/'+key+'.gif';
-  cli('gif','sdk/examples/studies/'+key+'.dd',name,'480','15');
-  const args=['-v','error','-select_streams','v','-count_frames','-show_entries','stream=nb_read_frames,width,codec_name','-of','json'];
-  const meta=JSON.parse(exec('ffprobe',[...args,name])).streams[0];
-  const frames=exec('ffmpeg',['-v','error','-i',name,'-f','framemd5','-']).split('\n').filter(l=>l.startsWith('0,'));
-  const unique=new Set(frames.map(l=>l.split(',').pop())).size;
-  assert.equal(meta.codec_name,'gif');
-  assert.equal(meta.width,480);
-  assert.equal(frames.length,+meta.nb_read_frames);
-  const planned=require(path.join(pack,'motion.cjs')).drawingSampler(readStudy(key));
-  assert.equal(frames.length,Math.round(planned.seconds*15));
-  assert.ok(unique>10);
-  console.log(name,frames.length,'frames',unique,'distinct');
-  index.push({file:name,frames:frames.length,unique,sha256:hash(path.join(dest,name))});
+async function finish(){
+ const allGifs=process.argv.includes('--all-gifs');
+ if(allGifs||process.argv.includes('--gif')){
+  fs.mkdirSync(path.join(dest,'gif'));
+  const moving=allGifs?studies.filter(({key})=>require(path.join(pack,'motion.cjs')).drawingSampler(readStudy(key)).moving).map(item=>item.key):[];
+  for(const key of allGifs?moving:['altitude','rotation','projection','limit','pendulum','sphere','case-26','case-40','case-47','cycle-plane-common-chord','cycle-space-perpendicular','cycle-science-circular-motion','cycle-data-shelter']){
+   const name='gif/'+key+'.gif';
+   // GIF has binary transparency. Composite translucent scientific surfaces
+   // on the gallery's light canvas before palette quantization.
+   const planned=require(path.join(pack,'motion.cjs')).drawingSampler(readStudy(key));
+   const {encodeFrames}=await import(path.join(pack,'encode.mjs'));
+   const bytes=await encodeFrames(t=>planned.sample(t).svg.replace(/^<svg[^>]*>/,
+    '$&<rect x="-10000" y="-10000" width="20000" height="20000" fill="white"/>'),
+    {format:'gif',seconds:planned.seconds,width:480,fps:15});
+   fs.writeFileSync(path.join(dest,name),bytes,{flag:'wx'});
+   const args=['-v','error','-select_streams','v','-count_frames','-show_entries','stream=nb_read_frames,width,codec_name','-of','json'];
+   const meta=JSON.parse(exec('ffprobe',[...args,name])).streams[0];
+   const frames=exec('ffmpeg',['-v','error','-i',name,'-f','framemd5','-']).split('\n').filter(l=>l.startsWith('0,'));
+   const unique=new Set(frames.map(l=>l.split(',').pop())).size;
+   assert.equal(meta.codec_name,'gif');
+   assert.equal(meta.width,480);
+   assert.equal(frames.length,+meta.nb_read_frames);
+   assert.equal(frames.length,Math.round(planned.seconds*15));
+   assert.ok(unique>10);
+   console.log(name,frames.length,'frames',unique,'distinct');
+   index.push({file:name,frames:frames.length,unique,sha256:hash(path.join(dest,name))});
+  }
  }
+ fs.writeFileSync(path.join(dest,'exports.json'),JSON.stringify(index,null,2)+'\n');
 }
-fs.writeFileSync(path.join(dest,'exports.json'),JSON.stringify(index,null,2)+'\n');
+finish().catch(error=>{console.error(error);process.exitCode=1});

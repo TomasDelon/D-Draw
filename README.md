@@ -6,7 +6,7 @@ D Draw keeps the existing package and command names during the beta. From `sdk/`
 
 ## Using D Draw
 
-**D Draw Studio 2.0 local candidate** supports [compact scientific drawings](sdk/skills/math-diagrams/references/drawings.md), [spatial constructions](sdk/skills/math-diagrams/references/space.md) and [ten horizontal sections](sdk/skills/math-diagrams/references/sections.md). From the repository's SDK directory run `npm run build:studio`, then open `output/studio/index.html` locally. The single HTML file includes the compiler and 150 studies. No server is needed. See the [Studio walkthrough](STUDIO.md). From the repository root, build a complete example collection with `node scripts/studio-examples.cjs output/my-studio --gif`. Omit `--gif` if FFmpeg is unavailable.
+**D Draw Studio scientific authoring candidate** supports [compact scientific drawings](sdk/skills/math-diagrams/references/drawings.md), [spatial constructions](sdk/skills/math-diagrams/references/space.md) and [ten horizontal sections](sdk/skills/math-diagrams/references/sections.md). From the repository's SDK directory run `npm run build:studio`, then open `output/studio/index.html` locally. The single HTML file includes the compiler and 179 studies. No server is needed. See the [Studio walkthrough](STUDIO.md). From the repository root, build a complete example collection with `node scripts/studio-examples.cjs output/my-studio --gif`. Omit `--gif` if FFmpeg is unavailable.
 
 ```sh
 node generate-cli.cjs studies altitude > demo.dd
@@ -35,7 +35,7 @@ node cli.mjs examples/scientific/dense.json
 node cli.mjs examples/scientific/parity.json
 ```
 
-The first four inputs also work as interactive SDK revisions. GIF export requires FFmpeg with librsvg. Static graphs use the checkout and Python 3. The MCP tool `render_interactive` retains its registered IDs. For new work, request `get_study` with `{}`, then `{"key":"altitude"}`. Pass the returned source to `draw_study` with `format` set to `values` for a numerical check or `static`, `interactive` or `animated` for an editable SVG. No paths or arbitrary programs are accepted. SVG resources carry source and settings. Some clients include the entire resource in model context.
+The first four inputs also work as interactive SDK revisions. GIF export requires FFmpeg with librsvg. The portable [graph syntax](sdk/skills/math-diagrams/references/graph.md) needs only Node. The earlier JSON graph renderer uses the checkout and Python 3. The MCP tool `render_interactive` retains its registered IDs. For new work, request `get_study` with `{"best":"altitude"}`. Pass the returned source to `draw_study` with `format` set to `values` for a numerical check or `static`, `interactive` or `animated` for an editable SVG. No paths or arbitrary programs are accepted. SVG resources carry source and settings. Some clients include the entire resource in model context.
 
 ## Earlier examples
 

@@ -23,7 +23,7 @@ function label(value) {
 }
 
 function axis(args, name) {
-  requireData(args?.length === 4 && label(args[0]) && label(args[1]) &&
+  requireData(args?.length === 4 && label(args[0]) && (args[1] === '' || label(args[1])) &&
     number(args[2]) && number(args[3]) && args[3] - args[2] >= 1e-12,
   `${name} requires a label, unit, and increasing numeric bounds`);
   const [nameText, unit, min, max] = args;
@@ -39,7 +39,10 @@ function checkValues(values, scale) {
 
 function parseData(source) {
   requireData(typeof source === 'string' && source.length <= 8192, 'source exceeds 8192 characters or is invalid');
-  const lines = source.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
+  // Preserve quoted punctuation and ignore comment lines before splitting.
+  const statements = source.replace(/^[ \t]*#.*$/gm, '')
+    .replace(/"(?:[^"\\\r\n]|\\.)*"|;/g, token => token === ';' ? '\n' : token);
+  const lines = statements.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
   requireData(lines.shift() === 'data()', 'expected data()');
   const chart = /^(\w+)\(\)$/.exec(lines.shift() || '')?.[1];
   requireData(chartNames.includes(chart), 'expected a chart declaration');
@@ -174,7 +177,7 @@ function svgPlot(spec, colors, observations, draw) {
   const text = (x, y, value, attrs = {}) =>
     emit('text', { x, y, 'text-anchor': 'middle', ...attrs }, value);
   const map = (axis, start, end) => value => start + (value - axis.min) / (axis.max - axis.min) * (end - start);
-  const caption = axis => `${axis.label} (${axis.unit})`;
+  const caption = axis => axis.unit ? `${axis.label} (${axis.unit})` : axis.label;
   const ticks = axis => Array.from({ length: 5 }, (_, i) => axis.min + (axis.max - axis.min) * i / 4);
   const horizontal = (axis, values = ticks(axis)) => {
     const x = map(axis, left, right);
