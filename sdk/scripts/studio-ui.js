@@ -30,7 +30,7 @@
   $('description').textContent=edited?'The preview follows your source. Reset restores the original study.':current.description;
   $('reset').disabled=!edited;
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===format)));
-  dd.compile(source,format,theme).then(result=>{
+  dd.compile(source,format,theme,current.parent).then(result=>{
    if(id!==serial)return;
    const live=format==='interactive-svg';
    const el=document.createElement(live?'iframe':'img');
@@ -155,20 +155,14 @@
   if(!file)return;
   $('file').value='';
   try{
-   if(file.size>2097152)throw Error('Choose a file smaller than 2 MB');
+   if(file.size>dd.maxBytes)throw Error('Choose a file smaller than 2 MB');
    const text=await file.text();
-   let source=text.trim(),mode='static-svg',palette=theme;
+   let source=text.trim(),mode='static-svg',palette=theme,parent=null;
    if(file.name.toLowerCase().endsWith('.svg')){
-    // Read the data slot only. Never display or mount a supplied SVG.
-    const match=/<metadata id="dd-source">([A-Za-z0-9+/=]+)<\/metadata>/.exec(text);
-    if(!match||match[1].length>65536)throw Error('Choose a Studio editable SVG or .dd file');
-    const decoded=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(match[1]),c=>c.charCodeAt(0))));
-    if(decoded.sdkVersion!==data.version)throw Error('SDK version mismatch');
-    source=decoded.source.input;mode=decoded.source.options.format;palette=decoded.source.options.theme;
-    const verified=await dd.compile(source,mode,palette);
-    if(verified.portable!==text)throw Error('Cannot reproduce this SVG. Preserve it and verify with the original SDK.');
+    const result=await dd.recover(text);
+    source=result.input;mode=result.format;palette=result.theme;parent=result.revisionId;
    }else if(!file.name.toLowerCase().endsWith('.dd')||source.length>8192)throw Error('Choose a .dd file up to 8192 characters');
-   const item={key:'local-'+(list.length+1),title:file.name,group:'Local file',source,description:'Loaded from your device.'};
+   const item={key:'local-'+(list.length+1),title:file.name,group:'Local file',source,parent,description:'Loaded from your device.'};
    list.push(item);$('example').add(new Option(item.title,item.key));
    format=mode;
    if(palette!==theme)setTheme(palette);

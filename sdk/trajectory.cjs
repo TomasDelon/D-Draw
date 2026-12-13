@@ -1,4 +1,9 @@
 const math=require('./source/construction-model.js');
+const {located}=require('./source-line.cjs');
+const motions={
+ move:{domain:'box',arity:3},ellipse:{domain:'box',arity:3},wave:{domain:'box',arity:5},
+ flight:{domain:'box',arity:4},spin:{domain:'circle',arity:1},swing:{domain:'circle',arity:2}
+};
 function parameters({tracks,spec},initial,phase){
  if(!Number.isFinite(phase)||phase<0||phase>1)throw RangeError('Expected phase in [0,1]');
  const p={...initial};
@@ -21,6 +26,7 @@ function parameters({tracks,spec},initial,phase){
     const angle=Math.atan2(p[y]-center[1],p[x]-center[0])+(op==='spin'?t:a*k*Math.PI/180);
     p[x]=center[0]+radius*Math.cos(angle);p[y]=center[1]+radius*Math.sin(angle);break;
    }
+   default:throw TypeError('Unknown motion '+op);
   }
  }
  return p;
@@ -61,7 +67,7 @@ function checkTrack(spec,{id,op,values:[a,b,c,d]}){
 }
 function prepareTracks(drawing,traces){
  const {spec,tracks}=drawing;
- for(const track of tracks)checkTrack(spec,track);
+ tracks.forEach(located(track=>checkTrack(spec,track)));
  if(!traces.length)return;
  if(!tracks.length)throw Error('A trace requires motion');
  const initial=math.initial({...spec,groups:[]});
@@ -72,4 +78,4 @@ function prepareTracks(drawing,traces){
  }
  spec.traces=paths;
 }
-module.exports={parameters,prepareTracks};
+module.exports={motions,parameters,prepareTracks};

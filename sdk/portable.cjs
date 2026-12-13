@@ -118,7 +118,7 @@ const config=${json(config)};\n`+declarations+setup+`\nreturn mountPortable(root
    return {svg,initializer:program,css,width:w,height:total,theme,metrics:{bytes:Buffer.byteLength(svg)+Buffer.byteLength(program)+Buffer.byteLength(css),posterBytes:Buffer.byteLength(poster),sourceBytes:Buffer.byteLength(program),diagrams:1,nativeFactories:liveFactories,posterQuality:quality}};
   }
   const payload=options.compress===false?'':zlib.gzipSync(program,{level:9}).toString('base64');
-  const boot=options.compress===false?program:`(async()=>{const r=document.documentElement;try{const bytes=Uint8Array.from(atob('${payload}'),c=>c.charCodeAt(0)),src=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();const s=document.createElementNS(r.namespaceURI,'script');s.textContent=src;r.appendChild(s);s.remove()}catch(e){r.setAttribute('data-md-error',String(e.message||e));console.error(e)}})();`;
+  const boot=options.compress===false?program:require('./drawing-document.cjs').compressedBoot(payload);
   script='<style>'+cdata(styledCSS(read('svg-style.css'),design))+'</style><script type="application/ecmascript">'+cdata(boot)+'</script>';
  }
  const svg=shell+script+'</svg>';

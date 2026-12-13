@@ -4,7 +4,7 @@ const path=require('node:path');
 const fs=require('node:fs');
 const {pathToFileURL}=require('node:url');
 const engine=require('playwright')[process.env.STUDIO_BROWSER||'chromium'];
-const {createRevision,recoverRevision}=require('./revision.cjs');
+const {createRevision,reviseRevision,shareRevision,recoverRevision}=require('./revision.cjs');
 async function run(){
  const browser=await engine.launch({executablePath:engine.name()==='chromium'?process.env.CHROMIUM_PATH:undefined});
  console.log(engine.name(),browser.version());
@@ -30,6 +30,22 @@ async function run(){
     assert.equal(original.manifest.artifact.format,format);
    }
    console.log('PASS',key);
+  }
+  // Real CLI defaults omit theme and enable gzip. A subsequent edit has a parent.
+  for(const input of ['A=drag(0,0);B=(1,1);vector(A,B);move(A,1,1)','cut(cone(2),1)']){
+   const base=createRevision(input);
+   const child=reviseRevision(base.manifest,[{op:'add',path:'/options/theme',value:'dark'}]);
+   for(const {artifact,manifest} of [base,child]){
+    const text=shareRevision(manifest,artifact);
+    const recovered=await page.evaluate(text=>window.dd.recover(text),text);
+    assert.equal(recovered.revisionId,manifest.revisionId);
+    const saved=await page.evaluate(r=>window.dd.compile(r.input,r.format,r.theme,r.revisionId),recovered);
+    assert.equal(recoverRevision(saved.portable).manifest.parentRevisionId,manifest.revisionId);
+    const error=await page.evaluate(async t=>{
+     try{await window.dd.recover(t)}catch(e){return e.message}
+    },text.replace('<title>','<title>edit'));
+    assert.match(error,/Cannot reproduce/);
+   }
   }
   assert.deepEqual(errors,[]);
   console.log('PASS offline editor and portable round trips',items.length*6);

@@ -1,5 +1,7 @@
 // The authoring surface is deliberately smaller than the validated SDK data model.
 // Parse flat commands only. No evaluation, identifiers as property paths, or implicit code.
+const {mark}=require('./source-line.cjs');
+const {motions,prepareTracks}=require('./trajectory.cjs');
 const {reserved}=require('./canonical.cjs');
 const math=require('./source/construction-model.js');
 const roles=['primary','secondary','tertiary','quaternary','ink','muted','grid','warning'];
@@ -150,7 +152,7 @@ function expandDrawing(source){
    check(count===1&&!mods.length,'Start a separate drawing for '+op);
    spec=study(c);return;
   }
-  if(!id&&['move','spin','swing','ellipse','wave','flight'].includes(op)){
+  if(!id&&Object.hasOwn(motions,op)){
    check(!mods.length,'Motion has no style modifiers');
    const target=spec?null:by.get(ref(a));
    if(spec)check(spec.kind==='curve'?(a==='P'||a==='Q'&&Array.isArray(spec.at)):a==='direction','Unknown study control '+a);
@@ -159,12 +161,10 @@ function expandDrawing(source){
    check(tracks.length<8,'At most 8 simultaneous tracks');
    const values=args.slice(1).map(number);
    if(spec){check(op==='move','Use move for a study');arity(c,2)}
-   else if(op==='spin'||op==='swing'){
-    check(target.domain.type==='circle','Use on(center,radius,degrees) for angular motion');
-    arity(c,op==='spin'?1:2);
-   }else{
-    check(target.domain.type==='box','Use drag for Cartesian motion');
-    arity(c,{move:3,ellipse:3,wave:5,flight:4}[op]);
+   else{
+    const {domain,arity:expected}=motions[op];
+    check(target.domain.type===domain,domain==='circle'?'Use on(center,radius,degrees) for angular motion':'Use drag for Cartesian motion');
+    arity(c,expected);
    }
    tracks.push({id:a,op,values});return;
   }
@@ -205,7 +205,12 @@ function expandDrawing(source){
  for(const [index,line] of source.split(/\r?\n/).entries()){
   for(const raw of line.split('#')[0].split(';')){
    if(!raw.trim())continue;
-   try{check(++count<=128,'Too many statements');command(parseStatement(raw.trim()))}
+   try{
+    check(++count<=128,'Too many statements');
+    const lists=[points,shapes,tracks,traces,readouts],start=lists.map(list=>list.length);
+    command(parseStatement(raw.trim()));
+    lists.forEach((list,k)=>{for(let i=start[k];i<list.length;i++)mark(list[i],index+1)});
+   }
    catch(e){throw TypeError('Drawing line '+(index+1)+': '+e.message)}
   }
  }
@@ -215,7 +220,7 @@ function expandDrawing(source){
    viewport:viewport||autoView(points,shapes,coordinates)};
  }
  const drawing={spec,tracks,seconds};
- require('./trajectory.cjs').prepareTracks(drawing,traces);
+ prepareTracks(drawing,traces);
  return drawing;
 }
 

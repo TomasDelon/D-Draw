@@ -24,7 +24,7 @@ function sourceFiles(){
  return files.sort();
 }
 function sourceDigest(){
- return hash(JSON.stringify(sourceFiles().map(f=>[f,hash(read(f))])));
+ return hash(JSON.stringify([...sourceFiles(),'../scripts/modules.cjs'].map(f=>[f,hash(read(f))])));
 }
 function outputs(){
  const files=['hybrid/browser','components/browser','engine/engine','engine/browser','gallery/results','gallery/examples/index','portable/browser-integration',

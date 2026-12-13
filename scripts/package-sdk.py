@@ -51,7 +51,9 @@ def prepare(dest):
     # Additional historical evidence is identified by the repository index.
     history = run('git', 'ls-files', 'evidence/').splitlines()
     inputs = set(data['files']) | set(history) | {report_name, '.gitignore'}
-    archive(dest / (prefix + '-source.zip'), [('sdk/' + p, SDK / p) for p in inputs])
+    archive(dest / (prefix + '-source.zip'), [('sdk/' + p, SDK / p) for p in inputs]
+            + [('scripts/modules.cjs', ROOT / 'scripts/modules.cjs')])
+    shutil.copyfile(OUTPUT / 'studio/index.html', dest / 'D-Draw-Studio.html')
     archive(dest / (prefix + '-skill.zip'), [(p[7:], SDK / p) for p in inputs if p.startswith('skills/')])
     gallery = OUTPUT / 'gallery'
     index = gallery / 'examples/index.json'

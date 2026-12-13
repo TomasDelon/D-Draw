@@ -1,4 +1,5 @@
 // Normalize graph data, bound singularities and derive dependencies at compile time.
+const {located}=require('./source-line.cjs');
 const M=require('./source/construction-model.js');
 const fail=s=>{throw TypeError(s)},check=(b,s)=>{if(!b)fail(s)};
 function record(o,keys,name){check(o&&Object.getPrototypeOf(o)===Object.prototype&&Object.keys(o).every(k=>keys.includes(k)),'Invalid '+name);return o}
@@ -22,7 +23,7 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
  const claim=v=>{v=id(v);check(!names.has(v)&&v!=='none'&&v!=='reveal','Duplicate or reserved ID '+v);names.add(v);return v};
  const point=k=>{check(by.has(k),'Point dependency must be defined earlier: '+k);return by.get(k)};
  const refs=(a,n,m=n)=>arr(a,n,m,'point references').map(k=>point(k));
- const points=arr(s.points,1,48,'points').map(n=>{
+ const points=arr(s.points,1,48,'points').map(located(n=>{
   const common=['id','type','label','color','labelSide','visible'];
   const allowed={fixed:['at'],free:['initial','domain','snap'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset']};
   check(Object.hasOwn(allowed,n?.type),'Unsupported point operator');record(n,[...common,...allowed[n.type]],'point');
@@ -59,11 +60,12 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
   }
   if(dependencies.length)o.dependencies=[...new Set(dependencies.flatMap(p=>p.dependencies))];
   check(o.bounds.flat().every(v=>Number.isFinite(v)&&Math.abs(v)<1e5),'Unbounded point '+key);by.set(key,o);return o;
- });
+ }));
  check(allowFixed||points.some(p=>p.type==='free'),'At least one free point is required for interactive construction');
+ if(tight&&!allowFixed)check(points.some(p=>p.visible&&(p.type==='free'||p.draggable)),'Interactive drawing needs a visible drag handle');
  // The renderer uses parameter keys derived from point IDs. Reject collisions.
  const parameters=points.filter(p=>p.type==='free').flatMap(p=>[p.id+'X',p.id+'Y']);check(new Set(parameters).size===parameters.length,'Duplicate state keys');
- const shapes=arr(s.shapes??[],0,64,'shapes').map(n=>{
+ const shapes=arr(s.shapes??[],0,64,'shapes').map(located(n=>{
   record(n,['id','type','points','center','radius','color','fill','dashed','toggle','showWhen'],'shape');
   const o={id:claim(n.id),type:n.type,color:color(n.color,'ink'),dashed:n.dashed??false,fill:n.fill==null?null:color(n.fill)};check(typeof o.dashed==='boolean','Invalid dash flag');
   let dep;
@@ -72,11 +74,11 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
   if(n.toggle!==undefined){check(['segment','vector','line'].includes(n.type),'Only line shapes can toggle');o.toggle=id(n.toggle);groups.add(o.toggle)}
   if(n.showWhen!==undefined)o.showWhen=id(n.showWhen);
   o.dependencies=[...new Set(dep.flatMap(p=>p.dependencies))];o.static=!o.dependencies.length&&!o.showWhen&&!o.toggle;return o;
- });
+ }));
  for(const a of shapes)if(a.showWhen)check(groups.has(a.showWhen),'Unknown reveal group '+a.showWhen);
  check(groups.size<=12,'Too many reveal groups');
  const links=new Set([...points.filter(p=>p.visible).map(p=>p.id),...shapes.map(a=>a.id)]);
- const readouts=arr(s.readouts??[],0,8,'readouts').map((q,i)=>{
+ const readouts=arr(s.readouts??[],0,8,'readouts').map(located((q,i)=>{
   record(q,['kind','point','points','label','link','signed','decimals'],'readout');check(['x','y','distance','distanceProduct','dot','area','angle'].includes(q.kind),'Unsupported readout');
   let bounds,kind=q.kind,precision='lengths';
   if(kind==='x'||kind==='y'){check(!('points'in q),'Unexpected readout points');bounds=point(q.point).bounds[kind==='x'?0:1];precision='coordinates'}
@@ -90,7 +92,7 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
   check(q.signed===undefined||kind==='area'&&typeof q.signed==='boolean','Invalid signed quantity');check(bounds.every(v=>Number.isFinite(v)&&Math.abs(v)<1e7),'Readout exceeds supported range');
   check(links.has(q.link),'Readout must link to visible artwork');const decimals=q.decimals??profile?.precision[precision]??(precision==='angles'?1:2);check(Number.isInteger(decimals)&&decimals>=0&&decimals<=4,'Invalid precision');
   return {id:'quantity-'+i,kind,point:q.point,points:q.points,label:text(q.label,'readout label',30),link:q.link,signed:!!q.signed,decimals,range:bounds,precision};
- });
+ }));
  const spec={id:name,title,viewport,coordinates,points,shapes,groups:[...groups],readouts,presets:[]},initial=M.initial(spec);
  const vals=M.evaluate(spec,initial);for(const p of points)if(p.visible)check(vals[p.id].every((v,i)=>v>=viewport[i?'y':'x'][0]&&v<=viewport[i?'y':'x'][1]),'Initial point outside viewport: '+p.id);
  const warnings=[];for(const p of points)if(p.visible&&p.bounds.some((r,i)=>r[0]<viewport[i?'y':'x'][0]||r[1]>viewport[i?'y':'x'][1]))warnings.push('Conservative bounds for '+p.id+' extend outside viewport');

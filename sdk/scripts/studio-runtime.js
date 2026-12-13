@@ -37,7 +37,7 @@ const dd=(()=>{
   }
   const drawing=expandDrawing(input);
   const {kind,...raw}=drawing.spec;
-  const spec=validators[kind](raw,design,format==='static-svg',true);
+  const spec=validators[kind](raw,design,format!=='interactive-svg',true);
   stabilizeSamples(spec);
   const capture=camera(spec,kind,design,theme);
   const frame=followLabels(drawing,t=>capture(initial=>parameters(drawing,initial,t)));
@@ -55,24 +55,58 @@ const dd=(()=>{
   }
   return {svg,observations,id:spec.id,warnings:spec.warnings||[]};
  }
- const bytes=text=>new TextEncoder().encode(text);
+ const {fields,embed,unpack,binary,bytes,compressedBoot,maxBytes}=__load('sdk/drawing-document.cjs');
  async function hash(text){
   const digest=await crypto.subtle.digest('SHA-256',bytes(text));
   return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
  }
- async function compile(input,format,theme){
+ async function share(svg,id,source,parentRevisionId){
+  const {format='interactive-svg',theme='light'}=source.options;
+  const artifact={id,format,theme,profileHash:data.themes[theme].profileHash,bytes:bytes(svg).length,sha256:await hash(svg)};
+  const manifest=fields(data.version,parentRevisionId,source,await hash(canonical(source)),artifact);
+  const revisionId=await hash(canonical(manifest));
+  return embed({...manifest,revisionId},svg);
+ }
+ async function compile(input,format,theme,parentRevisionId=null){
   const {svg,id,warnings=[]}=render(input,format,theme);
   const options={format,theme,mode:'compiled'};
   if(!input.startsWith('cut(')&&format==='interactive-svg')options.compress=false;
-  const source={input,options},parentRevisionId=null,sdkVersion=data.version;
-  if(!globalThis.crypto?.subtle)return {svg,options,warnings,portable:null};
-  const artifact={id,format,theme,profileHash:data.themes[theme].profileHash,bytes:bytes(svg).length,sha256:await hash(svg)};
-  const sourceSha256=await hash(canonical(source));
-  const revisionId=await hash(canonical({schemaVersion:1,sdkVersion,parentRevisionId,source,sourceSha256,artifact}));
-  const metadata=btoa(String.fromCharCode(...bytes(canonical({sdkVersion,source,parentRevisionId,revisionId}))));
-  const portable=svg.replace('>', '><metadata id="dd-source">'+metadata+'</metadata>');
+  const portable=globalThis.crypto?.subtle?await share(svg,id,{input,options},parentRevisionId):null;
   return {svg,options,warnings,portable};
  }
- return {compile,sample:(input,phase,theme)=>render(input,'static-svg',theme,phase)};
+ // Browsers need not reproduce Node's exact gzip encoding. Verify the wrapper
+ // and compare decompressed bytes with the compiler-owned program, never run it.
+ async function matchesCompressed(artifact,expected){
+  const payload=/atob\('([A-Za-z0-9+/=]+)'\)/.exec(artifact)?.[1];
+  if(!payload)return false;
+  const tag='<script type="application/ecmascript"><![CDATA[';
+  const start=expected.indexOf(tag)+tag.length,end=expected.lastIndexOf(']]></script>');
+  if(start<tag.length||end<start||artifact!==expected.slice(0,start)+compressedBoot(payload)+expected.slice(end))return false;
+  const program=bytes(expected.slice(start,end));
+  const reader=new Blob([binary(payload)]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  let i=0;
+  try{
+   while(true){
+    const {value,done}=await reader.read();
+    if(done)return i===program.length;
+    for(const byte of value)if(byte!==program[i++])return false;
+   }
+  }finally{await reader.cancel()}
+ }
+ async function recover(text){
+  const {data:record,artifact}=unpack(text,data.version);
+  const {source,parentRevisionId,revisionId}=record;
+  const {input,options}=source;
+  const {format='interactive-svg',theme='light'}=options;
+  if(options.mode!=='compiled'||Object.keys(options).some(k=>!['mode','format','theme','compress'].includes(k)))
+   throw Error('Use the SDK to recover custom settings and export .dd source.');
+  const result=render(input,format,theme);
+  const compressed=format==='interactive-svg'&&!input.startsWith('cut(')&&options.compress!==false;
+  if(await share(artifact,result.id,source,parentRevisionId)!==text||
+     !(compressed?await matchesCompressed(artifact,result.svg):result.svg===artifact))
+   throw Error('Cannot reproduce this SVG. Preserve it and verify with the original SDK.');
+  return {input,format,theme,revisionId};
+ }
+ return {compile,recover,maxBytes,sample:(input,phase,theme)=>render(input,'static-svg',theme,phase)};
 })();
 window.dd=dd;

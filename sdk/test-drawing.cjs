@@ -45,3 +45,9 @@ for(const [expression,spec] of [
  assert.equal(rebuildRevision(r.manifest).artifact,r.artifact);
 }
 console.log('PASS geometry, styles, compiler equivalence, compact calculus, vector projections and rejection cases');
+assert.throws(()=>generateDiagram('A=drag(0,0).hide;B=shift(A,1,1)'),/visible.*handle/i);
+assert.match(still('A=drag(0,0).hide;B=shift(A,1,1)'),/<circle/);
+assert.match(generateDiagram('O=(0,0);A=ring(O,2,0,1,3).hide;B=inverse(A,O,2)').svg,/<script/);
+for(const line of ['circle(A,-1)','move(A,9,10)','B=drag(1,1,4,0,1,3)']){
+ assert.throws(()=>still('A=drag(0,0)\n'+line),/line 2/i);
+}

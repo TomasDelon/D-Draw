@@ -2,7 +2,7 @@
 // relative JS imports are bundled. Browser bundles never receive Node's require.
 const fs = require('node:fs'), path = require('node:path'), cp = require('node:child_process');
 let ts;
-try { ts = require('typescript') }
+try { ts = require(require.resolve('typescript',{paths:[__dirname,path.join(__dirname,'../sdk')]})) }
 catch { ts = require(path.join(cp.execFileSync('npm', ['root','-g'], {encoding:'utf8'}).trim(),'typescript')) }
 const root = path.resolve(__dirname,'..');
 // Trim emitted indentation in browser modules without touching literal content.
@@ -38,7 +38,7 @@ function collect(entries,browser,{sources=new Map()}={}) {
       else throw Error('Unsupported dependency '+s+' in '+id);
     }
     const result=ts.transpileModule(src,{fileName:id.replace(/\.mjs$/,'.js'),reportDiagnostics:true,
-      compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,ignoreDeprecations:'6.0',esModuleInterop:false,removeComments:browser}});
+      compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,ignoreDeprecations:parseInt(ts.version,10)>=6?'6.0':'5.0',esModuleInterop:false,removeComments:browser}});
     const error=result.diagnostics?.find(d=>d.category===ts.DiagnosticCategory.Error);
     if(error)throw SyntaxError(id+': '+ts.flattenDiagnosticMessageText(error.messageText,'\n'));
     modules.set(id,{out:browser?compactIndentation(result.outputText):result.outputText,deps});visiting.delete(id);
