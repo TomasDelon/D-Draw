@@ -2,6 +2,8 @@
 
 The [AI Authoring and Geometric Language 2.0](../v2/spec.md) implementation and verification are complete. [RC1 evidence and limits](../v2/report.md) await one local beta decision. RC2 of the previous milestone is preserved. No publication is authorized.
 
+The [proposed next work cycle](../next/plan.md) combines the baseline decision and the full local work plan in one approval. Its internal checkpoints require progress updates only.
+
 ## 1. Authoring direction
 
 A creator describes geometry once. A reader can inspect it as static SVG, manipulate it as interactive SVG or play it as offline, script-free animated SVG. An AI can retrieve the source and make a targeted edit without consuming the rendered document.
