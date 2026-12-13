@@ -1,0 +1,50 @@
+01 Draw two intersecting diagonals AC and BD of a convex quadrilateral and mark their intersection X. Use A=(-3,-1), B=(2,-1), C=(1,3), D=(-1,2).
+02 Construct the circumcircle through A=(0,0), B=(4,0), C=(1,3). Mark its center O.
+03 Draw a right triangle of legs 3 and 4 and its incircle, with all three contact points.
+04 Construct the tangent to the circle centered at (1,1) of radius 2 at its top point. Show the perpendicular radius.
+05 Draw the two common points of circles of radius 3 with centers (-2,0) and (2,0), joined by their common chord.
+06 Show the locus of points equidistant from (1,2) and (-2,-1). Label the midpoint.
+07 Make an interactive point slide on the inclined segment from A=(-2,-1) to B=(3,2) with its perpendicular shadow on the x axis.
+08 Show a sliding point P constrained to the upper semicircle of radius 3, with its vertical projection H on the diameter. Interactive.
+09 Make an interactive triangle with fixed base (-2,0) to (2,0) and apex constrained to y=2, x between -3 and 3. Mark centroid.
+10 Make a draggable triangle with fixed A=(0,0), B=(3,0) and C near (1,2). Its orthocenter must update.
+11 Make two fixed nonparallel lines through (0,0) forming 60 degrees and draw their internal angle bisector.
+12 Illustrate Pythagoras with a 3-4-5 triangle and an exterior square on each side.
+13 Draw three concurrent cevians through the centroid of a scalene triangle. No vertex labels except G at the centroid.
+14 Draw the regular hexagon inscribed in the unit circle, highlight an equilateral triangle of alternate vertices.
+15 Show an animated point moving once around a circle centered at (1,-1) with radius 2 and its reflection in y=x.
+16 Animate a point moving from (-2,-1) to (2,2) and back in four seconds, with a dashed trail and a fixed midpoint.
+17 Draw a dashed line joining the centers of two externally tangent circles of radii 1 and 2. Label their contact T.
+18 Plot y=x^2-2x-1 with tangent at x=2, no equation text.
+19 Show a sine secant between x=-1 and x=2. Highlight its two end points.
+20 Make an interactive tangent on y=x^3-3x for -2<=x<=2.
+21 Plot a unit circle and animate the projection of its revolving radius onto y=x.
+22 Plot y=exp(-x) on [0,4] and mark the half-life.
+23 Draw a piecewise absolute value graph with vertex (1,-1) on [-2,4] and mark its zeros.
+24 Draw three bars of relative heights 2,5,3 with common baseline and equal widths.
+25 Draw a quadratic Bezier with control points (-2,0),(0,3),(2,0) and a dashed control polygon.
+26 Show animated sum of two unit phasors rotating at frequencies 1 and 2, tails connected.
+27 Animate two masses on a line keeping center of mass fixed for a mass ratio of 2 to 1.
+28 Make an interactive ray reflecting from y=0 at the origin with incoming source in upper left and equal angles.
+29 Illustrate the velocity vector of a projectile at the apex of its parabolic path with endpoints (-3,0),(3,0) and apex (0,2).
+30 Draw a transverse wave y=sin(x) over two full periods.
+31 Animate an ellipse centered at (1,1) of horizontal radius 3, vertical radius 2, with a moving point and both foci.
+32 Draw a closed loop with four vectors that sum to zero. Use different colors for opposing pairs.
+33 Animate a moving point on the parabola y=x^2 between x=-1 and x=1 with tangent line.
+34 Show a shear mapping the unit square into a parallelogram via (x,y) -> (x+2y,y). Overlay both shapes.
+35 Show a sphere of radius 3 cut by the plane x+y+z=1 and mark the section radius.
+36 Show an interactive horizontal slice of a radius 4 sphere starting at height -2 with zoom and orbit.
+37 Draw a cube with hidden edges dashed, show one space diagonal.
+38 Draw a tetrahedron with a perpendicular altitude from the apex to its opposite face.
+39 Draw the intersection line of the planes z=0 and x=1 in an oblique 3D view.
+40 Plot an interactive two-turn helix of radius 1 about the z axis.
+41 Draw a point A=(1,1,1) and its perpendicular projection onto the plane z=0. Show the normal vector.
+42 Draw two perpendicular 3D vectors (1,1,0) and (1,-1,0) with their cross product.
+43 Show a movable section through a cone of radius 3 starting at height -1. Interactive.
+44 Show a horizontal slicing plane moving through a paraboloid, with a radius marker. Script-free animation.
+45 Draw a wireframe hyperbolic paraboloid z=x^2-y^2 over the square [-1,1]^2.
+46 Show a vertical great circle on a translucent sphere. Static.
+47 Show a radius 2 sphere cut by a plane whose unit normal is (0,0.6,0.8), signed offset 1. Interactive orbit.
+48 Illustrate a square pyramid of base side 2 and height 3, with the base tinted.
+49 Draw a plane through the origin normal to (1,2,2), with that normal shown as an arrow.
+50 Animate a circular horizontal cut through a cylinder of radius 1.5, starting at height 0. No script.

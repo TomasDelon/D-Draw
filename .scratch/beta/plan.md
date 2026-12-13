@@ -1,6 +1,6 @@
 # D Draw beta delivery plan
 
-Current milestone: [Scientific Authoring 1.0 RC2](../scientific/constraints.md) corrects manual trajectory constraints in RC1. Await product acceptance before a new milestone or any publication.
+Current milestone: [AI Authoring and Geometric Language 2.0](../v2/spec.md) approved. Proceed autonomously to one consolidated review. Preserve RC2.
 
 ## 1. Authoring direction
 
