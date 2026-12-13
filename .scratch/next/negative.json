@@ -1,0 +1,98 @@
+[
+  {
+    "id": "N01",
+    "family": "planar geometry",
+    "kind": "compilable violation",
+    "related": "D01",
+    "case": "Supply a drawable circle and horizontal line but retain the last real intersections at h=3.1 with radius 3.",
+    "expected": "Compilation may succeed. The behavioral and mathematical checks fail because the real intersection set is empty."
+  },
+  {
+    "id": "N02",
+    "family": "planar geometry",
+    "kind": "invalid input",
+    "related": "D02",
+    "case": "A horizontal center slider on [−1,1] starts at 2.",
+    "expected": "Reject the initial value with a diagnostic naming the control and range. A moving or static poster at the invalid value fails."
+  },
+  {
+    "id": "N03",
+    "family": "spatial geometry",
+    "kind": "compilable violation",
+    "related": "D11",
+    "case": "Render the height-controlled sphere section correctly but use a fixed perpendicular foot calculated at h=0.",
+    "expected": "Compilation may succeed. At h=3 the fixed foot has plane-incidence residual 3, exceeding the 10⁻⁶ world-unit tolerance."
+  },
+  {
+    "id": "N04",
+    "family": "spatial geometry",
+    "kind": "invalid input",
+    "related": "D11",
+    "case": "Define the moving cut plane with the zero normal (0,0,0) and ask for its perpendicular projection.",
+    "expected": "Require an explicit diagnostic for the zero plane normal, or an explicit undefined state for the plane, cut and foot."
+  },
+  {
+    "id": "N05",
+    "family": "calculus",
+    "kind": "compilable violation",
+    "related": "D22",
+    "case": "Draw the tangent at h=0 with slope zero as a fallback for the undefined secant expression 0/0.",
+    "expected": "Compilation may succeed. Fail the slope check because the required limit is 2 initially and 4 after the edit."
+  },
+  {
+    "id": "N06",
+    "family": "calculus",
+    "kind": "invalid input",
+    "related": "D25",
+    "case": "Request left Riemann rectangles with zero subdivisions as a static parameter.",
+    "expected": "Require a diagnostic identifying the positive subdivision count or an explicit undefined construction. Empty rectangles labeled as a valid zero estimate fail."
+  },
+  {
+    "id": "N07",
+    "family": "physics",
+    "kind": "compilable violation",
+    "related": "D36",
+    "case": "Draw the second phasor from the first phasor tip while labeling both original vectors as common-tail arrows.",
+    "expected": "Compilation may succeed and the resultant may be correct. Fail the common-tail check since the misplaced tail is two world units from O."
+  },
+  {
+    "id": "N08",
+    "family": "physics",
+    "kind": "undefined state",
+    "related": "D37",
+    "case": "Ask for a transmitted ray with incidence 55°, first index 1.5 and second index 1.0.",
+    "expected": "At Snell ratio 1.5sin(55°)>1, show total internal reflection or explicitly report that a real refracted ray is undefined. A fabricated transmitted ray fails."
+  },
+  {
+    "id": "N09",
+    "family": "graphs",
+    "kind": "compilable violation",
+    "related": "D41",
+    "case": "Keep all four DFA transitions but put the accepting ring on the odd state.",
+    "expected": "Compilation may succeed. The empty string is rejected and the one-symbol string 1 is accepted, so the parity language check fails."
+  },
+  {
+    "id": "N10",
+    "family": "graphs",
+    "kind": "invalid input",
+    "related": "D43",
+    "case": "Give the edge A→G without declaring G and without permitting implicit nodes.",
+    "expected": "Require an explicit missing-endpoint diagnostic identifying G. Silently deleting the edge or silently adding G fails."
+  },
+  {
+    "id": "N11",
+    "family": "statistics",
+    "kind": "compilable violation",
+    "related": "D52",
+    "case": "Encode C's missing after reading as 0 and connect it to the value 125.",
+    "expected": "Compilation may succeed. Fail the three-segment check and the missing-value rule."
+  },
+  {
+    "id": "N12",
+    "family": "statistics",
+    "kind": "invalid input",
+    "related": "D54",
+    "case": "Give B's five-number summary as min 15, Q1 21, median 18, Q3 17, max 24.",
+    "expected": "Require a diagnostic or explicit invalid-summary annotation. Drawing a conventional boxplot from silently sorted summary entries fails."
+  }
+]

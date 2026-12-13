@@ -1,0 +1,722 @@
+[
+  {
+    "id": "D01",
+    "family": "planar geometry",
+    "mode": "interactive",
+    "brief": "Draw a circle of radius 3 centered at O and its intersections with a horizontal line controlled by a height slider from −4 to 4. Name branches by horizontal order.",
+    "edit": "Change the radius to 2.5. Keep the height domain and branch names.",
+    "checks": [
+      "At heights 0 and 1.8 verify x = ±sqrt(R²−h²) within 10⁻⁶ world units",
+      "At ±R the labels resolve to one geometric point. At ±4 both branches disappear and keep their identities when crossing back",
+      "Endpoint dragging clamps, and both point names stay legible near tangency at widths 360 and 900 px."
+    ]
+  },
+  {
+    "id": "D02",
+    "family": "planar geometry",
+    "mode": "interactive",
+    "brief": "Draw a radius-2 point on the directed arc from 330° through 0° to 35°. Add a separate slider for horizontal translation of the circle center over [−1,1].",
+    "edit": "Extend the end of the arc to 50°. Keep the start and translation control.",
+    "checks": [
+      "At center x = −1, 0, 1 and angles 330°, 0°, and upper endpoint, match (x+2cosθ,2sinθ) to 10⁻⁶",
+      "Drag beyond both stops after zooming, then move through 0° without a jump. Keyboard changes affect just the focused control and reset restores both initial values",
+      "Show each endpoint once and leave at least 3 px of clearance between labels and handles."
+    ]
+  },
+  {
+    "id": "D03",
+    "family": "planar geometry",
+    "mode": "static",
+    "brief": "Show the incircle and three tangency feet of triangle A=(0,0), B=(6,0), C=(0,8). Label the three equal radii symbolically.",
+    "edit": "Move B to (8,0). Keep the three radius labels.",
+    "checks": [
+      "Compute r=area/semiperimeter and center (r,r) to 10⁻⁶. Each foot is on the corresponding finite side and its radius is perpendicular to that side",
+      "The editable triangle and feet retain their labels after reopening",
+      "The radius labels use identical notation and remain distinct at 360 px."
+    ]
+  },
+  {
+    "id": "D04",
+    "family": "planar geometry",
+    "mode": "animated",
+    "brief": "Move P along y=1 on a four-second sinusoidal loop x=2cos(2πt/4). Draw its perpendicular bisector with Q=(0,−1).",
+    "edit": "Move Q to (1,−1) and change the period to six seconds.",
+    "checks": [
+      "At eighth-period steps the bisector crosses (P+Q)/2 and is perpendicular to P−Q with normalized dot product below 10⁻⁶",
+      "The poster, script-free SVG and 24 fps decoded GIF agree with analytic sample positions within 2 px. Across the repeat seam use the next sample at one frame spacing",
+      "P and Q names stay distinct and the bisector is clipped to the drawing area."
+    ]
+  },
+  {
+    "id": "D05",
+    "family": "planar geometry",
+    "mode": "interactive",
+    "brief": "Show the intersection of y=0 and the line through (0,1) and (1,1+s), with s controlled on [−1,1]. Mark intersections only when within the plotted window x∈[−5,5].",
+    "edit": "Increase the plotted window to x∈[−8,8].",
+    "checks": [
+      "Where visible, x=−1/s within 10⁻⁶, including both signs",
+      "At s=0 indicate parallel lines and suppress the marker. At finite off-screen intersections indicate out of view. Returning to s=−1 restores the marker",
+      "At either viewport edge keep the marker and status text readable."
+    ]
+  },
+  {
+    "id": "D06",
+    "family": "planar geometry",
+    "mode": "static",
+    "brief": "Draw a polygon with vertices (−2,1), (−1,3), (2,2), (1,0) and its reflection across y=x+1. Connect corresponding vertices with fine guides.",
+    "edit": "Translate the mirror to y=x−1 and preserve vertex names with primes.",
+    "checks": [
+      "Each guide midpoint lies on the mirror within 10⁻⁶ and is perpendicular within 10⁻⁶ normalized dot product. Coincident partners use one point",
+      "Reopened source supports the same mirror edit",
+      "Guide strokes remain subordinate to polygon boundaries and coincident names share one readable label."
+    ]
+  },
+  {
+    "id": "D07",
+    "family": "planar geometry",
+    "mode": "interactive",
+    "brief": "Draw a parallelogram from A=(0,0), B=(3,0) and a free point D in [−2,4]×[−2,3]. Display its opposite vertex C and intersecting diagonals.",
+    "edit": "Move B to (4,1). Preserve the free-point bounds.",
+    "checks": [
+      "Check C=B+D−A and both diagonal midpoints equal (B+D)/2 within 10⁻⁶, including at a collapsed state",
+      "Drag D beyond two corners. The position clamps coordinatewise. At zero area show a collapse annotation and suppress fill",
+      "The diagonal midpoint and vertex names remain legible as the sides cross."
+    ]
+  },
+  {
+    "id": "D08",
+    "family": "planar geometry",
+    "mode": "static",
+    "brief": "Show the two tangent segments from P=(5,0) to a circle of radius 3. Include the two perpendicular radii and right-angle markers.",
+    "edit": "Move P to (5,2) and recolor both tangent segments together.",
+    "checks": [
+      "Each contact lies on the circle and satisfies (T−O)·(P−T)=0 within 10⁻⁶. Both lengths equal sqrt(‖P‖²−9)",
+      "After source recovery the independent edit leaves O and radius numerically intact",
+      "Each right-angle marker sits in the corresponding wedge and the tangents visibly end at P."
+    ]
+  },
+  {
+    "id": "D09",
+    "family": "planar geometry",
+    "mode": "interactive",
+    "brief": "Draw a pedal triangle from the orthogonal feet of free point P onto the infinite side lines of triangle (0,0), (4,0), (1,3). Show extended guides where needed.",
+    "edit": "Move the third vertex to (1,4). Keep P's domain [−1,5]×[−1,5].",
+    "checks": [
+      "At P=(2,1),(4,4),(0,0), verify line incidence and perpendicularity within 10⁻⁶. Zero-length perpendiculars collapse at the endpoints",
+      "Pointer and keyboard movement maintain P's bounds. A foot can cross a vertex without switching side identity",
+      "Long guides and foot names remain distinguishable in light and dark themes at 360 px."
+    ]
+  },
+  {
+    "id": "D10",
+    "family": "planar geometry",
+    "mode": "animated",
+    "brief": "Move Q=(−3cos(2πt/6),0) on a six-second loop. Draw a circle of radius 2 centered at the origin and a radius-1 circle centered at Q. Show the common chord where it exists.",
+    "edit": "Use radius 1.25 for the moving circle and keep the path.",
+    "checks": [
+      "Check empty, tangent and two-intersection regimes using abs(2−r)≤‖Q‖≤2+r. Every returned endpoint lies on both circles to 10⁻⁶",
+      "At concentric phases and other empty phases remove the chord immediately. At tangency show one contact marker",
+      "In animated and fallback outputs avoid a visible chord bridging the disappearance event. Check decoded frames within 2 px of reference samples."
+    ]
+  },
+  {
+    "id": "D11",
+    "family": "spatial geometry",
+    "mode": "interactive",
+    "brief": "Draw a sphere of radius 5 cut by inclined planes with unit normal n=(2,−1,2)/3. A draggable slider controls signed height h on [−5,5]. Use a clean view with the section and no numeric readouts.",
+    "edit": "Add the perpendicular from P=(1,3,−2) to the plane and export a six-second autonomous cosine loop over the full height range.",
+    "checks": [
+      "At h=−5,−3,0,3,5 verify section center hn and radius sqrt(25−h²) within 10⁻⁶ and foot P−(n·P−h)n on the edited version",
+      "Actual drag and keyboard changes clamp height. Reopen editable SVG and reproduce the same state and motion. Check the poster, eight SVG phases and decoded GIF within 2 px",
+      "Distinguish the back half of the section, preserve the section outline when nearly edge-on and omit grid, ticks and numeric readouts."
+    ]
+  },
+  {
+    "id": "D12",
+    "family": "spatial geometry",
+    "mode": "interactive",
+    "brief": "Draw a cube [−2,2]³ cut by a horizontal plane with independently controllable height and camera orbit. Mark the section and distinguish hidden cube edges.",
+    "edit": "Constrain height to [−1,1] and move the starting camera to the opposite side.",
+    "checks": [
+      "The section vertices have z=h and x,y=±2 within 10⁻⁶ at center and endpoints",
+      "Orbit through top and bottom poles with finite projection, then drag height with the plane nearly edge-on. Zoom/reset restore a finite view",
+      "Hidden edges remain visually distinct and a coplanar top or bottom outline shows once."
+    ]
+  },
+  {
+    "id": "D13",
+    "family": "spatial geometry",
+    "mode": "static",
+    "brief": "Cut the cone x²+y²≤(4−z)²/4, 0≤z≤4, by z=1. Mark the axis and one section radius.",
+    "edit": "Raise the cut to z=3 and change the radius label to r.",
+    "checks": [
+      "The radius and axis point are (4−h)/2 and (0,0,h) within 10⁻⁶",
+      "Reopening preserves cone and section controls",
+      "The radius begins at the section center and hidden portions of the section are distinguishable."
+    ]
+  },
+  {
+    "id": "D14",
+    "family": "spatial geometry",
+    "mode": "interactive",
+    "brief": "Show the line through (−2,0,−1) and (2,0,1) meeting the plane z=h for h∈[−2,2]. Draw the line and emphasize its finite segment between the named points.",
+    "edit": "Move the second point to (2,1,1).",
+    "checks": [
+      "The marker is A+t(B−A), t=(h+1)/2 within 10⁻⁶ at all five integer heights. Highlight finite-segment hits exactly when 0≤t≤1",
+      "Dragging past either segment endpoint keeps the same line-intersection label and removes the finite-segment emphasis",
+      "Distinct strokes separate the extension from the segment and text stays clear at widths 360 and 900 px."
+    ]
+  },
+  {
+    "id": "D15",
+    "family": "spatial geometry",
+    "mode": "animated",
+    "brief": "Oscillate a cut of the cylinder x²+y²≤4, abs(z)≤3 through planes z=h+x/2 with h=cos(2πt/5). Show ellipse and axis intersection.",
+    "edit": "Change plane slope to 0.75. Keep height amplitude and period.",
+    "checks": [
+      "Each sampled section point satisfies the cylinder and plane equations to 10⁻⁶. Section semiaxes are 2 and 2sqrt(1+slope²)",
+      "SVG and GIF outlines agree with static references within 2 px at quarter-period samples and near the seam",
+      "Disambiguate front and back ellipse arcs and preserve the axis intersection label through the cycle."
+    ]
+  },
+  {
+    "id": "D16",
+    "family": "spatial geometry",
+    "mode": "static",
+    "brief": "Draw a tetrahedron with vertices at O=(0,0,0), A=(4,0,0), B=(0,4,0), C=(0,0,4). Shade its plane section x+y+z=2.",
+    "edit": "Move the plane to x+y+z=3 and preserve tetrahedron styling.",
+    "checks": [
+      "The section vertices are permutations of (h,0,0) to 10⁻⁶ and the area is sqrt(3)h²/2",
+      "Recovered source changes only plane offset and dependent geometry",
+      "Place labels clear of the projected outline and distinguish the back tetrahedron edge."
+    ]
+  },
+  {
+    "id": "D17",
+    "family": "spatial geometry",
+    "mode": "interactive",
+    "brief": "Drop a perpendicular from P=(3,2,4) onto the plane through the origin with normal n=(sinθ,0,cosθ), θ∈[−60°,60°]. Add a control for independent camera azimuth.",
+    "edit": "Expand the plane tilt domain to [−75°,75°].",
+    "checks": [
+      "Foot F=P−(P·n)n and distance abs(P·n) hold within 10⁻⁶ at endpoints, zero and the contact angle arctan(−4/3)",
+      "At zero perpendicular length keep one contact marker. Camera azimuth changes no world coordinates",
+      "Near edge-on views preserve the point names and hide the right-angle marker at contact."
+    ]
+  },
+  {
+    "id": "D18",
+    "family": "spatial geometry",
+    "mode": "animated",
+    "brief": "Rotate the normal of a central plane cut of x²+y²+z²=9 around the sphere's vertical axis at fixed 45° inclination. Run one loop every four seconds.",
+    "edit": "Change inclination to 60° and keep the period.",
+    "checks": [
+      "At eight phases all section points have length 3 and dot product zero with the prescribed normal to 10⁻⁶",
+      "The first GIF frame matches the SVG poster within 2 px. The last-to-first interval advances by one frame, and the fallback remains a complete still",
+      "The visible and occluded arcs remain distinct as their endpoints pass behind the sphere."
+    ]
+  },
+  {
+    "id": "D19",
+    "family": "spatial geometry",
+    "mode": "static",
+    "brief": "Compose two cameras on the same square pyramid with base [−2,2]² at z=0 and apex (0,0,4). Show the horizontal square cut at z=1 in both.",
+    "edit": "Move the section to z=2 and make the right panel use a contrasting section fill only.",
+    "checks": [
+      "Each panel's section has side 4−h and area (4−h)² within 10⁻⁶. A single section height drives both panels",
+      "Combined SVG IDs are unique and reopening retains both views and the local fill",
+      "Use matched typography and equal panel areas, with all labels contained at a 360 px panel width."
+    ]
+  },
+  {
+    "id": "D20",
+    "family": "spatial geometry",
+    "mode": "interactive",
+    "brief": "Show parallel cuts z=h and z=−h in the ellipsoid x²/9+y²/4+z²/16=1 for h∈[0,4]. Drag a shared height control.",
+    "edit": "Reduce the upper bound to 3 and rename the upper and lower cuts.",
+    "checks": [
+      "Semiaxes are 3sqrt(1−h²/16) and 2sqrt(1−h²/16), to 10⁻⁶, and section heights are ±h",
+      "At h=0 show one coincident outline with both identities. At h=4 the ellipses collapse to the two poles",
+      "Dragging to a limit leaves the caption and both outlines readable and reveals hidden arcs with differentiated strokes."
+    ]
+  },
+  {
+    "id": "D21",
+    "family": "calculus",
+    "mode": "interactive",
+    "brief": "Plot f(x)=x³−3x on [−2,2] and show the tangent at a draggable x. Include an x-axis arrow and three named stationary or inflection points.",
+    "edit": "Change f to x³−(3/4)x and update the named points.",
+    "checks": [
+      "At five equally spaced abscissae, tangent slope and incidence match f'(x) and f(x) within 10⁻⁶. Stationary points are ±sqrt(coefficient/3)",
+      "Drag clamps at both endpoints. The tangent at each stationary point is horizontal",
+      "Draw the requested axis arrow without adding grid, ticks, numeric readouts or a function caption."
+    ]
+  },
+  {
+    "id": "D22",
+    "family": "calculus",
+    "mode": "interactive",
+    "brief": "Show horizontal and vertical increments for the secant between x=1 and x=1+h on y=x² on [−2,3], where h∈[−2,2].",
+    "edit": "Change f to x²+2x and retain the same increment control.",
+    "checks": [
+      "For h≠0 the slope is 2+h before and 4+h after the edit within 10⁻⁶. At h=0 show the tangent with the limiting slope",
+      "Move h through zero in both directions. The signed increments reverse and zero-length guides collapse",
+      "The two increment labels stay separate and never obscure the coincident point."
+    ]
+  },
+  {
+    "id": "D23",
+    "family": "calculus",
+    "mode": "animated",
+    "brief": "Plot y=sin x over [0,2π] with a tangent attached at x=π+πcos(2πt/6). Mark positive, zero and negative tangent slopes visually.",
+    "edit": "Change the period to four seconds and use dashed tangent styling.",
+    "checks": [
+      "The tangent point and slope match sin x and cos x within 10⁻⁶ at extrema and eight phases",
+      "Autonomous SVG loops without JavaScript. At equal sampled phases SVG, GIF and static marker agree within 2 px",
+      "The tangent stays distinguishable from the curve near stationary points, with no numerical readout."
+    ]
+  },
+  {
+    "id": "D24",
+    "family": "calculus",
+    "mode": "static",
+    "brief": "Show signed integrals of y=x−1 on [−1,3], with separately styled positive and negative lobes.",
+    "edit": "Move the zero to x=0 and keep the domain.",
+    "checks": [
+      "Initial areas are −2 and +2. Edited areas are −0.5 and +4.5, within 10⁻⁶",
+      "Recovered source preserves both signed fills when the function changes",
+      "Shade each lobe only between the curve and axis. Signs are identifiable in a grayscale view."
+    ]
+  },
+  {
+    "id": "D25",
+    "family": "calculus",
+    "mode": "interactive",
+    "brief": "Draw left-endpoint rectangles for f(x)=x² on [0,2] with an integer slider n∈[2,12]. Show the actual area and rectangle sum using requested readouts.",
+    "edit": "Switch from left endpoints to midpoints while preserving n bounds.",
+    "checks": [
+      "At n=2,5,12, heights equal samples and sum equals width times sum of heights within 10⁻⁶. Compare with 8/3",
+      "Dragging or pressing arrow keys produces integers only. Reset returns set initial n",
+      "Readouts retain the units and separate quantities with whitespace. Rectangles remain distinguishable at n=12."
+    ]
+  },
+  {
+    "id": "D26",
+    "family": "calculus",
+    "mode": "static",
+    "brief": "Plot piecewise f(x)=x+1 for −2≤x<1 and f(x)=3−x for 1<x≤3, with f(1)=0. Label the removable discontinuity.",
+    "edit": "Set f(1)=2 and close the open endpoint there.",
+    "checks": [
+      "Both one-sided limits equal 2. The single filled marker at x=1 is at the explicit function value within 10⁻⁶",
+      "Reopening preserves the open, closed and isolated points after edit",
+      "The two equal open endpoints render as one ring initially and the axis arrows remain visible."
+    ]
+  },
+  {
+    "id": "D27",
+    "family": "calculus",
+    "mode": "animated",
+    "brief": "Show a particle tracing (2cosθ,sinθ), θ=2πt/5, and its velocity vector anchored at the particle. Use velocity scale 0.5 seconds.",
+    "edit": "Change vertical semiaxis to 1.5 and keep period and velocity scale.",
+    "checks": [
+      "At eight phases the velocity is (−4πsinθ/5,2πbcosθ/5) within 10⁻⁶ and the arrow tip equals position plus 0.5 times velocity",
+      "At loop seam both position and direction advance continuously, with exported modes agreeing within 2 px",
+      "The arrowhead stays visible and dynamic label offsets change by at most 5 px between adjacent 60 Hz samples during the cycle."
+    ]
+  },
+  {
+    "id": "D28",
+    "family": "calculus",
+    "mode": "static",
+    "brief": "Draw f(x)=x² and its linear and quadratic Taylor approximations about x=1 on [0,2]. Visually indicate that the quadratic approximation coincides with f.",
+    "edit": "Move the expansion center to x=0.5.",
+    "checks": [
+      "T₁=a²+2a(x−a) and T₂=T₁+(x−a)² within 10⁻⁶. Match slopes at x=a",
+      "Keep both approximation identities available after source reopening",
+      "The coincident curves use one visible trace with a shared legend entry or clearly separated labels."
+    ]
+  },
+  {
+    "id": "D29",
+    "family": "calculus",
+    "mode": "interactive",
+    "brief": "Show a vertical line x=a crossing the upper graph y=4−x² and lower graph y=0 on [−2,2]. Pair the cross-section with area accumulated from −2 to a in a second panel.",
+    "edit": "Change upper graph to y=4−abs(2x) and keep both domains.",
+    "checks": [
+      "Verify the slice height and antiderivative difference within 10⁻⁶ at a=−2,−1,0,1,2. Check original total 32/3 and edited total 8",
+      "One slider updates both panels and reset synchronizes them. SVG IDs are unique",
+      "Use matching x scales and typography and keep scientific labels legible at 360 px per panel."
+    ]
+  },
+  {
+    "id": "D30",
+    "family": "calculus",
+    "mode": "static",
+    "brief": "Draw an arc from (1,1) to (3,1) on the upper semicircle centered at (2,1) and show one tangent at its top.",
+    "edit": "Translate center to (2,0) and change radius to 1.5 with both endpoints updated.",
+    "checks": [
+      "Arc endpoints and midpoint agree with the center and radius within 10⁻⁶. The tangent is horizontal and arc length is πR",
+      "Reopened source keeps the arc direction and tangent construction editable",
+      "Differentiate the tangent and arc strokes with both labels clear of their shared point."
+    ]
+  },
+  {
+    "id": "D31",
+    "family": "physics",
+    "mode": "interactive",
+    "brief": "Draw two forces with a common tail O=(1,−1), fixed F₁=(3,1) and F₂ with fixed magnitude 2 and a direction slider over [−90°,90°]. Draw the resultant from O.",
+    "edit": "Increase F₂ magnitude to 3 and recolor only the resultant.",
+    "checks": [
+      "At −90°,0°,90° verify every arrow tail equals O and each tip equals O plus its vector to 10⁻⁶",
+      "Drag and keyboard clamp the angle. Source recovery preserves tail and magnitude settings",
+      "Head-to-tail guides, if present, remain subordinate to the two force arrows and the resultant."
+    ]
+  },
+  {
+    "id": "D32",
+    "family": "physics",
+    "mode": "static",
+    "brief": "Construct reflection at P=(0,0) from a horizontal mirror and incident ray from (−3,4). Draw normal and label the two equal angles.",
+    "edit": "Rotate the mirror 20° counterclockwise about P and preserve the incident ray.",
+    "checks": [
+      "For incoming unit vector I and unit normal n, reflected R=I−2(I·n)n within 10⁻⁶. Both angles to the outward normal agree within 10⁻⁶ rad",
+      "After reopening, a single mirror orientation edit changes the normal and reflection",
+      "The incident arrow points toward P and the reflected arrow away from P. Angle arcs lie between their rays and normal."
+    ]
+  },
+  {
+    "id": "D33",
+    "family": "physics",
+    "mode": "animated",
+    "brief": "Model ideal projectile flight from (0,0) with initial velocity (8,6) m/s and gravity 10 m/s². Animate from launch to landing, then show a one-second hold at the landing before restarting.",
+    "edit": "Change vertical initial velocity to 8 m/s and recompute the flight duration.",
+    "checks": [
+      "Check y=v₀y t−5t² and x=8t within 10⁻⁶ m up to impact. Initial apex is (4.8,1.8) and landing is (9.6,0). Edited apex is (6.4,3.2) and landing is (12.8,0)",
+      "Static fallback shows launch. SVG and decoded GIF agree within 2 px at apex and landing, and the explicit restart jumps only after the requested hold",
+      "Keep trajectory and ground visually distinct and label axes in meters."
+    ]
+  },
+  {
+    "id": "D34",
+    "family": "physics",
+    "mode": "static",
+    "brief": "Draw a torque diagram about O=(0,0) for F=(2,4) N applied at P=(3,1) m. Mark the perpendicular moment arm to the force line.",
+    "edit": "Move P to (2,2), keeping F fixed.",
+    "checks": [
+      "Check signed torque PₓFᵧ−PᵧFₓ and arm length abs(τ)/‖F‖ within 10⁻⁶. Verify force starts at P",
+      "Reopened source updates foot coordinates without editing the guide independently",
+      "The force arrow, moment arm and curved torque direction are clear, and lever arm units are visible."
+    ]
+  },
+  {
+    "id": "D35",
+    "family": "physics",
+    "mode": "interactive",
+    "brief": "Show a skier on a frictionless incline with mass 2 kg, g=10 m/s² and adjustable slope θ∈[0°,60°]. Draw gravity, surface normal and gravity components anchored at the skier.",
+    "edit": "Change mass to 3 kg and make the ramp reach 75°.",
+    "checks": [
+      "Gravity is (0,−mg), normal has magnitude mg cosθ, and down-slope component is mg sinθ to 10⁻⁶ N. Confirm vector sum of both gravity components at the endpoints and 30°",
+      "Clamp controls, and at zero slope collapse the down-slope arrow and keep a readable label if shown",
+      "Visually distinguish normal force from the opposite perpendicular gravity component."
+    ]
+  },
+  {
+    "id": "D36",
+    "family": "physics",
+    "mode": "animated",
+    "brief": "Draw two common-tail phasors at O=(2,1), amplitudes 2 and 1, equal angular speed 2π/4 rad/s and phase difference π/3. Include their resultant and vertical projection.",
+    "edit": "Shift phase difference to π/2 and move O to (−1,2).",
+    "checks": [
+      "At eight sampled phases verify both arrow tails and resultant tail equal O to 10⁻⁶. Check each vector and the sum analytically to the same tolerance",
+      "Poster, script-free SVG and 24 fps GIF agree within 2 px on all tips and the vertical projection at quarter phases. No seam pause",
+      "Three arrowheads stay distinct at sampled phases and the vertical projection uses a subordinate stroke."
+    ]
+  },
+  {
+    "id": "D37",
+    "family": "physics",
+    "mode": "static",
+    "brief": "Draw ray refraction from a medium of index 1.0 to one of index 1.5 at 40° to the normal across a horizontal interface.",
+    "edit": "Change the second index to 1.3 and preserve incident angle.",
+    "checks": [
+      "n₁sinθ₁=n₂sinθ₂ within 10⁻⁶ with 0<θ₂<θ₁. The rays share the same interface crossing",
+      "Recovery preserves the common crossing and input angle",
+      "Label angles from the normal, keep units or medium indices visible, and orient arrows along propagation."
+    ]
+  },
+  {
+    "id": "D38",
+    "family": "physics",
+    "mode": "interactive",
+    "brief": "Show the center of mass for masses 1 kg and 3 kg on a horizontal beam. Fix the first at x=−2 m, and let users slide the second over [−2,4] m.",
+    "edit": "Change the second mass to 2 kg.",
+    "checks": [
+      "Verify center x=(m₁x₁+m₂x₂)/(m₁+m₂) within 10⁻⁶ m at −2,0,4. The marker is within the convex hull",
+      "At coincident masses retain both identities and clamp all drags to the beam",
+      "Use a visible center marker distinct from either mass and keep the mass labels readable at coincidence."
+    ]
+  },
+  {
+    "id": "D39",
+    "family": "physics",
+    "mode": "static",
+    "brief": "Diagram a mass–spring block at displacement −0.3 m from equilibrium with spring constant 20 N/m. Draw displacement and restoring force arrows and a reference equilibrium mark.",
+    "edit": "Set displacement to +0.2 m and update the force label.",
+    "checks": [
+      "Check spring extension sign and force −kx within 10⁻⁶ N. The force arrow begins at the block and the displacement arrow begins at equilibrium",
+      "After SVG recovery the edit preserves spring constant and equilibrium",
+      "Draw arrows on separate tracks with visible N and m units and neither arrowhead hiding the block."
+    ]
+  },
+  {
+    "id": "D40",
+    "family": "physics",
+    "mode": "animated",
+    "brief": "Draw a uniform circular-motion example of radius 2 m and period 3 s. Show tangent velocity and inward acceleration with separate fixed length scales.",
+    "edit": "Increase radius to 3 m, keeping the period and arrow scales.",
+    "checks": [
+      "At twelve phases verify velocity perpendicular to radius and acceleration antiparallel. Magnitudes equal ωR and ω²R within 10⁻⁶",
+      "SVG and GIF agree within 2 px on the moving object and arrowheads at quarter phases and the seam. The poster has both arrows",
+      "Put both tails at the moving object and distinguish the inward arrow from the radius guide."
+    ]
+  },
+  {
+    "id": "D41",
+    "family": "graphs",
+    "mode": "static",
+    "brief": "Draw a compact binary DFA for an even number of 1s, with both 0 loops, reciprocal 1 transitions, a start arrow and a double-ring accepting state.",
+    "edit": "Add a rejecting sink for a new symbol X from both states and a single grouped 0,1,X self-loop on the sink. Preserve the two original state positions.",
+    "checks": [
+      "Check all binary strings of length 0 through 5 exactly and sample X, 1X1 and 0X00 after the edit",
+      "Original state centers shift by at most 1 px in a common viewBox after recovery and editing",
+      "Initial center spacing stays between 2.8 and 4 state diameters. Loop protrusions are under 1.5 diameters and reciprocal arrows are distinct."
+    ]
+  },
+  {
+    "id": "D42",
+    "family": "graphs",
+    "mode": "static",
+    "brief": "Draw a causal graph with Rain→Soil moisture, Soil moisture→Yield, Irrigation→Soil moisture, and Soil type→Soil moisture and Yield. Arrange causes left and outcome right.",
+    "edit": "Add Irrigation→Yield with a distinct stroke for the hypothesized direct effect.",
+    "checks": [
+      "Verify exact directed edge sets and no cycles before and after the edit",
+      "Unedited nodes and edges retain their identities. Existing node centers move at most 2 px",
+      "Long labels stay within nodes, new edge clears intervening nodes, and arrowheads identify destinations on near-parallel paths."
+    ]
+  },
+  {
+    "id": "D43",
+    "family": "graphs",
+    "mode": "static",
+    "brief": "Draw a layered network with inputs A,B, relays C,D and outputs E,F. Its directed edges are A→C, A→D, B→D, C→E, D→E and D→F.",
+    "edit": "Replace B→D with B→C while keeping the three layers.",
+    "checks": [
+      "Verify exact directed adjacencies and enumerate all two-edge paths before and after. After edit B reaches E only",
+      "Recover the SVG source and verify the edit retains input, relay and output node IDs",
+      "All input centers share one x position within 1 px. Separate crossing strokes and place every arrowhead beyond the last crossing."
+    ]
+  },
+  {
+    "id": "D44",
+    "family": "graphs",
+    "mode": "static",
+    "brief": "Draw a three-state Markov chain with edges A→A .5, A→B .5, B→A .25, B→C .75, C→C 1. Mark C absorbing.",
+    "edit": "Add a C→A .2 edge and change C→C to .8. Remove absorbing emphasis.",
+    "checks": [
+      "Check each source's outgoing probabilities sum to 1 within 10⁻⁹. From A, probability of C after two transitions is .375 before and after",
+      "Editable source preserves the A and B edges and their labels",
+      "Distinct return arcs and loops have labels with at least 3 px visual clearance from unrelated strokes."
+    ]
+  },
+  {
+    "id": "D45",
+    "family": "graphs",
+    "mode": "static",
+    "brief": "Draw a small undirected weighted graph with S—U weight 2, U—T 5, S—V 4, V—T 2 and U—V 1. Emphasize the shortest route from S to T.",
+    "edit": "Change U—V weight to 8 and update route styling.",
+    "checks": [
+      "Verify original unique shortest path S,U,V,T of weight 5. Edited shortest path S,V,T has weight 6, exact integer arithmetic",
+      "Reopen source and apply the weight edit with exactly the same adjacency",
+      "Use weight labels on all five edges, keep the highlighted path legible and omit arrowheads."
+    ]
+  },
+  {
+    "id": "D46",
+    "family": "graphs",
+    "mode": "static",
+    "brief": "Show the bipartite graph from habitats Marsh, Dune and Woods to species Rail, Lark and Owl. Use edges Marsh—Rail, Dune—Lark, Woods—Owl and Marsh—Owl.",
+    "edit": "Add Dune—Rail and recolor habitat nodes together.",
+    "checks": [
+      "Verify partition, exact adjacency and existence of a size-three matching both times",
+      "After editing, each old edge retains its endpoints and original identity. Reopen using embedded source",
+      "Use separate columns, legible elongated names and enough line separation to see two edges at a shared species."
+    ]
+  },
+  {
+    "id": "D47",
+    "family": "graphs",
+    "mode": "static",
+    "brief": "Draw the Hasse diagram of the divisors of 12 ordered by divisibility. Put 1 at the bottom and order vertically by total prime factors.",
+    "edit": "Change the underlying number to 18 while preserving the original visual scheme.",
+    "checks": [
+      "Check exact cover relations a→b only when b/a is prime and both divide the number. Six nodes and seven covers in either diagram",
+      "Recover and edit the underlying ordered set with each number as the visible node ID",
+      "No transitive shortcuts, all covers rise at least 15 px, and shared edges visually meet node boundaries."
+    ]
+  },
+  {
+    "id": "D48",
+    "family": "graphs",
+    "mode": "static",
+    "brief": "Draw a feedback system with two parallel arrows from Controller to Plant labeled throttle and brake, then Plant→Sensor→Controller. Keep the two channels semantically separate.",
+    "edit": "Rename brake to regenerative braking and add a disturbance arrow Wind→Plant.",
+    "checks": [
+      "Verify exact directed multigraph including its two separate Controller→Plant arrow identities and the closed feedback path",
+      "The renamed edge remains individually editable and neither loop edge is reassigned",
+      "Separate parallel strokes by at least 6 px near the midpoint and route the long edge label clear of both."
+    ]
+  },
+  {
+    "id": "D49",
+    "family": "graphs",
+    "mode": "static",
+    "brief": "Draw a process DAG with Collect→Clean, Collect→Archive, Clean→Model, Model→Review, Archive→Review and Review→Publish.",
+    "edit": "Insert Validate between Clean and Model, replacing their direct edge with two edges.",
+    "checks": [
+      "Check exact edge set, no cycles and two distinct paths from Collect to Review both times",
+      "Original nodes remain editable and retain identity. Only the Clean→Model edge is deleted",
+      "Use vertical spacing to separate the two routes and keep the bottom of the tallest node above the next layer by at least 6 px."
+    ]
+  },
+  {
+    "id": "D50",
+    "family": "graphs",
+    "mode": "static",
+    "brief": "Compose two panels of a three-state transition system, one baseline and one intervention. Both start with A→B, A→C and B→C. On the right reverse A→C and emphasize the changed edge.",
+    "edit": "Change the common font size globally and give right-panel C a local contrasting fill.",
+    "checks": [
+      "Verify both exact directed edge sets. A reaches C in both panels, and only the intervention graph is cyclic",
+      "Reopen the combined SVG, verify unique IDs and preservation of both shared typography settings and the one local fill",
+      "Use matched node positions between panels within 1 px in local coordinates and clearly visible edge directions at 360 px per panel."
+    ]
+  },
+  {
+    "id": "D51",
+    "family": "statistics",
+    "mode": "static",
+    "brief": "Draw a frequency histogram of reaction times 180,190,195,205,210,220,225,230 ms with bins [180,200), [200,220), [220,240].",
+    "edit": "Replace 205 ms with 240 ms while keeping bins fixed.",
+    "checks": [
+      "Exact counts are 3,2,3 then 3,1,4, with total 8 and final endpoint included",
+      "Reopen the SVG and edit one observation without recoding counts",
+      "Use a count axis with integer ticks and a horizontal axis labeled in ms. Adjacent bars meet within 1 px."
+    ]
+  },
+  {
+    "id": "D52",
+    "family": "statistics",
+    "mode": "static",
+    "brief": "Show paired blood pressure readings in mmHg for four subjects, before and after. Use pairs (122,116), (130,131), (125,missing), (118,114) and label subjects A to D.",
+    "edit": "Replace C's missing after reading with 120.",
+    "checks": [
+      "Initially draw exactly three connecting segments and retain C's before reading. Differences A,B,C,D after edit are −6,+1,−5,−4 within 10⁻⁶",
+      "Recovered source preserves subject IDs, missingness and the single editable observation",
+      "Use identical vertical scale for both columns and legible subject labels, with missingness conveyed without a zero point."
+    ]
+  },
+  {
+    "id": "D53",
+    "family": "statistics",
+    "mode": "interactive",
+    "brief": "Show a dot plot of [2,3,3,5,7] cm with a draggable replacement of the final value on integer positions [0,10]. Mark mean and median on separate tracks.",
+    "edit": "Extend the upper choice to 12 and rename the mean marker to Sample mean.",
+    "checks": [
+      "At values 0,3,7 and upper endpoint, mean equals (13+x)/5 and median equals the third sorted observation within 10⁻⁶",
+      "Keyboard and drag snap to integer positions and coincident dots stack in the same column. Reset restores 7",
+      "Both statistic markers and the cm label remain visible even when both markers share an x position."
+    ]
+  },
+  {
+    "id": "D54",
+    "family": "statistics",
+    "mode": "static",
+    "brief": "Compare two temperature ranges with a shared Celsius scale. A has min 12, Q1 14, median 17, Q3 19, max 22. B has min 15, Q1 17, median 18, Q3 21, max 24. Use supplied five-number summaries.",
+    "edit": "Change B median to 20 and maximum to 25.",
+    "checks": [
+      "Each box boundary, center line and whisker endpoint maps to its supplied value within 1 px. A and B IQRs are 5 and 4",
+      "Recovered source changes precisely the two B summary entries",
+      "Render distinct outlines and evenly spaced labels without obscuring adjacent whiskers."
+    ]
+  },
+  {
+    "id": "D55",
+    "family": "statistics",
+    "mode": "animated",
+    "brief": "Draw an empirical CDF for sorted observations [1,2,2,4,5]. Move an interrogation point horizontally from 0 to 6 over three seconds, hold for a second, then repeat.",
+    "edit": "Replace 4 with 3 and hold for two seconds.",
+    "checks": [
+      "At each unique observation F(x)=count(X≤x)/5 within 10⁻⁶, including the double jump to 0.6 at 2",
+      "At decoded frames on either side of an observation use the appropriate plateau. The marker jumps vertically and the SVG never interpolates a false CDF value",
+      "Use open lower and closed upper endpoints at jumps. Make probability units explicit with a 0 to 1 scale."
+    ]
+  },
+  {
+    "id": "D56",
+    "family": "statistics",
+    "mode": "static",
+    "brief": "Plot points (0,1),(1,3),(2,5),(3,7),(4,9) with an ordinary least-squares line and vertical residuals. Use Time (s) and Distance (m) axes.",
+    "edit": "Replace (4,9) with (4,10) and update residuals.",
+    "checks": [
+      "Original fit is y=1+2x. Edited fit is y=.8+2.2x to 10⁻⁶ and residuals sum to zero. Draw each residual only from point to its predicted ordinate",
+      "Source recovery preserves observations and recomputes the line from one data edit",
+      "Distinguish point markers, fit and residuals. Use explicit units on both axes."
+    ]
+  },
+  {
+    "id": "D57",
+    "family": "statistics",
+    "mode": "static",
+    "brief": "Draw a grouped count chart for categories Blue, Red and Gold with values [4,2,6] in Spring and [5,0,3] in Fall. Include a shared zero baseline.",
+    "edit": "Change Fall Red to 4 and move the legend below the chart.",
+    "checks": [
+      "All six values match exact counts and the Spring total is 12 throughout and the Fall total changes from 8 to 12",
+      "Maintain category and series identity for the zero-height bar position so the edit fills the correct slot",
+      "Use the same bar scale across groups and a legend distinguishable in grayscale."
+    ]
+  },
+  {
+    "id": "D58",
+    "family": "statistics",
+    "mode": "static",
+    "brief": "Plot a discrete probability mass function for two independent fair tosses, with x equal to the number of heads.",
+    "edit": "Make each toss have head probability .25 and update annotations.",
+    "checks": [
+      "Verify probabilities [.25,.5,.25] and [.5625,.375,.0625] within 10⁻⁹, sum 1, and mean 1 then 0.5",
+      "Recovery preserves the data model indicating two independent tosses",
+      "Use individual stems or bars centered over the integers and label the probability axis."
+    ]
+  },
+  {
+    "id": "D59",
+    "family": "statistics",
+    "mode": "static",
+    "brief": "Draw a scatterplot and a residual panel for x=[1,2,4,5] hours with observations y=[2,2,4,6] units. Use the fixed reference line y=x and share the x scale.",
+    "edit": "Replace the second observation with y=3 and give the residual panel a local contrasting marker color.",
+    "checks": [
+      "Verify residuals [1,0,0,1] and [1,1,0,1] within 10⁻⁶. Common x values align within 1 px",
+      "Reopen and verify the one data edit is reflected in both panels, with unique combined SVG IDs",
+      "Both panels use consistent typography and readable units and label the residual baseline at zero."
+    ]
+  },
+  {
+    "id": "D60",
+    "family": "statistics",
+    "mode": "interactive",
+    "brief": "Show a frequency polygon and corresponding dots for measurements in mm, [1,2,2,3,4,4,4,5]. Let a brush select an inclusive integer interval within [1,5] and report the selection count.",
+    "edit": "Replace one 4 with 1. Keep the brush bounds.",
+    "checks": [
+      "Initial frequencies [1,2,1,3,1] become [2,2,1,2,1]. Selection [2,4] counts 6 then 5 exactly",
+      "Dragging either endpoint through the other keeps the interval ordered and stable. Keyboard access and reset work",
+      "Highlight the selected observations without hiding unselected counts. Show mm units and a zero count baseline."
+    ]
+  }
+]

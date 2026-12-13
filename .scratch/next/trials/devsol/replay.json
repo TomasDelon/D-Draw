@@ -1,0 +1,806 @@
+[
+  {
+    "stage": "first",
+    "id": "D01",
+    "mode": "interactive",
+    "draw": {
+      "ms": 76,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "first",
+    "id": "D02",
+    "mode": "interactive",
+    "draw": {
+      "ms": 97,
+      "ok": true,
+      "output": "D02.svg"
+    },
+    "sample": {
+      "ms": 98,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[-1,0],\"B\":[1,0],\"C\":[-0.5,0],\"K\":[0,-3.1],\"Angle\":[1.7320508075688767,-4.100000000000001],\"R\":[1.7320508075688767,-1.0000000000000013],\"aux-1\":[-1,0],\"aux-2\":[3.4641016151377535,-2.0000000000000027],\"P\":[1.2320508075688767,-1.0000000000000013],\"Arc0\":[1.2320508076,-1],\"Arc1\":[1.3187143235,-0.8320325772],\"Arc2\":[1.3891350745,-0.6566343504],\"Arc3\":[1.4426841396,-0.4753717847],\"Arc4\":[1.4788832772,-0.2898637186],\"Arc5\":[1.4974091961,-0.1017669072],\"Arc6\":[1.4980964432,0.0872387747],\"Arc7\":[1.4809388807,0.2754653355],\"Arc8\":[1.4460897412,0.4612317415],\"Arc9\":[1.393860259,0.6428789306],\"Arc10\":[1.3247168907,0.8187846291],\"Arc11\":[1.2392771492,0.9873778397],\"Arc12\":[1.1383040886,1.1471528727]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D03",
+    "mode": "static",
+    "draw": {
+      "ms": 94,
+      "ok": true,
+      "output": "D03.svg"
+    },
+    "sample": {
+      "ms": 85,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[0,0],\"B\":[6,0],\"C\":[0,8],\"I\":[2,2],\"D\":[2,0],\"E\":[3.5999999999999996,3.2],\"F\":[0,2],\"U\":[2,1],\"V\":[2.8,2.6],\"W\":[1,2]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D04",
+    "mode": "animated",
+    "draw": {
+      "ms": 60,
+      "ok": false,
+      "output": "Drawing line 1: M must be a fixed center"
+    },
+    "sample": null
+  },
+  {
+    "stage": "first",
+    "id": "D05",
+    "mode": "interactive",
+    "draw": {
+      "ms": 64,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "first",
+    "id": "D06",
+    "mode": "static",
+    "draw": {
+      "ms": 87,
+      "ok": true,
+      "output": "D06.svg"
+    },
+    "sample": {
+      "ms": 88,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[-2,1],\"B\":[-1,3],\"C\":[2,2],\"D\":[1,0],\"X\":[0,1],\"Y\":[1,2],\"aux-1\":[-1,0],\"aux-2\":[-4,0],\"aux-3\":[4,-2],\"Ap\":[0,-1],\"aux-4\":[0.5,1.5],\"aux-5\":[2,6],\"aux-6\":[2,-6],\"Bp\":[2,0],\"aux-7\":[1.5,2.5],\"aux-8\":[6,10],\"aux-9\":[-4,-4],\"Cp\":[1,3],\"aux-10\":[0,1],\"aux-11\":[0,4],\"aux-12\":[-2,0],\"Dp\":[-1,2]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D07",
+    "mode": "interactive",
+    "draw": {
+      "ms": 97,
+      "ok": true,
+      "output": "D07.svg"
+    },
+    "sample": {
+      "ms": 88,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[0,0],\"B\":[3,0],\"D\":[0.5,2],\"aux-1\":[6,0],\"aux-2\":[1,4],\"C\":[3.5,2],\"M\":[1.75,1]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D08",
+    "mode": "static",
+    "draw": {
+      "ms": 88,
+      "ok": true,
+      "output": "D08.svg"
+    },
+    "sample": {
+      "ms": 94,
+      "ok": true,
+      "output": "{\"points\":{\"O\":[0,0],\"P\":[5,0],\"A\":[1.8,2.4],\"B\":[1.8,-2.4]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D09",
+    "mode": "interactive",
+    "draw": {
+      "ms": 89,
+      "ok": true,
+      "output": "D09.svg"
+    },
+    "sample": {
+      "ms": 90,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[0,0],\"B\":[4,0],\"C\":[1,3],\"P\":[2,2],\"D\":[2,0],\"E\":[2,2],\"F\":[0.8,2.4]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D10",
+    "mode": "animated",
+    "draw": {
+      "ms": 54,
+      "ok": false,
+      "output": "Unknown generation mode or format"
+    },
+    "sample": null
+  },
+  {
+    "stage": "first",
+    "id": "D11",
+    "mode": "interactive",
+    "draw": {
+      "ms": 71,
+      "ok": true,
+      "output": "D11.svg"
+    },
+    "sample": {
+      "ms": 70,
+      "ok": true,
+      "output": "{\"points\":{},\"center\":[0,0,0],\"radius\":5,\"offset\":0,\"normal\":[0.666666666667,-0.333333333333,0.666666666667],\"area\":78.53981633974483}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D12",
+    "mode": "interactive",
+    "draw": {
+      "ms": 66,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "first",
+    "id": "D13",
+    "mode": "static",
+    "draw": {
+      "ms": 62,
+      "ok": true,
+      "output": "D13.svg"
+    },
+    "sample": {
+      "ms": 62,
+      "ok": true,
+      "output": "{\"height\":-1,\"radius\":1.5,\"area\":7.0685834705770345}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D14",
+    "mode": "interactive",
+    "draw": {
+      "ms": 66,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "first",
+    "id": "D15",
+    "mode": "animated",
+    "draw": {
+      "ms": 57,
+      "ok": false,
+      "output": "Unknown generation mode or format"
+    },
+    "sample": null
+  },
+  {
+    "stage": "first",
+    "id": "D16",
+    "mode": "static",
+    "draw": {
+      "ms": 71,
+      "ok": true,
+      "output": "D16.svg"
+    },
+    "sample": {
+      "ms": 73,
+      "ok": true,
+      "output": "{\"points\":{\"O\":[0,0,0],\"A\":[4,0,0],\"B\":[0,4,0],\"C\":[0,0,4],\"U\":[2,0,0],\"V\":[0,2,0],\"W\":[0,0,2]}}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D17",
+    "mode": "interactive",
+    "draw": {
+      "ms": 68,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "first",
+    "id": "D18",
+    "mode": "animated",
+    "draw": {
+      "ms": 55,
+      "ok": false,
+      "output": "Unknown generation mode or format"
+    },
+    "sample": null
+  },
+  {
+    "stage": "first",
+    "id": "D19",
+    "mode": "static",
+    "draw": {
+      "ms": 82,
+      "ok": true,
+      "output": "D19.svg"
+    },
+    "sample": {
+      "ms": 88,
+      "ok": true,
+      "output": "{\"points\":{\"L0\":[-4.7768774262,-1.4398660502],\"L1\":[-1.4310268266,-0.2999762616],\"L2\":[-3.6231225738,1.4398660502],\"L3\":[-6.9689731734,0.2999762616],\"L4\":[-4.2,3.44],\"L5\":[-4.6326580697,-0.2198995376],\"L6\":[-2.1232701199,0.6350178038],\"L7\":[-3.7673419303,1.9398995376],\"L8\":[-6.2767298801,1.0849821962],\"LView\":[-4.2,4.35],\"R0\":[7.0283728591,-0.0091106871],\"R1\":[4.217520552,1.4707538867],\"R2\":[1.3716271409,0.0091106871],\"R3\":[4.182479448,-1.4707538867],\"R4\":[4.2,3.44],\"R5\":[6.3212796443,0.8531669847],\"R6\":[4.213140414,1.9630654151],\"R7\":[2.0787203557,0.8668330153],\"R8\":[4.186859586,-0.2430654151],\"RView\":[4.2,4.35]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D20",
+    "mode": "interactive",
+    "draw": {
+      "ms": 69,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "first",
+    "id": "D21",
+    "mode": "interactive",
+    "draw": {
+      "ms": 112,
+      "ok": false,
+      "output": "Invalid points"
+    },
+    "sample": null
+  },
+  {
+    "stage": "first",
+    "id": "D22",
+    "mode": "interactive",
+    "draw": {
+      "ms": 102,
+      "ok": true,
+      "output": "D22.svg"
+    },
+    "sample": {
+      "ms": 96,
+      "ok": true,
+      "output": "{\"points\":{\"O\":[0,0],\"Slider\":[2,-1.7],\"K\":[1,0],\"A\":[1,1],\"U\":[3,7],\"V\":[0,2],\"aux-1\":[6,14],\"aux-2\":[0,4],\"Q\":[3,9],\"S\":[2,5],\"I\":[3,1],\"L\":[-2,4],\"M\":[0.5,-6],\"R\":[3,9]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D23",
+    "mode": "animated",
+    "draw": {
+      "ms": 113,
+      "ok": true,
+      "output": "D23.svg"
+    },
+    "sample": {
+      "ms": 86,
+      "ok": true,
+      "output": "{\"points\":{\"P\":[6.28318530718,4.136462142204289e-13]},\"slopes\":{\"P\":1},\"secantSlopes\":{}}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D24",
+    "mode": "static",
+    "draw": {
+      "ms": 82,
+      "ok": true,
+      "output": "D24.svg"
+    },
+    "sample": {
+      "ms": 78,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[-1,0],\"B\":[-1,-2],\"Z\":[1,0],\"C\":[3,0],\"D\":[3,2]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D25",
+    "mode": "interactive",
+    "draw": {
+      "ms": 64,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "first",
+    "id": "D26",
+    "mode": "static",
+    "draw": {
+      "ms": 84,
+      "ok": true,
+      "output": "D26.svg"
+    },
+    "sample": {
+      "ms": 82,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[-2,-1],\"B\":[0.935,1.935],\"C\":[1.065,1.935],\"D\":[3,0],\"H\":[1,2],\"P\":[1,0],\"Text\":[1.4,2.15]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D27",
+    "mode": "animated",
+    "draw": {
+      "ms": 123,
+      "ok": true,
+      "output": "D27.svg"
+    },
+    "sample": {
+      "ms": 98,
+      "ok": true,
+      "output": "{\"points\":{\"P\":[2,0],\"D\":[0,0.6283185308],\"aux-1\":[4,0],\"aux-2\":[0,1.2566370616],\"Q\":[2,0.6283185308]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D28",
+    "mode": "static",
+    "draw": {
+      "ms": 134,
+      "ok": true,
+      "output": "D28.svg"
+    },
+    "sample": {
+      "ms": 160,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[0,0],\"B\":[1,0],\"C\":[2,4],\"P\":[1,1],\"L\":[0,-1],\"R\":[2,3],\"Equal\":[1.68,2.8224],\"Lin\":[1.8,2.6]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "first",
+    "id": "D29",
+    "mode": "interactive",
+    "draw": {
+      "ms": 75,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "first",
+    "id": "D30",
+    "mode": "static",
+    "draw": {
+      "ms": 96,
+      "ok": true,
+      "output": "D30.svg"
+    },
+    "sample": {
+      "ms": 99,
+      "ok": true,
+      "output": "{\"points\":{\"O\":[2,1],\"A\":[1,1],\"B\":[3,1],\"T\":[2,2],\"Arc\":[3,1],\"U\":[1,2],\"V\":[3,2]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D01",
+    "mode": "interactive",
+    "draw": {
+      "ms": 67,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "fix",
+    "id": "D02",
+    "mode": "interactive",
+    "draw": {
+      "ms": 90,
+      "ok": true,
+      "output": "D02.svg"
+    },
+    "sample": {
+      "ms": 87,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[-1,0],\"B\":[1,0],\"C\":[-0.5,0],\"K\":[0,-3.1],\"Angle\":[1.7320508075688767,-4.100000000000001],\"R\":[1.7320508075688767,-1.0000000000000013],\"aux-1\":[-1,0],\"aux-2\":[3.4641016151377535,-2.0000000000000027],\"P\":[1.2320508075688767,-1.0000000000000013],\"Arc0\":[1.2320508076,-1],\"Arc1\":[1.3187143235,-0.8320325772],\"Arc2\":[1.3891350745,-0.6566343504],\"Arc3\":[1.4426841396,-0.4753717847],\"Arc4\":[1.4788832772,-0.2898637186],\"Arc5\":[1.4974091961,-0.1017669072],\"Arc6\":[1.4980964432,0.0872387747],\"Arc7\":[1.4809388807,0.2754653355],\"Arc8\":[1.4460897412,0.4612317415],\"Arc9\":[1.393860259,0.6428789306],\"Arc10\":[1.3247168907,0.8187846291],\"Arc11\":[1.2392771492,0.9873778397],\"Arc12\":[1.1383040886,1.1471528727]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D03",
+    "mode": "static",
+    "draw": {
+      "ms": 88,
+      "ok": true,
+      "output": "D03.svg"
+    },
+    "sample": {
+      "ms": 90,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[0,0],\"B\":[6,0],\"C\":[0,8],\"I\":[2,2],\"D\":[2,0],\"E\":[3.5999999999999996,3.2],\"F\":[0,2],\"U\":[2,1],\"V\":[2.8,2.6],\"W\":[1,2]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D04",
+    "mode": "animated",
+    "draw": {
+      "ms": 107,
+      "ok": true,
+      "output": "D04.svg"
+    },
+    "sample": {
+      "ms": 93,
+      "ok": true,
+      "output": "{\"points\":{\"P\":[2,1],\"Q\":[0,-1],\"M\":[1,0],\"aux-1\":[4,2],\"aux-2\":[0,2],\"D\":[2,2],\"R\":[-2,2],\"aux-3\":[2,0],\"aux-4\":[-4,4],\"N\":[-1,2]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D05",
+    "mode": "interactive",
+    "draw": {
+      "ms": 70,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "fix",
+    "id": "D06",
+    "mode": "static",
+    "draw": {
+      "ms": 97,
+      "ok": true,
+      "output": "D06.svg"
+    },
+    "sample": {
+      "ms": 97,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[-2,1],\"B\":[-1,3],\"C\":[2,2],\"D\":[1,0],\"X\":[0,1],\"Y\":[1,2],\"aux-1\":[-1,0],\"aux-2\":[-4,0],\"aux-3\":[4,-2],\"Ap\":[0,-1],\"aux-4\":[0.5,1.5],\"aux-5\":[2,6],\"aux-6\":[2,-6],\"Bp\":[2,0],\"aux-7\":[1.5,2.5],\"aux-8\":[6,10],\"aux-9\":[-4,-4],\"Cp\":[1,3],\"aux-10\":[0,1],\"aux-11\":[0,4],\"aux-12\":[-2,0],\"Dp\":[-1,2]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D07",
+    "mode": "interactive",
+    "draw": {
+      "ms": 96,
+      "ok": true,
+      "output": "D07.svg"
+    },
+    "sample": {
+      "ms": 93,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[0,0],\"B\":[3,0],\"D\":[0.5,2],\"aux-1\":[6,0],\"aux-2\":[1,4],\"C\":[3.5,2],\"M\":[1.75,1]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D08",
+    "mode": "static",
+    "draw": {
+      "ms": 85,
+      "ok": true,
+      "output": "D08.svg"
+    },
+    "sample": {
+      "ms": 84,
+      "ok": true,
+      "output": "{\"points\":{\"O\":[0,0],\"P\":[5,0],\"A\":[1.8,2.4],\"B\":[1.8,-2.4]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D09",
+    "mode": "interactive",
+    "draw": {
+      "ms": 98,
+      "ok": true,
+      "output": "D09.svg"
+    },
+    "sample": {
+      "ms": 86,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[0,0],\"B\":[4,0],\"C\":[1,3],\"P\":[2,2],\"D\":[2,0],\"E\":[2,2],\"F\":[0.8,2.4]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D10",
+    "mode": "animated",
+    "draw": {
+      "ms": 62,
+      "ok": false,
+      "output": "Unknown generation mode or format"
+    },
+    "sample": null
+  },
+  {
+    "stage": "fix",
+    "id": "D11",
+    "mode": "interactive",
+    "draw": {
+      "ms": 76,
+      "ok": true,
+      "output": "D11.svg"
+    },
+    "sample": {
+      "ms": 74,
+      "ok": true,
+      "output": "{\"points\":{},\"center\":[0,0,0],\"radius\":5,\"offset\":0,\"normal\":[0.666666666667,-0.333333333333,0.666666666667],\"area\":78.53981633974483}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D12",
+    "mode": "interactive",
+    "draw": {
+      "ms": 69,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "fix",
+    "id": "D13",
+    "mode": "static",
+    "draw": {
+      "ms": 66,
+      "ok": true,
+      "output": "D13.svg"
+    },
+    "sample": {
+      "ms": 66,
+      "ok": true,
+      "output": "{\"height\":-1,\"radius\":1.5,\"area\":7.0685834705770345}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D14",
+    "mode": "interactive",
+    "draw": {
+      "ms": 70,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "fix",
+    "id": "D15",
+    "mode": "animated",
+    "draw": {
+      "ms": 63,
+      "ok": false,
+      "output": "Unknown generation mode or format"
+    },
+    "sample": null
+  },
+  {
+    "stage": "fix",
+    "id": "D16",
+    "mode": "static",
+    "draw": {
+      "ms": 67,
+      "ok": true,
+      "output": "D16.svg"
+    },
+    "sample": {
+      "ms": 65,
+      "ok": true,
+      "output": "{\"points\":{\"O\":[0,0,0],\"A\":[4,0,0],\"B\":[0,4,0],\"C\":[0,0,4],\"U\":[2,0,0],\"V\":[0,2,0],\"W\":[0,0,2]}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D17",
+    "mode": "interactive",
+    "draw": {
+      "ms": 70,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "fix",
+    "id": "D18",
+    "mode": "animated",
+    "draw": {
+      "ms": 62,
+      "ok": false,
+      "output": "Unknown generation mode or format"
+    },
+    "sample": null
+  },
+  {
+    "stage": "fix",
+    "id": "D19",
+    "mode": "static",
+    "draw": {
+      "ms": 90,
+      "ok": true,
+      "output": "D19.svg"
+    },
+    "sample": {
+      "ms": 88,
+      "ok": true,
+      "output": "{\"points\":{\"L0\":[-4.7768774262,-1.4398660502],\"L1\":[-1.4310268266,-0.2999762616],\"L2\":[-3.6231225738,1.4398660502],\"L3\":[-6.9689731734,0.2999762616],\"L4\":[-4.2,3.44],\"L5\":[-4.6326580697,-0.2198995376],\"L6\":[-2.1232701199,0.6350178038],\"L7\":[-3.7673419303,1.9398995376],\"L8\":[-6.2767298801,1.0849821962],\"LView\":[-4.2,4.35],\"R0\":[7.0283728591,-0.0091106871],\"R1\":[4.217520552,1.4707538867],\"R2\":[1.3716271409,0.0091106871],\"R3\":[4.182479448,-1.4707538867],\"R4\":[4.2,3.44],\"R5\":[6.3212796443,0.8531669847],\"R6\":[4.213140414,1.9630654151],\"R7\":[2.0787203557,0.8668330153],\"R8\":[4.186859586,-0.2430654151],\"RView\":[4.2,4.35]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D20",
+    "mode": "interactive",
+    "draw": {
+      "ms": 72,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "fix",
+    "id": "D21",
+    "mode": "interactive",
+    "draw": {
+      "ms": 114,
+      "ok": true,
+      "output": "D21.svg"
+    },
+    "sample": {
+      "ms": 115,
+      "ok": true,
+      "output": "{\"points\":{\"O\":[0,0],\"Slider\":[2,-4],\"K\":[1,0],\"J\":[1,0],\"U\":[2,0],\"V\":[0,2],\"aux-1\":[4,0],\"aux-2\":[0,4],\"P\":[2,2],\"W\":[0.5,4.5],\"aux-3\":[4,4],\"aux-4\":[1,9],\"T\":[2.5,6.5],\"Maximum\":[-1,2],\"Inflection\":[0,0],\"Minimum\":[1,-2],\"G0\":[-2,-2],\"G1\":[-1.75,-0.109375],\"G2\":[-1.5,1.125],\"G3\":[-1.25,1.796875],\"G4\":[-1,2],\"G5\":[-0.75,1.828125],\"G6\":[-0.5,1.375],\"G7\":[-0.25,0.734375],\"G8\":[0,0],\"G9\":[0.25,-0.734375],\"G10\":[0.5,-1.375],\"G11\":[0.75,-1.828125],\"G12\":[1,-2],\"G13\":[1.25,-1.796875],\"G14\":[1.5,-1.125],\"G15\":[1.75,0.109375],\"G16\":[2,2],\"AxisA\":[-2.2,0],\"AxisB\":[2.2,0]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D22",
+    "mode": "interactive",
+    "draw": {
+      "ms": 117,
+      "ok": true,
+      "output": "D22.svg"
+    },
+    "sample": {
+      "ms": 108,
+      "ok": true,
+      "output": "{\"points\":{\"O\":[0,0],\"Slider\":[2,-1.7],\"K\":[1,0],\"A\":[1,1],\"U\":[3,7],\"V\":[0,2],\"aux-1\":[6,14],\"aux-2\":[0,4],\"Q\":[3,9],\"S\":[2,5],\"I\":[3,1],\"L\":[-2,4],\"M\":[0.5,-6],\"R\":[3,9],\"SLeft\":[-2,-1.7],\"SRight\":[2,-1.7]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D23",
+    "mode": "animated",
+    "draw": {
+      "ms": 161,
+      "ok": true,
+      "output": "D23.svg"
+    },
+    "sample": {
+      "ms": 99,
+      "ok": true,
+      "output": "{\"points\":{\"P\":[6.28318530718,4.136462142204289e-13]},\"slopes\":{\"P\":1},\"secantSlopes\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D24",
+    "mode": "static",
+    "draw": {
+      "ms": 86,
+      "ok": true,
+      "output": "D24.svg"
+    },
+    "sample": {
+      "ms": 85,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[-1,0],\"B\":[-1,-2],\"Z\":[1,0],\"C\":[3,0],\"D\":[3,2]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D25",
+    "mode": "interactive",
+    "draw": {
+      "ms": 70,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "fix",
+    "id": "D26",
+    "mode": "static",
+    "draw": {
+      "ms": 84,
+      "ok": true,
+      "output": "D26.svg"
+    },
+    "sample": {
+      "ms": 84,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[-2,-1],\"B\":[0.935,1.935],\"C\":[1.065,1.935],\"D\":[3,0],\"H\":[1,2],\"P\":[1,0]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D27",
+    "mode": "animated",
+    "draw": {
+      "ms": 163,
+      "ok": true,
+      "output": "D27.svg"
+    },
+    "sample": {
+      "ms": 117,
+      "ok": true,
+      "output": "{\"points\":{\"P\":[2,0],\"D\":[0,0.6283185308],\"aux-1\":[4,0],\"aux-2\":[0,1.2566370616],\"Q\":[2,0.6283185308]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D28",
+    "mode": "static",
+    "draw": {
+      "ms": 101,
+      "ok": true,
+      "output": "D28.svg"
+    },
+    "sample": {
+      "ms": 91,
+      "ok": true,
+      "output": "{\"points\":{\"A\":[0,0],\"B\":[1,0],\"C\":[2,4],\"P\":[1,1],\"L\":[0,-1],\"R\":[2,3],\"Equal\":[1.68,2.8224],\"Lin\":[1.8,2.6]},\"quantities\":{}}"
+    }
+  },
+  {
+    "stage": "fix",
+    "id": "D29",
+    "mode": "interactive",
+    "draw": {
+      "ms": 72,
+      "ok": false,
+      "output": "Unknown registered diagram:"
+    },
+    "sample": null
+  },
+  {
+    "stage": "fix",
+    "id": "D30",
+    "mode": "static",
+    "draw": {
+      "ms": 101,
+      "ok": true,
+      "output": "D30.svg"
+    },
+    "sample": {
+      "ms": 101,
+      "ok": true,
+      "output": "{\"points\":{\"O\":[2,1],\"A\":[1,1],\"B\":[3,1],\"T\":[2,2],\"Arc\":[3,1],\"U\":[1,2],\"V\":[3,2]},\"quantities\":{}}"
+    }
+  }
+]
