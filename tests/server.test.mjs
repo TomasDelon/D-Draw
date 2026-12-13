@@ -36,7 +36,26 @@ test('MCP client discovers, adjusts and exports real diagrams via stdio', { time
   assert.ok(init.capabilities.tools);
   send({ method: 'notifications/initialized' });
   const { tools } = await request('tools/list');
-  assert.deepEqual(tools.map(x => x.name), ['get_component', 'search_examples', 'get_example', 'render_diagram', 'render_interactive']);
+  assert.deepEqual(tools.map(x => x.name), ['get_component', 'search_examples', 'get_example', 'render_diagram', 'render_interactive', 'get_study', 'draw_study']);
+  const keys = JSON.parse((await first('get_study', {})).text);
+  assert.ok(keys.includes('altitude'));
+  const source = (await first('get_study', { key: 'altitude' })).text;
+  assert.match(source, /foot\(C,A,B\)/);
+  const values = JSON.parse((await first('draw_study', { source, format: 'values', phase: .5 })).text);
+  assert.ok(Math.abs(values.points.H[0]-1.8)<1e-8);
+  assert.equal(values.points.H[1],-1);
+  const {recoverRevision} = await import('../sdk/revision.cjs');
+  for(const format of ['static','animated','interactive']){
+    const result = await first('draw_study',{source,format,theme:'dark'});
+    assert.deepEqual(result.annotations.audience,['user']);
+    const {manifest} = recoverRevision(result.resource.text);
+    assert.equal(manifest.source.input,source);
+    assert.equal(manifest.artifact.theme,'dark');
+    assert.equal(manifest.artifact.format,format+'-svg');
+  }
+  for(const args of [{source:'altitude.dd'},{source:'vector'},{source,phase:2},{source,path:'foo'}, {source:'A=drag(2,1);alert(0)'}])
+    assert.equal((await call('draw_study',args)).isError,true);
+  assert.equal((await call('get_study',{key:'../server.mjs'})).isError,true);
   const interactive = tools.find(t => t.name === 'render_interactive');
   assert.deepEqual(interactive.inputSchema.properties.id.enum, sdk.capabilities().registered.map(r => r.id));
   for (const args of [{ id: 'vector' }, { id: 'turn', theme: 'dark' }]) {

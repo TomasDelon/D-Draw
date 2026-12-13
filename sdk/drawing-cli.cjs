@@ -38,7 +38,19 @@ function patch(manifest,[action,value,replacement]){
 function runDrawingCommand(cmd,args){
  const [first,second,third,fourth]=args;
  if(cmd==='source'&&args.length===1)return console.log(getRevision(first).source.input);
- if(cmd==='expand'&&args.length===1)return console.log(JSON.stringify(expandDrawing(input(first))));
+ if(cmd==='studies'&&args.length<=1){
+  const {keys,readStudy}=require('./studies.cjs');
+  return console.log(args.length?readStudy(first):keys.join('\n'));
+ }
+ if(cmd==='frame'&&args.length===3&&third.endsWith('.svg')){
+  const {svg}=sampleDrawing(input(first),Number(second));
+  return writeNew(third,svg);
+ }
+ if(cmd==='expand'&&args.length===1){
+  const source=input(first);
+  const expanded=source.startsWith('cut(')?{spec:require('./cut-svg.cjs').sectionSpec(source),seconds:6}:expandDrawing(source);
+  return console.log(JSON.stringify(expanded));
+ }
  if(cmd==='sample'&&args.length===2)return console.log(JSON.stringify(sampleDrawing(input(first),Number(second)).observations));
  if(cmd==='draw'&&args.length>=2&&args.length<=4){
   const settings=fourth?read(fourth):{};

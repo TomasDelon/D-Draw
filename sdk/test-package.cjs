@@ -30,6 +30,16 @@ try{
  for(const name of ['THIRD-PARTY-NOTICES.md','MathJax-LICENSE.txt']){
    assert.deepEqual(fs.readFileSync(path.join(dir,installed,name)),fs.readFileSync(path.join(__dirname,name)));
  }
+ const study=installed+'examples/studies/altitude.dd';
+ assert.equal(cli('studies','altitude').trim(),fs.readFileSync(path.join(dir,study),'utf8').trim());
+ for(const mode of ['static','animated','interactive']){
+  cli('draw',study,mode+'-study.svg',mode);
+  assert.equal(cli('source',mode+'-study.svg'),cli('studies','altitude'));
+ }
+ cli('edit','animated-study.svg','edited-study.svg','append','time(4)');
+ assert.match(cli('source','edited-study.svg'),/time\(4\)/);
+ cli('frame',study,'.25','still.svg');
+ assert.doesNotMatch(fs.readFileSync(path.join(dir,'still.svg'),'utf8'),/<script|<animate/);
  const profile=JSON.parse(cli('check-profile',installed+'examples/profile-technical.json'));
  assert.equal(profile.profile.grid,'always');
  const full=JSON.parse(cli('capabilities'));

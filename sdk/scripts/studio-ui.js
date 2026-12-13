@@ -17,7 +17,8 @@
   clearTimeout(timer);
   $('status').className='status';
   $('status').textContent='Checking source…';
-  download('plain');download('portable');
+  download('plain');download('portable');download('still');
+  $('timeline').hidden=$('inspect').hidden=true;
   download('raw',$('source').value,current.key+'.dd');
  }
  function refresh(){
@@ -45,6 +46,29 @@
    $('status').className='status good';
    $('status').textContent=!result.portable?'Editable export requires a secure browser context.':result.warnings.length?'Rendered. '+result.warnings[0]+'.':'Ready to export';
    const name=key+'-'+format.split('-')[0];
+   if(format==='animated-svg'){
+    $('timeline').hidden=false;
+    $('phase').value=0;
+    $('position').textContent='Loop';
+    $('phase').oninput=()=>{
+     if(id!==serial)return;
+     const percent=Number($('phase').value);
+     try{
+      const {svg,observations}=dd.sample(source,percent/100,theme);
+      URL.revokeObjectURL(el.src);
+      el.src=blob(svg);
+      $('position').textContent=percent+'%';
+      $('inspect').hidden=false;
+      $('values').textContent=JSON.stringify(observations,null,2);
+      $('hint').textContent='Paused on a calculated frame. SVG exports keep the full loop.';
+      download('still',svg,key+'-'+percent+'.svg');
+     }catch(error){
+      download('still');
+      $('inspect').hidden=true;
+      $('hint').textContent=error.message;
+     }
+    };
+   }
    download('plain',result.svg,name+'.svg');
    download('portable',result.portable,name+'-editable.svg');
   }).catch(error=>{
@@ -123,6 +147,7 @@
   try{await navigator.clipboard.writeText($('source').value);$('toast').textContent='Copied source'}
   catch{$('source').select();$('toast').textContent='Press Ctrl or Cmd + C'}
  };
+ $('resume').onclick=refresh;
  $('reset').onclick=()=>{drafts.delete(current.key);choose(current)};
  $('open').onclick=()=>$('file').click();
  $('file').onchange=async()=>{

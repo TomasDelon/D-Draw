@@ -4,7 +4,7 @@ const dd=(()=>{
  const {expandDrawing}=__load('sdk/drawing.cjs');
  const {parameters}=__load('sdk/trajectory.cjs');
  const {canonical}=__load('sdk/canonical.cjs');
- const {parseCut,cutSVG}=__load('sdk/cut-svg.cjs');
+ const {cutSVG,sectionAt}=__load('sdk/cut-svg.cjs');
  const {motionSVG}=__load('sdk/motion-svg.cjs');
  const constructionMath=__load('sdk/source/construction-model.js');
  const installTraces=__load('sdk/trace-layer.cjs');
@@ -28,17 +28,20 @@ const dd=(()=>{
    return {...captureStudy(demo,params),observations:demo.observe(params)};
   };
  }
- function render(input,format,theme){
+ function render(input,format,theme,phase=0){
   if(!['static-svg','animated-svg','interactive-svg'].includes(format)||!['light','dark'].includes(theme))throw Error('Unknown output settings');
   const {design,programs}=data.themes[theme];
-  if(input.startsWith('cut('))return cutSVG(parseCut(input),{format,theme,profile:design});
+  if(input.startsWith('cut(')){
+   const {cut,observations}=sectionAt(input,phase);
+   return {...cutSVG(cut,{format,theme,profile:design}),observations};
+  }
   const drawing=expandDrawing(input);
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format==='static-svg',true);
   stabilizeSamples(spec);
   const capture=camera(spec,kind,design,theme);
   const frame=t=>capture(initial=>parameters(drawing,initial,t));
-  const {nodes,rows}=frame(0);
+  const {nodes,rows,observations}=frame(phase);
   const total=360+(rows.length?15+26*rows.length:0);
   const title=escape(spec.title);
   const header='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 '+total+'" width="640" height="'+total+'" role="img" aria-label="'+title+'"><title>'+title+'</title><g id="md-poster"><rect width="640" height="'+total+'" fill="'+design.colors.paper+'"/>';
@@ -50,7 +53,7 @@ const dd=(()=>{
    const script=format==='interactive-svg'?start+json(spec)+end:'';
    svg=header+poster+'</g>'+script+'</svg>';
   }
-  return {svg,id:spec.id,warnings:spec.warnings||[]};
+  return {svg,observations,id:spec.id,warnings:spec.warnings||[]};
  }
  const bytes=text=>new TextEncoder().encode(text);
  async function hash(text){
@@ -70,6 +73,6 @@ const dd=(()=>{
   const portable=svg.replace('>', '><metadata id="dd-source">'+metadata+'</metadata>');
   return {svg,options,warnings,portable};
  }
- return {compile};
+ return {compile,sample:(input,phase,theme)=>render(input,'static-svg',theme,phase)};
 })();
 window.dd=dd;

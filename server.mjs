@@ -1,5 +1,8 @@
-// Local MCP over newline-delimited JSON-RPC. Only named, trusted drawings run.
+// Local MCP over newline-delimited JSON-RPC. Only trusted renderers run. Drawing inputs are data.
 import sdk from './sdk/generation.cjs';
+import studies from './sdk/studies.cjs';
+import revisions from './sdk/revision.cjs';
+import motion from './sdk/motion.cjs';
 import { once } from 'node:events';
 import { list, draw } from './catalog.mjs';
 import { png } from './raster.mjs';
@@ -32,6 +35,13 @@ const tools = [
     id: choices(...sdk.capabilities().registered.map(recipe => recipe.id)),
     theme: { ...choices('light', 'dark'), default: 'light' },
   }, ['id']),
+  tool('get_study', 'List D Draw study keys, or fetch one editable example as compact text.', { key: id }),
+  tool('draw_study', 'Compile D Draw text, e.g. tangent(sin,0);move(P,2). Use values to inspect a phase without receiving SVG. SVG includes source and settings.', {
+    source: { type: 'string', minLength: 1, maxLength: 8192 },
+    format: { ...choices('static','interactive','animated','values'), default: 'static' },
+    phase: { type: 'number', minimum: 0, maximum: 1, description: 'Only for values, default 0.' },
+    theme: { ...choices('light','dark'), default: 'light' },
+  }, ['source']),
 ];
 
 const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -69,6 +79,19 @@ async function call({ name, arguments: args = {} }) {
   validate(args, spec.inputSchema.properties, spec.inputSchema.required);
   if (name === 'get_component') return [text(describeComponent(args.name))];
   if (name === 'search_examples') return [text(search(args))];
+  if (name === 'get_study') return [args.key ? { type: 'text', text: studies.readStudy(args.key) } : text(studies.keys)];
+  if (name === 'draw_study') {
+    const { source, format = 'static', theme = 'light', phase } = args;
+    if (format === 'values') return [text(motion.sampleDrawing(source, phase ?? 0, { theme }).observations)];
+    if (phase !== undefined) throw Error('Use phase with values only.');
+    const options = { format: format + '-svg', theme };
+    if (format === 'interactive' && !source.startsWith('cut(')) options.compress = false;
+    const { manifest, artifact } = revisions.createRevision(source, options);
+    return [{ type: 'resource', annotations: { audience: ['user'] }, resource: {
+      uri: 'math-diagrams://study/' + manifest.revisionId + '.svg',
+      mimeType: 'image/svg+xml', text: revisions.shareRevision(manifest, artifact),
+    } }];
+  }
   if (name === 'render_interactive') {
     const { id, theme = 'light' } = args;
     const { svg } = sdk.generateDiagram(id, { mode: 'compiled', theme });

@@ -14,6 +14,13 @@ try{
  const obs=JSON.parse(cli('sample','a.dd','.25'));
  assert.equal(obs.points.P[1],2);
  const original=read('one.svg');
+ assert.ok(cli('studies').split('\n').includes('altitude'));
+ assert.match(cli('studies','altitude'),/foot\(C,A,B\)/);
+ assert.throws(()=>cli('studies','../altitude'),/Unknown/);
+ cli('frame','a.dd','.25','at.svg');
+ assert.doesNotMatch(read('at.svg'),/<script|<animate/);
+ assert.throws(()=>cli('frame','a.dd','.25','at.svg'),/EEXIST/);
+ assert.equal(JSON.parse(cli('expand','cut(cone(3),1)')).spec.radius,3);
  cli('edit','one.svg','two.svg','append','vector(O,P)');
  assert.equal(cli('source','two.svg'),input+'\nvector(O,P)');
  assert.equal(JSON.parse(read('two.json')).parentRevisionId,JSON.parse(read('one.json')).revisionId);

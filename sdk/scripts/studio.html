@@ -9,7 +9,7 @@
 :root{color-scheme:light;--ink:#172e35;--muted:#52666e;--accent:#116b61;--border:#d9e2e1;--paper:#fcfcfc;--pale:#e5f3ee;--bg:#f4f7f6;--surface:white}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 body.dark{color-scheme:dark;--ink:#e3efef;--muted:#a6bbc3;--accent:#7ed4c0;--border:#314348;--paper:#101010;--pale:#153b39;--bg:#142126;--surface:#1a2a30}
-button,input,textarea,select{font:inherit;color:inherit}
+button,input,textarea,select,.button{font:inherit;color:inherit}
 button,select,.button{background:var(--surface);border:1px solid var(--border);border-radius:8px;cursor:pointer;padding:8px 13px;font-size:14px;font-weight:500;line-height:20px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
 button:disabled,a[aria-disabled=true]{opacity:.48;cursor:default}
 a[aria-disabled=true]{pointer-events:none}
@@ -74,6 +74,11 @@ code{font:13px/1.55 ui-monospace,monospace;color:var(--accent);overflow-wrap:any
 #toast{font-size:13px;color:var(--muted)}
 @media(max-width:850px){.workspace{grid-template-columns:1fr}.scene{min-height:330px}textarea{min-height:210px}.description{padding:18px 19px 0}.toolbar{margin-bottom:13px}.foot{padding:12px 15px}main{padding-top:17px}.brand{font-size:21px}header>div{min-height:61px}}
 @media(max-width:580px){.brand small,#toast{display:none}.brand{gap:6px}header button{padding:6px 8px;font-size:13px}.pager,.mode{width:100%}.pager select{flex:1;min-width:0;max-width:none}.mode button{flex:1;padding:7px 5px}.scene{min-height:250px}#library{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#library img{height:100px}#library span{padding:9px;font-size:13px}#search{width:100%}.workspace{gap:12px}.foot{flex-wrap:wrap}textarea{font-size:13px;min-height:225px}}
+#timeline:not([hidden]){display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 20px;font-size:13px;border-top:1px solid var(--border)}
+#phase{flex:1;min-width:100px;accent-color:var(--accent)}
+#position{min-width:4ch;font-variant-numeric:tabular-nums}
+#inspect{padding:0 20px 14px;max-width:100%;margin:0;border:0}
+#values{white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto;font-size:13px}
 </style>
 </head>
 <body>
@@ -90,6 +95,12 @@ code{font:13px/1.55 ui-monospace,monospace;color:var(--accent);overflow-wrap:any
 <section class="panel">
 <div class="description"><div class="eyebrow" id="category"></div><h1 id="title"></h1><p id="description"></p></div>
 <div class="scene" id="preview"></div>
+<div id="timeline" hidden>
+<button id="resume" class="link">Replay</button>
+<input id="phase" type="range" min="0" max="100" step="1" value="0" aria-label="Inspect loop position">
+<output id="position" for="phase">0%</output>
+<a id="still" class="button">Save frame</a></div>
+<details id="inspect" hidden><summary>Inspect frame values</summary><pre id="values"></pre></details>
 <div class="foot"><span id="hint"></span><b id="bytes"></b></div>
 </section>
 <section class="panel">

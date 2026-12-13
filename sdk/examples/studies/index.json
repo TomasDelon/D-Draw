@@ -190,5 +190,29 @@
     "group": "Space",
     "title": "Cylinder section",
     "description": "The circular cross section has constant radius at all heights between the caps."
+  },
+  {
+    "key": "cone",
+    "group": "Space",
+    "title": "Similar sections of a cone",
+    "description": "Halfway from base to apex the radius halves and the area falls to one quarter."
+  },
+  {
+    "key": "bicone",
+    "group": "Space",
+    "title": "Opposite cones",
+    "description": "The plane crosses a shared vertex. Equal distances above and below it give equal sections."
+  },
+  {
+    "key": "paraboloid",
+    "group": "Space",
+    "title": "A paraboloid bowl",
+    "description": "The area of a horizontal section increases linearly with height above the vertex."
+  },
+  {
+    "key": "hyperboloid",
+    "group": "Space",
+    "title": "A narrow waist",
+    "description": "The middle circle of this one-sheet hyperboloid has half the area of an end circle."
   }
 ]

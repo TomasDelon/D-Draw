@@ -60,3 +60,18 @@ for(const [example,key,value] of [['vector','vector',[2,-3]],['parabola','at',-1
  assert.equal(rebuildRevision(next.manifest).artifact,next.artifact);
 }
 console.log('PASS tangent fallback, same-geometry metadata changes and JSON reuse');
+const {sampleDrawing}=require('./index.cjs');
+for(const [solid,r] of Object.entries({
+ cone:h=>(2-h)/2,bicone:Math.abs,paraboloid:h=>Math.sqrt(2+h),hyperboloid:h=>Math.sqrt(2+h*h/2)
+})){
+ for(const h of [-2,-1,0,1,2]){
+  const source='cut('+solid+'(2),'+h+').radius';
+  const {observations,svg}=sampleDrawing(source,0);
+  assert.equal(svg,render(source));
+  assert.ok(Math.abs(observations.radius-r(h))<1e-10);
+  assert.equal(svg.includes('data-point'),r(h)===0);
+  assert.match(render(source,'interactive-svg'),/data-plane/);
+  assert.doesNotMatch(render(source,'animated-svg'),/<script|NaN|Infinity/);
+ }
+}
+console.log('PASS analytic radii on four further surfaces of revolution');

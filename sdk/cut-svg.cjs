@@ -1,13 +1,18 @@
+const {surfaceScene,radiusAt}=require('./surface.cjs');
 const number=String.raw`(-?(?:\d+(?:\.\d+)?|\.\d+))`;
-const grammar=new RegExp(String.raw`^cut\(\s*(sphere|cylinder)\(\s*${number}\s*\)\s*,\s*${number}\s*\)(\.radius)?$`);
+const grammar=new RegExp(String.raw`^cut\(\s*(sphere|cylinder|cone|bicone|paraboloid|hyperboloid)\(\s*${number}\s*\)\s*,\s*${number}\s*\)(\.radius)?$`);
 
-function parseCut(input){
+function sectionSpec(input){
  const match=typeof input==='string' && input.length<=256 && grammar.exec(input);
- if(!match)throw TypeError('Expected cut(sphere(R),h) or cut(cylinder(R),h), optionally followed by .radius');
+ if(!match)throw TypeError('Expected cut(solid(R),h) with a supported solid, optionally followed by .radius');
  const [,solid,size,height,mark]=match;
  const R=Number(size),h=Number(height);
  if(!Number.isFinite(R)||R<=0||Math.abs(h)>R)throw RangeError('Require positive radius R and -R <= h <= R');
- return {solid,h:h/R,mark:Boolean(mark)};
+ return {kind:'section',solid,radius:R,height:h,mark:Boolean(mark)};
+}
+function parseCut(input){
+ const {solid,radius,height,mark}=sectionSpec(input);
+ return {solid,h:height/radius,mark};
 }
 
 // Orthographic camera on a unit solid. This same function runs in the interactive document.
@@ -59,6 +64,14 @@ function timeline({h,elevation,solid}){
  const angles=[0,...offsets,cycle];
  const times=angles.map(t=>+(t/cycle).toFixed(7)).join(';');
  const animate=(type,value)=>`<animateTransform attributeName="transform" type="${type}" dur="6s" repeatCount="indefinite" keyTimes="${times}" values="${angles.map(t=>value(phase+t)).join(';')}"/>`;
+ if(solid!=='sphere'&&solid!=='cylinder'){
+  const r=t=>radiusAt(solid,cos(t));
+  return {
+   point:solid==='hyperboloid'?'':`<animate attributeName="opacity" dur="6s" repeatCount="indefinite" keyTimes="${times}" values="${angles.map(t=>r(t+phase)<1e-8?1:0).join(';')}"/>`,
+   height:animate('translate',t=>'0 '+Number((-100*cos(elevation)*cos(t)).toFixed(6))),
+   radius:animate('scale',t=>+r(t).toFixed(6))
+  };
+ }
  return {
   point:solid==='sphere'?`<animate attributeName="opacity" dur="6s" repeatCount="indefinite" keyTimes="${times}" values="${angles.map(t=>abs(sin(t+phase))<1e-8?1:0).join(';')}"/>`:'',
   height:animate('translate',t=>'0 '+Number((-100*cos(elevation)*cos(t)).toFixed(6))),
@@ -70,9 +83,20 @@ function cutSVG(cut,{format,profile,theme}){
  const state={...cut,azimuth:.57,elevation:.37,magnification:1,colors:profile.palette[theme]};
  const interactive=format==='interactive-svg';
  const title='Horizontal section of a '+cut.solid;
- const script=interactive?require('./cut-controls.cjs')(state,scene,profile.interaction.zoom):'';
+ const original=['sphere','cylinder'].includes(cut.solid);
+ const draw=original?scene:surfaceScene(radiusAt);
+ const code=original?scene:`(${surfaceScene})(${radiusAt})`;
+ const script=interactive?require('./cut-controls.cjs')(state,code,profile.interaction.zoom):'';
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-185 -185 370 370" role="${interactive?'group':'img'}"${interactive?' tabindex="0" zoomAndPan="disable" style="touch-action:none;cursor:grab;user-select:none"':''}>
- <title>${title}</title>${scene(state,format==='animated-svg'?timeline(state):undefined)}${script}</svg>`;
+ <title>${title}</title>${draw(state,format==='animated-svg'?timeline(state):undefined)}${script}</svg>`;
  return {svg,title,id:cut.solid+'-cut'};
 }
-module.exports={cutSVG,parseCut};
+function sectionAt(input,phase){
+ if(!Number.isFinite(phase)||phase<0||phase>1)throw RangeError('Expected phase in [0,1]');
+ const cut=parseCut(input);
+ const size=sectionSpec(input).radius;
+ const h=phase===0||phase===1?cut.h:Math.cos(Math.acos(cut.h)+2*Math.PI*phase);
+ const radius=size*radiusAt(cut.solid,h);
+ return {cut:{...cut,h},observations:{height:h*size,radius,area:Math.PI*radius*radius}};
+}
+module.exports={cutSVG,parseCut,sectionSpec,sectionAt};
