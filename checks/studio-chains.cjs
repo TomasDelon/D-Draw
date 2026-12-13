@@ -18,13 +18,16 @@ for(const key of keys){
  const chain=source.match(/^(path|vectors)\(([^)]+)\).*$/m)[0];
  const edit=chain.replace(/\..*$/,'')+'.warning';
  const changed=source.replace(chain,edit);
+ const replace=(old,next)=>count(JSON.stringify(['replace',old,next]));
+ assert.equal(source.indexOf(chain),source.lastIndexOf(chain));
+ assert.equal(longForm(source).replace(longForm(chain),longForm(edit)),longForm(changed));
  for(const input of [source,changed]){
   for(const format of ['static-svg','interactive-svg','animated-svg']){
    const svg=text=>generateDiagram(text,{format,compress:false}).svg;
    assert.equal(svg(input),svg(longForm(input)),key+' '+format);
   }
  }
- rows.push({key,short:count(source),long:count(longForm(source)),edit:count(edit),expandedEdit:count(longForm(edit))});
+ rows.push({key,short:count(source),long:count(longForm(source)),edit:replace(chain,edit),expandedEdit:replace(longForm(chain),longForm(edit))});
 }
 assert.ok(rows.length>=8);
 const total=field=>rows.reduce((n,r)=>n+r[field],0);

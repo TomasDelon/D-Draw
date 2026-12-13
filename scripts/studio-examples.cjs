@@ -6,7 +6,7 @@ const {execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 const sdk=path.resolve(__dirname,'../sdk');
 const dest=process.argv[2]&&path.resolve(process.argv[2]);
-if(!dest)throw Error('Usage: node scripts/studio-examples.cjs NEW_DIRECTORY [--gif]');
+if(!dest)throw Error('Usage: node scripts/studio-examples.cjs NEW_DIRECTORY [--gif | --all-gifs]');
 fs.mkdirSync(dest);
 const exec=(file,args,cwd=dest)=>execFileSync(file,args,{cwd,encoding:'utf8'}).trim();
 const [tar]=JSON.parse(exec('npm',['pack','--offline','--ignore-scripts','--json','--pack-destination',dest],sdk));
@@ -42,9 +42,10 @@ for(const theme of ['light','dark']){
  }
  console.log(theme,keys.length*3,'verified editable SVGs');
 }
-if(process.argv.includes('--gif')){
+const allGifs=process.argv.includes('--all-gifs');
+if(allGifs||process.argv.includes('--gif')){
  fs.mkdirSync(path.join(dest,'gif'));
- for(const key of ['altitude','rotation','projection','limit','pendulum','sphere']){
+ for(const key of allGifs?keys:['altitude','rotation','projection','limit','pendulum','sphere']){
   const name='gif/'+key+'.gif';
   cli('gif','sdk/examples/studies/'+key+'.dd',name,'480','15');
   const args=['-v','error','-select_streams','v','-count_frames','-show_entries','stream=nb_read_frames,width,codec_name','-of','json'];
@@ -54,6 +55,8 @@ if(process.argv.includes('--gif')){
   assert.equal(meta.codec_name,'gif');
   assert.equal(meta.width,480);
   assert.equal(frames.length,+meta.nb_read_frames);
+  const planned=require(path.join(pack,'motion.cjs')).drawingSampler(readStudy(key));
+  assert.equal(frames.length,Math.round(planned.seconds*15));
   assert.ok(unique>10);
   console.log(name,frames.length,'frames',unique,'distinct');
   index.push({file:name,frames:frames.length,unique,sha256:hash(path.join(dest,name))});
