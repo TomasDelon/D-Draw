@@ -1,0 +1,55 @@
+{
+  "node": "v24.24.0",
+  "modes": 3,
+  "results": [
+    {
+      "query": "triangle midline",
+      "key": "midline",
+      "before": "(3,-1)",
+      "after": "(4,-1)",
+      "target": 3.5
+    },
+    {
+      "query": "glide reflection",
+      "key": "glide",
+      "before": "shift(Q,3,0)",
+      "after": "shift(Q,2,0)",
+      "target": 2
+    },
+    {
+      "query": "moving basis",
+      "key": "basis",
+      "before": "scale(B,.5)",
+      "after": "scale(B,1)",
+      "target": 2.8284271247461903
+    },
+    {
+      "query": "elliptical polarization",
+      "key": "polarization",
+      "before": "ellipse(P,3,1)",
+      "after": "ellipse(P,3,.5)",
+      "target": 0.5
+    },
+    {
+      "query": "stationary maximum",
+      "key": "maximum",
+      "before": "[2,0,-.5]",
+      "after": "[3,0,-.5]",
+      "target": 3
+    },
+    {
+      "query": "crossing a current",
+      "key": "river",
+      "before": "A=(2,0)",
+      "after": "A=(1,0)",
+      "target": 1
+    },
+    {
+      "query": "conical frustum",
+      "key": "frustum",
+      "before": "frustum(2)",
+      "after": "barrel(2)",
+      "target": 1.25
+    }
+  ]
+}

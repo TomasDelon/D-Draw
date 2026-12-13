@@ -1,0 +1,2009 @@
+{
+  "node": "v24.24.0",
+  "platform": "linux",
+  "arch": "arm64",
+  "tokenizer": "o200k_base",
+  "total": {
+    "studies": 100,
+    "skillTokens": 328,
+    "min": 9,
+    "max": 115,
+    "median": 53,
+    "compared": 73,
+    "source": 4009,
+    "expanded": 18044
+  },
+  "timing": {
+    "static-svg": {
+      "runs": 300,
+      "medianMs": 3.81,
+      "p95Ms": 9.07
+    },
+    "interactive-svg": {
+      "runs": 300,
+      "medianMs": 4.64,
+      "p95Ms": 11.26
+    },
+    "animated-svg": {
+      "runs": 300,
+      "medianMs": 20.32,
+      "p95Ms": 50.21
+    }
+  },
+  "maxError": 8.881784197001252e-16,
+  "records": [
+    {
+      "key": "altitude",
+      "tokens": 81,
+      "bytes": 185,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2616,
+          "editableBytes": 3208
+        },
+        "interactive-svg": {
+          "bytes": 61494,
+          "editableBytes": 62114
+        },
+        "animated-svg": {
+          "bytes": 19430,
+          "editableBytes": 20022
+        }
+      },
+      "expandedTokens": 281
+    },
+    {
+      "key": "median",
+      "tokens": 106,
+      "bytes": 222,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2904,
+          "editableBytes": 3548
+        },
+        "interactive-svg": {
+          "bytes": 63127,
+          "editableBytes": 63803
+        },
+        "animated-svg": {
+          "bytes": 21799,
+          "editableBytes": 22447
+        }
+      },
+      "expandedTokens": 494
+    },
+    {
+      "key": "varignon",
+      "tokens": 88,
+      "bytes": 171,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2220,
+          "editableBytes": 2796
+        },
+        "interactive-svg": {
+          "bytes": 61564,
+          "editableBytes": 62168
+        },
+        "animated-svg": {
+          "bytes": 20596,
+          "editableBytes": 21176
+        }
+      },
+      "expandedTokens": 314
+    },
+    {
+      "key": "thales",
+      "tokens": 68,
+      "bytes": 140,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2117,
+          "editableBytes": 2649
+        },
+        "interactive-svg": {
+          "bytes": 60987,
+          "editableBytes": 61547
+        },
+        "animated-svg": {
+          "bytes": 13783,
+          "editableBytes": 14315
+        }
+      },
+      "expandedTokens": 272
+    },
+    {
+      "key": "chord",
+      "tokens": 71,
+      "bytes": 173,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2385,
+          "editableBytes": 2961
+        },
+        "interactive-svg": {
+          "bytes": 61399,
+          "editableBytes": 62003
+        },
+        "animated-svg": {
+          "bytes": 15210,
+          "editableBytes": 15790
+        }
+      },
+      "expandedTokens": 284
+    },
+    {
+      "key": "similar",
+      "tokens": 75,
+      "bytes": 156,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2077,
+          "editableBytes": 2629
+        },
+        "interactive-svg": {
+          "bytes": 61041,
+          "editableBytes": 61621
+        },
+        "animated-svg": {
+          "bytes": 16421,
+          "editableBytes": 16977
+        }
+      },
+      "expandedTokens": 296
+    },
+    {
+      "key": "perpendicular",
+      "tokens": 115,
+      "bytes": 235,
+      "sizes": {
+        "static-svg": {
+          "bytes": 3192,
+          "editableBytes": 3856
+        },
+        "interactive-svg": {
+          "bytes": 62544,
+          "editableBytes": 63236
+        },
+        "animated-svg": {
+          "bytes": 26197,
+          "editableBytes": 26865
+        }
+      },
+      "expandedTokens": 347
+    },
+    {
+      "key": "division",
+      "tokens": 70,
+      "bytes": 137,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1962,
+          "editableBytes": 2486
+        },
+        "interactive-svg": {
+          "bytes": 60974,
+          "editableBytes": 61526
+        },
+        "animated-svg": {
+          "bytes": 11931,
+          "editableBytes": 12459
+        }
+      },
+      "expandedTokens": 321
+    },
+    {
+      "key": "mirror",
+      "tokens": 103,
+      "bytes": 203,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1904,
+          "editableBytes": 2520
+        },
+        "interactive-svg": {
+          "bytes": 61477,
+          "editableBytes": 62125
+        },
+        "animated-svg": {
+          "bytes": 18077,
+          "editableBytes": 18697
+        }
+      },
+      "expandedTokens": 411
+    },
+    {
+      "key": "rotation",
+      "tokens": 54,
+      "bytes": 127,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1814,
+          "editableBytes": 2326
+        },
+        "interactive-svg": {
+          "bytes": 60720,
+          "editableBytes": 61260
+        },
+        "animated-svg": {
+          "bytes": 22101,
+          "editableBytes": 22617
+        }
+      },
+      "expandedTokens": 272
+    },
+    {
+      "key": "shear",
+      "tokens": 94,
+      "bytes": 194,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2094,
+          "editableBytes": 2698
+        },
+        "interactive-svg": {
+          "bytes": 60991,
+          "editableBytes": 61623
+        },
+        "animated-svg": {
+          "bytes": 21528,
+          "editableBytes": 22136
+        }
+      },
+      "expandedTokens": 283
+    },
+    {
+      "key": "ellipse",
+      "tokens": 76,
+      "bytes": 154,
+      "sizes": {
+        "static-svg": {
+          "bytes": 5907,
+          "editableBytes": 6455
+        },
+        "interactive-svg": {
+          "bytes": 68731,
+          "editableBytes": 69311
+        },
+        "animated-svg": {
+          "bytes": 21796,
+          "editableBytes": 22348
+        }
+      }
+    },
+    {
+      "key": "inversion",
+      "tokens": 90,
+      "bytes": 202,
+      "sizes": {
+        "static-svg": {
+          "bytes": 5880,
+          "editableBytes": 6496
+        },
+        "interactive-svg": {
+          "bytes": 68519,
+          "editableBytes": 69163
+        },
+        "animated-svg": {
+          "bytes": 13830,
+          "editableBytes": 14446
+        }
+      }
+    },
+    {
+      "key": "translate",
+      "tokens": 108,
+      "bytes": 212,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2065,
+          "editableBytes": 2693
+        },
+        "interactive-svg": {
+          "bytes": 61323,
+          "editableBytes": 61983
+        },
+        "animated-svg": {
+          "bytes": 22608,
+          "editableBytes": 23240
+        }
+      },
+      "expandedTokens": 353
+    },
+    {
+      "key": "projection",
+      "tokens": 15,
+      "bytes": 35,
+      "sizes": {
+        "static-svg": {
+          "bytes": 3069,
+          "editableBytes": 3449
+        },
+        "interactive-svg": {
+          "bytes": 55416,
+          "editableBytes": 55828
+        },
+        "animated-svg": {
+          "bytes": 28591,
+          "editableBytes": 28975
+        }
+      },
+      "expandedTokens": 40
+    },
+    {
+      "key": "oblique",
+      "tokens": 16,
+      "bytes": 40,
+      "sizes": {
+        "static-svg": {
+          "bytes": 3337,
+          "editableBytes": 3725
+        },
+        "interactive-svg": {
+          "bytes": 55765,
+          "editableBytes": 56181
+        },
+        "animated-svg": {
+          "bytes": 29666,
+          "editableBytes": 30058
+        }
+      },
+      "expandedTokens": 44
+    },
+    {
+      "key": "addition",
+      "tokens": 109,
+      "bytes": 226,
+      "sizes": {
+        "static-svg": {
+          "bytes": 3033,
+          "editableBytes": 3681
+        },
+        "interactive-svg": {
+          "bytes": 62547,
+          "editableBytes": 63227
+        },
+        "animated-svg": {
+          "bytes": 26955,
+          "editableBytes": 27607
+        }
+      },
+      "expandedTokens": 400
+    },
+    {
+      "key": "difference",
+      "tokens": 90,
+      "bytes": 183,
+      "sizes": {
+        "static-svg": {
+          "bytes": 3012,
+          "editableBytes": 3604
+        },
+        "interactive-svg": {
+          "bytes": 62390,
+          "editableBytes": 63010
+        },
+        "animated-svg": {
+          "bytes": 28429,
+          "editableBytes": 29021
+        }
+      },
+      "expandedTokens": 359
+    },
+    {
+      "key": "components",
+      "tokens": 98,
+      "bytes": 214,
+      "sizes": {
+        "static-svg": {
+          "bytes": 3057,
+          "editableBytes": 3689
+        },
+        "interactive-svg": {
+          "bytes": 62403,
+          "editableBytes": 63067
+        },
+        "animated-svg": {
+          "bytes": 29028,
+          "editableBytes": 29664
+        }
+      },
+      "expandedTokens": 370
+    },
+    {
+      "key": "tangent",
+      "tokens": 21,
+      "bytes": 34,
+      "sizes": {
+        "static-svg": {
+          "bytes": 7759,
+          "editableBytes": 8139
+        },
+        "interactive-svg": {
+          "bytes": 72041,
+          "editableBytes": 72449
+        },
+        "animated-svg": {
+          "bytes": 13883,
+          "editableBytes": 14267
+        }
+      },
+      "expandedTokens": 46
+    },
+    {
+      "key": "normal",
+      "tokens": 20,
+      "bytes": 33,
+      "sizes": {
+        "static-svg": {
+          "bytes": 7954,
+          "editableBytes": 8334
+        },
+        "interactive-svg": {
+          "bytes": 72321,
+          "editableBytes": 72729
+        },
+        "animated-svg": {
+          "bytes": 16420,
+          "editableBytes": 16800
+        }
+      },
+      "expandedTokens": 50
+    },
+    {
+      "key": "limit",
+      "tokens": 16,
+      "bytes": 27,
+      "sizes": {
+        "static-svg": {
+          "bytes": 7796,
+          "editableBytes": 8168
+        },
+        "interactive-svg": {
+          "bytes": 72378,
+          "editableBytes": 72778
+        },
+        "animated-svg": {
+          "bytes": 14103,
+          "editableBytes": 14475
+        }
+      },
+      "expandedTokens": 40
+    },
+    {
+      "key": "cubic",
+      "tokens": 35,
+      "bytes": 56,
+      "sizes": {
+        "static-svg": {
+          "bytes": 7918,
+          "editableBytes": 8330
+        },
+        "interactive-svg": {
+          "bytes": 72621,
+          "editableBytes": 73061
+        },
+        "animated-svg": {
+          "bytes": 13976,
+          "editableBytes": 14388
+        }
+      },
+      "expandedTokens": 62
+    },
+    {
+      "key": "cosine",
+      "tokens": 16,
+      "bytes": 29,
+      "sizes": {
+        "static-svg": {
+          "bytes": 7242,
+          "editableBytes": 7614
+        },
+        "interactive-svg": {
+          "bytes": 71624,
+          "editableBytes": 72028
+        },
+        "animated-svg": {
+          "bytes": 13502,
+          "editableBytes": 13878
+        }
+      },
+      "expandedTokens": 40
+    },
+    {
+      "key": "chord-slope",
+      "tokens": 29,
+      "bytes": 48,
+      "sizes": {
+        "static-svg": {
+          "bytes": 8370,
+          "editableBytes": 8770
+        },
+        "interactive-svg": {
+          "bytes": 72846,
+          "editableBytes": 73274
+        },
+        "animated-svg": {
+          "bytes": 20806,
+          "editableBytes": 21210
+        }
+      },
+      "expandedTokens": 66
+    },
+    {
+      "key": "pendulum",
+      "tokens": 53,
+      "bytes": 120,
+      "sizes": {
+        "static-svg": {
+          "bytes": 5831,
+          "editableBytes": 6331
+        },
+        "interactive-svg": {
+          "bytes": 68413,
+          "editableBytes": 68945
+        },
+        "animated-svg": {
+          "bytes": 10847,
+          "editableBytes": 11351
+        }
+      }
+    },
+    {
+      "key": "flight",
+      "tokens": 75,
+      "bytes": 146,
+      "sizes": {
+        "static-svg": {
+          "bytes": 5843,
+          "editableBytes": 6379
+        },
+        "interactive-svg": {
+          "bytes": 67955,
+          "editableBytes": 68523
+        },
+        "animated-svg": {
+          "bytes": 9143,
+          "editableBytes": 9683
+        }
+      }
+    },
+    {
+      "key": "lissajous",
+      "tokens": 50,
+      "bytes": 102,
+      "sizes": {
+        "static-svg": {
+          "bytes": 4909,
+          "editableBytes": 5385
+        },
+        "interactive-svg": {
+          "bytes": 66973,
+          "editableBytes": 67477
+        },
+        "animated-svg": {
+          "bytes": 8083,
+          "editableBytes": 8559
+        }
+      }
+    },
+    {
+      "key": "orbit",
+      "tokens": 76,
+      "bytes": 149,
+      "sizes": {
+        "static-svg": {
+          "bytes": 6594,
+          "editableBytes": 7138
+        },
+        "interactive-svg": {
+          "bytes": 69105,
+          "editableBytes": 69677
+        },
+        "animated-svg": {
+          "bytes": 11559,
+          "editableBytes": 12103
+        }
+      }
+    },
+    {
+      "key": "phasor",
+      "tokens": 86,
+      "bytes": 188,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1742,
+          "editableBytes": 2342
+        },
+        "interactive-svg": {
+          "bytes": 61042,
+          "editableBytes": 61670
+        },
+        "animated-svg": {
+          "bytes": 13874,
+          "editableBytes": 14474
+        }
+      },
+      "expandedTokens": 339
+    },
+    {
+      "key": "sphere",
+      "tokens": 9,
+      "bytes": 23,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1261,
+          "editableBytes": 1625
+        },
+        "interactive-svg": {
+          "bytes": 6309,
+          "editableBytes": 6681
+        },
+        "animated-svg": {
+          "bytes": 11832,
+          "editableBytes": 12200
+        }
+      }
+    },
+    {
+      "key": "cylinder",
+      "tokens": 9,
+      "bytes": 25,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1083,
+          "editableBytes": 1451
+        },
+        "interactive-svg": {
+          "bytes": 6133,
+          "editableBytes": 6505
+        },
+        "animated-svg": {
+          "bytes": 5492,
+          "editableBytes": 5860
+        }
+      }
+    },
+    {
+      "key": "cone",
+      "tokens": 12,
+      "bytes": 24,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1512,
+          "editableBytes": 1876
+        },
+        "interactive-svg": {
+          "bytes": 6787,
+          "editableBytes": 7159
+        },
+        "animated-svg": {
+          "bytes": 12043,
+          "editableBytes": 12411
+        }
+      }
+    },
+    {
+      "key": "bicone",
+      "tokens": 9,
+      "bytes": 23,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1625,
+          "editableBytes": 1989
+        },
+        "interactive-svg": {
+          "bytes": 6900,
+          "editableBytes": 7272
+        },
+        "animated-svg": {
+          "bytes": 12154,
+          "editableBytes": 12522
+        }
+      }
+    },
+    {
+      "key": "paraboloid",
+      "tokens": 14,
+      "bytes": 30,
+      "sizes": {
+        "static-svg": {
+          "bytes": 6577,
+          "editableBytes": 6949
+        },
+        "interactive-svg": {
+          "bytes": 11858,
+          "editableBytes": 12238
+        },
+        "animated-svg": {
+          "bytes": 17144,
+          "editableBytes": 17520
+        }
+      }
+    },
+    {
+      "key": "hyperboloid",
+      "tokens": 11,
+      "bytes": 28,
+      "sizes": {
+        "static-svg": {
+          "bytes": 6815,
+          "editableBytes": 7187
+        },
+        "interactive-svg": {
+          "bytes": 12093,
+          "editableBytes": 12469
+        },
+        "animated-svg": {
+          "bytes": 14797,
+          "editableBytes": 15169
+        }
+      }
+    },
+    {
+      "key": "midline",
+      "tokens": 57,
+      "bytes": 119,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2834,
+          "editableBytes": 3338
+        },
+        "interactive-svg": {
+          "bytes": 61867,
+          "editableBytes": 62399
+        },
+        "animated-svg": {
+          "bytes": 20807,
+          "editableBytes": 21311
+        }
+      },
+      "expandedTokens": 278
+    },
+    {
+      "key": "bishop",
+      "tokens": 78,
+      "bytes": 146,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2284,
+          "editableBytes": 2824
+        },
+        "interactive-svg": {
+          "bytes": 61443,
+          "editableBytes": 62011
+        },
+        "animated-svg": {
+          "bytes": 8195,
+          "editableBytes": 8739
+        }
+      },
+      "expandedTokens": 314
+    },
+    {
+      "key": "equilateral",
+      "tokens": 44,
+      "bytes": 97,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1086,
+          "editableBytes": 1558
+        },
+        "interactive-svg": {
+          "bytes": 59865,
+          "editableBytes": 60365
+        },
+        "animated-svg": {
+          "bytes": 8306,
+          "editableBytes": 8778
+        }
+      },
+      "expandedTokens": 264
+    },
+    {
+      "key": "square",
+      "tokens": 63,
+      "bytes": 124,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1564,
+          "editableBytes": 2072
+        },
+        "interactive-svg": {
+          "bytes": 60859,
+          "editableBytes": 61399
+        },
+        "animated-svg": {
+          "bytes": 19943,
+          "editableBytes": 20455
+        }
+      },
+      "expandedTokens": 360
+    },
+    {
+      "key": "diameter",
+      "tokens": 36,
+      "bytes": 77,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1062,
+          "editableBytes": 1506
+        },
+        "interactive-svg": {
+          "bytes": 59691,
+          "editableBytes": 60163
+        },
+        "animated-svg": {
+          "bytes": 7702,
+          "editableBytes": 8146
+        }
+      },
+      "expandedTokens": 225
+    },
+    {
+      "key": "trapezoid",
+      "tokens": 66,
+      "bytes": 137,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2190,
+          "editableBytes": 2718
+        },
+        "interactive-svg": {
+          "bytes": 61424,
+          "editableBytes": 61984
+        },
+        "animated-svg": {
+          "bytes": 21516,
+          "editableBytes": 22048
+        }
+      },
+      "expandedTokens": 302
+    },
+    {
+      "key": "kite",
+      "tokens": 79,
+      "bytes": 161,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1831,
+          "editableBytes": 2391
+        },
+        "interactive-svg": {
+          "bytes": 61715,
+          "editableBytes": 62307
+        },
+        "animated-svg": {
+          "bytes": 18363,
+          "editableBytes": 18927
+        }
+      },
+      "expandedTokens": 434
+    },
+    {
+      "key": "parallelogram",
+      "tokens": 64,
+      "bytes": 142,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1976,
+          "editableBytes": 2512
+        },
+        "interactive-svg": {
+          "bytes": 61495,
+          "editableBytes": 62059
+        },
+        "animated-svg": {
+          "bytes": 18015,
+          "editableBytes": 18555
+        }
+      },
+      "expandedTokens": 381
+    },
+    {
+      "key": "exterior",
+      "tokens": 52,
+      "bytes": 116,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1954,
+          "editableBytes": 2450
+        },
+        "interactive-svg": {
+          "bytes": 61063,
+          "editableBytes": 61591
+        },
+        "animated-svg": {
+          "bytes": 13532,
+          "editableBytes": 14032
+        }
+      },
+      "expandedTokens": 322
+    },
+    {
+      "key": "nine",
+      "tokens": 58,
+      "bytes": 121,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1609,
+          "editableBytes": 2113
+        },
+        "interactive-svg": {
+          "bytes": 60685,
+          "editableBytes": 61221
+        },
+        "animated-svg": {
+          "bytes": 15607,
+          "editableBytes": 16115
+        }
+      },
+      "expandedTokens": 276
+    },
+    {
+      "key": "origin",
+      "tokens": 56,
+      "bytes": 110,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1734,
+          "editableBytes": 2222
+        },
+        "interactive-svg": {
+          "bytes": 60491,
+          "editableBytes": 61011
+        },
+        "animated-svg": {
+          "bytes": 17533,
+          "editableBytes": 18025
+        }
+      },
+      "expandedTokens": 232
+    },
+    {
+      "key": "glide",
+      "tokens": 77,
+      "bytes": 164,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1396,
+          "editableBytes": 1960
+        },
+        "interactive-svg": {
+          "bytes": 60993,
+          "editableBytes": 61585
+        },
+        "animated-svg": {
+          "bytes": 17612,
+          "editableBytes": 18180
+        }
+      },
+      "expandedTokens": 417
+    },
+    {
+      "key": "stretch",
+      "tokens": 71,
+      "bytes": 131,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1474,
+          "editableBytes": 1994
+        },
+        "interactive-svg": {
+          "bytes": 60421,
+          "editableBytes": 60969
+        },
+        "animated-svg": {
+          "bytes": 13454,
+          "editableBytes": 13974
+        }
+      },
+      "expandedTokens": 293
+    },
+    {
+      "key": "dilation",
+      "tokens": 48,
+      "bytes": 87,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2367,
+          "editableBytes": 2823
+        },
+        "interactive-svg": {
+          "bytes": 61077,
+          "editableBytes": 61565
+        },
+        "animated-svg": {
+          "bytes": 21493,
+          "editableBytes": 21953
+        }
+      },
+      "expandedTokens": 233
+    },
+    {
+      "key": "swap",
+      "tokens": 60,
+      "bytes": 121,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1619,
+          "editableBytes": 2123
+        },
+        "interactive-svg": {
+          "bytes": 60374,
+          "editableBytes": 60910
+        },
+        "animated-svg": {
+          "bytes": 8331,
+          "editableBytes": 8839
+        }
+      },
+      "expandedTokens": 256
+    },
+    {
+      "key": "fold",
+      "tokens": 76,
+      "bytes": 152,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2102,
+          "editableBytes": 2650
+        },
+        "interactive-svg": {
+          "bytes": 62355,
+          "editableBytes": 62935
+        },
+        "animated-svg": {
+          "bytes": 16829,
+          "editableBytes": 17381
+        }
+      },
+      "expandedTokens": 533
+    },
+    {
+      "key": "flatten",
+      "tokens": 51,
+      "bytes": 111,
+      "sizes": {
+        "static-svg": {
+          "bytes": 5761,
+          "editableBytes": 6253
+        },
+        "interactive-svg": {
+          "bytes": 68435,
+          "editableBytes": 68955
+        },
+        "animated-svg": {
+          "bytes": 12433,
+          "editableBytes": 12925
+        }
+      }
+    },
+    {
+      "key": "skew",
+      "tokens": 55,
+      "bytes": 124,
+      "sizes": {
+        "static-svg": {
+          "bytes": 6096,
+          "editableBytes": 6604
+        },
+        "interactive-svg": {
+          "bytes": 68831,
+          "editableBytes": 69371
+        },
+        "animated-svg": {
+          "bytes": 18907,
+          "editableBytes": 19419
+        }
+      }
+    },
+    {
+      "key": "pivot",
+      "tokens": 47,
+      "bytes": 105,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1591,
+          "editableBytes": 2075
+        },
+        "interactive-svg": {
+          "bytes": 60628,
+          "editableBytes": 61140
+        },
+        "animated-svg": {
+          "bytes": 11629,
+          "editableBytes": 12113
+        }
+      },
+      "expandedTokens": 302
+    },
+    {
+      "key": "reciprocal",
+      "tokens": 48,
+      "bytes": 110,
+      "sizes": {
+        "static-svg": {
+          "bytes": 6174,
+          "editableBytes": 6662
+        },
+        "interactive-svg": {
+          "bytes": 69048,
+          "editableBytes": 69568
+        },
+        "animated-svg": {
+          "bytes": 14438,
+          "editableBytes": 14930
+        }
+      }
+    },
+    {
+      "key": "triangle-law",
+      "tokens": 43,
+      "bytes": 90,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1880,
+          "editableBytes": 2340
+        },
+        "interactive-svg": {
+          "bytes": 60621,
+          "editableBytes": 61113
+        },
+        "animated-svg": {
+          "bytes": 25724,
+          "editableBytes": 26188
+        }
+      },
+      "expandedTokens": 241
+    },
+    {
+      "key": "closed",
+      "tokens": 38,
+      "bytes": 76,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1909,
+          "editableBytes": 2349
+        },
+        "interactive-svg": {
+          "bytes": 60595,
+          "editableBytes": 61067
+        },
+        "animated-svg": {
+          "bytes": 16034,
+          "editableBytes": 16478
+        }
+      },
+      "expandedTokens": 226
+    },
+    {
+      "key": "basis",
+      "tokens": 57,
+      "bytes": 129,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2533,
+          "editableBytes": 3049
+        },
+        "interactive-svg": {
+          "bytes": 62142,
+          "editableBytes": 62690
+        },
+        "animated-svg": {
+          "bytes": 36012,
+          "editableBytes": 36532
+        }
+      },
+      "expandedTokens": 402
+    },
+    {
+      "key": "average",
+      "tokens": 53,
+      "bytes": 115,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2266,
+          "editableBytes": 2762
+        },
+        "interactive-svg": {
+          "bytes": 61251,
+          "editableBytes": 61779
+        },
+        "animated-svg": {
+          "bytes": 19938,
+          "editableBytes": 20438
+        }
+      },
+      "expandedTokens": 274
+    },
+    {
+      "key": "relative",
+      "tokens": 54,
+      "bytes": 115,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2448,
+          "editableBytes": 2944
+        },
+        "interactive-svg": {
+          "bytes": 61821,
+          "editableBytes": 62349
+        },
+        "animated-svg": {
+          "bytes": 24731,
+          "editableBytes": 25231
+        }
+      },
+      "expandedTokens": 356
+    },
+    {
+      "key": "tangent-field",
+      "tokens": 63,
+      "bytes": 144,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1629,
+          "editableBytes": 2169
+        },
+        "interactive-svg": {
+          "bytes": 61342,
+          "editableBytes": 61910
+        },
+        "animated-svg": {
+          "bytes": 19183,
+          "editableBytes": 19723
+        }
+      },
+      "expandedTokens": 438
+    },
+    {
+      "key": "radial",
+      "tokens": 42,
+      "bytes": 94,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1451,
+          "editableBytes": 1919
+        },
+        "interactive-svg": {
+          "bytes": 60218,
+          "editableBytes": 60714
+        },
+        "animated-svg": {
+          "bytes": 14495,
+          "editableBytes": 14963
+        }
+      },
+      "expandedTokens": 251
+    },
+    {
+      "key": "couple",
+      "tokens": 66,
+      "bytes": 140,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1882,
+          "editableBytes": 2414
+        },
+        "interactive-svg": {
+          "bytes": 61008,
+          "editableBytes": 61568
+        },
+        "animated-svg": {
+          "bytes": 27514,
+          "editableBytes": 28050
+        }
+      },
+      "expandedTokens": 321
+    },
+    {
+      "key": "work",
+      "tokens": 15,
+      "bytes": 36,
+      "sizes": {
+        "static-svg": {
+          "bytes": 3252,
+          "editableBytes": 3636
+        },
+        "interactive-svg": {
+          "bytes": 55634,
+          "editableBytes": 56046
+        },
+        "animated-svg": {
+          "bytes": 31951,
+          "editableBytes": 32335
+        }
+      },
+      "expandedTokens": 41
+    },
+    {
+      "key": "incline",
+      "tokens": 15,
+      "bytes": 38,
+      "sizes": {
+        "static-svg": {
+          "bytes": 3279,
+          "editableBytes": 3663
+        },
+        "interactive-svg": {
+          "bytes": 55702,
+          "editableBytes": 56118
+        },
+        "animated-svg": {
+          "bytes": 29492,
+          "editableBytes": 29880
+        }
+      },
+      "expandedTokens": 42
+    },
+    {
+      "key": "harmonic",
+      "tokens": 59,
+      "bytes": 133,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1542,
+          "editableBytes": 2062
+        },
+        "interactive-svg": {
+          "bytes": 60549,
+          "editableBytes": 61101
+        },
+        "animated-svg": {
+          "bytes": 12126,
+          "editableBytes": 12650
+        }
+      },
+      "expandedTokens": 281
+    },
+    {
+      "key": "phase",
+      "tokens": 64,
+      "bytes": 122,
+      "sizes": {
+        "static-svg": {
+          "bytes": 6561,
+          "editableBytes": 7069
+        },
+        "interactive-svg": {
+          "bytes": 69658,
+          "editableBytes": 70194
+        },
+        "animated-svg": {
+          "bytes": 26184,
+          "editableBytes": 26692
+        }
+      }
+    },
+    {
+      "key": "figure-eight",
+      "tokens": 36,
+      "bytes": 62,
+      "sizes": {
+        "static-svg": {
+          "bytes": 4947,
+          "editableBytes": 5367
+        },
+        "interactive-svg": {
+          "bytes": 66874,
+          "editableBytes": 67322
+        },
+        "animated-svg": {
+          "bytes": 6565,
+          "editableBytes": 6989
+        }
+      }
+    },
+    {
+      "key": "bow",
+      "tokens": 34,
+      "bytes": 63,
+      "sizes": {
+        "static-svg": {
+          "bytes": 5486,
+          "editableBytes": 5906
+        },
+        "interactive-svg": {
+          "bytes": 67439,
+          "editableBytes": 67891
+        },
+        "animated-svg": {
+          "bytes": 7101,
+          "editableBytes": 7525
+        }
+      }
+    },
+    {
+      "key": "beats",
+      "tokens": 62,
+      "bytes": 129,
+      "sizes": {
+        "static-svg": {
+          "bytes": 5402,
+          "editableBytes": 5914
+        },
+        "interactive-svg": {
+          "bytes": 67716,
+          "editableBytes": 68260
+        },
+        "animated-svg": {
+          "bytes": 11904,
+          "editableBytes": 12420
+        }
+      }
+    },
+    {
+      "key": "polarization",
+      "tokens": 38,
+      "bytes": 72,
+      "sizes": {
+        "static-svg": {
+          "bytes": 6337,
+          "editableBytes": 6773
+        },
+        "interactive-svg": {
+          "bytes": 68576,
+          "editableBytes": 69040
+        },
+        "animated-svg": {
+          "bytes": 14297,
+          "editableBytes": 14737
+        }
+      }
+    },
+    {
+      "key": "wheel",
+      "tokens": 40,
+      "bytes": 93,
+      "sizes": {
+        "static-svg": {
+          "bytes": 5720,
+          "editableBytes": 6184
+        },
+        "interactive-svg": {
+          "bytes": 68376,
+          "editableBytes": 68872
+        },
+        "animated-svg": {
+          "bytes": 10712,
+          "editableBytes": 11180
+        }
+      }
+    },
+    {
+      "key": "spring",
+      "tokens": 62,
+      "bytes": 140,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1252,
+          "editableBytes": 1780
+        },
+        "interactive-svg": {
+          "bytes": 60056,
+          "editableBytes": 60616
+        },
+        "animated-svg": {
+          "bytes": 6244,
+          "editableBytes": 6776
+        }
+      },
+      "expandedTokens": 277
+    },
+    {
+      "key": "rocker",
+      "tokens": 41,
+      "bytes": 89,
+      "sizes": {
+        "static-svg": {
+          "bytes": 10693,
+          "editableBytes": 11153
+        },
+        "interactive-svg": {
+          "bytes": 76880,
+          "editableBytes": 77368
+        },
+        "animated-svg": {
+          "bytes": 17381,
+          "editableBytes": 17845
+        }
+      }
+    },
+    {
+      "key": "fall",
+      "tokens": 60,
+      "bytes": 118,
+      "sizes": {
+        "static-svg": {
+          "bytes": 788,
+          "editableBytes": 1288
+        },
+        "interactive-svg": {
+          "bytes": 59356,
+          "editableBytes": 59884
+        },
+        "animated-svg": {
+          "bytes": 2476,
+          "editableBytes": 2976
+        }
+      },
+      "expandedTokens": 226
+    },
+    {
+      "key": "line-slope",
+      "tokens": 19,
+      "bytes": 32,
+      "sizes": {
+        "static-svg": {
+          "bytes": 8247,
+          "editableBytes": 8623
+        },
+        "interactive-svg": {
+          "bytes": 71311,
+          "editableBytes": 71719
+        },
+        "animated-svg": {
+          "bytes": 11532,
+          "editableBytes": 11912
+        }
+      },
+      "expandedTokens": 44
+    },
+    {
+      "key": "maximum",
+      "tokens": 22,
+      "bytes": 35,
+      "sizes": {
+        "static-svg": {
+          "bytes": 7743,
+          "editableBytes": 8123
+        },
+        "interactive-svg": {
+          "bytes": 71744,
+          "editableBytes": 72156
+        },
+        "animated-svg": {
+          "bytes": 13759,
+          "editableBytes": 14143
+        }
+      },
+      "expandedTokens": 46
+    },
+    {
+      "key": "quartic",
+      "tokens": 25,
+      "bytes": 39,
+      "sizes": {
+        "static-svg": {
+          "bytes": 7544,
+          "editableBytes": 7932
+        },
+        "interactive-svg": {
+          "bytes": 72164,
+          "editableBytes": 72580
+        },
+        "animated-svg": {
+          "bytes": 13882,
+          "editableBytes": 14270
+        }
+      },
+      "expandedTokens": 50
+    },
+    {
+      "key": "inflection",
+      "tokens": 23,
+      "bytes": 36,
+      "sizes": {
+        "static-svg": {
+          "bytes": 7815,
+          "editableBytes": 8199
+        },
+        "interactive-svg": {
+          "bytes": 72458,
+          "editableBytes": 72870
+        },
+        "animated-svg": {
+          "bytes": 14214,
+          "editableBytes": 14598
+        }
+      },
+      "expandedTokens": 48
+    },
+    {
+      "key": "sine-normal",
+      "tokens": 11,
+      "bytes": 24,
+      "sizes": {
+        "static-svg": {
+          "bytes": 7435,
+          "editableBytes": 7803
+        },
+        "interactive-svg": {
+          "bytes": 71879,
+          "editableBytes": 72275
+        },
+        "animated-svg": {
+          "bytes": 16055,
+          "editableBytes": 16423
+        }
+      },
+      "expandedTokens": 41
+    },
+    {
+      "key": "cubic-normal",
+      "tokens": 22,
+      "bytes": 35,
+      "sizes": {
+        "static-svg": {
+          "bytes": 8364,
+          "editableBytes": 8744
+        },
+        "interactive-svg": {
+          "bytes": 72926,
+          "editableBytes": 73338
+        },
+        "animated-svg": {
+          "bytes": 16272,
+          "editableBytes": 16656
+        }
+      },
+      "expandedTokens": 52
+    },
+    {
+      "key": "symmetric",
+      "tokens": 20,
+      "bytes": 39,
+      "sizes": {
+        "static-svg": {
+          "bytes": 7839,
+          "editableBytes": 8227
+        },
+        "interactive-svg": {
+          "bytes": 72420,
+          "editableBytes": 72836
+        },
+        "animated-svg": {
+          "bytes": 19141,
+          "editableBytes": 19533
+        }
+      },
+      "expandedTokens": 57
+    },
+    {
+      "key": "even",
+      "tokens": 24,
+      "bytes": 43,
+      "sizes": {
+        "static-svg": {
+          "bytes": 7840,
+          "editableBytes": 8232
+        },
+        "interactive-svg": {
+          "bytes": 72447,
+          "editableBytes": 72871
+        },
+        "animated-svg": {
+          "bytes": 19092,
+          "editableBytes": 19488
+        }
+      },
+      "expandedTokens": 61
+    },
+    {
+      "key": "cubic-rate",
+      "tokens": 22,
+      "bytes": 35,
+      "sizes": {
+        "static-svg": {
+          "bytes": 8436,
+          "editableBytes": 8816
+        },
+        "interactive-svg": {
+          "bytes": 73270,
+          "editableBytes": 73682
+        },
+        "animated-svg": {
+          "bytes": 13403,
+          "editableBytes": 13787
+        }
+      },
+      "expandedTokens": 48
+    },
+    {
+      "key": "double-well",
+      "tokens": 35,
+      "bytes": 55,
+      "sizes": {
+        "static-svg": {
+          "bytes": 7506,
+          "editableBytes": 7914
+        },
+        "interactive-svg": {
+          "bytes": 71816,
+          "editableBytes": 72256
+        },
+        "animated-svg": {
+          "bytes": 13590,
+          "editableBytes": 14002
+        }
+      },
+      "expandedTokens": 60
+    },
+    {
+      "key": "light",
+      "tokens": 68,
+      "bytes": 140,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1996,
+          "editableBytes": 2528
+        },
+        "interactive-svg": {
+          "bytes": 61879,
+          "editableBytes": 62443
+        },
+        "animated-svg": {
+          "bytes": 20778,
+          "editableBytes": 21314
+        }
+      },
+      "expandedTokens": 454
+    },
+    {
+      "key": "shadow",
+      "tokens": 64,
+      "bytes": 142,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1567,
+          "editableBytes": 2103
+        },
+        "interactive-svg": {
+          "bytes": 60708,
+          "editableBytes": 61272
+        },
+        "animated-svg": {
+          "bytes": 12820,
+          "editableBytes": 13356
+        }
+      },
+      "expandedTokens": 305
+    },
+    {
+      "key": "balance",
+      "tokens": 55,
+      "bytes": 126,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1558,
+          "editableBytes": 2070
+        },
+        "interactive-svg": {
+          "bytes": 60846,
+          "editableBytes": 61386
+        },
+        "animated-svg": {
+          "bytes": 9905,
+          "editableBytes": 10417
+        }
+      },
+      "expandedTokens": 353
+    },
+    {
+      "key": "bridge",
+      "tokens": 71,
+      "bytes": 139,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1650,
+          "editableBytes": 2178
+        },
+        "interactive-svg": {
+          "bytes": 60755,
+          "editableBytes": 61315
+        },
+        "animated-svg": {
+          "bytes": 16038,
+          "editableBytes": 16570
+        }
+      },
+      "expandedTokens": 302
+    },
+    {
+      "key": "survey",
+      "tokens": 53,
+      "bytes": 114,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2009,
+          "editableBytes": 2505
+        },
+        "interactive-svg": {
+          "bytes": 61007,
+          "editableBytes": 61531
+        },
+        "animated-svg": {
+          "bytes": 16549,
+          "editableBytes": 17049
+        }
+      },
+      "expandedTokens": 271
+    },
+    {
+      "key": "bearing",
+      "tokens": 40,
+      "bytes": 92,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2060,
+          "editableBytes": 2524
+        },
+        "interactive-svg": {
+          "bytes": 60688,
+          "editableBytes": 61180
+        },
+        "animated-svg": {
+          "bytes": 17878,
+          "editableBytes": 18346
+        }
+      },
+      "expandedTokens": 226
+    },
+    {
+      "key": "lens",
+      "tokens": 80,
+      "bytes": 159,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2216,
+          "editableBytes": 2776
+        },
+        "interactive-svg": {
+          "bytes": 61393,
+          "editableBytes": 61981
+        },
+        "animated-svg": {
+          "bytes": 16624,
+          "editableBytes": 17184
+        }
+      },
+      "expandedTokens": 318
+    },
+    {
+      "key": "ramp",
+      "tokens": 52,
+      "bytes": 103,
+      "sizes": {
+        "static-svg": {
+          "bytes": 1511,
+          "editableBytes": 1991
+        },
+        "interactive-svg": {
+          "bytes": 60267,
+          "editableBytes": 60775
+        },
+        "animated-svg": {
+          "bytes": 20443,
+          "editableBytes": 20923
+        }
+      },
+      "expandedTokens": 253
+    },
+    {
+      "key": "river",
+      "tokens": 60,
+      "bytes": 139,
+      "sizes": {
+        "static-svg": {
+          "bytes": 2219,
+          "editableBytes": 2751
+        },
+        "interactive-svg": {
+          "bytes": 62119,
+          "editableBytes": 62679
+        },
+        "animated-svg": {
+          "bytes": 26195,
+          "editableBytes": 26727
+        }
+      },
+      "expandedTokens": 473
+    },
+    {
+      "key": "range",
+      "tokens": 52,
+      "bytes": 100,
+      "sizes": {
+        "static-svg": {
+          "bytes": 6012,
+          "editableBytes": 6484
+        },
+        "interactive-svg": {
+          "bytes": 67947,
+          "editableBytes": 68451
+        },
+        "animated-svg": {
+          "bytes": 7676,
+          "editableBytes": 8152
+        }
+      }
+    },
+    {
+      "key": "frustum",
+      "tokens": 10,
+      "bytes": 24,
+      "sizes": {
+        "static-svg": {
+          "bytes": 6822,
+          "editableBytes": 7186
+        },
+        "interactive-svg": {
+          "bytes": 11998,
+          "editableBytes": 12370
+        },
+        "animated-svg": {
+          "bytes": 14927,
+          "editableBytes": 15295
+        }
+      }
+    },
+    {
+      "key": "barrel",
+      "tokens": 9,
+      "bytes": 23,
+      "sizes": {
+        "static-svg": {
+          "bytes": 6806,
+          "editableBytes": 7170
+        },
+        "interactive-svg": {
+          "bytes": 11981,
+          "editableBytes": 12353
+        },
+        "animated-svg": {
+          "bytes": 14915,
+          "editableBytes": 15283
+        }
+      }
+    },
+    {
+      "key": "waist",
+      "tokens": 10,
+      "bytes": 22,
+      "sizes": {
+        "static-svg": {
+          "bytes": 6804,
+          "editableBytes": 7168
+        },
+        "interactive-svg": {
+          "bytes": 11978,
+          "editableBytes": 12346
+        },
+        "animated-svg": {
+          "bytes": 14905,
+          "editableBytes": 15269
+        }
+      }
+    },
+    {
+      "key": "horn",
+      "tokens": 9,
+      "bytes": 21,
+      "sizes": {
+        "static-svg": {
+          "bytes": 6527,
+          "editableBytes": 6887
+        },
+        "interactive-svg": {
+          "bytes": 11790,
+          "editableBytes": 12158
+        },
+        "animated-svg": {
+          "bytes": 16976,
+          "editableBytes": 17340
+        }
+      }
+    }
+  ]
+}

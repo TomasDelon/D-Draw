@@ -1,0 +1,88 @@
+{
+  "tokenizer": "o200k_base",
+  "totals": {
+    "short": 606,
+    "long": 642,
+    "edit": 178,
+    "expandedEdit": 271
+  },
+  "rows": [
+    {
+      "key": "square",
+      "short": 63,
+      "long": 63,
+      "edit": 15,
+      "expandedEdit": 15
+    },
+    {
+      "key": "dilation",
+      "short": 48,
+      "long": 51,
+      "edit": 16,
+      "expandedEdit": 25
+    },
+    {
+      "key": "fold",
+      "short": 76,
+      "long": 81,
+      "edit": 17,
+      "expandedEdit": 27
+    },
+    {
+      "key": "pivot",
+      "short": 47,
+      "long": 50,
+      "edit": 16,
+      "expandedEdit": 25
+    },
+    {
+      "key": "reciprocal",
+      "short": 48,
+      "long": 51,
+      "edit": 16,
+      "expandedEdit": 25
+    },
+    {
+      "key": "triangle-law",
+      "short": 43,
+      "long": 46,
+      "edit": 16,
+      "expandedEdit": 25
+    },
+    {
+      "key": "closed",
+      "short": 38,
+      "long": 41,
+      "edit": 16,
+      "expandedEdit": 25
+    },
+    {
+      "key": "basis",
+      "short": 57,
+      "long": 60,
+      "edit": 16,
+      "expandedEdit": 25
+    },
+    {
+      "key": "relative",
+      "short": 54,
+      "long": 59,
+      "edit": 17,
+      "expandedEdit": 27
+    },
+    {
+      "key": "phase",
+      "short": 64,
+      "long": 69,
+      "edit": 17,
+      "expandedEdit": 27
+    },
+    {
+      "key": "light",
+      "short": 68,
+      "long": 71,
+      "edit": 16,
+      "expandedEdit": 25
+    }
+  ]
+}

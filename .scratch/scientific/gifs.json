@@ -1,0 +1,1002 @@
+[
+  {
+    "key": "altitude",
+    "group": "Geometry",
+    "title": "Triangle altitude",
+    "description": "Move C. Its perpendicular foot stays on the base, even as the triangle changes shape.",
+    "file": "gif/altitude.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "b82b46821964912849fe3b957ace40c8e6630a0fafeefeb87905acf70ac5de82"
+  },
+  {
+    "key": "median",
+    "group": "Geometry",
+    "title": "Balancing point",
+    "description": "The centroid stays two thirds of the way from a vertex to the opposite midpoint.",
+    "file": "gif/median.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "4aa83a3f516ec9486df8626d757dd7d4f7911be47535d48576cf1d5544ff1c03"
+  },
+  {
+    "key": "varignon",
+    "group": "Geometry",
+    "title": "Varignon’s parallelogram",
+    "description": "The four edge midpoints form a parallelogram for every position of the moving vertex.",
+    "file": "gif/varignon.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "915e5063af3604e2ee9275e03e55a70dc389d12d54ec01d20859a4e25923e719"
+  },
+  {
+    "key": "thales",
+    "group": "Geometry",
+    "title": "Angle in a semicircle",
+    "description": "The two sides meeting at P remain perpendicular while P moves around the diameter.",
+    "file": "gif/thales.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "e3aaa86cd2d33ed8cd167c452a9ed01dd00e4156d5038bb36554c3d1a24e65e3"
+  },
+  {
+    "key": "chord",
+    "group": "Geometry",
+    "title": "Bisecting a chord",
+    "description": "The segment from the center to the midpoint is perpendicular to the chord.",
+    "file": "gif/chord.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "cc3e39eeffa0a925ae3cea1632b0438ca1d76ef8da6f34dbd3c24d29164866e5"
+  },
+  {
+    "key": "similar",
+    "group": "Geometry",
+    "title": "Homothetic triangles",
+    "description": "The smaller triangle is the image of the larger one under a dilation centered at the origin.",
+    "file": "gif/similar.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "bedbe81504134e8520e70de6d09a42eaa00231f31633f3d3b41c4799cba3e36e"
+  },
+  {
+    "key": "perpendicular",
+    "group": "Geometry",
+    "title": "Two projections",
+    "description": "A point and its perpendicular feet form a rectangle with the origin.",
+    "file": "gif/perpendicular.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "2da1918030ca6f1b4ed98594cdcfb1a22b8ed3d945c81a0bed1066c4bdf32852"
+  },
+  {
+    "key": "division",
+    "group": "Geometry",
+    "title": "Internal division",
+    "description": "A weighted point stays one quarter of the distance from A to B.",
+    "file": "gif/division.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "55452b073aa3857cc3990c5bc2652e84899c68a310af362ae2ada45d4e2f160a"
+  },
+  {
+    "key": "mirror",
+    "group": "Transformations",
+    "title": "Reflection in a line",
+    "description": "P and Q are symmetric about the sloped mirror. Their midpoint lies on it.",
+    "file": "gif/mirror.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "821a2d6eea922d422cebc881940dd3a7ba04b1abec8f58d4e0b755dde334d734"
+  },
+  {
+    "key": "rotation",
+    "group": "Transformations",
+    "title": "Quarter turn",
+    "description": "The two radius vectors stay the same length and make a right angle.",
+    "file": "gif/rotation.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "2961a3c159a390e99d261489db7aeacb53ab7e647be910f9f78d3b51d737e85d"
+  },
+  {
+    "key": "shear",
+    "group": "Transformations",
+    "title": "Area-preserving shear",
+    "description": "The shear changes horizontal position in proportion to height while preserving area.",
+    "file": "gif/shear.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "513c08bbd988f88e175cded9b863a8110f443e2a76b2b3352aba2dfb5d48bdbb"
+  },
+  {
+    "key": "ellipse",
+    "group": "Transformations",
+    "title": "Circle to ellipse",
+    "description": "An anisotropic linear map transforms a circular path into an ellipse.",
+    "file": "gif/ellipse.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "21ab5e3ca53db736445711e593f76e5ae5d06e4d4b432ccfebe6813e54f4260e"
+  },
+  {
+    "key": "inversion",
+    "group": "Transformations",
+    "title": "Inversion of a line",
+    "description": "As P follows a horizontal line, its inverse Q traces a circular arc. Their radial distances have constant product.",
+    "file": "gif/inversion.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "0e551141c860b44a544577182943cb5035ddc70b872ba1d7706e7e0df9212212"
+  },
+  {
+    "key": "translate",
+    "group": "Transformations",
+    "title": "Translation",
+    "description": "Every corresponding vertex moves by the same vector, independent of the shape.",
+    "file": "gif/translate.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "5d5b6585b84f3f02195f90c871078fc69c0088ba9c1e0c2136c72e4a9804d6c1"
+  },
+  {
+    "key": "projection",
+    "group": "Vectors",
+    "title": "Orthogonal decomposition",
+    "description": "Rotate the direction line. The parallel and perpendicular components still sum to the original vector.",
+    "file": "gif/projection.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "1364d984a5403d7d28e9c53c6333e760717e66082bdd0202aab92aae3bcb14af"
+  },
+  {
+    "key": "oblique",
+    "group": "Vectors",
+    "title": "Signed projection",
+    "description": "A direction with a negative slope makes the sign of the projected component visible.",
+    "file": "gif/oblique.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "2d719d061d40433a565ebf5e0518094883f048fe7484db594cb8f2a505e0efef"
+  },
+  {
+    "key": "addition",
+    "group": "Vectors",
+    "title": "Vector addition",
+    "description": "The diagonal of the parallelogram equals the sum of its adjacent sides.",
+    "file": "gif/addition.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "1e4ac05a82d48a03974d54abecfd3556095907030e7dfe73dc2c9d6bda1c38b3"
+  },
+  {
+    "key": "difference",
+    "group": "Vectors",
+    "title": "Relative displacement",
+    "description": "The vector from A to B is a translated copy of B minus A.",
+    "file": "gif/difference.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "8355e27738f762b941d13b29dccfa01f494ed38383083811b019b47c760630e2"
+  },
+  {
+    "key": "components",
+    "group": "Vectors",
+    "title": "Cartesian components",
+    "description": "The horizontal and vertical components of a rotating unit direction change together.",
+    "file": "gif/components.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "4844059dd2fc5d6c37e7697efe00ff9f784b909f14cfb25fe20fd5657a07da11"
+  },
+  {
+    "key": "tangent",
+    "group": "Calculus",
+    "title": "Tangent to a parabola",
+    "description": "The tangent slope changes sign at the stationary point.",
+    "file": "gif/tangent.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "a40aa1eec7585cd015192e46d0575b730c65c369afe51b89cfd091f29b27220b"
+  },
+  {
+    "key": "normal",
+    "group": "Calculus",
+    "title": "Tangent and normal",
+    "description": "The dashed normal remains perpendicular to the tangent, including at the vertex.",
+    "file": "gif/normal.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "f1accd90aaa054057ac4fd9ff577d7686d4a211e8ab6c453969b24417e39a53f"
+  },
+  {
+    "key": "limit",
+    "group": "Calculus",
+    "title": "Secant limit",
+    "description": "As Q approaches P on the sine curve the secant converges to the tangent.",
+    "file": "gif/limit.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "64629f4c8908f2a36f2197d198bdbcd89d1e0652db5d6662eaf22ed1f2c3df36"
+  },
+  {
+    "key": "cubic",
+    "group": "Calculus",
+    "title": "Two stationary points",
+    "description": "A tangent tracks the slope of a cubic with two turning points.",
+    "file": "gif/cubic.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "dde86c6122a28be24c329790870324a3a009e1750f668aa2df3950c3232b3941"
+  },
+  {
+    "key": "cosine",
+    "group": "Calculus",
+    "title": "Cosine derivative",
+    "description": "The tangent is horizontal at the maximum and steepest at the zero crossings.",
+    "file": "gif/cosine.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "be792b8c414d536749b93a15c3f0e70931ff26f587ee5919361e128a0200a157"
+  },
+  {
+    "key": "chord-slope",
+    "group": "Calculus",
+    "title": "Symmetric difference",
+    "description": "Two endpoints move along a quadratic while keeping their separation constant.",
+    "file": "gif/chord-slope.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "c49936861d151a4937f309975322ed6a5aafd8b037ea03659d50312e736c2e92"
+  },
+  {
+    "key": "pendulum",
+    "group": "Motion",
+    "title": "Pendulum arc",
+    "description": "A fixed-length rod swings through an arc with a cosine angle law. This illustrates the small-angle model.",
+    "file": "gif/pendulum.gif",
+    "frames": 45,
+    "unique": 23,
+    "sha256": "9c22393777ba8994a88d1df846bb4d84ee7b8c867929067d1de56d65aec82ce2"
+  },
+  {
+    "key": "flight",
+    "group": "Motion",
+    "title": "Projectile path",
+    "description": "A quadratic height law produces a parabolic arc. The return retraces the flight in reverse.",
+    "file": "gif/flight.gif",
+    "frames": 75,
+    "unique": 38,
+    "sha256": "1a281fc3258ec64339c7b8da53f2c12b2739ef343efb724468d3531d69788c7e"
+  },
+  {
+    "key": "lissajous",
+    "group": "Motion",
+    "title": "Coupled oscillators",
+    "description": "Two perpendicular oscillations with a frequency ratio of 2 to 3 trace a closed Lissajous curve.",
+    "file": "gif/lissajous.gif",
+    "frames": 120,
+    "unique": 113,
+    "sha256": "1d5e6a46fab40f1ff9f0ee676d50c21d2d76be2994de643d9cf015682f152a5a"
+  },
+  {
+    "key": "orbit",
+    "group": "Motion",
+    "title": "Elliptic orbit geometry",
+    "description": "The two foci stay fixed and the sum of the distances to them is constant. The motion uses uniform parameter speed.",
+    "file": "gif/orbit.gif",
+    "frames": 105,
+    "unique": 105,
+    "sha256": "c09b09d6a2cb7a265d13a3946d5c002015d638b201b1adce44bd5ef18489e6c9"
+  },
+  {
+    "key": "phasor",
+    "group": "Motion",
+    "title": "Circular motion and its shadow",
+    "description": "The projection of uniform circular motion onto a diameter follows a cosine law.",
+    "file": "gif/phasor.gif",
+    "frames": 60,
+    "unique": 60,
+    "sha256": "97d66b33e0f9a318ff60358b84f04bb2a86a1c1c09067d06b4bd5d543f693456"
+  },
+  {
+    "key": "sphere",
+    "group": "Space",
+    "title": "Sphere section",
+    "description": "At the equator the section has maximum radius. At either pole it becomes a point.",
+    "file": "gif/sphere.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "d50839279d2ed5cc0654b3833f16def314f68e8037db660748a732cebb467acf"
+  },
+  {
+    "key": "cylinder",
+    "group": "Space",
+    "title": "Cylinder section",
+    "description": "The circular cross section has constant radius at all heights between the caps.",
+    "file": "gif/cylinder.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "08fd07fdc07621e355fe956b85a0a4930eb60b3d9dbe0639b5a231b645cce467"
+  },
+  {
+    "key": "cone",
+    "group": "Space",
+    "title": "Similar sections of a cone",
+    "description": "Halfway from base to apex the radius halves and the area falls to one quarter.",
+    "file": "gif/cone.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "3fd081e757a6b88b0491b9e2a341b8a64e2896c404dcb3a8d0b18cff48a11e54"
+  },
+  {
+    "key": "bicone",
+    "group": "Space",
+    "title": "Opposite cones",
+    "description": "The plane crosses a shared vertex. Equal distances above and below it give equal sections.",
+    "file": "gif/bicone.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "9dc02a4763e1074e465599d7624cee281a1cac7d6916ed4f720eee12a0a9ba35"
+  },
+  {
+    "key": "paraboloid",
+    "group": "Space",
+    "title": "A paraboloid bowl",
+    "description": "The area of a horizontal section increases linearly with height above the vertex.",
+    "file": "gif/paraboloid.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "db6eac5ef9d05e517eaae8866b5f69d7eaf30fe8a663656c9eb2bd35c3403030"
+  },
+  {
+    "key": "hyperboloid",
+    "group": "Space",
+    "title": "A narrow waist",
+    "description": "The middle circle of this one-sheet hyperboloid has half the area of an end circle.",
+    "file": "gif/hyperboloid.gif",
+    "frames": 90,
+    "unique": 45,
+    "sha256": "7e6da62cb6cfa58fbac324008aa6573664278c05d088d7069f7a2d65a7a52166"
+  },
+  {
+    "key": "midline",
+    "group": "Geometry",
+    "title": "Triangle midline",
+    "description": "Compare the line joining two midpoints with the base.",
+    "file": "gif/midline.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "c08c7778c530adbedf8409c7fa6c1a9afc9c6eb94af61afc5065540ccc455b16"
+  },
+  {
+    "key": "bishop",
+    "group": "Geometry",
+    "title": "Perpendicular bisector",
+    "description": "Drag the vertex along the bisector and compare the equal side lengths.",
+    "file": "gif/bishop.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "c4f464791a4cf5edf73853b3f4745534c1b4a096f44117e8c5dae7fd70374e0d"
+  },
+  {
+    "key": "equilateral",
+    "group": "Geometry",
+    "title": "Equilateral construction",
+    "description": "Rotate a radius by sixty degrees to complete the triangle.",
+    "file": "gif/equilateral.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "b836230815cd1f82802a01b9fa3e6716b1f666faa0dea13464f6846c93397c7c"
+  },
+  {
+    "key": "square",
+    "group": "Geometry",
+    "title": "Square on a moving side",
+    "description": "Use a quarter turn and a translation to preserve all four sides.",
+    "file": "gif/square.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "412bbae175c238e7535690c6667fe60085621e25567f5084d48f358d621d933d"
+  },
+  {
+    "key": "diameter",
+    "group": "Geometry",
+    "title": "Antipodal points",
+    "description": "The midpoint of the two ends of a diameter stays fixed.",
+    "file": "gif/diameter.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "0360d74cc06b5862218f1fd4274b65a6f22f3d926eb1b14b11e3c2f3238c76e4"
+  },
+  {
+    "key": "trapezoid",
+    "group": "Geometry",
+    "title": "Trapezoid median",
+    "description": "The midsegment length is the mean of the parallel base lengths.",
+    "file": "gif/trapezoid.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "180cf42c165c83c5505d8efeec23ac87f09e351620977c763fc96a5208648288"
+  },
+  {
+    "key": "kite",
+    "group": "Geometry",
+    "title": "Kite symmetry",
+    "description": "Reflection makes the vertical diagonal a perpendicular bisector.",
+    "file": "gif/kite.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "3a29b25045fa4b917adf3d77a40e6046bfd56a3ad9ea8e2243970af1eda4c0bd"
+  },
+  {
+    "key": "parallelogram",
+    "group": "Geometry",
+    "title": "Bisecting diagonals",
+    "description": "Watch the two diagonals share a midpoint.",
+    "file": "gif/parallelogram.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "a09ef8cbedcde0a45b9ea091a1bd4a7329ad8048383f0c75dd4a0ef0a4418fb8"
+  },
+  {
+    "key": "exterior",
+    "group": "Geometry",
+    "title": "External division",
+    "description": "Extend a moving segment by half its length.",
+    "file": "gif/exterior.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "41559ac14bdccda4ff0634e2382295dc15c15edd11b887ff0f2c9b86e73c4d61"
+  },
+  {
+    "key": "nine",
+    "group": "Geometry",
+    "title": "Medial triangle",
+    "description": "The three midpoint segments enclose one quarter of the area.",
+    "file": "gif/nine.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "0f9b3858039b1d54261c34ca30df33c8388a4f2fff68982c062330e59e45a313"
+  },
+  {
+    "key": "origin",
+    "group": "Transformations",
+    "title": "Central symmetry",
+    "description": "Half a turn around a displaced center reverses a vector.",
+    "file": "gif/origin.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "51bbe2cb0207551e4b246041fb993123ea98b6f33515555750c122d2be15a8e8"
+  },
+  {
+    "key": "glide",
+    "group": "Transformations",
+    "title": "Glide reflection",
+    "description": "Reflect a point across the horizontal axis and translate the image.",
+    "file": "gif/glide.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "668c766b10d915d928f7fa6e2de924577ec648242c4b55a943e4cbb0aea421d5"
+  },
+  {
+    "key": "stretch",
+    "group": "Transformations",
+    "title": "Reciprocal scaling",
+    "description": "A doubled width offsets a halved height, preserving area.",
+    "file": "gif/stretch.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "1ae2cc53ab8defc862500f8c87aaa4d79d6b7b8820567aa8fa20f7d4394a2d96"
+  },
+  {
+    "key": "dilation",
+    "group": "Transformations",
+    "title": "Negative homothety",
+    "description": "Reverse the ray and double its length about the marked center.",
+    "file": "gif/dilation.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "33eaf56903d8c0d56c94b31a79ca7bbae1d41b03245da2f52f7943862f97af0a"
+  },
+  {
+    "key": "swap",
+    "group": "Transformations",
+    "title": "Coordinate swap",
+    "description": "Exchange the coordinates across the line y = x.",
+    "file": "gif/swap.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "5e9bb91110da13afb7c3efa79eb15694d553b35d07b72dede2594abee3766ba9"
+  },
+  {
+    "key": "fold",
+    "group": "Transformations",
+    "title": "Double reflection",
+    "description": "Two reflections in perpendicular axes make a half turn.",
+    "file": "gif/fold.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "b30f9729afa830020ea8e741d3de4445bfaa817d788ef878b6adc02d2eac2453"
+  },
+  {
+    "key": "flatten",
+    "group": "Transformations",
+    "title": "Rank one map",
+    "description": "A singular linear map collapses an orbit onto a line.",
+    "file": "gif/flatten.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "306621034cda5a99fbd0453a773ebd35ca11ff6b0a2e1e84034887f8a8ed8b66"
+  },
+  {
+    "key": "skew",
+    "group": "Transformations",
+    "title": "Oblique basis",
+    "description": "A shear sends a circular orbit to an ellipse of equal area.",
+    "file": "gif/skew.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "72051840a54f1690079377ca6c139de32d957456b6169930d8e89552d3abd43f"
+  },
+  {
+    "key": "pivot",
+    "group": "Transformations",
+    "title": "Off-center rotation",
+    "description": "Rotate through a fixed angle around a nonzero pivot.",
+    "file": "gif/pivot.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "21bd800ab1fdd615a832f8075d77311388142a32d7a776c1f339e78113ad291c"
+  },
+  {
+    "key": "reciprocal",
+    "group": "Transformations",
+    "title": "Reciprocal radii",
+    "description": "A circular orbit outside the inversion circle maps to a smaller orbit inside.",
+    "file": "gif/reciprocal.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "49837c4e528cb11fdc0d040720708ef0fe4731eb95f9835d9e7d507d058c7dd8"
+  },
+  {
+    "key": "triangle-law",
+    "group": "Vectors",
+    "title": "Head to tail",
+    "description": "Move the first arrow while preserving the displacement of the second.",
+    "file": "gif/triangle-law.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "cbbff0764ec49075b6e1006541622474bf2a2e4b087be2ec5f92359496669b08"
+  },
+  {
+    "key": "closed",
+    "group": "Vectors",
+    "title": "Closed force triangle",
+    "description": "Add the balancing vector needed to close the triangle.",
+    "file": "gif/closed.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "3f9aa0ad01b83f6c72b38926051280fcbf6950133886204218a39d475f0129c4"
+  },
+  {
+    "key": "basis",
+    "group": "Vectors",
+    "title": "Moving basis",
+    "description": "Add a fixed multiple of a rotating perpendicular basis vector.",
+    "file": "gif/basis.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "ad784d346111579d473ff135154411aea4234956f9c32f27600f1dfc97b0de7b"
+  },
+  {
+    "key": "average",
+    "group": "Vectors",
+    "title": "Vector average",
+    "description": "The mean of two position vectors ends at the midpoint.",
+    "file": "gif/average.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "511c019f26d5f8b9d718217106e652b2f7cde82a75d337c0126a54345555f20f"
+  },
+  {
+    "key": "relative",
+    "group": "Vectors",
+    "title": "Relative velocity",
+    "description": "Subtract a moving reference velocity from a fixed velocity.",
+    "file": "gif/relative.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "277eccf9e78b14874e7dbc5189b771251f695c634dfa79497cee0b1fadc02f0a"
+  },
+  {
+    "key": "tangent-field",
+    "group": "Vectors",
+    "title": "Tangential velocity",
+    "description": "Check that the velocity stays perpendicular to the radius.",
+    "file": "gif/tangent-field.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "8e065169f0cbb9a32d269c08b48c24dd539c6cb568a5f7099b59f4cfabe79a78"
+  },
+  {
+    "key": "radial",
+    "group": "Vectors",
+    "title": "Inward radial field",
+    "description": "Compare the direction of an inward vector around an orbit.",
+    "file": "gif/radial.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "21ff2ee94287a34da8335fde13f831243e300cac8a8b1ea8e623aea425c0d1ed"
+  },
+  {
+    "key": "couple",
+    "group": "Vectors",
+    "title": "Opposing parallel forces",
+    "description": "Equal and opposite forces with separated lines of action form a couple.",
+    "file": "gif/couple.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "5b34db577e90d4df419b28df09c2157a2001a0938020985fba6babb790ceabb3"
+  },
+  {
+    "key": "work",
+    "group": "Vectors",
+    "title": "Vanishing component",
+    "description": "Rotate the projection axis until it is perpendicular to the vector.",
+    "file": "gif/work.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "5d8dd509ab7913b59f5739721202145a101144a09e6aa383c1810a3b9d941d72"
+  },
+  {
+    "key": "incline",
+    "group": "Vectors",
+    "title": "Downslope component",
+    "description": "Resolve a vertical vector against a tilted line.",
+    "file": "gif/incline.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "e88a652d09f0af3c9c780b6ded2124b59172b858187e856418a860f1b9e65775"
+  },
+  {
+    "key": "harmonic",
+    "group": "Motion",
+    "title": "Simple harmonic motion",
+    "description": "Project a uniform orbit onto a vertical diameter.",
+    "file": "gif/harmonic.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "fc8f9fb8e11979557124f3742181445f6032f7e6bec22322320b193e2c79c529"
+  },
+  {
+    "key": "phase",
+    "group": "Motion",
+    "title": "Quadrature",
+    "description": "Two signals separated by a quarter period form a circular orbit.",
+    "file": "gif/phase.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "6bc138b66b381027679db9de1d646df5e4f06ba14e526dc89e0f8f817875032d"
+  },
+  {
+    "key": "figure-eight",
+    "group": "Motion",
+    "title": "Frequency doubling",
+    "description": "One horizontal cycle meets two vertical cycles at a central crossing.",
+    "file": "gif/figure-eight.gif",
+    "frames": 75,
+    "unique": 75,
+    "sha256": "6b499ac3d5c85e366c0ae06b57d87e5e2c9a8171f522220e26ccdc52748f8ce8"
+  },
+  {
+    "key": "bow",
+    "group": "Motion",
+    "title": "Third harmonic",
+    "description": "A triple frequency bends a horizontal oscillation into a cubic curve.",
+    "file": "gif/bow.gif",
+    "frames": 90,
+    "unique": 45,
+    "sha256": "8ab76bd8cceb4be17855bd5a03a2b628691a715e73ae11ae1ef9f00edbad7606"
+  },
+  {
+    "key": "beats",
+    "group": "Motion",
+    "title": "Frequency mixing",
+    "description": "Compare the sum and difference of two synchronized oscillations.",
+    "file": "gif/beats.gif",
+    "frames": 150,
+    "unique": 147,
+    "sha256": "0fb6d1e5267796f99320103d9429e69bd1aa4e6cfcbac2c97d58d8c951a8e78d"
+  },
+  {
+    "key": "polarization",
+    "group": "Motion",
+    "title": "Elliptical polarization",
+    "description": "Follow the tip of a vector with unequal orthogonal amplitudes.",
+    "file": "gif/polarization.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "03d0932faa4ed264b991a2cc9df31515ce5f25f02b8ed373036300d533757c30"
+  },
+  {
+    "key": "wheel",
+    "group": "Motion",
+    "title": "Rotating spoke",
+    "description": "Compare the speeds at two distances along the same spoke.",
+    "file": "gif/wheel.gif",
+    "frames": 90,
+    "unique": 90,
+    "sha256": "ad0b048001bb2ec5ba5ab2e33b1d2277f5458ecbb277ff82d40a35fd8fa21732"
+  },
+  {
+    "key": "spring",
+    "group": "Motion",
+    "title": "Two opposed oscillators",
+    "description": "Equal displacements in opposite directions keep the midpoint fixed.",
+    "file": "gif/spring.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "ab178b338befe1b3ca20fa57f84b160024f3c8ac548446ac740a88de6acfc64f"
+  },
+  {
+    "key": "rocker",
+    "group": "Motion",
+    "title": "Rocker arm",
+    "description": "An offset pivot gives the two ends of a lever different ranges of motion.",
+    "file": "gif/rocker.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "ec4fab2b51ef75a927e6e014a2b0c91b530227be816355cb2d5adae22df43309"
+  },
+  {
+    "key": "fall",
+    "group": "Motion",
+    "title": "Vertical rebound",
+    "description": "Inspect the parabolic height of a vertical toss during one pass.",
+    "file": "gif/fall.gif",
+    "frames": 60,
+    "unique": 16,
+    "sha256": "8795b79399518f6d30c75bcf9fc1c5a0d69a90271b77b344b2f679daedb435d9"
+  },
+  {
+    "key": "line-slope",
+    "group": "Calculus",
+    "title": "Constant derivative",
+    "description": "A tangent to a linear graph always coincides with the graph.",
+    "file": "gif/line-slope.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "96f25d5f6fbb5f69fff365e125b9222321dbad07723b41bf81eee38fae69a5a1"
+  },
+  {
+    "key": "maximum",
+    "group": "Calculus",
+    "title": "Stationary maximum",
+    "description": "Find the horizontal tangent at the top of a concave parabola.",
+    "file": "gif/maximum.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "131be4fb2d8a83143195bb9078a8f9a2cbeb5519e7a590f1c1696a7d2f6caf72"
+  },
+  {
+    "key": "quartic",
+    "group": "Calculus",
+    "title": "Flat minimum",
+    "description": "Compare how slowly a fourth power rises near the origin.",
+    "file": "gif/quartic.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "23c91ce2226cfb77100f05c7b430d86a04523fe1c7fc3efc03fb19a4489b53f5"
+  },
+  {
+    "key": "inflection",
+    "group": "Calculus",
+    "title": "Stationary inflection",
+    "description": "A horizontal tangent can cross the curve without a local extremum.",
+    "file": "gif/inflection.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "89f52ba8a339d2129ed0b63be42ed979084273eb4d07683c8167550364fdff21"
+  },
+  {
+    "key": "sine-normal",
+    "group": "Calculus",
+    "title": "Normal to a wave",
+    "description": "The normal becomes vertical at a crest of the sine wave.",
+    "file": "gif/sine-normal.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "dfc7ac12f49847236858f179bcec1dbc5e8a4407350adbda7b50f86372c80e00"
+  },
+  {
+    "key": "cubic-normal",
+    "group": "Calculus",
+    "title": "Normal at an inflection",
+    "description": "Compare the normal directions on either side of the origin.",
+    "file": "gif/cubic-normal.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "28a15eeeef730fbee6d985f63320a9ee3647ef48850280ef2a9666ef7f72cf52"
+  },
+  {
+    "key": "symmetric",
+    "group": "Calculus",
+    "title": "Symmetric difference",
+    "description": "Compare the centered difference of sine with its slope at zero.",
+    "file": "gif/symmetric.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "9e493c4d2c45ffafe09571fe83c70c4bc54ab6bb1b4a17bdef2fd3e50e56912f"
+  },
+  {
+    "key": "even",
+    "group": "Calculus",
+    "title": "Even function chords",
+    "description": "Symmetric samples of cosine produce a horizontal chord.",
+    "file": "gif/even.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "06bdeb68f252d43ab00f0e45e07f4ed7d6d021ee0b0f015f4b95ee7221ae666a"
+  },
+  {
+    "key": "cubic-rate",
+    "group": "Calculus",
+    "title": "Mean rate of change",
+    "description": "Compare a cubic secant with its limit at the fixed point x = 1.",
+    "file": "gif/cubic-rate.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "83bab0ed008bc93945c466276961a0ee89fe6ae2f30ada75370adf40df65d164"
+  },
+  {
+    "key": "double-well",
+    "group": "Calculus",
+    "title": "Two minima",
+    "description": "Trace the stationary points of a quartic with two equal wells.",
+    "file": "gif/double-well.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "566039406cc996160bfe950c8254c9b6927f07088d8e8f979eab7d641b0f6742"
+  },
+  {
+    "key": "light",
+    "group": "Applications",
+    "title": "Reflection at a mirror",
+    "description": "Use a virtual image to compare incident and reflected directions.",
+    "file": "gif/light.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "aff3d0888f76e5106e93513211ee206b49a0fe9d9e029ef8f19fb2a181564ac6"
+  },
+  {
+    "key": "shadow",
+    "group": "Applications",
+    "title": "Shadow on a floor",
+    "description": "The horizontal shadow of a rotating rod shortens as it rises.",
+    "file": "gif/shadow.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "c39dfd14e3b8dc79883162e10a0d40f37be1fd7df257952ebcece9fe75b16922"
+  },
+  {
+    "key": "balance",
+    "group": "Applications",
+    "title": "Center of mass",
+    "description": "Masses in a three to one ratio balance one quarter along the span.",
+    "file": "gif/balance.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "3ead90eb7cc825a9774edf30473b2181779bb538fee8463e1eb1f3e0de5e2184"
+  },
+  {
+    "key": "bridge",
+    "group": "Applications",
+    "title": "Bridge truss",
+    "description": "Watch the two braces share the midpoint of a rectangular bay.",
+    "file": "gif/bridge.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "4faf3590d028e65a524cb5aae46b8393084efe2c8a4d8f0e3886bb06badd0b84"
+  },
+  {
+    "key": "survey",
+    "group": "Applications",
+    "title": "Survey offset",
+    "description": "Locate the closest point on an oblique survey line.",
+    "file": "gif/survey.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "5e567831cfb04b3731b67b6bd676906af691b9543e26f6ed531eb4c773d9a965"
+  },
+  {
+    "key": "bearing",
+    "group": "Applications",
+    "title": "Perpendicular course",
+    "description": "Turn a heading clockwise by ninety degrees without changing speed.",
+    "file": "gif/bearing.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "474d0ce771f7f76f9110cc2b35f2479e293d41b7aa4bac032c4cd45000b3c64d"
+  },
+  {
+    "key": "lens",
+    "group": "Applications",
+    "title": "Pinhole projection",
+    "description": "Rays passing through a pinhole produce an inverted half-size image.",
+    "file": "gif/lens.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "ea756d6fc9203f00d94802674f5098320027a360b4510f8f3b9de54ba3d178ed"
+  },
+  {
+    "key": "ramp",
+    "group": "Applications",
+    "title": "Ramp grade",
+    "description": "Compare vertical rise with horizontal run on an adjustable ramp.",
+    "file": "gif/ramp.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "68bdd2744e7e0fc2f75bedfdd29529dd47a1580cdf50723353d8d7b6514272fb"
+  },
+  {
+    "key": "river",
+    "group": "Applications",
+    "title": "Crossing a current",
+    "description": "Add the river current to a swimmer’s velocity to find the ground track.",
+    "file": "gif/river.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "9d55e2070559d9dd7a3e1fb95836f1a3e11bbefb75c73cedf24a4dbb041c67a3"
+  },
+  {
+    "key": "range",
+    "group": "Applications",
+    "title": "Unequal launch heights",
+    "description": "Compare a projectile path with the straight line joining its endpoints.",
+    "file": "gif/range.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "2f72164c94170d5559f9cf90b33345b0f4066bd6744a66779a59194fe2b611ae"
+  },
+  {
+    "key": "frustum",
+    "group": "Space",
+    "title": "Conical frustum",
+    "description": "A linear taper retains a nonzero radius at the upper rim.",
+    "file": "gif/frustum.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "cff154ba39c7b970f9a32e496ce09316b46ac9c5547fa002cf88c4d7fa8bfd97"
+  },
+  {
+    "key": "barrel",
+    "group": "Space",
+    "title": "Barrel profile",
+    "description": "The widest cut occurs at midheight and both end radii are equal.",
+    "file": "gif/barrel.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "3c2682bd30cb563b342b07fc4a33be543ee1f05fe120604a2262c87081855aa3"
+  },
+  {
+    "key": "waist",
+    "group": "Space",
+    "title": "Quadratic neck",
+    "description": "Compare a quadratic minimum radius with the hyperboloid section.",
+    "file": "gif/waist.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "7785cb0d43c30ea0d6fd23f023de2b9ac25d52c416c59f57eadfc32bb87afdb8"
+  },
+  {
+    "key": "horn",
+    "group": "Space",
+    "title": "Quadratic horn",
+    "description": "A quadratic taper narrows faster than a cone near its tip.",
+    "file": "gif/horn.gif",
+    "frames": 90,
+    "unique": 46,
+    "sha256": "616b55ea0556941756870faed2840c12be0fbff5e940fc86a84dd568f90cf769"
+  }
+]

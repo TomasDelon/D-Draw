@@ -100,3 +100,5 @@ See the [short authoring guide](QUICKSTART.md) and [nine recipes](examples). To 
 - `vendor/` includes MathJax 3.2.2, its [notice](vendor/NOTICE.md) and [license](vendor/MathJax-LICENSE.txt). Those terms describe the third-party material. The SDK has its own [third-party notices](sdk/THIRD-PARTY-NOTICES.md), included in the offline distribution. Public source visibility is not an open-source license for the original project.
 
 This public source baseline excludes private course decks, user data, local settings and session transcripts. The npm package remains private to prevent accidental registry publication.
+
+For the Scientific Authoring 1.0 candidate, see the [verification report](.scratch/scientific/report.md). To include a decoded and checked GIF for every study, use `node scripts/studio-examples.cjs output/all-studies --all-gifs` with local FFmpeg, librsvg and ffprobe. Use a fresh destination.
