@@ -1,49 +1,84 @@
 ---
 name: math-diagrams
-description: Create and test portable interactive or static mathematical SVGs. Use this skill when a user needs a draggable geometry construction, curve study, projection, sphere section, or other mathematical figure. It covers direct SVG authoring, compilation from a mathematical specification, design profiles and integration into applications.
+description: Author, edit, verify and deliver mathematical SVG or browser-ready HTML using registered recipes, data-only specs, revisions/components, hybrid insets or direct authoring.
 ---
 
 # Math Diagrams
 
-Deliver one figure unless the user asks for a collection. Identify the variables, allowed movements, domain boundaries and mathematical facts that must hold. Decide what the reader should be able to see before moving anything.
+Deliver one figure unless asked for a collection. Identify variables, allowed movements, domains and invariants. Retain editable source/settings with the artifact.
 
-## Choose the route
+## Choose the route first
 
-The SDK root is two levels above this file in the source tree and in the package. If the skill was copied separately, locate the installed `math-diagrams-single` package or its CLI. From the SDK root, run the following commands with Node 20 or later.
+Use Node 20+. Commands run from the SDK root, two levels above this skill in the package/source. If copied separately, locate `math-diagrams-single` or its CLI. Inspect once; never guess IDs or schemas:
 
 ```sh
 node generate-cli.cjs capabilities
-node generate-cli.cjs context
+node generate-cli.cjs --help
 ```
 
-Pass a generation settings file to `context` when available. Run `check-profile` on a bare profile such as `examples/profile-technical.json`. The profile describes the appearance. Keep it separate from the math.
+| Need | Route and reference |
+| --- | --- |
+| Existing recipe fits | Generate its registered ID |
+| New supported mathematics | Compile data-only JSON: [curves](references/curve-studies.md), [constructions/spheres](references/constructions.md), [projection](references/projection.json) |
+| Edit compiled/hybrid output | Patch its [revision manifest](references/revisions.md) |
+| Reuse linked geometry/shared points | Extract and compose [components](../../COMPONENTS.md) |
+| Live compiled base + independent static insets | Version 1 `composition`: [hybrid contract](../../HYBRID.md) |
+| Unsupported intent, custom live drawing, or explicit direct request | [Author and accept SVG](references/direct-authoring.md) |
 
-**Compiled.** Use an exact registered recipe or write a data-only specification. For a projection, start with [this specification](references/projection.json). For other families, read [curve studies](references/curve-studies.md) or [constructions and sphere sections](references/constructions.md). Use the actual compiler.
+Hybrid insets stay static; components share dependencies. Original recipes preserve their composition; use `variant:"configured"` for available alternatives on registered IDs. Inspect `profileCoverage` and warnings.
+
+## Generate and deliver HTML when requested
+
+Separate appearance settings from mathematics. Save `{"theme":"light","format":"interactive-svg"}` as `settings.json`:
 
 ```sh
-node generate-cli.cjs generate examples/projection.json figure.svg examples/settings-technical.json
+node generate-cli.cjs generate vector figure.svg
+node generate-cli.cjs generate examples/projection.json projection.svg settings.json
+node generate-cli.cjs check-profile examples/profile-technical.json
 ```
 
-Inspect `profileCoverage` and warnings on the API result. The four original recipes preserve their existing composition. Choose `variant: "configured"` for an alternative layout when appropriate. In automatic mode, exit code 3 means that a person or an AI still needs to author the drawing. Correct validation errors in known inputs.
+See [profile layering](../../CONFIGURATION.md). Auto-mode exit 3 / `needs-direct-authoring` requires authoring, not delivery of an unfinished request. Fix invalid known inputs.
 
-**Direct.** Use [direct authoring](references/direct-authoring.md) when requested or when the compiler cannot represent the intended mathematics. Read the profile first. Write a complete SVG with literal initial artwork, a title, a viewBox and local code. Use the matching profile hash, theme and format for `accept`. The validator uses Node and Python 3 and leaves the SVG unchanged. If the SDK is unavailable, you can still draw directly using supplied settings. Say which checks you could run. Never invent a validation result or profile hash.
+**For browser-ready output, deliver an actual `.html` file.** Save `{"theme":"light","format":"html"}` as `html-settings.json`:
 
-**Editing and composition.** To revise a figure, reuse a construction or add an inset, read [revisions and components](references/revisions.md). Keep the editable manifest. Use shared points for linked geometry. Hybrid SVGs combine a compiled base with static insets.
+```sh
+node generate-cli.cjs generate examples/projection.json figure.html html-settings.json
+```
 
-## Drawing and interaction
+Extensions: `interactive-svg`/`static-svg` → `.svg`; `inline-svg` → `.mjs`; `html` → `.html`. Direct/hybrid generation accepts SVG formats only: package accepted SVG separately in a compatible HTML host. Keep assets local. Read [embedding](references/integration.md) or [inline integration](references/inline-integration.md) for CSP/host restrictions; test the delivered file offline.
 
-- Keep equal scales for distances, circles and angles. Check the coordinate transform before adding labels.
-- At rest show the mathematical points. Reveal interaction cues near real targets, on keyboard focus or by touch. Keep the rest of the scene readable during a drag.
-- Move the geometry directly. Use the wheel or pinch for zoom when useful. Keep navigation and settings outside the illustration.
-- Keep fixed labels still and move attached labels with their anchors. Reserve space for the longest readout with fixed decimal precision. Use one caption at a time.
-- Update geometry once per frame and commit the final pointer position on release. Respect reduced motion and avoid extra smoothing that makes a point lag behind the pointer.
+## Edit and reuse
 
-## Verify the result
+Use new output names; revisions refuse overwrites. Inspect manifest source before patching. For the affine example, `patch.json` can be `[{"op":"replace","path":"/input/points/1/initial","value":[1,0.5]}]`:
 
-Review executable code before running it. Check finite geometry, boundaries and degeneracies. In a projection, test a parallel vector, a perpendicular one and the zero vector. Verify that the projection plus residual recovers the input and that the residual is orthogonal to the line. Check observations with `verifySnapshot` where available.
+```sh
+node generate-cli.cjs revision-create examples/construction-affine.json a.svg a.json
+node generate-cli.cjs revision-edit a.json patch.json b.svg b.json
+node generate-cli.cjs revision-verify b.json b.svg
+node generate-cli.cjs revision-rebuild b.json rebuilt.svg
+```
 
-Open the actual file in a compatible browser. Test dragging, keyboard movement, zoom when supported, a narrow viewport and a script-free export. Confirm that static artwork is visible without JavaScript. Syntax checks alone cannot establish safety, visual quality or mathematical correctness.
+[Revisions/components](references/revisions.md) gives exact `component-extract`, `component-compose`, selection, binding and hybrid examples. Preserve dependency closure and integrity hashes; never hand-edit component digests. Check duplicate labels and viewport after joining.
 
-For embedding, read [SVG documents](references/integration.md) or [inline integration](references/inline-integration.md). Use an inline module when trusted application scripts are permitted and embedded documents are blocked. Otherwise deliver the permitted static format. Report limitations and any checks you could not perform.
+For successive edits use `revision-series old.json patches.json final.svg final.json` (array of patch arrays), or `createBuildSession()` with revision APIs for bounded in-process reuse. Save separate edits for intermediate artifacts. [Incremental evaluation](../../INCREMENTAL.md) and cache counts do not establish correctness.
 
-For a series, use `generateBatch` in order with one shared profile. Parallel runs suit independent requests. Retain each source specification or authored drawing so a future edit can start from it.
+## Direct authoring trust contract
+
+```sh
+node generate-cli.cjs context settings.json
+node generate-cli.cjs accept authored.svg author-manifest.json accepted.svg settings.json
+node generate-cli.cjs static-subset inset.svg
+```
+
+Read the resolved profile first. The manifest needs `kind:"direct-svg"`, `id`, and matching context `profileHash`, resolved `theme`, SVG `format`. The hash attests configuration, not conformance/authorship. Python 3 is required; acceptance preserves bytes. Follow the [full contract](references/direct-authoring.md).
+
+Use a finite positive viewBox, accessible title, literal initial artwork, stable IDs and local resources. Review executable code before running: XML/resource and script syntax checks do not execute or sanitize it, or prove safety/mathematics. Never fabricate hashes or validation results. If the SDK is unavailable, state which checks remain unrun.
+
+## Verify and deliver
+
+- Test invariants, boundaries and degeneracies. Projection: parallel, perpendicular, zero vectors; reconstruction and residual orthogonality. Use `verifySnapshot` or `verify-state snapshot.json checks.json` for data-only assertions; see [verification](../../VALIDATION.md).
+- Rebuild/compare bytes; inspect coverage, geometry/layer/review warnings when present.
+- Open the actual file in an authorized compatible browser. Test drag, keyboard, supported zoom, narrow viewport, no-script initial artwork and script-free export. Record browser/version and skipped checks; skipped means unverified.
+- Deliver artifact links plus source/settings/manifest, verification results and limitations. Syntax checks cannot establish visual quality.
+
+Keep equal coordinate scales, labels attached to anchors, fixed labels stable, and readouts sized for maximum precision. Reveal cues near real targets/focus/touch; keep geometry readable during drag. Update once per frame, commit the final pointer position on release, respect reduced motion and avoid lagging smoothing. Keep navigation/settings outside the illustration. For independent batches use `generateBatch` sequentially with one shared profile by default.

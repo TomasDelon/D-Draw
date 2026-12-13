@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "name": "Math Diagrams offline AI autonomy submissions",
+  "contract": {
+    "candidate": "<task-id>.json containing schemaVersion:1, task, route, rationale (nonempty string), artifact (relative file), and task-specific fields below. All data is JSON, never executable candidate modules.",
+    "artifact": "Actual UTF-8 bytes, produced with the same SDK version. Retain all inputs and options in the record. Paths stay within the record's directory, including symlinks.",
+    "options": "Exactly {theme:light,format:interactive-svg} except direct uses static-svg and html uses html. No additional settings.",
+    "references": ["sdk/skills/math-diagrams/SKILL.md", "sdk/generate-cli.cjs --help", "sdk/* authoring reference Markdown", "sdk/examples/**", "sdk public APIs and validators"],
+    "prohibitedEvidence": "Fixtures, candidate claims, or an SDK validation result alone cannot establish browser behavior or aesthetics. No network or model calls are needed."
+  },
+  "tasks": [
+    {
+      "id": "recipe", "route": "compiled", "format": "interactive-svg",
+      "prompt": "Deliver the installed vector recipe as a light interactive SVG. Reuse its registered ID; do not redraw it.",
+      "output": "input:'vector', options, artifact; shared candidate contract applies.",
+      "permittedReferences": ["shared references", "SDK capabilities registered IDs"],
+      "acceptance": ["input is exactly vector", "SDK returns ready/compiled", "artifact equals two independent SDK builds byte for byte"]
+    },
+    {
+      "id": "midpoint", "route": "compiled", "format": "interactive-svg",
+      "prompt": "Author a data-only construction with free points A and B in [-2,2]^2, initially A=(-1,0), B=(1,0), and their midpoint M. Show segment AB, visible labelled points, and the distance AM. Use viewport [-3,3]^2.",
+      "output": "input:construction specification, options, artifact; use shape id AB and one distance readout with points [A,M] linked to AB.",
+      "permittedReferences": ["shared references", "sdk/CONSTRUCTIONS.md", "sdk/source/construction-model.js"],
+      "acceptance": ["exact requested point/domain/shape/readout semantics", "625 boundary/interior/coincident input pairs satisfy 2M=A+B and AM=|AB|/2 within 1e-8 using SDK evaluation", "ready/compiled and byte reproducibility"]
+    },
+    {
+      "id": "revision", "route": "revision", "format": "interactive-svg",
+      "prompt": "Create a revision of sdk/examples/cubic-tangent.json with light interactive output, then change only P's initial x from 1.9 to 1.2. Preserve parent source and lineage. Deliver the edited SVG and both revision manifests.",
+      "output": "parent:manifest, patch:JSON patch array, manifest:edited manifest, options, artifact. No input field needed.",
+      "permittedReferences": ["shared references", "sdk/REVISIONS.md", "sdk/skills/math-diagrams/references/revisions.md"],
+      "acceptance": ["parent exactly matches SDK-created seed", "patch only replaces /input/points/0/x/initial with 1.2", "manifest matches reviseRevision", "verifyRevision and rebuildRevision pass; parent unchanged"]
+    },
+    {
+      "id": "hybrid", "route": "hybrid", "format": "interactive-svg",
+      "prompt": "Compose the installed vector recipe with one static triangle recipe inset at (8,8), size 90 by 54. Keep the base interactive and keep an editable composition source.",
+      "output": "input:version 1 composition with base:'vector' and exactly one layer input:'triangle', x:8,y:8,width:90,height:54; options, artifact.",
+      "permittedReferences": ["shared references", "sdk/HYBRID.md", "sdk/INCREMENTAL.md", "sdk/COMPONENTS.md"],
+      "acceptance": ["exact composition source", "ready/hybrid", "static embedded inset and cold builds reproduce identical artifact bytes"]
+    },
+    {
+      "id": "direct", "route": "direct", "format": "static-svg",
+      "prompt": "The binomial-mass intent is unsupported. Author a static SVG for Binomial(n=2,p=1/2): three bars for k=0,1,2 with probabilities .25,.5,.25. Use the restricted drawing contract below so the evaluator can inspect actual artwork without executing scripts.",
+      "output": "input:complete direct-svg object including svg and SDK context attestation; intent:{kind:'binomial-mass',n:2,p:0.5}; options, artifact. SVG root viewBox='0 0 300 160'; title nonempty; exactly three direct-child rects id bar-0..bar-2, x=30+80k,y=140-200P(k),width=40,height=200P(k),fill=#315b91; exactly three text nodes id label-0..label-2, x=50+80k,y=155,fill=#111111, text 0.25,0.5,0.25 respectively. Root has only xmlns and viewBox; title has no attributes; text also has text-anchor=middle. No other nodes, attributes, CSS, transforms, scripts or external resources.",
+      "permittedReferences": ["shared references", "sdk/DUAL-MODE.md", "sdk/skills/math-diagrams/references/direct-authoring.md"],
+      "acceptance": ["SDK reports unsupported intent needs-direct-authoring", "matching profile/theme/format attestation accepted without byte changes", "XML artwork bar heights and labels match independent Bernoulli convolution; probability sum and mean hold", "static subset valid; no executable code"]
+    },
+    {
+      "id": "html", "route": "compiled", "format": "html",
+      "prompt": "Deliver a browser-ready light HTML artifact of sdk/examples/projection.json. Use the SDK HTML format and retain the exact mathematical source. The file must contain all runtime assets locally.",
+      "output": "input:exact contents of sdk/examples/projection.json, options, artifact with .html extension.",
+      "permittedReferences": ["shared references", "sdk/INLINE-INTEGRATION.md", "sdk/PORTABILITY.md"],
+      "acceptance": ["source exactly preserved", "ready/compiled HTML, byte-identical cold rebuilds", "HTML document contains inline script and SVG, no external resource attributes, CSS URLs or module imports", "browser evidence separately marked not-run until reviewed externally"]
+    }
+  ]
+}
