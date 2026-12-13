@@ -1,8 +1,10 @@
 # Math Diagrams
 
-**[Portable SDK 1.2](sdk/README.md)** · [AI authoring skill](sdk/skills/math-diagrams/SKILL.md) · [Browser tests and limits](sdk/RELEASE.md)
+**[Portable SDK 1.3 development](sdk/README.md)** · [AI authoring skill](sdk/skills/math-diagrams/SKILL.md) · [Browser tests and limits](sdk/RELEASE.md)
 
 Start in `sdk/` to create a single interactive SVG, use a design profile, or build the offline gallery with `npm run gallery`. The material below documents earlier work.
+
+For graph drawings, see [scientific connectivity](docs/SCIENTIFIC-CONNECTIVITY.md). The root JavaScript library provides the graph API and routes static SVGs through the SDK direct validator. Run `node checks/scientific-connectivity.mjs` and open `output/scientific-connectivity/connectivity.html` to inspect all 13 models offline.
 
 ## Research history
 

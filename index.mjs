@@ -14,5 +14,6 @@ export * from "./components/studies.mjs";
 export {componentReference,describeComponent} from "./component-reference.mjs";
 
 export {DirectedGraph} from './components/network.mjs';
+export {GraphFigure,layerPositions} from './components/connectivity.mjs';
 export {SurfacePlot} from './components/surface-plot.mjs';
 export {checkLabels} from './components/placement.mjs';
