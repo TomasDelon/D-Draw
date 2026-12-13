@@ -93,6 +93,9 @@ function buildPortable(entry,options,toolkit){
  let program='',script='';
  if(options.format!=='static-svg'){
   let runtime=runtimeSource(!native).replace('window.mdPresentation=presentation;','');
+  // The untransformed group reflects the nested SVG's viewBox zoom in Firefox.
+  // Keep the earlier spelling when reproducing old drawing revisions.
+  if(options.legacyOutput||!options.drawing)runtime=runtime.replaceAll('art.getScreenCTM()', 'svg.getScreenCTM()');
   // No gallery globals, storage, navigation or page chrome enter the SVG.
   const quantities=custom?'function quantityRanges(id,key){return customRanges[id]?.[key]??[]}':quantitySource(new Set([entry.id]),false);
   const lock=options.lockedTracks?require('./path-lock.cjs').lockProgram(entry.specKind,options.lockedTracks):'';

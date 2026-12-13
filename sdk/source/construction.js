@@ -2,7 +2,11 @@
 function registerConstruction(s,ranges){
  const M=constructionMath,frame=coordinateFrame(s.viewport),{P,inverse,u,bounds}=frame,pointMap=new Map(s.points.map(p=>[p.id,p]));
  const evaluate=M.incremental(s,geometry),initial=M.initial(s),fixed=evaluate(initial),colorMap=new Map([...s.points,...s.shapes].map(p=>[p.id,p.color]));
- function point(n,q,g){if(!n.visible)return;const p=P(q);g.dot(p,n.color,{key:n.id,r:3.3});if(!n.label)return;
+ // BEGIN conditional geometry
+ const intersections=s.points.filter(n=>M.conditional?.(n));
+ const status=(n,points)=>points[n.id]?'visible':M.intersection(n,points).status;
+ // END conditional geometry
+ function point(n,q,g){if(!n.visible||!q)return;const p=P(q);g.dot(p,n.color,{key:n.id,r:3.3});if(!n.label)return;
   const offset={above:[0,-15],below:[0,15],left:[-15,0],right:[15,0]}[n.labelSide],xy=[p[0]+offset[0],p[1]+offset[1]];
   if(xy[0]<bounds.left-12)xy[0]=p[0]+15;if(xy[0]>bounds.right+12)xy[0]=p[0]-15;if(xy[1]<22)xy[1]=p[1]+16;if(xy[1]>337)xy[1]=p[1]-16;
   if(s.stableLabels){xy[0]=p[0]+Math.sign(offset[0])*Math.max(15,9+6*n.label.length);xy[1]=p[1]+offset[1]}
@@ -11,6 +15,9 @@ function registerConstruction(s,ranges){
  // Only viewport geometry is retained. Color, zoom, arrowheads and hit
  // targets are resolved again for the current drawing context.
  function geometry(n,p){
+  // BEGIN conditional geometry
+  if(n.type==='circle'?!p[n.center]:n.points.some(id=>!p[id]))return;
+  // END conditional geometry
   if(n.type==='circle')return P(p[n.center]);
   const q=n.points.map(k=>p[k]);
   if(n.type==='right-angle'){
@@ -42,6 +49,12 @@ function registerConstruction(s,ranges){
  }
  add({id:s.id,title:s.title,group:'Construction',initial,presets:s.presets,spec:s,smoothSnap:true,
   observe(params){const {points,quantities}=evaluate(params);return {points,quantities}},
+  // BEGIN conditional geometry
+  ...(intersections.length?{observe(params){
+   const {points,quantities}=evaluate(params);
+   return {points,quantities,intersections:Object.fromEntries(intersections.map(n=>[n.id,status(n,points)]))};
+  }}:{}),
+  // END conditional geometry
   validate(params){for(const n of s.points)if(n.type==='free'){const p=[params[n.id+'X'],params[n.id+'Y']];if(M.norm(M.sub(M.constrain(p,n.domain,n.initial),p))>1e-8)throw RangeError('Point outside domain: '+n.id)}if(s.groups.length&&!['none',...s.groups].includes(params.reveal))throw RangeError('Unknown reveal group')},
   staticDraw(g){configuredCoordinates(g,frame,s.coordinates==='cartesian');for(const n of s.shapes)if(n.static)shape(n,fixed.shapes[n.id],g);for(const n of s.points)if(!n.dependencies.length)point(n,fixed.points[n.id],g)},
   draw(params,g){const {points:p,quantities,shapes}=evaluate(params);
@@ -50,6 +63,14 @@ function registerConstruction(s,ranges){
     if(!n.visible)continue;if(n.type==='free')g.handle(n.id,P(p[n.id]),'Move '+(n.label??n.id),q=>move(n,q,g));
     else if(n.type==='inversion'&&n.draggable){const free=pointMap.get(n.point),c=p[n.center];g.handle(n.id,P(p[n.id]),'Move inverse point',q=>{const x=inverse(q);if(M.norm(M.sub(x,c))<1e-8)return {};return move(free,P(M.inv(x,c,n.radius)),g)})}
    }
+   // BEGIN conditional geometry
+   let row=0;
+   for(const n of intersections){
+    if(n.type!=='meet'||!n.visible)continue;
+    const label={parallel:'parallel lines',coincident:'coincident lines',degenerate:'collapsed line','out of view':'out of view'}[status(n,p)];
+    if(label)g.text([24,24+16*row++],(n.label??n.id)+': '+label,'muted',{key:n.id+'-'+label.replaceAll(' ','-'),anchor:'start',size:13,fixed:true});
+   }
+   // END conditional geometry
    // Bound numbers before layout; all readout identities are stable.
    const rows=[];for(const q of s.readouts){const value=quantities[q.id],term=[q.link,q.label+' ≈ '+(value===null?'undefined':g.f(value,q.decimals)+(q.kind==='angle'?'°':'')),colorMap.get(q.link)||'ink',[q.range]];rows.push(term)}
    for(let i=0;i<rows.length;i+=3)g.formula(...rows.slice(i,i+3).flatMap((t,j)=>j?['\u2003',t]:[t]));

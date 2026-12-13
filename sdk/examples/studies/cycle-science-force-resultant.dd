@@ -1,0 +1,13 @@
+# Drag F2 on its semicircle. The dashed sides complete the force parallelogram.
+O=(1,-1).below
+F1=shift(O,3,1).primary.right
+F2=arc(O,2,-90,90).secondary
+Resultant=translate(F1,O,F2).tertiary.right
+segment(F1,Resultant).muted.dash
+segment(F2,Resultant).muted.dash
+vector(O,F1).primary
+vector(O,F2).secondary
+vector(O,Resultant).tertiary
+names(O,F1,F2,Resultant)
+swing(F2,180)
+view(-.8,8.5,-4.8,3.8)

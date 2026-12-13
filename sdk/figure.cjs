@@ -1,0 +1,45 @@
+// Special drawing families share one portable dispatch path in Studio and Node.
+function parseFigure(source){
+ if(typeof source!=='string')return;
+ if(source.length>8192)throw TypeError('Drawing source must be at most 8192 characters');
+ if(source.startsWith('graph()'))return {spec:require('./graph.cjs').parseGraph(source),seconds:0};
+ if(source.startsWith('data()'))return {spec:require('./data-figure.cjs').parseData(source),seconds:0};
+ if(source.startsWith('panels()')){
+  const panels=source.slice(8).trim().split(/^---[ \t]*\r?$/m).map(s=>s.trim());
+  if(panels.length<2||panels.length>4||panels.some(s=>!s||s.startsWith('panels()')))
+   throw TypeError('Use two to four nonempty drawings separated by a line containing --- without nesting panels');
+  return {spec:{kind:'panels',panels},seconds:0};
+ }
+}
+function tile(svg,i){
+ const prefix='panel'+i+'-';
+ // Only compiler-created, static documents reach this function.
+ const content=svg.replace(/^(<svg\b[^>]*>)/,tag=>tag.replace(/ (width|height)="[^"]*"/g,'')
+  .replace('<svg ','<svg x="'+(i%2*528)+'" y="'+(Math.floor(i/2)*372)+'" width="520" height="360" '))
+  .replace(/( id="|url\(#| href="#| xlink:href="#| aria-labelledby="| aria-describedby=")([\w.-]+)/g,(_,lead,id)=>lead+prefix+id);
+ return content;
+}
+function panelsRenderer(spec,poster){
+ function sample(){
+  const children=spec.panels.map((source,i)=>{
+   try{return poster(source)}catch(e){throw TypeError('Panel '+(i+1)+' — '+e.message)}
+  });
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1048 '+(children.length>2?732:360)+'" role="img"><title>Comparison</title>'+
+   children.map(({svg},i)=>tile(svg,i)).join('')+'</svg>';
+  return {svg,observations:{panels:children.map(r=>r.observations)},id:'panels',title:'Comparison',warnings:children.flatMap(r=>r.warnings||[])};
+ }
+ return {moving:false,seconds:0,sample,render(format){
+  if(format!=='static-svg')throw TypeError('Panels require static-svg');
+  return sample();
+ }};
+}
+function figureRenderer(drawing,colors,zoom,poster){
+ const {spec}=drawing;
+ switch(spec.kind){
+  case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
+  case 'graph':return require('./graph.cjs').graphRenderer(spec,colors);
+  case 'data':return require('./data-figure.cjs').dataRenderer(spec,colors);
+  case 'panels':return panelsRenderer(spec,poster);
+ }
+}
+module.exports={parseFigure,figureRenderer};

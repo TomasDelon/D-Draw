@@ -1,0 +1,44 @@
+[
+  {
+    "key": "cycle-graph-parity",
+    "title": "Even parity of ones",
+    "group": "Graphs",
+    "description": "A two-state binary automaton accepts a word when it has read an even number of ones.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-graph-estuary",
+    "title": "What governs estuary oxygen?",
+    "group": "Graphs",
+    "description": "A causal sketch separates tidal mixing and water temperature from the proposed direct effect of algal respiration.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-graph-observatory",
+    "title": "Fastest supply route to the observatory",
+    "group": "Graphs",
+    "description": "Compare five weighted road segments. The highlighted route crosses Pine pass and Meadow in eight units.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-graph-radio",
+    "title": "Emergency radio relay coverage",
+    "group": "Graphs",
+    "description": "Two transmission sites feed two relays, connecting the clinic and shelter to the emergency radio network.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-graph-greenhouse",
+    "title": "Greenhouse ventilation feedback",
+    "group": "Graphs",
+    "description": "A vent motor receives separate opening and closing pulses while a position sensor feeds the angle back to the controller.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-graph-divisors",
+    "title": "Divisor lattice of 18",
+    "group": "Graphs",
+    "description": "An upward Hasse diagram shows which divisors of 18 are related by a single prime factor.",
+    "mode": "static-svg"
+  }
+]

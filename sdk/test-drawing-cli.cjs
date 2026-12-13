@@ -14,10 +14,17 @@ try{
  const obs=JSON.parse(cli('sample','a.dd','.25'));
  assert.equal(obs.points.P[1],2);
  const original=read('one.svg');
+ cli('draw',cli('studies','cycle-graph-parity'),'parity.svg');
+ assert.doesNotMatch(read('parity.svg'),/<script/);
+ assert.equal(JSON.parse(read('parity.json')).artifact.format,'static-svg');
  assert.ok(cli('studies').split('\n').includes('altitude'));
  assert.match(cli('studies','altitude'),/foot\(C,A,B\)/);
  assert.equal(cli('studies','--find','conical frustum'),'frustum');
  assert.equal(cli('studies','--find','unknown topic'),'');
+ const best=JSON.parse(cli('studies','--best','conical frustum'));
+ assert.equal(best.key,'frustum');
+ assert.equal(best.source,cli('studies','frustum'));
+ assert.equal(cli('studies','--best','unknown topic'),'null');
  assert.throws(()=>cli('studies','--find','  '),/query/);
  assert.throws(()=>cli('studies','../altitude'),/Unknown/);
  cli('frame','a.dd','.25','at.svg');

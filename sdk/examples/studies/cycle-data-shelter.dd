@@ -1,0 +1,6 @@
+data()
+cdf()
+title("Arrival times after a tide change")
+x("Time after tide change", "min", 0, 30)
+values(3, 5, 5, 9, 13, 13, 13, 18, 22, 27, null)
+sweep(3, 1)

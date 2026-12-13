@@ -1,0 +1,15 @@
+# Set A=(a,a²) to revise the expansion point.
+# T1(x)=a²+2a(x−a). T2(x)=T1(x)+(x−a)²=x², so f and T2 share a trace.
+Start=(0,0).hide
+Control=(1,0).hide
+End=(2,4).primary.right
+A=(1,1).ink.left
+T0=map(A,0,0,0,-1).hide
+T2=map(A,0,0,4,-1,2,0).secondary.below
+axes()
+segment(T0,T2).secondary.dash
+bezier(Start,Control,End).primary
+label(A,Center)
+label(T2,T1)
+label(End,f_equals_T2)
+view(-.5,3.15,-1.45,4.55)

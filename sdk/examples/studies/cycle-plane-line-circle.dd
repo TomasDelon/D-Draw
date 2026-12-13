@@ -1,0 +1,11 @@
+O=(0,0)
+Start=(-4,-4).hide
+Stop=(-4,4).hide
+H=slide(Start,Stop,.5)
+B=shift(H,1,0).hide
+L=intersectLine(H,B,O,3,-1).secondary
+R=intersectLine(H,B,O,3,1).secondary
+circle(O,3).ink
+line(H,B).muted
+names(L,R)
+view(-5,5,-4.8,4.8)

@@ -1,0 +1,23 @@
+[
+  {
+    "key": "cycle-plane-line-circle",
+    "title": "Circle and moving secant",
+    "group": "Planar geometry",
+    "description": "Move the horizontal secant through a circle. The left and right branches coincide at tangency and disappear when the line misses the circle.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-plane-line-meet",
+    "title": "Approaching parallel lines",
+    "group": "Planar geometry",
+    "description": "Drag the endpoint of a line across the parallel configuration. The intersection leaves the viewport, disappears at parallelism, and returns on the other side.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-plane-common-chord",
+    "title": "Common chord of moving circles",
+    "group": "Planar geometry",
+    "description": "Move a radius-one circle through a radius-two circle. The common chord follows their two contacts and vanishes when the circles are nested without touching.",
+    "mode": "animated-svg"
+  }
+]

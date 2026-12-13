@@ -76,10 +76,18 @@ function reviseRevision(previous,operations,session){
  if(digest(source)===m.sourceSha256)throw Error('Patch does not change the source');
  return compile(source,m.revisionId,session);
 }
+function reproduce(source,parent,id){
+ const result=compile(source,parent);
+ if(result.manifest.revisionId!==id&&typeof source.input==='string'&&
+    (result.manifest.artifact.format==='interactive-svg'||source.input.startsWith('space()')&&source.options.format==='animated-svg')){
+  return compile(source,parent,{generateDiagram:require('./generation.cjs').legacyOutput});
+ }
+ return result;
+}
 function rebuildRevision(manifest){
  const m=validateManifest(manifest);
  if(m.sdkVersion!==sdkVersion)throw Error('SDK version mismatch; explicit migration required');
- const result=compile(m.source,m.parentRevisionId);
+ const result=reproduce(m.source,m.parentRevisionId,m.revisionId);
  if(result.manifest.revisionId!==m.revisionId)throw Error('Rebuild does not reproduce the recorded revision');
  verifyRevision(m,result.artifact);return result;
 }
@@ -97,9 +105,9 @@ function shareRevision(manifest,artifact){
 }
 function recoverRevision(svg){
  // Never load, evaluate or import the supplied document. Only recompile the bounded grammar.
- const {data:{source,parentRevisionId}}=unpack(svg,sdkVersion);
+ const {data:{source,parentRevisionId,revisionId}}=unpack(svg,sdkVersion);
  assertPortable(source);
- const result=compile(normalizeSource(source.input,source.options),parentRevisionId);
+ const result=reproduce(normalizeSource(source.input,source.options),parentRevisionId,revisionId);
  if(embed(result.manifest,result.artifact)!==svg)throw Error('Portable SVG conflict: preserve the edited file and reconcile the source');
  return result;
 }

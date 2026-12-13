@@ -23,7 +23,10 @@ function animatedNode(series,seconds,study){
   const element=transform?'animateTransform':'animate';
   const type=transform?' type="translate"':'';
   const timing=discrete?' calcMode="discrete"':'';
-  effects+='<'+element+' attributeName="'+name+'"'+type+timing+' dur="'+seconds+'s" repeatCount="indefinite" values="'+study.escape(values.join(';'))+'"/>';
+  const keyTimes=discrete&&study.conditionalGeometry
+   ?' keyTimes="'+series.map((_,i)=>String(+(i/(series.length-1)).toFixed(10))).join(';')+'"'
+   :'';
+  effects+='<'+element+' attributeName="'+name+'"'+type+timing+keyTimes+' dur="'+seconds+'s" repeatCount="indefinite" values="'+study.escape(values.join(';'))+'"/>';
  }
  if(series.some(n=>!n)){
   if(!series[0])attrs.visibility='hidden';
@@ -31,7 +34,7 @@ function animatedNode(series,seconds,study){
  }
  let last=first;
  const frames=series.map(n=>last=n||last);
- for(const key of ['x1','y1','x2','y2','cx','cy','r','points','transform']){
+ for(const key of [...(study.spatialLabels?['x','y']:[]),'x1','y1','x2','y2','cx','cy','r','points','transform']){
   const value=attrs[key];
   if(value==null||frames.every(n=>n.attrs[key]===value))continue;
   const values=frames.map(n=>{
@@ -49,16 +52,52 @@ function animatedNode(series,seconds,study){
  return '<'+tag+study.attrs(attrs)+'>'+study.escape(text??'')+effects+'</'+tag+'>';
 }
 
+// A translating plane has a fixed projected basis. Store one ring and animate
+// its center and radius. Opposite vertices give the projected center even
+// when the plane is edge-on. The static attributes are the phase-zero poster.
+function ringAnimation(series,radii,seconds,study){
+ const peak=Math.max(...radii);
+ if(!(peak>0))return null;
+ const centers=series.map(({attrs})=>{
+  const pairs=attrs.points.split(' ');
+  const a=pairs[0].split(',').map(Number),b=pairs[pairs.length/2].split(',').map(Number);
+  return a.map((v,j)=>(v+b[j])/2);
+ });
+ const i=radii.indexOf(peak);
+ const points=series[i].attrs.points.split(' ').map(pair=>
+  pair.split(',').map((x,j)=>compact(+x-centers[i][j])).join(',')
+ ).join(' ');
+ function group(type,values,body){
+  return '<g transform="'+type+'('+values[0]+')"><animateTransform attributeName="transform" type="'+type+'" dur="'+seconds+'s" repeatCount="indefinite" values="'+values.join(';')+'"/>'+body+'</g>';
+ }
+ const ring=study.node({tag:'polygon',attrs:{...series[0].attrs,points,'vector-effect':'non-scaling-stroke'}});
+ const scaled=group('scale',radii.map(r=>String(+(r/peak).toFixed(7))),ring);
+ return group('translate',centers.map(c=>c.map(compact).join(' ')),scaled);
+}
+
 function motionSVG(drawing,study){
  if(!drawing.moving&&!drawing.tracks.length)throw TypeError('Add motion, for example move(P,1) or spin(A)');
  if(drawing.spec.readouts?.length)throw TypeError('Omit numerical readouts for script-free animation');
- const n=96,keys=new Set(),frames=[];
+ const conditionalGeometry=drawing.spec.kind==='construction'&&drawing.spec.points.some(require('./source/construction-model.js').conditional);
+ if(conditionalGeometry)study={...study,conditionalGeometry};
+ const n=conditionalGeometry?288:96,keys=new Set(),frames=[],radii=[];
+ const improved=study.depth&&!drawing.spec.legacyAnimation;
+ if(improved)study={...study,spatialLabels:true};
  for(let i=0;i<=n;i++){
-  const nodes=byKey(study.frame(i/n).nodes);
+  const frame=study.frame(i/n);
+  const nodes=byKey(frame.nodes);
+  if(improved&&frame.section)radii.push(frame.section.radius);
   for(const key of nodes.keys())keys.add(key);
   frames.push(nodes);
  }
- const content=Array.from(keys,key=>animatedNode(frames.map(f=>f.get(key)),drawing.seconds,study)).join('');
+ const content=Array.from(keys,key=>{
+  const series=frames.map(f=>f.get(key));
+  if(radii.length===frames.length&&series[0]?.tag==='polygon'&&series[0].attrs.points.split(' ').length===96){
+   const ring=ringAnimation(series,radii,drawing.seconds,study);
+   if(ring)return ring;
+  }
+  return animatedNode(series,drawing.seconds,study);
+ }).join('');
  if(!content.includes('<animate'))throw Error('Motion does not affect visible geometry');
  const svg=study.header+content+'</g></svg>';
  return svg;

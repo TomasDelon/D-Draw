@@ -1,0 +1,9 @@
+space()
+S=sphere(5)
+H=plane(2,-1,2,0)
+P=(1,3,-2)
+F=foot(P,H)
+cut(S,H).depth
+segment(P,F).tertiary
+names(P,F)
+time(6)

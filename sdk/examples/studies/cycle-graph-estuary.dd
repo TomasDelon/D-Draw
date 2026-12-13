@@ -1,0 +1,18 @@
+graph()
+id(estuary)
+title("What governs estuary oxygen?")
+layer(R,A,S)
+layer(T,H)
+layer(O)
+node(R,"River discharge")
+node(A,"Algal bloom")
+node(S,"Solar heating")
+node(T,"Tidal mixing",secondary)
+node(H,"Water temperature",tertiary)
+node(O,"Dissolved oxygen",secondary)
+R->T
+R->H
+A->O("respiration",warning,dashed,44)
+S->H
+T->O("aeration",secondary)
+H->O

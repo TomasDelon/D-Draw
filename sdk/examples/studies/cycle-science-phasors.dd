@@ -1,0 +1,20 @@
+# The second phasor is driven by the first, so their phase difference is fixed.
+O=(2,1).below
+A=on(O,2,0).primary
+Half=scale(A,.5,O).hide
+B=rotate(Half,60,O).secondary
+Sum=translate(A,O,B).tertiary
+Low=shift(O,0,-3.15).hide
+High=shift(O,0,3.15).hide
+Projected=foot(Sum,Low,High).hide
+segment(Low,High).grid
+segment(O,Projected).muted
+segment(Sum,Projected).muted.dash
+vector(O,A).primary
+vector(O,B).secondary
+vector(O,Sum).tertiary
+names(A,B,Sum)
+spin(A)
+time(4)
+lock()
+view(-4.6,5.6,-2.5,5.6)

@@ -1,0 +1,14 @@
+# θ=2πt/5. For P=(2cosθ,b sinθ), the displayed step is 0.5 s times velocity.
+# The step map has off-diagonal entries −2π/(5b) and πb/10.
+# To revise b, update the drag bounds, ellipse and these two map coefficients.
+O=(0,0).hide
+P=drag(2,0,-2,2,-1,1).ink
+Step=map(P,0,-1.2566370614359172,.3141592653589793,0).hide
+Velocity=translate(P,O,Step).secondary
+trace(P).primary
+vector(P,Velocity).secondary
+names(Velocity)
+ellipse(P,2,1)
+time(5)
+lock()
+view(-3.2,3.65,-2.35,2.35)

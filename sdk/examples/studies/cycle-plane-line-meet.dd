@@ -1,0 +1,11 @@
+A=(-4,0).hide
+B=(4,0).hide
+C=(0,1).hide
+Start=(1,0).hide
+Stop=(1,2).hide
+D=slide(Start,Stop,0)
+P=meet(A,B,C,D).secondary
+line(A,B).ink
+line(C,D).primary
+names(P)
+view(-5,5,-2,3)

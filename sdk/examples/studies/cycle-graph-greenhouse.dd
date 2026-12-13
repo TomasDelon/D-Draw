@@ -1,0 +1,13 @@
+graph()
+id(greenhouse)
+title("Greenhouse ventilation feedback")
+layer(C)
+layer(G)
+layer(S)
+node(C,"Controller",primary)
+node(G,"Vent motor",secondary)
+node(S,"Position sensor",quaternary)
+open:C->G("open pulse",primary)
+close:C->G("close pulse",warning)
+G->S
+S->C("angle reading",quaternary,solid,58)

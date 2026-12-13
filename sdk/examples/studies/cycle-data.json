@@ -1,0 +1,44 @@
+[
+  {
+    "key": "cycle-data-kiln",
+    "title": "Pottery kiln turnaround",
+    "group": "Data and statistics",
+    "description": "Compare cooldown durations in fixed bins. Move one firing across a bin edge to see the count change.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-data-canopy",
+    "title": "Shade cloth and leaf temperature",
+    "group": "Data and statistics",
+    "description": "Follow the same five trays before and after the shade cloth goes up. The Moss tray lacks its after reading.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-data-ramp",
+    "title": "Cart displacement down a ramp",
+    "group": "Data and statistics",
+    "description": "Compare measured displacements with an ordinary least-squares line. Edit the final reading to change the fit and residuals.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-data-dawn",
+    "title": "Dawn temperatures by elevation",
+    "group": "Data and statistics",
+    "description": "Compare supplied five-number summaries across three sites on a shared Celsius scale.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-data-shells",
+    "title": "Shell lengths with a long observation",
+    "group": "Data and statistics",
+    "description": "Edit the longest shell to see the mean and median respond on separate tracks.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-data-shelter",
+    "title": "Arrival times after a tide change",
+    "group": "Data and statistics",
+    "description": "Inspect the fraction of tagged birds arriving by each time. Tied observations produce a single larger jump.",
+    "mode": "animated-svg"
+  }
+]

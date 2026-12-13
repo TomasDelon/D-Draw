@@ -1,0 +1,12 @@
+panels()
+space()
+P=pyramid(4,4)
+H=plane(0,0,1,1).hide
+cut(P,H).fill
+view(30,26,1.9)
+---
+space()
+P=pyramid(4,4)
+H=plane(0,0,1,1).hide
+cut(P,H).fill
+view(130,53,1.9)

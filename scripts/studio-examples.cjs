@@ -15,7 +15,7 @@ fs.renameSync(path.join(dest,'package'),path.join(dest,'sdk'));
 fs.unlinkSync(path.join(dest,tar.filename));
 const pack=path.join(dest,'sdk');
 const {createRevision,recoverRevision,shareRevision}=require(pack);
-const {readStudy,keys,problems,studies}=require(path.join(pack,'studies.cjs'));
+const {readStudy,keys,studies}=require(path.join(pack,'studies.cjs'));
 const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const cli=(...args)=>exec(process.execPath,['sdk/generate-cli.cjs',...args]);
 exec(process.execPath,['scripts/studio-build.cjs'],sdk);
@@ -40,7 +40,7 @@ for(const theme of ['light','dark']){
    index.push({file:path.relative(dest,file),bytes:Buffer.byteLength(svg),revision:result.manifest.revisionId,sha256:hash(file)});
   }
  }
- console.log(theme,keys.length*3+problems.length,'verified editable SVGs');
+ console.log(theme,keys.length*2+studies.length,'verified editable SVGs');
 }
 const allGifs=process.argv.includes('--all-gifs');
 if(allGifs||process.argv.includes('--gif')){

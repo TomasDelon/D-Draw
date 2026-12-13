@@ -1,0 +1,30 @@
+[
+  {
+    "key": "cycle-space-perpendicular",
+    "title": "Perpendicular to a moving section",
+    "group": "Spatial geometry",
+    "description": "Follow the foot F from a fixed point P to an inclined plane as the plane cuts a sphere. Dashed arcs show the part of the section behind the sphere.",
+    "mode": "animated-svg"
+  },
+  {
+    "key": "cycle-space-cube",
+    "title": "Horizontal cube section",
+    "group": "Spatial geometry",
+    "description": "Orbit a cube and drag a horizontal cutting plane from its bottom to its top. The section keeps its square shape and area.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-space-line-plane",
+    "title": "Line and plane intersection",
+    "group": "Spatial geometry",
+    "description": "Slide a plane through a fixed line. The finite segment between A and B is highlighted whenever the intersection X lies on it.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-space-pyramid-views",
+    "title": "Two views of a pyramid section",
+    "group": "Spatial geometry",
+    "description": "Compare the same horizontal square section of a pyramid from two orthographic cameras.",
+    "mode": "static-svg"
+  }
+]

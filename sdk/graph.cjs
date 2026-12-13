@@ -1,0 +1,358 @@
+'use strict';
+
+const identifier = /^[A-Za-z0-9_]{1,32}$/;
+const roles = ['primary', 'secondary', 'tertiary', 'quaternary', 'warning', 'ink', 'muted', 'grid'];
+const sides = {top:[0,-1], right:[1,0], bottom:[0,1], left:[-1,0]};
+const width = 520;
+const height = 300;
+
+function readArgs(raw) {
+  if (!raw?.trim()) return [];
+  const tokens = /\s*("(?:[^"\\\r\n]|\\.)*"|[\w.+-]+)\s*(,|$)/y;
+  const args = [];
+  while (tokens.lastIndex < raw.length) {
+    const token = tokens.exec(raw);
+    if (!token || token[2] && tokens.lastIndex === raw.length) throw SyntaxError('Invalid graph arguments: ' + raw);
+    args.push(token[1]);
+  }
+  return args;
+}
+
+function readLabel(token, limit) {
+  if (!token?.startsWith('"')) throw SyntaxError('Expected a quoted graph label');
+  const label = JSON.parse(token);
+  if ([...label].length > limit || /[\u0000-\u001f\ud800-\udfff\ufffe\uffff]/u.test(label)) {
+    throw RangeError('Graph label must use at most ' + limit + ' printable characters');
+  }
+  return label;
+}
+
+function parseGraph(source) {
+  if (typeof source !== 'string' || source.length > 32768) throw RangeError('Graph source must be text of at most 32768 characters');
+  const statements = source.match(/"(?:[^"\\\r\n]|\\.)*"|[^";\r\n]+|[;\r\n]|"/g) ?? [];
+  const commands = [];
+  let statement = '';
+  for (const token of statements) {
+    if (/^[;\r\n]$/.test(token)) {
+      if (statement.trim()) commands.push(statement.trim());
+      statement = '';
+    } else {
+      statement += token;
+    }
+  }
+  if (statement.trim()) commands.push(statement.trim());
+  if (!/^graph\(\s*\)$/.test(commands.shift() ?? '')) throw SyntaxError('Start graph source with graph()');
+
+  const spec = {kind:'graph', id:'graph', title:'Graph', layout:'right', layers:[], nodes:[], edges:[]};
+  const known = new Set();
+  const styled = new Map();
+  const edgeIds = new Set();
+  const singletons = new Set();
+  const accepting = new Set();
+  let initial = null;
+  const checkId = id => {
+    if (!identifier.test(id ?? '')) throw SyntaxError('Expected a graph identifier');
+    return id;
+  };
+  const checkRole = role => {
+    if (!roles.includes(role)) throw RangeError('Unknown graph color role: ' + role);
+    return role;
+  };
+
+  for (const command of commands) {
+    const edge = /^(?:(\w+)\s*:\s*)?(\w+)\s*(->|--)\s*(\w+)(?:\s*\((.*)\))?$/.exec(command);
+    if (edge) {
+      const [,name,from,operator,to,options] = edge;
+      checkId(from);
+      checkId(to);
+      const directed = operator === '->';
+      const pair = directed ? [from,to] : [from,to].sort();
+      const id = name ? checkId(name) : pair.join(directed ? '-' : '--');
+      if (edgeIds.has(id)) throw RangeError('Duplicate graph edge: ' + id);
+      edgeIds.add(id);
+      const [text,role = 'muted',style = 'solid',route,...extra] = readArgs(options);
+      if (extra.length || !['solid','dashed'].includes(style)) throw SyntaxError('Invalid graph edge style');
+      const bend = route === undefined || from === to ? null : Number(route);
+      const side = from === to ? route ?? null : null;
+      if (bend !== null && (!Number.isFinite(bend) || Math.abs(bend) > 65)) throw RangeError('Edge bend must be between −65 and 65');
+      if (side && !Object.hasOwn(sides, side)) throw RangeError('Loop side must be top, right, bottom or left');
+      spec.edges.push({id,from,to,directed,label:text === undefined ? '' : readLabel(text,48),role:checkRole(role),style,bend,side});
+      if (spec.edges.length > 256) throw RangeError('Graph supports at most 256 edges');
+      continue;
+    }
+
+    const call = /^(\w+)\s*\((.*)\)$/.exec(command);
+    if (!call) throw SyntaxError('Invalid graph statement: ' + command);
+    const [,name,options] = call;
+    const args = readArgs(options);
+    if (['id','title','layout','initial'].includes(name)) {
+      if (args.length !== 1 || singletons.has(name)) throw SyntaxError('Expected one ' + name + ' declaration with one argument');
+      singletons.add(name);
+    }
+    switch (name) {
+      case 'id':
+        if (!/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(args[0])) throw SyntaxError('Graph ID must start with a letter');
+        spec.id = args[0];
+        break;
+      case 'title': spec.title = readLabel(args[0],100); break;
+      case 'layout':
+        if (!['right','up','down','compact'].includes(args[0])) throw RangeError('Graph layout must be right, up, down or compact');
+        spec.layout = args[0];
+        break;
+      case 'layer':
+        if (!args.length) throw SyntaxError('Graph layers must contain nodes');
+        for (const id of args) {
+          checkId(id);
+          if (known.has(id)) throw RangeError('Duplicate graph node: ' + id);
+          known.add(id);
+        }
+        if (known.size > 64) throw RangeError('Graph supports at most 64 nodes');
+        spec.layers.push(args);
+        break;
+      case 'initial': initial = checkId(args[0]); break;
+      case 'final':
+        if (!args.length) throw SyntaxError('Expected accepting states');
+        for (const id of args) {
+          checkId(id);
+          if (accepting.has(id)) throw RangeError('Duplicate accepting state: ' + id);
+          accepting.add(id);
+        }
+        break;
+      case 'node': {
+        const [id,text,role = 'primary',...extra] = args;
+        checkId(id);
+        if (extra.length || styled.has(id)) throw SyntaxError('Expected one node style per node');
+        styled.set(id,{label:readLabel(text,36),role:checkRole(role)});
+        break;
+      }
+      default: throw SyntaxError('Unknown graph statement: ' + name);
+    }
+  }
+
+  if (!known.size) throw RangeError('Declare at least one layer');
+  if (spec.layout === 'compact' && (spec.layers.length > 3 || spec.layers.some(layer => layer.length !== 1))) {
+    throw RangeError('Compact layout accepts up to three single-state layers');
+  }
+  const references = [...styled.keys(),...accepting,...spec.edges.flatMap(edge => [edge.from,edge.to])];
+  if (initial !== null) references.push(initial);
+  for (const id of references) if (!known.has(id)) throw RangeError('Unknown graph node: ' + id);
+  spec.nodes = [...known].map(id => ({
+    id, label:id, role:'primary', ...styled.get(id), initial:id === initial, final:accepting.has(id)
+  }));
+  return spec;
+}
+
+// Root layerPositions interpolation with fixed compact slots for later state edits.
+function layerPositions(layers, layout) {
+  const lerp = (a,b,i,n) => n === 1 ? (a+b)/2 : a+(b-a)*i/(n-1);
+  return new Map(layers.flatMap((layer,i) => layer.map((id,j) => {
+    if (layout === 'compact') return [id,[[188,153],[332,153],[449,153]][i]];
+    if (layout === 'right') return [id,[lerp(87,433,i,layers.length),lerp(61,239,j,layer.length)]];
+    const y = layout === 'up' ? lerp(251,49,i,layers.length) : lerp(49,251,i,layers.length);
+    return [id,[lerp(87,433,j,layer.length),y]];
+  })));
+}
+
+const add = (a,b,k = 1) => [a[0]+b[0]*k,a[1]+b[1]*k];
+const sub = (a,b) => add(a,b,-1);
+const normal = ([x,y]) => [-y,x];
+const unit = v => {
+  const length = Math.hypot(...v);
+  return length ? v.map(x => x/length) : [1,0];
+};
+const point = p => p.map(n => +n.toFixed(3)).join(' ');
+const escape = s => String(s).replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'})[c]);
+
+// Root network quadratic route, clipped against each painted node silhouette.
+function connect(a,b,bend) {
+  const delta = sub(b.at,a.at);
+  const n = normal(unit(delta));
+  const at = t => add(add(a.at,delta,t),n,4*bend*t*(1-t));
+  const t = firstExit(a,at);
+  const s = 1-firstExit(b,u => at(1-u));
+  const start = at(t);
+  const end = at(s);
+  const control = add(start,add(delta,n,4*bend*(1-2*t)),(s-t)/2);
+  return {d:'M'+point(start)+' Q'+point(control)+' '+point(end),end,tangent:sub(end,control),
+    labelAt:add(at(.5),n,bend < 0 ? -14 : 14), at:u => at(t+(s-t)*u)};
+}
+
+function firstExit(node, at) {
+  let lo = 0;
+  let hi = .5;
+  for (let i = 0; i < 24; i++) {
+    const t = (lo+hi)/2;
+    const [x,y] = sub(at(t),node.at);
+    const box = node.w > 0;
+    const dx = Math.max(0,Math.abs(x)-(box ? node.w/2-7 : 0));
+    const dy = Math.max(0,Math.abs(y)-(box ? node.h/2-7 : 0));
+    if (Math.hypot(dx,dy) < (box ? 7 : node.r)+1) lo = t;
+    else hi = t;
+  }
+  return hi;
+}
+
+// Root self-loop uses two cubic segments and a short apex for compact states.
+function self(node, side) {
+  const d = sides[side];
+  const n = normal(d);
+  const radius = node.w ? (d[0] ? node.w : node.h)/2 : node.r;
+  const size = 31;
+  const p = (forward,across) => add(add(node.at,d,forward),n,across);
+  const base = node.w ? radius+1 : (radius+1)*.8;
+  const spread = node.w ? ((d[0] ? node.h : node.w)*.22) : (radius+1)*.6;
+  const start = p(base,-spread);
+  const end = p(base,spread);
+  const apex = p(radius+size,0);
+  const shoulder = sign => p(radius+size,sign*21);
+  const neck = sign => p(radius+5,sign*(spread+8));
+  const cubic = (a,b,c,d,t) => add(add(add(a.map(x => x*(1-t)**3),b,3*t*(1-t)**2),c,3*t*t*(1-t)),d,t**3);
+  return {d:'M'+point(start)+' C'+point(neck(-1))+' '+point(shoulder(-1))+' '+point(apex)
+    +' C'+point(shoulder(1))+' '+point(neck(1))+' '+point(end),
+    end,tangent:sub(end,neck(1)),labelAt:p(radius+size+12,0),
+    at:t => t <= .5 ? cubic(start,neck(-1),shoulder(-1),apex,2*t)
+      : cubic(apex,shoulder(1),neck(1),end,2*t-1)};
+}
+
+function arrow(end,tangent,color) {
+  const along = unit(tangent);
+  const cross = normal(along);
+  const base = add(end,along,-8);
+  return '<polygon points="'+point(add(base,cross,3.8))+' '+point(end)+' '+point(add(base,cross,-3.8))+'" fill="'+color+'"/>';
+}
+
+function bounds(node) {
+  const [x,y] = node.at;
+  return [x,y,node.w ? node.w/2 : node.r,node.w ? node.h/2 : node.r];
+}
+
+function boxGap([x,y,w,h],[a,b,u,v]) {
+  return Math.max(Math.abs(x-a)-w-u,Math.abs(y-b)-h-v);
+}
+
+function edgeRoute(a,b,bend,obstacles) {
+  const candidates = [bend,-34,34,-53,53,-65,65];
+  for (const candidate of candidates) {
+    const route = connect(a,b,candidate);
+    const clear = Array.from({length:25},(_,i) => route.at(i/24))
+      .every(([x,y]) => obstacles.every(box => boxGap([x,y,4,4],box) >= 0));
+    if (clear) return route;
+  }
+  return connect(a,b,bend);
+}
+
+function labelPosition(p,pad,occupied,edgeSamples) {
+  let best;
+  let bestScore = -Infinity;
+  for (const [dx,dy] of [[0,0],[0,-14],[0,14],[-22,0],[22,0],[-22,-15],[22,-15],[-22,15],[22,15],[0,-28],[0,28],[0,-42],[0,42],[-24,-32],[24,-32],[-24,32],[24,32],[-44,0],[44,0],[-45,-30],[45,-30],[-45,30],[45,30]]) {
+    const x = Math.max(pad,Math.min(width-pad,p[0]+dx));
+    const y = Math.max(10,Math.min(height-10,p[1]+dy));
+    const box = [x,y,pad,9];
+    let gap = 9;
+    for (const other of occupied) gap = Math.min(gap,boxGap(box,other));
+    for (const sample of edgeSamples) gap = Math.min(gap,boxGap(box,sample));
+    const score = gap* (gap<0?5:1)-Math.hypot(x-p[0],y-p[1])*.12;
+    if (score > bestScore) {
+      bestScore = score;
+      best = box;
+    }
+  }
+  occupied.push(best);
+  return best.slice(0,2);
+}
+
+function graphRenderer(spec, colors) {
+  const positions = layerPositions(spec.layers,spec.layout);
+  const nodes = spec.nodes.map(node => {
+    const at = positions.get(node.id);
+    const length = [...node.label].length;
+    const box = spec.layout !== 'compact' && length > 3 && !node.final;
+    return {...node,at,r:22,w:box ? Math.min(148,Math.max(58,length*8+16)) : 0,h:30};
+  });
+  const byId = new Map(nodes.map(node => [node.id,node]));
+  const key = edge => [edge.from,edge.to].sort().join('/');
+  const groups = new Map();
+  for (const edge of spec.edges) {
+    const pair = key(edge);
+    if (!groups.has(pair)) groups.set(pair,[]);
+    groups.get(pair).push(edge);
+  }
+  const geometry = spec.edges.map(edge => {
+    const a = byId.get(edge.from);
+    const b = byId.get(edge.to);
+    if (a === b) {
+      const [x,y,halfW,halfH] = bounds(a);
+      const room = {top:y-halfH,right:width-x-halfW,bottom:height-y-halfH,left:x-halfW};
+      const side = edge.side ?? Object.keys(room).find(side => room[side] >= 54);
+      return self(a,side);
+    }
+    if (edge.bend !== null) return connect(a,b,edge.bend);
+    const parallel = groups.get(key(edge));
+    if (parallel.length > 1) {
+      const step = Math.min(42,130/(parallel.length-1));
+      const orientation = a.id < b.id ? 1 : -1;
+      const bend = orientation*(parallel.indexOf(edge)-(parallel.length-1)/2)*step;
+      return connect(a,b,bend);
+    }
+    return edgeRoute(a,b,0,nodes.filter(node => node !== a && node !== b).map(bounds));
+  });
+
+  const text = (value,at,size,color,extra = '') => '<text x="'+point([at[0]])+'" y="'+point([at[1]+size*.32])+
+    '" text-anchor="middle" fill="'+color+'" font-size="'+size+'" '+extra+'>'+escape(value)+'</text>';
+  const stroke = (route,color,strokeWidth,dashed) => '<path d="'+route.d+'" fill="none" stroke="'+color+
+    '" stroke-width="'+strokeWidth+'"'+(dashed?' stroke-dasharray="6 4"':'')+' stroke-linecap="round"/>';
+  const edgeBodies = spec.edges.map((edge,i) => {
+    const route = geometry[i];
+    const color = colors[edge.role];
+    return '<g id="'+spec.id+'-edge-'+escape(edge.id)+'" aria-label="'+edge.from+
+      (edge.directed ? ' to ' : ' and ')+edge.to+'">'+stroke(route,color,edge.role === 'muted' ? 1.65 : 2.2,edge.style === 'dashed')+
+      (edge.directed ? arrow(route.end,route.tangent,color) : '')+'</g>';
+  });
+  const nodeBodies = nodes.map(node => {
+    const [x,y] = node.at;
+    const color = colors[node.role];
+    const fill = ' fill="'+colors.paper+'" stroke="'+color+'" stroke-width="2"';
+    const shape = node.w
+      ? '<rect x="'+(x-node.w/2)+'" y="'+(y-node.h/2)+'" width="'+node.w+'" height="'+node.h+'" rx="7"'+fill+'/>'
+      : '<circle cx="'+x+'" cy="'+y+'" r="'+node.r+'"'+fill+'/>';
+    const ring = node.final ? '<circle cx="'+x+'" cy="'+y+'" r="17" fill="none" stroke="'+color+'" stroke-width="1.5"/>' : '';
+    let start = '';
+    if (node.initial) {
+      const extent = node.w ? node.w/2 : node.r;
+      const end = [x-extent-1,y];
+      const route = {d:'M'+point([Math.max(4,end[0]-37),y])+' L'+point(end)};
+      start = stroke(route,colors.ink,1.7,false)+arrow(end,[1,0],colors.ink);
+    }
+    const size = node.w ? 15 : 17;
+    const maxLength = (node.w || (node.final ? 34 : 44))-10;
+    const fit = [...node.label].length*size*.61 > maxLength;
+    const state = (node.initial ? ', initial' : '')+(node.final ? ', accepting' : '');
+    return '<g id="'+spec.id+'-node-'+node.id+'" aria-label="'+escape(node.label)+state+'">'+start+shape+ring+
+      text(node.label,node.at,size,colors.ink,fit?'textLength="'+maxLength+'" lengthAdjust="spacingAndGlyphs"':'')+'</g>';
+  });
+  const occupied = nodes.map(bounds);
+  const edgeSamples = geometry.flatMap(route => Array.from({length:25},(_,i) => [...route.at(i/24),1.5,1.5]));
+  const edgeLabels = spec.edges.map((edge,i) => {
+    if (!edge.label) return '';
+    const p = geometry[i].labelAt;
+    const size = 14;
+    const pad = Math.min(175,[...edge.label].length*size*.32+4);
+    const at = labelPosition(p,pad,occupied,edgeSamples);
+    const fit = ' textLength="'+(pad*2-8)+'" lengthAdjust="spacingAndGlyphs"';
+    const halo = text(edge.label,at,size,colors.paper,fit+' aria-hidden="true" stroke="'+colors.paper+
+      '" stroke-width="4" stroke-linejoin="round"');
+    return halo+text(edge.label,at,size,colors[edge.role],'id="'+spec.id+'-label-'+escape(edge.id)+'"'+fit);
+  });
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" role="img"><title>'+
+    escape(spec.title)+'</title><g font-family="system-ui, sans-serif">'+edgeBodies.join('')+nodeBodies.join('')+
+    edgeLabels.join('')+'</g></svg>';
+  const observations = {nodes:nodes.map(({r,w,h,...node}) => node),edges:spec.edges};
+  function render(format,phase = 0) {
+    if (format !== 'static-svg') throw RangeError('Graph drawings require static-svg');
+    if (!Number.isFinite(phase) || phase < 0 || phase > 1) throw RangeError('Use phase 0 to 1');
+    return {svg,observations:JSON.parse(JSON.stringify(observations)),id:spec.id,title:spec.title};
+  }
+  return {seconds:0,moving:false,render,sample:phase => render('static-svg',phase)};
+}
+
+module.exports = {parseGraph,graphRenderer};

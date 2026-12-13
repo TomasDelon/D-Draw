@@ -136,18 +136,115 @@ function interact(model,initial,project,limit,zoomable){
   e.preventDefault();render();
  };
 }
+// Keep the projection shared by previous exports byte-for-byte identical.
+// New sections and dependencies adapt the geometry before projection.
+function spatialProjection(model,state,project){
+ state={...state,h:state.h+model.offsetCenter};
+ const shift=state.h-model.startOffset;
+ const move=(at,slope)=>at.map((v,i)=>v+shift*slope[i]);
+ const points={...model.points},colors={...model.colors},paintOverrides=new Map();
+ let square;
+ const parts=model.parts.flatMap((p,i)=>{
+  if(p.gate){
+   const paint='segmentGate'+i,t=p.gate.t+shift*p.gate.slope;
+   paintOverrides.set(paint,{opacity:Number(t>=-1e-10&&t<=1+1e-10),stroke:colors[p.color||'primary']});
+   colors[paint]=paint;
+   p={...p,color:paint};
+  }
+  if(p.slope){
+   const at=move(p.at,p.slope);
+   points[p.pointName]=at;
+   return {...p,at};
+  }
+  if(p.pathSlopes)return {...p,path:p.path.map((v,i)=>move(v,p.pathSlopes[i]))};
+  if(p.square){
+   const {n}=p.plane,{h}=state,{half,height}=p.square;
+   const center=n.map(v=>v*h);
+   const u=height?half*Math.max(0,1-center[2]/height):half;
+   const vertices=[[-u,-u],[u,-u],[u,u],[-u,u]].map(([x,y])=>[x,y,center[2]]);
+   square={center,offset:h,normal:n,vertices,area:4*u*u};
+   return {...p,type:'face',path:vertices,color:p.color||'secondary'};
+  }
+  if(p.depth&&p.visible!==false){
+   const {cos,sin,acos,atan2,PI}=Math,{az,el,h}=state,{n,u,v}=p.plane;
+   const eye=[cos(az)*cos(el),sin(az)*cos(el),sin(el)];
+   const dot=(a,b)=>a.reduce((sum,x,j)=>sum+x*b[j],0);
+   const r=Math.sqrt(Math.max(0,p.r*p.r-h*h)),a=dot(u,eye),b=dot(v,eye);
+   const theta=atan2(b,a),amplitude=r*Math.hypot(a,b),centerDepth=h*dot(n,eye);
+   const split=amplitude<1e-10?(centerDepth>=0?PI:0):acos(Math.max(-1,Math.min(1,-centerDepth/amplitude)));
+   const accent=colors[p.color||'secondary'];
+   colors.sectionFill='sectionFill';
+   paintOverrides.set('sectionFill',{fill:accent,stroke:'none'});
+   const arc=(start,end,hidden)=>{
+    const color=hidden?'sectionBack':'sectionFront';
+    colors[color]=color;
+    const visible=r>0&&end-start>1e-10;
+    paintOverrides.set(color,{stroke:accent,opacity:visible?(hidden?.65:1):0});
+    const path=Array.from({length:49},(_,j)=>{
+     const t=start+(end-start)*j/48;
+     return n.map((x,k)=>x*h+r*(u[k]*cos(t)+v[k]*sin(t)));
+    });
+    return {type:'curve',path,color,dashed:hidden||p.dashed};
+   };
+   return [{...p,color:'sectionFill'},arc(theta+split,theta+2*PI-split,true),arc(theta-split,theta+split,false)];
+  }
+  return p;
+ });
+ const frame=project({...model,parts,colors},state);
+ for(const {attrs} of frame.nodes){
+  const paint=paintOverrides.get(attrs.stroke);
+  if(paint)Object.assign(attrs,paint);
+ }
+ if(square)frame.section=square;
+ else if(!frame.section&&model.section){
+  const {n,r}=model.section,{h}=state;
+  const radius=Math.sqrt(Math.max(0,r*r-h*h));
+  frame.section={center:n.map(v=>v*h),radius,offset:h,normal:n,area:Math.PI*radius*radius};
+ }
+ if(model.slide)frame.section={offset:state.h,normal:model.slide};
+ return {...frame,points};
+}
+
+// Capture the rendered state for standalone SVG consumers.
+function interactSpatial(model,initial,project,limit,zoomable,move,interact){
+ const root=document.currentScript.ownerSVGElement;
+ let observations;
+ interact(model,initial,(m,state)=>{
+  const frame=move(m,state,project);
+  const plane=frame.nodes.find(n=>n.attrs['data-plane']);
+  if(plane)frame.nodes.push({
+   tag:'polygon',
+   attrs:{points:plane.attrs.points,'data-plane':'true','data-plane-hit':'true',fill:'none',stroke:'transparent','stroke-width':12,'pointer-events':'stroke'}
+  });
+  observations={points:frame.points,...frame.section};
+  return frame;
+ },limit,zoomable);
+ root.mathDiagram={snapshot:()=>({observations:JSON.parse(JSON.stringify(observations))})};
+}
+
 function spaceRenderer(drawing,colors,zoom=true){
  const {spec,seconds}=drawing;
  const layers={sphere:0,plane:1,face:2,point:5,cut:4};
  const parts=spec.parts.slice().sort((a,b)=>(layers[a.type]??3)-(layers[b.type]??3));
  const section=parts.find(p=>p.type==='cut');
- const limit=section?.r||0;
- const initial={az:.29,el:.42,zoom:1,h:section?Math.max(-limit,Math.min(limit,section.plane.offset)):0};
+ const controller=section||spec.slide;
+ const [lo,hi]=controller?.bounds||[-(section?.r||0),section?.r||0];
+ const limit=(hi-lo)/2,offsetCenter=(lo+hi)/2;
+ const initial={az:.29,el:.42,zoom:1,h:controller?Math.max(lo,Math.min(hi,controller.plane.offset))-offsetCenter:0,...spec.view};
  // Budget for the farthest plane corner over the entire orbit.
- const size=section?92:parts.some(p=>p.type==='plane'&&p.visible!==false||p.type==='line')?108:134;
+ const size=controller?92:parts.some(p=>p.type==='plane'&&p.visible!==false||p.type==='line')?108:134;
  const model=JSON.parse(JSON.stringify({parts,extent:spec.extent,colors,size,offsets:{above:[0,-16],below:[0,16],left:[-17,0],right:[17,0]}},(_,v)=>typeof v==='number'?+v.toFixed(12):v));
  // Choose a side once, so labels follow the point continuously through rotations.
- const occupied=project(model,initial).dots;
+ const extended=parts.some(p=>p.slope||p.gate)||!!(spec.view||spec.slide||section?.square||section?.bounds||section?.depth);
+ if(extended){
+  model.startOffset=controller?.plane.offset||0;
+  model.offsetCenter=offsetCenter;
+  model.points=spec.observations.points;
+  if(section)model.section={n:section.plane.n,r:section.r};
+  if(spec.slide)model.slide=spec.slide.plane.n;
+ }
+ const capture=extended?(state=>spatialProjection(model,state,project)):(state=>project(model,state));
+ const occupied=capture(initial).dots;
  let i=0;
  for(const p of model.parts){
   if(p.type!=='point'||p.visible===false)continue;
@@ -169,21 +266,28 @@ function spaceRenderer(drawing,colors,zoom=true){
   if(!Number.isFinite(t)||t<0||t>1)throw RangeError('Use phase 0 to 1');
   const state={...initial};
   if(t>0&&t<1){
-   if(section)state.h=limit*Math.cos(Math.acos(initial.h/limit)+2*Math.PI*t);
+   if(controller)state.h=limit*Math.cos(Math.acos(initial.h/limit)+2*Math.PI*t);
    else state.az+=2*Math.PI*t;
   }
-  return project(model,state);
+  return capture(state);
  }
  const title='Spatial construction',id='spatial-drawing';
  function render(format,phase=0){
   const live=format==='interactive-svg';
   const header='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 360" role="'+(live?'group" tabindex="0" style="touch-action:none;cursor:grab':'img')+'"><title>'+title+'</title><g>';
-  const {nodes,section:values}=frame(phase);
-  const observations={...spec.observations,...values};
+  const {nodes,section:values,points}=frame(phase);
+  const observations={...spec.observations,...values,...(points?{points}:{})};
   if(format==='animated-svg')return {id,title,observations,svg:motionSVG({moving:true,spec,seconds},{header,frame,node,attrs,escape,depth:true})};
+  const plane=live&&extended&&nodes.find(n=>n.attrs['data-plane']);
+  const hit=plane?'<polygon data-plane="true" data-plane-hit="true" fill="none" stroke="transparent" stroke-width="12" pointer-events="stroke" points="'+plane.attrs.points+'"/>':'';
   const body=nodes.map(n=>node(n).replace(/^<polygon /,n.attrs['data-plane']?'<polygon data-plane="true" ':'<polygon ')).join('');
-  const script=live?'<script>'+cdata(';('+interact+')('+json(model)+','+json(initial)+','+project+','+limit+','+zoom+')')+'</script>':'';
-  return {id,title,observations,svg:header+body+'</g>'+script+'</svg>'};
+  let script='';
+  if(live){
+   const args=json(model)+','+json(initial)+','+project+','+limit+','+zoom;
+   const setup=extended?'('+interactSpatial+')('+args+','+spatialProjection+','+interact+')':'('+interact+')('+args+')';
+   script='<script>'+cdata(';'+setup)+'</script>';
+  }
+  return {id,title,observations,svg:header+body+hit+'</g>'+script+'</svg>'};
  }
  return {render,seconds,moving:true,sample:t=>render('static-svg',t)};
 }

@@ -1,0 +1,47 @@
+# Data and statistics
+
+Start with `data()`, then declare one chart. Write one call per line. A blank
+line or a line beginning with `#` is ignored. Arguments use JSON numbers and
+double-quoted strings. Use `null` for a missing reading. A missing reading is
+never plotted as zero. Keep the .dd source to edit individual readings.
+
+```text
+data()
+histogram()
+title("Cooldown time")
+x("Cooldown", "min", 10, 40)
+bins(10, 20, 30, 40)
+values(12, 16, 20, 21, 28, 32, 40, null)
+```
+
+- `title("Title")` sets the SVG title.
+- `x("Label", "unit", min, max)` and `y("Label", "unit", min, max)`
+  declare linear scales. Use a short unit string such as `"s"`, `"°C"`, or
+  `"unitless"`. Values outside the declared range produce an error.
+- `histogram()` takes an x scale, `bins(edge, ...)`, and `values(value, ...)`.
+  Supply edges from the x minimum to its maximum. Each bin includes its lower
+  edge. Only the last bin includes its upper edge. Height is the integer
+  frequency count, including with unequal-width bins.
+- `paired()` takes a y scale and one `row("Subject", before, after)` per
+  subject. Both columns use the same scale. Incomplete pairs keep the observed
+  marker, identify missing readings, and contribute no difference.
+- `scatter()` takes both scales and one `row(x, y)` per observation.
+  `fit("least-squares")` adds a line and vertical residuals. The fit uses
+  complete pairs and requires two distinct x values. The plot clips the line
+  and residuals to the declared scales.
+- `box()` takes an x scale and one
+  `row("Group", minimum, q1, median, q3, maximum)` per supplied
+  five-number summary. Values must be complete and ordered.
+- `dots()` takes an x scale and `values(value, ...)`. Repeated values stack.
+  The mean and median have separate tracks.
+- `cdf()` takes an x scale and `values(value, ...)` with at least one numeric
+  value. Each closed marker includes all observations at that x. The open
+  marker shows the previous probability. Add `sweep(3, 1)` to move the probe
+  across the domain for three seconds, hold for one second, and repeat in
+  animated SVG. Movement uses SVG animation without JavaScript and the
+  probability coordinate jumps discretely at observed values.
+
+All charts support static SVG. A CDF with a sweep also supports animated SVG.
+The compact module accepts up to 512 observations, 40 bins, or 12 named rows,
+depending on the chart. The surrounding compiler may apply a shorter source
+limit. See the editable `cycle-data-*.dd` studies for complete examples.

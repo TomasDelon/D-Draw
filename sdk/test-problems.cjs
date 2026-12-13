@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const engine=require('playwright')[process.env.STUDIO_BROWSER||'chromium'];
-const {problems,readStudy}=require('./studies.cjs');
+const {cycle,problems,readStudy}=require('./studies.cjs');
 const {createRevision,recoverRevision}=require('./revision.cjs');
 async function run(){
  const browser=await engine.launch({executablePath:engine.name()==='chromium'?process.env.CHROMIUM_PATH:undefined});
@@ -14,7 +14,7 @@ async function run(){
   await page.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort()});
   await page.goto(pathToFileURL(path.resolve(__dirname,'output/studio/index.html')).href);
   let count=0;
-  for(const {key,mode} of problems){
+  for(const {key,mode} of [...cycle,...problems]){
    const source=readStudy(key);
    const modes=source.startsWith('space()')?['static-svg','interactive-svg','animated-svg']:[mode];
    for(const format of modes)for(const theme of ['light','dark']){

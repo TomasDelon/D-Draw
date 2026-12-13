@@ -1,0 +1,6 @@
+# The curve control is restricted to [-2,2]. Playback sweeps the same interval.
+# Stationary points are (-1,2) and (1,-2); the inflection is (0,0).
+# The compact tangent study cannot overlay named stationary-point markers.
+tangent([0,-3,0,1],-2)
+domain(-2,2)
+move(P,2)

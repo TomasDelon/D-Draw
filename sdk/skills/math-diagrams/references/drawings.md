@@ -32,6 +32,7 @@ Use one drawing family per file. Write commands on separate lines or separate th
 | Fixed or draggable | `A=(0,0)`, `P=drag(1,2)`, `P=drag(1,2,-3,3,0,4)`. The short box extends 1.5 units in each direction. |
 | Circle or annulus | `P=on(A,2,30)`, `P=ring(A,2,30,1,3)`. Fixed center, initial radius, degrees and optional lower and upper radii. |
 | Derived points | `M=mid(A,B)`, `T=mix(A,B,.25)`, `H=foot(P,A,B)`, `G=centroid(A,B,C)`, `S=sum(A,B)`, `D=diff(A,B)`. Sum and difference use position vectors. |
+| Intersections | `P=meet(A,B,C,D)` intersects two infinite lines. `P=intersectLine(A,B,O,3,-1)` intersects an infinite line and a circle. `P=intersect(O,3,Q,2,1)` intersects two circles. |
 | Transformations | `Q=reflect(P,A,B)`, `Q=inverse(P,O,2)`, `Q=rotate(P,60,O)`, `Q=scale(P,2,O)`, `Q=shift(P,1,2)`, `Q=map(P,1,.5,0,1,0,0)`. The matrix is row-major with optional translation. Rotation and scaling default to the origin. |
 | Geometry | `segment(A,B)`, `line(A,B)`, `vector(A,B)`, `circle(O,2)`, `polygon(A,B,C).fill`, `right(A,H,C)`. Place the right-angle marker at H only if the underlying geometry warrants it. |
 | Style and viewport | `.primary`, `.secondary`, `.tertiary`, `.quaternary`, `.ink`, `.muted`, `.grid`, `.warning`. Shapes accept `.dash`. Circles and polygons accept `.fill`. Points accept `.hide` and label sides `.above`, `.below`, `.left`, `.right`. Use `labels(A,B)`, `axes()`, `view(-4,4,-3,3)`. Check moving derived points at the extremes. |
@@ -39,6 +40,16 @@ Use one drawing family per file. Write commands on separate lines or separate th
 | Calculus | Start with `tangent(sin,0)`, `normal([0,0,.5],1)` or `secant(cos,-1,1)`. Use sin, cos or coefficients starting with the constant term. Add `domain(-2,2)`, `equation()`, `read(x,slope)` or `move(P,1)`. A secant also has Q. Inputs to the trig functions are radians. |
 | Projection | `project(3,4,1,0)` gives vector and line direction. Optionally add `move(direction,45)` in degrees or `read(length,projection)`. |
 | Space | Use a single [section expression](sections.md), such as `cut(cone(2),-.5).radius`. |
+
+### Moving intersections and projections
+
+`L=intersectLine(A,B,O,3,-1)` selects the earlier intersection along the direction from A to B. `R=intersectLine(A,B,O,3,1)` selects the later one. For a line moving horizontally with A to the left of B, those are the left and right branches. Circle–circle intersection `intersect(O,3,Q,2,1)` selects the branch to the left of the directed line O to Q. Use `-1` for the other branch. Both branches reach the same point at tangency.
+
+Moving intersections disappear on disjoint or degenerate inputs. A moving line intersection also disappears when it leaves `view()`. Its label reports a collapsed line, parallel lines, coincident lines, or an intersection outside the view. Samples return `null` for absent intersection points and an `intersections` map with their statuses. Shapes that reference an absent point disappear until it returns. Use a segment between two circle intersections to draw a common chord. Conditional intersections can define shapes, while point operations, numerical readouts and traces require points throughout the domain. Script-free playback interpolates at 288 intervals per loop for these studies, with visibility changing at the sampled times.
+
+`F=foot(P,A,B)` projects onto the infinite line through A and B. The endpoints can move over separated domains or translate together, for example `B=shift(A,1,1)`. If the construction cannot establish that the endpoints stay distinct, it reports that the projection line may collapse.
+
+Try `studies cycle-plane-line-circle` for a bounded slider, `studies cycle-plane-line-meet` for a rotating line, or `studies cycle-plane-common-chord` for a loop.
 
 ## Motion and delivery
 
@@ -65,3 +76,10 @@ Use one drawing family per file. Write commands on separate lines or separate th
 - `triangle(A,B,C)` is a polygon. `bezier(A,B,C)` samples a quadratic with three fixed controls. `plot(sin,0,12.56637)`, `plot(cos,-3,3)` and `plot(decay,0,4)` plot sine, cosine and exp(−x) using 256 intervals. Add `axes()` if wanted. Use a static format for fixed geometry.
 - Give a shape a name for later edits, e.g. `edge=segment(A,B)`. Append `style(edge,secondary)`, `hide(edge)`, `show(edge)` or `label(A,Peak)`. Use a short identifier for label text. Point visibility is independent of geometry. Editing an earlier definition recalculates the entire graph.
 - For spatial work see [space](space.md). The editor and CLI share the same bounded grammar.
+
+
+## Compare related figures
+
+Use `panels()` followed by two to four independent drawings. Start each drawing on a fresh line. Separate them with a line containing only `---`. The output is a static SVG with an independent namespace for each panel and a shared palette. Each drawing uses its own coordinates and control values. To change one panel, use a unique replacement. For repeated values change the relevant source lines together. Inspect the panel observations with `sample`.
+
+For compact directed or undirected graphs and state machines use [graphs](graph.md). For explicit measurements and units use [data](data.md). Keep a copy of the source and verify the numerical observations after an edit.

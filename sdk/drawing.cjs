@@ -65,22 +65,26 @@ function study(command){
 }
 
 function expandDrawing(source){
+ const figure=require('./figure.cjs').parseFigure(source);
+ if(figure)return figure;
  if(typeof source==='string'&&source.startsWith('space()'))return require('./space-model.cjs').spatialModel(source,{parseStatement,number,arity,style,identifier,reserved});
  check(typeof source==='string'&&source.length<=8192,'Drawing source must be at most 8192 characters');
  const points=[],shapes=[],readouts=[],tracks=[],traces=[],by=new Map();
  const plots=[],names=new Set(),objects=new Map();
  let locked=false,fit=false,spec,viewport,seconds=6,coordinates='geometry',count=0,internal=0;
  const ref=id=>{check(by.has(id),'Unknown point '+id+' (define it first)');return id};
- function fixed(id){
-  const n=by.get(ref(id));
-  if(n.type==='fixed')return n.at;
-  // Dependencies are topologically ordered, including internal affine helpers.
+ function movingPoints(){
   const moving=new Set();
   for(const p of points){
    const refs=[p.point,p.center,...p.points||[],...p.line||[]];
-   if(p.type==='free'||refs.some(k=>moving.has(k)))moving.add(p.id);
+   if(p.type==='free'||math.conditional(p)||refs.some(k=>moving.has(k)))moving.add(p.id);
   }
-  check(!moving.has(id),id+' must be a fixed center');
+  return moving;
+ }
+ function fixed(id){
+  const n=by.get(ref(id));
+  if(n.type==='fixed')return n.at;
+  check(!movingPoints().has(id),id+' must be a fixed center');
   return math.evaluate({points},math.initial({points,groups:[]}))[id];
  }
  function add(id,data,attrs={}){
@@ -104,13 +108,22 @@ function expandDrawing(source){
   const [a,b,d]=args;
   switch(op){
    case 'point':arity(c,2);return {type:'fixed',at:args.map(number)};
-   case 'meet':case 'circum':{
-    arity(c,op==='meet'?4:3);
-    return {type:'fixed',at:require('./euclid.cjs')[op](...args.map(fixed))};
+   case 'meet':{
+    arity(c,4);const ids=args.map(ref),moving=movingPoints();
+    if(ids.some(id=>moving.has(id)))return {type:'meet',points:ids};
+    return {type:'fixed',at:require('./euclid.cjs').meet(...ids.map(fixed))};
    }
+   case 'circum':arity(c,3);return {type:'fixed',at:require('./euclid.cjs').circum(...args.map(fixed))};
    case 'intersect':{
     arity(c,5);
-    return {type:'fixed',at:require('./euclid.cjs').intersect(fixed(a),number(b),fixed(d),number(args[3]),number(args[4]))};
+    const centers=[ref(a),ref(d)],radii=[number(b),number(args[3])],side=number(args[4]);
+    const moving=movingPoints();
+    if(centers.some(id=>moving.has(id)))return {type:'circle-intersection',points:centers,radii,side};
+    return {type:'fixed',at:require('./euclid.cjs').intersect(fixed(a),radii[0],fixed(d),radii[1],side)};
+   }
+   case 'intersectLine':{
+    arity(c,5);
+    return {type:'line-circle-intersection',points:[ref(a),ref(b),ref(d)],radii:[number(args[3])],side:number(args[4])};
    }
    case 'ortho':arity(c,3);fixed(a);fixed(b);return {type:'orthocenter',points:args.map(ref)};
    case 'slide':{
@@ -228,7 +241,12 @@ function expandDrawing(source){
    if(id)objects.set(id,shapes.at(-1));
    return;
   }
-  if(id){add(id,point(c),style(mods,true));return}
+  if(id){
+   check(!args.some(value=>by.has(value)&&math.conditional(by.get(value))),'A conditional intersection cannot define another point');
+   const data=point(c),attrs=style(mods,true);
+   if(data.side!==undefined&&!attrs.labelSide)attrs.labelSide=data.side===1?'above':'below';
+   add(id,data,attrs);return;
+  }
   if(op==='plot'||op==='bezier'){
    arity(c,3);
    const attrs=style(mods,false);
@@ -255,6 +273,7 @@ function expandDrawing(source){
    const attrs=style(mods,false);
    check(!attrs.fill,'Traces do not support fill');
    check(traces.length<4,'At most four traces');
+   check(!math.conditional(by.get(ref(a))),'A conditional intersection cannot define a trace');
    traces.push({point:ref(a),color:attrs.color||'muted',dashed:!!attrs.dashed});return;
   }
   if(op==='path'||op==='vectors'){
@@ -338,7 +357,7 @@ function expandDrawing(source){
 // Fit actual initial geometry, declared drag domains and circles. Keep equal scale.
 function autoView(points,shapes,coordinates,plots=[]){
  const locations=math.evaluate({points},math.initial({points,groups:[]}));
- const samples=points.filter(p=>!p.id.startsWith('aux-')).map(p=>locations[p.id]);
+ const samples=points.filter(p=>!p.id.startsWith('aux-')&&p.type!=='meet').map(p=>locations[p.id]).filter(Boolean);
  for(const plot of plots)samples.push(...plot.samples);
  if(coordinates==='cartesian')samples.push([0,0]);
  function include(center,r){
@@ -349,7 +368,7 @@ function autoView(points,shapes,coordinates,plots=[]){
   else if(d.type==='box')samples.push([d.x[0],d.y[0]],[d.x[1],d.y[1]]);
   else include(d.center,d.radius??d.max);
  }
- for(const s of shapes)if(s.type==='circle')include(locations[s.center],s.radius);
+ for(const s of shapes)if(s.type==='circle'&&locations[s.center])include(locations[s.center],s.radius);
  for(const p of points)if(p.bounds){
   const radii=shapes.filter(s=>s.type==='circle'&&s.center===p.id).map(s=>s.radius);
   const endpoint=shapes.some(s=>s.type!=='line'&&s.points?.includes(p.id));

@@ -1,0 +1,17 @@
+# The intercept determines the zero and both signed triangular lobes.
+Intercept=(0,-1).hide
+Left=shift(Intercept,-1,-1).hide
+Right=shift(Intercept,3,3).hide
+Zero=map(Intercept,0,-1,0,0).hide
+L=(-1,0).hide
+R=(3,0).hide
+Negative=mid(Left,L).left
+Positive=mid(Right,R).right
+A=(-1.8,0).hide
+B=(4.1,0).hide
+polygon(L,Left,Zero).secondary.fill.dash
+polygon(Zero,R,Right).primary.fill
+vector(A,B).ink
+segment(Left,Right).ink
+labels(Negative,Positive)
+view(-2.7,4.5,-2.7,3.6)

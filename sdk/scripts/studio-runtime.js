@@ -28,7 +28,7 @@ const dd=(()=>{
    return {...captureStudy(demo,params),observations:demo.observe(params)};
   };
  }
- function render(input,format,theme,phase=0){
+ function render(input,format,theme,phase=0,legacyOutput=false){
   if(!['static-svg','animated-svg','interactive-svg'].includes(format)||!['light','dark'].includes(theme))throw Error('Unknown output settings');
   const {design,programs}=data.themes[theme];
   if(input.startsWith('cut(')){
@@ -36,7 +36,10 @@ const dd=(()=>{
    return {...cutSVG(cut,{format,theme,profile:design}),observations};
   }
   const drawing=expandDrawing(input);
-  if(drawing.spec.kind==='space')return __load('sdk/space-svg.cjs').spaceRenderer(drawing,design.palette[theme],design.interaction.zoom).render(format,phase);
+  if(legacyOutput&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
+  const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design.palette[theme],design.interaction.zoom,
+   source=>render(source,'static-svg',theme));
+  if(renderer)return renderer.render(format,phase);
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format!=='interactive-svg',true);
   stabilizeSamples(spec);
@@ -51,8 +54,9 @@ const dd=(()=>{
   else{
    const poster=nodes.map(node).join('')+formulaPoster(rows,640,360,design.colors,17,design);
    const [start,end]=programs[spec.traces?'trace':kind];
-   let program=kind==='construction'&&!spec.stableLabels?__load('sdk/layout-drawing.cjs').legacyProgram(start):start;
+   let program=kind==='construction'?__load('sdk/layout-drawing.cjs').legacyProgram(start,spec):start;
    if(kind==='construction')program=__load('sdk/layout-drawing.cjs').modelProgram(program,spec);
+   if(legacyOutput)program=program.replaceAll('art.getScreenCTM()', 'svg.getScreenCTM()');
    let suffix=end;
    if(drawing.locked&&format==='interactive-svg'){
     const marker='\n;\nfunction quantityRanges';
@@ -111,8 +115,9 @@ const dd=(()=>{
    throw Error('Use the SDK to recover custom settings and export .dd source.');
   const result=render(input,format,theme);
   const compressed=format==='interactive-svg'&&!input.startsWith('space()')&&!input.startsWith('cut(')&&options.compress!==false;
+  const matches=svg=>compressed?matchesCompressed(artifact,svg):svg===artifact;
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
-     !(compressed?await matchesCompressed(artifact,result.svg):result.svg===artifact))
+     !await matches(result.svg)&&!(['interactive-svg','animated-svg'].includes(format)&&await matches(render(input,format,theme,0,true).svg)))
    throw Error('Cannot reproduce this SVG. Preserve it and verify with the original SDK.');
   return {input,format,theme,revisionId};
  }

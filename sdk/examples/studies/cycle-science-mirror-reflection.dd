@@ -1,0 +1,32 @@
+# Rotate the mirror by editing U. R is the source reflected across the normal.
+# Matching theta labels mark the angles from the normal. Quadratic accent arcs
+# are symmetric within the two sectors, with endpoints equidistant from P.
+P=(0,0).below
+E=(1,0).hide
+U=rotate(E,0,P).hide
+L=scale(U,-5.7,P).hide
+M=scale(U,5.7,P).hide
+V=rotate(U,90,P).hide
+N=scale(V,3.8,P).muted.left
+S=(-3,4).primary
+R=reflect(S,P,N).secondary
+I=scale(S,.24,P).hide
+J=scale(R,.24,P).hide
+K=scale(V,1.2,P).hide
+C=mid(I,K).hide
+D=mid(J,K).hide
+E1=scale(C,1.22,P).hide
+E2=scale(D,1.22,P).hide
+T1=scale(C,1.04,P).left
+T2=scale(D,1.27,P).right
+segment(L,M).ink
+segment(P,N).muted.dash
+bezier(I,E1,K).primary
+bezier(K,E2,J).secondary
+vector(S,P).primary
+vector(P,R).secondary
+label(T1,theta)
+label(T2,theta)
+label(N,Normal)
+labels(P)
+view(-6.3,6.3,-2.5,5)

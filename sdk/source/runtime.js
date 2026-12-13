@@ -27,7 +27,7 @@ function mountStudy(demo,stored,host={}){
  svg.append(staticArt,art,fx,focus);stage.replaceChildren(svg,...(tip?[tip]:[]));
  let focusMode='idle',moveFrame=0,pendingMove=null;
  const semanticFocus=presentation.focusTimer((k,d,m)=>{key=k;deepKey=d;focusMode=m;inform(k)});
- const pos=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());return [p.x,p.y]};
+ const pos=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(art.getScreenCTM().inverse());return [p.x,p.y]};
  function bound(v){
   const z=clamp(v.z,1,4);
   return {...v,z,x:clamp(v.x,320/z,640-320/z),y:clamp(v.y,180/z,360-180/z)};
@@ -35,7 +35,7 @@ function mountStudy(demo,stored,host={}){
  function hide(){clearTimeout(delay);if(tip)tip.hidden=true}
  function inform(k){
   key=k||'';
-  const dragging=!!active,screenScale=svg.getScreenCTM()?.a||1;
+  const dragging=!!active,screenScale=art.getScreenCTM()?.a||1;
   svg.toggleAttribute('data-md-dragging',dragging);
   for(const n of svg.querySelectorAll('[data-link], .md-structure')){
    if(n.hasAttribute('data-md-exiting'))continue;
@@ -54,7 +54,7 @@ function mountStudy(demo,stored,host={}){
  }
  function stop(){marker='';hovered=false;hoverPoint=null;activeTarget=null;highlight('','');inform('');svg.style.cursor=demo.orbit||view.z>1?'grab':'default'}
  function hit(p,touch){
-  const unit=1/(svg.getScreenCTM()?.a||1);
+  const unit=1/(art.getScreenCTM()?.a||1);
   let nearest,score=Infinity;
   for(const t of targets){
    if(!t.move&&!t.click&&!links[t.key])continue;
@@ -213,7 +213,7 @@ function mountStudy(demo,stored,host={}){
   }else{
    if(!active.moved&&dist(from,coords(e))<(e.pointerType==='touch'?6:3))return;
    active.moved=true;marker='';alt=e.altKey;snapIndex=0;
-   const unit=1/(Math.abs(svg.getScreenCTM()?.a)||1)*base.z,dx=(e.clientX-from[0])*unit,dy=(e.clientY-from[1])*unit;
+   const unit=1/(Math.abs(art.getScreenCTM()?.a)||1)*base.z,dx=(e.clientX-from[0])*unit,dy=(e.clientY-from[1])*unit;
    if(t?.move){
     const [u,v]=t.handle?t.pts[0]:start;
     patch(t.move([u+dx/base.z,v+dy/base.z],t.handle?t.pts[0]:start,base.p));

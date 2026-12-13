@@ -23,9 +23,17 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
  const claim=v=>{v=id(v);check(!names.has(v)&&v!=='none'&&v!=='reveal','Duplicate or reserved ID '+v);names.add(v);return v};
  const point=k=>{check(by.has(k),'Point dependency must be defined earlier: '+k);return by.get(k)};
  const refs=(a,n,m=n)=>arr(a,n,m,'point references').map(k=>point(k));
+ const translation=n=>{
+  let offset=[0,0];
+  while(n.type==='affine'&&n.matrix[0][0]===1&&n.matrix[0][1]===0&&n.matrix[1][0]===0&&n.matrix[1][1]===1){
+   offset=M.add(offset,n.offset);
+   n=point(n.point);
+  }
+  return {anchor:n.id,offset};
+ };
  const points=arr(s.points,1,48,'points').map(located(n=>{
   const common=['id','type','label','color','labelSide','visible'];
-  const allowed={fixed:['at'],free:['initial','domain','snap'],orthocenter:['points'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset']};
+  const allowed={fixed:['at'],free:['initial','domain','snap'],orthocenter:['points'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset'],meet:['points'],'line-circle-intersection':['points','radii','side'],'circle-intersection':['points','radii','side']};
   check(Object.hasOwn(allowed,n?.type),'Unsupported point operator');record(n,[...common,...allowed[n.type]],'point');
   const key=claim(n.id),label=n.label===null?null:text(n.label??key,'point label',24),labelSide=n.labelSide??'above';check(['above','below','left','right'].includes(labelSide),'Invalid label side');
   check(n.visible===undefined||typeof n.visible==='boolean','Invalid point visibility');
@@ -66,10 +74,30 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
    const h=intMul([Math.min(...xs),Math.max(...xs)],[1/y[1],1/y[0]]);
    o.points=n.points.slice();
    o.bounds=a.bounds.map((r,i)=>intAdd(r,intAdd(intMul(x,[u[i],u[i]]),intMul(h,[v[i],v[i]]))));
+  }else if(M.conditional(n)){
+   dependencies=refs(n.points,n.type==='meet'?4:n.type==='line-circle-intersection'?3:2);
+   o.points=n.points.slice();
+   if(n.type==='meet'){
+    o.window=[viewport.x,viewport.y];
+    o.bounds=o.window;
+   }else{
+    const lineCircle=n.type==='line-circle-intersection';
+    const count=lineCircle?1:2;
+    o.radii=arr(n.radii,count,count,'intersection radii').map(r=>num(r,'radius'));
+    check(o.radii.every(r=>r>0),'Expected positive radii');
+    check(n.side===1||n.side===-1,'Select intersection side 1 or -1');
+    o.side=n.side;
+    o.bounds=dependencies[lineCircle?2:0].bounds.map(range=>intAdd(range,[-o.radii[0],o.radii[0]]));
+   }
   }else if(n.type==='midpoint'){dependencies=refs(n.points,2);o.points=n.points.slice();o.bounds=dependencies[0].bounds.map((r,i)=>intMul(intAdd(r,dependencies[1].bounds[i]),[.5,.5]))}
   else if(n.type==='projection'){
    const p=point(n.point),[a,b]=refs(n.line,2);dependencies=[p,a,b];o.point=n.point;o.line=n.line.slice();
-   check(distanceMin(a.bounds,b.bounds)>.0001,'Projection line may collapse; use separated point domains');const D=distanceMax(a.bounds,p.bounds);
+   const distance=distanceMin(a.bounds,b.bounds);
+   if(distance<=.0001){
+    const from=translation(a),to=translation(b);
+    check(from.anchor===to.anchor&&M.norm(M.sub(from.offset,to.offset))>.0001,'Projection line may collapse; use separated point domains');
+   }
+   const D=distanceMax(a.bounds,p.bounds);
    o.bounds=a.bounds.map(r=>intAdd(r,[-D,D]));
    if(tight&&a.type==='fixed'&&b.type==='fixed'){
     // Orthogonal projection onto a fixed line is affine. Extremes occur at box corners.
@@ -85,6 +113,7 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
   }else if(n.type==='affine'){
    const p=point(n.point);dependencies=[p];o.point=n.point;o.matrix=arr(n.matrix,2,2,'matrix').map(v=>pair(v));o.offset=pair(n.offset??[0,0]);o.bounds=o.matrix.map((row,i)=>intAdd(row.reduce((r,k,j)=>intAdd(r,intMul([k,k],p.bounds[j])),[0,0]),[o.offset[i],o.offset[i]]));
   }
+  check(!dependencies.some(M.conditional),'A conditional intersection cannot define another point');
   if(dependencies.length)o.dependencies=[...new Set(dependencies.flatMap(p=>p.dependencies))];
   check(o.bounds.flat().every(v=>Number.isFinite(v)&&Math.abs(v)<1e5),'Unbounded point '+key);by.set(key,o);return o;
  }));
@@ -108,8 +137,9 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
  const readouts=arr(s.readouts??[],0,8,'readouts').map(located((q,i)=>{
   record(q,['kind','point','points','label','link','signed','decimals'],'readout');check(['x','y','distance','distanceProduct','dot','area','angle'].includes(q.kind),'Unsupported readout');
   let bounds,kind=q.kind,precision='lengths';
-  if(kind==='x'||kind==='y'){check(!('points'in q),'Unexpected readout points');bounds=point(q.point).bounds[kind==='x'?0:1];precision='coordinates'}
+  if(kind==='x'||kind==='y'){check(!('points'in q),'Unexpected readout points');check(!M.conditional(point(q.point)),'A conditional intersection cannot define a readout');bounds=point(q.point).bounds[kind==='x'?0:1];precision='coordinates'}
   else{check(!('point'in q),'Unexpected readout point');const n={distance:2,distanceProduct:3,dot:4,area:3,angle:3}[kind],ps=refs(q.points,n,kind==='area'?12:n),b=ps.map(p=>p.bounds);
+   check(!ps.some(M.conditional),'A conditional intersection cannot define a readout');
    if(kind==='distance')bounds=[distanceMin(...b),distanceMax(...b)];
    if(kind==='distanceProduct'){let hi=distanceMax(b[0],b[1])*distanceMax(b[0],b[2]);bounds=[0,hi];const center=ps[0],a=ps[1],c=ps[2],v=a.type==='inversion'?a:c.type==='inversion'?c:null;if(v&&v.center===center.id&&v.point===(v===a?c.id:a.id))bounds=[v.radius**2,v.radius**2]}
    if(kind==='dot'){bounds=[0,0];for(let j=0;j<2;j++)bounds=intAdd(bounds,intMul(intSub(b[1][j],b[0][j]),intSub(b[3][j],b[2][j])))}
@@ -121,7 +151,7 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
   return {id:'quantity-'+i,kind,point:q.point,points:q.points,label:text(q.label,'readout label',30),link:q.link,signed:!!q.signed,decimals,range:bounds,precision};
  }));
  const spec={id:name,title,viewport,coordinates,points,shapes,groups:[...groups],readouts,presets:[]},initial=M.initial(spec);
- const vals=M.evaluate(spec,initial);for(const p of points)if(p.visible)check(vals[p.id].every((v,i)=>v>=viewport[i?'y':'x'][0]&&v<=viewport[i?'y':'x'][1]),'Initial point outside viewport: '+p.id);
+ const vals=M.evaluate(spec,initial);for(const p of points)if(p.visible&&vals[p.id])check(vals[p.id].every((v,i)=>v>=viewport[i?'y':'x'][0]&&v<=viewport[i?'y':'x'][1]),'Initial point outside viewport: '+p.id);
  if(s.stableLabels!==undefined){
   check(typeof s.stableLabels==='boolean','Expected a boolean for stableLabels');
   if(s.stableLabels)spec.stableLabels=true;

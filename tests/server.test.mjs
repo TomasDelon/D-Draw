@@ -48,6 +48,11 @@ test('MCP client discovers, adjusts and exports real diagrams via stdio', { time
   assert.equal(values.points.H[1],-1);
   const {recoverRevision} = await import('../sdk/revision.cjs');
   assert.ok(keys.includes('case-47'));
+  const best = JSON.parse((await first('get_study',{best:'case-47'})).text);
+  assert.equal(best.key,'case-47');
+  assert.equal(best.mode,'interactive-svg');
+  assert.match(best.source,/cut\(S,H\)/);
+  assert.equal((await call('get_study',{best:'case-47',key:'altitude'})).isError,true);
   const oblique = (await first('get_study',{key:'case-47'})).text;
   const section = JSON.parse((await first('draw_study',{source:oblique,format:'values'})).text);
   assert.deepEqual(section.normal,[0,.6,.8]);

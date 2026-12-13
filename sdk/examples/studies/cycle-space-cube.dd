@@ -1,0 +1,5 @@
+space()
+C=cube(4)
+H=plane(0,0,1,0)
+cut(C,H).fill
+view(30,22)

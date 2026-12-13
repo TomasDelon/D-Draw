@@ -1,0 +1,72 @@
+[
+  {
+    "key": "cycle-science-cubic-tangent",
+    "title": "Changing tangent on a cubic",
+    "group": "Calculus",
+    "description": "Drag the point along y = x³ − 3x on [−2, 2] to follow the changing tangent. The source identifies the stationary points and inflection.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-science-sine-tangent",
+    "title": "Tangent through a sine cycle",
+    "group": "Calculus",
+    "description": "Follow a tangent as its contact point sweeps from 2π to 0 and back over six seconds.",
+    "mode": "animated-svg"
+  },
+  {
+    "key": "cycle-science-signed-integral",
+    "title": "Positive and negative integral lobes",
+    "group": "Calculus",
+    "description": "Compare the signed lobes of y = x − 1 on [−1, 3]. Their areas cancel.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-science-ellipse-velocity",
+    "title": "Velocity along an ellipse",
+    "group": "Calculus",
+    "description": "A particle makes one circuit of an ellipse in five seconds. Its tangent arrow shows the instantaneous velocity at a scale of half a second.",
+    "mode": "animated-svg"
+  },
+  {
+    "key": "cycle-science-quadratic-taylor",
+    "title": "Linear and quadratic Taylor approximations",
+    "group": "Calculus",
+    "description": "Compare the tangent approximation at x = 1 with the shared trace of y = x² and its exact second-order Taylor approximation.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-science-semicircle-tangent",
+    "title": "Tangent at the top of a semicircle",
+    "group": "Calculus",
+    "description": "Follow the upper arc from (1, 1) to (3, 1) and see its horizontal tangent at (2, 2).",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-science-force-resultant",
+    "title": "Two forces with a common tail",
+    "group": "Physics",
+    "description": "Drag the second force through a semicircle to see how its fixed magnitude and changing direction affect the resultant.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-science-mirror-reflection",
+    "title": "Equal angles of reflection",
+    "group": "Physics",
+    "description": "See how the incident and reflected rays meet a mirror with equal angles to its normal. Rotate the mirror in the source to change the construction.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-science-phasors",
+    "title": "Rotating phasors and their vertical component",
+    "group": "Physics",
+    "description": "Two phasors rotate together with a 60° phase difference. A dashed guide transfers the resultant tip to the vertical axis through their shared origin.",
+    "mode": "animated-svg"
+  },
+  {
+    "key": "cycle-science-circular-motion",
+    "title": "Velocity and acceleration in circular motion",
+    "group": "Physics",
+    "description": "Follow the tangential velocity and inward acceleration of a particle on a 2 m circle with a 3 s period. The arrows use separate scales.",
+    "mode": "animated-svg"
+  }
+]

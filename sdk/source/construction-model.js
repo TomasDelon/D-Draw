@@ -23,7 +23,49 @@ const constructionMath=(()=>{
   const r=domain.type==='circle'?domain.radius:clamp(l,domain.min,domain.max);
   return add(domain.center,mul(u,r/l));
  }
+ // BEGIN conditional geometry
+ const conditional=n=>['meet','line-circle-intersection','circle-intersection'].includes(n.type);
+ function intersection(n,points){
+  const inputs=n.points.map(id=>points[id]);
+  if(inputs.some(p=>!p))return {status:'degenerate'};
+  const [a,b,c,d]=inputs;
+  const u=sub(b,a),length=norm(u);
+  if(n.type==='meet'){
+   const v=sub(d,c),width=norm(v),det=cross(u,v);
+   if(Math.min(length,width)<1e-10)return {status:'degenerate'};
+   const between=sub(c,a);
+   if(Math.abs(det)<=1e-12*length*width){
+    const sameLine=Math.abs(cross(between,u))<=1e-12*length*Math.max(1,norm(between));
+    return {status:sameLine?'coincident':'parallel'};
+   }
+   const point=add(a,mul(u,cross(between,v)/det));
+   if(n.window&&point.some((value,i)=>value<n.window[i][0]||value>n.window[i][1]))return {status:'out of view'};
+   return {point};
+  }
+  const [r,s]=n.radii;
+  if(length<1e-10)return {status:'degenerate'};
+  const axis=mul(u,1/length);
+  if(n.type==='line-circle-intersection'){
+   const fromStart=sub(c,a),distance=Math.abs(cross(axis,fromStart));
+   const tolerance=16*Number.EPSILON*Math.max(r,distance);
+   if(distance>r+tolerance)return {status:'disjoint'};
+   const spread=Math.abs(distance-r)<=tolerance?0:Math.sqrt((r-distance)*(r+distance));
+   const along=dot(fromStart,axis)+n.side*spread;
+   return {point:add(a,mul(axis,along))};
+  }
+  const inner=Math.abs(r-s),outer=r+s;
+  const tolerance=16*Number.EPSILON*Math.max(length,r,s);
+  if(length<inner-tolerance||length>outer+tolerance)return {status:'disjoint'};
+  const along=(length*length+(r-s)*(r+s))/(2*length);
+  const tangent=Math.min(Math.abs(length-inner),Math.abs(length-outer))<=tolerance;
+  const spread=tangent?0:n.side*Math.sqrt(Math.max(0,(outer-length)*(outer+length)*(length-inner)*(length+inner)))/(2*length);
+  return {point:add(a,add(mul(axis,along),mul([-axis[1],axis[0]],spread)))};
+ }
+ // END conditional geometry
  function computePoint(n,points,params){
+   // BEGIN conditional geometry
+   if(conditional(n))return intersection(n,points).point??null;
+   // END conditional geometry
    let p;
    switch(n.type){
     case 'fixed':p=n.at;break;
@@ -102,6 +144,6 @@ const constructionMath=(()=>{
   };
  }
  function initial(spec){const p={};for(const n of spec.points)if(n.type==='free'){p[n.id+'X']=n.initial[0];p[n.id+'Y']=n.initial[1]}if(spec.groups.length)p.reveal='none';return p}
- return {add,sub,mul,dot,cross,norm,constrain,evaluate,incremental,quantity,initial,inv};
+ return {add,sub,mul,dot,cross,norm,constrain,evaluate,incremental,quantity,initial,inv,conditional,intersection};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=constructionMath;

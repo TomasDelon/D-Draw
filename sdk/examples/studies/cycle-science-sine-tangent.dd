@@ -1,0 +1,7 @@
+# The tangent rises, becomes horizontal, or falls according to cos(x).
+# The compact tangent study has no separate tangent style or sign annotations.
+tangent(sin,6.283185307179586)
+domain(0,6.283185307179586)
+move(P,0)
+time(6)
+lock()

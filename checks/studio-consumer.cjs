@@ -10,7 +10,7 @@ const root=path.resolve(process.argv[2]);
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const index=JSON.parse(read('exports.json'));
 const files=index.filter(r=>r.file.endsWith('.svg'));
-const problems=JSON.parse(read('sdk/examples/studies/problems.json'));
+const problems=require(path.join(root,'sdk/studies.cjs')).studies.filter(item=>item.mode);
 const library=JSON.parse(read('sdk/examples/studies/index.json'));
 const cli=(...args)=>execFileSync(process.execPath,[path.join(root,'sdk/generate-cli.cjs'),...args],{cwd:root,env:{...process.env,NODE_PATH:''},encoding:'utf8'}).trim();
 async function run(){

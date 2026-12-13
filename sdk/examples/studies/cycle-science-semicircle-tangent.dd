@@ -1,0 +1,15 @@
+# The trace follows the upper semicircle. Its length is π times the radius.
+# Keep the radius in P and the vertical offset of Top equal when revising.
+O=(2,1).hide
+P=arc(O,1,0,180).hide
+Top=shift(O,0,1).primary
+TangentLeft=shift(Top,-1.9,0).hide
+TangentRight=shift(Top,1.9,0).hide
+ArcLabel=shift(O,0,.4).below
+TangentLabel=shift(Top,-1.5,0).above
+segment(TangentLeft,TangentRight).secondary.dash
+swing(P,180)
+trace(P).primary
+label(ArcLabel,Upper_arc)
+label(TangentLabel,Tangent)
+view(-.4,4.5,-.4,2.9)

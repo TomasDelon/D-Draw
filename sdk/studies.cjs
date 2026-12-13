@@ -2,8 +2,10 @@ const fs=require('node:fs'),path=require('node:path');
 const catalog=require('./examples/studies/index.json');
 const keys=catalog.map(item=>item.key);
 const problems=require('./examples/studies/problems.json');
-const studies=Object.freeze(catalog.concat(problems));
-const allKeys=Object.freeze([...keys,...problems.map(item=>item.key)]);
+const cycle=fs.readdirSync(path.join(__dirname,'examples/studies')).filter(f=>/^cycle-[a-z]+\.json$/.test(f)).sort()
+ .flatMap(file=>JSON.parse(fs.readFileSync(path.join(__dirname,'examples/studies',file),'utf8')));
+const studies=Object.freeze(catalog.concat(problems,cycle));
+const allKeys=Object.freeze(studies.map(item=>item.key));
 function readStudy(key){
  if(!allKeys.includes(key))throw Error('Unknown study. Request the list for valid keys');
  return fs.readFileSync(path.join(__dirname,'examples/studies',key+'.dd'),'utf8').trim();
@@ -16,4 +18,16 @@ function findStudies(query){
   return terms.every(term=>text.includes(term));
  }).map(item=>item.key);
 }
-module.exports={studies,allKeys,problems,keys:Object.freeze(keys),readStudy,findStudies};
+// Exact key and title matches come first, then the shortest matching source.
+function bestStudy(query){
+ const matches=new Set(findStudies(query)),q=query.trim().toLowerCase();
+ let best,score=Infinity;
+ for(const {key,title,mode} of studies){
+  if(!matches.has(key))continue;
+  const source=readStudy(key);
+  const cost=key===q?-2:title.toLowerCase()===q?-1:source.length;
+  if(cost<score){score=cost;best={key,mode:mode||'interactive-svg',source}}
+ }
+ return best||null;
+}
+module.exports={studies,cycle,bestStudy,allKeys,problems,keys:Object.freeze(keys),readStudy,findStudies};

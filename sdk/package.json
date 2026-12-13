@@ -31,7 +31,7 @@
     "test:gallery": "npm run gallery && node test-gallery.mjs",
     "test:theme": "node test-theme.mjs",
     "build:studio": "node scripts/studio-build.cjs",
-    "test:drawings": "node test-geometry-v2.cjs && node test-space.cjs && node test-drawing.cjs && node test-motion.cjs && node test-drawing-cli.cjs",
+    "test:drawings": "node test-graph.cjs && node test-data-figure.cjs && node test-panels.cjs && node test-spatial-motion.cjs && node test-dynamic.cjs && node test-geometry-v2.cjs && node test-space.cjs && node test-drawing.cjs && node test-motion.cjs && node test-drawing-cli.cjs",
     "test:media": "node test-drawing-media.cjs",
     "test:studio": "npm run build:studio && node test-studio.cjs && node test-studio-playback.cjs && node test-lock-browser.cjs && node test-problems.cjs && node test-spatial-browser.cjs"
   },

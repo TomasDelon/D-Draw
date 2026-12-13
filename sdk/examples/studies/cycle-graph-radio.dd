@@ -1,0 +1,18 @@
+graph()
+id(relay)
+title("Emergency radio relay coverage")
+layer(A,B)
+layer(C,D)
+layer(E,F)
+node(A,"Ridge")
+node(B,"Harbor")
+node(C,"Relay west",secondary)
+node(D,"Relay east",secondary)
+node(E,"Clinic",quaternary)
+node(F,"Shelter",quaternary)
+A->C
+A->D
+B->D
+C->E
+D->E
+D->F

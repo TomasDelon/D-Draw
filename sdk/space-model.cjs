@@ -16,9 +16,9 @@ function plane(normal,d){
 }
 function spatialModel(source,{parseStatement,number,arity,style,identifier,reserved}){
  check(source.length<=8192,'Space source too long');
- const referencedPlanes=new Set();
+ const referencedPlanes=new Set(),dependencies=[],slopes=new Map(),squareSolids=new Map(),hits=new Map();
  const objects=new Map(),parts=[],points={},observations={points};
- let extent=0,section,count=0,seconds=6;
+ let extent=0,section,slide,view,count=0,seconds=6;
  const value=s=>{const n=number(s);check(Math.abs(n)<=100,'Coordinate exceeds 100');return n};
  const positive=s=>{const n=value(s);check(n>=.001,'Expected a positive size');return n};
  const take=(id,type)=>{
@@ -38,7 +38,7 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
  function point(id,at,attrs){
   check(id&&at.every(v=>Number.isFinite(v)&&Math.abs(v)<=100),'Expected a named finite point within ±100');
   points[id]=at;
-  put({type:'point',at,...attrs},id);
+  return put({type:'point',at,...attrs},id);
  }
  function wire(vertices,faces,attrs,id){
   // Outward normals give visibility of every convex edge at any camera angle.
@@ -55,13 +55,33 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
     edges.get(key).normals.push(normal);
    });
   }
-  put({type:'wire',vertices,base:faces[0].map(i=>vertices[i]),edges:[...edges.values()],...attrs},id);
+  return put({type:'wire',vertices,base:faces[0].map(i=>vertices[i]),edges:[...edges.values()],...attrs},id);
  }
  function command(c){
   const {id,args,op,mods}=c,[a,b,d]=args;
-  if(['style','label','hide','show','time','names'].includes(op)){
+  if(['style','label','hide','show','time','names','view','slide'].includes(op)){
    check(!id&&!mods.length,'Unexpected assignment or modifier');
    if(op==='time'){arity(c,1);seconds=value(a);check(seconds>=.5&&seconds<=30,'Use time from .5 to 30');return}
+   if(op==='slide'){
+    arity(c,3);
+    check(!section&&!slide,'Use one sliding plane per scene');
+    const h=take(a,'plane'),lo=value(b),hi=value(d);
+    check(hi-lo>=.001,'Slide bounds must increase by at least .001');
+    check(h.offset>=lo&&h.offset<=hi,'Initial plane lies outside slide bounds');
+    h.moving=true;
+    slide={plane:h,bounds:[lo,hi]};
+    return;
+   }
+   if(op==='view'){
+    arity(c,2,3);
+    check(!view,'Use one view per spatial scene');
+    const [az,el,zoom=1]=args.map(number);
+    check(Math.abs(az)<=360,'Use azimuth from -360 to 360 degrees');
+    check(Math.abs(el)<=90,'Use elevation from -90 to 90 degrees');
+    check(zoom>=.5&&zoom<=4,'Use zoom from .5 to 4');
+    view={az:az*Math.PI/180,el:el*Math.PI/180,zoom};
+    return;
+   }
    if(op==='names'){for(const k of args.length?args:Object.keys(points))take(k,'point').label=k;return}
    const target=objects.get(a);check(target,'Unknown object '+a);
    if(op==='style'){arity(c,2);const {color}=style([b],false);check(color,'Expected semantic color');target.color=color}
@@ -69,18 +89,26 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
    else{arity(c,1);target.visible=op==='show'}
    return;
   }
-  const isPoint=['point','foot','cross','mid'].includes(op);
-  const attrs=style(mods.filter(m=>m!=='radius'&&m!=='hide'),isPoint);
+  const isPoint=['point','foot','cross','mid'].includes(op)||(op==='meet'&&args.length===3);
+  const attrs=style(mods.filter(m=>m!=='radius'&&m!=='depth'&&m!=='hide'),isPoint);
   check(!mods.includes('radius')||op==='cut','Only a section accepts .radius');
+  check(!mods.includes('depth')||op==='cut','Only a spherical section accepts .depth');
   check(!attrs.fill||['cube','pyramid','face','tetra','plane','sphere','cut'].includes(op),'Unsupported fill');
   if(mods.includes('hide'))attrs.visible=false;
   switch(op){
    case 'point':arity(c,3);return point(id,args.map(value),attrs);
-   case 'mid':case 'cross':arity(c,2);return point(id,op==='mid'?mul(add(get(a),get(b)),.5):cross(get(a),get(b)),attrs);
+   case 'mid':case 'cross':{
+    arity(c,2);
+    const x=get(a),y=get(b);
+    const p=point(id,op==='mid'?mul(add(x,y),.5):cross(x,y),attrs);
+    dependencies.push({op,p,id,path:[x,y]});
+    return;
+   }
    case 'foot':{
     arity(c,2);const p=get(a),h=take(b,'plane');
-    referencedPlanes.add(h);
-    return point(id,add(p,mul(h.n,h.offset-dot(p,h.n))),attrs);
+    const foot=point(id,add(p,mul(h.n,h.offset-dot(p,h.n))),attrs);
+    dependencies.push({op,p:foot,id,path:[p],plane:h});
+    return;
    }
    case 'plane':{
     arity(c,4);const h=plane(args.slice(0,3).map(value),value(args[3]));
@@ -88,7 +116,18 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
     return put({type:op,...h,...attrs},id);
    }
    case 'meet':{
-    arity(c,2);const x=take(a,'plane'),y=take(b,'plane'),v=cross(x.n,y.n);
+    arity(c,2,3);
+    if(isPoint){
+     const x=get(a),y=get(b),h=take(d,'plane'),v=sub(y,x),projection=dot(v,h.n);
+     check(Math.abs(projection)>1e-8,'Line and plane are parallel or coincident');
+     const t=(h.offset-dot(x,h.n))/projection;
+     const p=point(id,add(x,mul(v,t)),attrs);
+     const hit={ends:[x,y],t,slope:1/projection,plane:h};
+     hits.set(id,hit);
+     dependencies.push({op,p,id,path:[x,y],plane:h,hit});
+     return;
+    }
+    const x=take(a,'plane'),y=take(b,'plane'),v=cross(x.n,y.n);
     referencedPlanes.add(x);referencedPlanes.add(y);
     const direction=unit(v);
     const origin=mul(add(mul(cross(y.n,v),x.offset),mul(cross(v,x.n),y.offset)),1/dot(v,v));
@@ -98,30 +137,59 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
    }
    case 'sphere':arity(c,1);return put({type:op,r:positive(a),...attrs},id);
    case 'cut':{
-    arity(c,2);check(!section,'Use one moving section per scene');
-    const sphere=take(a,'sphere'),h=take(b,'plane');
-    check(Math.abs(h.offset)<=sphere.r+1e-10,'Plane misses the sphere');
+    arity(c,2,4);check(args.length!==3,'Use cut(solid,plane) or cut(solid,plane,minimum,maximum)');
+    check(!section&&!slide,'Use one sliding plane per scene');
+    const solid=objects.get(a),square=squareSolids.get(solid),h=take(b,'plane');
+    check(solid?.type==='sphere'||square,'Expected a previously defined sphere, cube or pyramid named '+a);
+    if(square){
+     check(h.n[0]===0&&h.n[1]===0,'Cube and pyramid sections require a horizontal plane');
+     check(!mods.includes('radius'),'Only a circular section accepts .radius');
+     check(!mods.includes('depth'),'Only a spherical section accepts .depth');
+    }
+    const r=square?.half||solid.r;
+    const solidBounds=square?.height?(h.n[2]>0?[0,square.height]:[-square.height,0]):[-r,r];
+    const bounds=args.length===4?args.slice(2).map(value):solidBounds;
+    const [lo,hi]=bounds;
+    check(lo>=solidBounds[0]&&hi<=solidBounds[1]&&hi-lo>=.001,'Section bounds must increase within the solid by at least .001');
+    check(h.offset>=lo-1e-10&&h.offset<=hi+1e-10,'Plane misses the sphere or lies outside section bounds');
     h.moving=true;
-    section=put({type:'cut',r:sphere.r,plane:h,mark:mods.includes('radius'),...attrs},id);
+    section=put({type:'cut',r,plane:h,mark:mods.includes('radius'),...(square?{square}:{}),...(args.length===4||square?.height?{bounds}:{}),...(mods.includes('depth')?{depth:true}:{}),...attrs},id);
     return;
    }
    case 'segment':case 'vector':case 'line':case 'face':{
-    if(op==='face')arity(c,3,12);else arity(c,2);
-    const path=args.map(get);
+    if(op==='face')arity(c,3,12);else arity(c,2,op==='segment'?3:2);
+    const path=(op==='segment'?args.slice(0,2):args).map(get);
+    const gate=op==='segment'&&d?hits.get(d):null;
+    if(op==='segment'&&d)check(gate&&path[0]!==path[1]&&path.every(v=>gate.ends.includes(v)),'Expected a line-plane hit for the same segment');
     if(op==='line'){
+     dependencies.push({op,path});
      const direction=unit(sub(path[1],path[0]));
      const origin=sub(path[0],mul(direction,dot(direction,path[0])));
      return put({type:op,origin,direction,...attrs},id);
     }
-    return put({type:op,path,...attrs},id);
+    const p=put({type:op,path,...attrs},id);
+    dependencies.push({op,p,path,gate});
+    return;
    }
-   case 'tetra':arity(c,4);return wire(args.map(get),[[0,1,2],[0,1,3],[1,2,3],[2,0,3]],attrs,id);
+   case 'tetra':{
+    arity(c,4);
+    const path=args.map(get);
+    dependencies.push({op,path});
+    return wire(path,[[0,1,2],[0,1,3],[1,2,3],[2,0,3]],attrs,id);
+   }
    case 'cube':case 'pyramid':{
     arity(c,op==='cube'?1:2);
     const u=positive(a)/2,z=op==='cube'?-u:0;
     const base=[[-u,-u,z],[u,-u,z],[u,u,z],[-u,u,z]];
-    if(op==='pyramid')return wire([...base,[0,0,positive(b)]],[[0,1,2,3],[0,1,4],[1,2,4],[2,3,4],[3,0,4]],attrs,id);
-    return wire([...base,...base.map(([x,y])=>[x,y,u])],[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],attrs,id);
+    if(op==='pyramid'){
+     const height=positive(b);
+     const pyramid=wire([...base,[0,0,height]],[[0,1,2,3],[0,1,4],[1,2,4],[2,3,4],[3,0,4]],attrs,id);
+     squareSolids.set(pyramid,{half:u,height});
+     return;
+    }
+    const cube=wire([...base,...base.map(([x,y])=>[x,y,u])],[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],attrs,id);
+    squareSolids.set(cube,{half:u});
+    return;
    }
    case 'helix':{
     arity(c,3);const r=positive(a),pitch=value(b),turns=positive(d);
@@ -152,7 +220,34 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
    catch(e){throw TypeError('Space line '+(i+1)+': '+e.message)}
   }
  }
- check(!section||!referencedPlanes.has(section.plane),'A moving section plane cannot also define a fixed foot or line');
+ const controller=section||slide;
+ if(slide)extent=Math.max(...slide.bounds.map(Math.abs));
+ for(const {p,gate} of dependencies)if(gate)p.gate={t:gate.t,slope:gate.plane.moving?gate.slope:0};
+ if(controller){
+  check(!referencedPlanes.has(controller.plane),'Plane-plane meet cannot use a moving plane');
+  const zero=[0,0,0];
+  for(const {op,p,id,path,plane,hit} of dependencies){
+   if(!plane?.moving&&!path.some(at=>slopes.has(at)))continue;
+   check(!['cross','line','tetra'].includes(op),op+' cannot use a moving spatial point');
+   if(hit)check(!path.some(at=>slopes.has(at)),'Line-plane meet requires fixed endpoints');
+   const derivatives=path.map(at=>slopes.get(at)||zero);
+   if(p.type!=='point'){p.pathSlopes=derivatives;continue}
+   const [u,v]=derivatives;
+   // Fixed normals and line directions make these dependencies affine in offset.
+   let slope;
+   if(op==='mid')slope=mul(add(u,v),.5);
+   else if(hit)slope=mul(sub(path[1],path[0]),hit.slope);
+   else slope=add(u,mul(plane.n,Number(!!plane.moving)-dot(u,plane.n)));
+   slopes.set(p.at,slope);
+   p.slope=slope;
+   p.pointName=id;
+   for(const h of controller.bounds||[-section.r,section.r]){
+    const end=add(p.at,mul(slope,h-controller.plane.offset));
+    check(end.every(v=>Number.isFinite(v)&&Math.abs(v)<=100),'Moving point '+id+' exceeds ±100 coordinates');
+    extent=Math.max(extent,length(end));
+   }
+  }
+ }
  let size=0;
  for(const p of parts){
   check(!p.label||p.label.length<=24,'Use labels of up to 24 characters');
@@ -163,6 +258,6 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
  }
  check(size<=740,'Reduce spatial sampling complexity');
  check(parts.some(p=>p.visible!==false),'Define visible geometry after space()');
- return {spec:{kind:'space',parts,extent:Math.max(extent,.001),observations},seconds};
+ return {spec:{kind:'space',parts,extent:Math.max(extent,.001),observations,...(view?{view}:{}),...(slide?{slide}:{})},seconds};
 }
 module.exports={spatialModel};

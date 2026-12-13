@@ -60,7 +60,7 @@ function acceptDirect(input,options={}){
 function generateDiagram(input,options={}){
  return generateWith(input,options,generateDiagram);
 }
-function generateWith(input,options,generatePart){
+function generateWith(input,options,generatePart,legacyOutput=false){
  const cut=isCut(input);
  const c=context(options,isDrawing(input));
  if(cut&&['compiled','auto'].includes(c.mode)){
@@ -83,14 +83,17 @@ function generateWith(input,options,generatePart){
   if(compact){
    if(options.preset!==undefined||options.variant!==undefined)throw TypeError('Drawing expressions have no preset or variant');
    const drawing=require('./drawing.cjs').expandDrawing(input);
-   if(drawing.spec.kind==='space'){
-    if(!require('./formats.cjs').sectionFormats.includes(c.format))throw TypeError('Space requires SVG');
-    if(options.compress===true)throw TypeError('Space does not support script compression');
-    const {svg,id,title}=require('./space-svg.cjs').spaceRenderer(drawing,c.profile.palette[c.theme],c.profile.interaction.zoom).render(c.format);
+   if(legacyOutput&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
+   const renderer=require('./figure.cjs').figureRenderer(drawing,c.profile.palette[c.theme],c.profile.interaction.zoom,
+    source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme}));
+   if(renderer){
+    if(!require('./formats.cjs').sectionFormats.includes(c.format))throw TypeError('This figure requires SVG');
+    if(options.compress===true)throw TypeError('This figure does not support script compression');
+    const {svg,id,title}=renderer.render(c.format);
     const {format,theme,profileHash,themeResolution}=c;
     return {svg,id,title,format,theme,profileHash,themeResolution,status:'ready',mode:'compiled',
      profileCoverage:require('./profiles.cjs').changedPaths(c.profile).reduce((report,key)=>{
-      const used=key==='theme'||key==='interaction.zoom'&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
+      const used=key==='theme'||key==='interaction.zoom'&&drawing.spec.kind==='space'&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
       report[used?'applied':'notApplicable'].push(key);
       return report;
      },{applied:[],notApplicable:[],unsupported:[]}),metrics:{bytes:Buffer.byteLength(svg),sha256:hash(svg)}};
@@ -101,7 +104,7 @@ function generateWith(input,options,generatePart){
   }
   const {renderDiagram}=compiler();
   if(typeof input==='string'&&!registeredIds().has(input))throw RangeError('Unknown registered diagram: '+input);
-  const artifact=renderDiagram(input,{lockedTracks,drawing:compact,profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
+  const artifact=renderDiagram(input,{lockedTracks,legacyOutput,drawing:compact,profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
   return {...artifact,status:'ready',mode:'compiled',theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution};
  }catch(error){
   if(c.mode!=='auto'||!(error instanceof UnsupportedCapabilityError))throw error;
@@ -123,7 +126,9 @@ async function generateBatch(inputs,{parallel=false,concurrency=2,...options}={}
   w.on('message',m=>{if(m.error){reject(Error(m.error));return}results[m.index]=m.result;dispatch()});w.on('error',reject);w.on('exit',c=>{if(c)reject(Error('Generation worker '+c))});dispatch();
  })));return results}finally{await Promise.all(workers.map(w=>w.terminate()))}
 }
-function capabilities(){return {version:1,drawings:{extension:'.dd',examples:'studies [key | --find query]',syntax:'A=drag(1,2);B=(0,0);vector(B,A);move(A,2,1)',guide:'skills/math-diagrams/references/drawings.md'},sections:{syntax:'cut(sphere(R),h)[.radius]',solids:[...require('./surface.cjs').solids],formats:[...require('./formats.cjs').sectionFormats]},modes:[...modes],hybrid:{kind:'composition',schemaVersion:1,formats:['interactive-svg','static-svg'],layers:'static SVG with shared profile and theme',maxLayers:64},revisions:{schemaVersion:1,modes:['compiled','hybrid']},compiledFamilies:['curve','projection','construction','sphere-section'],configuredAlternatives:require('./configured.cjs').configuredAlternatives(),registered:compiler().listDiagrams().map(d=>({id:d.id,native:d.native,profile:d.native?'original artwork, palette, geometry, interaction, timing and readout typography. Check profileCoverage for recipe-specific fields':'shared styles and interaction settings; coordinate topology and precision locked'})),direct:{format:['interactive-svg','static-svg'],validation:'XML, local resource references, script syntax; no execution',requiresAuthor:true},profileSchema:'profile.schema.json',defaultFormat:'interactive-svg',defaultBatch:'sequential'}}
+function capabilities(){return {version:1,drawings:{extension:'.dd',examples:'studies [key | --find query | --best query]',syntax:'A=drag(1,2);B=(0,0);vector(B,A);move(A,2,1)',guide:'skills/math-diagrams/references/drawings.md'},sections:{syntax:'cut(sphere(R),h)[.radius]',solids:[...require('./surface.cjs').solids],formats:[...require('./formats.cjs').sectionFormats]},modes:[...modes],hybrid:{kind:'composition',schemaVersion:1,formats:['interactive-svg','static-svg'],layers:'static SVG with shared profile and theme',maxLayers:64},revisions:{schemaVersion:1,modes:['compiled','hybrid']},compiledFamilies:['curve','projection','construction','sphere-section'],configuredAlternatives:require('./configured.cjs').configuredAlternatives(),registered:compiler().listDiagrams().map(d=>({id:d.id,native:d.native,profile:d.native?'original artwork, palette, geometry, interaction, timing and readout typography. Check profileCoverage for recipe-specific fields':'shared styles and interaction settings; coordinate topology and precision locked'})),direct:{format:['interactive-svg','static-svg'],validation:'XML, local resource references, script syntax; no execution',requiresAuthor:true},profileSchema:'profile.schema.json',defaultFormat:'interactive-svg',defaultBatch:'sequential'}}
 const validateStaticSubset=svg=>validateDirectSVG(svg,{format:'static-subset'});
 module.exports={generateDiagram,generateBatch,createBuildSession,prepareDirect,acceptDirect,validateDirectSVG,validateStaticSubset,capabilities,resolveProfile};
+// Only used to verify prior SVG bytes. Never selected by drawing input.
+Object.defineProperty(module.exports,'legacyOutput',{value:(input,options)=>generateWith(input,options,generateDiagram,true)});
 if(!isMainThread&&workerData?.generationPool)parentPort.on('message',({index,input,options})=>{try{parentPort.postMessage({index,result:generateDiagram(input,options)})}catch(e){parentPort.postMessage({index,error:e.message})}});

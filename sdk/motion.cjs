@@ -17,7 +17,9 @@ function drawingSampler(input,options={}){
  const context=profileDescription(profile,options.hostTheme);
  if(typeof input==='string'&&input.startsWith('cut('))return require('./cut.cjs').sectionSampler(input,context);
  const drawing=expandDrawing(input);
- if(drawing.spec.kind==='space')return require('./space-svg.cjs').spaceRenderer(drawing,profile.palette[context.theme]);
+ const renderer=require('./figure.cjs').figureRenderer(drawing,profile.palette[context.theme],profile.interaction.zoom,
+  source=>sampleDrawing(source,0,options));
+ if(renderer)return renderer;
  const prepared=prepare(drawing,context);
  return {seconds:drawing.seconds,moving:drawing.tracks.length>0,sample(phase){
   const result=prepared.frame(phase);

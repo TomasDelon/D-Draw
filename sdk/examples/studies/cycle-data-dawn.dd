@@ -1,0 +1,7 @@
+data()
+box()
+title("Dawn temperatures by elevation")
+x("Air temperature", "°C", 0, 20)
+row("Valley", 4, 8, 11, 13, 17)
+row("Slope", 3, 6, 9, 12, 16)
+row("Ridge", 0, 4, 6, 9, 12)

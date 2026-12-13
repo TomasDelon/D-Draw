@@ -38,6 +38,8 @@ function patch(manifest,[action,value,replacement]){
 function runDrawingCommand(cmd,args){
  const [first,second,third,fourth]=args;
  if(cmd==='source'&&args.length===1)return console.log(getRevision(first).source.input);
+ if(cmd==='studies'&&args.length===2&&first==='--best')
+  return console.log(JSON.stringify(require('./studies.cjs').bestStudy(second)));
  if(cmd==='studies'&&args.length===2&&first==='--find')
   return console.log(require('./studies.cjs').findStudies(second).join('\n'));
  if(cmd==='studies'&&args.length<=1){
@@ -56,7 +58,9 @@ function runDrawingCommand(cmd,args){
  if(cmd==='sample'&&args.length===2)return console.log(JSON.stringify(sampleDrawing(input(first),Number(second)).observations));
  if(cmd==='draw'&&args.length>=2&&args.length<=4){
   const settings=fourth?read(fourth):{};
-  const result=createRevision(input(first),{...settings,format:format(third||'interactive')});
+  const source=input(first);
+  const preferred=/^(graph|data|panels)\(\)/.test(source)?'static':'interactive';
+  const result=createRevision(source,{...settings,format:format(third||preferred)});
   return deliver(result,second,pair(second),{},true);
  }
  if(cmd==='edit'&&args.length===(third==='replace'?5:4)){
