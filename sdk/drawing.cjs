@@ -67,7 +67,7 @@ function study(command){
 function expandDrawing(source){
  check(typeof source==='string'&&source.length<=8192,'Drawing source must be at most 8192 characters');
  const points=[],shapes=[],readouts=[],tracks=[],traces=[],by=new Map();
- const names=new Set();
+ const plots=[],names=new Set(),objects=new Map();
  let locked=false,fit=false,spec,viewport,seconds=6,coordinates='geometry',count=0,internal=0;
  const ref=id=>{check(by.has(id),'Unknown point '+id+' (define it first)');return id};
  function fixed(id){
@@ -77,7 +77,7 @@ function expandDrawing(source){
  }
  function add(id,data,attrs={}){
   check(identifier.test(id)&&!reserved.has(id)&&!['none','reveal','toString'].includes(id),'Invalid point name '+id);
-  check(!by.has(id),'Duplicate point '+id);
+  check(!by.has(id)&&!objects.has(id),'Duplicate point '+id);
   const point={id,...data,label:null,...attrs};
   by.set(id,point);points.push(point);
  }
@@ -96,6 +96,28 @@ function expandDrawing(source){
   const [a,b,d]=args;
   switch(op){
    case 'point':arity(c,2);return {type:'fixed',at:args.map(number)};
+   case 'meet':case 'circum':{
+    arity(c,op==='meet'?4:3);
+    return {type:'fixed',at:require('./euclid.cjs')[op](...args.map(fixed))};
+   }
+   case 'intersect':{
+    arity(c,5);
+    return {type:'fixed',at:require('./euclid.cjs').intersect(fixed(a),number(b),fixed(d),number(args[3]),number(args[4]))};
+   }
+   case 'ortho':arity(c,3);fixed(a);fixed(b);return {type:'orthocenter',points:args.map(ref)};
+   case 'slide':{
+    arity(c,2,3);
+    const start=fixed(a),end=fixed(b),t=d===undefined?.5:number(d);
+    check(t>=0&&t<=1&&math.norm(math.sub(start,end))>.0001,'Use distinct endpoints and a fraction in [0,1]');
+    return {type:'free',initial:math.add(start,math.mul(math.sub(end,start),t)),domain:{type:'segment',start,end}};
+   }
+   case 'arc':{
+    arity(c,4);
+    const center=fixed(a),radius=number(b),start=number(d),end=number(args[3]);
+    check(radius>0&&end>start&&end-start<=360&&Math.abs(start)<=360,'Use a positive radius and an increasing arc up to 360 degrees');
+    const t=start*Math.PI/180;
+    return {type:'free',initial:math.add(center,[radius*trig(Math.cos(t)),radius*trig(Math.sin(t))]),domain:{type:'arc',center,radius,start,end}};
+   }
    case 'drag':{
     check([2,6].includes(args.length),'drag expects x,y and optional xmin,xmax,ymin,ymax');
     const [x,y,x0=x-1.5,x1=x+1.5,y0=y-1.5,y1=y+1.5]=args.map(number);
@@ -140,10 +162,11 @@ function expandDrawing(source){
  }
  function shape(c){
   const {op,args,mods}=c,attrs=style(mods,false);
-  const type=op==='right'?'right-angle':op;
+  const type=op==='right'?'right-angle':op==='triangle'?'polygon':op;
+  if(op==='triangle')arity(c,3);
   if(attrs.fill){check(['polygon','circle'].includes(type),'Only polygons and circles support fill');attrs.fill=attrs.color||'primary'}
   const base={id:'shape-'+(shapes.length+1),type,color:['vector','polygon','circle'].includes(type)?'primary':'ink',...attrs};
-  if(type==='circle'){arity(c,2);shapes.push({...base,center:ref(args[0]),radius:number(args[1])})}
+  if(type==='circle'){arity(c,2);shapes.push({...base,center:ref(args[0]),radius:by.has(args[1])?math.norm(math.sub(fixed(args[0]),fixed(args[1]))):number(args[1])})}
   else{
    if(type==='polygon')arity(c,3,12);
    else arity(c,type==='right-angle'?3:2);
@@ -168,8 +191,9 @@ function expandDrawing(source){
    if(spec){check(op==='move','Use move for a study');arity(c,2)}
    else{
     const {domain,arity:expected}=motions[op];
-    check(target.domain.type===domain,domain==='circle'?'Use on(center,radius,degrees) for angular motion':'Use drag for Cartesian motion');
-    arity(c,expected);
+    check(target.domain.type===domain||op==='move'&&target.domain.type==='segment'||op==='swing'&&target.domain.type==='arc',domain==='circle'?'Use on(center,radius,degrees) for angular motion':'Use drag for Cartesian motion');
+    if(op==='spin'&&args.length===2)check(Number.isInteger(values[0])&&Math.abs(values[0])>=1&&Math.abs(values[0])<=8,'Use 1 to 8 signed turns');
+    else arity(c,expected);
    }
    tracks.push({id:a,op,values});return;
   }
@@ -190,7 +214,34 @@ function expandDrawing(source){
    else fail('Unsupported study option '+op);
    return;
   }
+  if(['segment','vector','line','polygon','triangle','circle','right'].includes(op)){
+   if(id)check(identifier.test(id)&&!reserved.has(id)&&!by.has(id)&&!objects.has(id),'Invalid or duplicate shape name '+id);
+   shape(c);
+   if(id)objects.set(id,shapes.at(-1));
+   return;
+  }
   if(id){add(id,point(c),style(mods,true));return}
+  if(op==='plot'||op==='bezier'){
+   arity(c,3);
+   const attrs=style(mods,false);
+   check(!attrs.fill&&plots.length<4,'Use up to four unfilled paths');
+   let sample;
+   if(op==='plot'){
+    const lo=number(b),hi=number(args[2]);
+    check(['sin','cos','decay'].includes(a)&&hi>lo,'Use plot(sin|cos|decay,min,max)');
+    sample=t=>{
+     const x=lo+t*(hi-lo);
+     return [x,a==='decay'?Math.exp(-x):Math[a](x)];
+    };
+   }else{
+    const [p,q,r]=args.map(fixed);
+    sample=t=>p.map((x,i)=>(1-t)**2*x+2*t*(1-t)*q[i]+t*t*r[i]);
+   }
+   const samples=Array.from({length:257},(_,i)=>sample(i/256).map(trig));
+   check(samples.every(p=>p.every(v=>Number.isFinite(v)&&Math.abs(v)<=100)),'Plot outside coordinate limits');
+   plots.push({samples,color:attrs.color||'primary',dashed:!!attrs.dashed});
+   return;
+  }
   if(op==='trace'){
    arity(c,1);
    const attrs=style(mods,false);
@@ -203,9 +254,25 @@ function expandDrawing(source){
    for(let i=1;i<args.length;i++)shape({op:op==='path'?'segment':'vector',args:args.slice(i-1,i+1),mods});
    return;
   }
-  if(['segment','vector','line','polygon','circle','right'].includes(op)){shape(c);return}
   check(!mods.length,'Unexpected modifier on '+op);
   switch(op){
+   case 'style':{
+    arity(c,2);
+    const object=by.get(a)||objects.get(a);
+    check(object&&roles.includes(b),'Choose a named object and a semantic color');
+    object.color=b;if(object.fill)object.fill=b;break;
+   }
+   case 'label':{
+    arity(c,2);check(identifier.test(b)&&b.length<=24,'Expected a short label identifier');
+    by.get(ref(a)).label=b;names.add(a);break;
+   }
+   case 'hide':case 'show':{
+    arity(c,1);
+    const object=objects.get(a);
+    if(object)object.hidden=op==='hide';
+    else by.get(ref(a)).visible=op==='show';
+    break;
+   }
    case 'fit':arity(c,0);check(!viewport,'Choose fit or view');fit=true;break;
    case 'names':for(const name of args.length?args:by.keys()){
     const point=by.get(ref(name));
@@ -236,9 +303,14 @@ function expandDrawing(source){
   }
  }
  if(!spec){
+  if(plots.length&&!points.length)helper({type:'fixed',at:plots[0].samples[0]});
   check(points.length>0,'Define a point first, for example A=drag(1,2)');
+  for(let i=shapes.length-1;i>=0;i--){
+   if(shapes[i].hidden)shapes.splice(i,1);
+   else delete shapes[i].hidden;
+  }
   spec={kind:'construction',id:'drawing',title:'Geometric construction',coordinates,points,shapes,readouts,
-   viewport:viewport||autoView(points,shapes,coordinates)};
+   viewport:viewport||autoView(points,shapes,coordinates,plots)};
  }
  if(locked&&spec.kind==='construction'){
   const tracked=new Set(tracks.map(t=>t.id));
@@ -247,20 +319,26 @@ function expandDrawing(source){
  }
  const drawing={spec,tracks,seconds,...(locked?{locked:true}:{})};
  prepareTracks(drawing,traces);
- if(fit||names.size)require('./layout-drawing.cjs').layout(drawing,names,fit,autoView);
+ if(plots.length){
+  check(plots.length+traces.length<=4,'At most four plots and traces');
+  spec.traces=[...plots,...(spec.traces||[])];
+ }
+ if(fit||names.size)require('./layout-drawing.cjs').layout(drawing,names,fit,(p,s,c)=>autoView(p,s,c,plots));
  return drawing;
 }
 
 // Fit actual initial geometry, declared drag domains and circles. Keep equal scale.
-function autoView(points,shapes,coordinates){
+function autoView(points,shapes,coordinates,plots=[]){
  const locations=math.evaluate({points},math.initial({points,groups:[]}));
  const samples=points.filter(p=>!p.id.startsWith('aux-')).map(p=>locations[p.id]);
+ for(const plot of plots)samples.push(...plot.samples);
  if(coordinates==='cartesian')samples.push([0,0]);
  function include(center,r){
   samples.push(center.map(x=>x-r),center.map(x=>x+r));
  }
  for(const {domain:d} of points)if(d){
-  if(d.type==='box')samples.push([d.x[0],d.y[0]],[d.x[1],d.y[1]]);
+  if(d.type==='segment')samples.push(d.start,d.end);
+  else if(d.type==='box')samples.push([d.x[0],d.y[0]],[d.x[1],d.y[1]]);
   else include(d.center,d.radius??d.max);
  }
  for(const s of shapes)if(s.type==='circle')include(locations[s.center],s.radius);

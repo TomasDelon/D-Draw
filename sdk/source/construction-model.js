@@ -7,6 +7,18 @@ const constructionMath=(()=>{
  function constrain(p,domain,fallback){
   if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))throw TypeError('Expected finite point');
   if(domain.type==='box')return [clamp(p[0],...domain.x),clamp(p[1],...domain.y)];
+  // BEGIN extended geometry
+  if(domain.type==='segment'){
+   const v=sub(domain.end,domain.start);
+   return add(domain.start,mul(v,clamp(dot(sub(p,domain.start),v)/dot(v,v),0,1)));
+  }
+  if(domain.type==='arc'){
+   const v=sub(p,domain.center),a=norm(v)<1e-12?domain.start:Math.atan2(v[1],v[0])*180/Math.PI;
+   const mid=(domain.start+domain.end)/2;
+   const t=clamp(a+360*Math.round((mid-a)/360),domain.start,domain.end)*Math.PI/180;
+   return add(domain.center,mul([Math.cos(t),Math.sin(t)],domain.radius));
+  }
+  // END extended geometry
   let u=sub(p,domain.center),l=norm(u);if(l<1e-12){u=sub(fallback,domain.center);l=norm(u);if(l<1e-12){u=[1,0];l=1}}
   const r=domain.type==='circle'?domain.radius:clamp(l,domain.min,domain.max);
   return add(domain.center,mul(u,r/l));
@@ -16,6 +28,14 @@ const constructionMath=(()=>{
    switch(n.type){
     case 'fixed':p=n.at;break;
     case 'free':p=constrain([params[n.id+'X'],params[n.id+'Y']],n.domain,n.initial);break;
+    // BEGIN extended geometry
+    case 'orthocenter':{
+     const [a,b,c]=n.points.map(id=>points[id]),base=sub(b,a),d=norm(base);
+     const u=mul(base,1/d),v=[-u[1],u[0]],w=sub(c,a),x=dot(w,u),y=dot(w,v);
+     if(!d||Math.abs(y)<1e-8)throw RangeError('Degenerate triangle');
+     p=add(a,add(mul(u,x),mul(v,x*(d-x)/y)));break;
+    }
+    // END extended geometry
     case 'midpoint':p=mul(add(...n.points.map(k=>points[k])),.5);break;
     case 'projection':{const [a,b]=n.line.map(k=>points[k]),u=sub(b,a),d=dot(u,u);if(!(d>1e-14))throw RangeError('Degenerate projection line');p=add(a,mul(u,dot(sub(points[n.point],a),u)/d));break}
     case 'inversion':p=inv(points[n.point],points[n.center],n.radius);break;

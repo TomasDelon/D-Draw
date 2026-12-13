@@ -67,6 +67,8 @@ function installLock(demo,kind,tracks,parameters){
 function lockProgram(kind,tracks){
  const {json}=require('./svg-markup.cjs');
  const {parameters}=require('./trajectory.cjs');
- return '('+installLock+')(cases.at(-1),'+json(kind)+','+json(tracks)+','+parameters+');';
+ // The original single-turn program is embedded verbatim in RC2 revisions.
+ const solver=tracks.some(t=>t.op==='spin'&&t.values.length)?parameters:String(parameters).replace('t*(a??1)','t');
+ return '('+installLock+')(cases.at(-1),'+json(kind)+','+json(tracks)+','+solver+');';
 }
 module.exports={lockProgram};

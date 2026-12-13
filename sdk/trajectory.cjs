@@ -23,7 +23,7 @@ function parameters({tracks,spec},initial,phase){
    }
    case 'spin':case 'swing':{
     const {center,radius}=spec.points.find(n=>n.id===id).domain;
-    const angle=Math.atan2(p[y]-center[1],p[x]-center[0])+(op==='spin'?t:a*k*Math.PI/180);
+    const angle=Math.atan2(p[y]-center[1],p[x]-center[0])+(op==='spin'?t*(a??1):a*k*Math.PI/180);
     p[x]=center[0]+radius*Math.cos(angle);p[y]=center[1]+radius*Math.sin(angle);break;
    }
    default:throw TypeError('Unknown motion '+op);
@@ -44,6 +44,11 @@ function checkTrack(spec,{id,op,values:[a,b,c,d]}){
  }
  if(spec.kind==='projection')return bound(a,[-90,90],id);
  const {initial:[x,y],domain}=spec.points.find(n=>n.id===id);
+ if(domain.type==='segment'){
+  if(math.norm(math.sub([a,b],math.constrain([a,b],domain)))>1e-8)throw RangeError('Motion leaves the segment');
+  return;
+ }
+ if(domain.type==='arc')return bound(a,[0,domain.end-domain.start],id);
  if(op==='spin')return;
  if(op==='swing')return bound(a,[-360,360],id);
  if(op==='wave'){

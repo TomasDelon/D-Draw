@@ -73,4 +73,9 @@ function layout(drawing,names,fit,autoView){
 function legacyProgram(source){
  return source.replace(/^  if\(s\.stableLabels\).*\n/m,'');
 }
-module.exports={layout,legacyProgram};
+// Older editable files verify their exact embedded model, including whitespace.
+function modelProgram(source,spec){
+ if(spec.points.some(p=>p.type==='orthocenter'||['arc','segment'].includes(p.domain?.type)))return source;
+ return source.replace(/^ +\/\/ BEGIN extended geometry[\s\S]*? +\/\/ END extended geometry\n/gm,'');
+}
+module.exports={layout,legacyProgram,modelProgram};

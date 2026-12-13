@@ -50,7 +50,8 @@ const dd=(()=>{
   else{
    const poster=nodes.map(node).join('')+formulaPoster(rows,640,360,design.colors,17,design);
    const [start,end]=programs[spec.traces?'trace':kind];
-   const program=kind==='construction'&&!spec.stableLabels?__load('sdk/layout-drawing.cjs').legacyProgram(start):start;
+   let program=kind==='construction'&&!spec.stableLabels?__load('sdk/layout-drawing.cjs').legacyProgram(start):start;
+   if(kind==='construction')program=__load('sdk/layout-drawing.cjs').modelProgram(program,spec);
    let suffix=end;
    if(drawing.locked&&format==='interactive-svg'){
     const marker='\n;\nfunction quantityRanges';

@@ -25,7 +25,7 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
  const refs=(a,n,m=n)=>arr(a,n,m,'point references').map(k=>point(k));
  const points=arr(s.points,1,48,'points').map(located(n=>{
   const common=['id','type','label','color','labelSide','visible'];
-  const allowed={fixed:['at'],free:['initial','domain','snap'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset']};
+  const allowed={fixed:['at'],free:['initial','domain','snap'],orthocenter:['points'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset']};
   check(Object.hasOwn(allowed,n?.type),'Unsupported point operator');record(n,[...common,...allowed[n.type]],'point');
   const key=claim(n.id),label=n.label===null?null:text(n.label??key,'point label',24),labelSide=n.labelSide??'above';check(['above','below','left','right'].includes(labelSide),'Invalid label side');
   check(n.visible===undefined||typeof n.visible==='boolean','Invalid point visibility');
@@ -33,12 +33,39 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
   let dependencies=[];
   if(n.type==='fixed'){o.at=pair(n.at);o.bounds=fixed(o.at)}
   if(n.type==='free'){
-   const d=n.domain;check(d&&['box','annulus','circle'].includes(d.type),'Unknown point domain');
+   const d=n.domain;check(d&&['box','annulus','circle','arc','segment'].includes(d.type),'Unknown point domain');
    if(d.type==='box'){record(d,['type','x','y'],'box');o.domain={type:d.type,x:range(d.x),y:range(d.y)};o.bounds=[o.domain.x,o.domain.y]}
+   else if(d.type==='segment'){
+    record(d,['type','start','end'],'segment domain');
+    const start=pair(d.start),end=pair(d.end);
+    check(M.norm(M.sub(end,start))>.0001,'Degenerate segment');
+    o.domain={type:d.type,start,end};
+    o.bounds=start.map((a,i)=>[Math.min(a,end[i]),Math.max(a,end[i])]);
+   }else if(d.type==='arc'){
+    record(d,['type','center','radius','start','end'],'arc domain');
+    const center=pair(d.center),radius=num(d.radius),start=num(d.start,'start',360),end=num(d.end,'end',720);
+    check(radius>=.001&&end>start&&end-start<=360,'Invalid arc');
+    o.domain={type:d.type,center,radius,start,end};
+    o.bounds=center.map(v=>[v-radius,v+radius]);
+   }
    else{record(d,d.type==='circle'?['type','center','radius']:['type','center','min','max'],'radial domain');const center=pair(d.center),min=num(d.type==='circle'?d.radius:d.min,'radius'),max=num(d.type==='circle'?d.radius:d.max,'radius');check(min>=.001&&max>=min,'Expected positive radial domain');o.domain=d.type==='circle'?{type:d.type,center,radius:max}:{type:d.type,center,min,max};o.bounds=center.map(v=>[v-max,v+max])}
    o.initial=pair(n.initial);check(M.norm(M.sub(M.constrain(o.initial,o.domain,o.initial),o.initial))<1e-8,'Initial point outside its constraint');
    o.snap=arr(n.snap??[],0,32,'snap points').map(v=>pair(v));check(o.snap.every(p=>M.norm(M.sub(M.constrain(p,o.domain,o.initial),p))<1e-8),'Snap point outside domain');
    o.dependencies=[key];
+  }else if(n.type==='orthocenter'){
+   const [a,b,c]=dependencies=refs(n.points,3);
+   check(a.at&&b.at,'Orthocenter needs a fixed base');
+   const delta=M.sub(b.at,a.at),d=M.norm(delta);
+   check(d>.0001,'Degenerate base');
+   const u=M.mul(delta,1/d),v=[-u[1],u[0]];
+   const project=axis=>c.bounds.reduce((r,range,i)=>intAdd(r,intMul(intSub(range,a.bounds[i]),[axis[i],axis[i]])),[0,0]);
+   const x=project(u),y=project(v);
+   check(y[0]>1e-8||y[1]<-1e-8,'Apex domain may cross the base');
+   const f=t=>t*(d-t),xs=[f(x[0]),f(x[1])];
+   if(x[0]<d/2&&x[1]>d/2)xs.push(d*d/4);
+   const h=intMul([Math.min(...xs),Math.max(...xs)],[1/y[1],1/y[0]]);
+   o.points=n.points.slice();
+   o.bounds=a.bounds.map((r,i)=>intAdd(r,intAdd(intMul(x,[u[i],u[i]]),intMul(h,[v[i],v[i]]))));
   }else if(n.type==='midpoint'){dependencies=refs(n.points,2);o.points=n.points.slice();o.bounds=dependencies[0].bounds.map((r,i)=>intMul(intAdd(r,dependencies[1].bounds[i]),[.5,.5]))}
   else if(n.type==='projection'){
    const p=point(n.point),[a,b]=refs(n.line,2);dependencies=[p,a,b];o.point=n.point;o.line=n.line.slice();
@@ -52,7 +79,7 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
    }
   }else if(n.type==='inversion'){
    const p=point(n.point),c=point(n.center);check(c.type==='fixed','Inversion center must be fixed in version 1');dependencies=[p,c];o.point=n.point;o.center=n.center;o.radius=num(n.radius,'inversion radius');check(o.radius>0,'Expected positive radius');
-   let lower=distanceMin(p.bounds,c.bounds);if(p.type==='free'&&p.domain.type!=='box'&&M.norm(M.sub(p.domain.center,c.at))<1e-10)lower=p.domain.min??p.domain.radius;
+   let lower=distanceMin(p.bounds,c.bounds);if(p.type==='free'&&p.domain.center&&M.norm(M.sub(p.domain.center,c.at))<1e-10)lower=p.domain.min??p.domain.radius;
    check(lower>=.001,'Inversion domain may meet its center');const upper=o.radius*o.radius/lower;o.bounds=c.at.map(v=>[v-upper,v+upper]);
    check(n.draggable===undefined||typeof n.draggable==='boolean','Invalid inverse drag flag');o.draggable=!!n.draggable;if(o.draggable)check(p.type==='free','Inverse drag requires a free source point');
   }else if(n.type==='affine'){
