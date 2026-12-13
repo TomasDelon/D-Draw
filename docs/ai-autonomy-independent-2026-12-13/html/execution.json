@@ -1,0 +1,24 @@
+{
+  "task": "html",
+  "route": "compiled",
+  "agentProcessExit": 0,
+  "agentCompleted": true,
+  "commandExecutions": 5,
+  "failedCommands": 1,
+  "usage": {
+    "input_tokens": 112782,
+    "cached_input_tokens": 102272,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 916,
+    "reasoning_output_tokens": 0
+  },
+  "sdkPackageFilesUnchanged": true,
+  "artifact": "projection.html",
+  "artifactBytes": 58497,
+  "artifactSha256": "8f26fc9eb80abab096ecf647b36d9dd02acd6ff0cf0ee9991c4a9a3b0065e87f",
+  "candidateSha256": "925543c8678fe222a4b9ce348347e992826d3774444a725147835bc9d32a91a2",
+  "evaluatorPassed": true,
+  "visualInteraction": "not-run",
+  "runtimeWorkaround": null,
+  "agentFinalMessage": "Delivered the self-contained light HTML using the SDK’s `compiled` route.\n\n- [projection.html](./projection.html)\n- [html.json](./html.json) — editable source, exact options and delivery record\n\nVerified that two independent SDK builds produced identical bytes and that the input matches the original JSON exactly. All runtime assets are embedded.\n\nBrowser interaction and visual review remain unverified."
+}

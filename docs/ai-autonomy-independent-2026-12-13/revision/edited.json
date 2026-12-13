@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "sdkVersion": "1.3.0-dev.0",
+  "parentRevisionId": "cfe8a79907c47ed4526b7c2fa7b73b1fb54abdffdba5941056e927422c8e1c14",
+  "source": {
+    "input": {
+      "constructions": [
+        {
+          "at": "P",
+          "color": "gold",
+          "type": "tangent"
+        },
+        {
+          "at": "P",
+          "color": "green",
+          "type": "normal"
+        }
+      ],
+      "curve": {
+        "coefficients": [
+          0,
+          -0.3333333333333333,
+          0,
+          0.08333333333333333
+        ],
+        "label": "f(x) = (x³ − 4x)/12",
+        "type": "polynomial"
+      },
+      "id": "cubic-tangent",
+      "points": [
+        {
+          "id": "P",
+          "snap": [
+            -2,
+            0,
+            2
+          ],
+          "x": {
+            "initial": 1.2,
+            "max": 2.7,
+            "min": -2.7
+          }
+        }
+      ],
+      "readouts": [
+        {
+          "kind": "x",
+          "label": "x",
+          "point": "P"
+        },
+        {
+          "kind": "slope",
+          "label": "m",
+          "point": "P"
+        }
+      ],
+      "title": "Tangent and normal to a cubic",
+      "viewport": {
+        "x": [
+          -3,
+          3
+        ],
+        "y": [
+          -1.6,
+          1.6
+        ]
+      }
+    },
+    "options": {
+      "format": "interactive-svg",
+      "mode": "compiled",
+      "theme": "light"
+    }
+  },
+  "sourceSha256": "68b953d4bc52bd2bf3fd0d1e270940ad93b707924be41a5db4f58ac29d6a32bd",
+  "artifact": {
+    "id": "cubic-tangent",
+    "format": "interactive-svg",
+    "theme": "light",
+    "profileHash": "e11e0a364df55c1690782d693ebc3b2832de41d80090642b2852549f7f081069",
+    "bytes": 44645,
+    "sha256": "0b15d3f23e8a3b7673afb647b65d0f13a632cc0a1a988522e7543ee7a342ac76"
+  },
+  "revisionId": "1b3fb32261a830db83897bea1b01a97ae814c93ddfa132bff1b9f5cd0ba2ce21"
+}

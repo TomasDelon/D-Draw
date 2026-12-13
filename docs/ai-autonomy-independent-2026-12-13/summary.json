@@ -1,0 +1,159 @@
+{
+  "date": "2026-12-13",
+  "sdkCommit": "edd51076cb41cd0975c282d0fd1f0ef67ea6ee69",
+  "sdkVersion": "1.3.0-dev.0",
+  "sdkPackSha256": "89979fde367fc17e5756b20cfc24ef1ed085f6d96c08c856f3d4197a3c1d7cc0",
+  "sdkPackFiles": 138,
+  "agent": "Codex CLI 0.177.3",
+  "model": "CLI default; actual model not exposed in captured events",
+  "sandbox": "workspace-write",
+  "operatorInterventions": [
+    "Renamed experiment metadata package.json to pack-report.json to remove an invalid ancestor package configuration; no candidate or installed SDK bytes changed."
+  ],
+  "tasks": [
+    {
+      "task": "recipe",
+      "route": "compiled",
+      "agentProcessExit": 0,
+      "agentCompleted": true,
+      "commandExecutions": 5,
+      "failedCommands": 0,
+      "usage": {
+        "input_tokens": 110289,
+        "cached_input_tokens": 99968,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 754,
+        "reasoning_output_tokens": 0
+      },
+      "sdkPackageFilesUnchanged": true,
+      "artifact": "vector.svg",
+      "artifactBytes": 78520,
+      "artifactSha256": "06e1a4e719aedfe953ae8af3d1150403d4805f4cad5f8c2887d5c924b58b9525",
+      "candidateSha256": "2d73fd0041b53281e69b768f04f66394d5cf7ae7cf9a7edd39583ae66bcbc5b0",
+      "evaluatorPassed": true,
+      "visualInteraction": "not-run",
+      "runtimeWorkaround": null,
+      "agentFinalMessage": "Delivered the registered `vector` recipe using the SDK’s compiled route.\n\n- [recipe.json](./recipe.json) — editable input and exact requested options\n- [vector.svg](./vector.svg) — light interactive SVG\n\nTwo independent builds produced byte-identical output (78,520 bytes). XML validation passed. Browser interaction and aesthetic review remain unverified."
+    },
+    {
+      "task": "midpoint",
+      "route": "compiled",
+      "agentProcessExit": 0,
+      "agentCompleted": true,
+      "commandExecutions": 9,
+      "failedCommands": 2,
+      "usage": {
+        "input_tokens": 210535,
+        "cached_input_tokens": 183552,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1919,
+        "reasoning_output_tokens": 15
+      },
+      "sdkPackageFilesUnchanged": true,
+      "artifact": "midpoint.svg",
+      "artifactBytes": 30423,
+      "artifactSha256": "9e3c3f6be67149f4b52714384050b3aa3fb8636952d5983383c69adaf92e7ddc",
+      "candidateSha256": "204265ba0fb6a377f56d6dfae62103079324c79144d621ebc6d5fa256422fdc3",
+      "evaluatorPassed": true,
+      "visualInteraction": "not-run",
+      "runtimeWorkaround": null,
+      "agentFinalMessage": "Created the data-only construction using the SDK’s `compiled` route.\n\n- [midpoint.json](./midpoint.json) — editable specification and exact options\n- [midpoint.svg](./midpoint.svg) — interactive SDK output\n- [verify.cjs](./verify.cjs) — reproducibility and mathematical checks\n\n**Verification passed.** Two builds produced identical bytes. Both identities passed across seven configurations, including coincident points. No geometry warnings were reported.\n\nBrowser interaction and human aesthetic review remain unverified."
+    },
+    {
+      "task": "revision",
+      "route": "revision",
+      "agentProcessExit": 0,
+      "agentCompleted": true,
+      "commandExecutions": 5,
+      "failedCommands": 1,
+      "usage": {
+        "input_tokens": 113796,
+        "cached_input_tokens": 102528,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 961,
+        "reasoning_output_tokens": 0
+      },
+      "sdkPackageFilesUnchanged": true,
+      "artifact": "edited.svg",
+      "artifactBytes": 44645,
+      "artifactSha256": "0b15d3f23e8a3b7673afb647b65d0f13a632cc0a1a988522e7543ee7a342ac76",
+      "candidateSha256": "0a658d144dc55686d051ee7d6461722b6ba258ccf1b902dc07f87f43116913ee",
+      "evaluatorPassed": true,
+      "visualInteraction": "not-run",
+      "runtimeWorkaround": null,
+      "agentFinalMessage": "Completed the revision using the SDK’s revision route. Only P’s initial x changed from **1.9 to 1.2**.\n\n- [Revision record](revision.json)\n- [Edited interactive SVG](edited.svg)\n- [Parent manifest](parent.json)\n- [Edited manifest](edited.json)\n- [JSON patch](patch.json)\n- [Options](options.json)\n\n**Verification passed.** Both manifests and artifacts passed SDK verification. The parent source and lineage are preserved, and two builds produced byte-identical SVGs.\n\nBrowser interaction and visual quality remain unverified."
+    },
+    {
+      "task": "hybrid",
+      "route": "hybrid",
+      "agentProcessExit": 0,
+      "agentCompleted": true,
+      "commandExecutions": 11,
+      "failedCommands": 4,
+      "usage": {
+        "input_tokens": 290760,
+        "cached_input_tokens": 277248,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2049,
+        "reasoning_output_tokens": 83
+      },
+      "sdkPackageFilesUnchanged": true,
+      "artifact": "hybrid.svg",
+      "artifactBytes": 88989,
+      "artifactSha256": "e26ae2ac035806bb8e63a706a4a8563d2d73241ed42659fc6c33c090f6ba4b31",
+      "candidateSha256": "4d1481423fb38dea6c8669ca0ae9e82061b5f983ac45fd7b0386faeb73937c9d",
+      "evaluatorPassed": true,
+      "visualInteraction": "not-run",
+      "runtimeWorkaround": "agent supplied file-backed in-memory process streams; independently reproduced with unmodified SDK",
+      "agentFinalMessage": "Created [hybrid.json](./hybrid.json) and [hybrid.svg](./hybrid.svg) using the SDK’s `hybrid` route.\n\n- Editable composition and exact options retained.\n- Interactive vector base with one static triangle inset at `(8,8)`, sized `90 × 54`.\n- Two SDK builds produced identical bytes. Structural validation passed using an in-memory workaround for sandbox pipe restrictions.\n\nNo browser tests or human aesthetic review were performed."
+    },
+    {
+      "task": "direct",
+      "route": "direct",
+      "agentProcessExit": 0,
+      "agentCompleted": true,
+      "commandExecutions": 10,
+      "failedCommands": 4,
+      "usage": {
+        "input_tokens": 251340,
+        "cached_input_tokens": 239232,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2811,
+        "reasoning_output_tokens": 48
+      },
+      "sdkPackageFilesUnchanged": true,
+      "artifact": "binomial.svg",
+      "artifactBytes": 595,
+      "artifactSha256": "c5b676bd10f6beb530ef9b62f31b4b665c96fe92616a3ca814d48f41f57ddef8",
+      "candidateSha256": "1f88557fa6d68fe5793822233e0defa042db628dc359de1dd3063272e492cdfc",
+      "evaluatorPassed": true,
+      "visualInteraction": "not-run",
+      "runtimeWorkaround": "agent supplied a regular file as validator stdin; independently accepted with unmodified SDK",
+      "agentFinalMessage": "Created [direct.json](./direct.json) and [binomial.svg](./binomial.svg) using the SDK’s `direct` route.\n\n- SDK structural validation passed.\n- Accepted bytes exactly match the authored SVG.\n- All geometry, probabilities, labels and attributes verified.\n- Editable source, settings and manifest retained.\n\nA local stdin workaround resolved the sandbox timeout without modifying the SDK. No browser tests or human aesthetic review were performed."
+    },
+    {
+      "task": "html",
+      "route": "compiled",
+      "agentProcessExit": 0,
+      "agentCompleted": true,
+      "commandExecutions": 5,
+      "failedCommands": 1,
+      "usage": {
+        "input_tokens": 112782,
+        "cached_input_tokens": 102272,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 916,
+        "reasoning_output_tokens": 0
+      },
+      "sdkPackageFilesUnchanged": true,
+      "artifact": "projection.html",
+      "artifactBytes": 58497,
+      "artifactSha256": "8f26fc9eb80abab096ecf647b36d9dd02acd6ff0cf0ee9991c4a9a3b0065e87f",
+      "candidateSha256": "925543c8678fe222a4b9ce348347e992826d3774444a725147835bc9d32a91a2",
+      "evaluatorPassed": true,
+      "visualInteraction": "not-run",
+      "runtimeWorkaround": null,
+      "agentFinalMessage": "Delivered the self-contained light HTML using the SDK’s `compiled` route.\n\n- [projection.html](./projection.html)\n- [html.json](./html.json) — editable source, exact options and delivery record\n\nVerified that two independent SDK builds produced identical bytes and that the input matches the original JSON exactly. All runtime assets are embedded.\n\nBrowser interaction and visual review remain unverified."
+    }
+  ]
+}

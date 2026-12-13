@@ -1,0 +1,706 @@
+[
+  {
+    "id": "math-diagrams-single@1.3.0-dev.0",
+    "name": "math-diagrams-single",
+    "version": "1.3.0-dev.0",
+    "size": 384984,
+    "unpackedSize": 1828382,
+    "shasum": "d3aef29ed72f9b99a932c590cbed38b0ca98b5f9",
+    "integrity": "sha512-mWx5pYHw6O6sDlmPl05BtRGBGmC2xAC9TPYRfhTf1GTHlKcrAMzNeoTFar1o0NeQEeDXPvsXTu9N/bUYoAXokA==",
+    "filename": "math-diagrams-single-1.3.0-dev.0.tgz",
+    "files": [
+      {
+        "path": "ARCHITECTURE.md",
+        "size": 2206,
+        "mode": 384
+      },
+      {
+        "path": "AUTHORING.md",
+        "size": 3495,
+        "mode": 384
+      },
+      {
+        "path": "COMPONENTS.md",
+        "size": 4153,
+        "mode": 384
+      },
+      {
+        "path": "CONFIGURATION.md",
+        "size": 7265,
+        "mode": 384
+      },
+      {
+        "path": "CONSTRUCTIONS.md",
+        "size": 4572,
+        "mode": 384
+      },
+      {
+        "path": "DIAGNOSTICS.md",
+        "size": 6082,
+        "mode": 384
+      },
+      {
+        "path": "DUAL-MODE.md",
+        "size": 7377,
+        "mode": 384
+      },
+      {
+        "path": "ENGINE.md",
+        "size": 3827,
+        "mode": 384
+      },
+      {
+        "path": "HYBRID.md",
+        "size": 4081,
+        "mode": 420
+      },
+      {
+        "path": "INCREMENTAL.md",
+        "size": 1885,
+        "mode": 420
+      },
+      {
+        "path": "INLINE-INTEGRATION.md",
+        "size": 2413,
+        "mode": 384
+      },
+      {
+        "path": "MathJax-LICENSE.txt",
+        "size": 11358,
+        "mode": 384
+      },
+      {
+        "path": "PORTABILITY.md",
+        "size": 4187,
+        "mode": 384
+      },
+      {
+        "path": "README.md",
+        "size": 4023,
+        "mode": 384
+      },
+      {
+        "path": "RELEASE.md",
+        "size": 9167,
+        "mode": 384
+      },
+      {
+        "path": "REVISIONS.md",
+        "size": 4603,
+        "mode": 384
+      },
+      {
+        "path": "THIRD-PARTY-NOTICES.md",
+        "size": 2546,
+        "mode": 384
+      },
+      {
+        "path": "VALIDATION-1.2.md",
+        "size": 5324,
+        "mode": 384
+      },
+      {
+        "path": "VALIDATION.md",
+        "size": 3845,
+        "mode": 384
+      },
+      {
+        "path": "VISUAL-VALIDATION.md",
+        "size": 6141,
+        "mode": 384
+      },
+      {
+        "path": "audit-browser.py",
+        "size": 11040,
+        "mode": 384
+      },
+      {
+        "path": "audit.cjs",
+        "size": 5291,
+        "mode": 384
+      },
+      {
+        "path": "browser_fixture.py",
+        "size": 757,
+        "mode": 384
+      },
+      {
+        "path": "compatible-host.mjs",
+        "size": 3344,
+        "mode": 384
+      },
+      {
+        "path": "compiler.cjs",
+        "size": 18373,
+        "mode": 384
+      },
+      {
+        "path": "components.cjs",
+        "size": 7666,
+        "mode": 384
+      },
+      {
+        "path": "composition.cjs",
+        "size": 3618,
+        "mode": 420
+      },
+      {
+        "path": "configured.cjs",
+        "size": 764,
+        "mode": 384
+      },
+      {
+        "path": "diagnostics.cjs",
+        "size": 10515,
+        "mode": 384
+      },
+      {
+        "path": "direct-validator.py",
+        "size": 8088,
+        "mode": 384
+      },
+      {
+        "path": "examples/construction-affine.json",
+        "size": 857,
+        "mode": 384
+      },
+      {
+        "path": "examples/construction-altitudes.json",
+        "size": 2179,
+        "mode": 384
+      },
+      {
+        "path": "examples/construction-inversion.json",
+        "size": 1231,
+        "mode": 384
+      },
+      {
+        "path": "examples/cubic-tangent.json",
+        "size": 886,
+        "mode": 384
+      },
+      {
+        "path": "examples/direct-inversion.cjs",
+        "size": 12861,
+        "mode": 384
+      },
+      {
+        "path": "examples/profile-monochrome.json",
+        "size": 416,
+        "mode": 384
+      },
+      {
+        "path": "examples/profile-technical.json",
+        "size": 433,
+        "mode": 384
+      },
+      {
+        "path": "examples/projection-configured.json",
+        "size": 1018,
+        "mode": 384
+      },
+      {
+        "path": "examples/projection.json",
+        "size": 354,
+        "mode": 384
+      },
+      {
+        "path": "examples/secant-configured.json",
+        "size": 1594,
+        "mode": 384
+      },
+      {
+        "path": "examples/settings-technical.json",
+        "size": 486,
+        "mode": 384
+      },
+      {
+        "path": "examples/sine-secant.json",
+        "size": 577,
+        "mode": 384
+      },
+      {
+        "path": "examples/sphere-section.json",
+        "size": 519,
+        "mode": 384
+      },
+      {
+        "path": "export.py",
+        "size": 1966,
+        "mode": 384
+      },
+      {
+        "path": "generate-cli.cjs",
+        "size": 5150,
+        "mode": 457
+      },
+      {
+        "path": "generation.cjs",
+        "size": 9082,
+        "mode": 384
+      },
+      {
+        "path": "host.mjs",
+        "size": 4661,
+        "mode": 384
+      },
+      {
+        "path": "hybrid.cjs",
+        "size": 5540,
+        "mode": 420
+      },
+      {
+        "path": "index.cjs",
+        "size": 256,
+        "mode": 384
+      },
+      {
+        "path": "inline-host.mjs",
+        "size": 2523,
+        "mode": 384
+      },
+      {
+        "path": "inline-page.cjs",
+        "size": 2960,
+        "mode": 384
+      },
+      {
+        "path": "json-data.cjs",
+        "size": 1846,
+        "mode": 420
+      },
+      {
+        "path": "native-build.cjs",
+        "size": 9577,
+        "mode": 384
+      },
+      {
+        "path": "package.json",
+        "size": 3634,
+        "mode": 384
+      },
+      {
+        "path": "portable.cjs",
+        "size": 11959,
+        "mode": 384
+      },
+      {
+        "path": "profile.schema.json",
+        "size": 9186,
+        "mode": 384
+      },
+      {
+        "path": "profiles.cjs",
+        "size": 8976,
+        "mode": 384
+      },
+      {
+        "path": "revision-cli.cjs",
+        "size": 3884,
+        "mode": 384
+      },
+      {
+        "path": "revision.cjs",
+        "size": 5873,
+        "mode": 384
+      },
+      {
+        "path": "skills/math-diagrams/references/constructions.md",
+        "size": 4572,
+        "mode": 384
+      },
+      {
+        "path": "skills/math-diagrams/references/curve-studies.md",
+        "size": 3408,
+        "mode": 384
+      },
+      {
+        "path": "skills/math-diagrams/references/direct-authoring.md",
+        "size": 2361,
+        "mode": 384
+      },
+      {
+        "path": "skills/math-diagrams/references/inline-integration.md",
+        "size": 2413,
+        "mode": 384
+      },
+      {
+        "path": "skills/math-diagrams/references/integration.md",
+        "size": 4187,
+        "mode": 384
+      },
+      {
+        "path": "skills/math-diagrams/references/projection.json",
+        "size": 354,
+        "mode": 384
+      },
+      {
+        "path": "skills/math-diagrams/references/revisions.md",
+        "size": 3405,
+        "mode": 420
+      },
+      {
+        "path": "skills/math-diagrams/SKILL.md",
+        "size": 6670,
+        "mode": 384
+      },
+      {
+        "path": "source/catalog.json",
+        "size": 6839,
+        "mode": 384
+      },
+      {
+        "path": "source/construction-model.js",
+        "size": 4978,
+        "mode": 384
+      },
+      {
+        "path": "source/construction.js",
+        "size": 4583,
+        "mode": 384
+      },
+      {
+        "path": "source/coordinates.js",
+        "size": 2497,
+        "mode": 384
+      },
+      {
+        "path": "source/declarative.js",
+        "size": 7433,
+        "mode": 384
+      },
+      {
+        "path": "source/gallery.js",
+        "size": 5679,
+        "mode": 384
+      },
+      {
+        "path": "source/geometry.js",
+        "size": 25802,
+        "mode": 384
+      },
+      {
+        "path": "source/native-loader.js",
+        "size": 777,
+        "mode": 384
+      },
+      {
+        "path": "source/native/index.json",
+        "size": 20473,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/0e08344b367735bba202e875e5f5efb5f90a4969349f8322561dc68aa9392f41.js",
+        "size": 2968,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/0f453d16b60319110654a1b70c9784a552b650ecda40532aba3cbb1cf365b28a.js",
+        "size": 1976,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/3a3569082703b3bb7fc67134f2ad5451537b833616ad7c761f5cea887b647da8.js",
+        "size": 7606,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/3c98b2cffc9498ed9b4663459a0dc3a0efad2cb102bbbb4352847531843a8bc9.js",
+        "size": 4389,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/4fdb1f304cf1b8dcfd8c57f6309c9d7f5a170cfb9b0ee600137041f78a01e224.js",
+        "size": 11158,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/7a1e161498c3b0dd7bfb778124688d28feffce2389fd7a238dc501539aaff4fa.js",
+        "size": 9618,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/08c1a26b6c0277b3f778511e5bd9cd65a5ac5b0248f189b1aedcd4bbf0334776.js",
+        "size": 1119,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/8d78bfbcbcac147244bf4c1bbc5f377b09c99f5bc01c3e51afd5681fca4fd6a5.js",
+        "size": 32450,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/8d088e2745f87ea3b8f41c3a5530fdf2e885d69274f1181f3c2e9a074799fec7.js",
+        "size": 41020,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/9dcc14dd000c2d16948f3908014892d39ec846dad211a0cee761e0372af18a96.js",
+        "size": 3450,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/51e1ec371f4997a8cc8bbb5a2f1fbc1f4bd3f493f891aaeb26c97b0b0dc81626.js",
+        "size": 3152,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/65f032224588a6dc2cfbbcc640f16c1fc83bd8c2a5be3cee74e1ff683aea7a46.js",
+        "size": 4309,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/95c179085e0f7f441898a07a98defc644fba099ff46922a48b353a65db65c662.js",
+        "size": 8381,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/307e178706d589d32f3207c17c9f76b8bbfc4d9ae744025e98a7f6ec6e088f2f.js",
+        "size": 3103,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/610a319d438279360b93327de55c5860f7e8e1fb2be0cfc6da000e18c8960a88.js",
+        "size": 8801,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/643b64d4d639ac37818e0992feb38078d23aab28d77235115b512396a49a6b2c.js",
+        "size": 1282,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/2618d6595bc58238f68b0d37c7fb268f4f70ad8c22002b9beee3c4a243cfa675.js",
+        "size": 7127,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/4335a2fb9ff0cb0074f233af8762327c0bcff8cfe791f34bc4715faa91c7405b.js",
+        "size": 26686,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/7740fc0d409cc226763fe64d782d37ffa3ea4a580bc3a2348431af6cd40a3471.js",
+        "size": 420,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/18148cad2861a4388e211f7f525f88c6929ead9dfee43d029247935d81592c88.js",
+        "size": 10582,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/8775549e2a17975bc7c148229c5d7e6159443ae7fb06ebc083b12d14811b454d.js",
+        "size": 2731,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/ab108a09691de545c0042e82cbcecad29e0e66632d2a76faafcf953513763579.js",
+        "size": 34981,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/ad59b3460476504f8a661f6c7fa000dd7f9f1837f0c8ad43ce084e16bfce4dc1.js",
+        "size": 3843,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/c98edb258c4098845e315e3ae06d3208caada641e617b9b279a7c9dbd775a061.js",
+        "size": 1901,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/c1622893f0a5a18ce1d0968b20dee7190a9419168819aa1f266c37fcfb219019.js",
+        "size": 1807,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/d6c60e5b87bab23a0a5bfe5fcd831fd8a69284f7a1aee0412630e73e51350254.js",
+        "size": 116054,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/d240a4f7d5d508cb0d1142a976abff36be4585824156d142836a8e63ee65dc3e.js",
+        "size": 4240,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/d38013d10f9bf730acc985b9bb89d73d1d44058b35ad3e757765dc9ccd31d64f.js",
+        "size": 19388,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/dd633d08d61a1b1fb47613dab09ad553d42739c96f5d0f405f382070644b97d7.js",
+        "size": 16151,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/df993c6a8dc960327d47cac4de6efc11bde13f23e0ddb430bdeea0e21208e4a1.js",
+        "size": 3613,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/e8f53613800b267bc37f101a5f7436636d16c09f58f134e3b8f28a964ce98129.js",
+        "size": 5047,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/f96b2c0bf83cffab2a85a7407b01c7fa76e6351e746adc98b0d9e74d628267a3.js",
+        "size": 523,
+        "mode": 384
+      },
+      {
+        "path": "source/native/modules/fbc0a3b2ba1bfa72eed2db8949076777ac1c49fbf76380f2da8f11b147b8ee61.js",
+        "size": 24285,
+        "mode": 384
+      },
+      {
+        "path": "source/native/secant-poster.svg",
+        "size": 35663,
+        "mode": 384
+      },
+      {
+        "path": "source/native/sphere-poster.svg",
+        "size": 755628,
+        "mode": 384
+      },
+      {
+        "path": "source/native/triangle-poster.svg",
+        "size": 7309,
+        "mode": 384
+      },
+      {
+        "path": "source/native/vector-poster.svg",
+        "size": 14446,
+        "mode": 384
+      },
+      {
+        "path": "source/numerics.js",
+        "size": 13112,
+        "mode": 384
+      },
+      {
+        "path": "source/original-adapter.js",
+        "size": 3167,
+        "mode": 384
+      },
+      {
+        "path": "source/original-style.js",
+        "size": 2149,
+        "mode": 384
+      },
+      {
+        "path": "source/originals.js",
+        "size": 12276,
+        "mode": 384
+      },
+      {
+        "path": "source/presentation.js",
+        "size": 23909,
+        "mode": 384
+      },
+      {
+        "path": "source/projection.js",
+        "size": 4856,
+        "mode": 384
+      },
+      {
+        "path": "source/provenance.json",
+        "size": 188,
+        "mode": 384
+      },
+      {
+        "path": "source/quantities.js",
+        "size": 2682,
+        "mode": 384
+      },
+      {
+        "path": "source/recipe-index.json",
+        "size": 5330,
+        "mode": 384
+      },
+      {
+        "path": "source/runtime.js",
+        "size": 19463,
+        "mode": 384
+      },
+      {
+        "path": "source/section.js",
+        "size": 4984,
+        "mode": 384
+      },
+      {
+        "path": "source/shell.html",
+        "size": 1815,
+        "mode": 384
+      },
+      {
+        "path": "source/single.css",
+        "size": 6001,
+        "mode": 384
+      },
+      {
+        "path": "source/spatial.js",
+        "size": 21400,
+        "mode": 384
+      },
+      {
+        "path": "source/studies.js",
+        "size": 9012,
+        "mode": 384
+      },
+      {
+        "path": "source/study-core.js",
+        "size": 3260,
+        "mode": 384
+      },
+      {
+        "path": "source/style.css",
+        "size": 17361,
+        "mode": 384
+      },
+      {
+        "path": "source/svg-host.js",
+        "size": 11556,
+        "mode": 384
+      },
+      {
+        "path": "source/svg-style.css",
+        "size": 1381,
+        "mode": 384
+      },
+      {
+        "path": "source/waves.js",
+        "size": 12812,
+        "mode": 384
+      },
+      {
+        "path": "validate-construction.cjs",
+        "size": 11516,
+        "mode": 384
+      },
+      {
+        "path": "validate-projection.cjs",
+        "size": 3378,
+        "mode": 384
+      },
+      {
+        "path": "validate-section.cjs",
+        "size": 2528,
+        "mode": 384
+      },
+      {
+        "path": "validate.cjs",
+        "size": 8184,
+        "mode": 384
+      },
+      {
+        "path": "verification.cjs",
+        "size": 3934,
+        "mode": 384
+      }
+    ],
+    "entryCount": 138,
+    "bundled": []
+  }
+]

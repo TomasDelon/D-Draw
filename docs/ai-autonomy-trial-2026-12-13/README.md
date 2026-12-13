@@ -13,9 +13,9 @@ The original prompt is in [prompt.md](prompt.md). The first unmodified agent out
 
 ## Outcome
 
-The first Codex submission generated a valid compiled interactive SVG and the mathematical construction itself was correct. It missed one explicit semantic requirement: the readout linked to point `M` instead of segment `AB`. The original candidate therefore fails the tightened task evaluator. This was an instruction-following defect, not a compiler or mathematical failure.
+The first Codex submission generated a valid compiled interactive SVG and the mathematical construction itself was correct. Its readout linked to point `M` instead of segment `AB`. The original candidate therefore fails the tightened task evaluator. However, the supplied `prompt.md` omitted the manifest's explicit requirement to link the readout to `AB`. This is a prompt/benchmark mismatch, not evidence that the agent ignored an instruction it received. The original trial cannot be used as a strict full-contract autonomy score.
 
-The evaluator was strengthened to assert the readout's exact label and link. The initial candidate was preserved unchanged. The only correction to the candidate specification was `readouts[0].link: "M" -> "AB"`, followed by a fresh compile. That correction was made by the integration operator, not autonomously by Codex. A follow-up Codex repair run could not start because the installed CLI's local model cache rejected a stale `max` reasoning value. Do not count this as an autonomous repair success.
+The evaluator was strengthened to assert the readout's exact label and link. The initial candidate was preserved unchanged. The only correction to the candidate specification was `readouts[0].link: "M" -> "AB"`, followed by a fresh compile. That correction was made by the integration operator, not autonomously by Codex. A follow-up run used the older system Codex CLI (0.130.0); after config parsing and model catalog errors, the request failed with `model_not_found` for `gpt-6.1-sol`. Do not count this as an autonomous repair success.
 
 The corrected candidate passed the deterministic evaluator:
 
@@ -38,7 +38,7 @@ The corrected SVG was opened as a real SVG document in Chromium 149.0.7827.55 an
 - At a 360 px viewport, SVG width was 360 px.
 - Browser page errors: none.
 
-The visual audit ran separately in Chromium 153.0.8010.12: 3 labels, 0 overlaps, 0 off-canvas labels, and no audit errors. The full synthetic visual-audit test suite also passed independently in Firefox 151.0 and WebKit 27.2. These are geometric layout checks, not a substitute for human aesthetic review.
+The visual audit ran separately in Chromium 153.0.8010.12: 3 labels, 0 overlaps, 0 off-canvas labels, and no audit errors. The full synthetic visual-audit test suite also passed independently in Firefox 162.0 and WebKit 27.2. These are geometric layout checks, not a substitute for human aesthetic review.
 
 See `corrected/visual-audit.json` and `corrected/interaction-test.json`.
 

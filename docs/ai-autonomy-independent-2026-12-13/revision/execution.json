@@ -1,0 +1,24 @@
+{
+  "task": "revision",
+  "route": "revision",
+  "agentProcessExit": 0,
+  "agentCompleted": true,
+  "commandExecutions": 5,
+  "failedCommands": 1,
+  "usage": {
+    "input_tokens": 113796,
+    "cached_input_tokens": 102528,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 961,
+    "reasoning_output_tokens": 0
+  },
+  "sdkPackageFilesUnchanged": true,
+  "artifact": "edited.svg",
+  "artifactBytes": 44645,
+  "artifactSha256": "0b15d3f23e8a3b7673afb647b65d0f13a632cc0a1a988522e7543ee7a342ac76",
+  "candidateSha256": "0a658d144dc55686d051ee7d6461722b6ba258ccf1b902dc07f87f43116913ee",
+  "evaluatorPassed": true,
+  "visualInteraction": "not-run",
+  "runtimeWorkaround": null,
+  "agentFinalMessage": "Completed the revision using the SDK’s revision route. Only P’s initial x changed from **1.9 to 1.2**.\n\n- [Revision record](revision.json)\n- [Edited interactive SVG](edited.svg)\n- [Parent manifest](parent.json)\n- [Edited manifest](edited.json)\n- [JSON patch](patch.json)\n- [Options](options.json)\n\n**Verification passed.** Both manifests and artifacts passed SDK verification. The parent source and lineage are preserved, and two builds produced byte-identical SVGs.\n\nBrowser interaction and visual quality remain unverified."
+}

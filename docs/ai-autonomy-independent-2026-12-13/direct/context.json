@@ -1,0 +1,86 @@
+{
+  "mode": "direct",
+  "format": "static-svg",
+  "profile": {
+    "version": 1,
+    "theme": "light",
+    "palette": {
+      "light": {
+        "primary": "#346ea5",
+        "secondary": "#1c7969",
+        "tertiary": "#bd7431",
+        "quaternary": "#7959a1",
+        "warning": "#b34f42",
+        "ink": "#223238",
+        "paper": "#fcfcfc",
+        "muted": "#647478",
+        "grid": "#d9e2e1"
+      },
+      "dark": {
+        "primary": "#82b7e5",
+        "secondary": "#73c6af",
+        "tertiary": "#e4ae72",
+        "quaternary": "#b8a0e3",
+        "warning": "#e78d80",
+        "ink": "#e3e9e7",
+        "paper": "#101010",
+        "muted": "#a2b3b4",
+        "grid": "#344247"
+      }
+    },
+    "typography": {
+      "text": "serif",
+      "math": "default",
+      "scale": 1
+    },
+    "grid": "auto",
+    "axes": "auto",
+    "ticks": "auto",
+    "geometry": {
+      "strokeScale": 1,
+      "pointScale": 1,
+      "dashScale": 1
+    },
+    "vectors": {
+      "arrowhead": "open",
+      "arrowSize": 10
+    },
+    "precision": {
+      "coordinates": 2,
+      "lengths": 2,
+      "slopes": 2,
+      "areas": 2,
+      "angles": 1,
+      "integers": 0
+    },
+    "interaction": {
+      "snapping": "auto",
+      "zoom": true,
+      "hover": true,
+      "focus": "progressive",
+      "dimWhileDragging": false
+    },
+    "animation": {
+      "appearMs": 160,
+      "disappearMs": 140,
+      "captionOutMs": 75,
+      "captionInMs": 110,
+      "labelMs": 48,
+      "focusDelayMs": 240,
+      "linkedFocusDelayMs": 180,
+      "focusMs": 190,
+      "unrelatedOpacity": 0.52,
+      "contextOpacity": 0.8,
+      "reducedMotion": "system"
+    },
+    "rendering": {
+      "posterQuality": "full",
+      "curveSamples": 256
+    }
+  },
+  "profileHash": "e11e0a364df55c1690782d693ebc3b2832de41d80090642b2852549f7f081069",
+  "theme": "light",
+  "themeResolution": "explicit",
+  "status": "needs-direct-authoring",
+  "reason": "Author a complete SVG with the resolved profile. Submit it with the same profileHash and resolved theme."
+}

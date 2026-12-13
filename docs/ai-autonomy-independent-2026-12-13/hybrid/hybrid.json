@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "task": "hybrid",
+  "route": "hybrid",
+  "rationale": "The hybrid route keeps the vector recipe interactive and embeds the triangle as an independent static inset.",
+  "input": {
+    "schemaVersion": 1,
+    "kind": "composition",
+    "base": "vector",
+    "layers": [
+      {"input": "triangle", "x": 8, "y": 8, "width": 90, "height": 54}
+    ]
+  },
+  "options": {"theme":"light","format":"interactive-svg"},
+  "artifact": "hybrid.svg"
+}

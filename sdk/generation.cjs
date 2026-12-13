@@ -1,5 +1,5 @@
 // Public dual-mode API. The author, not the compiler, owns direct SVG code.
-const crypto=require('node:crypto'),path=require('node:path'),vm=require('node:vm');
+const crypto=require('node:crypto'),path=require('node:path'),vm=require('node:vm'),fs=require('node:fs'),os=require('node:os');
 const {spawnSync}=require('node:child_process');
 const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads');
 const {resolveProfile,profileDescription,UnsupportedCapabilityError}=require('./profiles.cjs');
@@ -27,7 +27,18 @@ function prepareDirect(options={}){
 }
 function validateDirectSVG(svg,{format='interactive-svg'}={}){
  if(typeof svg!=='string'||Buffer.byteLength(svg)>5*1024*1024)throw TypeError('Expected a direct SVG document of at most 5 MiB');
- const run=spawnSync(process.env.PYTHON||'python3',[path.join(__dirname,'direct-validator.py'),format],{input:svg,encoding:'utf8',timeout:12000,maxBuffer:6*1024*1024});
+ // A regular file supplies EOF reliably in restricted Node subprocess hosts.
+ // Keep the validator protocol, validation limits and executable unchanged.
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'math-diagrams-validator-'));
+ let fd,run;
+ try{
+  const file=path.join(dir,'source.svg');
+  fs.writeFileSync(file,svg,{encoding:'utf8',mode:0o600,flag:'wx'});
+  fd=fs.openSync(file,'r');
+  run=spawnSync(process.env.PYTHON||'python3',[path.join(__dirname,'direct-validator.py'),format],{stdio:[fd,'pipe','pipe'],encoding:'utf8',timeout:12000,maxBuffer:6*1024*1024});
+ }finally{
+  try{if(fd!==undefined)fs.closeSync(fd)}finally{fs.rmSync(dir,{recursive:true,force:true})}
+ }
  if(run.error)throw Error('Direct structural validator unavailable: '+run.error.message);
  let result;try{result=JSON.parse(run.stdout)}catch{throw Error('Direct structural validator failed: '+run.stderr)}
  if(run.status!==0||result.error)throw Error('Direct SVG validation failed: '+(result.error??run.stderr));

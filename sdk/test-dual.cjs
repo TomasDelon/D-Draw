@@ -75,6 +75,26 @@ check('Validator rejects malformed XML, external resources, bad IDs, absent artw
  assert.equal(validateDirectSVG(head+circle+'<script>throw Error("not executed")</script></svg>').scriptCount,1);
  assert.throws(()=>validateDirectSVG(head+circle+'<script>let a=1</script></svg>',{format:'static-svg'}));
 });
+check('Direct validator supplies regular-file stdin and removes temporary input on success and failure',()=>{
+ const os=require('node:os');
+ const temp=fs.mkdtempSync(path.join(os.tmpdir(),'math-diagrams-validator-test-'));
+ const keys=['TMPDIR','TMP','TEMP','PYTHON'];
+ const before=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+ try{
+  for(const k of keys.slice(0,3))process.env[k]=temp;
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><title>Échantillon</title><circle cx="50" cy="50" r="10"/></svg>';
+  assert.equal(validateDirectSVG(svg,{format:'static-svg'}).title,'Échantillon');
+  assert.deepEqual(fs.readdirSync(temp),[]);
+  assert.throws(()=>validateDirectSVG('<invalid>',{format:'static-svg'}));
+  assert.deepEqual(fs.readdirSync(temp),[]);
+  process.env.PYTHON=path.join(temp,'missing-python');
+  assert.throws(()=>validateDirectSVG(svg,{format:'static-svg'}),/Direct structural validator unavailable/);
+  assert.deepEqual(fs.readdirSync(temp),[]);
+ }finally{
+  for(const k of keys)if(before[k]===undefined)delete process.env[k];else process.env[k]=before[k];
+  fs.rmSync(temp,{recursive:true,force:true});
+ }
+});
 check('Direct validation runs with the compiler absent',()=>{
  const os=require('node:os'),{spawnSync}=require('node:child_process');
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'math-diagrams-direct-'));

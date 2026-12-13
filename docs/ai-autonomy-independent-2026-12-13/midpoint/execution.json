@@ -1,0 +1,24 @@
+{
+  "task": "midpoint",
+  "route": "compiled",
+  "agentProcessExit": 0,
+  "agentCompleted": true,
+  "commandExecutions": 9,
+  "failedCommands": 2,
+  "usage": {
+    "input_tokens": 210535,
+    "cached_input_tokens": 183552,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 1919,
+    "reasoning_output_tokens": 15
+  },
+  "sdkPackageFilesUnchanged": true,
+  "artifact": "midpoint.svg",
+  "artifactBytes": 30423,
+  "artifactSha256": "9e3c3f6be67149f4b52714384050b3aa3fb8636952d5983383c69adaf92e7ddc",
+  "candidateSha256": "204265ba0fb6a377f56d6dfae62103079324c79144d621ebc6d5fa256422fdc3",
+  "evaluatorPassed": true,
+  "visualInteraction": "not-run",
+  "runtimeWorkaround": null,
+  "agentFinalMessage": "Created the data-only construction using the SDK’s `compiled` route.\n\n- [midpoint.json](./midpoint.json) — editable specification and exact options\n- [midpoint.svg](./midpoint.svg) — interactive SDK output\n- [verify.cjs](./verify.cjs) — reproducibility and mathematical checks\n\n**Verification passed.** Two builds produced identical bytes. Both identities passed across seven configurations, including coincident points. No geometry warnings were reported.\n\nBrowser interaction and human aesthetic review remain unverified."
+}

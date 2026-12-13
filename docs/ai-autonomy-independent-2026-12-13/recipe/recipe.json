@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "task": "recipe",
+  "route": "compiled",
+  "rationale": "The registered vector recipe already provides the requested interaction. Compiling its ID preserves the original composition.",
+  "input": "vector",
+  "options": {"theme":"light","format":"interactive-svg"},
+  "artifact": "vector.svg"
+}

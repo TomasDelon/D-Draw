@@ -1,0 +1,47 @@
+{
+  "chromium": {
+    "version": "149.0.7827.55",
+    "passed": true,
+    "tests": [
+      "mounted",
+      "drag through inset and undo",
+      "after theme and parameter changes",
+      "destroy and restore poster",
+      "current-state export",
+      "static document",
+      "uncompressed study"
+    ],
+    "requests": [],
+    "errors": []
+  },
+  "firefox": {
+    "version": "151.0",
+    "passed": true,
+    "tests": [
+      "mounted",
+      "drag through inset and undo",
+      "after theme and parameter changes",
+      "destroy and restore poster",
+      "current-state export",
+      "static document",
+      "uncompressed study"
+    ],
+    "requests": [],
+    "errors": []
+  },
+  "webkit": {
+    "version": "26.5",
+    "passed": true,
+    "tests": [
+      "mounted",
+      "drag through inset and undo",
+      "after theme and parameter changes",
+      "destroy and restore poster",
+      "current-state export",
+      "static document",
+      "uncompressed study"
+    ],
+    "requests": [],
+    "errors": []
+  }
+}

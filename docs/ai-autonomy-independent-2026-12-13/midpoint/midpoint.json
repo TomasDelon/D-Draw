@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "task": "midpoint",
+  "route": "compiled",
+  "rationale": "The construction compiler supports bounded free points, a dependent midpoint and a linked distance readout, including when both endpoints coincide.",
+  "artifact": "midpoint.svg",
+  "options": {"theme":"light","format":"interactive-svg"},
+  "input": {
+    "schemaVersion": 1,
+    "kind": "construction",
+    "id": "midpoint",
+    "title": "M is the midpoint of AB",
+    "coordinates": "geometry",
+    "viewport": {"x":[-3,3],"y":[-3,3]},
+    "points": [
+      {"id":"A","type":"free","initial":[-1,0],"domain":{"type":"box","x":[-2,2],"y":[-2,2]},"visible":true,"label":"A","labelSide":"left","color":"primary"},
+      {"id":"B","type":"free","initial":[1,0],"domain":{"type":"box","x":[-2,2],"y":[-2,2]},"visible":true,"label":"B","labelSide":"right","color":"primary"},
+      {"id":"M","type":"midpoint","points":["A","B"],"visible":true,"label":"M","labelSide":"above","color":"secondary"}
+    ],
+    "shapes": [{"id":"AB","type":"segment","points":["A","B"],"color":"primary"}],
+    "readouts": [{"kind":"distance","points":["A","M"],"label":"AM","link":"AB","decimals":3}]
+  }
+}

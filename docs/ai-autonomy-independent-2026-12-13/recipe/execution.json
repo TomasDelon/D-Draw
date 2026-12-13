@@ -1,0 +1,24 @@
+{
+  "task": "recipe",
+  "route": "compiled",
+  "agentProcessExit": 0,
+  "agentCompleted": true,
+  "commandExecutions": 5,
+  "failedCommands": 0,
+  "usage": {
+    "input_tokens": 110289,
+    "cached_input_tokens": 99968,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 754,
+    "reasoning_output_tokens": 0
+  },
+  "sdkPackageFilesUnchanged": true,
+  "artifact": "vector.svg",
+  "artifactBytes": 78520,
+  "artifactSha256": "06e1a4e719aedfe953ae8af3d1150403d4805f4cad5f8c2887d5c924b58b9525",
+  "candidateSha256": "2d73fd0041b53281e69b768f04f66394d5cf7ae7cf9a7edd39583ae66bcbc5b0",
+  "evaluatorPassed": true,
+  "visualInteraction": "not-run",
+  "runtimeWorkaround": null,
+  "agentFinalMessage": "Delivered the registered `vector` recipe using the SDK’s compiled route.\n\n- [recipe.json](./recipe.json) — editable input and exact requested options\n- [vector.svg](./vector.svg) — light interactive SVG\n\nTwo independent builds produced byte-identical output (78,520 bytes). XML validation passed. Browser interaction and aesthetic review remain unverified."
+}

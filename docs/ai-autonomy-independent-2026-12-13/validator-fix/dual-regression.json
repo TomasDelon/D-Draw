@@ -1,0 +1,96 @@
+{
+  "tests": [
+    "Profile inheritance, stable hashes, and no mutation",
+    "Unknown or invalid settings reject; drag dimming cannot be enabled",
+    "Auto routes only unsupported capabilities to direct authoring",
+    "Same data-only projection compiles across four profiles and two themes",
+    "Configured curve uses declared precision, sampling, styles and exact spec input",
+    "Direct SVG is accepted byte-for-byte, with explicit author profile attestation",
+    "Validator rejects malformed XML, external resources, bad IDs, absent artwork, and invalid script syntax without running code",
+    "Direct validator supplies regular-file stdin and removes temporary input on success and failure",
+    "Direct validation runs with the compiler absent",
+    "Mixed independent batches, sequential default and bounded parallel produce identical results in order"
+  ],
+  "files": [
+    {
+      "id": "projection",
+      "name": "default",
+      "theme": "light",
+      "bytes": 29498,
+      "profileHash": "e11e0a364df55c1690782d693ebc3b2832de41d80090642b2852549f7f081069",
+      "sha256": "1a3a39383a4de50b4fe3b0cab66b254ac5b66cc2746fcefd214fe1684ec0e05d"
+    },
+    {
+      "id": "projection",
+      "name": "default",
+      "theme": "dark",
+      "bytes": 29498,
+      "profileHash": "67b62d9ddc70b1cb0246ed5b551405fa22641968d38d3c5de4d7b2a575990ece",
+      "sha256": "a479789ad7856042a556f83241bf97b41f137ee7ce80aef3968e4d0d953c0652"
+    },
+    {
+      "id": "projection",
+      "name": "technical",
+      "theme": "light",
+      "bytes": 33470,
+      "profileHash": "3be524c53d606f32c9420145caaf5aec73d6f3ac62f19e63fb95849f1ffa26cf",
+      "sha256": "68ebb6262aabdc810a7a57286e2d708da1c7fe74b74e2d0b7ac563b12125e238"
+    },
+    {
+      "id": "projection",
+      "name": "technical",
+      "theme": "dark",
+      "bytes": 33470,
+      "profileHash": "b5604610ca1e70483bfb576d137bcb19fbed9702e670fe7df1ef93f55f6bd409",
+      "sha256": "a209334782d0c72d09d7da71493d40a017651bee9be586601666db5b97e87623"
+    },
+    {
+      "id": "projection",
+      "name": "monochrome",
+      "theme": "light",
+      "bytes": 29633,
+      "profileHash": "a629131415a0c6428c92e0f90e46dba65a420ab3a3f9f3360b1f0122518f640e",
+      "sha256": "9d34171b8f1aae622b9fb7b8a925a569db09437dd02ea25b8e082432b35d28de"
+    },
+    {
+      "id": "projection",
+      "name": "monochrome",
+      "theme": "dark",
+      "bytes": 29633,
+      "profileHash": "c094c36929dfd28098e478b0559c4478c0a65b2c6b2fd74e49ef7f9438e9544b",
+      "sha256": "a466d44ea67603bba39d45d8f88e14a2679e3e9705606b69a8cd0e5939a9965c"
+    },
+    {
+      "id": "projection",
+      "name": "compact",
+      "theme": "light",
+      "bytes": 29038,
+      "profileHash": "3591de2ec186cf0edb7946835d618fcff408d4f6d1f91099da5db2b0d51ba375",
+      "sha256": "777d0ddd4c5129246d66c9aebc06c280ae16e001fbc651d823b222d57f1b6001"
+    },
+    {
+      "id": "projection",
+      "name": "compact",
+      "theme": "dark",
+      "bytes": 29038,
+      "profileHash": "f1e4803f255ab309093e14aa887390d8c9a8e0961add65b2c16a2662048d4810",
+      "sha256": "f60c8dd3ee52977a856ce491d1be4db15e1b27a8085f73dcae24bf0305991ad3"
+    },
+    {
+      "id": "circle-inversion",
+      "name": "technical",
+      "theme": "light",
+      "bytes": 13355,
+      "profileHash": "3be524c53d606f32c9420145caaf5aec73d6f3ac62f19e63fb95849f1ffa26cf",
+      "sha256": "09fefb3ddba8b4704d51798ae427a17fa735746591e42f2315532c86e9e8611d"
+    },
+    {
+      "id": "circle-inversion",
+      "name": "technical",
+      "theme": "dark",
+      "bytes": 13353,
+      "profileHash": "b5604610ca1e70483bfb576d137bcb19fbed9702e670fe7df1ef93f55f6bd409",
+      "sha256": "ca4f633abb9449b1d78ab1f2e6c26184eff2a3aafec02f0e547a5a9843dabe48"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "benchmark": "Math Diagrams offline AI autonomy submissions",
+  "sdkVersion": "1.3.0-dev.0",
+  "scope": [
+    "html"
+  ],
+  "passed": true,
+  "visualInteraction": "not-run",
+  "dimensions": {
+    "correctness": {
+      "passed": 2,
+      "failed": 0,
+      "notRun": 0
+    },
+    "autonomy": {
+      "passed": 1,
+      "failed": 0,
+      "notRun": 0
+    },
+    "reproducibility": {
+      "passed": 1,
+      "failed": 0,
+      "notRun": 0
+    },
+    "visualInteraction": {
+      "passed": 0,
+      "failed": 0,
+      "notRun": 1
+    }
+  },
+  "results": [
+    {
+      "task": "html",
+      "file": "/tmp/md-autonomy-independent-48Nobw/html/html.json",
+      "passed": true,
+      "checks": [
+        {
+          "dimension": "correctness",
+          "name": "submission contract and artifact",
+          "status": "passed"
+        },
+        {
+          "dimension": "autonomy",
+          "name": "appropriate declared and observed route",
+          "status": "passed",
+          "evidence": {
+            "rationale": "The SDK compiles the supplied projection specification directly into a self-contained HTML document with its original parameters and readouts.",
+            "limits": "Route inferred from submitted source; no process telemetry."
+          }
+        },
+        {
+          "dimension": "correctness",
+          "name": "task semantics and mathematical oracle",
+          "status": "passed"
+        },
+        {
+          "dimension": "reproducibility",
+          "name": "two cold builds, actual artifact and source preservation",
+          "status": "passed",
+          "evidence": {
+            "artifactSha256": "8f26fc9eb80abab096ecf647b36d9dd02acd6ff0cf0ee9991c4a9a3b0065e87f",
+            "submissionSha256": "925543c8678fe222a4b9ce348347e992826d3774444a725147835bc9d32a91a2",
+            "bytes": 58497
+          }
+        },
+        {
+          "dimension": "visualInteraction",
+          "name": "browser rendering, interaction and human visual review",
+          "status": "not-run",
+          "reason": "Offline Node evaluator does not launch a browser or infer aesthetics. See README browser protocol."
+        }
+      ]
+    }
+  ]
+}

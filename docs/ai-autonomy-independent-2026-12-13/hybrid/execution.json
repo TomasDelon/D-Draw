@@ -1,0 +1,24 @@
+{
+  "task": "hybrid",
+  "route": "hybrid",
+  "agentProcessExit": 0,
+  "agentCompleted": true,
+  "commandExecutions": 11,
+  "failedCommands": 4,
+  "usage": {
+    "input_tokens": 290760,
+    "cached_input_tokens": 277248,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 2049,
+    "reasoning_output_tokens": 83
+  },
+  "sdkPackageFilesUnchanged": true,
+  "artifact": "hybrid.svg",
+  "artifactBytes": 88989,
+  "artifactSha256": "e26ae2ac035806bb8e63a706a4a8563d2d73241ed42659fc6c33c090f6ba4b31",
+  "candidateSha256": "4d1481423fb38dea6c8669ca0ae9e82061b5f983ac45fd7b0386faeb73937c9d",
+  "evaluatorPassed": true,
+  "visualInteraction": "not-run",
+  "runtimeWorkaround": "agent supplied file-backed in-memory process streams; independently reproduced with unmodified SDK",
+  "agentFinalMessage": "Created [hybrid.json](./hybrid.json) and [hybrid.svg](./hybrid.svg) using the SDK’s `hybrid` route.\n\n- Editable composition and exact options retained.\n- Interactive vector base with one static triangle inset at `(8,8)`, sized `90 × 54`.\n- Two SDK builds produced identical bytes. Structural validation passed using an in-memory workaround for sandbox pipe restrictions.\n\nNo browser tests or human aesthetic review were performed."
+}

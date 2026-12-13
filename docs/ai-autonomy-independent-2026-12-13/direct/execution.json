@@ -1,0 +1,24 @@
+{
+  "task": "direct",
+  "route": "direct",
+  "agentProcessExit": 0,
+  "agentCompleted": true,
+  "commandExecutions": 10,
+  "failedCommands": 4,
+  "usage": {
+    "input_tokens": 251340,
+    "cached_input_tokens": 239232,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 2811,
+    "reasoning_output_tokens": 48
+  },
+  "sdkPackageFilesUnchanged": true,
+  "artifact": "binomial.svg",
+  "artifactBytes": 595,
+  "artifactSha256": "c5b676bd10f6beb530ef9b62f31b4b665c96fe92616a3ca814d48f41f57ddef8",
+  "candidateSha256": "1f88557fa6d68fe5793822233e0defa042db628dc359de1dd3063272e492cdfc",
+  "evaluatorPassed": true,
+  "visualInteraction": "not-run",
+  "runtimeWorkaround": "agent supplied a regular file as validator stdin; independently accepted with unmodified SDK",
+  "agentFinalMessage": "Created [direct.json](./direct.json) and [binomial.svg](./binomial.svg) using the SDK’s `direct` route.\n\n- SDK structural validation passed.\n- Accepted bytes exactly match the authored SVG.\n- All geometry, probabilities, labels and attributes verified.\n- Editable source, settings and manifest retained.\n\nA local stdin workaround resolved the sandbox timeout without modifying the SDK. No browser tests or human aesthetic review were performed."
+}
