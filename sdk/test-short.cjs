@@ -25,3 +25,24 @@ for (const input of [
   {...parabola,normal:'true'}, {...oscillator,color:'blue'}, {...oscillator,at:null}
 ]) assert.throws(()=>generateDiagram(input),JSON.stringify(input));
 console.log('PASS compact projections, curves, revisions, static and interactive output, invalid inputs');
+
+const poster=(input,profile={})=>generateDiagram(input,{format:'static-svg',profile}).svg;
+for(const input of [vector,parabola,oscillator,require('./examples/section-short.json')]){
+  assert.doesNotMatch(poster(input),/≈|·|<text[^>]*>f\(x\)/);
+}
+const clean=poster(parabola);
+assert.doesNotMatch(clean,/>[−0-9.]+<|stroke="#d9e2e1"/);
+const axesOnly=poster(parabola,{axes:'never'});
+assert.equal((clean.match(/<polyline/g)||[]).length-(axesOnly.match(/<polyline/g)||[]).length,2);
+const detailed=poster({...parabola,showFunction:true,readouts:['x','slope']},{grid:'always',ticks:'always'});
+assert.match(detailed,/>f\(x\)/);
+assert.match(detailed,/≈/);
+assert.match(detailed,/>0</);
+for(const input of [require('./examples/projection.json'),require('./examples/sphere-section.json'),
+  require('./examples/construction-affine.json'),require('./examples/cubic-tangent.json')]){
+  assert.match(poster(input),/≈/);
+  assert.doesNotMatch(poster(input),/·/);
+}
+assert.throws(()=>poster({...parabola,readouts:['nonsense']}));
+assert.throws(()=>poster({...parabola,showFunction:'yes'}));
+console.log('PASS minimal defaults and explicit annotations');

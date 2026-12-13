@@ -35,3 +35,9 @@ Starting from 783f210, the SDK validators expand concise inputs before applying 
 On OCI arm64 with Node 24.24.0, SDK test:core passed including a clean offline consumer, four compact revision rebuilds and 351 warm/cold frames. Chromium 149.0.7827.0 passed test-short-browser.cjs for vector reconstruction and orthogonality, sphere area and tangency, coincident secants and 25 oscillator states. The three-second oscillator GIF decoded to 60 distinct frames. The source files measured 17 tokens for the vector, 14 for the section, 23 for the parabola and 33 for the oscillator with o200k_base, including newlines. Counts exclude instructions and tool calls.
 
 All 41 focused authoring and scientific tests passed. The root suite passed 207 of 208 with the pre-existing orthogonal-projection reference mismatch. No fixture update. Firefox and WebKit remain untested for these changes. No remote writes.
+
+## Minimal defaults and motion
+
+The compact curve now draws arrowed axes and omits the grid, numbering, function caption and numerical readouts by default. Explicit readouts use whitespace between quantities. The parity JSON uses 144 units between centers and loops of size 35. The historical hand-authored automaton stays intact. The GIF returns continuously to its starting point.
+
+Node 24.24.0 passed SDK test:index and test:core, the offline consumer and 41 authoring/scientific tests. Chromium 149 passed the portable integration and 30 diagrams per theme with 112 presets each. In test-short-browser.cjs the maximum change in label offset relative to the moving point was 2.14 SVG units in one 60-step oscillator drag. The interrupted placement test resumed within one pixel. Reduced motion bypassed interpolation. These measurements cover the sampled gestures. Firefox and WebKit were not rerun. The new defaults and embedded runtime change output hashes, so retain the previous bundle for exact historical rebuilds.

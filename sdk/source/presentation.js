@@ -107,13 +107,13 @@ const presentation=(()=>{
  }
  // Interpolate an offset relative to the moving mathematical anchor, never
  // the anchor itself. Only a genuine label-placement change is animated.
- const labelDuration=(typeof designProfile==='undefined'?undefined:designProfile?.animation.labelMs)??48;
+ const labelDuration=(typeof designProfile==='undefined'?undefined:designProfile?.animation.labelMs)??160;
 
  function labelOffset(old,target,now,animate){
   const current=old?old.from.map((v,i)=>{const a=Math.min(1,Math.max(0,(now-old.time)/labelDuration));return v+(old.to[i]-v)*(1-(1-a)**3)}):target;
   if(!old||!animate||!labelDuration)return {from:target,to:target,time:now};
   if(Math.hypot(target[0]-old.to[0],target[1]-old.to[1])<.2)return old;
-  if(Math.hypot(target[0]-current[0],target[1]-current[1])<4)return {from:target,to:target,time:now};
+  if(Math.hypot(target[0]-current[0],target[1]-current[1])<.2)return {from:target,to:target,time:now};
   return {from:current,to:target,time:now};
  }
  function sampleOffset(s,now){if(!labelDuration)return s.to;const a=Math.min(1,Math.max(0,(now-s.time)/labelDuration)),t=1-(1-a)**3;return s.from.map((v,i)=>v+(s.to[i]-v)*t)}
@@ -281,7 +281,7 @@ const presentation=(()=>{
      if(id==='triangle'&&tex.startsWith('H_')){const a=next.querySelector('[data-altitude]');if(a)anchor=[+a.getAttribute('x2'),+a.getAttribute('y2')]}
      if(id==='vector'&&(tex==='p'||tex==='p=0')){const [o,w]=[...next.children].filter(n=>n.localName==='circle');if(o&&w)anchor=['cx','cy'].map(k=>(+o.getAttribute(k)+ +w.getAttribute(k))/2)}
      if(anchor){
-      const target=[x-anchor[0],y-anchor[1]],track=labelOffset(old?.track,target,now,animated&&dragging),from=sampleOffset(track,now),remaining=Math.max(0,labelDuration-(now-track.time));
+      const target=[x-anchor[0],y-anchor[1]],track=labelOffset(old?.track,target,now,animated),from=sampleOffset(track,now),remaining=Math.max(0,labelDuration-(now-track.time));
       const dx=from[0]-target[0],dy=from[1]-target[1];
       if(animated&&remaining>0&&Math.hypot(dx,dy)>.2)n.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0px,0px)'}],{duration:remaining,easing:'cubic-bezier(.16,1,.3,1)'});
       current.set(k,{track,x,y});

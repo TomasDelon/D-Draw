@@ -1,6 +1,7 @@
 {
   "id": "cubic-tangent",
   "title": "Tangent and normal to a cubic",
+  "showFunction": true,
   "curve": {
     "type": "polynomial",
     "coefficients": [

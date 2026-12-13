@@ -31,7 +31,7 @@ function polynomialLabel(coefficients){
 
 // Expand only authoring defaults. Both forms share validation, rendering and interaction.
 function shortCurve(s){
- record(s,['id','title','curve','domain','at','normal'],'compact curve');
+ record(s,['id','title','curve','domain','at','normal','showFunction','readouts'],'compact curve');
  const {id='curve-study',normal=false}=s;
  if(typeof normal!=='boolean')fail('Expected boolean normal');
  let curve;
@@ -48,19 +48,24 @@ function shortCurve(s){
  const xs=Array.isArray(s.at)?array(s.at,2,2,'secant coordinates'):[s.at];
  const points=xs.map((initial,i)=>({id:i?'Q':'P',x:{min,max,initial}}));
  const constructions=[{type:'tangent',at:'P'}];
- const readouts=[{kind:'x',point:'P',label:'x'},{kind:'slope',point:'P',label:'f′(x)'}];
+ const values={x:{point:'P',label:'x'},y:{point:'P',label:'y'},slope:{point:'P',label:'f′(x)'}};
  if(points.length===2){
   constructions.push({type:'secant',from:'P',to:'Q'});
-  readouts.push({kind:'secantSlope',construction:1,label:'m(PQ)'});
+  values.secantSlope={construction:1,label:'m(PQ)'};
  }
  if(normal)constructions.push({type:'normal',at:'P',color:'tertiary'});
- return {id,title:s.title===undefined?curve.label:s.title,curve,
+ const readouts=array(s.readouts??[],0,4,'readouts').map(kind=>{
+  if(typeof kind!=='string'||!Object.hasOwn(values,kind))fail('Unknown compact readout');
+  return {kind,...values[kind]};
+ });
+ return {id,showFunction:s.showFunction,title:s.title===undefined?curve.label:s.title,curve,
   viewport:{x:[min-dx,max+dx],y:[lo-dy,hi+dy]},points,constructions,readouts};
 }
 function validateCurveStudy(s,profile){
  if(Object.hasOwn(s,'at'))s=shortCurve(s);
- record(s,['id','title','curve','viewport','points','constructions','readouts','presets'],'curve study');const id=identifier(s.id),title=label(s.title,'title',100);
+ record(s,['id','title','curve','showFunction','viewport','points','constructions','readouts','presets'],'curve study');const id=identifier(s.id),title=label(s.title,'title',100);
  record(s.viewport,['x','y'],'viewport');const viewport={x:range(s.viewport.x,'x range'),y:range(s.viewport.y,'y range')};
+ if(s.showFunction!==undefined&&typeof s.showFunction!=='boolean')fail('Expected boolean showFunction');
  const c=record(s.curve,['type','coefficients','amplitude','frequency','phase','offset','label','color'],'curve');
  const colors=['ink','blue','green','gold','red','purple','primary','secondary','tertiary','quaternary','warning'];
  const color=(x,d)=>{if(x==null)return d;if(!colors.includes(x))fail('Unknown semantic color');return x};
@@ -106,6 +111,6 @@ function validateCurveStudy(s,profile){
  const samples=Array.from({length:count+1},(_,i)=>{const x=viewport.x[0]+(viewport.x[1]-viewport.x[0])*i/count;return [x,evaluate(curve,x)]});
  if(samples.some(p=>!Number.isFinite(p[1])||Math.abs(p[1])>1e6))fail('Curve outside supported magnitude');
  const presets=array(s.presets??[],0,24,'presets').map(p=>{record(p,['name','points'],'curve preset');if(!p.points||Object.getPrototypeOf(p.points)!==Object.prototype)fail('Expected preset points');const patch={};for(const k of Object.keys(p.points).sort()){const v=p.points[k],q=requirePoint(k);if(q.fixed||!Number.isFinite(v)||v<q.x.min||v>q.x.max)fail('Invalid preset point');patch[k]=v}return [label(p.name,'preset name',40),patch]});if(new Set(presets.map(p=>p[0])).size!==presets.length)fail('Duplicate preset name');
- return {id,title,curve,viewport,points,constructions,readouts,samples,presets};
+ return {id,title,curve,showFunction:s.showFunction===true,viewport,points,constructions,readouts,samples,presets};
 }
 module.exports={validateCurveStudy,bounds,evaluate};

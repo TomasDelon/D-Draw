@@ -51,7 +51,7 @@ function registerConstruction(s,ranges){
    }
    // Bound numbers before layout; all readout identities are stable.
    const rows=[];for(const q of s.readouts){const value=quantities[q.id],term=[q.link,q.label+' ≈ '+(value===null?'undefined':g.f(value,q.decimals)+(q.kind==='angle'?'°':'')),colorMap.get(q.link)||'ink',[q.range]];rows.push(term)}
-   for(let i=0;i<rows.length;i+=3)g.formula(...rows.slice(i,i+3).flatMap((t,j)=>j?['  ·  ',t]:[t]));
+   for(let i=0;i<rows.length;i+=3)g.formula(...rows.slice(i,i+3).flatMap((t,j)=>j?['\u2003',t]:[t]));
   }
  });
 }

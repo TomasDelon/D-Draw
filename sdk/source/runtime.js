@@ -136,19 +136,31 @@ function mountStudy(demo,stored,host={}){
   for(const k of Object.keys(links))if(!available.has(k))delete links[k];
   for(const n of front.children)n.setAttribute('stroke',painted.get(n.dataset.link)||colors.ink);
   presentation.reconcile(art,fragment);presentation.reconcile(fx,front,{animate:false});
-  // Semantic links are not spatial anchors. Only explicit follow anchors
-  // can animate a changed offset, never the moving mathematical point itself.
-  const now=performance.now(),nextTracks=new Map();
-  for(const n of art.querySelectorAll('text:not([data-md-exiting])')){
-   const m=n.getAttribute('transform')?.match(/^translate\(([-.\de+]+) ([-.\de+]+)\)$/i);if(!m)continue;
-   const xy=[+m[1],+m[2]],anchor=n.hasAttribute('data-label-anchor')?n.getAttribute('data-label-anchor').split(' ').map(Number):null;
-   if(!anchor||n.hasAttribute('data-label-fixed'))continue;
-   const old=labelTracks.get(n._mdKey);n.getAnimations().filter(a=>a.id==='label-placement').forEach(a=>a.cancel());
-   if(anchor){
-    const desired=xy.map((v,i)=>v-anchor[i]),track=presentation.labelOffset(old?.track,desired,now,!!active&&design?.animation.reducedMotion!=='always'&&presentation.labelDuration>0&&!matchMedia('(prefers-reduced-motion:reduce)').matches),actual=presentation.sampleOffset(track,now),remaining=Math.max(0,presentation.labelDuration-(now-track.time));
-    if(remaining>0&&dist(actual,desired)>.2){const a=n.animate([{transform:'translate('+(anchor[0]+actual[0])+'px,'+(anchor[1]+actual[1])+'px)'},{transform:'translate('+xy[0]+'px,'+xy[1]+'px)'}],{duration:remaining,easing:'cubic-bezier(.16,1,.3,1)'});a.id='label-placement'}
-    nextTracks.set(n._mdKey,{track,xy});
-   }else nextTracks.set(n._mdKey,{xy});
+  // The SVG transform always holds the export position. Animate only the
+  // residual translation, retaining progress on release and on repeated renders.
+  const nextTracks=new Map(),duration=presentation.labelDuration;
+  const motion=duration>0&&design?.animation.reducedMotion!=='always'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(const n of art.querySelectorAll('text[data-label-anchor]:not([data-md-exiting]):not([data-label-fixed])')){
+   const xy=n.transform.baseVal.getItem(0).matrix;
+   const anchor=n.getAttribute('data-label-anchor').split(' ').map(Number);
+   const offset=[xy.e-anchor[0],xy.f-anchor[1]],old=labelTracks.get(n._mdKey);
+   let animation=old?.animation,delta=old?.delta;
+   if(!motion){animation?.cancel();animation=null}
+   else if(old){
+    const shift=offset.map((v,i)=>old.offset[i]-v);
+    if(!active)for(let i=0;i<2;i++)shift[i]+=old.anchor[i]-anchor[i];
+    if(Math.hypot(...shift)>.2){
+     const progress=animation?.effect.getComputedTiming().progress??1;
+     delta=shift.map((v,i)=>v+(delta?.[i]??0)*(1-progress));
+     animation?.cancel();animation=null;
+     if(Math.hypot(...delta)>2){
+      animation=n.animate([{translate:delta[0]+'px '+delta[1]+'px'},{translate:'0px 0px'}],
+       {duration,easing:'cubic-bezier(.25,.1,.25,1)'});
+      animation.id='label-placement';
+     }
+    }
+   }
+   nextTracks.set(n._mdKey,{offset,anchor,animation,delta});
   }
   labelTracks.clear();for(const [k,v]of nextTracks)labelTracks.set(k,v);
   if(activeTarget)activeTarget=targets.find(t=>t.key===activeTarget.key&&t.handle===activeTarget.handle&&t.title===activeTarget.title)||null;

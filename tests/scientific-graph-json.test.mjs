@@ -64,6 +64,9 @@ test('parity machine retains the initial and accepting states and all four trans
   const graph=graphFromSpec(input);
   assert.deepEqual(graph.nodes.filter(n=>n.initial).map(n=>n.id),['E']);
   assert.deepEqual(graph.nodes.filter(n=>n.final).map(n=>n.id),['E']);
+  const [a,b]=graph.nodes;
+  assert.equal(b.at[0]-a.at[0],144);
+  for(const loop of graph.edges.filter(e=>e.from===e.to))assert.equal(loop.loopSize,35);
   for(const {from,to,label} of graph.edges)assert.equal(from===to,label==='0');
   assert.equal(graph.edges.length,4);
   assert.deepEqual(checkLabels(renderGraph(graph).scene).issues,[]);

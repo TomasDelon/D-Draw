@@ -39,7 +39,7 @@ function registerSphereSection(s,ranges){
    if(Math.abs(dy)*R>14){const Q=P([planeSize,planeSize,h]);const move=(q,start,base)=>setHeight(base.height+(q[1]-start[1])/dy);g.handle('height',Q,'Move the plane vertically',q=>setHeight(h+(q[1]-Q[1])/dy),{cursor:'ns-resize'});g.target('height',[...plane,plane[0]],'Move the plane vertically',move,{cursor:'ns-resize'})}
    g.link('surface','Sphere','Points at fixed distance R from the center');g.link('height','Plane height','The signed vertical coordinate of the cutting plane');g.link('section','Circular section','Radius squared equals R squared minus h squared');
    const read={height:['height','h ≈ ',h,'tertiary',s.height.range,'coordinates'],radius:['section','r ≈ ',r,'secondary',[0,R],'lengths'],area:['section','A ≈ ',Math.PI*r*r,'secondary',[0,Math.PI*R*R],'areas']};
-   const row=s.readouts.flatMap((k,i)=>{const [key,label,value,col,range,kind]=read[k];return [...(i?['  ·  ']:[]),[key,label+g.f(value,prec(kind)),col,[range]]]});if(row.length)g.formula(...row);
+   const row=s.readouts.flatMap((k,i)=>{const [key,label,value,col,range,kind]=read[k];return [...(i?['\u2003']:[]),[key,label+g.f(value,prec(kind)),col,[range]]]});if(row.length)g.formula(...row);
   }
  });
 }

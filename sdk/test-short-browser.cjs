@@ -34,11 +34,57 @@ async function main(){
     near(parabola.secantSlopes[1],0);
     near((await change({P:1})).secantSlopes[1],1);
     await open(require('./examples/oscillator.json'));
+    const handle=page.locator('#canvas .halo').first();
+    const box=await handle.boundingBox();
+    const startX=box.x+box.width/2,startY=box.y+box.height/2;
+    await page.mouse.move(startX,startY);
+    await page.mouse.down();
+    const offsets=[];
+    for(let step=1;step<=60;step++){
+      await page.mouse.move(startX+step*6,startY);
+      offsets.push(await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>{
+        const n=document.querySelector('[data-label-id="point-P"]');
+        const anchor=n.getAttribute('data-label-anchor').split(' ').map(Number);
+        const m=n.getCTM();
+        const point=new DOMPoint(...anchor).matrixTransform(n.parentNode.getCTM());
+        resolve([m.e-point.x,m.f-point.y]);
+      }))));
+    }
+    await page.mouse.up();
+    assert.ok((await page.evaluate(()=>document.documentElement.mathDiagram.snapshot().parameters.P))>4);
+    const jump=Math.max(...offsets.slice(1).map(([x,y],i)=>Math.hypot(x-offsets[i][0],y-offsets[i][1])));
+    console.log('Largest sampled label offset change in 60 drag steps:',jump);
+    assert.ok(jump<8);
     for(let i=0;i<=24;i++){
       const x=2*Math.PI*i/24;
       const {points,slopes}=await change({P:x});
       near(points.P[1],Math.cos(x)); near(slopes.P,-Math.sin(x));
     }
+    await open(require('./examples/parabola-short.json'));
+    const motion=await page.evaluate(async()=>{
+      const api=document.documentElement.mathDiagram;
+      const label=document.querySelector('[data-label-id="point-P"]');
+      const x=()=>label.getBoundingClientRect().x;
+      const start=x();
+      api.setParameters({P:-1});
+      const animation=()=>label.getAnimations().find(a=>a.id==='label-placement');
+      const first=animation();
+      first.pause();
+      first.currentTime=first.effect.getTiming().duration/2;
+      const middle=x();
+      api.setParameters({P:1.5});
+      const second=animation();
+      second.pause();
+      second.currentTime=0;
+      const interrupted=x();
+      second.finish();
+      return {start,middle,interrupted,end:x()};
+    });
+    assert.ok(motion.middle<motion.start-10 && motion.end>motion.start);
+    assert.ok(Math.abs(motion.middle-motion.interrupted)<1,JSON.stringify(motion));
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await change({P:0});
+    assert.equal(await page.evaluate(()=>document.getAnimations().some(a=>a.id==='label-placement')),false);
     assert.deepEqual(errors,[]);
     console.log('PASS',browser.version(),'projection, section, secant limit and oscillator');
   } finally {await browser.close()}

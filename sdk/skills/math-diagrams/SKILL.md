@@ -5,7 +5,7 @@ description: Use D Draw to create, edit, verify and deliver scientific diagrams 
 
 # D Draw
 
-Prefer the local CLI for editable work. From the repository use `cd sdk`, or use the package directory containing `generate-cli.cjs` (Node 20+). Choose a registered ID or a supported JSON specification. Keep design settings separate.
+Prefer the local CLI for editable work. From the repository use `cd sdk`, or use the package directory containing `generate-cli.cjs` (Node 20+). Choose a registered ID or a supported JSON specification. Keep design settings separate. Omit grids, numbers, numerical readouts and function captions unless the brief needs them. Use whitespace between independent quantities.
 
 ```sh
 node generate-cli.cjs capabilities --brief

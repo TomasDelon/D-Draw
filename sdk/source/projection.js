@@ -14,8 +14,8 @@ function registerProjectionStudy(s,ranges){
     for(const x of ticks(xmin,xmax))g.line(P([x,ymin]),P([x,ymax]),'light',{w:.75});
     for(const y of ticks(ymin,ymax))g.line(P([xmin,y]),P([xmax,y]),'light',{w:.75});
    }
-   if(visible('axes',false)){g.line(P([xmin,0]),P([xmax,0]),'muted',{w:1});g.line(P([0,ymin]),P([0,ymax]),'muted',{w:1});}
-   if(visible('ticks',visible('axes',false))){
+   if(visible('axes',false)){coordinateAxis(g,P([xmin,0]),P([xmax,0]));coordinateAxis(g,P([0,ymin]),P([0,ymax]));}
+   if(visible('ticks',false)){
     for(const x of ticks(xmin,xmax))if(x)g.text([P([x,ymin])[0],P([0,ymin])[1]+15],String(+x.toFixed(5)),'muted',{fixed:true,size:12});
     for(const y of ticks(ymin,ymax))if(y)g.text([P([xmin,0])[0]-10,P([xmin,y])[1]],String(+y.toFixed(5)),'muted',{fixed:true,size:12,anchor:'end'});
    }
@@ -34,8 +34,8 @@ function registerProjectionStudy(s,ranges){
    }
    g.dot(V,'primary',{r:3.2,key:'vector'});g.dot(W,'secondary',{r:2.4,key:rn>1e-7?'projection':'vector'});
    g.text([V[0]+12,V[1]-14],rn<1e-7?v.label+' = p':v.label,'primary',{key:'vector',italic:true,follow:V,id:'vector-tip'});
-   if(rn>1e-7&&Math.abs(q)*unit>21)g.text([(O[0]+W[0])/2,(O[1]+W[1])/2+16],'p','secondary',{key:'projection',italic:true});
-   if(rn*unit>25)g.text([(V[0]+W[0])/2+12,(V[1]+W[1])/2-8],'r','tertiary',{key:'residual',italic:true});
+   if(rn>1e-7&&Math.abs(q)*unit>21)g.text([(O[0]+W[0])/2,(O[1]+W[1])/2+16],'p','secondary',{key:'projection',italic:true,follow:[(O[0]+W[0])/2,(O[1]+W[1])/2],id:'projection-label'});
+   if(rn*unit>25)g.text([(V[0]+W[0])/2+12,(V[1]+W[1])/2-8],'r','tertiary',{key:'residual',italic:true,follow:[(V[0]+W[0])/2,(V[1]+W[1])/2],id:'residual-label'});
    g.text([B[0]+(B[0]>550?-14:12),B[1]+(B[1]<40?18:-12)],a.label,'muted',{key:'direction',italic:true,follow:B,id:'direction-label'});
    g.link('vector','Vector v','The original vector');g.link('projection','Projection p','Parallel component of v');g.link('residual','Residual r','Perpendicular component');g.link('direction','Direction line','Unit direction u');
    const move=pt=>{const [x,y]=inverse(pt);return {x:g.clamp(x,...v.x),y:g.clamp(y,...v.y)}};
@@ -44,7 +44,7 @@ function registerProjectionStudy(s,ranges){
    if(vn>1e-7)g.target('vector',[O,V],'Move the vector',(pt,start,base)=>{const [x,y]=inverse(pt),[x0,y0]=inverse(start);return {x:g.clamp(base.x+x-x0,...v.x),y:g.clamp(base.y+y-y0,...v.y)}});
    g.handle('direction',B,'Rotate the direction',rotate);g.target('direction',[O,B],'Rotate the direction',rotate);
    const terms=[],read={length:['vector','‖v‖ ≈ ',vn,'primary',[0,radius],'lengths'],projection:['projection','⟨v,u⟩ ≈ ',q,'secondary',[-radius,radius],'lengths'],residual:['residual','‖r‖ ≈ ',rn,'tertiary',[0,radius],'lengths'],angle:['direction','θ ≈ ',p.angle*deg,'muted',a.range.map(t=>t*deg),'angles']};
-   for(const k of s.readouts){const [key,label,value,col,range,kind]=read[k];if(terms.length)terms.push('  ·  ');terms.push([key,label+g.f(value,prec(kind))+(k==='angle'?'°':''),col,[range]])}
+   for(const k of s.readouts){const [key,label,value,col,range,kind]=read[k];if(terms.length)terms.push('\u2003');terms.push([key,label+g.f(value,prec(kind))+(k==='angle'?'°':''),col,[range]])}
    if(terms.length)g.formula(...terms);
   }
  });

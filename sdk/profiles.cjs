@@ -18,7 +18,7 @@ const defaults = {
   vectors:{arrowhead:'open',arrowSize:10},
   precision:{coordinates:2,lengths:2,slopes:2,areas:2,angles:1,integers:0},
   interaction:{snapping:'auto',zoom:true,hover:true,focus:'progressive',dimWhileDragging:false},
-  animation:{appearMs:160,disappearMs:140,captionOutMs:75,captionInMs:110,labelMs:48,focusDelayMs:240,linkedFocusDelayMs:180,focusMs:190,unrelatedOpacity:.52,contextOpacity:.80,reducedMotion:'system'},
+  animation:{appearMs:160,disappearMs:140,captionOutMs:75,captionInMs:110,labelMs:160,focusDelayMs:240,linkedFocusDelayMs:180,focusMs:190,unrelatedOpacity:.52,contextOpacity:.80,reducedMotion:'system'},
   rendering:{posterQuality:'full',curveSamples:256}
 };
 // Each validation predicate also describes its JSON shape for editors.
@@ -38,7 +38,7 @@ const rules={
   vectors:{arrowhead:choices('open','filled','none'),arrowSize:numeric(6,15)},
   precision:Object.fromEntries(Object.keys(defaults.precision).map(k=>[k,k==='integers'?choices(0):numeric(0,4,true)])),
   interaction:{snapping:flags,zoom:boolean,hover:boolean,focus:choices('progressive','local','off'),dimWhileDragging:choices(false)},
-  animation:{appearMs:numeric(0,350,true),disappearMs:numeric(0,350,true),captionOutMs:numeric(0,250,true),captionInMs:numeric(0,250,true),labelMs:numeric(0,100,true),focusDelayMs:numeric(0,1000,true),linkedFocusDelayMs:numeric(0,1000,true),focusMs:numeric(0,400,true),unrelatedOpacity:numeric(.3,1),contextOpacity:numeric(.5,1),reducedMotion:choices('system','always')},
+  animation:{appearMs:numeric(0,350,true),disappearMs:numeric(0,350,true),captionOutMs:numeric(0,250,true),captionInMs:numeric(0,250,true),labelMs:numeric(0,350,true),focusDelayMs:numeric(0,1000,true),linkedFocusDelayMs:numeric(0,1000,true),focusMs:numeric(0,400,true),unrelatedOpacity:numeric(.3,1),contextOpacity:numeric(.5,1),reducedMotion:choices('system','always')},
   rendering:{posterQuality:choices('full','preview'),curveSamples:numeric(128,1024,true)}
 };
 function profileSchema(){

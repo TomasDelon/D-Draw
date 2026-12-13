@@ -41,7 +41,7 @@ if(!args.length||args.includes('--help')){
     if(gif){
       const {animate}=await import('./media.mjs')
       const [lo,hi]=spec.domain
-      animation=await animate(t=>generateDiagram({...spec,at:lo+t*(hi-lo)},
+      animation=await animate(t=>generateDiagram({...spec,at:lo+(1-Math.cos(2*Math.PI*t))*.5*(hi-lo)},
         {mode:'compiled',theme,format:'static-svg'}).svg,{format:'gif',seconds:3,fps:20,width:640})
     }
   }else{

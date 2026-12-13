@@ -32,8 +32,6 @@ function registerCurveStudy(s,ranges){
  const params=Object.fromEntries(s.points.map(p=>[p.id,p.x.initial]));
  ranges[s.id]=Object.fromEntries(s.readouts.map(r=>[r.id,[r.range]]));
  const visible=(k,auto)=>design?.[k]==='always'||(design?.[k]!=='never'&&auto);
- const ticks=(lo,hi)=>{const span=(hi-lo)/6,base=10**Math.floor(Math.log10(span)),step=[1,2,5,10].map(v=>v*base).find(v=>v>=span);return Array.from({length:Math.min(16,Math.floor(hi/step)-Math.ceil(lo/step)+1)},(_,i)=>(Math.ceil(lo/step)+i)*step)};
- const tickText=v=>String(+v.toFixed(5)).replace('-','−');
  const point=id=>s.points.find(p=>p.id===id);
  const labelOrder=[...s.points].sort((a,b)=>Number(b.fixed)-Number(a.fixed));
  add({id:s.id,title:s.title,group:'Custom',initial:params,presets:s.presets??[],spec:s,smoothSnap:true,
@@ -41,11 +39,8 @@ function registerCurveStudy(s,ranges){
    secantSlopes:Object.fromEntries(s.constructions.flatMap((q,i)=>q.type==='secant'?[[i,secant(p[q.from],p[q.to])]]:[]))}},
   validate(p){for(const q of s.points)if(!Number.isFinite(p[q.id])||p[q.id]<q.x.min||p[q.id]>q.x.max)throw RangeError('Curve point outside domain: '+q.id)},
   staticDraw(g){
-   const x0=clamp(0,xmin,xmax),y0=clamp(0,ymin,ymax);
-   for(const x of ticks(xmin,xmax)){const p=project([x,y0]);if(visible('grid',true))g.line(project([x,ymin]),project([x,ymax]),'light',{w:.75});if(visible('ticks',true))g.text([p[0],box.bottom+16],tickText(x),'muted',{size:13,fixed:true})}
-   for(const y of ticks(ymin,ymax)){const p=project([x0,y]);if(visible('grid',true))g.line(project([xmin,y]),project([xmax,y]),'light',{w:.75});if(visible('ticks',true))g.text([box.left-12,p[1]],tickText(y),'muted',{anchor:'end',size:13,fixed:true})}
-   if(visible('axes',true)){g.line(project([xmin,y0]),project([xmax,y0]),'muted',{w:1.2});g.line(project([x0,ymin]),project([x0,ymax]),'muted',{w:1.2})}
-   g.text([320,26],fn.label,fn.color,{size:21,italic:true,key:'curve',fixed:true,id:'curve-title'});
+   configuredCoordinates(g,frame,true);
+   if(s.showFunction)g.text([320,26],fn.label,fn.color,{size:21,italic:true,key:'curve',fixed:true,id:'curve-title'});
    for(const p of paths)g.poly(p,fn.color,{w:2.5,key:'curve'});
   },
   draw(p,g){
@@ -67,19 +62,30 @@ function registerCurveStudy(s,ranges){
     const a=at(q.id),P=project(a);g.dot(P,q.color,{r:4,key:q.id});
     const dx=P[0]>box.right-28?-16:16,dy=P[1]<box.top+25?18:-14;
     const half=Math.max(8,Array.from(q.label).length*5);
-    // Retain the usual offset unless it covers the curve or another label.
-    // Use the same deterministic placement for live and script-free artwork.
-    const candidates=[[dx,dy],[-dx,dy],[dx,-dy],[-dx,-dy],[0,-24],[0,24],[-30,0],[30,0]];
-    let pos,best=Infinity;
-    for(const [u,v] of candidates){
-     const X=P[0]+u,Y=P[1]+v;
-     const clash=labels.some(([x,y,w])=>Math.abs(X-x)<half+w+3&&Math.abs(Y-y)<19);
-     const outside=X-half<box.left-3||X+half>box.right+3||Y<box.top-3||Y>box.bottom+3;
-     const nearCurve=[-half,0,half].some(d=>Math.abs(Y-project([0,value(unproject([X+d,Y]))])[1])<9);
-     const nearLine=(q.fixed?fixedLines:lines).some(seg=>lineDistance([X,Y],...seg)<Math.max(11,half));
-     const axis=visible('axes',true)&&(Math.abs(X-origin[0])<half+1||Math.abs(Y-origin[1])<10);
-     const cost=8*clash+4*outside+Number(nearCurve)+Number(nearLine)+Number(axis);
-     if(cost<best){best=cost;pos=[X,Y];if(!cost)break}
+    let pos;
+    // A single label follows the continuous upper normal, or the bisector
+    // when the normal is drawn too. Static frames use the same path as drags.
+    if(labelOrder.length===1){
+     const m=slope(a[0]),normal=s.constructions.some(c=>c.type==='normal');
+     const nearAxis=visible('axes',true)&&xmin<=0&&xmax>=0?Math.exp(-(((P[0]-origin[0])/32)**2)):0;
+     const angle=Math.atan(m)-(normal?Math.PI/4:.65*nearAxis);
+     const radius=Math.max(24,half+12);
+     pos=[P[0]-radius*Math.sin(angle),P[1]-radius*Math.cos(angle)];
+    }else{
+     // Retain the usual offset unless it covers the curve or another label.
+     // Use the same deterministic placement for live and script-free artwork.
+     const candidates=[[dx,dy],[-dx,dy],[dx,-dy],[-dx,-dy],[0,-24],[0,24],[-30,0],[30,0]];
+     let best=Infinity;
+     for(const [u,v] of candidates){
+      const X=P[0]+u,Y=P[1]+v;
+      const clash=labels.some(([x,y,w])=>Math.abs(X-x)<half+w+3&&Math.abs(Y-y)<19);
+      const outside=X-half<box.left-3||X+half>box.right+3||Y<box.top-3||Y>box.bottom+3;
+      const nearCurve=[-half,0,half].some(d=>Math.abs(Y-project([0,value(unproject([X+d,Y]))])[1])<9);
+      const nearLine=(q.fixed?fixedLines:lines).some(seg=>lineDistance([X,Y],...seg)<Math.max(11,half));
+      const axis=visible('axes',true)&&(Math.abs(X-origin[0])<half+1||Math.abs(Y-origin[1])<10);
+      const cost=8*clash+4*outside+Number(nearCurve)+Number(nearLine)+Number(axis);
+      if(cost<best){best=cost;pos=[X,Y];if(!cost)break}
+     }
     }
     labels.push([...pos,half]);
     g.text(pos,q.label,q.color,{italic:true,size:17,key:q.id,follow:P,fixed:q.fixed,id:'point-'+q.id});
@@ -94,7 +100,7 @@ function registerCurveStudy(s,ranges){
     const color=tangent?.color??(r.point?point(r.point).color:q.color),key=tangent?.id??r.key;
     // The fourth field carries its range and link alias. Numeric formatting
     // is fixed before rendering; no geometry is rounded to match the readout.
-    if(terms.length)terms.push('  ·  ');terms.push([key,r.label+' ≈ '+g.f(v,r.decimals),color,[r.range]]);
+    if(terms.length)terms.push('\u2003');terms.push([key,r.label+' ≈ '+g.f(v,r.decimals),color,[r.range]]);
    }
    if(terms.length)g.formula(...terms);
   }

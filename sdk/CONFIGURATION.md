@@ -30,7 +30,7 @@ The result has a `profileHash`, a SHA-256 digest of the canonical resolved profi
 | `palette.light`, `palette.dark` | `primary`, `secondary`, `tertiary`, `quaternary`, `warning`, `ink`, `paper`, `muted`, `grid`. Each value is a six-digit hex color. |
 | `typography.text`, `typography.math` | `serif`, `sans`, `mono`; math also accepts `default`. These select the browser text font for the retained renderer. Original MathJax outlines remain fixed. Readout fonts can change. |
 | `typography.scale` | 0.85–1.15. |
-| `grid`, `axes`, `ticks` | `auto`, `always`, `never`. Applies to the coordinate-aware declarative families. Curve studies default to coordinate context; projection defaults to no grid, axes or ticks. |
+| `grid`, `axes`, `ticks` | `auto`, `always`, `never`. Applies to the coordinate-aware declarative families. Curves and Cartesian constructions start with arrowed axes. Grid and numbering require `always`. Projections omit axes by default. |
 | `geometry.strokeScale` | 0.65–1.6. Scales strokes, not coordinates. |
 | `geometry.pointScale` | 0.7–1.5. Scales point markers, not mathematical circle radii. |
 | `geometry.dashScale` | 0.6–1.8. |
@@ -44,7 +44,7 @@ The result has a `profileHash`, a SHA-256 digest of the canonical resolved profi
 | `interaction.dimWhileDragging` | Must be `false`. Dragging preserves normal artwork opacity. |
 | `animation.appearMs`, `.disappearMs` | Integer 0–350 ms. |
 | `animation.captionOutMs`, `.captionInMs` | Integer 0–250 ms. Captions share a slot; the old caption finishes fading before the replacement. |
-| `animation.labelMs` | Integer 0–100 ms for relative label repositioning, never delayed mathematical anchor movement. |
+| `animation.labelMs` | Integer 0–350 ms, default 160. Placement eases independently of the mathematical point. Zero or reduced motion disables the transition. |
 | `animation.focusDelayMs`, `.linkedFocusDelayMs` | Integer 0–1000 ms. |
 | `animation.focusMs` | Integer 0–400 ms. |
 | `animation.unrelatedOpacity`, `.contextOpacity` | 0.3–1 and 0.5–1, respectively. |

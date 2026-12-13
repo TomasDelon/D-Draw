@@ -333,8 +333,8 @@
         "labelMs": {
           "type": "integer",
           "minimum": 0,
-          "maximum": 100,
-          "default": 48
+          "maximum": 350,
+          "default": 160
         },
         "focusDelayMs": {
           "type": "integer",

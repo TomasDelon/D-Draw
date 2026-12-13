@@ -117,7 +117,7 @@ function specSource(entry){
  return specFiles[entry.specKind].map(file=>{
   let src=browserSource(file);
   if(file==='coordinates.js'&&entry.specKind!=='construction'){
-   src=stripFunction(src,'configuredCoordinates');
+   if(entry.specKind==='projection')src=stripFunction(src,'configuredCoordinates');
    if(entry.specKind==='curve')src=stripFunction(src,'configuredArrow');
   }
   return src;

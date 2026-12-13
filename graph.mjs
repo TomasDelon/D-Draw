@@ -8,7 +8,10 @@ export function graphFromSpec(spec){
   const {id='graph',title,layers,direction,initial,final=[]}=spec;
   const unknown=Object.keys(spec).find(k=>!['kind','id','title','layers','direction','edges','initial','final'].includes(k));
   if(unknown) throw TypeError('Unknown graph field: '+unknown);
-  const positions=layerPositions(layers,{direction});
+  const pair=(initial!==undefined||final?.length)&&Array.isArray(layers)&&layers.length===2&&layers.every(l=>l?.length===1);
+  const vertical=direction==='down'||direction==='up';
+  const box=pair?(vertical?[72,78,448,222]:[188,58,332,242]):undefined;
+  const positions=layerPositions(layers,{direction,box});
   const known=id=>typeof id==='string'&&Object.hasOwn(positions,id);
   if(initial!==undefined&&!known(initial))throw TypeError('Expected an existing initial state');
   if(!Array.isArray(final)||!final.every(known)||new Set(final).size!==final.length)
@@ -32,7 +35,7 @@ export function graphFromSpec(spec){
     const edgeId=from+'-'+to;
     if(seen.has(edgeId)) throw RangeError('Duplicate edge: '+edgeId);
     seen.add(edgeId);
-    return {id:edgeId,from,to,label};
+    return {id:edgeId,from,to,label,...(pair&&from===to?{loopSize:35,side:vertical?'right':'top'}:{})};
   });
   return {id,title,nodes,edges:links};
 }
