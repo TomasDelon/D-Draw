@@ -1,0 +1,582 @@
+{
+  "version": "1.2.0",
+  "sourceCommit": null,
+  "sourceSha256": "f58c56b187d53b26cc28f115b3222610e2fd18bb8cc9220c4c47a2f3e1aca28f",
+  "node": "v22.22.1",
+  "playwright": "1.61.1",
+  "standaloneBytes": 6109479,
+  "galleryBytes": 7575009,
+  "gallerySha256": "d8dd3763b94b08ffe97c2e8f8481111e070010772ee126792b284542d007ed09",
+  "staticComparisons": 8,
+  "presetComparisons": 34,
+  "batchEquivalent": true,
+  "originalLightBytes": {
+    "triangle": 70429,
+    "vector": 78416,
+    "secant": 104863,
+    "sphere": 595789
+  },
+  "browsers": {
+    "chromium": {
+      "version": "149.0.7827.55",
+      "summary": {
+        "passed": 109,
+        "total": 109,
+        "compiledSVGs": 104,
+        "mathStates": 379,
+        "presets": 350,
+        "mouseDrags": 19,
+        "touchTaps": 2,
+        "touchDrags": 1,
+        "loadMs": {
+          "samples": 104,
+          "median": 32.4,
+          "p95": 56,
+          "max": 165.2
+        },
+        "pointerToDomMs": {
+          "samples": 200,
+          "median": 2.3,
+          "p95": 3.7,
+          "max": 4.5
+        }
+      },
+      "original": {
+        "version": "149.0.7827.55",
+        "passed": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere"
+        ],
+        "inline": 4,
+        "rejected": 32,
+        "errors": [],
+        "requests": []
+      },
+      "submissions": [
+        {
+          "id": "orthogonal-components",
+          "mode": "compiled",
+          "sourceSha256": "b23c8461ddb103a054e14d80a56150754402b14e91d94c702e5922696188bae2",
+          "checkedStates": 31,
+          "edgeCases": 6,
+          "passed": true
+        },
+        {
+          "id": "linear-density",
+          "mode": "direct",
+          "sourceSha256": "0f9ba6065717d108e923a0544fa540ca22ceec5d737339736d9dc863d36c738c",
+          "checkedStates": 32,
+          "edgeCases": 8,
+          "passed": true
+        },
+        {
+          "id": "sine-tangent",
+          "mode": "compiled",
+          "sourceSha256": "c80b8dd9ed52469b3040e28c3bee107fb193c32d427c083c2051c67456aaf503",
+          "checkedStates": 34,
+          "edgeCases": 9,
+          "passed": true
+        },
+        {
+          "id": "complex-conjugate",
+          "mode": "direct",
+          "sourceSha256": "665c637f1f58ddd7699d1ec5581370757670155adcc133437734d246f17bb5a3",
+          "checkedStates": 38,
+          "edgeCases": 7,
+          "passed": true
+        }
+      ],
+      "qualification": {
+        "version": "149.0.7827.55",
+        "cases": [
+          {
+            "key": "cubic",
+            "sha": "0490e0da2f43ac9f98aa78ff91be3a1f2194f5bc95af3bbca7c6146673b2bbc0",
+            "mode": "compiled",
+            "bytes": 47565,
+            "generateMs": 25.69,
+            "states": 83,
+            "drag": true,
+            "history": true,
+            "keyboard": true,
+            "staticSubset": true,
+            "noScript": true
+          },
+          {
+            "key": "shear",
+            "sha": "e7b306e85b31229d87905960f88569f127e7dc52ab064123c88d594e8c9742b5",
+            "mode": "compiled",
+            "bytes": 31881,
+            "generateMs": 16.33,
+            "states": 63,
+            "drag": true,
+            "history": true,
+            "keyboard": true,
+            "staticSubset": true,
+            "noScript": true
+          },
+          {
+            "key": "binomial",
+            "sha": "f858d83efbd9f2cce2e9b749740f4641c0d334cd65373d44babe5f045a858201",
+            "mode": "direct",
+            "bytes": 9419,
+            "generateMs": 40.92,
+            "states": 101,
+            "drag": true,
+            "history": true,
+            "keyboard": true,
+            "staticSubset": true,
+            "noScript": true
+          }
+        ],
+        "errors": [],
+        "network": [],
+        "passed": true
+      },
+      "gallery": {
+        "version": "149.0.7827.55",
+        "errors": [],
+        "checked": 120,
+        "downloaded": 3,
+        "themeChanges": 116,
+        "payloads": 120,
+        "extraViewportChecks": 320,
+        "viewportSizes": [
+          "320x640",
+          "360x800",
+          "390x844",
+          "844x390"
+        ],
+        "fallback": true
+      },
+      "theme": {
+        "engine": "chromium",
+        "passed": true,
+        "documents": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere",
+          "turn",
+          "intersections",
+          "unit-wave",
+          "pythagoras",
+          "ellipse-foci",
+          "inscribed",
+          "bezier",
+          "determinant",
+          "complex-square",
+          "slope-map",
+          "accumulation",
+          "riemann",
+          "cube-shadow",
+          "cube-section",
+          "sphere-point",
+          "helix",
+          "saddle",
+          "cylinder-path",
+          "line-system",
+          "newton-root",
+          "binomial",
+          "interference",
+          "standing-wave",
+          "damping",
+          "cubic-tangent",
+          "sine-secant",
+          "secant-configured",
+          "projection-configured",
+          "construction-inversion",
+          "construction-altitudes",
+          "construction-affine",
+          "sphere-section",
+          "triangle-dark-only",
+          "vector-dark-only",
+          "secant-dark-only",
+          "sphere-dark-only",
+          "intersections-dark-only"
+        ],
+        "errors": [],
+        "network": [],
+        "version": "149.0.7827.55",
+        "drag": true,
+        "isolatedInstances": 4
+      }
+    },
+    "firefox": {
+      "version": "151.0",
+      "summary": {
+        "passed": 109,
+        "total": 109,
+        "compiledSVGs": 104,
+        "mathStates": 379,
+        "presets": 350,
+        "mouseDrags": 19,
+        "touchTaps": 2,
+        "touchDrags": 0,
+        "loadMs": {
+          "samples": 104,
+          "median": 60,
+          "p95": 148.9,
+          "max": 330
+        },
+        "pointerToDomMs": {
+          "samples": 200,
+          "median": 3,
+          "p95": 5,
+          "max": 7
+        }
+      },
+      "original": {
+        "version": "151.0",
+        "passed": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere"
+        ],
+        "inline": 4,
+        "rejected": 32,
+        "errors": [],
+        "requests": []
+      },
+      "submissions": [
+        {
+          "id": "orthogonal-components",
+          "mode": "compiled",
+          "sourceSha256": "b23c8461ddb103a054e14d80a56150754402b14e91d94c702e5922696188bae2",
+          "checkedStates": 31,
+          "edgeCases": 6,
+          "passed": true
+        },
+        {
+          "id": "linear-density",
+          "mode": "direct",
+          "sourceSha256": "0f9ba6065717d108e923a0544fa540ca22ceec5d737339736d9dc863d36c738c",
+          "checkedStates": 32,
+          "edgeCases": 8,
+          "passed": true
+        },
+        {
+          "id": "sine-tangent",
+          "mode": "compiled",
+          "sourceSha256": "c80b8dd9ed52469b3040e28c3bee107fb193c32d427c083c2051c67456aaf503",
+          "checkedStates": 34,
+          "edgeCases": 9,
+          "passed": true
+        },
+        {
+          "id": "complex-conjugate",
+          "mode": "direct",
+          "sourceSha256": "665c637f1f58ddd7699d1ec5581370757670155adcc133437734d246f17bb5a3",
+          "checkedStates": 38,
+          "edgeCases": 7,
+          "passed": true
+        }
+      ],
+      "qualification": {
+        "version": "151.0",
+        "cases": [
+          {
+            "key": "cubic",
+            "sha": "0490e0da2f43ac9f98aa78ff91be3a1f2194f5bc95af3bbca7c6146673b2bbc0",
+            "mode": "compiled",
+            "bytes": 47565,
+            "generateMs": 25.69,
+            "states": 83,
+            "drag": true,
+            "history": true,
+            "keyboard": true,
+            "staticSubset": true,
+            "noScript": true
+          },
+          {
+            "key": "shear",
+            "sha": "e7b306e85b31229d87905960f88569f127e7dc52ab064123c88d594e8c9742b5",
+            "mode": "compiled",
+            "bytes": 31881,
+            "generateMs": 16.33,
+            "states": 63,
+            "drag": true,
+            "history": true,
+            "keyboard": true,
+            "staticSubset": true,
+            "noScript": true
+          },
+          {
+            "key": "binomial",
+            "sha": "f858d83efbd9f2cce2e9b749740f4641c0d334cd65373d44babe5f045a858201",
+            "mode": "direct",
+            "bytes": 9419,
+            "generateMs": 40.92,
+            "states": 101,
+            "drag": true,
+            "history": true,
+            "keyboard": true,
+            "staticSubset": true,
+            "noScript": true
+          }
+        ],
+        "errors": [],
+        "network": [],
+        "passed": true
+      },
+      "gallery": {
+        "version": "151.0",
+        "errors": [],
+        "checked": 120,
+        "downloaded": 3,
+        "themeChanges": 116,
+        "payloads": 120,
+        "extraViewportChecks": 320,
+        "viewportSizes": [
+          "320x640",
+          "360x800",
+          "390x844",
+          "844x390"
+        ],
+        "fallback": true
+      },
+      "theme": {
+        "engine": "firefox",
+        "passed": true,
+        "documents": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere",
+          "turn",
+          "intersections",
+          "unit-wave",
+          "pythagoras",
+          "ellipse-foci",
+          "inscribed",
+          "bezier",
+          "determinant",
+          "complex-square",
+          "slope-map",
+          "accumulation",
+          "riemann",
+          "cube-shadow",
+          "cube-section",
+          "sphere-point",
+          "helix",
+          "saddle",
+          "cylinder-path",
+          "line-system",
+          "newton-root",
+          "binomial",
+          "interference",
+          "standing-wave",
+          "damping",
+          "cubic-tangent",
+          "sine-secant",
+          "secant-configured",
+          "projection-configured",
+          "construction-inversion",
+          "construction-altitudes",
+          "construction-affine",
+          "sphere-section",
+          "triangle-dark-only",
+          "vector-dark-only",
+          "secant-dark-only",
+          "sphere-dark-only",
+          "intersections-dark-only"
+        ],
+        "errors": [],
+        "network": [],
+        "version": "151.0",
+        "drag": true,
+        "isolatedInstances": 4
+      }
+    },
+    "webkit": {
+      "version": "26.5",
+      "summary": {
+        "passed": 109,
+        "total": 109,
+        "compiledSVGs": 104,
+        "mathStates": 379,
+        "presets": 350,
+        "mouseDrags": 19,
+        "touchTaps": 2,
+        "touchDrags": 0,
+        "loadMs": {
+          "samples": 104,
+          "median": 50.8,
+          "p95": 178.8,
+          "max": 259
+        },
+        "pointerToDomMs": {
+          "samples": 200,
+          "median": 4,
+          "p95": 6,
+          "max": 10
+        }
+      },
+      "original": {
+        "version": "26.5",
+        "passed": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere"
+        ],
+        "inline": 4,
+        "rejected": 32,
+        "errors": [],
+        "requests": []
+      },
+      "submissions": [
+        {
+          "id": "orthogonal-components",
+          "mode": "compiled",
+          "sourceSha256": "b23c8461ddb103a054e14d80a56150754402b14e91d94c702e5922696188bae2",
+          "checkedStates": 31,
+          "edgeCases": 6,
+          "passed": true
+        },
+        {
+          "id": "linear-density",
+          "mode": "direct",
+          "sourceSha256": "0f9ba6065717d108e923a0544fa540ca22ceec5d737339736d9dc863d36c738c",
+          "checkedStates": 32,
+          "edgeCases": 8,
+          "passed": true
+        },
+        {
+          "id": "sine-tangent",
+          "mode": "compiled",
+          "sourceSha256": "c80b8dd9ed52469b3040e28c3bee107fb193c32d427c083c2051c67456aaf503",
+          "checkedStates": 34,
+          "edgeCases": 9,
+          "passed": true
+        },
+        {
+          "id": "complex-conjugate",
+          "mode": "direct",
+          "sourceSha256": "665c637f1f58ddd7699d1ec5581370757670155adcc133437734d246f17bb5a3",
+          "checkedStates": 38,
+          "edgeCases": 7,
+          "passed": true
+        }
+      ],
+      "qualification": {
+        "version": "26.5",
+        "cases": [
+          {
+            "key": "cubic",
+            "sha": "0490e0da2f43ac9f98aa78ff91be3a1f2194f5bc95af3bbca7c6146673b2bbc0",
+            "mode": "compiled",
+            "bytes": 47565,
+            "generateMs": 25.69,
+            "states": 83,
+            "drag": true,
+            "history": true,
+            "keyboard": true,
+            "staticSubset": true,
+            "noScript": true
+          },
+          {
+            "key": "shear",
+            "sha": "e7b306e85b31229d87905960f88569f127e7dc52ab064123c88d594e8c9742b5",
+            "mode": "compiled",
+            "bytes": 31881,
+            "generateMs": 16.33,
+            "states": 63,
+            "drag": true,
+            "history": true,
+            "keyboard": true,
+            "staticSubset": true,
+            "noScript": true
+          },
+          {
+            "key": "binomial",
+            "sha": "f858d83efbd9f2cce2e9b749740f4641c0d334cd65373d44babe5f045a858201",
+            "mode": "direct",
+            "bytes": 9419,
+            "generateMs": 40.92,
+            "states": 101,
+            "drag": true,
+            "history": true,
+            "keyboard": true,
+            "staticSubset": true,
+            "noScript": true
+          }
+        ],
+        "errors": [],
+        "network": [],
+        "passed": true
+      },
+      "gallery": {
+        "version": "26.5",
+        "errors": [],
+        "checked": 120,
+        "downloaded": 3,
+        "themeChanges": 116,
+        "payloads": 120,
+        "extraViewportChecks": 320,
+        "viewportSizes": [
+          "320x640",
+          "360x800",
+          "390x844",
+          "844x390"
+        ],
+        "fallback": true
+      },
+      "theme": {
+        "engine": "webkit",
+        "passed": true,
+        "documents": [
+          "triangle",
+          "vector",
+          "secant",
+          "sphere",
+          "turn",
+          "intersections",
+          "unit-wave",
+          "pythagoras",
+          "ellipse-foci",
+          "inscribed",
+          "bezier",
+          "determinant",
+          "complex-square",
+          "slope-map",
+          "accumulation",
+          "riemann",
+          "cube-shadow",
+          "cube-section",
+          "sphere-point",
+          "helix",
+          "saddle",
+          "cylinder-path",
+          "line-system",
+          "newton-root",
+          "binomial",
+          "interference",
+          "standing-wave",
+          "damping",
+          "cubic-tangent",
+          "sine-secant",
+          "secant-configured",
+          "projection-configured",
+          "construction-inversion",
+          "construction-altitudes",
+          "construction-affine",
+          "sphere-section",
+          "triangle-dark-only",
+          "vector-dark-only",
+          "secant-dark-only",
+          "sphere-dark-only",
+          "intersections-dark-only"
+        ],
+        "errors": [],
+        "network": [],
+        "version": "26.5",
+        "drag": true,
+        "isolatedInstances": 4
+      }
+    }
+  }
+}
