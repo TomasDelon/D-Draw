@@ -1,0 +1,3 @@
+# The Python harness uses the Chromium executable from Node Playwright.
+playwright==1.66.0
+lxml==6.2.1

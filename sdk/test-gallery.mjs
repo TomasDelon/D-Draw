@@ -6,19 +6,47 @@ const require=createRequire(import.meta.url),pw=require(process.env.PLAYWRIGHT_M
 const dir=new URL('./output/gallery/',import.meta.url);
 const cases=JSON.parse(readFileSync(new URL('examples/index.json',dir)));
 const reports={};
+const html=readFileSync(new URL('Math-Diagrams.html',dir),'utf8');
+assert(Buffer.byteLength(html)<8_000_000,'Offline gallery exceeds its size budget');
+assert.equal(html.split('function mountStudy(').length-1,1,'Expected one shared study renderer');
+assert.doesNotMatch(html,/\beval\s*\(|new Function\s*\(/);
+assert.equal(new Set(cases.map(c=>c.file)).size,120);
+for(const record of cases){
+ const bytes=readFileSync(new URL('examples/'+record.file,dir));
+ assert.equal(bytes.length,record.bytes);
+ assert.equal(createHash('sha256').update(bytes).digest('hex'),record.sha256);
+}
 for(const name of process.argv.length>2?process.argv.slice(2):['chromium','firefox','webkit']){
  const executablePath=process.env[name.toUpperCase()+'_PATH'];
- const b=await pw[name].launch({headless:true,...(executablePath?{executablePath}:{})}),errors=[],report=reports[name]={version:b.version(),errors,checked:0,downloaded:0,themeChanges:0};
+ const b=await pw[name].launch({headless:true,args:name==='chromium'?['--disable-gpu']:[],...(executablePath?{executablePath}:{})}),errors=[],report=reports[name]={version:b.version(),errors,checked:0,downloaded:0,themeChanges:0};
  try{
  const p=await b.newPage({viewport:{width:1150,height:860},reducedMotion:'reduce'});
  p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(5000);
  await p.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort()});
  await p.goto(new URL('Math-Diagrams.html',dir).href);
- async function capture(label){if(name==='chromium')await p.screenshot({path:new URL(label+'.png',dir).pathname})}
+ async function capture(label){
+  if(name!=='chromium')return;
+  for(let attempt=0;attempt<3;attempt++){
+   await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   try{return await p.screenshot({path:new URL(label+'.png',dir).pathname})}
+   catch(e){
+    if(attempt===2||!e.message.includes('Unable to capture screenshot'))throw e;
+    await p.waitForTimeout(150*(attempt+1));
+   }
+  }
+ }
  await capture('desktop');
  assert(await p.locator('#menu-icon').isVisible());
  const samplesCount=await p.locator('#menu option').count();
  assert.equal(samplesCount,42,JSON.stringify(errors));
+ // Read back the actual payloads after HTML and JavaScript parsing.
+ for(let i=0;i<samplesCount;i++){
+   for(const [file,svg] of await p.evaluate(i=>samples[i].renders.map(r=>[r.file,r.svg]),i)){
+     const record=cases.find(c=>c.file===file);
+     assert.equal(createHash('sha256').update(svg).digest('hex'),record.sha256,file);
+   }
+ }
+ report.payloads=cases.length;
  const check=async()=>{
   const r=await p.evaluate(()=>({file:current.file,ok:!!active?.api&&!!active.api.snapshot()&&document.getElementById('status').hidden,width:document.documentElement.scrollWidth,viewport:innerWidth}));
   assert(r.ok&&r.width<=r.viewport+1,JSON.stringify(r));return r.file;

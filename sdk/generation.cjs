@@ -5,6 +5,8 @@ const {Worker,isMainThread,parentPort,workerData}=require('node:worker_threads')
 const {resolveProfile,profileDescription,UnsupportedCapabilityError}=require('./profiles.cjs');
 // The direct path never imports the compiler or TypeScript.
 const compiler=()=>require('./compiler.cjs');
+let cachedIds;
+const registeredIds=()=>cachedIds??=new Set(compiler().listDiagrams().map(d=>d.id));
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
 const modes=['auto','compiled','direct'];
 const formats=['interactive-svg','static-svg','inline-svg','html'];
@@ -49,8 +51,8 @@ function generateDiagram(input,options={}){
   return acceptDirect(input,options);
  }
  if(c.mode==='direct')return {...prepareDirect(options),intent:input};
- const {renderDiagram,listDiagrams}=compiler();
- if(typeof input==='string'&&!listDiagrams().some(d=>d.id===input))throw RangeError('Unknown registered diagram: '+input);
+ const {renderDiagram}=compiler();
+ if(typeof input==='string'&&!registeredIds().has(input))throw RangeError('Unknown registered diagram: '+input);
  try{
   const artifact=renderDiagram(input,{profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
   return {...artifact,status:'ready',mode:'compiled',theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution};

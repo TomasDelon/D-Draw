@@ -28,6 +28,21 @@ function styledCSS(css,p){
  if(a.reducedMotion==='always')css+='\n*{transition:none!important;animation:none!important}';
  return css;
 }
+// Capture runs only in the compiler. A portable document needs neither
+// HTML readout spans nor the other rendering backend's drawing primitives.
+function liveSources(native,core,{stripFunction,presentationSource}){
+ const omit=(src,names)=>names.reduce(stripFunction,src);
+ const drawing=['captureStudy'];
+ const ui=['setTerm'];
+ if(native){
+  drawing.push('studyNode','studyPrimitives','lineDistance','dist');
+  ui.push('reconcile','updateCaption','assignIds');
+ }else ui.push('screenDistance');
+ const presentation=omit(presentationSource(native),ui)
+  .replace('numberTokens,setTerm,','numberTokens,')
+  .replace('focusTimer,reconcile,',native?'focusTimer,':'focusTimer,reconcile,');
+ return [presentation,omit(core,drawing)];
+}
 function buildPortable(entry,options,toolkit){
  const {read,nativeIndex,factory,getFamily,pruneFamily,presentationSource,runtimeSource,quantitySource,stripFunction,specSource,specRegister}=toolkit;
  const requestedTheme=options.theme??'light';
@@ -75,7 +90,15 @@ function buildPortable(entry,options,toolkit){
  if(options.format!=='static-svg'){
   let runtime=runtimeSource(!native).replace('window.mdPresentation=presentation;','');
   // No gallery globals, storage, navigation or page chrome enter the SVG.
-  const declarations=[designCode,presentationSource(native),core,runtime,register,quantitySource(custom?new Set():new Set([entry.id]),custom),selection,preset,inline?stripFunction(read('svg-host.js'),'installPortableBridge'):read('svg-host.js')].join('\n;\n');
+  const quantities=custom?'function quantityRanges(id,key){return customRanges[id]?.[key]??[]}':quantitySource(new Set([entry.id]),false);
+  const study=register+'\n;\n'+quantities;
+  // The offline gallery can share the surrounding runtime. Delimit only
+  // build-time source that comes from the compiler's own inline emitter.
+  const grouped=inline&&!native;
+  const declarations=[designCode,...liveSources(native,core,toolkit),runtime,
+   grouped?'/* study:start */\n'+study+'\n/* study:end */':study,
+   grouped?selection.replace(json(entry.id),'config.id'):selection,preset,
+   inline?stripFunction(read('svg-host.js'),'installPortableBridge'):read('svg-host.js')].join('\n;\n');
   const live=native?buildOriginal(entry,n,factory,design,inline):null;
   liveFactories=live?.modules??0;
   const setup=`\nObject.assign(colors,config.theme==='dark'?darkColors:lightColors);root.dataset.theme=config.theme;root.style.colorScheme=config.theme;`+(native?styleCode+live.code+read('original-adapter.js'):'\ndemo.initial={...demo.initial,...patch};');

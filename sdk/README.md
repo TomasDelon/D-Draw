@@ -1,4 +1,6 @@
-# Math Diagrams 1.1
+# Math Diagrams 1.2
+
+The [1.2 validation guide](VALIDATION-1.2.md) covers migration, the test matrix, authoring trials and offline packaging.
 
 Create a single mathematical illustration that can run offline. Give the compiler a JSON specification and a separate design profile, or draw an SVG directly with the same profile. The resulting illustration can run in any viewer that supports its SVG scripting and DOM features. An image viewer shows the initial drawing.
 
@@ -17,7 +19,7 @@ For the offline collection, run `npm run gallery` from a source checkout with Py
 
 ## Install in another project
 
-Run `npm pack --ignore-scripts` from this directory. In your application, run `npm install /path/to/math-diagrams-single-1.1.0.tgz`. The package is private and distributed from source. It includes the CLI, profile schema, standalone examples, authoring skill and host adapters. Use a checkout for the test suites and gallery builder.
+Run `npm pack --ignore-scripts` from this directory. In your application, run `npm install /path/to/math-diagrams-single-1.2.0.tgz`. The package is private and distributed from source. It includes the CLI, profile schema, standalone examples, authoring skill and host adapters. Use a checkout for the test suites and gallery builder.
 
 ```js
 const {generateDiagram} = require('math-diagrams-single')

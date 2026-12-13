@@ -25,7 +25,7 @@ with sync_playwright() as pw:
         assert p.locator('#tools,#presets,#progress,#group,#index,aside').count()==0
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
     if phase=='matrix':
-        p=page();baseline=page();p.set_content((out/'gallery.html').read_text());baseline.set_content(((r/'evidence/alpha13.html') if (r/'evidence/alpha13.html').exists() else (r.parent/'Math-Diagrams-alpha13.html')).read_text());wait(p);wait(baseline)
+        p=page();baseline=page();p.set_content((out/'gallery.html').read_text());baseline.set_content((r/'evidence/alpha13.html').read_text());wait(p);wait(baseline)
         ids=p.evaluate('cases.map(c=>c.id)');assert ids==baseline.evaluate('cases.map(c=>c.id)') and len(ids)==28
         report['baselineComparisons']=0
         for t in ['light','dark']:

@@ -1,6 +1,6 @@
 # Math Diagrams
 
-**[Portable SDK 1.0](sdk/README.md)** · [AI authoring skill](sdk/skills/math-diagrams/SKILL.md) · [Browser tests and limits](sdk/RELEASE.md)
+**[Portable SDK 1.2](sdk/README.md)** · [AI authoring skill](sdk/skills/math-diagrams/SKILL.md) · [Browser tests and limits](sdk/RELEASE.md)
 
 Start in `sdk/` to create a single interactive SVG, use a design profile, or build the offline gallery with `npm run gallery`. The material below documents earlier work.
 
@@ -58,6 +58,6 @@ See the [short authoring guide](QUICKSTART.md) and [nine recipes](examples). To 
 - `components/` provides the public building blocks. `catalog.mjs` registers examples.
 - `gallery/` contains the offline viewer. `media.mjs` and `raster.mjs` handle Node exports.
 - `tests/` contains 108 regression tests. `checks/` validates the example mathematics.
-- `vendor/` includes MathJax 3.2.2, its [notice](vendor/NOTICE.md) and [license](vendor/MathJax-LICENSE.txt). Those terms describe the third-party material.
+- `vendor/` includes MathJax 3.2.2, its [notice](vendor/NOTICE.md) and [license](vendor/MathJax-LICENSE.txt). Those terms describe the third-party material. The SDK has its own [third-party notices](sdk/THIRD-PARTY-NOTICES.md), included in the offline distribution. Public source visibility is not an open-source license for the original project.
 
 This public source baseline excludes private course decks, user data, local settings and session transcripts. The npm package remains private to prevent accidental registry publication.

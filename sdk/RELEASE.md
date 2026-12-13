@@ -1,4 +1,14 @@
-# Math Diagrams 1.1.0
+# Math Diagrams 1.2.0
+
+See the [validation and migration guide](VALIDATION-1.2.md) for the local release process and [current results](evidence/v1.2.0.json) in the SDK source archive.
+
+- The study renderer responds to the first movement immediately, combines subsequent pointer samples and cancels pending work on rollback. Curve labels check nearby curves, construction lines and other labels.
+- Standalone documents omit compiler-only drawing and unused presentation functions. The offline gallery shares one study runtime, with isolated configuration and state per mount.
+- The CLI includes profile coverage and geometry warnings. Curve observations include secant slopes at or near coincidence.
+- Three independent submissions exercise calculus, linear algebra and probability. The full test command links its results to a digest of the source tree.
+- The SDK and example distribution include [third-party notices](THIRD-PARTY-NOTICES.md) and the original MathJax license. Keep both files with redistributed artifacts containing MathJax-derived material.
+
+## Math Diagrams 1.1.0
 
 The public distribution is the SDK source tree. The installable package can be built locally. No registry publication is required.
 

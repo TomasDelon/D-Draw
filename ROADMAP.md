@@ -2,7 +2,7 @@
 
 **Starting point** · [v0.4.0](https://github.com/TomasDelon/math-diagrams/tree/v0.4.0)
 
-**Status** · Proposed milestones. Only the baseline is released.
+**Historical plan** · The notes below track the original research milestones. See the [current SDK](sdk/README.md) and [release checks](sdk/VALIDATION-1.2.md) for the portable distribution.
 
 **Related** · [Subject backlog](docs/COVERAGE.md) · [Authoring today](QUICKSTART.md) · [First implementation tasks](docs/FIRST-SPRINT.md)
 

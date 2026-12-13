@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="bin-four" viewBox="0 0 584 446"
+     role="group" aria-labelledby="bin-title bin-description" font-family="serif" font-size="22"
+     fill="#223238" style="color-scheme:light">
+  <title id="bin-title">Binomial probability mass for four trials</title>
+  <desc id="bin-description">The horizontal axis counts successes k. Each bar gives the probability of exactly k successes. The green point is the expected number of successes.</desc>
+  <style>
+    #bin-four { user-select:none }
+    #bin-four text { font-variant-numeric:tabular-nums lining-nums }
+    #bin-four #bin-ring { opacity:0; transition:opacity 140ms ease-out; pointer-events:none }
+    #bin-four #bin-marker { outline:none }
+    #bin-four[data-md-direct-ready] #bin-marker { cursor:ew-resize; touch-action:none }
+    #bin-four[data-md-direct-ready] #bin-marker:hover ~ #bin-ring,
+    #bin-four #bin-marker:focus-visible ~ #bin-ring,
+    #bin-four[data-dragging] #bin-ring { opacity:1; transition-duration:160ms }
+    @media (prefers-reduced-motion:reduce) { #bin-four #bin-ring { transition:none } }
+  </style>
+  <rect width="584" height="446" fill="#fcfcfc"/>
+  <g font-size="25">
+    <text x="25" y="39"><tspan font-style="italic">X</tspan> ∼ Bin(4, <tspan font-style="italic">p</tspan>)</text>
+    <text x="275" y="39" text-anchor="middle"><tspan font-style="italic">p</tspan> = <tspan id="bin-p">0.50</tspan></text>
+    <text x="559" y="39" text-anchor="end" fill="#1c7969">E[<tspan font-style="italic">X</tspan>] = 4<tspan font-style="italic">p</tspan> = <tspan id="bin-mean">2.00</tspan></text>
+  </g>
+  <text x="16" y="69" fill="#346ea5">P(<tspan font-style="italic">X</tspan> = <tspan font-style="italic">k</tspan>)</text>
+  <path d="M60 116H548 M60 172H548 M60 228H548 M60 284H548" fill="none" stroke="#d9e2e1" stroke-width="1.4"/>
+  <g text-anchor="end" font-size="19" fill="#647478">
+    <text x="50" y="123">1.00</text>
+    <text x="50" y="179">0.75</text>
+    <text x="50" y="235">0.50</text>
+    <text x="50" y="291">0.25</text>
+    <text x="50" y="347">0.00</text>
+  </g>
+  <g fill="#346ea5">
+    <rect id="bin-bar-0" x="71" y="326" width="58" height="14"/>
+    <rect id="bin-bar-1" x="171" y="284" width="58" height="56"/>
+    <rect id="bin-bar-2" x="271" y="256" width="58" height="84"/>
+    <rect id="bin-bar-3" x="371" y="284" width="58" height="56"/>
+    <rect id="bin-bar-4" x="471" y="326" width="58" height="14"/>
+  </g>
+  <g text-anchor="middle" fill="#346ea5" font-size="22" stroke="#fcfcfc" stroke-width="4" paint-order="stroke">
+    <text id="bin-prob-0" x="100" y="306">0.0625</text>
+    <text id="bin-prob-1" x="200" y="264">0.2500</text>
+    <text id="bin-prob-2" x="300" y="236">0.3750</text>
+    <text id="bin-prob-3" x="400" y="264">0.2500</text>
+    <text id="bin-prob-4" x="500" y="306">0.0625</text>
+  </g>
+  <path d="M60 340H548 M100 340v7 M200 340v7 M300 340v7 M400 340v7 M500 340v7" fill="none" stroke="#647478" stroke-width="1.8"/>
+  <g text-anchor="middle" font-size="23">
+    <text x="100" y="378">0</text>
+    <text x="200" y="378">1</text>
+    <text x="300" y="378">2</text>
+    <text x="400" y="378">3</text>
+    <text x="500" y="378">4</text>
+    <text x="553" y="378" font-style="italic">k</text>
+  </g>
+  <circle id="bin-marker" cx="300" cy="340" r="11" fill="#1c7969" stroke="transparent" stroke-width="54"
+          data-control="p" tabindex="0" role="slider" aria-orientation="horizontal"
+          aria-label="Success probability, controlled by the mean" aria-valuemin="0" aria-valuemax="1"
+          aria-valuenow="0.50" aria-valuetext="Probability 0.50, mean 2.00"/>
+  <circle id="bin-edge" cx="300" cy="340" r="12.5" fill="none" stroke="#fcfcfc" stroke-width="3" pointer-events="none"/>
+  <circle id="bin-ring" cx="300" cy="340" r="17" fill="none" stroke="#1c7969" stroke-width="2.5"/>
+  <text id="bin-caption" x="292" y="424" text-anchor="middle" font-size="21" fill="#1c7969">The green point marks the mean.</text>
+  <script><![CDATA[
+  (() => {
+    'use strict';
+    const root = document.currentScript.ownerSVGElement;
+    const find = id => root.querySelector('#bin-' + id);
+    const marker = find('marker'), edge = find('edge'), ring = find('ring');
+    const weights = [1, 4, 6, 4, 1];
+    const bars = weights.map((_, k) => find('bar-' + k));
+    const labels = weights.map((_, k) => find('prob-' + k));
+    let value = 50, active = null, frame = 0, pending = null;
+    const history = [], future = [];
+    const clamp = x => Math.max(0, Math.min(100, Math.round(x)));
+    // Compute the integer numerator over 100^4. Both endpoints use x^0 = 1.
+    const masses = () => weights.map((w, k) => w * value ** k * (100 - value) ** (4 - k) / 1e8);
+    function paint(next) {
+      if (!Number.isFinite(next)) return;
+      value = clamp(next);
+      const p = (value / 100).toFixed(2), mean = (value / 25).toFixed(2);
+      for (const n of [marker, edge, ring]) n.setAttribute('cx', 100 + 4 * value);
+      marker.setAttribute('aria-valuenow', p);
+      marker.setAttribute('aria-valuetext', 'Probability ' + p + ', mean ' + mean);
+      find('p').textContent = p;
+      find('mean').textContent = mean;
+      masses().forEach((mass, k) => {
+        const h = mass * 224;
+        bars[k].setAttribute('y', 340 - h);
+        bars[k].setAttribute('height', h);
+        labels[k].setAttribute('y', 320 - h);
+        labels[k].textContent = mass.toFixed(4);
+      });
+    }
+    function record(before) {
+      if (value === before) return;
+      history.push(before);
+      if (history.length > 100) history.shift();
+      future.length = 0;
+    }
+    function change(next) {
+      if (active) return;
+      const before = value;
+      paint(next);
+      record(before);
+    }
+    function travel(from, to) {
+      if (!active && from.length) {
+        to.push(value);
+        paint(from.pop());
+      }
+    }
+    function localX(e) {
+      const point = new DOMPoint(e.clientX, e.clientY);
+      return point.matrixTransform(root.getScreenCTM().inverse()).x;
+    }
+    // Keep a drag on the marker from turning into a browser pan.
+    marker.addEventListener('touchstart', e => e.preventDefault(), {passive:false});
+    marker.addEventListener('pointerdown', e => {
+      if (active || e.button !== 0 || !e.isPrimary) return;
+      e.preventDefault();
+      marker.setPointerCapture(e.pointerId);
+      active = {id:e.pointerId, start:localX(e), before:value};
+      root.setAttribute('data-dragging', '');
+      marker.focus({preventScroll:true});
+    });
+    const target = e => active.before + (localX(e) - active.start) / 4;
+    marker.addEventListener('pointermove', e => {
+      if (!active || e.pointerId !== active.id) return;
+      pending = target(e);
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        paint(pending);
+      });
+    });
+    function finish(e, cancel) {
+      if (!active || active.id !== e.pointerId) return;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      paint(cancel ? active.before : target(e));
+      record(active.before);
+      active = null;
+      root.removeAttribute('data-dragging');
+    }
+    marker.addEventListener('pointerup', e => finish(e, false));
+    marker.addEventListener('pointercancel', e => finish(e, true));
+    marker.addEventListener('lostpointercapture', e => finish(e, true));
+    marker.addEventListener('keydown', e => {
+      if (active) return;
+      const step = e.shiftKey ? 10 : 1;
+      const moves = {ArrowLeft:-step, ArrowDown:-step, ArrowRight:step, ArrowUp:step, PageUp:10, PageDown:-10};
+      if (Object.hasOwn(moves, e.key)) change(value + moves[e.key]);
+      else if (e.key === 'Home') change(0);
+      else if (e.key === 'End') change(100);
+      else if (e.key === 'Escape') change(50);
+      else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        if (e.shiftKey) travel(future, history);
+        else travel(history, future);
+      } else return;
+      e.preventDefault();
+    });
+    function exportSVG() {
+      const copy = root.cloneNode(true);
+      for (const n of copy.querySelectorAll('script, style, #bin-ring')) n.remove();
+      copy.removeAttribute('data-md-direct-ready');
+      copy.removeAttribute('data-dragging');
+      copy.removeAttribute('aria-labelledby');
+      copy.removeAttribute('style');
+      copy.setAttribute('role', 'img');
+      copy.querySelector('#bin-edge').removeAttribute('pointer-events');
+      const group = copy.querySelector('#bin-prob-0').parentNode;
+      for (const a of ['paint-order', 'stroke', 'stroke-width']) group.removeAttribute(a);
+      const point = copy.querySelector('#bin-marker');
+      for (const a of Array.from(point.attributes)) {
+        if (/^(aria-|role|data-control|tabindex)/.test(a.name)) point.removeAttribute(a.name);
+      }
+      copy.querySelector('#bin-caption').textContent = 'The green point marks the mean.';
+      return new XMLSerializer().serializeToString(copy);
+    }
+    root.mathDiagram = Object.freeze({
+      version:1, id:'binomial-four',
+      snapshot:() => ({n:4, p:value / 100, mean:value / 25, probabilities:masses(), theme:'light'}),
+      reset:() => change(50), undo:() => travel(history, future), redo:() => travel(future, history),
+      exportSVG
+    });
+    find('caption').textContent = 'Drag the green point or use the arrow keys.';
+    root.setAttribute('data-md-direct-ready', '');
+  })();
+  ]]></script>
+</svg>

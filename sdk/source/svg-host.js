@@ -77,7 +77,7 @@ function mountPortable(root,demo,config){
   if(dead)throw Error('Destroyed diagram');const xml=player.exportSVG(),node=new DOMParser().parseFromString(xml,'image/svg+xml').documentElement;
   const doc=svgEl('svg',{xmlns:ns,viewBox:'0 0 '+w+' '+(stageHeight+rows.length*rowHeight+(rows.length?padding:0)),width:w,height:stageHeight+rows.length*rowHeight+(rows.length?padding:0),role:'img'});
   const nested=document.importNode(node,true);nested.setAttribute('width',w);nested.setAttribute('height',stageHeight);
-  const b=paper.cloneNode();b.setAttribute('height',doc.getAttribute('height'));
+  const b=paper.cloneNode();b.removeAttribute('pointer-events');b.setAttribute('height',doc.getAttribute('height'));
   const terms=staticReadout();terms.setAttribute('transform','translate(0 '+stageHeight+')');doc.append(svgEl('title',{},title),b,nested,terms);
   // Transient UI and measurements never leave a static export.
   for(const n of doc.querySelectorAll('script,[data-md-exiting]'))n.remove();return new XMLSerializer().serializeToString(doc);

@@ -113,7 +113,16 @@ function browserSource(file){
  const s=read(file);
  return file==='construction-model.js'?s.replace(/^if\(typeof module!==.*module.exports=constructionMath;$/m,''):s;
 }
-function specSource(entry){return specFiles[entry.specKind].map(browserSource).join('\n;\n')}
+function specSource(entry){
+ return specFiles[entry.specKind].map(file=>{
+  let src=browserSource(file);
+  if(file==='coordinates.js'&&entry.specKind!=='construction'){
+   src=stripFunction(src,'configuredCoordinates');
+   if(entry.specKind==='curve')src=stripFunction(src,'configuredArrow');
+  }
+  return src;
+ }).join('\n;\n');
+}
 function specRegister(entry){return registerNames[entry.specKind]+'('+json(entry.spec)+',customRanges);'}
 function normalize(input,options={}){
  if(typeof input==='string'){const d=catalogMap.get(input);if(!d)throw RangeError('Unknown diagram '+input);if(options.preset!=null&&!d.presets.includes(options.preset))throw RangeError('Unknown preset '+options.preset+' for '+input);return {...d,kind:'registered',preset:options.preset};}

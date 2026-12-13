@@ -20,13 +20,14 @@ function compiled(input,hint,profiles=true,label){
   const opt={theme,profile,mode:'compiled'};
   // One initializer drives both themes. Keep both original standalone downloads
   // and posters, so startup does not require evaluating downloaded SVG code.
-  const item=sdk.generateDiagram(input,{...opt,format:theme==='light'?'inline-svg':'static-svg'});
-  const svg=sdk.generateDiagram(input,opt).svg;
-  if(!svg.startsWith(item.svg.slice(0,-6)))throw Error('Unexpected poster prefix for '+item.id);
-  const file=item.id+'-'+style.toLowerCase()+'-'+theme+'.svg';
-  store(file,svg,'compiled',theme,item.title);
-  renders.push({style,theme,file,svg,css:item.css,init:item.initializer,length:item.svg.length});
-  if(!samples.length&&!renders[0].poster)renders[0].poster=item.svg;
+  const item=theme==='light'?sdk.generateDiagram(input,{...opt,format:'inline-svg'}):null;
+  const {id,title,svg}=sdk.generateDiagram(input,opt);
+  const boundary=svg.lastIndexOf('<style><![CDATA[');
+  if(boundary<0 || (item && svg.slice(0,boundary)+'</svg>'!==item.svg))throw Error('Unexpected poster prefix for '+id);
+  const file=id+'-'+style.toLowerCase()+'-'+theme+'.svg';
+  store(file,svg,'compiled',theme,title);
+  renders.push({style,theme,file,svg,css:item?.css,init:item?.initializer,length:boundary+6});
+  if(!samples.length&&renders.length===1)renders[0].poster=item.svg;
  }
  const first=renders[0];
  samples.push({title:label||input.title,mode:'Compiled',hint,renders,poster:first.poster});
@@ -62,11 +63,12 @@ for(const entry of sdk.listDiagrams()){
  compiled(entry.id,hint,false,entry.title);
 }
 const host=read('inline-host.mjs').replace('export function mountInline','function mountInline');
-const source=samples.map(({renders,poster,...meta})=>`{...${encode(meta)},renders:[${renders.map(({init,...r})=>`{...${encode(r)},init:${init??'null'}}`).join(',')}]}`).join(',\n');
+const runtime=require('./gallery-runtime.cjs')();
+const source=samples.map(({renders,poster,...meta})=>`{...${encode(meta)},renders:[${renders.map(({init,css,poster,...r})=>`{...${encode(r)},css:${runtime.style(css)},init:${runtime.link(init)}}`).join(',')}]}`).join(',\n');
 const template=read('scripts/gallery.html');
 const replace=(s,key,value)=>s.replace(key,()=>value);
 let html=template;
-for(const [key,val] of Object.entries({'__POSTER__':samples[0].poster,'__DIRECT__':docs.join('\n'),'__HOST__':host,'__ITEMS__':source.replace(/<\/script/gi,'<\\/script'),'__VERSION__':require('../package.json').version}))html=replace(html,key,val);
+for(const [key,val] of Object.entries({'__POSTER__':samples[0].poster,'__DIRECT__':docs.join('\n'),'__HOST__':host+'\n'+runtime.emit().replace(/<\/script/gi,'<\\/script'),'__ITEMS__':source.replace(/<\/script/gi,'<\\/script'),'__VERSION__':require('../package.json').version}))html=replace(html,key,val);
 fs.writeFileSync(path.join(directory,'index.json'),JSON.stringify(index,null,2)+'\n');
 fs.writeFileSync(path.join(out,'Math-Diagrams.html'),html);
 console.log({topics:samples.length,files:index.length,bytes:Buffer.byteLength(html)});

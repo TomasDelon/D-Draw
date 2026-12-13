@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "kind": "curve",
+  "id": "cubic-divided-difference",
+  "title": "From secant to tangent on a cubic",
+  "curve": {
+    "type": "polynomial",
+    "coefficients": [
+      0,
+      -1,
+      0,
+      0.25
+    ],
+    "label": "f(x) = x³/4 − x"
+  },
+  "viewport": {
+    "x": [
+      -2.6,
+      2.6
+    ],
+    "y": [
+      -1.4,
+      1.4
+    ]
+  },
+  "points": [
+    {
+      "id": "A",
+      "x": {
+        "min": -2,
+        "max": 2,
+        "initial": -1
+      },
+      "snap": [
+        -2,
+        -1,
+        0,
+        1,
+        1.5,
+        2
+      ]
+    },
+    {
+      "id": "B",
+      "x": {
+        "min": -2,
+        "max": 2,
+        "initial": 1.5
+      },
+      "snap": [
+        -2,
+        -1,
+        0,
+        1,
+        1.5,
+        2
+      ]
+    }
+  ],
+  "constructions": [
+    {
+      "type": "secant",
+      "from": "A",
+      "to": "B",
+      "color": "secondary"
+    }
+  ],
+  "readouts": [
+    {
+      "kind": "x",
+      "point": "A",
+      "label": "a",
+      "decimals": 2
+    },
+    {
+      "kind": "x",
+      "point": "B",
+      "label": "b",
+      "decimals": 2
+    },
+    {
+      "kind": "secantSlope",
+      "construction": 0,
+      "label": "Secant slope",
+      "decimals": 4
+    },
+    {
+      "kind": "slope",
+      "point": "A",
+      "label": "Limit f′(a)",
+      "decimals": 4
+    }
+  ]
+}

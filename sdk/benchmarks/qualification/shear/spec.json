@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "kind": "construction",
+  "id": "shear-area",
+  "title": "Drag C to compare areas under the shear (x, y) ↦ (x + y, y)",
+  "coordinates": "geometry",
+  "viewport": {"x": [-1.15, 5.05], "y": [-0.15, 3.15]},
+  "points": [
+    {"id": "A", "type": "fixed", "at": [0, 0], "label": "A (0, 0)", "labelSide": "below", "color": "ink"},
+    {"id": "B", "type": "fixed", "at": [3, 0], "label": "B (3, 0)", "labelSide": "below", "color": "ink"},
+    {"id": "C", "type": "free", "initial": [1.25, 2.5], "domain": {"type": "box", "x": [0.5, 2], "y": [1, 3]}, "labelSide": "above", "color": "primary"},
+    {"id": "D", "type": "affine", "point": "C", "matrix": [[1, 1], [0, 1]], "label": "C′", "labelSide": "above", "color": "secondary"},
+    {"id": "H", "type": "projection", "point": "C", "line": ["A", "B"], "visible": false}
+  ],
+  "shapes": [
+    {"id": "original", "type": "polygon", "points": ["A", "B", "C"], "color": "primary", "fill": "primary"},
+    {"id": "sheared", "type": "polygon", "points": ["A", "B", "D"], "color": "secondary", "fill": "secondary"},
+    {"id": "height", "type": "segment", "points": ["C", "H"], "color": "muted", "dashed": true},
+    {"id": "foot", "type": "right-angle", "points": ["C", "H", "B"], "color": "muted"},
+    {"id": "base", "type": "segment", "points": ["A", "B"], "color": "ink"},
+    {"id": "shift", "type": "vector", "points": ["C", "D"], "color": "tertiary"}
+  ],
+  "readouts": [
+    {"kind": "area", "points": ["A", "B", "C"], "label": "Area ABC", "link": "original"},
+    {"kind": "area", "points": ["A", "B", "D"], "label": "Area ABC′", "link": "sheared"}
+  ],
+  "presets": [
+    {"name": "Same height, new x", "points": {"C": [0.5, 2.5]}},
+    {"name": "Minimum height", "points": {"C": [0.5, 1]}},
+    {"name": "Maximum shift", "points": {"C": [2, 3]}}
+  ]
+}

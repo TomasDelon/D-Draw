@@ -1,6 +1,6 @@
 {
   "name": "math-diagrams-single",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "main": "index.cjs",
   "engines": {
@@ -12,7 +12,11 @@
     "test:portable": "node test-portable.cjs && python3 test-portable-browser.py matrix light && python3 test-portable-browser.py matrix dark && python3 test-portable-browser.py integration",
     "test:inline": "node test-inline.cjs && python3 test-inline-browser.py",
     "test:dual": "node test-dual.cjs && python3 test-dual-browser.py",
-    "test:all": "npm test && npm run test:portable && npm run test:inline && npm run test:browser && npm run test:dual && npm run test:alpha17 && node test-engine.cjs && node test-package.cjs && npm run test:engines && npm run test:gallery && npm run test:theme",
+    "test:qualification": "node benchmarks/qualification/test.mjs",
+    "test:index": "node scripts/build-index.cjs --check",
+    "report": "node scripts/report.cjs",
+    "test:all": "node scripts/verify.cjs",
+    "test:suites": "npm run test:index && npm test && npm run test:portable && npm run test:inline && npm run test:browser && npm run test:dual && npm run test:alpha17 && node test-engine.cjs && node test-package.cjs && npm run test:engines && npm run test:gallery && npm run test:theme && npm run test:qualification",
     "test:alpha17": "node test-alpha17.cjs && python3 test-alpha17-browser.py && python3 test-compatible-browser.py && node benchmarks/varignon/test.cjs",
     "build:index": "node scripts/build-index.cjs",
     "test:core": "node test-compiler.cjs && node test-portable.cjs && node test-inline.cjs && node test-dual.cjs && node test-alpha17.cjs && node test-engine.cjs && node test-package.cjs",
@@ -52,9 +56,13 @@
     "!test-*.py",
     "*.md",
     "profile.schema.json",
+    "MathJax-LICENSE.txt",
     "source",
     "examples",
     "skills",
-    "scripts/build-index.cjs"
+    "!scripts",
+    "!benchmarks",
+    "!evidence",
+    "!ALPHA17.md"
   ]
 }

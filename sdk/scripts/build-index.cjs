@@ -64,10 +64,15 @@ const obj=tree.statements.filter(ts.isVariableStatement).flatMap(n=>[...n.declar
 result.quantities={digest:hash(q),start:obj.getStart(tree),end:obj.end,
  entries:obj.properties.map(p=>[p.name.text,p.getStart(tree),p.end])};
 result.functions={};
-for(const [file,names] of Object.entries({'originals.js':['frameBridge','mountNative'],'runtime.js':['mountStudy'],'svg-host.js':['installPortableBridge']})){
+for(const [file,names] of Object.entries({'originals.js':['frameBridge','mountNative'],'runtime.js':['mountStudy'],'svg-host.js':['installPortableBridge'],
+ 'study-core.js':['captureStudy','studyNode','studyPrimitives','lineDistance','dist'],
+ 'coordinates.js':['configuredCoordinates','configuredArrow'],
+ 'presentation.js':['setTerm','reconcile','updateCaption','assignIds','screenDistance']})){
  const src=read(file),tree=ast(src);
  for(const name of names){
-   const n=tree.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text===name);
+   const find=n=>ts.isFunctionDeclaration(n)&&n.name?.text===name?n:ts.forEachChild(n,find);
+   const n=find(tree);
+   if(!n)throw Error('Missing '+name+' in '+file);
    const start=n.getStart(tree),text=src.slice(start,n.end);
    result.functions[name]=[text.length,hash(text)];
  }

@@ -314,7 +314,7 @@ async function touch(page,url,row,name) {
 }
 
 async function run(name,{docs,direct,inline}) {
-  const budget=Number(process.env.MD_MAX_P95_MS??100);
+  const budget=Number(process.env.MD_MAX_P95_MS??40);
   assert(Number.isFinite(budget)&&budget>0);
   const report={engine:name,transport:'file',smoke,pointerToDomBudgetMs:budget,passed:false,cases:[]};
   let browser;

@@ -12,11 +12,17 @@ const {staticComparisons, presetComparisons, batchEquivalent, light} = load('eng
 assert.equal(staticComparisons, 8)
 assert.equal(presetComparisons, 34)
 assert(batchEquivalent)
-const sourceCommit=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim()
+const verified=require('./verify.cjs').check()
+const git=(...args)=>execFileSync('git',args,{cwd:root,stdio:['ignore','pipe','ignore'],encoding:'utf8'}).trim()
+let sourceCommit=null
+try {
+  if(!git('status','--porcelain','--','.')) sourceCommit=git('rev-parse','HEAD')
+} catch { /* Unpacked source archives are identified by the SDK hash. */ }
 const versionNumber=require('../package.json').version
 const galleryFile=fs.readFileSync(path.join(root,'output/gallery/Math-Diagrams.html'))
-const result = {version: versionNumber, sourceCommit, node: process.version,
-  playwright:require('playwright/package.json').version,
+const examples=load('gallery/examples/index')
+const result = {version: versionNumber, sourceCommit, sourceSha256:verified.sourceSha256, node:verified.node,
+  playwright:verified.playwright, standaloneBytes:examples.reduce((n,d)=>n+d.bytes,0),
   galleryBytes:galleryFile.length, gallerySha256:createHash('sha256').update(galleryFile).digest('hex'),
   staticComparisons, presetComparisons, batchEquivalent,
   originalLightBytes: Object.fromEntries(Object.entries(light).map(([id,d]) => [id,d.bytes])),
@@ -38,7 +44,18 @@ for (const name of ['chromium','firefox','webkit']) {
   for (const r of [trials, gallery[name], original[name], theme]) assert.equal(r.version, version)
   const submissions = trials.cases.map(({id,mode,sourceSha256,checkedStates,edgeCases,passed}) =>
     ({id,mode,sourceSha256,checkedStates,edgeCases,passed}))
-  result.browsers[name] = {version, summary, original: original[name], submissions, gallery: gallery[name], theme}
+  const qualification=load('qualification/'+name)
+  assert.equal(qualification.version,version)
+  assert(qualification.passed && !qualification.network.length && !qualification.errors.length)
+  assert.deepEqual(qualification.cases.map(c=>[c.key,c.mode,c.states]),
+    [['cubic','compiled',83],['shear','compiled',63],['binomial','direct',101]])
+  assert(qualification.cases.every(c=>c.drag && c.history && c.keyboard && c.staticSubset && c.noScript))
+  assert.equal(gallery[name].payloads,120)
+  assert(summary.pointerToDomMs.samples>=100 && summary.pointerToDomMs.p95<=40)
+  assert.equal(summary.compiledSVGs,104)
+  assert.equal(summary.touchTaps,2)
+  if(name==='chromium')assert.equal(summary.touchDrags,1)
+  result.browsers[name] = {version, summary, original: original[name], submissions, qualification, gallery: gallery[name], theme}
 }
 fs.mkdirSync(path.join(root,'evidence'), {recursive:true})
 fs.writeFileSync(path.join(root,'evidence','v'+versionNumber+'.json'), JSON.stringify(result, null, 2)+'\n')

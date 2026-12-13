@@ -211,13 +211,23 @@ function mountStudy(demo,stored,host={}){
   }
   render();
  }
- // Consume the latest raw sample once per frame. The release commits the exact endpoint.
+ // Respond immediately after an idle frame. During a burst, consume only
+ // the newest sample at the next paint. Release still owns the exact endpoint.
  function cancelMove(){if(moveFrame)cancelAnimationFrame(moveFrame);moveFrame=0;pendingMove=null}
  function flushMove(){const e=pendingMove;cancelMove();if(e)move(e)}
+ function nextFrame(){
+  moveFrame=0;
+  if(!pendingMove)return;
+  const e=pendingMove;pendingMove=null;
+  moveFrame=requestAnimationFrame(nextFrame);
+  move(e);
+ }
  listen(svg,'pointermove',e=>{
   if(!active){hover(e);return}if(!pointer.has(e.pointerId))return;
-  pointer.set(e.pointerId,coords(e));pendingMove=e;
-  if(!moveFrame)moveFrame=requestAnimationFrame(flushMove);
+  pointer.set(e.pointerId,coords(e));
+  if(moveFrame){pendingMove=e;return}
+  moveFrame=requestAnimationFrame(nextFrame);
+  move(e);
  });
  function end(e,cancel){
   if(!active||!pointer.has(e.pointerId))return;

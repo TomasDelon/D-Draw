@@ -8,8 +8,12 @@ const pkg=require('./package.json');
 const run=(bin,args,cwd=dir)=>execFileSync(bin,args,{cwd,env:{...process.env,NODE_PATH:'',npm_config_audit:'false',npm_config_fund:'false'},encoding:'utf8',stdio:['ignore','pipe','pipe']});
 try{
  const [tar]=JSON.parse(run('npm',['pack','--offline','--ignore-scripts','--json','--pack-destination',dir],__dirname));
- assert(!tar.files.some(x=>/^test-|^output\/|^node_modules\//.test(x.path)));
+ assert(!tar.files.some(x=>/^(?:test-|output\/|node_modules\/|scripts\/|benchmarks\/|evidence\/)/.test(x.path)));
  assert(!Object.keys(pkg.dependencies||{}).length);
+ for(const name of ['THIRD-PARTY-NOTICES.md','MathJax-LICENSE.txt']){
+   assert(tar.files.some(x=>x.path===name),'Missing third-party notice '+name);
+ }
+ assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(__dirname,'MathJax-LICENSE.txt'))).digest('hex'),'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30');
  fs.writeFileSync(path.join(dir,'package.json'),'{"private":true}');
  run('npm',['install','--offline','--ignore-scripts','--omit=dev','./'+tar.filename]);
  const cli=(...args)=>run(process.execPath,['node_modules/'+pkg.name+'/generate-cli.cjs',...args]);
@@ -17,12 +21,25 @@ try{
  const schema=JSON.parse(cli('schema'));
  assert.deepEqual(schema,require('./profile.schema.json'));
  const installed='node_modules/'+pkg.name+'/';
+ for(const name of ['THIRD-PARTY-NOTICES.md','MathJax-LICENSE.txt']){
+   assert.deepEqual(fs.readFileSync(path.join(dir,installed,name)),fs.readFileSync(path.join(__dirname,name)));
+ }
  const profile=JSON.parse(cli('check-profile',installed+'examples/profile-technical.json'));
  assert.equal(profile.profile.grid,'always');
  assert.equal(JSON.parse(cli('capabilities')).registered.length,28);
  fs.writeFileSync(path.join(dir,'bad.json'),'{"interaction":{"zoom":3}}');
  assert.throws(()=>cli('check-profile','bad.json'),/Invalid setting/);
- cli('generate',installed+'examples/projection.json','demo.svg',installed+'examples/settings-technical.json');
+ const summary=JSON.parse(cli('generate',installed+'examples/projection.json','demo.svg',installed+'examples/settings-technical.json'));
+ assert.equal(summary.status,'ready');
+ assert.deepEqual(summary.profileCoverage.unsupported,[]);
+ const bin=path.join(dir,'node_modules','.bin','math-diagrams');
+ if(process.platform!=='win32')assert.equal(run(bin,['--version']).trim(),pkg.version);
+ fs.writeFileSync(path.join(dir,'unknown.json'),'{"kind":"new-disciplinary-family"}');
+ assert.throws(()=>cli('generate','unknown.json','absent.svg'),err=>err.status===3 && JSON.parse(err.stdout).status==='needs-direct-authoring');
+ assert(!fs.existsSync(path.join(dir,'absent.svg')));
+ for(const f of ['SKILL.md','references/direct-authoring.md','references/curve-studies.md','references/constructions.md']){
+   assert(fs.statSync(path.join(dir,installed,'skills/math-diagrams',f)).size>0);
+ }
  assert(fs.readFileSync(path.join(dir,'demo.svg'),'utf8').includes('#315b91'));
  fs.writeFileSync(path.join(dir,'consumer.cjs'),`
  const sdk=require('${pkg.name}'),assert=require('node:assert/strict');

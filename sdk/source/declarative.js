@@ -35,8 +35,10 @@ function registerCurveStudy(s,ranges){
  const ticks=(lo,hi)=>{const span=(hi-lo)/6,base=10**Math.floor(Math.log10(span)),step=[1,2,5,10].map(v=>v*base).find(v=>v>=span);return Array.from({length:Math.min(16,Math.floor(hi/step)-Math.ceil(lo/step)+1)},(_,i)=>(Math.ceil(lo/step)+i)*step)};
  const tickText=v=>String(+v.toFixed(5)).replace('-','−');
  const point=id=>s.points.find(p=>p.id===id);
+ const labelOrder=[...s.points].sort((a,b)=>Number(b.fixed)-Number(a.fixed));
  add({id:s.id,title:s.title,group:'Custom',initial:params,presets:s.presets??[],spec:s,smoothSnap:true,
-  observe(p){return {points:Object.fromEntries(s.points.map(q=>[q.id,[p[q.id],value(p[q.id])]])),slopes:Object.fromEntries(s.points.map(q=>[q.id,slope(p[q.id])]))}},
+  observe(p){return {points:Object.fromEntries(s.points.map(q=>[q.id,[p[q.id],value(p[q.id])]])),slopes:Object.fromEntries(s.points.map(q=>[q.id,slope(p[q.id])])),
+   secantSlopes:Object.fromEntries(s.constructions.flatMap((q,i)=>q.type==='secant'?[[i,secant(p[q.from],p[q.to])]]:[]))}},
   validate(p){for(const q of s.points)if(!Number.isFinite(p[q.id])||p[q.id]<q.x.min||p[q.id]>q.x.max)throw RangeError('Curve point outside domain: '+q.id)},
   staticDraw(g){
    const x0=clamp(0,xmin,xmax),y0=clamp(0,ymin,ymax);
@@ -47,17 +49,40 @@ function registerCurveStudy(s,ranges){
    for(const p of paths)g.poly(p,fn.color,{w:2.5,key:'curve'});
   },
   draw(p,g){
-   const x=id=>p[id],at=id=>[x(id),value(x(id))];
+   const x=id=>p[id],at=id=>[x(id),value(x(id))],lines=[],fixedLines=[];
+   const origin=project([clamp(0,xmin,xmax),clamp(0,ymin,ymax)]);
    for(const q of s.constructions){
     const a=at(q.at??q.from),m=q.type==='secant'?secant(x(q.from),x(q.to)):slope(a[0]),dir=q.type==='normal'?[-m,1]:[1,m];
-    const segment=clipped(a,dir);if(segment)g.line(...segment,q.color,{key:q.id,w:2.2,...(q.type==='normal'?{dash:'5 4'}:{})});
+    const segment=clipped(a,dir);if(segment){
+     lines.push(segment);
+     if(q.type==='secant'?point(q.from).fixed&&point(q.to).fixed:point(q.at).fixed)fixedLines.push(segment);
+     g.line(...segment,q.color,{key:q.id,w:2.2,...(q.type==='normal'?{dash:'5 4'}:{})});
+    }
     g.link(q.id,q.label,q.type==='normal'?'Perpendicular to the tangent':q.type==='secant'?'Line through the two points; derivative at coincidence':'Line with the exact derivative at the point');
     // The line may be inspected; it moves only through its mathematical point.
    }
-   for(const q of s.points){
+   const labels=[];
+   // A movable handle cannot displace a fixed label.
+   for(const q of labelOrder){
     const a=at(q.id),P=project(a);g.dot(P,q.color,{r:4,key:q.id});
     const dx=P[0]>box.right-28?-16:16,dy=P[1]<box.top+25?18:-14;
-    g.text([P[0]+dx,P[1]+dy],q.label,q.color,{italic:true,size:17,key:q.id,follow:P,id:'point-'+q.id});
+    const half=Math.max(8,Array.from(q.label).length*5);
+    // Retain the usual offset unless it covers the curve or another label.
+    // Use the same deterministic placement for live and script-free artwork.
+    const candidates=[[dx,dy],[-dx,dy],[dx,-dy],[-dx,-dy],[0,-24],[0,24],[-30,0],[30,0]];
+    let pos,best=Infinity;
+    for(const [u,v] of candidates){
+     const X=P[0]+u,Y=P[1]+v;
+     const clash=labels.some(([x,y,w])=>Math.abs(X-x)<half+w+3&&Math.abs(Y-y)<19);
+     const outside=X-half<box.left-3||X+half>box.right+3||Y<box.top-3||Y>box.bottom+3;
+     const nearCurve=[-half,0,half].some(d=>Math.abs(Y-project([0,value(unproject([X+d,Y]))])[1])<9);
+     const nearLine=(q.fixed?fixedLines:lines).some(seg=>lineDistance([X,Y],...seg)<Math.max(11,half));
+     const axis=visible('axes',true)&&(Math.abs(X-origin[0])<half+1||Math.abs(Y-origin[1])<10);
+     const cost=8*clash+4*outside+Number(nearCurve)+Number(nearLine)+Number(axis);
+     if(cost<best){best=cost;pos=[X,Y];if(!cost)break}
+    }
+    labels.push([...pos,half]);
+    g.text(pos,q.label,q.color,{italic:true,size:17,key:q.id,follow:P,fixed:q.fixed,id:'point-'+q.id});
     g.link(q.id,'Point '+q.label,'Constrained to '+fn.label);
     if(!q.fixed)g.handle(q.id,P,'Move '+q.label+' along the curve',v=>({[q.id]:g.snap(clamp(unproject(v),q.x.min,q.x.max),q.snap,(xmax-xmin)*.012)}),{cursor:'ew-resize'});
    }

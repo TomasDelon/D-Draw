@@ -1,5 +1,7 @@
 # Math Diagrams 0.4 · Compose a figure
 
+For the portable SDK and CLI, start with the [current quickstart](sdk/README.md). The examples below use the historical JavaScript API.
+
 Write a JavaScript module. Import only what you use from './Math-Diagrams.mjs'.
 One scene is 520 × 300. Use a short MathJax formula at the top. Give each scene a title.
 Use String.raw for TeX without delimiters. The renderer supplies the palette, markers and fonts.
