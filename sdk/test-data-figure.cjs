@@ -95,6 +95,6 @@ assert.throws(() => parseData(cdf.replace('1, 2, 2, 4, 5', 'null')), /numeric/);
 assert.throws(() => parseData(paired.replace('"C"', '"A"')), /unique/);
 assert.throws(() => parseData(scatter.replaceAll(/row\(\d+,/g, 'row(0,')), /distinct/);
 assert.throws(() => parseData(histogram.replace('205,', '179,')), /outside/);
-assert.throws(() => parseData(histogram + '\n' + ' '.repeat(32768)), /32768/);
+assert.throws(() => parseData(histogram + '\n' + ' '.repeat(8192)), /8192/);
 assert.throws(() => parseData(histogram + '\nvalues(1)'), /duplicate/);
 assert.match(sample(histogram.replace('Reaction time', '&<plot>')).svg, /&amp;&lt;plot&gt;/);

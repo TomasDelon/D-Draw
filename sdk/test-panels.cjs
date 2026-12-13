@@ -12,3 +12,12 @@ assert.equal(sampleDrawing(source,0).observations.panels[0].slopes.P,1);
 for(const invalid of ['panels()\n'+source,'panels()\nA=(0,0)',source+'\n---\n',source+'\n---\n'+source])assert.throws(()=>createRevision(invalid,options));
 assert.throws(()=>createRevision(source,{format:'interactive-svg'}));
 console.log('PASS isolated panel revisions, observations and bounded composition');
+const override={typography:{scale:1.15,text:'mono'},geometry:{strokeScale:1.5}};
+const {generateDiagram}=require('./generation.cjs');
+for(const key of ['cycle-graph-parity','cycle-data-kiln']){
+ const source=require('./studies.cjs').readStudy(key);
+ const styled=generateDiagram(source,{...options,profile:override});
+ assert.match(styled.svg,/monospace/);
+ for(const k of ['typography.scale','typography.text','geometry.strokeScale'])assert.ok(styled.profileCoverage.applied.includes(k),k);
+ assert.equal(styled.svg,sampleDrawing(source,0,{profile:override}).svg);
+}

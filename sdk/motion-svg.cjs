@@ -81,12 +81,12 @@ function motionSVG(drawing,study){
  const conditionalGeometry=drawing.spec.kind==='construction'&&drawing.spec.points.some(require('./source/construction-model.js').conditional);
  if(conditionalGeometry)study={...study,conditionalGeometry};
  const n=conditionalGeometry?288:96,keys=new Set(),frames=[],radii=[];
- const improved=study.depth&&!drawing.spec.legacyAnimation;
- if(improved)study={...study,spatialLabels:true};
+ const spatialMotion=study.depth&&!drawing.spec.legacyAnimation;
+ if(spatialMotion)study={...study,spatialLabels:true};
  for(let i=0;i<=n;i++){
   const frame=study.frame(i/n);
   const nodes=byKey(frame.nodes);
-  if(improved&&frame.section)radii.push(frame.section.radius);
+  if(spatialMotion&&frame.section)radii.push(frame.section.radius);
   for(const key of nodes.keys())keys.add(key);
   frames.push(nodes);
  }

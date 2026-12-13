@@ -159,6 +159,15 @@ test('invalid graph statements, undeclared endpoints and excessive inputs fail e
     ['graph(); layer('+Array.from({length:65},(_,i) => i).join(',')+')', /64 nodes/],
     ['graph(); layer(A); '+Array.from({length:257},(_,i) => 'edge'+i+':A->A').join(';'), /256 edges/],
     ['graph(); layer(A); title("'+('x'.repeat(101))+'")', /100 printable characters/],
-    ['graph(); '+(' '.repeat(32768)), /32768 characters/]
+    ['graph(); '+(' '.repeat(8192)), /8192 characters/]
   ]) assert.throws(() => parseGraph(source),diagnostic);
+});
+test('large layers preserve visible connections and distinct centers', () => {
+  for (const layout of ['right','up','down']) {
+    const source='graph();layout('+layout+');layer(A,B,C,D,E,F,G,H,I,J);A->B';
+    const {observations:{nodes},svg}=graphRenderer(parseGraph(source),resolveProfile().palette.light).sample(0);
+    const [a,b]=nodes.map(n=>n.at);
+    assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])>=64);
+    assert.doesNotMatch(svg,/NaN|Infinity/);
+  }
 });

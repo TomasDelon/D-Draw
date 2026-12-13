@@ -17,7 +17,7 @@ function drawingSampler(input,options={}){
  const context=profileDescription(profile,options.hostTheme);
  if(typeof input==='string'&&input.startsWith('cut('))return require('./cut.cjs').sectionSampler(input,context);
  const drawing=expandDrawing(input);
- const renderer=require('./figure.cjs').figureRenderer(drawing,profile.palette[context.theme],profile.interaction.zoom,
+ const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(profile,context.theme),
   source=>sampleDrawing(source,0,options));
  if(renderer)return renderer;
  const prepared=prepare(drawing,context);

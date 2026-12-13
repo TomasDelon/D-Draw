@@ -33,12 +33,13 @@ function panelsRenderer(spec,poster){
   return sample();
  }};
 }
-function figureRenderer(drawing,colors,zoom,poster){
+function figureRenderer(drawing,design,poster){
+ const colors=design.palette[design.theme],zoom=design.interaction.zoom;
  const {spec}=drawing;
  switch(spec.kind){
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
-  case 'graph':return require('./graph.cjs').graphRenderer(spec,colors);
-  case 'data':return require('./data-figure.cjs').dataRenderer(spec,colors);
+  case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design);
+  case 'data':return require('./data-figure.cjs').dataRenderer(spec,colors,design);
   case 'panels':return panelsRenderer(spec,poster);
  }
 }

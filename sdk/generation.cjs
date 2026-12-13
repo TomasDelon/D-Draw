@@ -84,7 +84,7 @@ function generateWith(input,options,generatePart,legacyOutput=false){
    if(options.preset!==undefined||options.variant!==undefined)throw TypeError('Drawing expressions have no preset or variant');
    const drawing=require('./drawing.cjs').expandDrawing(input);
    if(legacyOutput&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
-   const renderer=require('./figure.cjs').figureRenderer(drawing,c.profile.palette[c.theme],c.profile.interaction.zoom,
+   const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(c.profile,c.theme),
     source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme}));
    if(renderer){
     if(!require('./formats.cjs').sectionFormats.includes(c.format))throw TypeError('This figure requires SVG');
@@ -93,7 +93,8 @@ function generateWith(input,options,generatePart,legacyOutput=false){
     const {format,theme,profileHash,themeResolution}=c;
     return {svg,id,title,format,theme,profileHash,themeResolution,status:'ready',mode:'compiled',
      profileCoverage:require('./profiles.cjs').changedPaths(c.profile).reduce((report,key)=>{
-      const used=key==='theme'||key==='interaction.zoom'&&drawing.spec.kind==='space'&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
+      const styling=['graph','data','panels'].includes(drawing.spec.kind)&&['typography.scale','typography.text','geometry.strokeScale'].includes(key);
+      const used=styling||key==='theme'||key==='interaction.zoom'&&drawing.spec.kind==='space'&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
       report[used?'applied':'notApplicable'].push(key);
       return report;
      },{applied:[],notApplicable:[],unsupported:[]}),metrics:{bytes:Buffer.byteLength(svg),sha256:hash(svg)}};

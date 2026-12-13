@@ -9,6 +9,6 @@ Reproduce the rejected construction from the opening example. Try a minimal exte
 - [ ] Demonstrate the outcome at the agreed public interface.
 - [ ] Record results, limitations and a reproducible check under the [cycle plan](../plan.md).
 
-## Prototype
+## Comments
 
 The isolated prototype on branch prototype/moving-foot compares a live dependency with an extra follow instruction. The dependency alone has one source of truth. At coincidence distance is zero and the segment collapses. At opposite tangency it reverses without flipping the projected point. Reuse foot and calculate from the moving plane at every phase, including after a source edit. Previously the same valid request was rejected.

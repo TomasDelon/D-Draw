@@ -38,7 +38,7 @@ function checkValues(values, scale) {
 }
 
 function parseData(source) {
-  requireData(typeof source === 'string' && source.length <= 32768, 'source exceeds 32768 characters or is invalid');
+  requireData(typeof source === 'string' && source.length <= 8192, 'source exceeds 8192 characters or is invalid');
   const lines = source.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'));
   requireData(lines.shift() === 'data()', 'expected data()');
   const chart = /^(\w+)\(\)$/.exec(lines.shift() || '')?.[1];
@@ -153,8 +153,12 @@ function checkRowLabels(rows, length) {
 
 function svgPlot(spec, colors, observations, draw) {
   const { ink = '#18243b', primary = '#2864b5', secondary = '#a34226', paper = 'none' } = colors;
+  const scale=colors.design?.typography.scale??1,strokeScale=colors.design?.geometry.strokeScale??1;
+  const font=colors.design?.fonts.text??'system-ui,sans-serif';
   const elements = [];
   const emit = (tag, attrs, value) => {
+    if(attrs['font-size'])attrs['font-size']*=scale;
+    if(attrs.stroke&&attrs.stroke!=='none'&&strokeScale!==1)attrs['stroke-width']=(attrs['stroke-width']??1)*strokeScale;
     const attributes = Object.entries(attrs).map(([name, v]) => ` ${name}="${escapeXml(typeof v === 'number' ? formatNumber(v) : v)}"`).join('');
     if (typeof value === 'function') {
       elements.push(`<${tag}${attributes}>`);
@@ -199,7 +203,7 @@ function svgPlot(spec, colors, observations, draw) {
   text(330, 32, spec.title, { 'font-size': 20, 'font-weight': 600 });
   draw({ emit, line, text, horizontal, vertical, left, right, top, bottom, ink, primary, secondary });
   return {
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="660" height="440" viewBox="0 0 660 440" role="img" aria-label="${escapeXml(spec.title)}" font-family="system-ui,sans-serif" font-size="12" fill="${escapeXml(ink)}">${elements.join('')}</svg>`,
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="660" height="440" viewBox="0 0 660 440" role="img" aria-label="${escapeXml(spec.title)}" font-family="${escapeXml(font)}" font-size="${12*scale}" fill="${escapeXml(ink)}">${elements.join('')}</svg>`,
     observations, id: `data-${spec.chart}`, title: spec.title
   };
 }
@@ -440,7 +444,8 @@ function cdf(spec, colors, phase, animate) {
 
 const charts = { histogram, paired, scatter, box, dots, cdf };
 
-function dataRenderer(spec, colors = {}) {
+function dataRenderer(spec, colors = {}, design) {
+  colors={...colors,design};
   const moving = Boolean(spec.sweep);
   const seconds = moving ? spec.sweep.travel + spec.sweep.hold : 0;
   function sample(phase = 0) {

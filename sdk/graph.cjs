@@ -3,8 +3,6 @@
 const identifier = /^[A-Za-z0-9_]{1,32}$/;
 const roles = ['primary', 'secondary', 'tertiary', 'quaternary', 'warning', 'ink', 'muted', 'grid'];
 const sides = {top:[0,-1], right:[1,0], bottom:[0,1], left:[-1,0]};
-const width = 520;
-const height = 300;
 
 function readArgs(raw) {
   if (!raw?.trim()) return [];
@@ -28,7 +26,7 @@ function readLabel(token, limit) {
 }
 
 function parseGraph(source) {
-  if (typeof source !== 'string' || source.length > 32768) throw RangeError('Graph source must be text of at most 32768 characters');
+  if (typeof source !== 'string' || source.length > 8192) throw RangeError('Graph source must be text of at most 8192 characters');
   const statements = source.match(/"(?:[^"\\\r\n]|\\.)*"|[^";\r\n]+|[;\r\n]|"/g) ?? [];
   const commands = [];
   let statement = '';
@@ -143,13 +141,13 @@ function parseGraph(source) {
 }
 
 // Root layerPositions interpolation with fixed compact slots for later state edits.
-function layerPositions(layers, layout) {
+function layerPositions(layers, layout, width, height) {
   const lerp = (a,b,i,n) => n === 1 ? (a+b)/2 : a+(b-a)*i/(n-1);
   return new Map(layers.flatMap((layer,i) => layer.map((id,j) => {
     if (layout === 'compact') return [id,[[188,153],[332,153],[449,153]][i]];
-    if (layout === 'right') return [id,[lerp(87,433,i,layers.length),lerp(61,239,j,layer.length)]];
-    const y = layout === 'up' ? lerp(251,49,i,layers.length) : lerp(49,251,i,layers.length);
-    return [id,[lerp(87,433,j,layer.length),y]];
+    if (layout === 'right') return [id,[lerp(87,width-87,i,layers.length),lerp(61,height-61,j,layer.length)]];
+    const y = layout === 'up' ? lerp(height-49,49,i,layers.length) : lerp(49,height-49,i,layers.length);
+    return [id,[lerp(87,width-87,j,layer.length),y]];
   })));
 }
 
@@ -241,7 +239,7 @@ function edgeRoute(a,b,bend,obstacles) {
   return connect(a,b,bend);
 }
 
-function labelPosition(p,pad,occupied,edgeSamples) {
+function labelPosition(p,pad,occupied,edgeSamples,width,height) {
   let best;
   let bestScore = -Infinity;
   for (const [dx,dy] of [[0,0],[0,-14],[0,14],[-22,0],[22,0],[-22,-15],[22,-15],[-22,15],[22,15],[0,-28],[0,28],[0,-42],[0,42],[-24,-32],[24,-32],[-24,32],[24,32],[-44,0],[44,0],[-45,-30],[45,-30],[-45,30],[45,30]]) {
@@ -261,8 +259,18 @@ function labelPosition(p,pad,occupied,edgeSamples) {
   return best.slice(0,2);
 }
 
-function graphRenderer(spec, colors) {
-  const positions = layerPositions(spec.layers,spec.layout);
+function graphRenderer(spec, colors, design) {
+  const scale=design?.typography.scale??1, strokeScale=design?.geometry.strokeScale??1;
+  const font=design?.fonts.text??'system-ui, sans-serif';
+  // Increase the drawing area when fixed-size nodes would consume the route.
+  const longest = Math.max(...spec.layers.map(layer => layer.length));
+  const across = spec.layout === 'right';
+  const columns = across ? spec.layers.length : longest;
+  const rows = across ? longest : spec.layers.length;
+  const span = Math.max(44,...spec.nodes.map(n => n.label.length > 3 ? Math.min(148,n.label.length*8+16) : 44));
+  const width = Math.max(520,174+(columns-1)*(span+24));
+  const height = Math.max(300,(across ? 122 : 98)+(rows-1)*68);
+  const positions = layerPositions(spec.layers,spec.layout,width,height);
   const nodes = spec.nodes.map(node => {
     const at = positions.get(node.id);
     const length = [...node.label].length;
@@ -300,7 +308,7 @@ function graphRenderer(spec, colors) {
   const text = (value,at,size,color,extra = '') => '<text x="'+point([at[0]])+'" y="'+point([at[1]+size*.32])+
     '" text-anchor="middle" fill="'+color+'" font-size="'+size+'" '+extra+'>'+escape(value)+'</text>';
   const stroke = (route,color,strokeWidth,dashed) => '<path d="'+route.d+'" fill="none" stroke="'+color+
-    '" stroke-width="'+strokeWidth+'"'+(dashed?' stroke-dasharray="6 4"':'')+' stroke-linecap="round"/>';
+    '" stroke-width="'+strokeWidth*strokeScale+'"'+(dashed?' stroke-dasharray="6 4"':'')+' stroke-linecap="round"/>';
   const edgeBodies = spec.edges.map((edge,i) => {
     const route = geometry[i];
     const color = colors[edge.role];
@@ -311,11 +319,11 @@ function graphRenderer(spec, colors) {
   const nodeBodies = nodes.map(node => {
     const [x,y] = node.at;
     const color = colors[node.role];
-    const fill = ' fill="'+colors.paper+'" stroke="'+color+'" stroke-width="2"';
+    const fill = ' fill="'+colors.paper+'" stroke="'+color+'" stroke-width="'+2*strokeScale+'"';
     const shape = node.w
       ? '<rect x="'+(x-node.w/2)+'" y="'+(y-node.h/2)+'" width="'+node.w+'" height="'+node.h+'" rx="7"'+fill+'/>'
       : '<circle cx="'+x+'" cy="'+y+'" r="'+node.r+'"'+fill+'/>';
-    const ring = node.final ? '<circle cx="'+x+'" cy="'+y+'" r="17" fill="none" stroke="'+color+'" stroke-width="1.5"/>' : '';
+    const ring = node.final ? '<circle cx="'+x+'" cy="'+y+'" r="17" fill="none" stroke="'+color+'" stroke-width="'+1.5*strokeScale+'"/>' : '';
     let start = '';
     if (node.initial) {
       const extent = node.w ? node.w/2 : node.r;
@@ -323,7 +331,7 @@ function graphRenderer(spec, colors) {
       const route = {d:'M'+point([Math.max(4,end[0]-37),y])+' L'+point(end)};
       start = stroke(route,colors.ink,1.7,false)+arrow(end,[1,0],colors.ink);
     }
-    const size = node.w ? 15 : 17;
+    const size = (node.w ? 15 : 17)*scale;
     const maxLength = (node.w || (node.final ? 34 : 44))-10;
     const fit = [...node.label].length*size*.61 > maxLength;
     const state = (node.initial ? ', initial' : '')+(node.final ? ', accepting' : '');
@@ -335,16 +343,16 @@ function graphRenderer(spec, colors) {
   const edgeLabels = spec.edges.map((edge,i) => {
     if (!edge.label) return '';
     const p = geometry[i].labelAt;
-    const size = 14;
+    const size = 14*scale;
     const pad = Math.min(175,[...edge.label].length*size*.32+4);
-    const at = labelPosition(p,pad,occupied,edgeSamples);
+    const at = labelPosition(p,pad,occupied,edgeSamples,width,height);
     const fit = ' textLength="'+(pad*2-8)+'" lengthAdjust="spacingAndGlyphs"';
     const halo = text(edge.label,at,size,colors.paper,fit+' aria-hidden="true" stroke="'+colors.paper+
       '" stroke-width="4" stroke-linejoin="round"');
     return halo+text(edge.label,at,size,colors[edge.role],'id="'+spec.id+'-label-'+escape(edge.id)+'"'+fit);
   });
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" role="img"><title>'+
-    escape(spec.title)+'</title><g font-family="system-ui, sans-serif">'+edgeBodies.join('')+nodeBodies.join('')+
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img"><title>'+
+    escape(spec.title)+'</title><g font-family="'+escape(font)+'">'+edgeBodies.join('')+nodeBodies.join('')+
     edgeLabels.join('')+'</g></svg>';
   const observations = {nodes:nodes.map(({r,w,h,...node}) => node),edges:spec.edges};
   function render(format,phase = 0) {

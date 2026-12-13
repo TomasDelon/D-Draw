@@ -37,7 +37,7 @@ const dd=(()=>{
   }
   const drawing=expandDrawing(input);
   if(legacyOutput&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
-  const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design.palette[theme],design.interaction.zoom,
+  const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design,
    source=>render(source,'static-svg',theme));
   if(renderer)return renderer.render(format,phase);
   const {kind,...raw}=drawing.spec;
