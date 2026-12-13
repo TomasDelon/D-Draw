@@ -71,6 +71,15 @@ const direct={kind:'direct-svg',id:'legend',format:'static-svg',theme,profileHas
   svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 18"><title>Derivative</title><text x="1" y="13">dy/dx</text></svg>'};
 const mix={...doc,layers:[{...doc.layers[0],input:direct}]};
 const live=createRevision(mix,{},session);
+const hybridDir=fs.mkdtempSync(path.join(os.tmpdir(),'hybrid-source-'));
+try{
+ const file=path.join(hybridDir,'manifest.json');
+ fs.writeFileSync(file,JSON.stringify(live.manifest));
+ const result=spawnSync(process.execPath,[path.join(__dirname,'generate-cli.cjs'),'revision-source',file],{encoding:'utf8'});
+ assert.equal(result.status,1);
+ assert.equal(result.stdout,'');
+ assert.match(result.stderr,/hybrid artwork/);
+}finally{fs.rmSync(hybridDir,{recursive:true})}
 assert.deepEqual(rebuildRevision(live.manifest),live);
 assert.throws(()=>session.generateDiagram(mix,{theme:'dark'}),/attest/);
 assert.throws(()=>session.generateDiagram(mix,{profiles:{project:{axes:'never'}}}),/attest/);

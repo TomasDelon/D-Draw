@@ -2,7 +2,7 @@
 const {canonical,clone,digest,plain,keysAre,sha,hex,own,reserved}=require('./json-data.cjs');
 const {generateDiagram}=require('./generation.cjs');
 const sdkVersion=require('./package.json').version;
-const formats=new Set(['interactive-svg','static-svg','inline-svg','html','animated-svg']);
+const formats=new Set(Object.keys(require('./formats.cjs').extensions));
 function normalizeSource(input,options){
  const source=clone({input,options});
  if(typeof source.input!=='string'&&!plain(source.input)||source.input?.kind==='direct-svg')throw TypeError('Compiled revision requires a catalog ID or data-only specification');
@@ -84,8 +84,8 @@ function rebuildRevision(manifest){
 }
 // Embed only the source and lineage needed to reproduce this section.
 // Exact comparison detects diverging edits. It does not authenticate the author.
-function embed({source,parentRevisionId},artifact){
- const data=Buffer.from(canonical({sdkVersion,source,parentRevisionId})).toString('base64');
+function embed({source,parentRevisionId,revisionId},artifact){
+ const data=Buffer.from(canonical({sdkVersion,source,parentRevisionId,revisionId})).toString('base64');
  if(data.length>65536)throw RangeError('Portable metadata too large');
  return artifact.replace('>', '><metadata id="dd-source">'+data+'</metadata>');
 }

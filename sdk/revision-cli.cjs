@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const {createRevision,reviseRevision,verifyRevision,rebuildRevision,shareRevision,recoverRevision}=require('./revision.cjs');
 const read=file=>JSON.parse(fs.readFileSync(file,'utf8'));
-const extension={'animated-svg':'.svg','interactive-svg':'.svg','static-svg':'.svg','inline-svg':'.mjs',html:'.html'};
+const {extensions:extension}=require('./formats.cjs');
 function writeNew(file,content){
  // An exclusive open prevents overwriting an earlier revision or another process's file.
  const fd=fs.openSync(file,'wx');
@@ -42,6 +42,7 @@ function runRevisionCommand(cmd,args){
   if(portable&&original)throw Error('Use just the portable SVG or a manifest and its original SVG');
   const manifest=portable?recoverRevision(fs.readFileSync(file,'utf8')).manifest:read(file);
   verifyRevision(manifest,original?fs.readFileSync(original):undefined);
+  if(manifest.source.input?.kind==='composition')throw Error('For hybrid artwork inspect the manifest locally to avoid returning embedded SVG');
   console.log(JSON.stringify(manifest.source.input));
  }else if(cmd==='revision-share'){
   const [file,original,out]=args;

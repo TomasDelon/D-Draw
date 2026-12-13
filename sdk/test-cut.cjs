@@ -41,3 +41,22 @@ for(const format of ['static-svg','interactive-svg','animated-svg']){
  assert.throws(()=>recoverRevision(foreign),/version/);
 }
 console.log('PASS portable revisions, parent history, integrity and version checks');
+const tangent=render('cut(sphere(2),2)','animated-svg');
+assert.match(tangent,/<circle data-point=""[^>]*opacity="1"/);
+const original=createRevision(source);
+const portable=shareRevision(original.manifest,original.artifact);
+for(const mutate of [m=>m.source.input='cut(sphere(4),2)',m=>m.parentRevisionId='a'.repeat(64)]){
+ const changed=portable.replace(/(<metadata id="dd-source">)([^<]+)/,(_,tag,data)=>{
+  const m=JSON.parse(Buffer.from(data,'base64'));
+  mutate(m);
+  return tag+Buffer.from(require('./json-data.cjs').canonical(m)).toString('base64');
+ });
+ assert.throws(()=>recoverRevision(changed),/conflict/);
+}
+for(const [example,key,value] of [['vector','vector',[2,-3]],['parabola','at',-1]]){
+ const initial=createRevision(require('./examples/'+example+'-short.json'),{format:'static-svg'});
+ const next=reviseRevision(initial.manifest,[{op:'replace',path:'/input/'+key,value}]);
+ assert.notEqual(initial.artifact,next.artifact);
+ assert.equal(rebuildRevision(next.manifest).artifact,next.artifact);
+}
+console.log('PASS tangent fallback, same-geometry metadata changes and JSON reuse');

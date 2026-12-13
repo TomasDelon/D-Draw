@@ -1,26 +1,22 @@
 ---
 name: math-diagrams
-description: Use D Draw to create, edit, verify and deliver scientific diagrams as interactive, animated or static SVGs and browser-ready HTML.
+description: Create, edit and verify scientific diagrams with D Draw. Export static, interactive or animated SVG and browser-ready HTML.
 ---
 
 # D Draw
 
-Prefer the local CLI for editable work. From the repository use `cd sdk`, or use the package directory containing `generate-cli.cjs` (Node 20+). Choose a registered ID or a supported JSON specification. Keep design settings separate. Omit grids, numbers, numerical readouts and function captions unless the brief needs them. Use whitespace between independent quantities.
+Use Node 20+ in the SDK directory. Keep the SVG and revision manifest. Use fresh filenames.
 
 ```sh
 node generate-cli.cjs capabilities --brief
-node generate-cli.cjs revision-create vector a.svg a.json
-node generate-cli.cjs revision-verify a.json a.svg
+node generate-cli.cjs revision-create 'cut(sphere(2),1)' a.svg a.json
+node generate-cli.cjs revision-source a.json a.svg
 ```
 
-Replace `vector` with the requested recipe or spec. Use fresh filenames. Deliver the SVG and its editable manifest. For changes, [patch the manifest](references/revisions.md) with `revision-edit` and verify the new pair. Avoid reading large SVGs into context.
+- [Sections](references/sections.md) support sphere or cylinder, optional `.radius`, portable source and script-free animation via a final `examples/animated.json` argument.
+- Substitute a registered ID or [compact JSON](references/compact.md) for projections, curves, GIFs or two-view sphere sections.
+- [Edit and verify](references/revisions.md) via patches. Preserve manual changes. Avoid reading full SVGs into context.
+- [Guide](GUIDE.md) covers profiles, constructions, hybrid and direct SVG. Review scripts before execution.
+- Static graphs use `node cli.mjs graph.json` in the full repository. MCP supports registered interactive and static catalog items.
 
-For a [sphere or cylinder cut](references/sections.md) use `'cut(sphere(2),1)'` as the revision input. Append `.radius` for a radius. Add `examples/animated.json` for script-free animation or `examples/still.json` for print. Read compact input with `revision-source a.json a.svg`.
-
-Prefer [compact JSON](references/compact.md) for projections, sphere sections, tangents, secants and curve GIFs. For full [curves](references/curve-studies.md), [constructions](references/constructions.md) or [projection](references/projection.json), read only the relevant reference. Consult the [guide](GUIDE.md) for HTML, profiles, components, hybrid, diagnostics and visual checks. Unsupported intent requires [direct authoring](references/direct-authoring.md) or clarification. Review scripts before execution.
-
-For static layered graphs in a full checkout, use `node cli.mjs graph.json` from the repository root. See `docs/SCIENTIFIC-CONNECTIVITY.md` there. Keep the JSON for edits.
-
-With MCP alone, use `render_interactive` for one registered standalone SVG or `render_diagram` for a static catalog item. Their IDs differ.
-
-Check mathematical invariants and warnings. Test interaction and the static poster in an available compatible viewer. Report skipped checks. Manifest verification alone proves integrity, not visual or mathematical correctness.
+Keep grids, numbers, values and function captions opt-in. Separate quantities with whitespace. Check geometry, interaction, poster and warnings. Report skipped checks.

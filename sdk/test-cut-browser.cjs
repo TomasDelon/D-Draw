@@ -40,6 +40,26 @@ async function main(){
    assert.deepEqual(await state(),poster);
    await page.keyboard.press('ArrowUp');
    assert.ok((await state())[1]<poster[1]);
+   for(const delta of [127,-204]){
+    await page.keyboard.press('Home');
+    await page.keyboard.down('Shift');
+    await drag(250,delta);
+    await page.keyboard.up('Shift');
+    const [before,nearPole]=await state();
+    assert.ok(nearPole>0&&nearPole<1);
+    assert.equal(await page.evaluate(()=>document.documentElement.getScreenCTM().f),250);
+    await drag(250,36);
+    const [after,moved]=await state();
+    assert.ok(Math.abs(moved)<Math.abs(nearPole));
+    if(solid==='sphere')assert.ok(after>before);
+   }
+   await page.keyboard.press('Home');
+   await page.keyboard.down('Shift');
+   await drag(250,-39);
+   await page.keyboard.up('Shift');
+   const edge=await state();
+   assert.ok(Math.abs(edge[1]+50)<.001);
+   assert.equal(edge[0],poster[0]);
    const animated=render('animated-svg');
    await page.goto(url(animated));
    const metrics=await page.evaluate(solid=>{
@@ -57,6 +77,10 @@ async function main(){
     root.setCurrentTime(0);
     return {max,min,peak};
    },solid);
+   assert.deepEqual(await state(),poster);
+   await page.evaluate(()=>document.documentElement.setCurrentTime(6));
+   assert.deepEqual(await state(),poster);
+   await page.evaluate(()=>document.querySelectorAll('animate,animateTransform').forEach(n=>n.remove()));
    assert.deepEqual(await state(),poster);
    console.log(solid,metrics);
    assert.ok(metrics.peak>.9999);

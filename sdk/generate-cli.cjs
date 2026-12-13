@@ -42,7 +42,7 @@ try{
   const [input,output,settings]=args;if(!input||!output)throw Error('generate requires a catalog ID or JSON file and an output path');
   const options=settings?read(settings):{};const r=generateDiagram(input.endsWith('.json')?read(input):input,options);
   if(r.status!=='ready'){console.log(JSON.stringify(r,null,2));if(jsonErrors)diagnostic(null,{status:r.status});process.exitCode=3;}
-  else{const expected={'animated-svg':'.svg',html:'.html','inline-svg':'.mjs','interactive-svg':'.svg','static-svg':'.svg'}[r.format];if(!output.endsWith(expected))throw Error('Output extension must be '+expected);fs.writeFileSync(output,r.module??r.html??r.svg);console.log(JSON.stringify({status:r.status,mode:r.mode,id:r.id,profileHash:r.profileHash,profileCoverage:r.profileCoverage,geometryWarnings:r.geometryWarnings,layerWarnings:r.layerWarnings,metrics:r.metrics},null,2));}
+  else{const expected=require('./formats.cjs').extensions[r.format];if(!output.endsWith(expected))throw Error('Output extension must be '+expected);fs.writeFileSync(output,r.module??r.html??r.svg);console.log(JSON.stringify({status:r.status,mode:r.mode,id:r.id,profileHash:r.profileHash,profileCoverage:r.profileCoverage,geometryWarnings:r.geometryWarnings,layerWarnings:r.layerWarnings,metrics:r.metrics},null,2));}
  }else if(cmd==='accept'){
   const [svgFile,manifestFile,output,settings]=args;if(!svgFile||!manifestFile||!output||!output.endsWith('.svg'))throw Error('accept requires SVG, author manifest, output.svg, and optional settings JSON');
   const options=settings?read(settings):{},r=generateDiagram({...read(manifestFile),svg:fs.readFileSync(svgFile,'utf8')},{...options,mode:'direct'});

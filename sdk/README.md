@@ -20,7 +20,7 @@ node generate-cli.cjs generate examples/projection.json technical.svg examples/s
 
 Open the two SVG files as documents in a browser. Drag the vector tip or rotate the line. The dashed residual stays perpendicular in both designs. The two commands read the same mathematical specification.
 
-For the offline collection, run `npm run gallery` from a source checkout with Python 3 available. Open `output/gallery/Math-Diagrams.html`, click the title to choose an example, and use the download icon for its original standalone SVG. The collection includes 42 examples and 120 files. The four directly authored examples use their own light designs. The ten configurable examples include three profiles in both themes. The other 28 offer both themes. Every compiled illustration supports in-place theme changes without resetting its mathematical state, viewport or undo/redo history. Directly authored illustrations keep their own theme behavior.
+For the offline collection, run `npm run gallery` from a source checkout with Python 3 available. Open `output/gallery/Math-Diagrams.html`, click the title to choose an example, and use the download icon for its original standalone SVG. The collection includes 42 examples and 120 files. The four directly authored examples use their own light designs. The ten configurable examples include three profiles in both themes. The other 28 offer both themes. Every compiled illustration in that collection supports in-place theme changes without resetting its mathematical state, viewport or undo/redo history. Directly authored illustrations keep their own theme behavior.
 
 ## Install in another project
 
@@ -51,3 +51,7 @@ Use `generateBatch` for independent figures. It runs sequentially by default and
 - [Curves](AUTHORING.md), [construction graphs and sphere sections](CONSTRUCTIONS.md) and [original artwork](ENGINE.md)
 - [Portable integration](PORTABILITY.md), [inline modules](INLINE-INTEGRATION.md) and [validation](VALIDATION.md)
 - [Architecture](ARCHITECTURE.md) and [release checks and limitations](RELEASE.md)
+
+## Reproduce the functional beta
+
+From a source checkout run `node scripts/section-gallery.cjs` in the SDK directory. Open `output/section-gallery/index.html` offline. The gallery embeds the actual portable exports and includes two traditional JSON edits. For validation run `node test-cut.cjs`, `node test-cut-browser.cjs` with Chromium installed, and `node test-package.cjs` for a clean offline consumer. The optional measurement script `node scripts/measure-sections.cjs` uses js-tiktoken from a separate development environment. The installed package needs no runtime npm dependencies.

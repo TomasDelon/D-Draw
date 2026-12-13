@@ -10,10 +10,11 @@ function controls(initial,scene,allowZoom){
   root.querySelector('g').replaceWith(document.importNode(template.documentElement.firstElementChild,true));
  }
  function zoom(factor){
-  if(allowZoom)update({z:clamp(state.z*factor,.6,3)});
+  if(allowZoom)update({magnification:clamp(state.magnification*factor,.6,3)});
  }
  root.onpointerdown=event=>{
   if(drag||event.button!==0)return;
+  event.preventDefault();
   root.focus();
   root.setPointerCapture(event.pointerId);
   const plane=!event.shiftKey&&event.target.closest('[data-plane]');
@@ -22,27 +23,27 @@ function controls(initial,scene,allowZoom){
  root.onlostpointercapture=()=>{drag=null};
  root.onpointermove=event=>{
   if(!drag||drag.id!==event.pointerId)return;
-  const {x,y,h,a,e,z,plane,scale}=drag;
+  const {x,y,h,azimuth,elevation,magnification,plane,scale}=drag;
   const dy=event.clientY-y;
   if(plane){
    // At the poles height has no screen projection. Use a vertical slider there.
-   const vertical=Math.cos(e);
+   const vertical=Math.cos(elevation);
    const sensitivity=Math.abs(vertical)<.2?1:vertical;
-   update({h:clamp(h-dy/(100*sensitivity*z*scale),-1,1)});
-  }else update({a:a+(event.clientX-x)/110,e:e+dy/105});
+   update({h:clamp(h-dy/(100*sensitivity*magnification*scale),-1,1)});
+  }else update({azimuth:azimuth+(event.clientX-x)/110,elevation:elevation+dy/105});
  };
  root.addEventListener('wheel',event=>{
   if(allowZoom){event.preventDefault();zoom(Math.exp(-event.deltaY*.001))}
  },{passive:false});
  root.onkeydown=event=>{
-  const {h,a,e}=state;
+  const {h,azimuth,elevation}=state;
   switch(event.key){
    case 'ArrowUp':case 'ArrowDown':{
     const d=event.key==='ArrowUp'?1:-1;
-    update(event.shiftKey?{e:e+d*Math.PI/12}:{h:clamp(h+d*.05,-1,1)});
+    update(event.shiftKey?{elevation:elevation+d*Math.PI/12}:{h:clamp(h+d*.05,-1,1)});
     break;
    }
-   case 'ArrowLeft':case 'ArrowRight':update({a:a+(event.key==='ArrowLeft'?-1:1)*Math.PI/12});break;
+   case 'ArrowLeft':case 'ArrowRight':update({azimuth:azimuth+(event.key==='ArrowLeft'?-1:1)*Math.PI/12});break;
    case '+':case '=':zoom(1.2);break;
    case '-':zoom(1/1.2);break;
    case 'Home':update(initial);break;

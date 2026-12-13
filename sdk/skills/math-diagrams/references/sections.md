@@ -12,7 +12,7 @@ node generate-cli.cjs revision-edit first.json add-radius.json next.svg next.jso
 node generate-cli.cjs revision-verify next.json next.svg
 ```
 
-Keep the manifest and original together. A verified source read detects changed artwork. Stop on conflict and preserve both copies. For single-file sharing only, tell the user that embedded source includes generation options. The portable copy contains the initial authoring state. Reader gestures are temporary.
+Keep the manifest and original together. Hybrid compositions require local manifest inspection to avoid returning embedded artwork. A verified source read detects changed artwork. Stop on conflict and preserve both copies. For single-file sharing only, tell the user that embedded source includes generation options. The portable copy contains the initial authoring state. Reader gestures are temporary.
 
 ```sh
 node generate-cli.cjs revision-share next.json next.svg portable.svg
