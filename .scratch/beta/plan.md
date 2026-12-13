@@ -1,6 +1,6 @@
 # D Draw beta delivery plan
 
-Current milestone: [expanded authoring beta](../studio/spec.md) implemented. Review the [evidence](../studio/report.md) before approving stabilization with real publication tasks.
+Current milestone: Scientific Authoring 1.0 approved. Follow the [candidate plan](../scientific/spec.md) through one consolidated review.
 
 ## 1. Authoring direction
 
