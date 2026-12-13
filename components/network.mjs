@@ -1,10 +1,12 @@
 import {Figure2D,palette2D} from './planar.mjs';
-import {circle,path,group} from '../engine/src/core.js';
+import {circle,path,group,rect,line} from '../engine/src/core.js';
 import {arrow} from '../engine/src/geometry.js';
 import {renderMath} from '../engine/src/mathjax.js';
 import {centered} from './placement.mjs';
+
 const add=([x,y],[u,v],k=1)=>[x+k*u,y+k*v];
 const delta=(a,b)=>add(a,b,-1);
+const scale=(v,k)=>[v[0]*k,v[1]*k];
 const length=v=>Math.hypot(...v);
 const normal=([x,y])=>[y,-x];
 const unit=v=>v.map(t=>t/length(v));
@@ -12,12 +14,26 @@ const sideVector={top:[0,-1],bottom:[0,1],left:[-1,0],right:[1,0]};
 function pos(x){if(!Number.isFinite(x)||x<=0)throw RangeError('Expected a positive size');return x}
 function direction(side){if(!Object.hasOwn(sideVector,side))throw Error('Use top, bottom, left or right');return sideVector[side]}
 
-// Trim a quadratic Bézier by solving for the points on the two circles.
-// Reparameterize the original curve to preserve both endpoint tangents.
-function connect(a,b,tex,{bend=0,offset=19,fit=true,attrs=palette2D.orange,fontSize=19},marker){
+function boundaryRatio(point,node,margin=0){
+  const [dx,dy]=delta(point,node.at);
+  if(node.shape==='box')return Math.max(Math.abs(dx)/(node.width/2+margin),Math.abs(dy)/(node.height/2+margin));
+  return Math.hypot(dx,dy)/(node.r+margin);
+}
+function firstExit(node,pointAt,margin){
+  let lo=0,hi=.5;
+  if(boundaryRatio(pointAt(hi),node,margin)<=1)throw new Error('Move the states farther apart');
+  for(let i=0;i<38;i++){
+    const t=(lo+hi)/2;
+    if(boundaryRatio(pointAt(t),node,margin)<1)lo=t;else hi=t;
+  }
+  return hi;
+}
+
+// Trim a quadratic Bézier at both node boundaries. Reparameterization retains
+// the original tangent at each end, including for rectangular nodes.
+function connect(a,b,tex,{bend=0,offset=19,fit=true,attrs=palette2D.orange,fontSize=19,startClearance=1,endClearance=2},marker){
   if(!Number.isFinite(bend)||!Number.isFinite(offset))throw RangeError('Invalid bend or offset');
   const d=delta(b.at,a.at),n=normal(unit(d)),mid=add(a.at,d,.5);
-  // Leave room for the full label when a long return arc nears the frame.
   if(fit&&bend&&tex){
     const box=renderMath(tex),sign=Math.sign(bend);
     const pad=[box.width*fontSize/2+8,(box.height+box.depth)*fontSize/2+8];
@@ -29,16 +45,9 @@ function connect(a,b,tex,{bend=0,offset=19,fit=true,attrs=palette2D.orange,fontS
     if(room>0)bend=sign*Math.min(Math.abs(bend),room);
   }
   const at=t=>add(add(a.at,d,t),n,4*bend*t*(1-t));
-  function trim(r){
-    let l=0,h=.5;
-    if(length(delta(at(h),a.at))<=r)throw RangeError('Move the states farther apart');
-    for(let i=0;i<36;i++){
-      const t=(l+h)/2;
-      if(length(delta(at(t),a.at))<r)l=t;else h=t;
-    }
-    return h;
-  }
-  const t=trim(a.r+1),s=1-trim(b.r+2);
+  const t=firstExit(a,at,startClearance);
+  const endMargin=marker?endClearance:Math.min(startClearance,endClearance);
+  const s=1-firstExit(b,u=>at(1-u),endMargin);
   const c=add(at(t),add(d,n,4*bend*(1-2*t)),(s-t)/2);
   const labelAt=add(mid,n,bend+(bend<0?-1:1)*offset);
   return [path('M'+at(t)+' Q'+c+' '+at(s),{...attrs,...(marker?{'marker-end':'url(#'+marker+')'}:{})}),
@@ -58,21 +67,75 @@ function self(a,tex,{side='top',size=56,fontSize=19,attrs=palette2D.blue},marker
     ...(tex?[centered(tex,...p(r+size*.48,0),pos(fontSize))]:[])];
 }
 
+// Compact loops meet the node tangentially. The arrowhead clearance is sized
+// against the marker width so neither wing crosses the node outline.
+function selfCompact(a,tex,{side='top',size=40,fontSize=16,attrs=palette2D.blue},marker){
+  const d=direction(side),n=normal(d),isBox=a.shape==='box';
+  const along=isBox?(Math.abs(d[0])>.5?a.width:a.height)/2:a.r;
+  const across=isBox?(Math.abs(n[0])>.5?a.width:a.height)*.28:0;
+  const startGap=1.5,endGap=marker?3.6:1.5;
+  let start,end;
+  if(isBox){
+    start=add(add(a.at,d,along+startGap),n,-across);
+    end=add(add(a.at,d,along+endGap),n,across);
+  }else{
+    const angle=Math.PI*.305;
+    start=add(add(a.at,d,(a.r+startGap)*Math.cos(angle)),n,-(a.r+startGap)*Math.sin(angle));
+    end=add(add(a.at,d,(a.r+endGap)*Math.cos(angle)),n,(a.r+endGap)*Math.sin(angle));
+  }
+  const angle=Math.PI*.305,sine=Math.sin(angle),cosine=Math.cos(angle);
+  const tangentStart=add(scale(d,sine),n,cosine);
+  const tangentEnd=add(scale(d,-sine),n,cosine);
+  const apex=add(a.at,d,along+size*.62),apexHandle=size*.35,startHandle=size*.75;
+  const c1=add(start,tangentStart,startHandle),c2=add(apex,n,-apexHandle);
+  const c3=add(apex,n,apexHandle),c4=add(end,tangentEnd,-startHandle);
+  const artwork=[path('M'+start+' C'+c1+' '+c2+' '+apex+' C'+c3+' '+c4+' '+end,{...attrs,...(marker?{'marker-end':'url(#'+marker+')'}:{})})];
+  if(tex){
+    const labelAt=add(a.at,d,along+size*.58);
+    artwork.push(centered(tex,...labelAt,pos(fontSize)));
+  }
+  return artwork;
+}
+
 export function DirectedGraph(options,draw){
+  const routing=options.routing??'standard';
+  if(!['standard','compact'].includes(routing))throw new RangeError('Unknown graph routing preset');
   return Figure2D(options,marker=>{
     const vertices=[],links=[],nodes=[],extras=[];
-    const state=(tex,at,{r=27,fontSize=21,attrs,initial=false,final=false,id,initialAttrs=palette2D.axis,initialMarker=marker}={})=>{
-      if(!Array.isArray(at)||at.length!==2||!at.every(Number.isFinite))throw RangeError('Expected two pixel coordinates');
-      pos(r);pos(fontSize);
-      if(vertices.some(v=>length(delta(at,v.at))<=r+v.r+5))throw RangeError('Overlapping states');
-      const v=Object.freeze({at:Object.freeze([...at]),r});
+    const state=(tex,at,{r=27,fontSize=21,attrs,initial=false,final=false,id,shape='circle',width=88,height=38,cornerRadius=8,initialAttrs=palette2D.axis,initialMarker=marker}={})=>{
+      if(!Array.isArray(at)||at.length!==2||!at.every(Number.isFinite))throw RangeError('Expected two finite coordinates');
+      pos(fontSize);
+      if(!['circle','box'].includes(shape))throw RangeError('Use circle or box nodes');
+      pos(r);
+      if(shape==='box'){
+        pos(width);pos(height);
+        if(!Number.isFinite(cornerRadius)||cornerRadius<0||cornerRadius>Math.min(width,height)/2)throw RangeError('Invalid box corner radius');
+      }
+      const v=Object.freeze({at:Object.freeze([...at]),r,shape,width,height,cornerRadius});
+      const bounds=q=>q.shape==='box'
+        ?[q.at[0]-q.width/2,q.at[1]-q.height/2,q.at[0]+q.width/2,q.at[1]+q.height/2]
+        :[q.at[0]-q.r,q.at[1]-q.r,q.at[0]+q.r,q.at[1]+q.r];
+      const overlaps=other=>{
+        if(shape==='circle'&&other.shape==='circle')return length(delta(at,other.at))<=r+other.r+5;
+        const [l,t,rr,b]=bounds(v),[ol,ot,orr,ob]=bounds(other);
+        return l-5<orr&&rr+5>ol&&t-5<ob&&b+5>ot;
+      };
+      if(vertices.some(overlaps))throw RangeError('Overlapping states');
       vertices.push(v);
       const style={...palette2D.blue,fill:palette2D.blue.stroke,'fill-opacity':.09,...attrs};
-      const artwork=[circle(...at,r,style)];
-      if(final)artwork.push(circle(...at,pos(r-5),{...style,fill:'none','stroke-width':id===undefined||attrs?.['stroke-width']===undefined?1.45:attrs['stroke-width']*.7}));
+      const artwork=[shape==='box'
+        ?rect(at[0]-width/2,at[1]-height/2,width,height,{rx:cornerRadius,...style})
+        :circle(...at,r,style)];
+      if(final)artwork.push(shape==='box'
+        ?rect(at[0]-width/2+4,at[1]-height/2+4,width-8,height-8,{rx:Math.max(0,cornerRadius-3),...style,fill:'none','stroke-width':1.2})
+        :circle(...at,pos(r-5),{...style,fill:'none','stroke-width':id===undefined||attrs?.['stroke-width']===undefined?1.45:attrs['stroke-width']*.7}));
       if(initial){
         const d=direction(initial===true?'left':initial);
-        artwork.push(arrow(add(at,d,r+37),add(at,d,r+2),initialMarker||marker,{...initialAttrs,...(!initialMarker?{'marker-end':null}:{})}));
+        const extent=shape==='box'?Math.max(width,height)/2:r;
+        const startMarker=initialMarker===null?null:initialMarker??marker;
+        artwork.push(startMarker
+          ?arrow(add(at,d,extent+37),add(at,d,extent+4),startMarker,initialAttrs)
+          :line(...add(at,d,extent+37),...add(at,d,extent+4),initialAttrs));
       }
       if(tex||id===undefined)artwork.push(centered(tex,...at,fontSize));
       nodes.push(...(id===undefined?artwork:[group(artwork,{'data-node-id':id})]));
@@ -88,8 +151,10 @@ export function DirectedGraph(options,draw){
     const curves=links.flatMap(({a,b,tex,opts})=>{
       const edgeMarker=opts.directed===false?null:(Object.hasOwn(opts,'marker')?opts.marker:marker);
       const mutual=links.some(e=>e.a===b&&e.b===a);
-      const bend=mutual?Math.min(46,length(delta(a.at,b.at))*.23):0;
-      const artwork=a===b?self(a,tex,opts,edgeMarker):connect(a,b,tex,{bend,...opts},edgeMarker);
+      const bend=mutual?Math.min(routing==='compact'?32:46,length(delta(a.at,b.at))*(routing==='compact'?.15:.23)):0;
+      const artwork=a===b
+        ?(routing==='compact'||a.shape==='box'?selfCompact(a,tex,opts,edgeMarker):self(a,tex,opts,edgeMarker))
+        :connect(a,b,tex,{bend,...opts,...(routing==='compact'?{startClearance:1.5,endClearance:3.6}:{})},edgeMarker);
       return opts.id===undefined?artwork:[group(artwork,{'data-edge-id':opts.id})];
     });
     return [...curves,...nodes,...extras];

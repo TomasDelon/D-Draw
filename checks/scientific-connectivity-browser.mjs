@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE??'playwright');
 const out=resolve(process.argv[2]??'output/scientific-connectivity');
+const expectedSvgCount=JSON.parse(readFileSync(join(out,'report.json'),'utf8')).length;
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
 const report=[];
 try{
@@ -35,7 +36,7 @@ try{
    }
    return {svgCount:roots.length,duplicateIds:ids.length-new Set(ids).size,broken,clipped,horizontalOverflow:document.documentElement.scrollWidth>innerWidth};
   });
-  assert.equal(result.svgCount,6);
+  assert.equal(result.svgCount,expectedSvgCount);
   assert.equal(result.duplicateIds,0);
   assert.deepEqual(result.broken,[]);
   assert.deepEqual(result.clipped,[]);
