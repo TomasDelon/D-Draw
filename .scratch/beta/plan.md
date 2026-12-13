@@ -1,6 +1,6 @@
 # D Draw beta delivery plan
 
-Current milestone: discovery complete, awaiting [product direction](../sphere/issues/04-choice.md). No production change has been approved by this discovery work. After approval, record the decision, update this line, and execute the working beta independently.
+Current milestone: working beta authorized. Review base 265733d.
 
 ## 1. Authoring direction
 

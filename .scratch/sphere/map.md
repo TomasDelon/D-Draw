@@ -13,6 +13,7 @@ Use wayfinder and prototype with the [glossary](../../GLOSSARY.md). See the [mil
 - [Standalone animation](issues/01-animation.md) works with two synchronized transforms. Continuous orbit was approved.
 - [One description](issues/02-source.md) found a unique shortest form within a finite comparison.
 - [Source recovery](issues/03-edit.md) verified both delivery paths and identified loss cases.
+- [Beta direction](issues/04-choice.md) approved for independent implementation.
 
 ## Not yet specified
 
