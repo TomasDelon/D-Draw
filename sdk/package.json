@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test": "node test-compiler.cjs",
+    "test:diagnostics": "node test-diagnostics.cjs",
     "test:browser": "python3 test-browser.py single && python3 test-browser.py matrix && python3 test-browser.py gestures",
     "test:portable": "node test-portable.cjs && python3 test-portable-browser.py matrix light && python3 test-portable-browser.py matrix dark && python3 test-portable-browser.py integration",
     "test:inline": "node test-inline.cjs && python3 test-inline-browser.py",
@@ -34,6 +35,7 @@
     "./inline-host": "./inline-host.mjs",
     "./compiler": "./compiler.cjs",
     "./generation": "./generation.cjs",
+    "./diagnostics": "./diagnostics.cjs",
     "./revision": "./revision.cjs",
     "./components": "./components.cjs",
     "./hybrid": "./hybrid.cjs",
