@@ -3,6 +3,5 @@ P=on(O,3,-115).tertiary
 trace(P).muted.dash
 segment(O,P).primary
 circle(P,.12).tertiary.fill
-view(-2.2,2.2,-2.6,1.6)
 swing(P,50)
 time(3)

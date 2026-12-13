@@ -71,9 +71,9 @@ code{font:13px/1.55 ui-monospace,monospace;color:var(--accent);overflow-wrap:any
 #library [aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 #library [hidden]{display:none}
 #search{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;width:210px;font-size:14px}
-#toast{font-size:13px;color:var(--muted)}
+#toast:not(:empty){font-size:14px;color:var(--ink);background:var(--pale);padding:10px 14px;border-radius:8px;overflow-wrap:anywhere;margin-bottom:12px}
 @media(max-width:850px){.workspace{grid-template-columns:1fr}.scene{min-height:330px}textarea{min-height:210px}.description{padding:18px 19px 0}.toolbar{margin-bottom:13px}.foot{padding:12px 15px}main{padding-top:17px}.brand{font-size:21px}header>div{min-height:61px}}
-@media(max-width:580px){.brand small,#toast{display:none}.brand{gap:6px}header button{padding:6px 8px;font-size:13px}.pager,.mode{width:100%}.pager select{flex:1;min-width:0;max-width:none}.mode button{flex:1;padding:7px 5px}.scene{min-height:250px}#library{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#library img{height:100px}#library span{padding:9px;font-size:13px}#search{width:100%}.workspace{gap:12px}.foot{flex-wrap:wrap}textarea{font-size:13px;min-height:225px}}
+@media(max-width:580px){.brand small{display:none}.brand{gap:6px}header button{padding:6px 8px;font-size:13px}.pager,.mode{width:100%}.pager select{flex:1;min-width:0;max-width:none}.mode button{flex:1;padding:7px 5px}.scene{min-height:250px}#library{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#library img{height:100px}#library span{padding:9px;font-size:13px}#search{width:100%}.workspace{gap:12px}.foot{flex-wrap:wrap}textarea{font-size:13px;min-height:225px}}
 #timeline:not([hidden]){display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 20px;font-size:13px;border-top:1px solid var(--border)}
 #phase{flex:1;min-width:100px;accent-color:var(--accent)}
 #position{min-width:4ch;font-variant-numeric:tabular-nums}
@@ -84,9 +84,10 @@ code{font:13px/1.55 ui-monospace,monospace;color:var(--accent);overflow-wrap:any
 <body>
 <header><div>
 <div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M8 4h8a14 14 0 010 28H8Z"/><ellipse cx="17" cy="18" rx="15.7" ry="5.6" transform="rotate(-32 17 18)"/><circle cx="29" cy="10" r="2" fill="currentColor"/></svg>D Draw <small>STUDIO</small></div>
-<div class="cluster"><span id="toast" role="status"></span><input id="file" type="file" accept=".dd,.svg" hidden><button id="open">Open file</button><button id="theme">Dark theme</button></div>
+<div class="cluster"><input id="file" type="file" accept=".dd,.svg" hidden><button id="open">Open file</button><button id="theme">Dark theme</button></div>
 </div></header>
 <main>
+<div id="toast" role="status"></div>
 <div class="toolbar">
 <div class="pager"><button id="previous" aria-label="Previous study">←</button><select id="example" aria-label="Choose a study"></select><button id="next" aria-label="Next study">→</button></div>
 <div class="mode" aria-label="Export mode"><button data-mode="static-svg">Static</button><button data-mode="interactive-svg" aria-pressed="true">Interactive</button><button data-mode="animated-svg">Animated</button></div>

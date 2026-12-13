@@ -20,6 +20,7 @@ const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex'
 const cli=(...args)=>exec(process.execPath,['sdk/generate-cli.cjs',...args]);
 exec(process.execPath,['scripts/studio-build.cjs'],sdk);
 fs.copyFileSync(path.join(sdk,'output/studio/index.html'),path.join(dest,'index.html'));
+fs.copyFileSync(path.join(sdk,'../STUDIO.md'),path.join(dest,'START-HERE.md'));
 const index=[];
 for(const theme of ['light','dark']){
  const folder=path.join(dest,'drawings',theme);

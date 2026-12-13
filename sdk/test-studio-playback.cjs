@@ -49,8 +49,10 @@ async function editor(page){
  await page.click('#reset');
  assert.equal(await page.inputValue('#source'),original);
  const open=text=>page.setInputFiles('#file',{name:'drawing.svg',mimeType:'image/svg+xml',buffer:Buffer.from(text)});
+ await page.setViewportSize({width:390,height:844});
  await open(content.replace('<title>','<title>changed'));
  await page.waitForFunction(()=>document.querySelector('#toast').textContent.includes('Cannot reproduce'));
+ assert.equal(await page.locator('#toast').isVisible(),true);
  assert.equal(await page.inputValue('#source'),original);
  await open(content);
  await page.waitForFunction(()=>document.querySelector('#toast').textContent==='Opened locally');

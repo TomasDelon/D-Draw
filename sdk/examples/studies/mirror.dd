@@ -7,5 +7,5 @@ line(A,B).muted
 segment(P,Q).dash
 right(P,M,B).tertiary
 labels(P,Q)
-view(-3.8,3.8,-3.3,3.3)
+view(-5,5,-3.3,3.3)
 move(P,1,1.8)

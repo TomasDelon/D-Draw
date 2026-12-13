@@ -21,6 +21,7 @@ async function run(){
    for(const theme of ['light','dark'])for(const format of ['static-svg','interactive-svg','animated-svg']){
     const result=await page.evaluate(({source,format,theme})=>window.dd.compile(source,format,theme),{source,format,theme});
     const expected=createRevision(source,result.options);
+    assert.deepEqual(result.warnings,[],key+' must fit its declared controls');
     if(expected.artifact!==result.svg){
      const n=Array.from(result.svg).findIndex((c,i)=>c!==expected.artifact[i]);
      throw Error(key+' '+format+' mismatch at '+n+' '+JSON.stringify([result.svg.slice(n-30,n+80),expected.artifact.slice(n-30,n+80)]));

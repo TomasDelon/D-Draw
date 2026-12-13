@@ -1,0 +1,44 @@
+# D Draw Studio
+
+Open **index.html** in the extracted collection. No installation or server is needed for the editor. If a chat client shows source code, save the HTML file and open it directly in a browser.
+
+## One drawing, three uses
+
+Choose **Sphere section** in the study list. Drag the plane vertically, Shift-drag to rotate through the poles, and scroll to zoom. Click inside the figure and press Home to reset the camera. Replace the source with the following expression.
+
+```text
+cut(paraboloid(2),-.5).radius
+```
+
+Select **Animated** to play the loop. Move the slider to pause at a calculated position. You can inspect the section area or save that frame. The main SVG download still contains the entire loop. **Static** exports a poster at the starting position.
+
+Select **Triangle altitude**. Drag C and watch H move. Add a midpoint to the base by appending one new line.
+
+```text
+M=mid(A,B).below.tertiary;labels(M)
+```
+
+Use **Save editable SVG** to keep the source and settings in the file. Open it again with **Open file**. Use **Plain SVG** for a reader who should not receive your source or comments. Reader gestures are temporary. Keep a .dd file to retain your source when the tab closes.
+
+## For an AI or a terminal
+
+Give the agent the SDK folder with its [skill](sdk/skills/math-diagrams/SKILL.md) and [language guide](sdk/skills/math-diagrams/references/drawings.md). Ask it to read the source, make a small change, verify the result and retain the original. The examples below run from the collection root with Node 20 or later.
+
+```sh
+node sdk/generate-cli.cjs studies
+node sdk/generate-cli.cjs source drawings/light/altitude-interactive.svg
+node sdk/generate-cli.cjs edit drawings/light/altitude-interactive.svg next.svg append 'M=mid(A,B).below.tertiary;labels(M)'
+node sdk/generate-cli.cjs revision-verify next.json next.svg
+node sdk/generate-cli.cjs revision-share next.json next.svg editable.svg
+```
+
+The CLI keeps an SVG and matching JSON as a pair. Open the **editable.svg** copy in the editor. Custom design profiles require the SDK. Keep manual SVG edits separate. A failed integrity check protects work that cannot be reproduced.
+
+## What is inside
+
+- **drawings** contains light and dark examples. Open interactive SVG as its own document so its script can handle gestures. An image element shows its poster. Animated SVG plays without scripts where the viewer supports SVG animation.
+- **gif** contains six ready-to-use examples. The CLI can encode more using local FFmpeg with librsvg.
+- **sdk/examples/studies** contains all 36 short sources. The SDK needs no runtime npm packages for this workflow. The full source checkout supplies development tools and the optional MCP server.
+- **exports.json** lists file hashes and revision IDs. **sdk/THIRD-PARTY-NOTICES.md** and **sdk/MathJax-LICENSE.txt** describe bundled materials.
+
+Only open interactive documents from a trusted source. The offline editor validates an editable import before generating its own preview. Integrity checks do not prove who authored a file.

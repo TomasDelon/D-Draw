@@ -80,6 +80,7 @@
   });
  }
  function choose(item){
+  $('toast').textContent='';
   current=item;
   $('example').value=item.key;
   $('source').value=drafts.get(item.key)??item.source;
@@ -137,6 +138,7 @@
  $('theme').onclick=()=>{setTheme(theme==='light'?'dark':'light');refresh()};
  for(const button of document.querySelectorAll('[data-mode]'))button.onclick=()=>{format=button.dataset.mode;refresh()};
  $('source').oninput=()=>{
+  $('toast').textContent='';
   drafts.set(current.key,$('source').value);
   invalidate();timer=setTimeout(refresh,240);
  };
