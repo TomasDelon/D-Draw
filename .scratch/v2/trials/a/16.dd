@@ -1,0 +1,3 @@
+A=(-2,-1).hide;B=(2,2).hide;M=mid(A,B).secondary.below
+P=drag(-2,-1,-2,2,-1,2).above
+segment(A,B).dash;labels(P,M);view(-3,3,-2,3);move(P,2,2);time(4);lock()

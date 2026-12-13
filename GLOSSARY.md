@@ -27,3 +27,11 @@ Scientific illustrations built from a mathematical description, with an appearan
 **Sample** — The calculated state of a study at one instant. A frame is a static rendering of that state.
 
 **Motion lock** — A rule that keeps interactive controls on the same trajectory as playback. All moving inputs use a shared phase. Inputs without a track stay fixed. A trace only draws a path.
+
+**Domain** — All positions a control may occupy. For example, a segment includes both endpoints. A domain can exist without playback.
+
+**Dependent point** — A point recomputed from other objects. Moving a triangle vertex changes its orthocenter. The reader cannot drag the orthocenter independently.
+
+**Section plane** — A plane intersecting a solid. In an equation ax + by + cz = d, the signed distance from the origin is d divided by the length of (a, b, c).
+
+**View** — The camera used to project a spatial construction onto the page. Orbit and zoom change this projection while preserving the geometry.

@@ -1,0 +1,1 @@
+A=(1,2);B=(-2,-1);M=mid(A,B).secondary;N=rotate(A,90,M).hide;segment(A,B).dash;line(M,N).secondary;right(A,M,N);names();view(-4,3,-3,4)

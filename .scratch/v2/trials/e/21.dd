@@ -1,0 +1,13 @@
+O=(0,0).hide
+A=(1,1).hide
+P=on(O,1,0)
+H=foot(P,O,A).secondary
+axes()
+circle(O,1).muted
+line(O,A).tertiary
+vector(O,P)
+segment(P,H).dash.muted
+segment(O,H).secondary
+spin(P)
+lock()
+view(-1.35,1.35,-1.35,1.35)

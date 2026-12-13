@@ -1,0 +1,2 @@
+O=(0,0);A=on(O,1,20);B=on(O,1,40).hide;C=sum(A,B).secondary
+vector(O,A);vector(A,C).secondary;vector(O,C).tertiary;spin(A);spin(B,2);lock();view(-2.4,2.4,-2.4,2.4)

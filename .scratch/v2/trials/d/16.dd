@@ -1,0 +1,1 @@
+A=(-2,-1).hide;B=(2,2).hide;P=slide(A,B,0);M=mid(A,B).secondary;segment(A,B).dash;move(P,2,2);time(4);names(P,M);view(-3,3,-2,3)

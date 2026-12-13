@@ -1,0 +1,4 @@
+O=(1,-1);A=(0,0).hide;B=(1,1).hide
+P=on(O,2,0);Q=reflect(P,A,B).secondary;R=reflect(O,A,B).hide
+line(A,B).muted;circle(O,2);circle(R,2).secondary.dash;segment(P,Q).muted.dash
+view(-4,4,-4,4);spin(P);lock()

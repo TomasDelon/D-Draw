@@ -1,0 +1,5 @@
+A=(0,0).below;B=(3,0).below;C=drag(1,2,.6,2.4,1.6,3).above
+X=foot(C,A,B).hide;U=foot(A,B,C).hide;V=foot(B,A,C).hide
+polygon(A,B,C);segment(C,X).secondary;segment(A,U).secondary;segment(B,V).secondary
+right(A,X,C);right(A,U,B);right(B,V,A)
+labels(A,B,C);view(-1,4,-1,4)

@@ -1,0 +1,15 @@
+# A=(1,1,1); H=(1,1,0); N=(0,0,1)
+Q=(0.0,0.0).hide
+B=(2.0,0.0).hide
+C=(3.06,0.78).hide
+D=(1.06,0.78).hide
+A=(1.53,1.39)
+H=(1.53,0.39)
+N=(0.0,1.0)
+E=(2.18,0.39).hide
+polygon(Q,B,C,D).muted.fill
+segment(A,H).secondary.dash
+segment(H,E).secondary
+right(A,H,E).secondary
+vector(Q,N)
+names(A,H,N)

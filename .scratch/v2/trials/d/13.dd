@@ -1,0 +1,1 @@
+A=(-3,0);B=(3,0);C=(-1,4);D=mid(B,C);E=mid(A,C);F=mid(A,B);G=centroid(A,B,C).secondary;triangle(A,B,C);segment(A,D);segment(B,E);segment(C,F);names(G);fit()

@@ -1,0 +1,9 @@
+A=(-3,0)
+B=(0,4).hide
+C=(3,0)
+P=(0,2)
+V=(1.6,2).secondary
+bezier(A,B,C)
+vector(P,V).secondary
+axes()
+view(-3.5,3.5,-.5,3)

@@ -1,0 +1,8 @@
+A=(0.0,0.0).hide
+B=(2.0,0.0).hide
+C=(3.06,0.78).hide
+D=(1.06,0.78).hide
+S=(1.53,3.39).hide
+polygon(A,B,C,D).secondary.fill
+path(A,S,B)
+path(C,S,D)

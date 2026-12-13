@@ -1,0 +1,8 @@
+A=(-2,2)
+B=(1,-1)
+C=(4,2)
+X=(0,0).secondary
+Y=(2,0).secondary
+axes()
+path(A,B,C)
+view(-2.5,4.5,-1.5,2.5)

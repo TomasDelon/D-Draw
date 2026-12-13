@@ -1,0 +1,2 @@
+A=(-2,0);B=(0,3);C=(2,0);path(A,B,C).muted.dash
+P=drag(-2,0,-2,2,0,2).hide;flight(P,2,0,1.5);trace(P).primary;lock();view(-2.6,2.6,-.5,3.5)

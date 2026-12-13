@@ -1,0 +1,5 @@
+L=(-.5,0).hide;R=(5.5,0).hide;segment(L,R).ink
+A=(0,0).hide;B=(1,0).hide;C=(1,2).hide;D=(0,2).hide;polygon(A,B,C,D).primary.fill
+E=(2,0).hide;F=(3,0).hide;G=(3,5).hide;H=(2,5).hide;polygon(E,F,G,H).secondary.fill
+I=(4,0).hide;J=(5,0).hide;K=(5,3).hide;M=(4,3).hide;polygon(I,J,K,M).tertiary.fill
+view(-1,6,-.5,5.5)

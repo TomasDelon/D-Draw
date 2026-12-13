@@ -1,0 +1,6 @@
+A=(-2,0)
+B=(0,3).secondary
+C=(2,0)
+path(A,B,C).muted.dash
+bezier(A,B,C)
+fit()

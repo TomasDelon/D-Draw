@@ -1,0 +1,13 @@
+A=(0.0,0.0).hide
+B=(2.0,0.0).hide
+C=(3.06,0.78).hide
+D=(1.06,0.78).hide
+E=(0.0,2.0).hide
+F=(2.0,2.0).hide
+G=(3.06,2.78).hide
+H=(1.06,2.78).hide
+path(A,D,C).muted.dash
+segment(D,H).muted.dash
+path(A,B,C,G,H,E,A,B,F,G)
+segment(E,F)
+segment(A,G).secondary

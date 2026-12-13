@@ -1,0 +1,1 @@
+A=(0,0);B=(4,0);C=(0,3);D=(0,-4);E=(4,-4);F=(7,4);G=(3,7);H=(-3,3);I=(-3,0);polygon(A,B,E,D).fill;polygon(B,C,G,F).secondary.fill;polygon(C,A,I,H).tertiary.fill;triangle(A,B,C).ink;right(B,A,C);fit()

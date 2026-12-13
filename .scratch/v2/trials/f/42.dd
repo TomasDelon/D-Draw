@@ -1,0 +1,1 @@
+space();O=(0,0,0);A=(1,1,0);B=(1,-1,0);C=cross(A,B);vector(O,A);vector(O,B);vector(O,C).secondary;names(A,B,C)

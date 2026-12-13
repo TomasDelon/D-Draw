@@ -1,0 +1,4 @@
+A=(-3,0).hide;B=(3,0).hide;O=(0,0).hide
+P=on(O,3,0).above;H=foot(P,A,B).below.secondary
+segment(A,B).muted;trace(P);segment(P,H).secondary.dash;labels(P,H)
+view(-4,4,-1,4);swing(P,180);lock()

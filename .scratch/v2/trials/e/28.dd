@@ -1,0 +1,11 @@
+O=(0,0)
+A=(-3,0).hide
+B=(3,0).hide
+N=(0,3).hide
+S=drag(-2,2,-2.7,-.6,.6,2.7)
+R=reflect(S,O,N).secondary
+line(A,B).ink
+segment(O,N).muted.dash
+vector(S,O)
+vector(O,R).secondary
+view(-3,3,-.5,3.3)

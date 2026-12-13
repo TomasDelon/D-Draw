@@ -1,0 +1,1 @@
+space();A=(1,1,1);H=plane(0,0,1,0);F=foot(A,H);vector(F,A).secondary;names(A,F)

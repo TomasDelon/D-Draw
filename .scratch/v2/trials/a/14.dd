@@ -1,0 +1,2 @@
+O=(0,0).hide;A=(1,0);B=rotate(A,60);C=rotate(A,120);D=rotate(A,180);E=rotate(A,240);F=rotate(A,300)
+circle(O,1).muted;polygon(A,B,C,D,E,F);polygon(A,C,E).secondary.fill;fit()

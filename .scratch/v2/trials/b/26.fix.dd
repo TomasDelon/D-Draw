@@ -1,0 +1,7 @@
+O=(0,0);A=on(O,1,20);R=rotate(A,90).hide
+L=(-32,0).hide;U=(32,0).hide
+D=inverse(A,L,32).hide;E=inverse(A,U,32).hide
+F=inverse(R,L,32).hide;G=inverse(R,U,32).hide
+H=diff(D,E).hide;I=diff(F,G).hide;J=diff(H,I).hide
+B=map(J,8,0,0,-8).hide;C=sum(A,B).secondary
+vector(O,A);vector(A,C).secondary;vector(O,C).tertiary;spin(A);lock();view(-2.4,2.4,-2.4,2.4)

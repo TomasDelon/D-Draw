@@ -1,0 +1,1 @@
+A=(-2,0);B=(2,0);L=(-3,2).hide;R=(3,2).hide;C=slide(L,R,.6);G=centroid(A,B,C).secondary;segment(L,R).muted.dash;triangle(A,B,C);names(A,B,C,G);view(-4,4,-1,3)

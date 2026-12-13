@@ -1,0 +1,38 @@
+PASS chromium 176 keyboard and drag states, 4 rejected edits preserved state
+PASS firefox 176 keyboard and drag states, 4 rejected edits preserved state
+PASS webkit 176 keyboard and drag states, 4 rejected edits preserved state
+{"studies":100,"frames":20100,"comparisons":42210,"worst":1.0658141036401503e-13}
+PASS 600 previous files recovered in current SDK and Studio
+PASS firefox 151.0 domains, camera, cut drag, hidden edges, script-free playback
+PASS 148 paired render and import checks
+PASS webkit 26.5 domains, camera, cut drag, hidden edges, script-free playback
+PASS 148 paired render and import checks
+PASS real GIFs, frame counts, dimensions, changes and exclusive writes
+light 350 verified editable SVGs
+dark 350 verified editable SVGs
+gif/altitude.gif 90 frames 46 distinct
+gif/rotation.gif 90 frames 90 distinct
+gif/projection.gif 90 frames 46 distinct
+gif/limit.gif 90 frames 46 distinct
+gif/pendulum.gif 45 frames 23 distinct
+gif/sphere.gif 90 frames 46 distinct
+gif/case-26.gif 90 frames 90 distinct
+gif/case-40.gif 90 frames 90 distinct
+gif/case-47.gif 90 frames 46 distinct
+{"tasks":50,"frames":2354,"comparisons":70063}
+PASS 700 browser imports, all export hashes, CLI edit and Studio recovery
+PASS offline editor and portable round trips 600
+PASS offline preview, errors, edits, downloads, verified import, drafts, search and mobile
+PASS 148 paired render and import checks
+PASS chromium 149.0.7827.0 domains, camera, cut drag, hidden edges, script-free playback
+PASS offline posters, gestures, keyboard, animation and image playback
+{"planePairs":128,"frames":3813,"comparisons":14080,"worst":1.3091749906379846e-11}
+PASS 57 original trial inputs and corrections on the reviewed build
+ℹ tests 208
+ℹ suites 0
+ℹ pass 208
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36068.127002

@@ -1,0 +1,9 @@
+A=(0,0).hide
+B=(1,0).hide
+C=(1,1).hide
+D=(0,1).hide
+E=map(C,1,2,0,1,0,0).hide
+F=map(D,1,2,0,1,0,0).hide
+polygon(A,B,C,D).primary.fill
+polygon(A,B,E,F).secondary.fill
+fit()

@@ -1,0 +1,4 @@
+A=(0,0);B=(4,0);C=(0,3)
+D=(0,-4).hide;E=(4,-4).hide;F=(7,4).hide;G=(3,7).hide;H=(-3,3).hide;I=(-3,0).hide
+polygon(A,D,E,B).secondary.fill;polygon(B,F,G,C).tertiary.fill;polygon(C,H,I,A).primary.fill
+polygon(A,B,C).ink;right(B,A,C);fit()

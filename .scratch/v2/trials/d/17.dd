@@ -1,0 +1,1 @@
+A=(0,0);B=(3,0);T=(1,0).secondary.above;circle(A,1);circle(B,2);segment(A,B).dash;labels(T);fit()

@@ -1,0 +1,2 @@
+A=(-2,0);B=(2,0);P=(0,2.2360679775).above.tertiary;Q=(0,-2.2360679775).below.tertiary
+circle(A,3);circle(B,3).secondary;segment(P,Q).tertiary;names();fit()

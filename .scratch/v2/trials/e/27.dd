@@ -1,0 +1,10 @@
+O=(0,0).tertiary.below
+A=(-1,0).hide
+B=(-.3,0).hide
+P=slide(A,B,0).primary.above
+Q=scale(P,-2,O).secondary.above
+segment(P,Q).muted
+labels(O,P,Q)
+move(P,-.3,0)
+lock()
+view(-1.4,2.4,-1,1)

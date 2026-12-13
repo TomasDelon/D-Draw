@@ -1,0 +1,17 @@
+A=(0,0).hide
+B=(1,0).hide
+C=(1,2).hide
+D=(0,2).hide
+E=(2,0).hide
+F=(3,0).hide
+G=(3,5).hide
+H=(2,5).hide
+I=(4,0).hide
+J=(5,0).hide
+K=(5,3).hide
+L=(4,3).hide
+polygon(A,B,C,D).fill
+polygon(E,F,G,H).secondary.fill
+polygon(I,J,K,L).tertiary.fill
+segment(A,J).ink
+fit()

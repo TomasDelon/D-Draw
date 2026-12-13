@@ -47,6 +47,19 @@ test('MCP client discovers, adjusts and exports real diagrams via stdio', { time
   assert.ok(Math.abs(values.points.H[0]-1.8)<1e-8);
   assert.equal(values.points.H[1],-1);
   const {recoverRevision} = await import('../sdk/revision.cjs');
+  assert.ok(keys.includes('case-47'));
+  const oblique = (await first('get_study',{key:'case-47'})).text;
+  const section = JSON.parse((await first('draw_study',{source:oblique,format:'values'})).text);
+  assert.deepEqual(section.normal,[0,.6,.8]);
+  assert.ok(Math.abs(section.radius-Math.sqrt(3))<1e-8);
+  const personalized = oblique+'\nstyle(H,warning)';
+  const loop = await first('draw_study',{source:personalized,format:'animated'});
+  assert.equal(recoverRevision(loop.resource.text).manifest.source.input,personalized);
+  assert.match(loop.resource.text,/<animate /);
+  assert.doesNotMatch(loop.resource.text,/<script/);
+  const slider = (await first('get_study',{key:'case-07'})).text;
+  const shadow = JSON.parse((await first('draw_study',{source:slider,format:'values'})).text);
+  assert.deepEqual(shadow.points.H,[shadow.points.P[0],0]);
   for(const format of ['static','animated','interactive']){
     const result = await first('draw_study',{source,format,theme:'dark'});
     assert.deepEqual(result.annotations.audience,['user']);

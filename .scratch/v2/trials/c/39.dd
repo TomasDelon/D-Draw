@@ -1,0 +1,14 @@
+# z=0 and x=1
+A=(-2.06,-0.78).hide
+B=(1.94,-0.78).hide
+C=(4.06,0.78).hide
+D=(0.06,0.78).hide
+E=(-0.06,-2.78).hide
+F=(2.06,-1.22).hide
+G=(2.06,2.78).hide
+H=(-0.06,1.22).hide
+I=(-0.325,-0.975).hide
+J=(2.325,0.975).hide
+polygon(A,B,C,D).fill
+polygon(E,F,G,H).secondary.fill
+segment(I,J).tertiary

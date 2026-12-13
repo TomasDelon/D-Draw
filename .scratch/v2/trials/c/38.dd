@@ -1,0 +1,13 @@
+B=(0.0,0.0).hide
+C=(4.0,0.0).hide
+D=(2.12,1.56).hide
+H=(1.53,0.39)
+A=(1.53,3.39)
+E=(2.53,0.39).hide
+polygon(B,C,D).muted.fill
+path(B,A,C)
+segment(A,D)
+segment(A,H).secondary.dash
+segment(H,E).secondary
+right(A,H,E).secondary
+names(A,H)

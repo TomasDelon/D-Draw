@@ -1,0 +1,12 @@
+O=(0,0).hide
+P=on(O,1,0)
+Q=on(O,1,90).secondary
+S=sum(P,Q).tertiary
+vector(O,P)
+vector(O,Q).secondary
+path(P,S,Q).muted.dash
+vector(O,S).tertiary
+spin(P)
+spin(Q,2)
+lock()
+view(-2.3,2.3,-2.3,2.3)

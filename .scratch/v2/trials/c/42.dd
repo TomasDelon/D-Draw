@@ -1,0 +1,9 @@
+# U=(1,1,0), V=(1,-1,0), W=U cross V=(0,0,-2)
+O=(0.0,0.0)
+U=(1.38675,0.17739)
+V=(0.27735,-0.88697)
+W=(0.0,-1.53741)
+vector(O,U)
+vector(O,V).secondary
+vector(O,W).tertiary
+names(U,V,W)

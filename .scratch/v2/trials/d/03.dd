@@ -1,0 +1,1 @@
+A=(0,0);B=(4,0);C=(0,3);I=(1,1);P=foot(I,A,B).secondary;Q=foot(I,B,C).secondary;R=foot(I,C,A).secondary;triangle(A,B,C);right(B,A,C);circle(I,1).secondary;segment(I,P).dash;segment(I,Q).dash;segment(I,R).dash;names(A,B,C,I);fit()

@@ -1,0 +1,1 @@
+A=(0,0);B=(3,0);C=drag(1,2,.25,2.75,1,3);H=ortho(A,B,C).secondary;triangle(A,B,C);names(A,B,C,H);view(-1,4,-1,4)

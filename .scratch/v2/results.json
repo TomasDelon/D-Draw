@@ -1,0 +1,1091 @@
+{
+  "syntax": [
+    {
+      "source": "P=on(AB,.3)",
+      "tokens": 8
+    },
+    {
+      "source": "P=slide(A,B,.3)",
+      "tokens": 8
+    },
+    {
+      "source": "s=segment(A,B);P=on(s,.3)",
+      "tokens": 13
+    },
+    {
+      "source": "cut(sphere(3),plane(1,1,1,1))",
+      "tokens": 16
+    },
+    {
+      "source": "S=sphere(3);H=plane(1,1,1,1);cut(S,H)",
+      "tokens": 22
+    }
+  ],
+  "edits": [
+    {
+      "key": "case-01",
+      "append": "style(X,secondary)",
+      "editTokens": 5,
+      "fullTokens": 63
+    },
+    {
+      "key": "case-07",
+      "append": "label(P,Slider)",
+      "editTokens": 5,
+      "fullTokens": 77
+    },
+    {
+      "key": "case-37",
+      "append": "style(diagonal,tertiary)",
+      "editTokens": 8,
+      "fullTokens": 41
+    },
+    {
+      "key": "case-47",
+      "append": "style(H,warning)",
+      "editTokens": 5,
+      "fullTokens": 31
+    }
+  ],
+  "rc2": {
+    "summary": {
+      "firstCompiled": 40,
+      "verified": 50,
+      "revised": 11,
+      "firstTokens": 80,
+      "tokens": 80,
+      "bytes": 5052,
+      "ms": 9.7295,
+      "spatialTokens": 113,
+      "totalTokens": 7839
+    },
+    "rows": [
+      {
+        "key": "case-01",
+        "format": "static-svg",
+        "group": "a",
+        "fix": false,
+        "firstTokens": 61,
+        "tokens": 61,
+        "bytes": 3015,
+        "ms": 32.321
+      },
+      {
+        "key": "case-02",
+        "format": "static-svg",
+        "group": "a",
+        "fix": false,
+        "firstTokens": 47,
+        "tokens": 47,
+        "bytes": 2350,
+        "ms": 11.3
+      },
+      {
+        "key": "case-03",
+        "format": "static-svg",
+        "group": "a",
+        "fix": false,
+        "firstTokens": 77,
+        "tokens": 77,
+        "bytes": 3484,
+        "ms": 24.723
+      },
+      {
+        "key": "case-04",
+        "format": "static-svg",
+        "group": "a",
+        "fix": false,
+        "firstTokens": 46,
+        "tokens": 46,
+        "bytes": 1737,
+        "ms": 13.173
+      },
+      {
+        "key": "case-05",
+        "format": "static-svg",
+        "group": "a",
+        "fix": false,
+        "firstTokens": 70,
+        "tokens": 70,
+        "bytes": 2440,
+        "ms": 6.774
+      },
+      {
+        "key": "case-06",
+        "format": "static-svg",
+        "group": "a",
+        "error": "Drawing line 1: M must be a fixed center",
+        "fix": true,
+        "firstTokens": 55,
+        "tokens": 56,
+        "bytes": 2103,
+        "ms": 6.855
+      },
+      {
+        "key": "case-07",
+        "format": "interactive-svg",
+        "group": "a",
+        "fix": false,
+        "firstTokens": 104,
+        "tokens": 104,
+        "bytes": 32968,
+        "ms": 13.013
+      },
+      {
+        "key": "case-08",
+        "format": "interactive-svg",
+        "group": "a",
+        "fix": false,
+        "firstTokens": 85,
+        "tokens": 85,
+        "bytes": 37791,
+        "ms": 16.825
+      },
+      {
+        "key": "case-09",
+        "format": "interactive-svg",
+        "group": "a",
+        "fix": false,
+        "firstTokens": 77,
+        "tokens": 77,
+        "bytes": 32677,
+        "ms": 10.425
+      },
+      {
+        "key": "case-10",
+        "format": "interactive-svg",
+        "group": "a",
+        "error": "Drawing line 5: Inversion domain may meet its center",
+        "fix": true,
+        "firstTokens": 241,
+        "tokens": 118,
+        "bytes": 31660,
+        "ms": 14.593
+      },
+      {
+        "key": "case-11",
+        "format": "static-svg",
+        "group": "a",
+        "fix": false,
+        "firstTokens": 61,
+        "tokens": 61,
+        "bytes": 1153,
+        "ms": 6.582
+      },
+      {
+        "key": "case-12",
+        "format": "static-svg",
+        "group": "a",
+        "fix": false,
+        "firstTokens": 109,
+        "tokens": 109,
+        "bytes": 1899,
+        "ms": 10.558
+      },
+      {
+        "key": "case-13",
+        "format": "static-svg",
+        "group": "a",
+        "fix": false,
+        "firstTokens": 77,
+        "tokens": 77,
+        "bytes": 2286,
+        "ms": 9.891
+      },
+      {
+        "key": "case-14",
+        "format": "static-svg",
+        "group": "a",
+        "fix": false,
+        "firstTokens": 75,
+        "tokens": 75,
+        "bytes": 1822,
+        "ms": 17.965
+      },
+      {
+        "key": "case-15",
+        "format": "animated-svg",
+        "group": "a",
+        "fix": true,
+        "firstTokens": 98,
+        "tokens": 94,
+        "bytes": 7692,
+        "ms": 72.813
+      },
+      {
+        "key": "case-16",
+        "format": "animated-svg",
+        "group": "a",
+        "fix": false,
+        "firstTokens": 77,
+        "tokens": 77,
+        "bytes": 4496,
+        "ms": 16.451
+      },
+      {
+        "key": "case-17",
+        "format": "static-svg",
+        "group": "a",
+        "fix": false,
+        "firstTokens": 49,
+        "tokens": 49,
+        "bytes": 1494,
+        "ms": 6.03
+      },
+      {
+        "key": "case-18",
+        "format": "static-svg",
+        "group": "b",
+        "fix": false,
+        "firstTokens": 17,
+        "tokens": 17,
+        "bytes": 7856,
+        "ms": 18.626
+      },
+      {
+        "key": "case-19",
+        "format": "static-svg",
+        "group": "b",
+        "fix": false,
+        "firstTokens": 15,
+        "tokens": 15,
+        "bytes": 7851,
+        "ms": 23.797
+      },
+      {
+        "key": "case-20",
+        "format": "interactive-svg",
+        "group": "b",
+        "fix": false,
+        "firstTokens": 19,
+        "tokens": 19,
+        "bytes": 39442,
+        "ms": 27.543
+      },
+      {
+        "key": "case-21",
+        "format": "animated-svg",
+        "group": "b",
+        "fix": false,
+        "firstTokens": 88,
+        "tokens": 88,
+        "bytes": 22172,
+        "ms": 31.935
+      },
+      {
+        "key": "case-22",
+        "format": "static-svg",
+        "group": "b",
+        "fix": false,
+        "firstTokens": 707,
+        "tokens": 707,
+        "bytes": 8663,
+        "ms": 4.563
+      },
+      {
+        "key": "case-23",
+        "format": "static-svg",
+        "group": "b",
+        "fix": false,
+        "firstTokens": 65,
+        "tokens": 65,
+        "bytes": 2115,
+        "ms": 2.399
+      },
+      {
+        "key": "case-24",
+        "format": "static-svg",
+        "group": "b",
+        "fix": false,
+        "firstTokens": 163,
+        "tokens": 163,
+        "bytes": 1152,
+        "ms": 2.177
+      },
+      {
+        "key": "case-25",
+        "format": "static-svg",
+        "group": "b",
+        "error": "lock() requires a visible tracked handle",
+        "fix": true,
+        "firstTokens": 81,
+        "tokens": 79,
+        "bytes": 4640,
+        "ms": 7.931
+      },
+      {
+        "key": "case-26",
+        "format": "animated-svg",
+        "group": "b",
+        "error": "Drawing line 2: spin expects 1 arguments",
+        "fix": true,
+        "firstTokens": 79,
+        "tokens": 167,
+        "bytes": 26726,
+        "ms": 51.178
+      },
+      {
+        "key": "case-27",
+        "format": "animated-svg",
+        "group": "b",
+        "fix": false,
+        "firstTokens": 104,
+        "tokens": 104,
+        "bytes": 4780,
+        "ms": 22.486
+      },
+      {
+        "key": "case-28",
+        "format": "interactive-svg",
+        "group": "b",
+        "fix": false,
+        "firstTokens": 104,
+        "tokens": 104,
+        "bytes": 30782,
+        "ms": 10.883
+      },
+      {
+        "key": "case-29",
+        "format": "static-svg",
+        "group": "b",
+        "error": "lock() requires a visible tracked handle",
+        "fix": true,
+        "firstTokens": 83,
+        "tokens": 81,
+        "bytes": 6129,
+        "ms": 7.273
+      },
+      {
+        "key": "case-30",
+        "format": "static-svg",
+        "group": "b",
+        "error": "Invalid points",
+        "fix": true,
+        "firstTokens": 1642,
+        "tokens": 554,
+        "bytes": 6576,
+        "ms": 6.822
+      },
+      {
+        "key": "case-31",
+        "format": "animated-svg",
+        "group": "b",
+        "fix": false,
+        "firstTokens": 93,
+        "tokens": 93,
+        "bytes": 11089,
+        "ms": 43.915
+      },
+      {
+        "key": "case-32",
+        "format": "static-svg",
+        "group": "b",
+        "fix": false,
+        "firstTokens": 60,
+        "tokens": 60,
+        "bytes": 2143,
+        "ms": 6.637
+      },
+      {
+        "key": "case-33",
+        "format": "animated-svg",
+        "group": "b",
+        "fix": false,
+        "firstTokens": 25,
+        "tokens": 25,
+        "bytes": 13759,
+        "ms": 42.774
+      },
+      {
+        "key": "case-34",
+        "format": "static-svg",
+        "group": "b",
+        "fix": false,
+        "firstTokens": 87,
+        "tokens": 87,
+        "bytes": 1719,
+        "ms": 4.919
+      },
+      {
+        "key": "case-35",
+        "format": "static-svg",
+        "group": "c",
+        "error": "Invalid points",
+        "fix": true,
+        "firstTokens": 951,
+        "tokens": 679,
+        "bytes": 6741,
+        "ms": 9.255
+      },
+      {
+        "key": "case-36",
+        "format": "interactive-svg",
+        "group": "c",
+        "fix": false,
+        "firstTokens": 9,
+        "tokens": 9,
+        "bytes": 6223,
+        "ms": 0.352
+      },
+      {
+        "key": "case-37",
+        "format": "static-svg",
+        "group": "c",
+        "fix": false,
+        "firstTokens": 136,
+        "tokens": 136,
+        "bytes": 2843,
+        "ms": 5.511
+      },
+      {
+        "key": "case-38",
+        "format": "static-svg",
+        "group": "c",
+        "fix": false,
+        "firstTokens": 111,
+        "tokens": 111,
+        "bytes": 2495,
+        "ms": 4.025
+      },
+      {
+        "key": "case-39",
+        "format": "static-svg",
+        "group": "c",
+        "fix": false,
+        "firstTokens": 153,
+        "tokens": 153,
+        "bytes": 960,
+        "ms": 7.776
+      },
+      {
+        "key": "case-40",
+        "format": "interactive-svg",
+        "group": "c",
+        "error": "Invalid points",
+        "fix": true,
+        "firstTokens": 2942,
+        "tokens": 1230,
+        "bytes": 37618,
+        "ms": 15.367
+      },
+      {
+        "key": "case-41",
+        "format": "static-svg",
+        "group": "c",
+        "fix": false,
+        "firstTokens": 155,
+        "tokens": 155,
+        "bytes": 2728,
+        "ms": 3.875
+      },
+      {
+        "key": "case-42",
+        "format": "static-svg",
+        "group": "c",
+        "fix": false,
+        "firstTokens": 97,
+        "tokens": 97,
+        "bytes": 2907,
+        "ms": 9.597
+      },
+      {
+        "key": "case-43",
+        "format": "interactive-svg",
+        "group": "c",
+        "fix": false,
+        "firstTokens": 9,
+        "tokens": 9,
+        "bytes": 6718,
+        "ms": 0.366
+      },
+      {
+        "key": "case-44",
+        "format": "animated-svg",
+        "group": "c",
+        "fix": false,
+        "firstTokens": 11,
+        "tokens": 11,
+        "bytes": 16955,
+        "ms": 4.291
+      },
+      {
+        "key": "case-45",
+        "format": "static-svg",
+        "group": "c",
+        "error": "Invalid points",
+        "fix": true,
+        "firstTokens": 1604,
+        "tokens": 748,
+        "bytes": 10945,
+        "ms": 9.862
+      },
+      {
+        "key": "case-46",
+        "format": "static-svg",
+        "group": "c",
+        "error": "Invalid points",
+        "fix": true,
+        "firstTokens": 850,
+        "tokens": 578,
+        "bytes": 5940,
+        "ms": 13.502
+      },
+      {
+        "key": "case-47",
+        "format": "interactive-svg",
+        "group": "c",
+        "fix": false,
+        "firstTokens": 8,
+        "tokens": 8,
+        "bytes": 6223,
+        "ms": 0.259
+      },
+      {
+        "key": "case-48",
+        "format": "static-svg",
+        "group": "c",
+        "fix": false,
+        "firstTokens": 79,
+        "tokens": 79,
+        "bytes": 1204,
+        "ms": 2.469
+      },
+      {
+        "key": "case-49",
+        "format": "static-svg",
+        "group": "c",
+        "fix": false,
+        "firstTokens": 115,
+        "tokens": 115,
+        "bytes": 1786,
+        "ms": 5.94
+      },
+      {
+        "key": "case-50",
+        "format": "animated-svg",
+        "group": "c",
+        "fix": false,
+        "firstTokens": 10,
+        "tokens": 10,
+        "bytes": 5324,
+        "ms": 0.575
+      }
+    ]
+  },
+  "trial": {
+    "summary": {
+      "firstCompiled": 49,
+      "verified": 50,
+      "revised": 7,
+      "firstTokens": 54.5,
+      "tokens": 54.5,
+      "bytes": 6356,
+      "ms": 9.531500000000001,
+      "spatialTokens": 25.5,
+      "totalTokens": 2611
+    },
+    "rows": [
+      {
+        "key": "case-01",
+        "format": "static-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 55,
+        "tokens": 55,
+        "bytes": 3015,
+        "ms": 11.684
+      },
+      {
+        "key": "case-02",
+        "format": "static-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 44,
+        "tokens": 44,
+        "bytes": 2350,
+        "ms": 12.728
+      },
+      {
+        "key": "case-03",
+        "format": "static-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 94,
+        "tokens": 94,
+        "bytes": 3677,
+        "ms": 14.097
+      },
+      {
+        "key": "case-04",
+        "format": "static-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 54,
+        "tokens": 54,
+        "bytes": 1738,
+        "ms": 8.683
+      },
+      {
+        "key": "case-05",
+        "format": "static-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 58,
+        "tokens": 58,
+        "bytes": 2440,
+        "ms": 12.639
+      },
+      {
+        "key": "case-06",
+        "format": "static-svg",
+        "group": "d",
+        "error": "Drawing line 1: M must be a fixed center",
+        "fix": true,
+        "firstTokens": 59,
+        "tokens": 60,
+        "bytes": 2106,
+        "ms": 7.765
+      },
+      {
+        "key": "case-07",
+        "format": "interactive-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 81,
+        "tokens": 81,
+        "bytes": 31832,
+        "ms": 23.669
+      },
+      {
+        "key": "case-08",
+        "format": "interactive-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 81,
+        "tokens": 81,
+        "bytes": 36587,
+        "ms": 16.162
+      },
+      {
+        "key": "case-09",
+        "format": "interactive-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 76,
+        "tokens": 76,
+        "bytes": 31762,
+        "ms": 11.001
+      },
+      {
+        "key": "case-10",
+        "format": "interactive-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 61,
+        "tokens": 61,
+        "bytes": 31373,
+        "ms": 11.618
+      },
+      {
+        "key": "case-11",
+        "format": "static-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 59,
+        "tokens": 59,
+        "bytes": 1153,
+        "ms": 4.216
+      },
+      {
+        "key": "case-12",
+        "format": "static-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 96,
+        "tokens": 96,
+        "bytes": 2834,
+        "ms": 6.807
+      },
+      {
+        "key": "case-13",
+        "format": "static-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 68,
+        "tokens": 68,
+        "bytes": 2286,
+        "ms": 13.805
+      },
+      {
+        "key": "case-14",
+        "format": "static-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 80,
+        "tokens": 80,
+        "bytes": 1822,
+        "ms": 7.358
+      },
+      {
+        "key": "case-15",
+        "format": "animated-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 77,
+        "tokens": 77,
+        "bytes": 11225,
+        "ms": 34.084
+      },
+      {
+        "key": "case-16",
+        "format": "animated-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 63,
+        "tokens": 63,
+        "bytes": 4509,
+        "ms": 35.698
+      },
+      {
+        "key": "case-17",
+        "format": "static-svg",
+        "group": "d",
+        "fix": false,
+        "firstTokens": 43,
+        "tokens": 43,
+        "bytes": 1494,
+        "ms": 10.579
+      },
+      {
+        "key": "case-18",
+        "format": "static-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 17,
+        "tokens": 17,
+        "bytes": 7856,
+        "ms": 14.661
+      },
+      {
+        "key": "case-19",
+        "format": "static-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 15,
+        "tokens": 15,
+        "bytes": 7851,
+        "ms": 20.864
+      },
+      {
+        "key": "case-20",
+        "format": "interactive-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 21,
+        "tokens": 21,
+        "bytes": 39473,
+        "ms": 19.795
+      },
+      {
+        "key": "case-21",
+        "format": "animated-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 93,
+        "tokens": 93,
+        "bytes": 16697,
+        "ms": 31.86
+      },
+      {
+        "key": "case-22",
+        "format": "static-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 69,
+        "tokens": 69,
+        "bytes": 8568,
+        "ms": 9.26
+      },
+      {
+        "key": "case-23",
+        "format": "static-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 59,
+        "tokens": 59,
+        "bytes": 1853,
+        "ms": 9.803
+      },
+      {
+        "key": "case-24",
+        "format": "static-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 132,
+        "tokens": 132,
+        "bytes": 1170,
+        "ms": 10.926
+      },
+      {
+        "key": "case-25",
+        "format": "static-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 38,
+        "tokens": 38,
+        "bytes": 7813,
+        "ms": 8.916
+      },
+      {
+        "key": "case-26",
+        "format": "animated-svg",
+        "group": "e",
+        "fix": true,
+        "firstTokens": 83,
+        "tokens": 93,
+        "bytes": 34203,
+        "ms": 24.216
+      },
+      {
+        "key": "case-27",
+        "format": "animated-svg",
+        "group": "e",
+        "fix": true,
+        "firstTokens": 89,
+        "tokens": 99,
+        "bytes": 7374,
+        "ms": 31.152
+      },
+      {
+        "key": "case-28",
+        "format": "interactive-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 98,
+        "tokens": 98,
+        "bytes": 30983,
+        "ms": 15.736
+      },
+      {
+        "key": "case-29",
+        "format": "static-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 65,
+        "tokens": 65,
+        "bytes": 8462,
+        "ms": 12.282
+      },
+      {
+        "key": "case-30",
+        "format": "static-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 30,
+        "tokens": 30,
+        "bytes": 7683,
+        "ms": 10.3
+      },
+      {
+        "key": "case-31",
+        "format": "animated-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 72,
+        "tokens": 72,
+        "bytes": 6489,
+        "ms": 63.66
+      },
+      {
+        "key": "case-32",
+        "format": "static-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 50,
+        "tokens": 50,
+        "bytes": 2439,
+        "ms": 3.417
+      },
+      {
+        "key": "case-33",
+        "format": "animated-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 25,
+        "tokens": 25,
+        "bytes": 13759,
+        "ms": 52.583
+      },
+      {
+        "key": "case-34",
+        "format": "static-svg",
+        "group": "e",
+        "fix": false,
+        "firstTokens": 90,
+        "tokens": 90,
+        "bytes": 783,
+        "ms": 6.963
+      },
+      {
+        "key": "case-35",
+        "format": "static-svg",
+        "group": "f",
+        "fix": false,
+        "firstTokens": 25,
+        "tokens": 25,
+        "bytes": 6905,
+        "ms": 3.383
+      },
+      {
+        "key": "case-36",
+        "format": "interactive-svg",
+        "group": "f",
+        "fix": false,
+        "firstTokens": 9,
+        "tokens": 9,
+        "bytes": 6223,
+        "ms": 0.325
+      },
+      {
+        "key": "case-37",
+        "format": "static-svg",
+        "group": "f",
+        "fix": true,
+        "firstTokens": 27,
+        "tokens": 27,
+        "bytes": 2828,
+        "ms": 0.766
+      },
+      {
+        "key": "case-38",
+        "format": "static-svg",
+        "group": "f",
+        "fix": true,
+        "firstTokens": 71,
+        "tokens": 70,
+        "bytes": 1920,
+        "ms": 0.705
+      },
+      {
+        "key": "case-39",
+        "format": "static-svg",
+        "group": "f",
+        "fix": false,
+        "firstTokens": 30,
+        "tokens": 30,
+        "bytes": 729,
+        "ms": 0.404
+      },
+      {
+        "key": "case-40",
+        "format": "interactive-svg",
+        "group": "f",
+        "fix": false,
+        "firstTokens": 11,
+        "tokens": 11,
+        "bytes": 12286,
+        "ms": 1.215
+      },
+      {
+        "key": "case-41",
+        "format": "static-svg",
+        "group": "f",
+        "fix": true,
+        "firstTokens": 38,
+        "tokens": 37,
+        "bytes": 975,
+        "ms": 1.461
+      },
+      {
+        "key": "case-42",
+        "format": "static-svg",
+        "group": "f",
+        "fix": true,
+        "firstTokens": 51,
+        "tokens": 49,
+        "bytes": 1361,
+        "ms": 0.473
+      },
+      {
+        "key": "case-43",
+        "format": "interactive-svg",
+        "group": "f",
+        "fix": false,
+        "firstTokens": 9,
+        "tokens": 9,
+        "bytes": 6718,
+        "ms": 0.396
+      },
+      {
+        "key": "case-44",
+        "format": "animated-svg",
+        "group": "f",
+        "fix": false,
+        "firstTokens": 11,
+        "tokens": 11,
+        "bytes": 16955,
+        "ms": 1.417
+      },
+      {
+        "key": "case-45",
+        "format": "static-svg",
+        "group": "f",
+        "fix": false,
+        "firstTokens": 8,
+        "tokens": 8,
+        "bytes": 11969,
+        "ms": 8.549
+      },
+      {
+        "key": "case-46",
+        "format": "static-svg",
+        "group": "f",
+        "fix": false,
+        "firstTokens": 26,
+        "tokens": 26,
+        "bytes": 6497,
+        "ms": 6.1
+      },
+      {
+        "key": "case-47",
+        "format": "interactive-svg",
+        "group": "f",
+        "fix": false,
+        "firstTokens": 28,
+        "tokens": 28,
+        "bytes": 13203,
+        "ms": 1.201
+      },
+      {
+        "key": "case-48",
+        "format": "static-svg",
+        "group": "f",
+        "fix": false,
+        "firstTokens": 10,
+        "tokens": 10,
+        "bytes": 1898,
+        "ms": 0.512
+      },
+      {
+        "key": "case-49",
+        "format": "static-svg",
+        "group": "f",
+        "fix": false,
+        "firstTokens": 35,
+        "tokens": 35,
+        "bytes": 804,
+        "ms": 2.406
+      },
+      {
+        "key": "case-50",
+        "format": "animated-svg",
+        "group": "f",
+        "fix": false,
+        "firstTokens": 10,
+        "tokens": 10,
+        "bytes": 5324,
+        "ms": 0.672
+      }
+    ]
+  }
+}

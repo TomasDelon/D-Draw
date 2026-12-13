@@ -1,0 +1,1 @@
+{"selected":50,"warnings":[["case-08","Rendered. Conservative bounds for P extend outside viewport."],["case-15","Rendered. Conservative bounds for Q extend outside viewport."]],"continuity":[{"key":"case-16","labels":2,"maxStep":0.0010898023276165218},{"key":"case-27","labels":1,"maxStep":0},{"key":"case-33","labels":1,"maxStep":1.9410901387944208}],"errors":[]}

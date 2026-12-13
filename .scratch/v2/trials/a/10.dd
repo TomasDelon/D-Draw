@@ -1,0 +1,10 @@
+A=(0,0).below;B=(3,0).below;C=drag(1,2,.6,2.4,1.5,3).above
+X=foot(C,A,B).hide;Y=diff(C,X).hide
+D=map(C,0,0,1,1,0,-1.5).hide;E=map(C,0,0,-1,1,0,1.5).hide
+F=inverse(D,A,1).hide;J=inverse(E,A,1).hide;K=sum(F,J).hide
+L=inverse(K,A,1).hide;M=scale(L,2).hide;N=diff(M,Y).hide
+R=inverse(Y,A,1.5).hide;S=sum(N,R).hide
+H=sum(X,S).secondary.right
+U=foot(A,B,C).hide;V=foot(B,A,C).hide
+polygon(A,B,C);segment(C,X).dash.muted;segment(A,U).dash.muted;segment(B,V).dash.muted
+labels(A,B,C,H);view(-1,4,-1,4)

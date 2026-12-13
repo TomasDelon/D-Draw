@@ -1,0 +1,2 @@
+A=(-3,0);B=(3,0);C=(0,2);V=(1.6,2).secondary;vector(C,V).secondary
+P=drag(-3,0,-3,3,0,2).hide;flight(P,3,0,2);trace(P).primary;lock();view(-3.6,3.6,-.5,3)

@@ -1,0 +1,11 @@
+O=(0,0).hide
+P=on(O,1,0)
+Q=on(O,1,90).hide
+S=sum(P,Q).tertiary
+vector(O,P)
+vector(P,S).secondary
+vector(O,S).tertiary
+spin(P)
+spin(Q,2)
+lock()
+view(-2.3,2.3,-2.3,2.3)

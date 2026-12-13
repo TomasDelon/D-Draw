@@ -1,0 +1,2 @@
+A=(0,0);B=(1,0);C=(1,1);D=(0,1);E=map(C,1,2,0,1).secondary;F=map(D,1,2,0,1).secondary
+polygon(A,B,C,D).fill;polygon(A,B,E,F).secondary.fill;view(-.5,3.5,-.6,1.6)

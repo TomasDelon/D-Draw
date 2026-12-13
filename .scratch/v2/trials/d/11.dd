@@ -1,0 +1,1 @@
+O=(0,0);A=(3,0).hide;B=rotate(A,60,O).hide;M=mid(A,B).hide;line(O,A);line(O,B);line(O,M).secondary;names(O);view(-3,3,-3,3)

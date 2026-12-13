@@ -1,0 +1,2 @@
+A=(-4,0).hide;B=(4,0).hide;line(A,B).muted;O=(0,0).ink;M=drag(-1,0,-1.7,-.5,-.1,.1);N=scale(M,-2,O).secondary
+circle(M,.24).fill;circle(N,.17).secondary.fill;labels(O);move(M,-1.7,0);lock();view(-3.9,3.9,-1,1)

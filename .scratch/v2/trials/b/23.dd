@@ -1,0 +1,2 @@
+A=(-2,2);B=(1,-1).secondary;C=(4,2);D=(0,0).tertiary;E=(2,0).tertiary
+axes();path(A,B,C);view(-2.5,4.5,-1.7,2.7)

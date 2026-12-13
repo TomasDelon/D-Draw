@@ -1,0 +1,8 @@
+axes()
+plot(decay,0,4)
+H=(.69314718,.5).secondary.above
+X=(.69314718,0).hide
+Y=(0,.5).hide
+path(X,H,Y).dash.secondary
+labels(H)
+view(-.4,4.3,-.4,1.5)

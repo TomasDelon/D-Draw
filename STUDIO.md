@@ -2,6 +2,21 @@
 
 Open **index.html** in the extracted collection. No installation or server is needed for the editor. If a chat client shows source code, save the HTML file and open it directly in a browser.
 
+## Try the new geometry
+
+Search for **case-47**. Drag the translucent plane to change the section. Shift-drag to orbit through either pole. Use the wheel to zoom and Home to reset. Append `style(H,warning)` on its own line. Switch between static, interactive and animated exports. Only the interactive file uses JavaScript. For an exact starting position, change the last number in the plane equation and save the source. Gestures are temporary.
+
+```text
+space()
+S=sphere(2)
+H=plane(0,.6,.8,1)
+cut(S,H).radius
+```
+
+The plane equation is 0.6y + 0.8z = 1. Its normal has length one, so the circle has radius √3. [Spatial syntax](sdk/skills/math-diagrams/references/space.md) covers the supported solids, bounded wireframes and camera controls.
+
+In **case-07**, drag P off the inclined line and past its endpoints. The point stays on the segment. In **case-10**, moving C moves the orthocenter H. In **case-26**, the two arrows share a tail and the second rotates twice as fast. **case-37** highlights a cube diagonal. Try `style(diagonal,tertiary)`. Dashed hidden edges apply to individual convex solids. Separate objects can overlap.
+
 ## One drawing, three uses
 
 Choose **Sphere section** in the study list. Drag the plane vertically, Shift-drag to rotate through the poles, and scroll to zoom. Click inside the figure and press Home to reset the camera. Replace the source with the following expression.
@@ -43,15 +58,15 @@ The CLI keeps an SVG and matching JSON as a pair. Open the **editable.svg** copy
 ## What is inside
 
 - **drawings** contains light and dark examples. Open interactive SVG as its own document so its script can handle gestures. An image element shows its poster. Animated SVG plays without scripts where the viewer supports SVG animation.
-- **gif** contains six ready-to-use examples. The CLI can encode more using local FFmpeg with librsvg.
-- **sdk/examples/studies** contains all 36 short sources. The SDK needs no runtime npm packages for this workflow. The full source checkout supplies development tools and the optional MCP server.
+- **gif** contains nine ready-to-use examples in the candidate with GIFs. The CLI can encode more using local FFmpeg with librsvg.
+- **sdk/examples/studies** contains all 150 short sources. The SDK needs no runtime npm packages for this workflow. The full source checkout supplies development tools and the optional MCP server.
 - **exports.json** lists file hashes and revision IDs. **sdk/THIRD-PARTY-NOTICES.md** and **sdk/MathJax-LICENSE.txt** describe bundled materials.
 
 Only open interactive documents from a trusted source. The offline editor validates an editable import before generating its own preview. Integrity checks do not prove who authored a file.
 
-## Scientific Authoring 1.0 candidate
+## AI Authoring and Geometric Language 2.0 candidate
 
-The editor includes 100 studies. Search for “midline”, “polarization” or “frustum”. In the first example, replace the line defining the highlighted segment with `path(A,D,E,B).secondary`. Change `names(A,B,C,D,E)` to `names(D,E)` to keep just two point names. Use `fit()` for a conservative view of derived geometry. Use explicit label sides for particular publication layouts.
+The editor includes 150 studies. The archive has 700 editable SVGs. Each theme has three exports for each of the original 100 and one requested mode for each of the 50 challenges. Some challenges only define static geometry. Add a motion before requesting an animation of a fixed 2D construction. Search for “midline”, “polarization” or “frustum”. In the first example, replace the line defining the highlighted segment with `path(A,D,E,B).secondary`. Change `names(A,B,C,D,E)` to `names(D,E)` to keep just two point names. Use `fit()` for a conservative view of derived geometry. Use explicit label sides for particular publication layouts.
 
 From the extracted folder, run `node sdk/generate-cli.cjs studies --find "perpendicular"` to discover examples without loading the complete list. The [drawing guide](sdk/skills/math-diagrams/references/drawings.md) covers the compact syntax and its limits.
 

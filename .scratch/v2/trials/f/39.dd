@@ -1,0 +1,1 @@
+space();H=plane(0,0,1,0);K=plane(1,0,0,1);meet(H,K)
