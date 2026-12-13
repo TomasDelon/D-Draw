@@ -1,0 +1,15 @@
+# D Draw · 2026-12-13
+
+Restored the 32-commit bundle at 8b3bf4c on OCI Linux arm64. GitHub main was 12e8936. Work stays on beta/ai-authoring. The original source, fixtures and archived evidence remain available in the handoff. No publication.
+
+## Smaller discovery response
+
+The isolated npm consumer test first failed because the old CLI returned full objects for the brief request. It now checks every registered and configurable ID against the full catalog, checks the defaults and bounds the response size. The complete response stayed byte-identical. With Node 22.23.5 and js-tiktoken o200k_base, including the newline, the response went from 6,376 bytes / 1,450 tokens to 621 bytes / 144 tokens. This measures discovery only. No drawing or style defaults changed.
+
+From sdk/ run `node test-package.cjs`, `npm run test:diagnostics` and `npm run test:autonomy`. All passed, including 115 diagnostic cases and 24 evaluator tests. The baseline core suite passed including 351 warm/cold comparisons. A revision of examples/construction-affine.json replacing /input/points/1/initial with [1,0.5] verified and rebuilt byte-for-byte. The root animate API produced a 24-frame GIF using local FFmpeg with librsvg.
+
+## Remaining checks
+
+Node 24.24.0 with local FFmpeg passed 202/203 root tests. Only orthogonal-projection differed in a separate scan of all 68 reference hashes. Node 22.23.5 produced the same mismatch before edits. Preserve the reference and investigate the difference. Browser interaction, cross-platform visual equivalence and independent review remain open. The Pocock starter bundle was absent, so these checks were run directly.
+
+Static graphs use the root GraphFigure API in docs/SCIENTIFIC-CONNECTIVITY.md. They are outside the portable recipe registry. Next measure how much input is needed for an editable graph using the existing renderer and shared profile.

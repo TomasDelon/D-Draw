@@ -1,4 +1,6 @@
-# Math Diagrams
+# D Draw (formerly Math Diagrams)
+
+D Draw keeps the existing package and command names during the beta. From `sdk/`, run `node generate-cli.cjs capabilities --brief` to discover recipe IDs and supported families. Omit `--brief` for the full contracts.
 
 **[Portable SDK 1.3 development](sdk/README.md)** · [AI authoring skill](sdk/skills/math-diagrams/SKILL.md) · [Browser tests and limits](sdk/RELEASE.md)
 

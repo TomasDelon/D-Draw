@@ -12,9 +12,10 @@ Deliver one figure unless asked for a collection. Identify variables, allowed mo
 Use Node 20+. Commands run from the SDK root, two levels above this skill in the package/source. If copied separately, locate `math-diagrams-single` or its CLI. Inspect once; never guess IDs or schemas:
 
 ```sh
-node generate-cli.cjs capabilities
-node generate-cli.cjs --help
+node generate-cli.cjs capabilities --brief
 ```
+
+Use the full `capabilities` for profile coverage, revision modes and format limits. Run `--help` for command syntax when needed.
 
 | Need | Route and reference |
 | --- | --- |

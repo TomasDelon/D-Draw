@@ -32,7 +32,15 @@ try{
  }
  const profile=JSON.parse(cli('check-profile',installed+'examples/profile-technical.json'));
  assert.equal(profile.profile.grid,'always');
- assert.equal(JSON.parse(cli('capabilities')).registered.length,28);
+ const full=JSON.parse(cli('capabilities'));
+ assert.equal(full.registered.length,28);
+ const briefText=cli('capabilities','--brief');
+ const brief=JSON.parse(briefText);
+ assert.deepEqual(brief.registered,full.registered.map(recipe=>recipe.id));
+ assert.deepEqual(brief.configuredAlternatives,full.configuredAlternatives.map(recipe=>recipe.id));
+ for(const key of ['modes','compiledFamilies','defaultFormat','profileSchema'])
+   assert.deepEqual(brief[key],full[key]);
+ assert.ok(briefText.length<cli('capabilities').length/4);
  fs.writeFileSync(path.join(dir,'bad.json'),'{"interaction":{"zoom":3}}');
  assert.throws(()=>cli('check-profile','bad.json'),/Invalid setting/);
  const summary=JSON.parse(cli('generate',installed+'examples/projection.json','demo.svg',installed+'examples/settings-technical.json'));
