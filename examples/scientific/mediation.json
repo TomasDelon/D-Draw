@@ -1,0 +1,6 @@
+{
+  "kind": "graph",
+  "title": "Mediación por dos vías paralelas",
+  "layers": [["X"], ["A", "B"], ["Y"]],
+  "edges": [["X","A","a_1"], ["X","B","a_2"], ["A","Y","b_1"], ["B","Y","b_2"]]
+}

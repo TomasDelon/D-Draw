@@ -1,6 +1,18 @@
 # Connectivity: first scientific capability
 
-Experimental static JavaScript authoring API. Not a new portable SDK compiled family.
+## Static graph from JSON
+
+Run `node cli.mjs examples/scientific/mediation.json` from the repository root with Node 20+ and Python 3. No build or npm install is needed. The CLI writes `output/mediation.svg`. Use `--dark` for the dark palette and `--out directory` to keep variants separate. Recompiling replaces the same output file. Keep the JSON as editable source.
+
+```json
+{"kind":"graph","title":"Two paths","layers":[["X"],["A","B"],["Y"]],"edges":[["X","A"],["X","B"],["A","Y"],["B","Y"]]}
+```
+
+Append `["X","Y","c"]` to edges to add a direct effect labelled c. Each layer lists unique 1–3 character alphanumeric math labels. Each edge is a directed pair with an optional TeX string. Use one edge per ordered pair. Optional `direction` is right (default), down or up. Set a distinct figure `id` when combining several graphs inline.
+
+This repository command uses the shared SDK profile and validates the static SVG. It is separate from the portable SDK recipe catalog and MCP. Inspect spacing and crossings, especially in dense graphs. For custom positions, parallel edges, long labels or styled nodes use the JavaScript API below.
+
+## JavaScript API
 
 Use one resolved Math Diagrams SDK profile and compose graph data:
 

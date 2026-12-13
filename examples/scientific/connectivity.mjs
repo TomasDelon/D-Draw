@@ -1,7 +1,6 @@
 // Three independent scientific briefs, one graph composition API.
-import {GraphFigure,layerPositions} from '../../components/connectivity.mjs';
-import {svg} from '../../render.mjs';
-import {prepareDirect,acceptDirect} from '../../sdk/generation.cjs';
+import {layerPositions} from '../../components/connectivity.mjs';
+export {renderGraph} from '../../graph.mjs';
 
 export function automaton(active='q0'){
   const nodes=[{id:'q0',at:[140,150],label:'q_0',r:27,initial:true,final:true},{id:'q1',at:[380,150],label:'q_1',r:27}].map(n=>({...n,role:n.id===active?'tertiary':'primary'}));
@@ -60,9 +59,3 @@ export function divisorHasse(){
   return {id:'divisor-hasse',title:'Divisors of 12 under divisibility',description:'Only covering relations are drawn. A vertex divides another exactly when an upward path connects them, including the trivial path.',nodes,edges};
 }
 export const pilots=[automaton,neuralNetwork,divisorHasse];
-export function renderGraph(graph,theme='light',profile){
-  const ctx=prepareDirect({theme,format:'static-svg',...(profile?{profile}:{})});
-  const scene=GraphFigure(graph,ctx);
-  const artifact=svg(scene,{theme:'inherit'});
-  return {scene,artifact:acceptDirect({id:graph.id,kind:'direct-svg',svg:artifact,profileHash:ctx.profileHash,theme:ctx.theme,format:ctx.format},{theme,format:'static-svg',...(profile?{profile}:{})})};
-}

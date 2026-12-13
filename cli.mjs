@@ -1,27 +1,41 @@
-// Execute a trusted local JS recipe and export a vector master and preview.
+// Compile a graph JSON document or execute a trusted local JS recipe.
 import {resolve,parse,join} from 'node:path'
 import {pathToFileURL} from 'node:url'
-import {mkdir,writeFile} from 'node:fs/promises'
-import {svg,png,checkLabels,describeComponent} from './Math-Diagrams.mjs'
+import {mkdir,writeFile,readFile} from 'node:fs/promises'
 const args=process.argv.slice(2)
 if(!args.length||args.includes('--help')){
-  console.log("node cli.mjs drawing.mjs [--light] [--svg-only] [--width 1040] [--out output]\nnode cli.mjs --info [component]")
+  console.log("node cli.mjs graph.json [--dark] [--out output]\nnode cli.mjs drawing.mjs [--light] [--svg-only] [--width 1040] [--out output]\nnode cli.mjs --info [component]")
 }else if(args[0]==='--info'){
+  const {describeComponent}=await import('./Math-Diagrams.mjs')
   console.log(JSON.stringify(describeComponent(args[1]),null,2))
 }else{
   const input=resolve(args.shift())
-  let theme='dark',width=1040,raster=true,dir='output'
+  const graph=parse(input).ext==='.json'
+  let theme=graph?'light':'dark',width=1040,raster=!graph,dir='output'
   while(args.length){
     const a=args.shift()
     if(a==='--light')theme='light'
-    else if(a==='--width')width=Number(args.shift())
+    else if(a==='--dark')theme='dark'
+    else if(a==='--width'&&!graph)width=Number(args.shift())
     else if(a==='--out')dir=args.shift()
     else if(a==='--svg-only')raster=false
     else throw Error('Unrecognized option '+a)
   }
-  const {default:scene}=await import(pathToFileURL(input).href)
-  if(!scene?.viewBox||!scene?.children)throw TypeError('Default export must be a diagram scene')
-  const xml=svg(scene,{theme}),labels=checkLabels(scene)
+  let xml,labels,png
+  if(graph){
+    const {graphFromSpec,renderGraph}=await import('./graph.mjs')
+    const result=renderGraph(graphFromSpec(JSON.parse(await readFile(input,'utf8'))),theme)
+    const {checkLabels}=await import('./components/placement.mjs')
+    labels=checkLabels(result.scene)
+    xml=result.artifact.svg
+  }else{
+    const api=await import('./Math-Diagrams.mjs')
+    const scene=(await import(pathToFileURL(input).href)).default
+    if(!scene?.viewBox||!scene?.children)throw TypeError('Default export must be a diagram scene')
+    xml=api.svg(scene,{theme})
+    labels=api.checkLabels(scene)
+    png=api.png
+  }
   if(/\bNaN\b|\bInfinity\b|data-mjx-error|<merror\b/.test(xml))throw Error('Invalid math or geometry')
   if(labels.issues.length||labels.skipped)console.warn('Review label placement',labels)
   await mkdir(dir,{recursive:true})

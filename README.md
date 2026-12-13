@@ -14,7 +14,7 @@ D Draw keeps the existing package and command names during the beta. From `sdk/`
 
 Start in `sdk/` to create a single interactive SVG, use a design profile, or build the offline gallery with `npm run gallery`. The material below documents earlier work.
 
-For graph drawings, see [scientific connectivity](docs/SCIENTIFIC-CONNECTIVITY.md). The root JavaScript library provides the graph API and routes static SVGs through the SDK direct validator. Run `node checks/scientific-connectivity.mjs` and open `output/scientific-connectivity/connectivity.html` to inspect all 13 models offline.
+For a custom static graph, run `node cli.mjs examples/scientific/mediation.json` from the repository root (Node 20+ and Python 3). Edit the JSON to change the topology. See [scientific connectivity](docs/SCIENTIFIC-CONNECTIVITY.md). The root JavaScript library provides the graph API and routes static SVGs through the SDK direct validator. Run `node checks/scientific-connectivity.mjs` and open `output/scientific-connectivity/connectivity.html` to inspect all 13 models offline.
 
 ## Research history
 

@@ -21,3 +21,9 @@ Use the CLI by default. Codex CLI 0.177.3 returned one enabled math-diagrams ski
 The stdio test failed on the missing tool before implementation, then passed with local FFmpeg. A separate Node 24.24.0 comparison checked all 28 IDs × two themes byte-for-byte against generateDiagram. A vector SVG also matched revision-create. The user audience annotation is a hint. Actual client context usage remains unmeasured.
 
 Chromium 149.0.7827.0 on Linux arm64 with Python Playwright 1.61.0 passed test-portable-browser.py integration and matrix in light and dark (30 diagrams and 112 presets each, no reported network requests or page errors). This exercises the existing host and compiled fixtures. No new in-browser compiler. Firefox, WebKit and automatic agent invocation were not exercised in this run.
+
+## Static custom graphs from JSON
+
+The root CLI now accepts a compact topology and delegates to the existing layer layout, profile, graph renderer and direct SVG validator. Node 22.23.5 and Python 3.12 reproduced the mediation SVG in a clean source archive without node_modules or a build. All 39 authoring and scientific tests passed there. Compared with the handoff, the 13 original SVGs and gallery HTML remained byte-identical.
+
+The tracked mediation JSON took 80 o200k_base tokens including whitespace, and its SVG took 6,007. This compares artifact sizes only. Inspection in offline Chromium at 520 × 300 covered the light example and a dark variant adding ["X","Y","c"]. All four original paths stayed fixed. The compact route is static and requires the repository. No automatic crossing resolution or independent review was tested.

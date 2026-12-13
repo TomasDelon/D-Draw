@@ -1,0 +1,40 @@
+// Root-only adapter. JSON supplies topology, the existing renderer owns the drawing.
+import {GraphFigure,layerPositions} from './components/connectivity.mjs';
+import {svg} from './render.mjs';
+import {prepareDirect,acceptDirect} from './sdk/generation.cjs';
+
+export function graphFromSpec(spec){
+  if(spec?.kind!=='graph') throw TypeError('Expected kind "graph"');
+  const {id='graph',title,layers,direction,edges}=spec;
+  const unknown=Object.keys(spec).find(k=>!['kind','id','title','layers','direction','edges'].includes(k));
+  if(unknown) throw TypeError('Unknown graph field: '+unknown);
+  const positions=layerPositions(layers,{direction});
+  const nodes=layers.flat().map(id=>{
+    if(!/^[A-Za-z0-9]{1,3}$/.test(id)) throw TypeError('Use short alphanumeric node labels (1–3 characters)');
+    return {id,label:id,at:positions[id]};
+  });
+  if(!Array.isArray(edges)||edges.length>256) throw TypeError('Expected up to 256 edges');
+  const seen=new Set();
+  const links=edges.map((pair,i)=>{
+    if(!Array.isArray(pair)||![2,3].includes(pair.length)) throw TypeError('Expected [from,to,label?] at edges['+i+']');
+    const [from,to,label='']=pair;
+    for(const key of [from,to]){
+      if(typeof key!=='string'||!Object.hasOwn(positions,key)) throw RangeError('Unknown endpoint at edges['+i+']');
+    }
+    if(typeof label!=='string') throw TypeError('Expected a string label at edges['+i+']');
+    const edgeId=from+'-'+to;
+    if(seen.has(edgeId)) throw RangeError('Duplicate edge: '+edgeId);
+    seen.add(edgeId);
+    return {id:edgeId,from,to,label};
+  });
+  return {id,title,nodes,edges:links};
+}
+
+export function renderGraph(graph,theme='light',profile){
+  const settings={theme,format:'static-svg',profile};
+  const ctx=prepareDirect(settings);
+  const scene=GraphFigure(graph,ctx);
+  const artifact=acceptDirect({id:graph.id,kind:'direct-svg',svg:svg(scene,{theme:'inherit'}),
+    profileHash:ctx.profileHash,theme:ctx.theme,format:ctx.format},settings);
+  return {scene,artifact};
+}
