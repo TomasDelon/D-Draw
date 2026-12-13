@@ -1,3 +1,9 @@
+# Math Diagrams 1.3.0-dev.0
+
+This development build adds [revision manifests](REVISIONS.md), [component extraction and binding](COMPONENTS.md), [hybrid SVGs](HYBRID.md) and [selective geometry updates](INCREMENTAL.md). It keeps the existing catalog. Use Node 20 or later and Python 3 for hybrid and direct validation. Run `npm run test:core` for the package and compiler checks. Run `npm run test:all` for the complete browser matrix with the development dependencies installed.
+
+A composition has one interactive base. Its insets are independent static images with fixed colors. A session reuses unchanged compiled parts while it remains open. A fresh revision rebuild checks every output byte against the manifest.
+
 # Math Diagrams 1.2.0
 
 See the [validation and migration guide](VALIDATION-1.2.md) for the local release process and [current results](evidence/v1.2.0.json) in the SDK source archive.

@@ -1,49 +1,25 @@
 // A compiled revision retains data-only authoring input and the actual output digest.
-const {createHash}=require('node:crypto');
+const {canonical,clone,digest,plain,keysAre,sha,hex,own,reserved}=require('./json-data.cjs');
 const {generateDiagram}=require('./generation.cjs');
 const sdkVersion=require('./package.json').version;
-const sha=value=>createHash('sha256').update(value).digest('hex');
-const hex=value=>typeof value==='string'&&/^[a-f0-9]{64}$/.test(value);
-const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
-const plain=o=>o!==null&&typeof o==='object'&&Object.getPrototypeOf(o)===Object.prototype;
-const reserved=new Set(['__proto__','prototype','constructor']);
 const formats=new Set(['interactive-svg','static-svg','inline-svg','html']);
-// Strict JSON, no getters, hidden fields, sparse arrays, cycles or prototype keys.
-function canonical(value,ancestors=new Set()){
- if(value===null||typeof value==='boolean'||typeof value==='string'||typeof value==='number'&&Number.isFinite(value))return JSON.stringify(value);
- if(!Array.isArray(value)&&!plain(value))throw TypeError('Expected JSON data');
- if(ancestors.has(value))throw TypeError('Cyclic JSON data');
- ancestors.add(value);
- const desc=Object.getOwnPropertyDescriptors(value),keys=Reflect.ownKeys(desc);
- const get=k=>{const d=desc[k];if(!d||!d.enumerable||!own(d,'value'))throw TypeError('Expected enumerable JSON data');return canonical(d.value,ancestors)};
- let result;
- if(Array.isArray(value)){
-  if(keys.length!==value.length+1)throw TypeError('Expected a dense JSON array');
-  result='['+Array.from({length:value.length},(_,i)=>get(String(i))).join(',')+']';
- }else{
-  if(keys.some(k=>typeof k!=='string'||reserved.has(k)))throw TypeError('Invalid JSON key');
-  result='{'+keys.sort().map(k=>JSON.stringify(k)+':'+get(k)).join(',')+'}';
- }
- ancestors.delete(value);return result;
-}
-const clone=value=>JSON.parse(canonical(value));
-const digest=value=>sha(canonical(value));
-const keysAre=(obj,keys)=>plain(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>own(obj,k));
 function normalizeSource(input,options){
  const source=clone({input,options});
  if(typeof source.input!=='string'&&!plain(source.input)||source.input?.kind==='direct-svg')throw TypeError('Compiled revision requires a catalog ID or data-only specification');
- if(!plain(source.options)||source.options.mode!==undefined&&source.options.mode!=='compiled')throw TypeError('Revision options must use compiled mode');
- source.options.mode='compiled';return source;
+ const mode=source.input?.kind==='composition'?'hybrid':'compiled';
+ if(!plain(source.options)||source.options.mode!==undefined&&source.options.mode!=='auto'&&source.options.mode!==mode)throw TypeError('Revision options must use '+mode+' mode');
+ source.options.mode=mode;return source;
 }
-function compile(source,parentRevisionId){
- const r=generateDiagram(source.input,source.options);
- if(r.status!=='ready'||r.mode!=='compiled')throw Error('Expected compiled artifact');
+function compile(source,parentRevisionId,session){
+ const generate=session===undefined?generateDiagram:session.generateDiagram;
+ const r=generate(source.input,source.options);
+ if(r.status!=='ready'||r.mode!==source.options.mode)throw Error('Unexpected revision artifact');
  const artifact=r.module??r.html??r.svg;
  if(typeof artifact!=='string'||!formats.has(r.format))throw Error('Missing compiled artifact');
  const fields={schemaVersion:1,sdkVersion,parentRevisionId,source,sourceSha256:digest(source),artifact:{id:r.id,format:r.format,theme:r.theme,profileHash:r.profileHash,bytes:Buffer.byteLength(artifact),sha256:sha(artifact)}};
  return {manifest:{...fields,revisionId:digest(fields)},artifact};
 }
-function createRevision(input,options={}){return compile(normalizeSource(input,options),null)}
+function createRevision(input,options={},session){return compile(normalizeSource(input,options),null,session)}
 function validateManifest(manifest){
  const m=clone(manifest);
  if(!keysAre(m,['schemaVersion','sdkVersion','parentRevisionId','source','sourceSha256','artifact','revisionId'])||m.schemaVersion!==1||typeof m.sdkVersion!=='string'||m.sdkVersion.length===0||!(m.parentRevisionId===null||hex(m.parentRevisionId))||!hex(m.sourceSha256)||!hex(m.revisionId))throw TypeError('Invalid revision manifest');
@@ -92,12 +68,12 @@ function applyPatch(source,operations){
  if(!keysAre(next,['input','options']))throw TypeError('Patch must retain input and options');
  return normalizeSource(next.input,next.options);
 }
-function reviseRevision(previous,operations){
+function reviseRevision(previous,operations,session){
  const m=validateManifest(previous);
  if(m.sdkVersion!==sdkVersion)throw Error('SDK version mismatch; explicit migration required');
  const source=applyPatch(m.source,operations);
  if(digest(source)===m.sourceSha256)throw Error('Patch does not change the source');
- return compile(source,m.revisionId);
+ return compile(source,m.revisionId,session);
 }
 function rebuildRevision(manifest){
  const m=validateManifest(manifest);

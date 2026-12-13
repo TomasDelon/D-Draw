@@ -28,6 +28,8 @@ Inspect `profileCoverage` and warnings on the API result. The four original reci
 
 **Direct.** Use [direct authoring](references/direct-authoring.md) when requested or when the compiler cannot represent the intended mathematics. Read the profile first. Write a complete SVG with literal initial artwork, a title, a viewBox and local code. Use the matching profile hash, theme and format for `accept`. The validator uses Node and Python 3 and leaves the SVG unchanged. If the SDK is unavailable, you can still draw directly using supplied settings. Say which checks you could run. Never invent a validation result or profile hash.
 
+**Editing and composition.** To revise a figure, reuse a construction or add an inset, read [revisions and components](references/revisions.md). Keep the editable manifest. Use shared points for linked geometry. Hybrid SVGs combine a compiled base with static insets.
+
 ## Drawing and interaction
 
 - Keep equal scales for distances, circles and angles. Check the coordinate transform before adding labels.

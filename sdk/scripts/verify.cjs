@@ -27,7 +27,7 @@ function sourceDigest(){
  return hash(JSON.stringify(sourceFiles().map(f=>[f,hash(read(f))])));
 }
 function outputs(){
- const files=['engine/engine','engine/browser','gallery/results','gallery/examples/index','portable/browser-integration',
+ const files=['hybrid/browser','components/browser','engine/engine','engine/browser','gallery/results','gallery/examples/index','portable/browser-integration',
   'portable/browser-matrix-light','portable/browser-matrix-dark','inline/browser-report','alpha17/browser-report',
   'dual/browser-report','browser-single','browser-matrix','browser-gestures','varignon/report'];
  for(const engine of ['chromium','firefox','webkit']){

@@ -10,7 +10,7 @@ on:
       - 'scripts/package-sdk.py'
       - '.github/workflows/math-diagrams-sdk.yml'
   push:
-    branches: [main, research/portable-sdk-v1]
+    branches: [main, research/portable-sdk-v1, dev/infrastructure]
     paths:
       - 'sdk/**'
       - '!sdk/evidence/**'
@@ -26,6 +26,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  portability:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: sdk
+    env:
+      PYTHON: python
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci --ignore-scripts
+      - run: npm run test:index
+      - run: npm run test:core
+      - run: npx --no-install playwright install chromium firefox webkit
+      - run: npm run test:composition-browser
+
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -67,4 +95,6 @@ jobs:
             sdk/output/gallery/results.json
             sdk/output/qualification/*.json
             sdk/output/theme/*.json
-            sdk/evidence/v1.2.0.json
+            sdk/output/components/browser.json
+            sdk/output/hybrid/browser.json
+            sdk/evidence/v1.3.0-dev.0.json

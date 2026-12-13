@@ -5,7 +5,13 @@ const {execFileSync}=require('node:child_process');
 const path=require('node:path'),os=require('node:os'),fs=require('node:fs');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'md-consumer-'));
 const pkg=require('./package.json');
-const run=(bin,args,cwd=dir)=>execFileSync(bin,args,{cwd,env:{...process.env,NODE_PATH:'',npm_config_audit:'false',npm_config_fund:'false'},encoding:'utf8',stdio:['ignore','pipe','pipe']});
+function run(bin,args,cwd=dir){
+ if(bin==='npm' && process.env.npm_execpath){
+  bin=process.execPath;
+  args=[process.env.npm_execpath,...args];
+ }
+ return execFileSync(bin,args,{cwd,env:{...process.env,NODE_PATH:'',npm_config_audit:'false',npm_config_fund:'false'},encoding:'utf8',stdio:['ignore','pipe','pipe']});
+}
 try{
  const [tar]=JSON.parse(run('npm',['pack','--offline','--ignore-scripts','--json','--pack-destination',dir],__dirname));
  assert(!tar.files.some(x=>/^(?:test-|output\/|node_modules\/|scripts\/|benchmarks\/|evidence\/)/.test(x.path)));
@@ -32,18 +38,28 @@ try{
  const summary=JSON.parse(cli('generate',installed+'examples/projection.json','demo.svg',installed+'examples/settings-technical.json'));
  assert.equal(summary.status,'ready');
  assert.deepEqual(summary.profileCoverage.unsupported,[]);
+ const created=JSON.parse(cli('revision-create',installed+'examples/construction-affine.json','source.svg','source.json'));
+ cli('component-extract','source.json','part.json');
+ assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'part.json'))).sourceRevisionId,created.revisionId);
  const bin=path.join(dir,'node_modules','.bin','math-diagrams');
  if(process.platform!=='win32')assert.equal(run(bin,['--version']).trim(),pkg.version);
  fs.writeFileSync(path.join(dir,'unknown.json'),'{"kind":"new-disciplinary-family"}');
  assert.throws(()=>cli('generate','unknown.json','absent.svg'),err=>err.status===3 && JSON.parse(err.stdout).status==='needs-direct-authoring');
  assert(!fs.existsSync(path.join(dir,'absent.svg')));
- for(const f of ['SKILL.md','references/direct-authoring.md','references/curve-studies.md','references/constructions.md']){
+ for(const f of ['SKILL.md','references/direct-authoring.md','references/curve-studies.md','references/constructions.md','references/revisions.md']){
    assert(fs.statSync(path.join(dir,installed,'skills/math-diagrams',f)).size>0);
  }
  assert(fs.readFileSync(path.join(dir,'demo.svg'),'utf8').includes('#315b91'));
  fs.writeFileSync(path.join(dir,'consumer.cjs'),`
  const sdk=require('${pkg.name}'),assert=require('node:assert/strict');
  assert.throws(()=>require.resolve('typescript'));
+ for(const [name,key] of [['revision','createRevision'],['components','extractComponent'],['hybrid','composeHybrid']]){
+   assert.equal(require('${pkg.name}/'+name)[key],sdk[key]);
+ }
+ const session=sdk.createBuildSession();
+ const hybrid=sdk.createRevision({kind:'composition',schemaVersion:1,base:'vector',
+   layers:[{input:'triangle',x:4,y:4,width:80,height:55}]},{},session);
+ assert.deepEqual(sdk.rebuildRevision(hybrid.manifest),hybrid);
  for(const {id} of sdk.listDiagrams()){
    const item=sdk.generateDiagram(id,{mode:'compiled'});
    assert(item.svg.includes('id="md-poster"'));

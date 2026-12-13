@@ -8,7 +8,7 @@ const compiler=()=>require('./compiler.cjs');
 let cachedIds;
 const registeredIds=()=>cachedIds??=new Set(compiler().listDiagrams().map(d=>d.id));
 const hash=s=>crypto.createHash('sha256').update(s).digest('hex');
-const modes=['auto','compiled','direct'];
+const modes=['auto','compiled','direct','hybrid'];
 const formats=['interactive-svg','static-svg','inline-svg','html'];
 const knownOptions=['mode','profiles','profile','theme','hostTheme','posterQuality','format','compress','preset','variant'];
 function context(options={}){
@@ -45,15 +45,23 @@ function acceptDirect(input,options={}){
  return {status:'ready',mode:'direct',id:input.id,title:validation.title,format:c.format,theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution,svg:input.svg,validation,metrics:{bytes:Buffer.byteLength(input.svg),sha256:hash(input.svg)}};
 }
 function generateDiagram(input,options={}){
+ return generateWith(input,options,generateDiagram);
+}
+function generateWith(input,options,generatePart){
  const c=context(options);
+ if(c.mode==='hybrid' && input?.kind!=='composition')throw TypeError('Hybrid mode requires a composition');
  if(input?.kind==='direct-svg'){
   if(c.mode==='compiled')throw TypeError('Direct artifact cannot enter compiled mode');
   return acceptDirect(input,options);
  }
  if(c.mode==='direct')return {...prepareDirect(options),intent:input};
- const {renderDiagram}=compiler();
- if(typeof input==='string'&&!registeredIds().has(input))throw RangeError('Unknown registered diagram: '+input);
  try{
+  if(input?.kind==='composition'){
+   if(c.mode==='compiled')throw TypeError('Use auto or hybrid mode for a composition');
+   return require('./composition.cjs').buildComposition(input,options,generatePart);
+  }
+  const {renderDiagram}=compiler();
+  if(typeof input==='string'&&!registeredIds().has(input))throw RangeError('Unknown registered diagram: '+input);
   const artifact=renderDiagram(input,{profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
   return {...artifact,status:'ready',mode:'compiled',theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution};
  }catch(error){
@@ -61,6 +69,9 @@ function generateDiagram(input,options={}){
   if(!['interactive-svg','static-svg'].includes(c.format))return {...c,status:'needs-direct-authoring',mode:'direct',requiredFormat:'interactive-svg',reason:error.message,unsupported:error.fields,intent:input};
   return {...prepareDirect(options),intent:input,reason:error.message,unsupported:error.fields};
  }
+}
+function createBuildSession(options){
+ return require('./composition.cjs').createBuildSession(options,generateWith);
 }
 async function generateBatch(inputs,{parallel=false,concurrency=2,...options}={}){
  if(!Array.isArray(inputs)||!inputs.length||inputs.length>64)throw RangeError('Expected 1–64 independent diagrams');
@@ -73,7 +84,7 @@ async function generateBatch(inputs,{parallel=false,concurrency=2,...options}={}
   w.on('message',m=>{if(m.error){reject(Error(m.error));return}results[m.index]=m.result;dispatch()});w.on('error',reject);w.on('exit',c=>{if(c)reject(Error('Generation worker '+c))});dispatch();
  })));return results}finally{await Promise.all(workers.map(w=>w.terminate()))}
 }
-function capabilities(){return {version:1,modes:[...modes],compiledFamilies:['curve','projection','construction','sphere-section'],configuredAlternatives:require('./configured.cjs').configuredAlternatives(),registered:compiler().listDiagrams().map(d=>({id:d.id,native:d.native,profile:d.native?'original artwork, palette, geometry, interaction, timing and readout typography. Check profileCoverage for recipe-specific fields':'shared styles and interaction settings; coordinate topology and precision locked'})),direct:{format:['interactive-svg','static-svg'],validation:'XML, local resource references, script syntax; no execution',requiresAuthor:true},profileSchema:'profile.schema.json',defaultFormat:'interactive-svg',defaultBatch:'sequential'}}
+function capabilities(){return {version:1,modes:[...modes],hybrid:{kind:'composition',schemaVersion:1,formats:['interactive-svg','static-svg'],layers:'static SVG with shared profile and theme',maxLayers:64},revisions:{schemaVersion:1,modes:['compiled','hybrid']},compiledFamilies:['curve','projection','construction','sphere-section'],configuredAlternatives:require('./configured.cjs').configuredAlternatives(),registered:compiler().listDiagrams().map(d=>({id:d.id,native:d.native,profile:d.native?'original artwork, palette, geometry, interaction, timing and readout typography. Check profileCoverage for recipe-specific fields':'shared styles and interaction settings; coordinate topology and precision locked'})),direct:{format:['interactive-svg','static-svg'],validation:'XML, local resource references, script syntax; no execution',requiresAuthor:true},profileSchema:'profile.schema.json',defaultFormat:'interactive-svg',defaultBatch:'sequential'}}
 const validateStaticSubset=svg=>validateDirectSVG(svg,{format:'static-subset'});
-module.exports={generateDiagram,generateBatch,prepareDirect,acceptDirect,validateDirectSVG,validateStaticSubset,capabilities,resolveProfile};
+module.exports={generateDiagram,generateBatch,createBuildSession,prepareDirect,acceptDirect,validateDirectSVG,validateStaticSubset,capabilities,resolveProfile};
 if(!isMainThread&&workerData?.generationPool)parentPort.on('message',({index,input,options})=>{try{parentPort.postMessage({index,result:generateDiagram(input,options)})}catch(e){parentPort.postMessage({index,error:e.message})}});

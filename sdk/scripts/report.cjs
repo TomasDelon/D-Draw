@@ -28,7 +28,13 @@ const result = {version: versionNumber, sourceCommit, sourceSha256:verified.sour
   originalLightBytes: Object.fromEntries(Object.entries(light).map(([id,d]) => [id,d.bytes])),
   browsers: {}}
 for (const name of ['chromium','firefox','webkit']) {
+  const components=load('components/browser')[name],hybrid=load('hybrid/browser')[name]
   const run = load('engines/'+name)
+  for(const checks of [components,hybrid]){
+    assert.equal(checks.version,run.version)
+    assert(checks.passed && !checks.errors.length)
+  }
+  assert(hybrid.tests.length>=7 && !hybrid.requests.length)
   const trials = load('trials/'+name)
   const theme = load('theme/'+name)
   const {version, summary} = run
@@ -55,7 +61,7 @@ for (const name of ['chromium','firefox','webkit']) {
   assert.equal(summary.compiledSVGs,104)
   assert.equal(summary.touchTaps,2)
   if(name==='chromium')assert.equal(summary.touchDrags,1)
-  result.browsers[name] = {version, summary, original: original[name], submissions, qualification, gallery: gallery[name], theme}
+  result.browsers[name] = {version, summary, components, hybrid, original: original[name], submissions, qualification, gallery: gallery[name], theme}
 }
 fs.mkdirSync(path.join(root,'evidence'), {recursive:true})
 fs.writeFileSync(path.join(root,'evidence','v'+versionNumber+'.json'), JSON.stringify(result, null, 2)+'\n')

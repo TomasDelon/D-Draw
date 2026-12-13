@@ -1,8 +1,10 @@
-# Math Diagrams 1.2
+# Math Diagrams 1.3 development branch
 
 The [1.2 validation guide](VALIDATION-1.2.md) covers migration, the test matrix, authoring trials and offline packaging.
 
 Create a single mathematical illustration that can run offline. Give the compiler a JSON specification and a separate design profile, or draw an SVG directly with the same profile. The resulting illustration can run in any viewer that supports its SVG scripting and DOM features. An image viewer shows the initial drawing.
+
+For editable output, [create a revision](REVISIONS.md). You can reuse [construction components](COMPONENTS.md), assemble [hybrid SVGs](HYBRID.md) and [update dependent geometry](INCREMENTAL.md). The development package keeps the 1.2 catalog and existing direct route.
 
 ## First figure
 
@@ -19,7 +21,7 @@ For the offline collection, run `npm run gallery` from a source checkout with Py
 
 ## Install in another project
 
-Run `npm pack --ignore-scripts` from this directory. In your application, run `npm install /path/to/math-diagrams-single-1.2.0.tgz`. The package is private and distributed from source. It includes the CLI, profile schema, standalone examples, authoring skill and host adapters. Use a checkout for the test suites and gallery builder.
+Run `npm pack --ignore-scripts` from this directory. In your application, run `npm install /path/to/math-diagrams-single-1.3.0-dev.0.tgz`. The package is private and distributed from source. It includes the CLI, profile schema, standalone examples, authoring skill and host adapters. Use a checkout for the test suites and gallery builder.
 
 ```js
 const {generateDiagram} = require('math-diagrams-single')
@@ -37,6 +39,7 @@ Use `generateBatch` for independent figures. It runs sequentially by default and
 
 - **Compiled.** Select one of 28 registered illustrations or describe a curve study, orthogonal projection, geometric construction or sphere section. Save the specification to change the design later without asking an author to redraw it.
 - **Direct.** Read the resolved profile, then author a complete SVG with your own geometry and interactions. Structural checks require Python 3 and Node. They preserve the submitted SVG bytes. Review the script before running it.
+- **Hybrid.** Add independent script-free insets to one compiled base with a version 1 composition. Insets keep their initial appearance. This route uses Python 3.
 - **Automatic routing.** If the requested family or setting is unsupported, the API returns `needs-direct-authoring`. An author still has to create the SVG. The CLI uses exit code 3 for this result. Fix invalid input before retrying.
 
 ## Guides

@@ -13,6 +13,9 @@ function mountPortable(root,demo,config){
  const ruler=svgEl('text',{visibility:'hidden','pointer-events':'none','font-family':design?.fonts.math??'Georgia, serif','font-size':(native?14:17)*(design?.typography.scale??1),'aria-hidden':'true'});
  ruler.style.fontVariantNumeric='tabular-nums lining-nums';readout.append(ruler);
  if(!native)root.append(stage);root.append(readout);
+ // Static insets live in the poster until the host mounts.
+ const layers=root.querySelector('#md-poster > [data-md-hybrid]')?.cloneNode(true);
+ if(layers)root.append(layers);
  const rowHeight=(native?21:26)*(design?.typography.scale??1), padding=native?12:15;
  const measureCache=new Map();let rows=[],links={},last='',player,dead=false,mode='idle',selected='',lastBox='';
  const controller=new AbortController(),listen=(el,k,fn,opts={})=>el.addEventListener(k,fn,{...opts,signal:controller.signal});
@@ -79,6 +82,7 @@ function mountPortable(root,demo,config){
   const nested=document.importNode(node,true);nested.setAttribute('width',w);nested.setAttribute('height',stageHeight);
   const b=paper.cloneNode();b.removeAttribute('pointer-events');b.setAttribute('height',doc.getAttribute('height'));
   const terms=staticReadout();terms.setAttribute('transform','translate(0 '+stageHeight+')');doc.append(svgEl('title',{},title),b,nested,terms);
+  if(layers)doc.append(layers.cloneNode(true));
   // Transient UI and measurements never leave a static export.
   for(const n of doc.querySelectorAll('script,[data-md-exiting]'))n.remove();return new XMLSerializer().serializeToString(doc);
  }
@@ -117,7 +121,7 @@ function mountPortable(root,demo,config){
   historyState:()=>player.historyState(),
   ...(native||demo.validate?{setParameters(patch){if(dead)throw Error('Destroyed diagram');player.setParameters(patch);return snapshot()}}:{}),
   applyPreset(name){const p=demo.presets?.find(x=>x[0]===name);if(!p)throw RangeError('Unknown preset '+name);return action('preset',p[1])},
-  destroy(){if(dead)return;dead=true;root.dispatchEvent(new Event('md-portable-destroy'));controller.abort();semantic.destroy();player.destroy();stage.remove();readout.remove();paper.remove();root.querySelector('#md-poster')?.removeAttribute('display');root.removeAttribute('data-md-portable');root.setAttribute('viewBox','0 0 '+w+' '+fallbackHeight);root.setAttribute('width',w);root.setAttribute('height',fallbackHeight);if(priorStyle===null)root.removeAttribute('style');else root.setAttribute('style',priorStyle);delete root.mathDiagram}
+  destroy(){if(dead)return;dead=true;root.dispatchEvent(new Event('md-portable-destroy'));controller.abort();semantic.destroy();player.destroy();layers?.remove();stage.remove();readout.remove();paper.remove();root.querySelector('#md-poster')?.removeAttribute('display');root.removeAttribute('data-md-portable');root.setAttribute('viewBox','0 0 '+w+' '+fallbackHeight);root.setAttribute('width',w);root.setAttribute('height',fallbackHeight);if(priorStyle===null)root.removeAttribute('style');else root.setAttribute('style',priorStyle);delete root.mathDiagram}
  });
  // Keep the keyboard scope inside this document. The host page never receives
  // an engine-wide shortcut listener or global style.
