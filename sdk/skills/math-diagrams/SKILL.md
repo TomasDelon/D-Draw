@@ -15,7 +15,7 @@ node generate-cli.cjs revision-verify a.json a.svg
 
 Replace `vector` with the requested recipe or spec. Use fresh filenames. Deliver the SVG and its editable manifest. For changes, [patch the manifest](references/revisions.md) with `revision-edit` and verify the new pair. Avoid reading large SVGs into context.
 
-For [curves](references/curve-studies.md), [constructions](references/constructions.md) or [projection](references/projection.json), read only the relevant reference. Consult the [guide](GUIDE.md) for HTML, profiles, components, hybrid, diagnostics and visual checks. Unsupported intent requires [direct authoring](references/direct-authoring.md) or clarification. Review scripts before execution.
+Prefer [compact JSON](references/compact.md) for projections, sphere sections, tangents, secants and curve GIFs. For full [curves](references/curve-studies.md), [constructions](references/constructions.md) or [projection](references/projection.json), read only the relevant reference. Consult the [guide](GUIDE.md) for HTML, profiles, components, hybrid, diagnostics and visual checks. Unsupported intent requires [direct authoring](references/direct-authoring.md) or clarification. Review scripts before execution.
 
 For static layered graphs in a full checkout, use `node cli.mjs graph.json` from the repository root. See `docs/SCIENTIFIC-CONNECTIVITY.md` there. Keep the JSON for edits.
 

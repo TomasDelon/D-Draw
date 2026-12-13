@@ -27,3 +27,11 @@ Chromium 149.0.7827.0 on Linux arm64 with Python Playwright 1.61.0 passed test-p
 The root CLI now accepts a compact topology and delegates to the existing layer layout, profile, graph renderer and direct SVG validator. Node 22.23.5 and Python 3.12 reproduced the mediation SVG in a clean source archive without node_modules or a build. All 39 authoring and scientific tests passed there. Compared with the handoff, the 13 original SVGs and gallery HTML remained byte-identical.
 
 The tracked mediation JSON took 80 o200k_base tokens including whitespace, and its SVG took 6,007. This compares artifact sizes only. Inspection in offline Chromium at 520 × 300 covered the light example and a dark variant adding ["X","Y","c"]. All four original paths stayed fixed. The compact route is static and requires the repository. No automatic crossing resolution or independent review was tested.
+
+## Short interactive inputs and graph examples
+
+Starting from 783f210, the SDK validators expand concise inputs before applying the existing checks. The original source stays editable in the revision. The checkout CLI also exports curve sweeps using FFmpeg with librsvg. The optional encoder is outside the npm package. Graphs remain static.
+
+On OCI arm64 with Node 24.24.0, SDK test:core passed including a clean offline consumer, four compact revision rebuilds and 351 warm/cold frames. Chromium 149.0.7827.0 passed test-short-browser.cjs for vector reconstruction and orthogonality, sphere area and tangency, coincident secants and 25 oscillator states. The three-second oscillator GIF decoded to 60 distinct frames. The source files measured 17 tokens for the vector, 14 for the section, 23 for the parabola and 33 for the oscillator with o200k_base, including newlines. Counts exclude instructions and tool calls.
+
+All 41 focused authoring and scientific tests passed. The root suite passed 207 of 208 with the pre-existing orthogonal-projection reference mismatch. No fixture update. Firefox and WebKit remain untested for these changes. No remote writes.

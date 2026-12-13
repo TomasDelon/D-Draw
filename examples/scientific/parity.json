@@ -1,0 +1,5 @@
+{
+  "kind":"graph", "title":"Paridad del número de unos",
+  "layers":[["E"],["O"]], "initial":"E", "final":["E"],
+  "edges":[["E","E","0"],["E","O","1"],["O","E","1"],["O","O","0"]]
+}

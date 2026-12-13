@@ -54,7 +54,7 @@ try{
  fs.writeFileSync(path.join(dir,'unknown.json'),'{"kind":"new-disciplinary-family"}');
  assert.throws(()=>cli('generate','unknown.json','absent.svg'),err=>err.status===3 && JSON.parse(err.stdout).status==='needs-direct-authoring');
  assert(!fs.existsSync(path.join(dir,'absent.svg')));
- for(const f of ['SKILL.md','GUIDE.md','references/direct-authoring.md','references/curve-studies.md','references/constructions.md','references/revisions.md']){
+ for(const f of ['SKILL.md','GUIDE.md','references/compact.md','references/direct-authoring.md','references/curve-studies.md','references/constructions.md','references/revisions.md']){
    assert(fs.statSync(path.join(dir,installed,'skills/math-diagrams',f)).size>0);
  }
  assert(fs.readFileSync(path.join(dir,'demo.svg'),'utf8').includes('#315b91'));
@@ -63,6 +63,11 @@ try{
  assert.throws(()=>require.resolve('typescript'));
  for(const [name,key] of [['revision','createRevision'],['components','extractComponent'],['hybrid','composeHybrid']]){
    assert.equal(require('${pkg.name}/'+name)[key],sdk[key]);
+ }
+ for(const name of ['vector-short','parabola-short','section-short','oscillator']){
+   const input=require('./node_modules/${pkg.name}/examples/'+name+'.json');
+   const revision=sdk.createRevision(input);
+   assert.deepEqual(sdk.rebuildRevision(revision.manifest),revision);
  }
  const session=sdk.createBuildSession();
  const hybrid=sdk.createRevision({kind:'composition',schemaVersion:1,base:'vector',

@@ -10,6 +10,8 @@ Run `node cli.mjs examples/scientific/mediation.json` from the repository root w
 
 Append `["X","Y","c"]` to edges to add a direct effect labelled c. Each layer lists unique 1–3 character alphanumeric math labels. Each edge is a directed pair with an optional TeX string. Use one edge per ordered pair. Optional `direction` is right (default), down or up. Set a distinct figure `id` when combining several graphs inline.
 
+For a fully connected feed-forward network, set `"edges":"dense"` to connect consecutive layers only. See [3–4–2 topology](../examples/scientific/dense.json). This represents connectivity without weights or numerical inference. For a state machine, mark the starting node with `"initial":"E"` and accepting states with `"final":["E"]`. Supply the transitions explicitly as in the [parity example](../examples/scientific/parity.json).
+
 This repository command uses the shared SDK profile and validates the static SVG. It is separate from the portable SDK recipe catalog and MCP. Inspect spacing and crossings, especially in dense graphs. For custom positions, parallel edges, long labels or styled nodes use the JavaScript API below.
 
 ## JavaScript API

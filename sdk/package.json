@@ -7,11 +7,11 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node test-compiler.cjs",
+    "test": "node test-short.cjs && node test-compiler.cjs",
     "test:diagnostics": "node test-diagnostics.cjs",
     "test:autonomy": "node benchmarks/ai-autonomy/test.cjs",
     "test:visual": "node test-audit-visual.cjs",
-    "test:browser": "python3 test-browser.py single && python3 test-browser.py matrix && python3 test-browser.py gestures",
+    "test:browser": "node test-short-browser.cjs && python3 test-browser.py single && python3 test-browser.py matrix && python3 test-browser.py gestures",
     "test:portable": "node test-portable.cjs && python3 test-portable-browser.py matrix light && python3 test-portable-browser.py matrix dark && python3 test-portable-browser.py integration",
     "test:inline": "node test-inline.cjs && python3 test-inline-browser.py",
     "test:dual": "node test-dual.cjs && python3 test-dual-browser.py",
@@ -25,7 +25,7 @@
     "test:infrastructure": "node test-revision.cjs && node test-components.cjs && node test-hybrid.cjs && node test-incremental.cjs && node test-composition.cjs",
     "test:composition-browser": "node test-components-browser.mjs && node test-hybrid-browser.mjs",
     "test:revision": "node test-revision.cjs",
-    "test:core": "node test-compiler.cjs && node test-portable.cjs && node test-inline.cjs && node test-dual.cjs && node test-alpha17.cjs && node test-engine.cjs && npm run test:infrastructure && node test-package.cjs",
+    "test:core": "node test-short.cjs && node test-compiler.cjs && node test-portable.cjs && node test-inline.cjs && node test-dual.cjs && node test-alpha17.cjs && node test-engine.cjs && npm run test:infrastructure && node test-package.cjs",
     "test:engines": "node test-engine-browser.mjs && node test-engines.mjs && node benchmarks/trials/test.mjs",
     "gallery": "node scripts/gallery.cjs",
     "test:gallery": "npm run gallery && node test-gallery.mjs",

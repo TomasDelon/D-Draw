@@ -17,7 +17,48 @@ function bounds(fn,domain,deriv=false){
  const a=Math.abs(fn.amplitude*(deriv?fn.frequency:1)),b=deriv?0:fn.offset;return [b-a,b+a];
 }
 function evaluate(fn,x){return fn.type==='polynomial'?poly(fn.coefficients,x):fn.offset+fn.amplitude*Math[fn.type](fn.frequency*x+fn.phase)}
+function polynomialLabel(coefficients){
+ const terms=[];
+ for(let i=coefficients.length-1;i>=0;i--){
+  const v=coefficients[i];
+  if(!v)continue;
+  const sign=v<0?'−':terms.length?'+':'';
+  const factor=i&&Math.abs(v)===1?'':String(Math.abs(v));
+  terms.push(sign+factor+(i?'x':'')+(['','','²','³','⁴','⁵','⁶'][i]));
+ }
+ return 'f(x) = '+(terms.join(' ')||'0');
+}
+
+// Expand only authoring defaults. Both forms share validation, rendering and interaction.
+function shortCurve(s){
+ record(s,['id','title','curve','domain','at','normal'],'compact curve');
+ const {id='curve-study',normal=false}=s;
+ if(typeof normal!=='boolean')fail('Expected boolean normal');
+ let curve;
+ if(Array.isArray(s.curve)){
+  const coefficients=array(s.curve,1,7,'coefficients').map(v=>number(v,'coefficient',1000));
+  curve={type:'polynomial',coefficients,label:polynomialLabel(coefficients)};
+ }else{
+  if(!['sin','cos'].includes(s.curve))fail('Expected sin, cos or ascending coefficients');
+  curve={type:s.curve,amplitude:1,frequency:1,phase:0,offset:0,label:'f(x) = '+s.curve+' x'};
+ }
+ const domain=range(s.domain===undefined?(curve.type==='polynomial'?[-2,2]:[-Math.PI,Math.PI]):s.domain,'domain');
+ const [min,max]=domain,[lo,hi]=bounds(curve,domain);
+ const dx=(max-min)*.08,dy=Math.max((hi-lo)*.15,dx);
+ const xs=Array.isArray(s.at)?array(s.at,2,2,'secant coordinates'):[s.at];
+ const points=xs.map((initial,i)=>({id:i?'Q':'P',x:{min,max,initial}}));
+ const constructions=[{type:'tangent',at:'P'}];
+ const readouts=[{kind:'x',point:'P',label:'x'},{kind:'slope',point:'P',label:'f′(x)'}];
+ if(points.length===2){
+  constructions.push({type:'secant',from:'P',to:'Q'});
+  readouts.push({kind:'secantSlope',construction:1,label:'m(PQ)'});
+ }
+ if(normal)constructions.push({type:'normal',at:'P',color:'tertiary'});
+ return {id,title:s.title===undefined?curve.label:s.title,curve,
+  viewport:{x:[min-dx,max+dx],y:[lo-dy,hi+dy]},points,constructions,readouts};
+}
 function validateCurveStudy(s,profile){
+ if(Object.hasOwn(s,'at'))s=shortCurve(s);
  record(s,['id','title','curve','viewport','points','constructions','readouts','presets'],'curve study');const id=identifier(s.id),title=label(s.title,'title',100);
  record(s.viewport,['x','y'],'viewport');const viewport={x:range(s.viewport.x,'x range'),y:range(s.viewport.y,'y range')};
  const c=record(s.curve,['type','coefficients','amplitude','frequency','phase','offset','label','color'],'curve');

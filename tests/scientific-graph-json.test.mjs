@@ -47,3 +47,27 @@ test('reject malformed or ambiguous drawings before export',()=>{
     assert.throws(()=>graphFromSpec({...spec,...change}),JSON.stringify(change));
   }
 });
+
+test('dense topology connects exactly neighboring layers',()=>{
+  const input=JSON.parse(readFileSync('examples/scientific/dense.json','utf8'));
+  const graph=graphFromSpec(input);
+  assert.equal(graph.edges.length,20);
+  for(const node of graph.nodes){
+    const i=input.layers.findIndex(layer=>layer.includes(node.id));
+    assert.deepEqual(graph.edges.filter(e=>e.from===node.id).map(e=>e.to),input.layers[i+1]??[]);
+  }
+  assert.deepEqual(checkLabels(renderGraph(graph).scene).issues,[]);
+});
+
+test('parity machine retains the initial and accepting states and all four transitions',()=>{
+  const input=JSON.parse(readFileSync('examples/scientific/parity.json','utf8'));
+  const graph=graphFromSpec(input);
+  assert.deepEqual(graph.nodes.filter(n=>n.initial).map(n=>n.id),['E']);
+  assert.deepEqual(graph.nodes.filter(n=>n.final).map(n=>n.id),['E']);
+  for(const {from,to,label} of graph.edges)assert.equal(from===to,label==='0');
+  assert.equal(graph.edges.length,4);
+  assert.deepEqual(checkLabels(renderGraph(graph).scene).issues,[]);
+  for(const change of [{initial:'Z'},{final:['O','Z']},{final:'E'},{final:['E','E']}]){
+    assert.throws(()=>graphFromSpec({...input,...change}));
+  }
+});

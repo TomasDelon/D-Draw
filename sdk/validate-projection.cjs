@@ -4,7 +4,23 @@ function record(o,keys,name){check(o&&Object.getPrototypeOf(o)===Object.prototyp
 function number(v){check(typeof v==='number'&&Number.isFinite(v)&&Math.abs(v)<=100,'Invalid coordinate');return v}
 function range(v){check(Array.isArray(v)&&v.length===2,'Invalid range');const [a,b]=v.map(number);check(b-a>=.001,'Expected increasing range');return [a,b]}
 function name(s,n,max=80){check(typeof s==='string'&&s.trim()&&s.length<=max&&!/[\x00-\x1f]/.test(s),'Invalid '+n);return s}
+// A line has no preferred orientation. Use its representative in [-π/2, π/2].
+function shortProjection(s){
+ record(s,['id','title','vector','onto'],'compact projection');
+ for(const pair of [s.vector,s.onto]){
+  check(Array.isArray(pair)&&pair.length===2&&Number.isFinite(pair[0])&&Number.isFinite(pair[1]),'Expected a pair of finite coordinates');
+ }
+ const [x,y]=s.onto;
+ check(x!==0||y!==0,'A zero vector cannot define the projection line');
+ const angle=x===0?Math.PI/2:Math.atan(y/x);
+ const [a,b]=s.vector.map(v=>Math.max(1,Math.abs(v)*1.2));
+ const r=Math.hypot(a,b);
+ return {id:s.id===undefined?'projection-study':s.id,title:s.title===undefined?'Orthogonal projection':s.title,
+  viewport:{x:[-r,r],y:[-r,r]},vector:{x:[-a,a],y:[-b,b],initial:s.vector},
+  direction:{range:[-Math.PI/2,Math.PI/2],initial:angle,snap:[0]}};
+}
 function validateProjection(s){
+ if(Array.isArray(s?.vector))s=shortProjection(s);
  record(s,['id','title','viewport','vector','direction','readouts','presets'],'projection spec');
  check(typeof s.id==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,47}$/.test(s.id)&&!['constructor','prototype'].includes(s.id),'Invalid ID');
  const title=name(s.title,'title');record(s.viewport,['x','y'],'viewport');const viewport={x:range(s.viewport.x),y:range(s.viewport.y)};

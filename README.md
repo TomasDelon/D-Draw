@@ -10,6 +10,21 @@ D Draw keeps the existing package and command names during the beta. From `sdk/`
 - **Browser** — open the compiled SVG as a document, or embed it with [mountDiagram](sdk/host.mjs). An image tag displays the static poster. Compile in Node and reuse the artifact offline.
 - **MCP-only client** — point its stdio launcher at `node` with the absolute path to `server.mjs` as its argument. Call `render_interactive` with `{"id":"vector"}` and optionally `"theme":"dark"`. The tool schema lists the registered IDs. Save the returned SVG resource as a document. The resource is marked for the user, but clients may still forward the entire SVG to the model. This adapter returns no revision manifest. The existing `render_diagram` uses a separate static catalog.
 
+## Short inputs
+
+From the checkout use Node 20+ and a [compact JSON description](sdk/skills/math-diagrams/references/compact.md). The root CLI writes to `output/` by default, replacing files of the same name. Change the destination with `--out directory`. Use `--dark` for the dark palette.
+
+```sh
+node cli.mjs sdk/examples/vector-short.json
+node cli.mjs sdk/examples/parabola-short.json
+node cli.mjs sdk/examples/section-short.json
+node cli.mjs sdk/examples/oscillator.json --gif
+node cli.mjs examples/scientific/dense.json
+node cli.mjs examples/scientific/parity.json
+```
+
+The first four inputs also work as interactive SDK revisions. GIF export requires FFmpeg with librsvg. Static graphs use the checkout and Python 3. The MCP interactive tool still accepts only registered recipe IDs.
+
 ## Earlier examples
 
 Start in `sdk/` to create a single interactive SVG, use a design profile, or build the offline gallery with `npm run gallery`. The material below documents earlier work.

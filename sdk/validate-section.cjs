@@ -3,6 +3,10 @@ function validateSphereSection(s,profile){
  const check=(c,m)=>{if(!c)throw TypeError(m)};
  const rec=(o,keys)=>check(o&&Object.getPrototypeOf(o)===Object.prototype&&Object.keys(o).every(k=>keys.includes(k)),'Unknown sphere section field');
  const n=v=>{check(typeof v==='number'&&Number.isFinite(v),'Expected finite number');return v};
+ if(typeof s.height==='number'){
+  const radius=n(s.radius??1);
+  s={id:'sphere-study',title:'Sphere section',...s,height:{range:[-radius,radius],initial:s.height,snap:[0]}};
+ }
  rec(s,['id','title','radius','height','camera','readouts','presets']);check(typeof s.id==='string'&&/^[A-Za-z][A-Za-z0-9_-]{0,47}$/.test(s.id)&&!['constructor','prototype'].includes(s.id),'Invalid ID');
  check(typeof s.title==='string'&&s.title.trim()&&s.title.length<=100&&!/[\x00-\x1f]/.test(s.title),'Invalid title');
  const R=n(s.radius??1);check(R>=.05&&R<=100,'Sphere radius must be .05–100');rec(s.height,['range','initial','snap']);

@@ -5,21 +5,28 @@ import {prepareDirect,acceptDirect} from './sdk/generation.cjs';
 
 export function graphFromSpec(spec){
   if(spec?.kind!=='graph') throw TypeError('Expected kind "graph"');
-  const {id='graph',title,layers,direction,edges}=spec;
-  const unknown=Object.keys(spec).find(k=>!['kind','id','title','layers','direction','edges'].includes(k));
+  const {id='graph',title,layers,direction,initial,final=[]}=spec;
+  const unknown=Object.keys(spec).find(k=>!['kind','id','title','layers','direction','edges','initial','final'].includes(k));
   if(unknown) throw TypeError('Unknown graph field: '+unknown);
   const positions=layerPositions(layers,{direction});
+  const known=id=>typeof id==='string'&&Object.hasOwn(positions,id);
+  if(initial!==undefined&&!known(initial))throw TypeError('Expected an existing initial state');
+  if(!Array.isArray(final)||!final.every(known)||new Set(final).size!==final.length)
+    throw TypeError('Expected a list of distinct accepting states');
   const nodes=layers.flat().map(id=>{
     if(!/^[A-Za-z0-9]{1,3}$/.test(id)) throw TypeError('Use short alphanumeric node labels (1–3 characters)');
-    return {id,label:id,at:positions[id]};
+    return {id,label:id,at:positions[id],initial:id===initial,final:final.includes(id)};
   });
+  const edges=spec.edges==='dense'
+    ?layers.slice(1).flatMap((layer,i)=>layers[i].flatMap(a=>layer.map(b=>[a,b])))
+    :spec.edges;
   if(!Array.isArray(edges)||edges.length>256) throw TypeError('Expected up to 256 edges');
   const seen=new Set();
   const links=edges.map((pair,i)=>{
     if(!Array.isArray(pair)||![2,3].includes(pair.length)) throw TypeError('Expected [from,to,label?] at edges['+i+']');
     const [from,to,label='']=pair;
     for(const key of [from,to]){
-      if(typeof key!=='string'||!Object.hasOwn(positions,key)) throw RangeError('Unknown endpoint at edges['+i+']');
+      if(!known(key)) throw RangeError('Unknown endpoint at edges['+i+']');
     }
     if(typeof label!=='string') throw TypeError('Expected a string label at edges['+i+']');
     const edgeId=from+'-'+to;
