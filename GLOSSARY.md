@@ -25,3 +25,5 @@ Scientific illustrations built from a mathematical description, with an appearan
 **Trajectory** — The path a point follows during planned motion. A trace draws that path on the figure.
 
 **Sample** — The calculated state of a study at one instant. A frame is a static rendering of that state.
+
+**Motion lock** — A rule that keeps interactive controls on the same trajectory as playback. All moving inputs use a shared phase. Inputs without a track stay fixed. A trace only draws a path.

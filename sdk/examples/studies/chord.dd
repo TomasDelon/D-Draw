@@ -8,3 +8,4 @@ segment(O,M).secondary
 right(O,M,A).secondary
 labels(O,A,B)
 swing(B,114)
+lock()

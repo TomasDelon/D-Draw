@@ -5,3 +5,4 @@ segment(O,P).primary
 circle(P,.12).tertiary.fill
 swing(P,50)
 time(3)
+lock()

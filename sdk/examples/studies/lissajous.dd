@@ -3,3 +3,4 @@ trace(P).secondary
 circle(P,.085).tertiary.fill
 wave(P,3,2,2,3)
 time(8)
+lock()

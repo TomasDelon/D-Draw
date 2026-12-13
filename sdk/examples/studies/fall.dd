@@ -5,3 +5,4 @@ line(A,B)
 circle(P,.15).secondary.fill
 flight(P,0,.15,3)
 time(4)
+lock()

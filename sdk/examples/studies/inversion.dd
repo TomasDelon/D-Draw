@@ -8,3 +8,4 @@ segment(O,Q).secondary
 labels(O,P,Q)
 view(-4,4,-4,4)
 move(P,3,1.2)
+lock()

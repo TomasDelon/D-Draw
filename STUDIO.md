@@ -20,6 +20,12 @@ M=mid(A,B).below.tertiary;labels(M)
 
 Use **Save editable SVG** to keep the source and settings in the file. Open it again with **Open file**. Use **Plain SVG** for a reader who should not receive your source or comments. Reader gestures are temporary. Keep a .dd file to retain your source when the tab closes.
 
+## Constrained dragging
+
+Choose Elliptic orbit geometry. Drag the point toward either focus. It must stay on the ellipse. The last line, `lock()`, couples manual motion to the animation. Remove that line to explore the full drag box. For a secant with synchronized endpoints, try Even function chords. Moving either endpoint moves the other one.
+
+Earlier editable files preserve their original behavior. To upgrade a construction or curve with planned motion, open a copy, append `lock()` after its motion commands, and save a new editable SVG. Keep the prior file for rollback.
+
 ## For an AI or a terminal
 
 Give the agent the SDK folder with its [skill](sdk/skills/math-diagrams/SKILL.md) and [language guide](sdk/skills/math-diagrams/references/drawings.md). Ask it to read the source, make a small change, verify the result and retain the original. The examples below run from the collection root with Node 20 or later.

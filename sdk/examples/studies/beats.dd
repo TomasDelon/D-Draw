@@ -5,3 +5,4 @@ segment(P,Q).dash
 wave(P,2,2,3,4)
 time(10)
 fit()
+lock()

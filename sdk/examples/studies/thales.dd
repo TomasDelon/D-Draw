@@ -7,3 +7,4 @@ polygon(A,P,B).fill
 right(A,P,B).tertiary
 labels(A,B,P)
 swing(P,116)
+lock()

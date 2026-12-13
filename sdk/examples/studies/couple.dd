@@ -8,3 +8,4 @@ vector(Q,B).secondary
 segment(P,Q).dash
 swing(P,90)
 fit()
+lock()

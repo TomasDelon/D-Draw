@@ -78,16 +78,18 @@ function generateWith(input,options,generatePart){
    if(c.mode==='compiled')throw TypeError('Use auto or hybrid mode for a composition');
    return require('./composition.cjs').buildComposition(input,options,generatePart);
   }
+  let lockedTracks;
   const compact=isDrawing(input);
   if(compact){
    if(options.preset!==undefined||options.variant!==undefined)throw TypeError('Drawing expressions have no preset or variant');
    const drawing=require('./drawing.cjs').expandDrawing(input);
    if(c.format==='animated-svg')return require('./motion.cjs').animateDrawing(drawing,c);
+   if(drawing.locked)lockedTracks=drawing.tracks;
    input=drawing.spec;
   }
   const {renderDiagram}=compiler();
   if(typeof input==='string'&&!registeredIds().has(input))throw RangeError('Unknown registered diagram: '+input);
-  const artifact=renderDiagram(input,{drawing:compact,profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
+  const artifact=renderDiagram(input,{lockedTracks,drawing:compact,profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
   return {...artifact,status:'ready',mode:'compiled',theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution};
  }catch(error){
   if(c.mode!=='auto'||!(error instanceof UnsupportedCapabilityError))throw error;

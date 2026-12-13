@@ -8,3 +8,4 @@ segment(P,H).dash
 segment(O,H).secondary
 right(O,H,P)
 swing(P,60)
+lock()

@@ -83,3 +83,10 @@ assert.match(still('cut(horn(1),.999).radius'),/data-point/);
 const longName=still('A=(0,-2).hide;B=(0,2).hide;Center=mid(A,B);segment(A,B);names()');
 assert.ok(Math.abs(Number(longName.match(/<text .*?translate\(([^ ]+)/)[1])-320)>=45);
 console.log('PASS stable edges, full-domain framing, hidden points and subpixel horn tips');
+const orbit='P=drag(2,0,-2,2,-1,1);ellipse(P,2,1);trace(P)';
+assert.equal(still(orbit),still(orbit+';lock()'));
+const animate=s=>generateDiagram(s,{format:'animated-svg'}).svg;
+assert.equal(animate(orbit),animate(orbit+';lock()'));
+for(const input of ['lock()',orbit+';lock(P)',orbit+';lock();lock()','project(3,4,1,0);move(direction,55);lock()','P=drag(0,0).hide;B=drag(1,1);move(P,1,1);lock()'])
+ assert.throws(()=>expandDrawing(input),/lock/);
+console.log('PASS lock syntax and identical static and script-free output');

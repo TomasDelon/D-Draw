@@ -1,3 +1,4 @@
 secant(sin,-2,2)
 move(P,-.1)
 move(Q,.1)
+lock()

@@ -9,3 +9,4 @@ vector(A,P)
 vector(B,Q).secondary
 move(P,-3,.5)
 fit()
+lock()

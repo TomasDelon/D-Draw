@@ -68,7 +68,7 @@ function expandDrawing(source){
  check(typeof source==='string'&&source.length<=8192,'Drawing source must be at most 8192 characters');
  const points=[],shapes=[],readouts=[],tracks=[],traces=[],by=new Map();
  const names=new Set();
- let fit=false,spec,viewport,seconds=6,coordinates='geometry',count=0,internal=0;
+ let locked=false,fit=false,spec,viewport,seconds=6,coordinates='geometry',count=0,internal=0;
  const ref=id=>{check(by.has(id),'Unknown point '+id+' (define it first)');return id};
  function fixed(id){
   const n=by.get(ref(id));
@@ -173,6 +173,12 @@ function expandDrawing(source){
    }
    tracks.push({id:a,op,values});return;
   }
+  if(!id&&op==='lock'){
+   arity(c,0);
+   check(!locked&&!mods.length,'Use lock() once without modifiers');
+   check(tracks.length&&spec?.kind!=='projection','Put lock() after construction or curve motion');
+   locked=true;return;
+  }
   if(!id&&op==='time'){
    arity(c,1);seconds=number(a);check(!mods.length&&seconds>=.5&&seconds<=30,'Use time(seconds) from 0.5 to 30');return;
   }
@@ -234,7 +240,12 @@ function expandDrawing(source){
   spec={kind:'construction',id:'drawing',title:'Geometric construction',coordinates,points,shapes,readouts,
    viewport:viewport||autoView(points,shapes,coordinates)};
  }
- const drawing={spec,tracks,seconds};
+ if(locked&&spec.kind==='construction'){
+  const tracked=new Set(tracks.map(t=>t.id));
+  check(points.some(p=>p.visible!==false&&(tracked.has(p.id)||p.draggable&&tracked.has(p.point))),
+   'lock() requires a visible tracked handle');
+ }
+ const drawing={spec,tracks,seconds,...(locked?{locked:true}:{})};
  prepareTracks(drawing,traces);
  if(fit||names.size)require('./layout-drawing.cjs').layout(drawing,names,fit,autoView);
  return drawing;

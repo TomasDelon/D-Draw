@@ -5,3 +5,4 @@ trace(P)
 trace(Q).secondary
 segment(P,Q)
 swing(P,50)
+lock()

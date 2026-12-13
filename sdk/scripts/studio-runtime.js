@@ -51,10 +51,16 @@ const dd=(()=>{
    const poster=nodes.map(node).join('')+formulaPoster(rows,640,360,design.colors,17,design);
    const [start,end]=programs[spec.traces?'trace':kind];
    const program=kind==='construction'&&!spec.stableLabels?__load('sdk/layout-drawing.cjs').legacyProgram(start):start;
-   const script=format==='interactive-svg'?program+json(spec)+end:'';
+   let suffix=end;
+   if(drawing.locked&&format==='interactive-svg'){
+    const marker='\n;\nfunction quantityRanges';
+    if(!end.includes(marker))throw Error('Missing study program boundary');
+    suffix=end.replace(marker,()=>__load('sdk/path-lock.cjs').lockProgram(kind,drawing.tracks)+marker);
+   }
+   const script=format==='interactive-svg'?program+json(spec)+suffix:'';
    svg=header+poster+'</g>'+script+'</svg>';
   }
-  return {svg,observations,id:spec.id,warnings:spec.warnings||[]};
+  return {svg,observations,id:spec.id,locked:!!drawing.locked,warnings:spec.warnings||[]};
  }
  const {fields,embed,unpack,binary,bytes,compressedBoot,maxBytes}=__load('sdk/drawing-document.cjs');
  async function hash(text){
@@ -69,11 +75,11 @@ const dd=(()=>{
   return embed({...manifest,revisionId},svg);
  }
  async function compile(input,format,theme,parentRevisionId=null){
-  const {svg,id,warnings=[]}=render(input,format,theme);
+  const {svg,id,locked=false,warnings=[]}=render(input,format,theme);
   const options={format,theme,mode:'compiled'};
   if(!input.startsWith('cut(')&&format==='interactive-svg')options.compress=false;
   const portable=globalThis.crypto?.subtle?await share(svg,id,{input,options},parentRevisionId):null;
-  return {svg,options,warnings,portable};
+  return {svg,options,warnings,portable,locked};
  }
  // Browsers need not reproduce Node's exact gzip encoding. Verify the wrapper
  // and compare decompressed bytes with the compiler-owned program, never run it.

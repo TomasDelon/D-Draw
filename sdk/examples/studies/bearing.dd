@@ -5,3 +5,4 @@ vector(O,P)
 vector(O,Q).secondary
 axes()
 swing(P,-100)
+lock()

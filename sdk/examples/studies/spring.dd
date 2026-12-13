@@ -6,3 +6,4 @@ circle(P,.14).fill
 circle(Q,.14).secondary.fill
 move(P,.7,0)
 fit()
+lock()
