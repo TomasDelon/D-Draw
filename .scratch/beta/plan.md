@@ -1,6 +1,6 @@
 # D Draw beta delivery plan
 
-Current milestone: [AI Authoring and Geometric Language 2.0](../v2/spec.md) approved. Proceed autonomously to one consolidated review. Preserve RC2.
+The [AI Authoring and Geometric Language 2.0](../v2/spec.md) implementation and verification are complete. [RC1 evidence and limits](../v2/report.md) await one local beta decision. RC2 of the previous milestone is preserved. No publication is authorized.
 
 ## 1. Authoring direction
 

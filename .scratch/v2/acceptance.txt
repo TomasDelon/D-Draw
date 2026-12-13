@@ -36,3 +36,8 @@ PASS 57 original trial inputs and corrections on the reviewed build
 ℹ skipped 0
 ℹ todo 0
 ℹ duration_ms 36068.127002
+chromium 41/41 theme checks passed
+firefox 41/41 theme checks passed
+webkit 41/41 theme checks passed
+Verified SDK SHA-256 a03c7392e43f1687833c8a3aa1d87b982266f616651e576121f9dc4177d5f258
+PASS offline source rebuild and archive match
