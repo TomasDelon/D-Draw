@@ -55,3 +55,17 @@ N=12; V=repeat(N,point(1,0),pi/3,1.18); S=path(V); show(S)
 `polygon(pattern)` connects the points in order and closes the last edge. Generate its vertices with a step of `2*pi/N` and count `N` so the final copy does not repeat the first. `path(pattern)` connects the points in order and leaves the ends open. Scenes made from points and paths in the xy plane start face-on.
 
 Repeat counts range from 1 to 64. Nested patterns share a budget of 256 expanded vertices, and the total shown geometry from points and paths is also limited to 256 vertices.
+
+### Double cone
+
+The SDK helper `classifyConeSection([a,b,c,d])` classifies the intersection of the infinite double cone x²+y²=z² with ax+by+cz=d. It returns circle, ellipse, hyperbola, parabola, point, line or intersecting-lines. A normalized slope difference within eight machine epsilons counts as parallel to a generator. Only d=0 counts as passing through the apex.
+
+For the plane z=x+1, the section satisfies y²=2x+1. Show its bounded arc with the existing equation language.
+
+```text
+K=surface(v*cos(u),v*sin(u),v,0,2*pi,-3,3).translucent
+C=curve3((t^2-1)/2,t,(t^2+1)/2,-2,2)
+show(K,C)
+```
+
+The helper reports the conic type. The author supplies the parameterization and finite bounds. A draggable cone plane is still outside the cut command.
