@@ -15,7 +15,9 @@ const delta=(a,b)=>{
  return tokens(a.slice(l,a.length-r))+tokens(b.slice(l,b.length-r));
 };
 const rows=[],traffic={};
-for(const arm of ['reference','candidate']){
+const solo=process.argv.includes('--candidate-only');
+const arms=solo?['candidate']:['reference','candidate'];
+for(const arm of arms){
  for(const model of ['sol','terra']){
   const dir=path.join(out,'grading',arm,model);
   const {costs,records}=read(path.join(dir,'evidence.json'));
@@ -52,18 +54,26 @@ for(const arm of ['reference','candidate']){
   }
  }
 }
-assert.equal(rows.length,360);
+assert.equal(rows.length,180*arms.length);
 const summary=[];
 for(const cohort of ['core','transfer'])for(const stage of ['first','final','edit']){
  const set=rows.filter(r=>r.cohort===cohort&&r.stage===stage);
  const item={cohort,stage};
- for(const arm of ['reference','candidate']){
+ for(const arm of arms){
   const group=set.filter(r=>r.arm===arm);
+  assert.equal(group.length,cohort==='core'?40:20);
+  assert.equal(new Set(group.map(r=>r.id)).size,group.length);
   const count=fn=>group.filter(fn).length;
+  const reviewed=r=>r.rendered&&r.math==='pass'&&r.behavior==='pass'&&r.visual==='machine-pass';
+  const parent=r=>rows.find(p=>p.arm===arm&&p.stage==='final'&&p.id===r.id);
   item[arm]={n:group.length,omitted:count(r=>r.omitted),compiled:count(r=>r.compiled),rendered:count(r=>r.rendered),gifSizeFailures:count(r=>r.gifSizeFailure),
    math:count(r=>r.math==='pass'),behavior:count(r=>r.behavior==='pass'),machineVisual:count(r=>r.visual==='machine-pass'),humanVisual:count(r=>r.visual==='human-pass'),
+   mathAndBehavior:count(r=>r.rendered&&r.math==='pass'&&r.behavior==='pass'),
+   allMachine:count(reviewed),uncheckedVisual:count(r=>r.visual==='unchecked'),
+   allMachineWithParent:count(r=>reviewed(r)&&(stage!=='edit'||reviewed(parent(r)))),
    complete:count(r=>r.complete),medianSourceTokens:median(group.filter(r=>r.tokens).map(r=>r.tokens))};
  }
+ if(solo){summary.push(item);continue}
  const changes=[],ratios=[];
  for(const a of set.filter(r=>r.arm==='reference')){
   const b=set.find(r=>r.arm==='candidate'&&r.id===a.id);
@@ -78,6 +88,11 @@ for(const cohort of ['core','transfer'])for(const stage of ['first','final','edi
  item.pairedRender={gained:changes.filter(x=>x>0).length,lost:changes.filter(x=>x<0).length,mean,interval:[intervals[124],intervals[4874]]};
  if(stage==='edit')item.matchedRenderedEdits={n:ratios.length,reference:median(ratios.map(a=>a[0])),candidate:median(ratios.map(a=>a[1]))};
  summary.push(item);
+}
+if(solo){
+ fs.writeFileSync(path.join(out,'candidate-scores.json'),JSON.stringify({traffic,summary},null,2));
+ for(const {cohort,stage,candidate:c} of summary)console.log(cohort,stage,c.n,c.rendered,c.math,c.behavior,c.machineVisual,c.uncheckedVisual,c.allMachine,c.allMachineWithParent);
+ process.exit(0);
 }
 fs.writeFileSync(path.join(out,'qualification-private.json'),JSON.stringify(rows,null,2));
 fs.writeFileSync(path.join(out,'qualification.json'),JSON.stringify({traffic,summary},null,2));
