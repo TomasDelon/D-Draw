@@ -37,6 +37,27 @@ function patch(manifest,[action,value,replacement]){
 }
 function runDrawingCommand(cmd,args){
  const [first,second,third,fourth]=args;
+ if(cmd==='check'&&args.length>=2&&args.length<=3){
+  const source=first.endsWith('.svg')?getRevision(first).source.input:input(first);
+  const rules=second.endsWith('.json')?read(second):JSON.parse(second);
+  const result=require('./invariants.cjs').checkDrawing(source,rules,{samples:third===undefined?undefined:Number(third)});
+  if(!result.ok)process.exitCode=1;
+  return console.log(JSON.stringify(result));
+ }
+ if(cmd==='inspect'&&args.length>=1&&args.length<=2){
+  const source=first.endsWith('.svg')?getRevision(first).source.input:input(first);
+  return console.log(JSON.stringify(require('./intent.cjs').inspectDrawing(source,{target:second})));
+ }
+ if((cmd==='patch'||cmd==='undo')&&args.length===3){
+  const current=getRevision(first);
+  const intent=require('./intent.cjs');
+  const result=cmd==='patch'?intent.reviseDrawing(current,third.endsWith('.json')?read(third):JSON.parse(third),current.revisionId):
+   intent.undoDrawing(current,getRevision(second));
+  const output=cmd==='patch'?second:third;
+  if(!output.endsWith('.svg'))throw Error('Use an .svg output');
+  writeNew(output,require('./revision.cjs').shareRevision(result.manifest,result.artifact));
+  return console.log(output);
+ }
  if(cmd==='source'&&args.length===1)return console.log(getRevision(first).source.input);
  if(cmd==='studies'&&args.length===2&&first==='--best')
   return console.log(JSON.stringify(require('./studies.cjs').bestStudy(second)));
@@ -77,7 +98,7 @@ async function exportGif(args){
  const sampler=require('./motion.cjs').drawingSampler(input(first));
  if(!sampler.moving)throw Error('GIF requires motion');
  const {encodeFrames}=await import('./encode.mjs');
- const bytes=await encodeFrames(t=>sampler.sample(t).svg,{format:'gif',seconds:sampler.seconds,width:Number(width),fps:Number(fps)});
+ const bytes=await encodeFrames(t=>sampler.sample(t).svg,{format:'gif',loop:sampler.loop,seconds:sampler.seconds,width:Number(width),fps:Number(fps)});
  writeNew(output,bytes);
  console.log(output);
 }

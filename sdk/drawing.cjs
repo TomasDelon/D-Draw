@@ -64,6 +64,7 @@ function study(command){
  return {kind:'curve',curve,at:op==='secant'?args.slice(1).map(number):number(args[1]),...(op==='normal'?{normal:true}:{})};
 }
 
+function expandDefinitions(source){return require('./definitions.cjs')(source,parseStatement)}
 function expandDrawing(source,classic=false){
  const figure=require('./figure.cjs').parseFigure(source);
  if(figure)return classic?{...figure,classic}:figure;
@@ -332,7 +333,7 @@ function expandDrawing(source,classic=false){
    default:fail('Unknown drawing command '+op);
   }
  }
- for(const [index,line] of source.split(/\r?\n/).entries()){
+ for(const [index,line] of expandDefinitions(source).split(/\r?\n/).entries()){
   for(const raw of line.split('#')[0].split(';')){
    if(!raw.trim())continue;
    try{
@@ -397,4 +398,4 @@ function autoView(points,shapes,coordinates,plots=[]){
  };
  return {x:axis(0),y:axis(1)};
 }
-module.exports={expandDrawing};
+module.exports={expandDrawing,expandDefinitions};

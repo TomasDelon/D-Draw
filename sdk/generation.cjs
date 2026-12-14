@@ -135,4 +135,5 @@ Object.defineProperty(module.exports,'priorBranches',{value:(input,options)=>gen
 Object.defineProperty(module.exports,'priorLayout',{value:(input,options)=>generateWith(input,options,generateDiagram,'layout')});
 Object.defineProperty(module.exports,'legacyOutput',{value:(input,options)=>generateWith(input,options,generateDiagram,true)});
 if(!isMainThread&&workerData?.generationPool)parentPort.on('message',({index,input,options})=>{try{parentPort.postMessage({index,result:generateDiagram(input,options)})}catch(e){parentPort.postMessage({index,error:e.message})}});
+Object.defineProperty(module.exports,'previousHandles',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,'handles')});
 Object.defineProperty(module.exports,'previousCanvas',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,true)});

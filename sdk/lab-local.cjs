@@ -166,6 +166,7 @@ module.exports = function local(source, api) {
       }
       return {
         svg,
+        handles: p ? [{action:'point',at:p,hit:20,writes:['parameter'],domain:[lo,hi],branch:'nearest'}] : [],
         observations: { parameter, point: finite(point) ? point : null, tangent, normal, binormal,
           curvature: normal ? curvature : curvature === null ? null : 0, circleCenter, circleRadius, diagnostic }
       };
@@ -444,6 +445,11 @@ module.exports = function local(source, api) {
       svg += circle(...d, 6, gold, 1.4) + dot(...d, ink, 2.7);
       const coordinatesText = '(' + xy([u, v]) + ')';
       svg += label(579, 175, boundary.length ? coordinatesText + ' · boundary' : coordinatesText, ink);
+      if (!api.legacy && boundary.length && stage===2) {
+        const bounds='['+print(uMin)+', '+print(uMax)+'] × ['+print(vMin)+', '+print(vMax)+']';
+        svg+=label(578,321,bounds,ink);
+        if(sectionSides==='forward'||sectionSides==='backward')svg+=label(578,342,sectionSides==='forward'?'s ≥ 0':'s ≤ 0',purple);
+      }
       if (stage === 1 && gradient) {
         svg += label(579, 222, '∇f = (' + xy(gradient) + ')', gold);
         if (steepestDirection) svg += label(579, 246, 'Steepest ascent', gold);
@@ -475,6 +481,7 @@ module.exports = function local(source, api) {
       }
       return {
         svg,
+        handles: [p && {action:'point',at:p,hit:20,writes:['u','v'],domain,branch:'local'}, {action:'domain',at:d,hit:12,writes:['u','v'],domain}, stage===2 && gradient && {action:'direction',at:directionHandle(u,v,angle),hit:12,writes:['angle']}].filter(Boolean),
         observations: { u, v, point: finite(point) ? point : null, domain, boundary, stage,
           partialU, partialV, normal, gradient, steepestDirection, steepestSlope: steepness,
           direction, directionalSlope, sectionSides, diagnostic }

@@ -1,0 +1,647 @@
+#!/usr/bin/env node
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const Module = require('node:module');
+
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8').trim();
+const source = name => read('checks/parity-sources/' + name + '.dd');
+const example = name => read('sdk/examples/studies/' + name + '.dd');
+const tau = 2 * Math.PI;
+const {sin, cos, hypot, sqrt, PI} = Math;
+const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
+const minus = (a, b) => a.map((v, i) => v - b[i]);
+const norm = v => v.map(x => x / hypot(...v));
+
+function near(actual, expected, tolerance = 1e-8) {
+  assert.ok(Number.isFinite(actual) && Math.abs(actual - expected) <= tolerance,
+    `Expected ${expected} ± ${tolerance}, got ${actual}`);
+}
+
+function vector(actual, expected, tolerance) {
+  assert.equal(actual.length, expected.length);
+  actual.forEach((v, i) => near(v, expected[i], tolerance));
+}
+
+const migrations = new Map();
+function entry(id, status, reason, cases, verify, animated = true) {
+  assert.ok(!migrations.has(id), id);
+  migrations.set(id, {status, reason, cases, verify, animated});
+}
+
+entry('trefoil', 'partial', 'All three top-view crossing pairs and depth order agree. The original tube and its occlusion remain in gallery.', [
+  [source('trefoil'), 1], [source('trefoil').replace('r=1', 'r=.6'), .6]
+], (observe, input, r, parameterization) => {
+  const curve = parameterization(observe(0).geometry.objects[0]);
+  vector(curve(0), curve(tau));
+  for (let k = 0; k < 3; k++) {
+    const t = PI / 6 + k * PI / 3;
+    const a = curve(t), b = curve(t + PI);
+    vector(a.slice(0, 2), b.slice(0, 2));
+    near(hypot(...a.slice(0, 2)), 2);
+    near(a[2] - b[2], 2 * r * (-1) ** k);
+  }
+});
+
+entry('mobius', 'verified', 'The strip reverses across its seam and its single boundary closes after two turns.', [
+  [source('mobius'), 1], [source('mobius').replace('w=1', 'w=.65'), .65]
+], (observe, input, width, parameterization) => {
+  const [surface, edge] = observe(0).geometry.objects.map(parameterization);
+  for (const v of [-width, -.25, 0, .25, width]) vector(surface(0, v), surface(tau, -v));
+  for (const t of [0, .75, 4, tau]) {
+    vector(edge(t), surface(t, width));
+    vector(edge(t + tau), surface(t, -width));
+  }
+  near(hypot(...minus(edge(0), edge(tau))), 2 * width);
+  vector(edge(0), edge(2 * tau));
+});
+
+entry('torus-cycles', 'verified', 'The held angles produce independent closed meridian and longitude circles.', [
+  ['torus(2,.7).u(.85).v(0)', [2, .7, .85]], ['torus(3,.45).u(.4).v(0)', [3, .45, .4]]
+], (observe, input, [major, minor, angle], parameterization) => {
+  const geometry = observe(0).geometry;
+  assert.deepEqual(geometry.lines, [['u', angle], ['v', 0]]);
+  const p = parameterization(geometry);
+  vector(p(angle, 0), p(angle, tau));
+  vector(p(0, 0), p(tau, 0));
+  const center = [major * cos(angle), major * sin(angle), 0];
+  for (const t of [0, .73, PI, 4.7]) {
+    near(hypot(...minus(p(angle, t), center)), minor);
+    near(dot(p(angle, t), [-sin(angle), cos(angle), 0]), 0);
+    near(hypot(...p(t, 0)), major + minor);
+    near(p(t, 0)[2], 0);
+  }
+});
+
+entry('sphere-geodesic', 'partial', 'The exact great-circle locus is present. The original two marked points and geodesic labeling are absent.', [
+  [1,.65], [2,1.3]
+].map(([r,k]) => [
+  `r=${r}; k=${k}; S=sphere(r); G=curve3(r*cos(t),r*sin(t)/sqrt(1+k^2),r*k*sin(t)/sqrt(1+k^2)); show(S,G)`,[r,k]
+]), (observe, input, [radius,k], parameterization) => {
+  const [,circle] = observe(0).geometry.objects.map(parameterization);
+  vector(circle(0),circle(tau));
+  vector(circle(0),[radius,0,0]);
+  for (const t of [.2,PI/2,PI,4.7]) {
+    const p=circle(t);
+    near(hypot(...p),radius);
+    near(dot(p,[0,-k,1]),0);
+  }
+});
+
+entry('frenet', 'verified', 'Helix position, all three frame vectors and curvature agree at two phases and pitches.', [
+  ['frenet(cos(t),sin(t),.28*t,-pi,pi,.38)', .28],
+  ['frenet(cos(t),sin(t),.55*t,-pi,pi,.8)', .55]
+], (observe, input, pitch) => {
+  for (const phase of [0, .31]) {
+    const a = observe(phase), t = a.parameter;
+    vector(a.point, [cos(t), sin(t), pitch*t]);
+    vector(a.tangent, norm([-sin(t), cos(t), pitch]), 1e-6);
+    vector(a.normal, [-cos(t), -sin(t), 0], 1e-6);
+    vector(a.binormal, norm([pitch*sin(t), -pitch*cos(t), 1]), 1e-6);
+    near(a.curvature, 1/(1+pitch**2), 1e-6);
+  }
+});
+
+entry('tangent-plane', 'verified', 'Gradient, partials and unit normal follow the selected point on the paraboloid.', [
+  ['tangentPlane((x^2+y^2)/2,-2,2,-2,2,.7,-.3,45,2)', [.7,-.3]],
+  ['tangentPlane((x^2+y^2)/2,-2,2,-2,2,-.4,1.1,45,2)', [-.4,1.1]]
+], (observe, input, [x,y]) => {
+  const a = observe(0);
+  vector(a.point, [x, y, (x*x+y*y)/2]);
+  vector(a.partialU, [1,0,x], 1e-6);
+  vector(a.partialV, [0,1,y], 1e-6);
+  vector(a.normal, norm([-x,-y,1]), 1e-6);
+});
+
+entry('sphere-section', 'verified', 'The editable horizontal cut yields the expected radius and area across two heights.', [
+  ['cut(sphere(1),.38).radius', .38], ['cut(sphere(1),-.6).radius', -.6]
+], (observe, input, h) => {
+  const a = observe(0);
+  near(a.height,h);
+  near(a.radius,sqrt(1-h*h));
+  near(a.area,PI*(1-h*h));
+});
+
+entry('torus-slice', 'verified', 'The surface and linked slice preserve both radial components and annular area.', [
+  ['cut(torus(1,.36),.1).linked', .1], ['cut(torus(1,.36),-.22).linked', -.22]
+], (observe, input, height) => {
+  const a = observe(0), d = sqrt(.36**2-height**2);
+  near(a.height,height);
+  vector(a.radii,[1-d,1+d]);
+  near(a.area,4*PI*d);
+  const moved = observe(.25);
+  assert.notEqual(moved.height, a.height);
+  vector(moved.center, [0,0,moved.height]);
+});
+
+entry('orthogonal-projection', 'partial', 'Exact point-to-plane foot and named segment. Original spanning-vector overlay is omitted.', [
+  ['space();H=plane(2,1,2,9);P=(1,3,-2);F=foot(P,H);segment(P,F);names(P,F)', [[2,1,2],9]],
+  ['space();H=plane(1,-2,2,-3);P=(1,3,-2);F=foot(P,H);segment(P,F);names(P,F)', [[1,-2,2],-3]]
+], (observe, input, [normal,d]) => {
+  const {P,F} = observe(0).points;
+  vector(P,[1,3,-2]);
+  near(dot(normal,F), d);
+  vector(minus(F,P),normal.map(n => n*(d-dot(P,normal))/dot(normal,normal)));
+}, false);
+
+entry('roots-unity', 'partial', 'All roots and polygon closure agree for orders six and nine. Individual complex-root labels are absent.', [6,9].map(n => [
+  `N=${n};V=repeat(N,point(1,0),2*pi/N);G=polygon(V);show(G)`, n
+]), (observe, input, n) => {
+  const [polygon] = observe(0).geometry.objects;
+  assert.equal(polygon.closed,true);
+  assert.equal(polygon.points.length,n);
+  polygon.points.forEach((p,k) => vector(p,[cos(tau*k/n),sin(tau*k/n),0]));
+});
+
+entry('projection-line', 'verified', 'An editable line moves the perpendicular foot, attached right-angle marker and distance.', [
+  [source('projection-line'),1.4], [source('projection-line').replace('2,1.4','2,-.4'),-.4]
+], (observe, input, target) => {
+  for (const [phase, y] of [[0,0],[.5,target],[1,0]]) {
+    const {points:{A,B,P,H},quantities} = observe(phase);
+    vector(A,[0,0]);
+    vector(B,[2,y]);
+    vector(H,B.map(v => v*dot(P,B)/dot(B,B)));
+    near(dot(minus(P,H),B),0);
+    near(quantities['quantity-0'],hypot(...minus(H,P)));
+  }
+}, false);
+
+entry('triangle', 'partial', 'Both editable legs drive a right-angle marker, three lengths and area. Original dimension and brace layout is missing.', [
+  [source('triangle'), [4.6,1.3]],
+  [source('triangle').replace('4.6,0','2.2,0').replace('0,1.3','0,2.8'), [2.2,2.8]]
+], (observe, input, target) => {
+  for (const [phase,[b,h]] of [[0,[3.4,2.15]],[.5,target],[1,[3.4,2.15]]]) {
+    const {points:{A,B,C},quantities} = observe(phase);
+    vector(A,[0,0]); vector(B,[b,0]); vector(C,[b,h]);
+    vector(Object.values(quantities),[b,h,hypot(b,h),90,b*h/2],1e-7);
+  }
+}, false);
+
+entry('fourier', 'partial', 'Square-wave normalization and odd terms agree. The original square-wave reference overlay is missing.', [3,5].map(n => [
+  'waves(1,0,'+Array.from({length:n}, (_,i) => `term(4/(pi*${2*i+1}),${2*i+1},0)`).join(',')+').details()', n
+]), (observe,input,n) => {
+  for (const phase of [0,.117,.277]) {
+    const a = observe(phase);
+    near(a.time,phase);
+    near(a.value,Array.from({length:n},(_,i) => sin(tau*(2*i+1)*phase)/(2*i+1))
+      .reduce((sum,v) => sum+v,0)*4/PI);
+    near(a.endpoint[1],a.value);
+  }
+});
+
+entry('newton', 'partial', 'Editable tangent implies the correct next iterate. The intercept and iteration labels are absent from this source.', [2,1.5].map(x => [
+  `fn(x^2-2,-6,6).tangent(${x}).symbols()`,x
+]), (observe,input,x) => {
+  const a = observe(0);
+  near(a.x,x);
+  near(a.y,x*x-2);
+  near(a.slope,2*x,2e-6);
+  near(a.x-a.y/a.slope,(x+2/x)/2,1e-6);
+});
+
+entry('diffraction', 'partial', 'Minima and the removable limit agree. The editable quotient deliberately leaves a hole at the central maximum.', [1,2].map(n => [
+  `fn((sin(x)/x)^2,-10,10).tangent(${n*PI})`,n
+]), (observe,input,n) => {
+  const a = observe(0);
+  near(a.x,n*PI);
+  near(a.y,0);
+  near(a.slope,0,1e-6);
+  assert.equal(a.branches,2);
+  assert.equal(a.holes.length,1);
+  near(a.holes[0].x,0);
+  near(a.holes[0].y,1,1e-7);
+});
+
+entry('beats', 'partial', 'The two cosine terms, linked cursor and difference frequency agree. The original signed envelope overlay is absent.', [4,5].map(w => [
+  `waves(2*pi,0,term(.5,3/(2*pi),90),term(.5,${w}/(2*pi),90)).details()`,w
+]), (observe,input,w) => {
+  for (const phase of [.05,.2,.5]) {
+    const a = observe(phase), t = tau*phase;
+    near(a.time,t);
+    near(a.value,cos((w-3)*t/2)*cos((w+3)*t/2));
+    near(a.endpoint[1],a.value);
+    near(a.beatFrequency,(w-3)/tau);
+  }
+});
+
+function equation(id, status, reason, cases, oracle) {
+  entry(id, status, reason, cases, (observe,input,expected,parameterization) =>
+    oracle(parameterization(observe(0).geometry), expected));
+}
+
+equation('paraboloid', 'partial', 'Editable quadratic mesh. The original sampled-normal overlay is missing.', [
+  ['surface((x^2+y^2)/2,-1.6,1.6)', .5], ['surface(x^2+y^2,-1.6,1.6)', 1]
+], (p,k) => vector(p(.7,-.3),[.7,-.3,.58*k]));
+
+equation('saddle', 'verified', 'Two axial profiles have opposite quadratic signs.', [
+  [example('saddle-surface'), .5], ['surface(x^2-y^2,-1.7,1.7)',1]
+], (p,k) => {
+  vector(p(.7,0),[.7,0,.49*k]);
+  vector(p(0,-.7),[0,-.7,-.49*k]);
+});
+
+equation('sphere-grid', 'verified', 'Latitude rings and meridians lie on the authored sphere at both radii.', [
+  ['sphere(1).u(pi/4).v(.4)',1], ['sphere(1.7).u(pi/4).v(.4)',1.7]
+], (p,r) => {
+  for (const [u,v] of [[PI/4,0],[PI/4,PI/2],[0,.4],[PI,.4]]) {
+    near(hypot(...p(u,v)),r);
+    near(p(u,v)[2],r*sin(v));
+  }
+  vector(p(0,.4),p(tau,.4));
+});
+
+equation('cone', 'verified', 'Generatrices are straight and the horizontal rings scale linearly with height.', [
+  ['surface(v*cos(u),v*sin(u),v,0,2*pi,0,2)',1],
+  ['surface(.7*v*cos(u),.7*v*sin(u),v,0,2*pi,0,2)',.7]
+], (p,k) => {
+  vector(p(.8,0),[0,0,0]);
+  vector(p(.8,2),p(.8,1).map(v => 2*v));
+  near(hypot(...p(.8,2).slice(0,2)),2*k);
+});
+
+equation('helix', 'partial', 'Radius and pitch are preserved. The original axis overlay is omitted.', [
+  ['curve3(cos(t),sin(t),t/(2*pi)-1.25,0,5*pi)',1],
+  ['curve3(cos(t),sin(t),t/pi-1.25,0,5*pi)',2]
+], (p,pitch) => {
+  near(hypot(...p(.5).slice(0,2)),1);
+  vector(minus(p(.5+tau),p(.5)),[0,0,pitch]);
+});
+
+equation('lissajous', 'partial', 'The three oscillations and closure agree. The original tube is absent.', [
+  ['curve3(sin(3*t+.4),sin(4*t),sin(5*t+.9))',.4],
+  ['curve3(sin(3*t+.8),sin(4*t),sin(5*t+.9))',.8]
+], (p,shift) => {
+  vector(p(0),p(tau));
+  vector(p(.13),[sin(.39+shift),sin(.52),sin(1.55)]);
+});
+
+entry('torus-knot','verified','A named torus and curve share radii. Two and three full windings close on the torus.', [ .7,.45 ].map(r => [
+  `r=${r}; S=torus(2,r); K=curve3((2+r*cos(3*t))*cos(2*t),(2+r*cos(3*t))*sin(2*t),r*sin(3*t)); show(S,K)`,r
+]), (observe,input,r,parameterization) => {
+  const [,p] = observe(0).geometry.objects.map(parameterization);
+  vector(p(0),p(tau));
+  let last;
+  const wind = [0,0];
+  for (let k=0;k<=60;k++) {
+    const [x,y,z] = p(k*tau/60);
+    near(hypot(hypot(x,y)-2,z),r);
+    const angles = [Math.atan2(y,x), Math.atan2(z,hypot(x,y)-2)];
+    if (last) angles.forEach((v,i) => {const d=v-last[i]; wind[i]+=Math.atan2(sin(d),cos(d));});
+    last=angles;
+  }
+  vector(wind,[2*tau,3*tau]);
+});
+
+equation('catenoid', 'verified', 'The marked waist and cosh profile agree at two waist radii.', [
+  [example('catenoid'),1],
+  ['surface(1.3*cosh(v/1.3)*cos(u),1.3*cosh(v/1.3)*sin(u),v,0,2*pi,-1.2,1.2).v(0)',1.3]
+], (p,r) => {
+  near(hypot(...p(.4,0).slice(0,2)),r);
+  near(hypot(...p(.4,.8).slice(0,2)),r*Math.cosh(.8/r));
+  near(p(.4,.8)[2],.8);
+});
+
+entry('sphere-slice','partial','Named sphere and selected point reproduce latitude and longitude. The original shared controls and horizontal panel are absent.', [
+  [.8,1.12], [1.4,2.1]
+].map(([u,phi]) => [
+  `S=sphere(1).v(pi/2-${phi}); P=point(S,${u},pi/2-${phi}); show(S,P)`,[u,phi]
+]), (observe,input,[u,phi]) => {
+  const [,p] = observe(0).geometry.objects;
+  vector(p.position,[sin(phi)*cos(u),sin(phi)*sin(u),cos(phi)]);
+});
+
+entry('helicoid','verified','The linked line section follows height with direction πh and constant half-length.', [
+  ['cut(helicoid(2,2,1),.28).linked',.28], ['cut(helicoid(2,2,1),-.42).linked',-.42]
+], (observe,input,height) => {
+  near(observe(0).height,height);
+  for (const phase of [0,.25]) {
+    const {height:h,endpoints:[a,b]} = observe(phase);
+    for (const p of [a,b]) {
+      near(p[2],h);
+      near(hypot(...p.slice(0,2)),2);
+      near(dot(p,[-sin(PI*h),cos(PI*h),0]),0);
+    }
+    vector(minus(a,[0,0,h]),minus([0,0,h],b));
+  }
+});
+
+entry('complex-square','verified','The linked domain and image tracers agree throughout a winding, including the mapped grid probe.', [
+  [example('cycle-maplab-square')+'.details()',1],
+  ['complexMap(square,1.3,.8,1,pi,principal).details()',1.3]
+], (observe,input,r) => {
+  for (const phase of [0,.13,.43]) {
+    const a=observe(phase), [x,y]=a.input;
+    near(hypot(x,y),r);
+    vector(a.image,[x*x-y*y,2*x*y]);
+    a.gridProbe.forEach((v,i) => vector(v,[1-(i-1)**2,2*(i-1)]));
+  }
+});
+
+for (const [id,a,b,c,d,reason] of [
+  ['matrix',1,1,0,1,'The shear and transformed basis agree. The original typeset matrix is missing.'],
+  ['eigenvectors',2,0,0,.5,'The two eigenvalues and coordinate eigenvectors agree. The original typeset matrix and vector names are absent.']
+]) {
+  entry(id,'partial',reason, [[a,b,c,d],[a+.3,b,c,d-.1]].map(m => [
+    `linearMap(${m},.5,-.4).details()`,m
+  ]),(observe,input,[aa,bb,cc,dd]) => {
+    const s=observe(0);
+    vector(s.columns[0],[aa,cc]); vector(s.columns[1],[bb,dd]);
+    vector(s.image,[.5*aa-.4*bb,.5*cc-.4*dd]);
+    near(s.signedArea,aa*dd-bb*cc);
+    if (id==='eigenvectors') for (const [i,value] of [aa,dd].entries()) {
+      near(s.eigenlines.lines[i].value,value);
+      near(Math.abs(s.eigenlines.lines[i].direction[i]),1);
+    }
+  },false);
+}
+
+entry('tangent','verified','The point and tangent slope agree with the quadratic derivative at two authored inputs.', [1,.6].map(x => [
+  `fn(x^2,-4,4).tangent(${x}).symbols()`,x
+]), (observe,input,x) => {
+  const a=observe(0);
+  near(a.x,x); near(a.y,x*x); near(a.slope,2*x,2e-6);
+});
+
+entry('taylor','partial','The editable series agrees with sine at cubic and quintic order. Each source shows one approximation.', [3,5].map(n => [
+  `fn(sin(x),-2,2).taylor(${n}).symbols()`,n
+]), (observe,input,n) => vector(observe(0).coefficients,[0,1,0,-1/6,0,1/120].slice(0,n+1),1e-6),false);
+
+entry('integral','partial','Linked fill and readout follow the x² integral. The original exact fraction typography is missing.', [1,.7].map(b => [
+  `region(between,x^2,0,0,${b},0,1.5,2,1.25).details()`,b
+]), (observe,input,b) => {
+  near(observe(0).b,b);
+  for (const phase of [0,.25,.5]) {
+    const a=observe(phase);
+    near(a.signedArea,a.b**3/3,3e-6);
+  }
+});
+
+for (const [id,damping] of [['phase-portrait',0],['damped-flow',.18]]) {
+  entry(id,'partial','The linked trajectory follows the exact oscillator solution. The original simultaneous seed curves or energy contours are absent.',
+    [damping,damping+.09].map(c => [`flow(y,-x-2*${c}*y,1,0,2,6,.05)`,c]),
+    (observe,input,c) => {
+      const w=sqrt(1-c*c);
+      for (const phase of [0,.25,.7]) {
+        const t=6*phase, a=observe(phase);
+        vector([a.x,a.y],[Math.exp(-c*t)*(cos(w*t)+c*sin(w*t)/w),-Math.exp(-c*t)*sin(w*t)/w],2e-7);
+        vector([a.vx,a.vy],[a.y,-a.x-2*c*a.y],1e-8);
+      }
+    });
+}
+
+entry('cassini','partial','The constant-product curve changes from two components to one. The foci labels and contact rendering remain unverified.', [
+  [`implicit(((x-1)^2+y^2)*((x+1)^2+y^2),${.94**4},2,${1.2**4})`,[2,1]],
+  [`implicit(((x-1)^2+y^2)*((x+1)^2+y^2),${1.1**4},2,${.88**4})`,[1,2]]
+], (observe,input,counts) => [0,.5].forEach((phase,i) => {
+  const a=observe(phase);
+  assert.equal(a.closedComponents,counts[i]);
+  a.samples.forEach(([x,y]) => near(((x-1)**2+y*y)*((x+1)**2+y*y),a.level,1e-6));
+}));
+
+entry('studio-lens','partial','The editable disks have correct overlap area and contact transitions. Two marked boundary intersections are missing.', [1,1.2].map(r => [
+  `region(lens,${r},0,${2.5*r})`,r
+]), (observe,input,r) => {
+  near(observe(0).area,PI*r*r);
+  for (const phase of [.2,.4,.5]) {
+    const a=observe(phase), d=a.separation;
+    const theta=Math.acos(Math.min(1,d/(2*r)));
+    near(a.area,r*r*(2*theta-sin(2*theta)));
+    assert.equal(a.contact,d<2*r?'overlap':d===2*r?'tangent':'disjoint');
+  }
+});
+
+equation('viviani', 'verified', 'The figure eight lies on both the sphere and tangent cylinder and meets itself where the cylinder is tangent to the sphere.',
+  [1,1.4].map(r => [`curve3(${r}*(1+cos(t))/2,${r}*sin(t)/2,${r}*sin(t/2),0,4*pi)`,r]),
+  (p,r) => {
+    vector(p(0),p(tau));
+    vector(p(0),p(2*tau));
+    assert.ok(p(PI)[2]>0 && p(3*PI)[2]<0);
+    for (const t of [.43,1.4,PI,5.1,7.3,10.6]) {
+      const [x,y,z]=p(t);
+      near(hypot(x,y,z),r);
+      near(hypot(x-r/2,y),r/2);
+    }
+  });
+
+equation('monkey-saddle', 'verified', 'The degenerate center and three alternating rising and falling directions agree.',
+  [1,.6].map(k => [`surface(${k}*(x^3-3*x*y^2),-1.6,1.6)`,k]),
+  (p,k) => {
+    vector(p(0,0),[0,0,0]);
+    for (let i=0;i<6;i++) {
+      const t=i*PI/3;
+      near(p(.5*cos(t),.5*sin(t))[2],k*(-1)**i/8);
+    }
+    const epsilon=1e-4;
+    near((p(epsilon,0)[2]-p(-epsilon,0)[2])/(2*epsilon),0,2e-8);
+    near((p(epsilon,0)[2]+p(-epsilon,0)[2])/epsilon**2,0);
+  });
+
+equation('spherical-spiral','verified','The spiral starts and ends at opposite poles and keeps its authored angular winding on the sphere.',
+  [5,3].map(n => [`curve3(sin(t)*cos(${2*n}*t),sin(t)*sin(${2*n}*t),cos(t),0,pi)`,n]),
+  (p,n) => {
+    vector(p(0),[0,0,1]); vector(p(PI),[0,0,-1]);
+    let previous, winding=0;
+    for (let i=1;i<200;i++) {
+      const [x,y,z]=p(i*PI/200);
+      near(hypot(x,y,z),1);
+      const angle=Math.atan2(y,x);
+      if (previous!==undefined) winding+=Math.atan2(sin(angle-previous),cos(angle-previous));
+      previous=angle;
+    }
+    near(winding,n*tau*198/200);
+  });
+
+equation('cone-spiral','verified','Radius and height grow linearly while the curve winds on the cone.',
+  [4,3].map(n => [`curve3(t*cos(${2*n}*pi*t),t*sin(${2*n}*pi*t),t,0,1)`,n]),
+  (p,n) => {
+    vector(p(0),[0,0,0]); vector(p(1),[1,0,1]);
+    for (const t of [.12,.4,.73]) {
+      const [x,y,z]=p(t);
+      near(hypot(x,y),t); near(z,t);
+      near(dot([x,y],[-sin(n*tau*t),cos(n*tau*t)]),0);
+    }
+  });
+
+equation('cycloid','partial','The parametric rim point follows a no-slip arch. The moving rolling circle is missing.',
+  [1,.7].map(r => [`curve3(${r}*(t-sin(t)),${r}*(1-cos(t)),0,0,2*pi).view(-90,90)`,r]),
+  (p,r) => {
+    vector(p(0),[0,0,0]); vector(p(tau),[r*tau,0,0]);
+    for (const t of [.31,1.8,PI,4.7]) {
+      const [x,y,z]=p(t);
+      near(hypot(x-r*t,y-r),r);
+      near(z,0);
+    }
+  });
+
+const remaining = {
+  'cylindrical-helix': 'The historical surface and curve retain depth ordering. No direct combined replacement was checked.',
+  klein: 'The historical immersed surface is callable. No direct self-intersection or seam check.',
+  'triangulated-sphere': 'The original diagonal mesh remains callable. The editable sphere grid does not establish triangle connectivity.',
+  'critical-points': 'Historical paired extrema and annotations remain callable. No direct study showing both computed extrema was checked.',
+  'complex-plane': 'Historical Cartesian and polar annotations remain callable. No exact editable labeled replacement was checked.',
+  'slope-field': 'Historical direction field and three analytic solution curves remain callable. No direct combined replacement was checked.',
+  'normal-area': 'Historical probability fill and readout remain callable. No direct normal-probability replacement was checked.',
+  'probability-tree': 'Archived branch probabilities and path products remain callable.',
+  regression: 'Archived fitted line and residuals remain callable.',
+  histogram: 'Archived normalized bins and reference density remain callable.',
+  'shortest-path': 'Archived weighted path and weight labels remain callable.',
+  euler: 'Archived K₃,₃ connectivity remains callable. No direct reconstruction was checked.',
+  automaton: 'Archived parity automaton remains callable. No direct equivalence check for its displayed transitions.',
+  pascal: 'Historical coefficients remain callable. No direct recurrence model was checked.',
+  sierpinski: 'Historical recursive mesh remains callable. No direct recursion check.',
+  normal: 'Historical density and formula remain callable. No direct normalized curve with comparable labels was checked.',
+  ball: 'Historical membership diagram remains callable. No direct replacement for its open-boundary and membership annotations.',
+  probability: 'Historical conditional-probability diagram and formula remain callable. The lens alternative covers geometry only.',
+  recursion: 'Archived tree sizes and labels remain callable.',
+  gradient: 'Historical multi-contour arrows remain callable. No direct simultaneous contour and gradient check.',
+  'inequality-region': 'Historical intersection of inequalities remains callable. No direct clipped-fill replacement was checked.',
+  rose: 'Historical paired polar and Cartesian views remain callable. No direct linked negative-radius check.',
+  derivative: 'Historical function and derivative panels remain callable. The tangent alternative alone lacks the linked derivative plot.',
+  asymptote: 'Historical split paths and labeled vertical asymptote remain callable. No direct replacement with a movable pole was checked.',
+  parity: 'Archived Workbench parity diagram remains callable. No direct graph state-machine parity check.',
+  'parse-tree': 'Archived expression tree remains callable. No direct parse-tree reconstruction was checked.',
+  hyperboloid: 'The historical surface and two generator families remain callable. No direct generator check.',
+  'damped-wave': 'The historical displacement and signed envelope remain callable. No direct combined replacement was checked.'
+};
+for (const [id,reason] of Object.entries(remaining)) entry(id,'legacy',reason,[]);
+
+function requireSvg(svg) {
+  assert.match(svg, /<svg\b/);
+  assert.match(svg, /<\/svg>\s*$/);
+  assert.doesNotMatch(svg.split('<script')[0], /\b(?:NaN|Infinity)\b/);
+}
+
+function animationSvg(sdk,input) {
+  const svg = sdk.generateDiagram(input,{format:'animated-svg'}).svg;
+  requireSvg(svg);
+  assert.match(svg,/<animate(?:Transform)?\b/);
+  assert.doesNotMatch(svg,/<script\b/);
+}
+
+async function main() {
+  const historicalModules = /^(?:studies|originals|original-scenes)\.cjs$/;
+  // Install before requiring the SDK. Treat even a caught access as a test failure.
+  const load = Module._load;
+  const attempts = [];
+  Module._load = function (request, ...args) {
+    if (historicalModules.test(path.basename(request))) {
+      attempts.push(request);
+      throw new Error('Example lookup disabled: '+request);
+    }
+    return load.call(this,request,...args);
+  };
+  const failed = [];
+  const {parameterization} = await import('../engine/src/equations.js');
+  const sdk = require('../sdk');
+  try {
+    for (const [id,row] of migrations) {
+      if (!row.cases.length) continue;
+      try {
+        for (const [input,expected] of row.cases) {
+          const samples = new Map();
+          const observe = phase => {
+            if (!samples.has(phase)) {
+              const frame = sdk.sampleDrawing(input,phase);
+              requireSvg(frame.svg);
+              samples.set(phase,frame.observations);
+            }
+            return samples.get(phase);
+          };
+          row.verify(observe,input,expected,parameterization);
+        }
+        const [[input],[edited]] = row.cases;
+        const poster = sdk.generateDiagram(input,{format:'static-svg'}).svg;
+        const editedPoster = sdk.generateDiagram(edited,{format:'static-svg'}).svg;
+        requireSvg(poster);
+        requireSvg(editedPoster);
+        if (poster === editedPoster) {
+          assert.notDeepEqual(sdk.sampleDrawing(input,.5).observations,
+            sdk.sampleDrawing(edited,.5).observations,'The edit must change a sampled state');
+        }
+        const names = {triangle:['A','B','C'], 'projection-line':['A','B','H','P']}[id];
+        if (names) {
+          for (const phase of [0,.5,1]) {
+            const {svg} = sdk.sampleDrawing(input,phase);
+            const rendered = [...svg.matchAll(/<text\b[^>]*>([A-Z])<\/text>/g)].map(match=>match[1]);
+            assert.deepEqual(rendered.sort(),names);
+          }
+          // The SDK requires omitting numerical readouts for script-free playback.
+          const geometryOnly = input.split('\n').filter(line => !/^(?:distance|angle|area)\(/.test(line)).join('\n');
+          animationSvg(sdk,geometryOnly);
+        }
+        const revision = sdk.createRevision(input,{format:'interactive-svg'});
+        requireSvg(revision.artifact);
+        const recovered = sdk.recoverRevision(sdk.shareRevision(revision.manifest,revision.artifact));
+        assert.equal(recovered.manifest.source.input,input);
+        if (row.animated) animationSvg(sdk,input);
+      } catch (error) {
+        failed.push(id+' direct: '+error.message);
+      }
+    }
+    assert.deepEqual(attempts,[]);
+    assert.deepEqual(Object.keys(require.cache).filter(file => historicalModules.test(path.basename(file))),[]);
+  } finally {
+    Module._load = load;
+  }
+
+  const originals = read('.scratch/restoration/inventory.md').split('\n').flatMap(line => {
+    const row = /^\| ([^|]+?) \| `([^\x60]+)` \| (2D|3D) \|/.exec(line);
+    return row ? [{title:row[1],id:row[2],view:row[3],origin:'Original'}] : [];
+  });
+  assert.equal(originals.length,59);
+  const {catalog} = require('../sdk/original-scenes.cjs');
+  const additions = Object.values(catalog).filter(item => item.extra).map(item => ({
+    title:item.title,id:item.id,view:item.type==='spatial'?'3D':'2D',origin:'Addition'
+  }));
+  assert.equal(additions.length,10);
+  const inventory = [...originals,...additions];
+  assert.equal(new Set(inventory.map(row => row.id)).size,inventory.length);
+  assert.deepEqual([...migrations.keys()].sort(),inventory.map(row => row.id).sort());
+  assert.deepEqual(Object.keys(catalog).sort(),inventory.map(row => row.id).sort());
+
+  const {draw} = await import('../catalog.mjs');
+  const {originals: studies} = require('../sdk/studies.cjs');
+  for (const row of inventory) {
+    try {
+      if (row.origin==='Original') requireSvg(draw(row.id));
+      const study = studies.find(item => item.key==='gallery-'+row.id);
+      assert.ok(study);
+      // The preferred sphere-section study already points to a cut. Exercise its gallery alias too.
+      requireSvg(sdk.generateDiagram(`gallery(${row.id})`,{format:'static-svg'}).svg);
+      if (study.group==='Archive') assert.equal(require('../sdk/studies.cjs').bestStudy(study.title)?.key===study.key,false);
+    } catch (error) {
+      failed.push(row.id+' compatibility: '+error.message);
+    }
+  }
+
+  const fixtures = require('./fixtures/geometry-2e57dce.json');
+  for (const manifest of fixtures) {
+    const revision = sdk.rebuildRevision(manifest);
+    const recovered = sdk.recoverRevision(sdk.shareRevision(manifest,revision.artifact));
+    assert.equal(recovered.manifest.revisionId,manifest.revisionId);
+  }
+  for (const id of ['trefoil','triangle','fourier','regression','parity']) {
+    const revision = sdk.createRevision(`gallery(${id})`,{format:'interactive-svg'});
+    assert.equal(sdk.recoverRevision(sdk.shareRevision(revision.manifest,revision.artifact))
+      .manifest.revisionId,revision.manifest.revisionId);
+  }
+
+  console.log('| Origin | ID | View | Study | Status | Evidence and remaining gap |');
+  console.log('|---|---|---|---|---|---|');
+  for (const row of inventory) {
+    const {status,reason} = migrations.get(row.id);
+    console.log(`| ${row.origin} | ${row.id} | ${row.view} | ${row.title} | ${status} | ${reason} |`);
+  }
+  assert.equal(failed.length,0,failed.join('\n'));
+  const counts = inventory.reduce((totals,{id}) => {
+    totals[migrations.get(id).status]++;
+    return totals;
+  },{verified:0,partial:0,legacy:0});
+  console.error(`PASS ${originals.length} originals + ${additions.length} additions. ${JSON.stringify(counts)}. ${fixtures.length} pinned old revisions.`);
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});

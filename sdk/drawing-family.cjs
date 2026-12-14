@@ -1,7 +1,7 @@
 // The original horizontal cut grammar retains its own byte-compatible output.
 const named=/^[A-Za-z]\w*\s*=/;
 function section(s){
- return /^cut\(/.test(s)?/\b(?:torus|helicoid|plane)\(|\.(?:linked|inverse|range|view)\b/.test(s):
+ return /^cut\(/.test(s)?/\b(?:torus|helicoid|plane)\(|\.(?:linked|inverse|range|view|detail|measure|orbit|sweep|hold|loop)\b/.test(s):
   named.test(s)&&/[;\n]\s*cut\(/.test(s);
 }
 function equation(s){

@@ -7,6 +7,8 @@ description: Create, edit and verify D Draw scientific illustrations, static and
 
 Use Node 20+ from the SDK directory. Keep source. Write to unused names.
 
+For a [camera sequence, linked detail, reusable construction or numerical check](references/geometry.md), use the mathematical source directly. For local revisions see [intent](references/intent.md). Use [proof stages](references/proof.md) or [traces and envelopes](references/locus.md) when the process matters.
+
 Write mathematical source directly. For [spatial equations](references/equations.md), try `surface(sin(x)*cos(y),-pi,pi)`, `torus(2,.7).u(0).v(0)` or `cut(sphere(1),z=.38)`. Select dark for the original mathematical palette. Keep controls in the SVG. Reserve catalog IDs for reopening legacy files.
 
 For [functions and experiments](references/analysis.md), start with `fn(sin(x)).tangent(0).taylor(3)`, `implicit(x*y,.2,1.5,-.2)`, `linearMap(1,0,0,cos(2*pi*t))`, `optics(1.5,1)` or `waves(1,1,odd(4))`. Keep explanatory text opt-in. Use `symbol(A,x_1)` for a fixed mathematical annotation in a planar construction.

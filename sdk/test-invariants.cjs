@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const {checkDrawing}=require('./index.cjs');
+const {readStudy}=require('./studies.cjs');
+const sphere='cut(sphere(5),plane(2,1,2,9)).linked.sweep(-3,2)';
+const checks=[{onPlane:['rim','normal','height']},{distance:['rim','center',0,5]}];
+assert.ok(checkDrawing(sphere,checks).ok);
+const bad=checkDrawing(sphere,[{onPlane:['rim',[1,0,0],'height']}]);
+assert.equal(bad.ok,false);assert.equal(bad.failure.phase,0);
+assert.ok(bad.failure.error>0);
+assert.ok(checkDrawing(readStudy('cycle-local-saddle'),[{perpendicular:['normal','partialU']},{perpendicular:['normal','partialV']}]).ok);
+assert.ok(checkDrawing(readStudy('physicslab-pendulum'),[{conserved:'energy',tolerance:.00001}]).ok);
+assert.equal(checkDrawing(readStudy('physicslab-damped-pendulum'),[{conserved:'energy',tolerance:.00001}]).ok,false);
+assert.ok(checkDrawing(readStudy('median'),[{distance:['A','D',3,3]}]).ok);
+assert.throws(()=>checkDrawing(sphere,[{conserved:'constructor'}]),/quantity/);
+assert.throws(()=>checkDrawing(sphere,[{conserved:'height',tolerance:-1}]),/tolerance/);
+assert.throws(()=>checkDrawing(sphere,[]),/checks/);
+assert.throws(()=>checkDrawing(sphere,[{conserved:'height'}],{samples:1001}),/samples/);
+console.log('PASS sampled invariant checks and reproducible failures');

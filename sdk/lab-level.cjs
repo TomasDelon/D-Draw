@@ -562,7 +562,9 @@ module.exports = function level(source, api) {
           + paths(drawing, ([x, y]) => project([x, y, h]), gold, 2.45)
           + cartesian + paths(drawing, flat, gold, 2.3) + marks(drawing, flat) + headings
           + label(360, 329, status, retained || wanted.observations.topologyUncertain ? gold : ink);
-        return { svg, observations: {
+        return { svg,
+          handles: [{action:'height',polygon:pane,writes:['height'],domain:[-radius,radius]}],
+        observations: {
           ...observations, level: k, height: h, requestedHeight: height, retained,
           meshUnresolvedCells, requestedUnresolvedCells: wanted.observations.unresolvedCells,
           requestedBudgetExhausted: wanted.observations.budgetExhausted,

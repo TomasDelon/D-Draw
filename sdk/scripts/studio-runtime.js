@@ -125,6 +125,7 @@ const dd=(()=>{
   const matches=svg=>compressed?matchesCompressed(artifact,svg):svg===artifact;
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
+     !(format==='interactive-svg'&&__load('sdk/lab.cjs').parse(input)&&await matches(render(input,format,theme,0,false,false,'handles').svg))&&
      !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,false,true).svg))&&
      !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,true).svg))&&
      !await matches(render(input,format,theme,0,'layout').svg)&&

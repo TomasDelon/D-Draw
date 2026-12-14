@@ -248,16 +248,18 @@ module.exports = function physics(source, api) {
         + label(center, 293, 't = ' + fmt(phase * duration, 2) + ' s', gold);
       if (showEnergy) {
         const baseline = 243, height = 118 / (initialEnergy || 1);
+        const bar = api.legacy ? line : (x,y,u,v,c,w) => y===v ? '' : line(x,y,u,v,c,w).replace('/>', ' stroke-linecap="butt"/>');
         svg += label(598, 35, 'Specific energy', ink) + label(598, 65, 'J per kg', muted)
           + line(537, baseline, 664, baseline, muted, .75)
-          + line(566, baseline, 566, baseline - kinetic * height, teal, 17)
-          + line(631, baseline, 631, baseline - potential * height, purple, 17)
+          + bar(566, baseline, 566, baseline - kinetic * height, teal, 17)
+          + bar(631, baseline, 631, baseline - potential * height, purple, 17)
           + label(566, 264, 'Kinetic', teal) + label(631, 264, 'Potential', purple)
           + label(598, 293, 'Total ' + fmt(energy, 4), ink);
       }
       svg += label(360, 330, 'L = ' + fmt(length) + ' m  ·  g = ' + fmt(gravity)
         + ' m/s²  ·  damping = ' + fmt(damping) + ' per s', muted);
       return { svg, observations: { time: phase * duration, angle, velocity, energy, kinetic, potential,
+        loopCloses: false,
         length, gravity, damping, period, smallAnglePeriod, initialEnergy, largestGain, energyDrift,
         coarseEnergyDrift, stepDifference, step: fine.h } };
     }
@@ -461,7 +463,9 @@ module.exports = function physics(source, api) {
       if (!loopCloses || !playbackResolved) {
         svg += warning(140, 284, !loopCloses ? 'Open time interval' : 'Playback may undersample');
       }
-      return { svg, observations: { time, endpoint, value, magnitudes, gains, spectrumVisible,
+      return { svg,
+        handles: [{action:'phase',at:tip,hit:19,writes:['offset'],domain:[0,1],branch:'nearest'}],
+      observations: { time, endpoint, value, magnitudes, gains, spectrumVisible,
         resolved, playbackResolved, samples: resolved ? samples + 1 : 0,
         samplesPerCycle: resolved && cycles ? samples / cycles : null, loopCloses, beatFrequency } };
     }

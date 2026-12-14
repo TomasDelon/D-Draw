@@ -1,6 +1,8 @@
 const tools=require('./lab-api.cjs');
 function factory(name){
  switch(name){
+  case 'proof':return require('./lab-proof.cjs');
+  case 'locus':case 'envelope':return require('./lab-locus.cjs');
   case 'fn':return require('./lab-plot.cjs');
   case 'linearMap':case 'complexMap':return require('./lab-map.cjs');
   case 'frenet':case 'tangentPlane':return require('./lab-local.cjs');
@@ -22,18 +24,28 @@ function interact(source,settings,make,tools){
  const model=make(source,tools(...settings));
  const name=view.getAttribute('data-lab');
  const local=name==='tangentPlane'||name==='frenet';
- const near=(p,x,y,r)=>p&&Math.hypot(p.cx.baseVal.value-x,p.cy.baseVal.value-y)<r;
+ let frame=model.frame(0,{});
+ // The renderer owns projected handle positions. A reader can restyle the
+ // markers or hide their strokes without changing the editable geometry.
+ root.mathDiagram={snapshot:()=>JSON.parse(JSON.stringify({
+  observations:frame.observations,handles:frame.handles||[]
+ }))};
  function pick(x,y){
-  if(local){
-   if(name==='tangentPlane'&&x>=460)return 'domain';
-   return near(view.querySelector('circle[r="7"]'),x,y,20)?'point':'orbit';
+  for(const handle of frame.handles||[]){
+   if(handle.at&&Math.hypot(handle.at[0]-x,handle.at[1]-y)<=handle.hit)return handle.action;
+   if(handle.polygon){
+    const vertices=handle.polygon;
+    let inside=false;
+    for(let i=0,j=vertices.length-1;i<vertices.length;j=i++){
+     const [a,b]=vertices[i],[c,d]=vertices[j];
+     if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)inside=!inside;
+    }
+    if(inside)return handle.action;
+   }
   }
-  if(name==='level3'){
-   const plane=view.querySelector('path[stroke-width="0"][fill]:not([fill="none"])');
-   return x>350||plane?.isPointInFill(new DOMPoint(x,y))?'height':'orbit';
-  }
-  if(name==='waves'&&near(view.querySelector('circle[r="4.5"]'),x,y,19))return 'phase';
-  return 'edit';
+  if(name==='tangentPlane'&&x>=460)return 'domain';
+  if(name==='level3'&&x>350)return 'height';
+  return local||name==='level3'?'orbit':'edit';
  }
  // Follow the local branch of the phasor locus. The same forward evaluation
  // supplies both the displayed tip and the inverse search, including staging.
@@ -56,10 +68,11 @@ function interact(source,settings,make,tools){
   start.phase=phase;
   return {offset:phase-t};
  }
- const repeat=model.frame(0,{}).observations.loopCloses!==false;
+ const repeat=frame.observations.loopCloses!==false;
  let state={},t=0,start,request,stamp;
  function draw(){
-  view.innerHTML=model.frame(t,state).svg;
+  frame=model.frame(t,state);
+  view.innerHTML=frame.svg;
   root.setAttribute('data-phase',t);
  }
  function tick(now){
@@ -88,7 +101,9 @@ function interact(source,settings,make,tools){
    return;
   }
   if(start.id!==e.pointerId)return;
-  state=start.action==='phase'?phaseAt(x,y):model.drag(x,y,state,t,start);draw();
+  state=start.action==='phase'?phaseAt(x,y):model.drag(x,y,state,t,start);
+  if(name==='pendulum'&&state!==start.state){t=0;delete state.startPhase}
+  draw();
  };
  root.onlostpointercapture=root.onpointercancel=e=>{
   if(start?.id===e.pointerId){start=null;root.style.cursor='grab';root.removeAttribute('data-gesture')}
@@ -159,23 +174,28 @@ function playback(model,initial,repeat){
  }
  throw RangeError('Animation exceeds portable size budget. Reduce detail.');
 }
-function renderer({name,source,annotations},design,previous=false){
+function renderer({name,source,annotations},design,previous=false,priorHandles=false){
  const settings=[design.theme,design.palette[design.theme],design.geometry.strokeScale,design.typography.scale,annotations];
- const make=factory(name),api=tools(...settings),model=make(source,api);
+ const legacy=previous||priorHandles;
+ const make=factory(name),api=tools(...settings);
+ if(legacy)api.legacy=true;
+ const model=make(source,api);
  function render(format,t=format==='static-svg'?model.poster??0:0){
   if(!(Number.isFinite(t)&&t>=0&&t<=1))throw RangeError('Expected phase in [0,1]');
   const frame=model.frame(t,{});
   const live=format==='interactive-svg',motion=format==='animated-svg';
   const title=name.replace(/[A-Z]/g,c=>' '+c.toLowerCase());
   if(motion&&model.moving===false)throw TypeError('Add a moving construction to animate this figure');
-  const body=motion?playback(model,model.frame(0,{}).svg,frame.observations.loopCloses!==false):frame.svg;
-  const program=live?';('+(previous?require('./prior-lab.cjs'):interact)+')('+JSON.stringify(source)+','+JSON.stringify(settings)+','+make+','+tools+');':'';
+  const body=motion?playback(model,model.frame(0,{}).svg,(legacy&&name==='pendulum')||frame.observations.loopCloses!==false):frame.svg;
+  const controls=previous?require('./prior-lab.cjs'):priorHandles?require('./prior-handles.cjs'):interact;
+  const factorySource=live&&legacy?require('./prior-handles.cjs').factory(make):make;
+  const program=live?';('+controls+')('+JSON.stringify(source)+','+JSON.stringify(settings)+','+factorySource+','+tools+');':'';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="'+(live?'group':'img')+'"'+
    (live?' tabindex="0" style="touch-action:none;cursor:grab;user-select:none"':'')+'><title>'+title+'</title>'+
    '<rect width="720" height="360" fill="'+api.bg+'"/><g stroke-linecap="round" stroke-linejoin="round" data-lab="'+name+'">'+body+'</g>'+
    (live?'<desc>'+(previous?'':'Alt-drag to pan. '+(design.interaction.zoom?'Wheel or pinch to zoom. ':'')+(['frenet','tangentPlane','level3'].includes(name)?'Drag the background to orbit. ':''))+'Drag the geometry. Space plays or pauses. Arrow keys step through time. Home resets.</desc><script><![CDATA['+program.replaceAll(']]>',']]]]><![CDATA[>')+']]></script>':'')+'</svg>';
   return {svg,observations:frame.observations,id:'lab-'+name,title};
  }
- return {moving:model.moving!==false,seconds:6,sample:t=>render('static-svg',t),render};
+ return {moving:model.moving!==false,get loop(){return model.frame(0,{}).observations.loopCloses!==false},seconds:6,sample:t=>render('static-svg',t),render};
 }
 module.exports={parse,renderer};

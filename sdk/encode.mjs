@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 const run=promisify(execFile);
-export async function encodeFrames(frame,{format='mp4',seconds=5,fps=20,width=1360}={}) {
+export async function encodeFrames(frame,{format='mp4',seconds=5,fps=20,width=1360,loop=true}={}) {
   if(!['mp4','gif'].includes(format))throw Error('Select mp4 or gif');
   if(!Number.isInteger(fps)||fps<1||fps>60||!Number.isFinite(seconds)||seconds<=0||seconds>60||
      !Number.isInteger(width)||width<128||width>4096||width%2)throw RangeError('Invalid frame size or timing');
@@ -15,7 +15,7 @@ export async function encodeFrames(frame,{format='mp4',seconds=5,fps=20,width=13
   try{
     let ratio;
     for(let i=0;i<n;i++){
-      const xml=await frame(i/n,i);
+      const xml=await frame(i/(loop?n:n-1),i);
       const box=xml.match(/viewBox="([^"]+)"/)?.[1].split(/\s+/).map(Number);
       if(!box||!Number.isFinite(box[3]/box[2])||box[2]<=0||box[3]<=0)throw Error('A valid viewBox is required');
       if(i===0)ratio=box[3]/box[2];
@@ -27,7 +27,7 @@ export async function encodeFrames(frame,{format='mp4',seconds=5,fps=20,width=13
     }
     const output=join(dir,'out.'+format);
     const codec=format==='gif'?
-      ['-filter_complex','split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4','-loop','0']:
+      ['-filter_complex','split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4','-loop',loop?'0':'-1']:
       ['-c:v','libx264','-threads','3','-pix_fmt','yuv420p','-crf','15','-movflags','+faststart'];
     await run('ffmpeg',['-loglevel','error','-nostdin','-framerate',String(fps),'-c:v','librsvg','-i',join(dir,'%04d.svg'),...codec,output],{timeout:240000});
     return await readFile(output);

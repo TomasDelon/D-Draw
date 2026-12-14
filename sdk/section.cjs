@@ -46,13 +46,36 @@ function parse(source){
  const rawAxis=Math.abs(normal[2])>.99?[normal[2],0,-normal[0]]:[-normal[1],normal[0],0];
  const axis=rawAxis.map(x=>x/Math.hypot(...rawAxis));
  const spec={axis,kind:'section',solid,normal,h,lo:-limit,hi:limit,az:-.92,el:.42,linked:false,inverse:false};
- const flags=new Set(),suffix=/\.(linked|inverse|radius|range|view)(?:\(([^()]*)\))?/y;
+ const steps=[],flags=new Set(),suffix=/\.(linked|inverse|radius|range|view|detail|measure|orbit|sweep|hold|loop)(?:\(([^()]*)\))?/y;
  for(let pos=0;pos<match[3].length;){
   suffix.lastIndex=pos;
   const option=suffix.exec(match[3]);
   if(!option||flags.has(option[1]))fail('Use .linked, .inverse, .radius, .range(min,max) or .view(azimuth,elevation) once each');
   const [,key,raw]=option;
-  flags.add(key);pos=suffix.lastIndex;
+  pos=suffix.lastIndex;
+  if(['orbit','sweep','hold'].includes(key)){
+   const args=raw?.split(',').map(value);
+   if(args?.length!==({orbit:3,sweep:2,hold:1})[key]||!args.every(Number.isFinite))
+    fail('Use .orbit(azimuthDelta,elevationDelta,seconds), .sweep(height,seconds) or .hold(seconds)');
+   steps.push({kind:key,args});continue;
+  }
+  flags.add(key);
+  if(key==='detail'||key==='measure'){
+   if(solid.kind!=='sphere')fail('A rim detail or measurement requires a sphere');
+   if(key==='measure'){
+    if(raw!==undefined)fail('Use .measure without arguments');
+    spec.measure=true;
+   }else{
+    const factor=raw===undefined?3:value(raw);
+    if(!(factor>=1.5&&factor<=12))fail('Choose detail magnification between 1.5 and 12');
+    spec.detail=factor;
+   }
+   continue;
+  }
+  if(key==='loop'){
+   if(raw!==undefined||pos!==match[3].length)fail('End the motion with .loop');
+   continue;
+  }
   if(key==='linked'||key==='inverse'||key==='radius'){
    if(raw!==undefined)fail(key+' takes no arguments');
    spec[key]=true;
@@ -75,7 +98,12 @@ function parse(source){
   spec.az=Math.atan2(eye[1],eye[0]);
   spec.el=Math.asin(eye[2]);
  }
- return {spec,seconds:6};
+ if(spec.measure||spec.detail){
+  if(!spec.linked)fail('Add .linked to show the true section beside the sphere');
+  if(!spec.radius&&!flags.has('view'))require('./section-detail.cjs').choose(spec);
+ }
+ if(steps.length||flags.has('loop'))spec.motion=require('./section-motion.cjs').plan(spec,steps,flags.has('loop'),fail);
+ return {spec,seconds:spec.motion?.seconds??6};
 }
 
 function solve(spec,h){

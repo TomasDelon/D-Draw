@@ -1,0 +1,54 @@
+# Inspect and revise a drawing by intent
+
+Use intent edits for a sphere cut written in the [linked section grammar](linked-sections.md) or for named points in a [planar construction](drawings.md). The summary lists named objects with their IDs, roles and kinds. A follow-up for one ID or role includes the object's initial world coordinates where applicable, its direct parents, and any available domain or conservative coordinate bounds. Exact IDs take precedence over roles. When several objects share a role, query their IDs from the summary. Coordinates describe the authored initial state.
+
+From `sdk/`, start with the included examples:
+
+```sh
+node generate-cli.cjs studies oblique-sphere > sphere.dd
+node generate-cli.cjs studies median > median.dd
+node generate-cli.cjs draw sphere.dd sphere.svg interactive
+node generate-cli.cjs revision-share sphere.json sphere.svg sphere-shared.svg
+node generate-cli.cjs source sphere-shared.svg
+```
+
+Save one JSON object per edit file. For a sphere, replace the cutting plane using coefficients for `ax + by + cz = d`. This example changes the signed offset from 3 to −3 and retains the linked view and inverse drag. The rim radius is 4 on both branches.
+
+```json
+{"op":"replace-plane","target":"cutting-plane","coefficients":[2,1,2,-9]}
+```
+
+To show the sphere center, perpendicular foot and radial guide together, use the existing `.radius` modifier via this edit:
+
+```json
+{"op":"show-foot","target":"perpendicular-foot","visible":true}
+```
+
+For the median study, turn the point `D` into the perpendicular foot from `C` onto line `AB`. Its initial world position changes from `[0,-1]` to `[1,-1]`. The authored point ID and presentation modifiers carry through.
+
+```json
+{"op":"replace-relationship","target":"D","relationship":"foot","parents":["C","A","B"]}
+```
+
+Add the midpoint of `C` and `D` in a separate edit:
+
+```json
+{"op":"add-point","id":"H","relationship":"mid","parents":["C","D"]}
+```
+
+The supported planar relationships are `foot(point,lineStart,lineEnd)` and `mid(point,point)`. To replace a relationship, start with an authored foot or midpoint. To add a point, use a fresh name and existing parents. Source edits retain text outside the edited statement. A referenced plane declaration stays in place when the cut's operand is replaced, so any other references keep their original meaning.
+
+Save the first JSON example as `plane-edit.json`. Inspect the current foot, apply the change and recover the original parent from retained files.
+
+```sh
+node generate-cli.cjs inspect sphere.svg foot
+node generate-cli.cjs patch sphere.svg moved.svg plane-edit.json
+node generate-cli.cjs inspect moved.svg rim
+node generate-cli.cjs undo moved.svg sphere.svg restored.svg
+```
+
+Include the returned `sourceHash` in the edit to reject a stale source. The patch can also be inline JSON. Patch and undo create portable SVGs at unused paths. Undo requires the matching parent, including its original settings. To patch a source string in memory use `editDrawing(input,edit)`. For optimistic concurrency pass the last known revision ID to `reviseDrawing(manifest,edit,expectedRevisionId)`.
+
+Portable recovery checks the metadata, SDK version and full SVG against a deterministic rebuild without executing document scripts. If a hand edit causes a conflict, keep the modified file and use the original verified source or manifest to generate a separate output. For sphere cuts the inspection reports empty intersections, contact and an undetermined inverse branch at the equator. Invalid geometry, stale edits, and ambiguous targets raise errors before returning a revised source or artifact.
+
+Run `node test-intent.cjs` in the SDK directory for both fixture workflows, including direct source comparison, portable recovery and immutable undo.
