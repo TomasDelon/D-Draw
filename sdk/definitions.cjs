@@ -5,7 +5,7 @@ module.exports=function instantiate(source,parse){
  if(source.length>8192)throw TypeError('Definition source exceeds 8192 characters');
  const defs=new Map(),instances=new Set();
  const id=s=>/^[A-Za-z]\w{0,29}$/.test(s);
- const operations=new Set(['mid','foot','meet','centroid','segment','line','polygon','vector','circle','triangle','right']);
+ const operations=new Set(['mid','foot','meet','centroid','segment','line','polygon','vector','circle','triangle','right','median','altitude']);
  let active,count=0;
  const lines=source.split(/\r?\n/).map((text,index)=>{
   function check(condition,message){if(!condition)throw TypeError('Drawing line '+(index+1)+': '+message)}
@@ -25,7 +25,14 @@ module.exports=function instantiate(source,parse){
    }else if(active){
     check(op!=='use','No recursive or nested instances');
     check(operations.has(op)&&active.commands.length<32,'Use up to 32 simple planar operations per definition');
-    for(const arg of args)check(active.locals.has(arg)||/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(arg),'Reference to undeclared parameter '+arg);
+    function validate(arg){
+     if(typeof arg!=='string'){
+      check(!arg.id&&!arg.mods.length&&['mid','foot','meet','centroid'].includes(arg.op),'Expected a simple point expression in a definition');
+      return arg.args.forEach(validate);
+     }
+     check(active.locals.has(arg)||/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(arg),'Reference to undeclared parameter '+arg);
+    }
+    args.forEach(validate);
     if(node.id){
      check(id(node.id)&&!active.locals.has(node.id),'Duplicate or invalid local name');
      active.locals.add(node.id);
@@ -38,7 +45,8 @@ module.exports=function instantiate(source,parse){
     instances.add(prefix);
     const names=new Map(def.inputs.map((k,i)=>[k,values[i]]));
     for(const key of def.locals)if(!names.has(key))names.set(key,prefix+'_'+key);
-    for(const c of def.commands)out.push((c.id?names.get(c.id)+'=':'')+c.op+'('+c.args.map(arg=>names.get(arg)??arg).join(',')+')'+c.mods.map(m=>'.'+m).join(''));
+    const bind=arg=>typeof arg==='string'?names.get(arg)??arg:arg.op+'('+arg.args.map(bind).join(',')+')';
+    for(const c of def.commands)out.push((c.id?names.get(c.id)+'=':'')+c.op+'('+c.args.map(bind).join(',')+')'+c.mods.map(m=>'.'+m).join(''));
    }else out.push(raw.trim());
    check(out.length+count<=128,'Expansion limit of 128 statements exceeded');
   }

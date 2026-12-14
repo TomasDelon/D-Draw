@@ -1,4 +1,4 @@
-const {expandDrawing,expandDefinitions}=require('./drawing.cjs');
+const {expandDrawing,expandDefinitions,parseStatement}=require('./drawing.cjs');
 const {solve}=require('./section.cjs');
 const {validateConstruction}=require('./validate-construction.cjs');
 const math=require('./source/construction-model.js');
@@ -6,7 +6,7 @@ const {clone,sha}=require('./json-data.cjs');
 const {recoverRevision,verifyRevision,reviseRevision,rebuildRevision}=require('./revision.cjs');
 
 const name=/^[A-Za-z][A-Za-z0-9_]{0,29}$/;
-const relations={foot:3,mid:2};
+const relations={foot:3,mid:2,median:3,altitude:3};
 const span=(text,start)=>({text:text.trim(),start:start+text.length-text.trimStart().length,end:start+text.trimEnd().length});
 function fail(code,message){
  throw Object.assign(new Error(message),{code});
@@ -16,10 +16,10 @@ function statements(source,comments){
   match=>span(match[0],match.index)).filter(part=>part.text&&(!comments||!part.text.startsWith('#')));
 }
 function declaration(part){
- const match=/^([A-Za-z]\w*)\s*=\s*([A-Za-z]*)\(([^()]*)\)(.*)$/.exec(part.text);
- if(!match)return;
- const [,id,op,args,suffix]=match;
- return {id,op:op||'point',args:args.split(',').map(arg=>arg.trim()),suffix,part};
+ if(!part.text.includes('='))return;
+ const {id,op,args}=parseStatement(part.text);
+ if(!id)return;
+ return {id,op,args,suffix:part.text.slice(part.text.lastIndexOf(')')+1),part};
 }
 function model(input){
  if(typeof input!=='string')fail('INTENT_INPUT','Expected drawing source text');
@@ -58,8 +58,9 @@ function constructionObjects(spec,declarations){
  return [...points.map(p=>{
   const {op,args}=declarations.get(p.id);
   // Source retains dependencies when the compiler folds constant constructions or introduces helper points.
-  const parents=[...new Set(args.filter(arg=>namedPoints.has(arg)))];
-  return {id:p.id,role:op==='foot'?'perpendicular-foot':op==='mid'?'midpoint':'point',
+  const leaves=values=>values.flatMap(arg=>typeof arg==='string'?arg:leaves(arg.args));
+  const parents=[...new Set(leaves(op==='median'?args.slice(1):args).filter(arg=>namedPoints.has(arg)))];
+  return {id:p.id,role:op==='foot'||op==='altitude'?'perpendicular-foot':op==='mid'||op==='median'?'midpoint':'point',
    kind:'point',relationship:op,parents,world:world[p.id],bounds:p.bounds,visible:p.visible,
    ...(op==='slide'?{editable:{fraction:{value:Number(args[2]??.5),interval:args.length===5?args.slice(3).map(Number):[0,1],interactive:p.visible},
     ...(p.domain?{initial:{value:p.initial,domain:p.domain,interactive:p.visible}}:{})}}:p.domain?{editable:{initial:{value:p.initial,domain:p.domain,interactive:true}}}:
@@ -131,7 +132,7 @@ function editConstruction(input,edit,spec,declarations){
  }
  if(!Object.hasOwn(relations,edit.relationship)||!Array.isArray(edit.parents)||
     edit.parents.length!==relations[edit.relationship]||!edit.parents.every(id=>typeof id==='string'&&name.test(id)))
-  fail('INTENT_EDIT','Use foot with three point IDs or mid with two point IDs');
+  fail('INTENT_EDIT','Use mid with two point IDs or foot, median or altitude with three');
  const relationship=edit.relationship+'('+edit.parents.join(',')+')';
  if(edit.op==='add-point'){
   if(typeof edit.id!=='string'||!name.test(edit.id))fail('INTENT_EDIT','Expected a new point ID');
@@ -143,7 +144,7 @@ function editConstruction(input,edit,spec,declarations){
  const object=select(constructionObjects(spec,declarations),edit.target);
  const d=declarations.get(object.id);
  if(object.kind!=='point'||!Object.hasOwn(relations,d.op))
-  fail('INTENT_EDIT','The target must be an authored foot or midpoint');
+  fail('INTENT_EDIT','The target must be an authored foot, midpoint, median or altitude');
  const start=d.part.text.indexOf(d.op,d.part.text.indexOf('=')+1);
  return splice(input,d.part,d.part.text.slice(0,start)+relationship+d.suffix);
 }

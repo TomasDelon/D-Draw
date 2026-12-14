@@ -30,6 +30,12 @@ Scientific illustrations built from a mathematical description, with an appearan
 
 **Domain** — All positions a control may occupy. For example, a segment includes both endpoints. A domain can exist without playback.
 
+**Inline point** — A point specified where it is used. It contributes to the geometry without adding a marker, label or independent control.
+
+**Median** — A segment from a triangle vertex to the midpoint of the opposite side.
+
+**Altitude** — A perpendicular segment from a vertex to the line of the opposite side. Its foot may lie outside the side.
+
 **Dependent point** — A point recomputed from other objects. Moving a triangle vertex changes its orthocenter. The reader cannot drag the orthocenter independently.
 
 **Section plane** — A plane intersecting a solid. In an equation ax + by + cz = d, the signed distance from the origin is d divided by the length of (a, b, c).

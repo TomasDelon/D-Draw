@@ -1,7 +1,7 @@
 const topics = new Map([
   ['geometry', ['Planar points, lines and constructions', 'drawings',
-    'Name points before using them. Separate statements with semicolons.',
-    "draw 'A=(0,0);B=(4,0);C=(1,3);F=foot(C,A,B);segment(A,B);segment(C,F);names(A,B,C,F)' geometry.svg static"]],
+    'Use segment(C,mid(A,B)) for an unmarked endpoint. M=median(C,A,B) and H=altitude(C,A,B) draw guides and name their endpoints.',
+    "draw 'A=(0,0);B=(6,0);C=(2,4);triangle(A,B,C);H=altitude(C,A,B).dash;median(C,A,B);names()' geometry.svg static"]],
   ['constraints', ['Segment sliders, arcs and intersections', 'constraints',
     'slide(A,B,start,min,max) follows moving endpoints. move(P,.7) targets 70% of AB. Use onSegment to check bounds.',
     "draw 'A=(0,0);B=drag(4,0);P=slide(A,B,.4,.2,.8);segment(A,B);move(B,3,1);move(P,.7)' slider.svg interactive"]],

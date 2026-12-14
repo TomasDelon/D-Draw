@@ -1,5 +1,5 @@
 // The authoring surface is deliberately smaller than the validated SDK data model.
-// Parse flat commands only. No evaluation, identifiers as property paths, or implicit code.
+// Only bounded point expressions may nest. No evaluation, identifiers as property paths, or implicit code.
 const {mark}=require('./source-line.cjs');
 const {motions,prepareTracks}=require('./trajectory.cjs');
 const {reserved}=require('./canonical.cjs');
@@ -18,23 +18,30 @@ function number(raw){
 function arity({op,args},min,max=min){
  check(args.length>=min&&args.length<=max,op+' expects '+(min===max?min:min+'–'+max)+' arguments');
 }
-function parseStatement(text){
- const match=/^(?:([A-Za-z]\w*)\s*=\s*)?([A-Za-z]*)\(([^()]*)\)((?:\.[a-z]+)*)$/.exec(text);
+function parseStatement(text,depth=0){
+ check(depth<=8,'Use at most eight nested point expressions');
+ const match=/^(?:([A-Za-z]\w*)\s*=\s*)?([A-Za-z]*)\((.*)\)((?:\.[a-z]+)*)$/.exec(text);
  check(match,'Expected A=(x,y), A=operation(...) or operation(...)');
  const [,id,name,values,suffix]=match;
  const op=name||'point';
  const args=[];
  // The only bracketed argument is the polynomial coefficient list.
- let start=0,bracket=false;
+ let start=0,bracket=false,level=0;
  for(let i=0;i<values.length;i++){
   const c=values[i];
+  if(c==='(')level++;
+  if(c===')')check(--level>=0,'Unexpected )');
   if(c==='['){check(!bracket,'Unexpected nested list');bracket=true}
   if(c===']'){check(bracket,'Unexpected ]');bracket=false}
-  if(c===','&&!bracket){args.push(values.slice(start,i).trim());start=i+1}
+  if(c===','&&!bracket&&!level){args.push(values.slice(start,i).trim());start=i+1}
  }
+ check(!level,'Missing )');
  check(!bracket,'Missing ]');
  if(values.trim())args.push(values.slice(start).trim());
  check(args.every(a=>a.length>0),'Empty argument');
+ if(values.includes('('))for(let i=0;i<args.length;i++){
+  if(args[i].includes('('))args[i]=parseStatement(args[i],depth+1);
+ }
  const mods=suffix.split('.').slice(1);
  check(new Set(mods).size===mods.length,'Duplicate modifier');
  return {id,op,args,mods};
@@ -236,6 +243,61 @@ function expandDrawing(source,classic=false){
    shapes.push({...base,points:args.map(ref)});
   }
  }
+ // Lower point expressions once. The existing model handles dependency
+ // tracking, motion, and all three SVG modes without a runtime interpreter.
+ let expressions,guides=false;
+ function lower(node){
+  if(typeof node==='string')return node;
+  const {id,op,args,mods}=node;
+  check(!id&&!mods.length,'Name a point separately to style it');
+  check(['point','mid','foot','meet','circum','intersect','intersectLine','ortho','mix','sum','diff',
+   'centroid','reflect','local','rotate','scale','translate','shift','map'].includes(op),
+   'Expected a point expression, got '+op+' (name draggable points separately)');
+  const inputs=args.map(lower);
+  const key=op+'('+inputs.join(',')+')';
+  if(expressions.has(key))return expressions.get(key).id;
+  check(!inputs.some(v=>by.has(v)&&math.conditional(by.get(v))),'A conditional intersection cannot define another point');
+  const data=point({op,args:inputs});
+  check(points.length<48,'Too many points after expansion');
+  const p={id:'inline-'+(expressions.size+1),...data,visible:false,label:null};
+  points.push(p);by.set(p.id,p);expressions.set(key,p);
+  return p.id;
+ }
+ function compose(c){
+  if(c.op==='median'||c.op==='altitude'){
+   guides=true;
+   arity(c,3);
+   const [vertex,a,b]=c.args;
+   check(c.args.every(v=>typeof v==='string'),'Use three named points for '+c.op);
+   c.args.forEach(ref);
+   const height=c.op==='altitude';
+   const end={op:height?'foot':'mid',args:height?[vertex,a,b]:[a,b],mods:[]};
+   const pointOnly=m=>sides.includes(m)||m==='hide';
+   const placement=c.mods.filter(pointOnly);
+   check(c.id||!placement.length,'Name the guide endpoint before styling it');
+   const attrs=style(c.mods.filter(m=>!pointOnly(m)),false);
+   check(!attrs.fill,'A guide cannot be filled');
+   const color=attrs.color||(height?'tertiary':'secondary');
+   if(c.id)command({...end,id:c.id,mods:[color,...placement]});
+   const target=c.id||end;
+   compose({op:'segment',args:[vertex,target],mods:[color,...(attrs.dashed?['dash']:[])]});
+   if(height){
+    // Use the side vector rather than an endpoint. H can pass through A or B.
+    const foot=shapes.at(-1).points[1];
+    const direction=helper(combine(foot,helper(combine(b,a,1,-1)),1,1));
+    shapes.push({id:'shape-'+(shapes.length+1),type:'right-angle',points:[direction,foot,vertex],color});
+   }
+   return;
+  }
+  if(!c.args.some(a=>typeof a!=='string'))return command(c);
+  check(!['slide','drag','ring','on','arc','inverse'].includes(c.op),'Name control inputs separately');
+  check(c.id||['segment','line','vector','circle','polygon','triangle','right'].includes(c.op),
+   'Use inline points in a shape or point definition');
+  expressions??=new Map();
+  for(const p of expressions.values())by.set(p.id,p);
+  command({...c,args:c.args.map(lower)});
+  for(const p of expressions.values())by.delete(p.id);
+ }
  function command(c){
   const {op,args,mods,id}=c;
   const [a,b]=args;
@@ -385,7 +447,8 @@ function expandDrawing(source,classic=false){
    try{
     check(++count<=128,'Too many statements');
     const lists=[points,shapes,tracks,traces,readouts],start=lists.map(list=>list.length);
-    command(parseStatement(raw.trim()));
+    check(!raw.includes('inline-'),'Name intermediate points explicitly to reference them');
+    compose(parseStatement(raw.trim()));
     lists.forEach((list,k)=>{for(let i=start[k];i<list.length;i++)mark(list[i],index+1)});
    }
    catch(e){throw TypeError('Drawing line '+(index+1)+': '+e.message)}
@@ -413,7 +476,7 @@ function expandDrawing(source,classic=false){
   check(plots.length+traces.length<=4,'At most four plots and traces');
   spec.traces=[...plots,...(spec.traces||[])];
  }
- if(fit||names.size)require('./layout-drawing.cjs').layout(drawing,names,fit,(p,s,c)=>autoView(p,s,c,plots),classic);
+ if(fit||names.size)require('./layout-drawing.cjs').layout(drawing,names,fit,(p,s,c)=>autoView(p,s,c,plots),classic,guides||!!expressions);
  return drawing;
 }
 
@@ -434,7 +497,7 @@ function autoView(points,shapes,coordinates,plots=[]){
  for(const s of shapes)if(s.type==='circle'&&locations[s.center])include(locations[s.center],s.radius);
  for(const p of points)if(p.bounds){
   const radii=shapes.filter(s=>s.type==='circle'&&s.center===p.id).map(s=>s.radius);
-  const endpoint=shapes.some(s=>s.type!=='line'&&s.points?.includes(p.id));
+  const endpoint=shapes.some(s=>s.type!=='line'&&!(s.type==='right-angle'&&p.id.startsWith('aux-'))&&s.points?.includes(p.id));
   if(!p.visible&&!radii.length&&!endpoint)continue;
   for(const i of [0,1])include(p.bounds.map(range=>range[i]),Math.max(0,...radii));
  }
@@ -444,4 +507,4 @@ function autoView(points,shapes,coordinates,plots=[]){
  };
  return {x:axis(0),y:axis(1)};
 }
-module.exports={expandDrawing,expandDefinitions};
+module.exports={expandDrawing,expandDefinitions,parseStatement};
