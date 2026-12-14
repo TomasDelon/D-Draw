@@ -20,7 +20,30 @@ function clearance(a,b,start,end,line,scale){
  if(Math.abs(horizontal)*scale>10||Math.abs(vertical)*scale>10)return Infinity;
  return Math.hypot(horizontal,vertical);
 }
-function layout(drawing,names,fit,autoView,classic,diagonals=false){
+// Probe one independent control at a time. Every derived point follows the
+// ordinary solver, so layout never treats dependent points as free inputs.
+function probeDomains(model,initial,frames){
+ for(const {id,type,domain:d,limits} of model.points){
+  const put=(x,y)=>frames.push(math.evaluate(model,{...initial,[id+'X']:x,[id+'Y']:y}));
+  if(type==='slider'){
+   for(const t of limits)frames.push(math.evaluate(model,{...initial,[id+'T']:t}));
+  }else if(type==='free'){
+   if(d.type==='box'){
+    const axis=([a,b])=>[a,(a+b)/2,b];
+    for(const x of axis(d.x))for(const y of axis(d.y))put(x,y);
+   }else if(d.type==='segment'){
+    for(const t of [0,.5,1])put(...d.start.map((v,i)=>v+t*(d.end[i]-v)));
+   }else{
+    const arc=d.type==='arc';
+    for(let i=0;i<(arc?13:12);i++){
+     const angle=(arc?d.start+i*(d.end-d.start)/12:i*30)*Math.PI/180;
+     for(const r of d.radius?[d.radius]:[d.min,d.max])put(d.center[0]+r*Math.cos(angle),d.center[1]+r*Math.sin(angle));
+    }
+   }
+  }
+ }
+}
+function layout(drawing,names,fit,autoView,classic,diagonals=false,rangeLabels=false){
  const {spec,tracks}=drawing;
  if(fit){
   const {kind,traces,...data}=spec;
@@ -31,12 +54,21 @@ function layout(drawing,names,fit,autoView,classic,diagonals=false){
  spec.stableLabels=true;
  const initial=math.initial({...spec,groups:[]});
  const model={points:spec.points.map(p=>p.type==='meet'?{...p,window:[spec.viewport.x,spec.viewport.y]}:p)};
- const frames=Array.from({length:tracks.length?97:1},(_,i)=>math.evaluate(model,parameters(drawing,initial,i/96)));
+ const frames=[],values=[];
+ const keys=Object.keys(initial);
+ for(let i=0;i<=(tracks.length?96:0);i++){
+  const state=parameters(drawing,initial,i/96);
+  // Reuse a return frame only when all parameters match exactly.
+  const j=96-i;
+  frames.push(i>48&&keys.every(k=>Object.is(state[k],values[j][k]))?frames[j]:math.evaluate(model,state));
+  if(i<48)values.push(state);
+ }
+ if(rangeLabels)probeDomains(model,initial,frames);
 
  const {x,y}=spec.viewport,scale=Math.min(520/(x[1]-x[0]),248/(y[1]-y[0]));
  const lines=edges(spec.shapes);
  const circles=classic?[]:spec.shapes.filter(s=>s.type==='circle');
- const choices=diagonals||circles.length?{...directions,upperLeft:[-1,1],upperRight:[1,1],lowerLeft:[-1,-1],lowerRight:[1,-1]}:directions;
+ const choices=rangeLabels||diagonals||circles.length?{...directions,upperLeft:[-1,1],upperRight:[1,1],lowerLeft:[-1,-1],lowerRight:[1,-1]}:directions;
  const visible=spec.points.filter(p=>p.visible!==false);
  const fixed=visible.filter(p=>p.label&&(!names.has(p.id)||p.labelSide));
  const place=(p,side)=>{

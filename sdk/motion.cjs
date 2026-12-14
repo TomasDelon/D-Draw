@@ -26,6 +26,13 @@ function drawingSampler(input,options={}){
   return {svg:prepared.svg(result),observations:result.observations};
  }};
 }
+function compileSampler(input,options){
+ const prepared=drawingSampler(input,options);
+ return phase=>{
+  if(!Number.isFinite(phase)||phase<0||phase>1)throw RangeError('Expected phase in [0,1]');
+  return prepared.sample(phase);
+ };
+}
 function sampleDrawing(input,phase,options){return drawingSampler(input,options).sample(phase)}
 
 function animateDrawing(drawing,context,classic,previousView){
@@ -36,4 +43,4 @@ function animateDrawing(drawing,context,classic,previousView){
   id:study.spec.id,title:study.spec.title,profileCoverage:study.coverage,geometryWarnings:study.spec.warnings||[],
   svg,metrics:{bytes:Buffer.byteLength(svg),sha256:sha(svg)}};
 }
-module.exports={sampleDrawing,drawingSampler,animateDrawing};
+module.exports={compileSampler,sampleDrawing,drawingSampler,animateDrawing};

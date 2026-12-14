@@ -37,6 +37,8 @@ Use one drawing family per file. Write commands on separate lines or separate th
 | Derived points | `M=mid(A,B)`, `T=mix(A,B,.25)`, `H=foot(P,A,B)`, `G=centroid(A,B,C)`, `S=sum(A,B)`, `D=diff(A,B)`. Sum and difference use position vectors. |
 | Intersections | `P=meet(A,B,C,D)` intersects two infinite lines. `P=intersectLine(A,B,O,3,-1)` intersects an infinite line and a circle. `P=intersect(O,3,Q,2,1)` intersects two circles. |
 | Transformations | `Q=reflect(P,A,B)`, `Q=inverse(P,O,2)`, `Q=rotate(P,60,O)`, `Q=scale(P,2,O)`, `Q=shift(P,1,2)`, `Q=map(P,1,.5,0,1,0,0)`. The matrix is row-major with optional translation. `rotate` and `scale` accept a fixed or moving center and default to the origin. |
+| Regular polygons and stars | `regular(O,P,7)` starts at P about center O. `regular(O,P,7,2)` advances two vertices per edge. Use 3–12 vertices and a positive integer step below half the order. All cycles are drawn. `Q=vertex(O,P,7,2)` names the second counterclockwise step from P (index 0). Both O and P may move. |
+| Label clearance | Use `names().range` to sample each independent control over its domain when choosing stable label sides. Explicit sides win. Sampling considers one control at a time and cannot guarantee clearance for all combinations. |
 | Geometry | `segment(A,B)`, `line(A,B)`, `vector(A,B)`, `circle(O,2)`, `polygon(A,B,C).fill`, `right(A,H,C)`. Place the right-angle marker at H only if the underlying geometry warrants it. |
 | Style and viewport | `.primary`, `.secondary`, `.tertiary`, `.quaternary`, `.ink`, `.muted`, `.grid`, `.warning`. Shapes accept `.dash`. Circles and polygons accept `.fill`. Points accept `.hide` and label sides `.above`, `.below`, `.left`, `.right`. Use `labels(A,B)`, `axes()`, `view(-4,4,-3,3)`. Check moving derived points at the extremes. |
 | Optional readouts | `x(P)`, `y(P)`, `distance(A,B)`, `angle(A,B,C)`, `area(A,B,C)`, `dot(A,B,C,D)`. For dot, use endpoints of two arrows. |
@@ -113,3 +115,7 @@ A symbol on a point takes precedence over its plain `label` or `names`
 annotation. A numerical readout such as `x(P)` updates independently.
 
 For `space()` anchors, see [Spatial constructions](space.md).
+
+## Repeated samples
+
+For batch work use `const frame = sdk.compileSampler(source, {theme:'dark'})` once. Call `frame(phase)` for SVG and observations at any phase from 0 to 1. Compile a new sampler when the source or profile changes.

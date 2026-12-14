@@ -1,0 +1,5 @@
+O=(0,0).hide;P=on(O,3,90)
+circle(O,3).muted
+regular(O,P,7).primary
+regular(O,P,7,2).secondary
+spin(P);time(16)

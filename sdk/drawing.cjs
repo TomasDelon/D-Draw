@@ -123,6 +123,11 @@ function expandDrawing(source,classic=false){
   const center=centerId?fixed(centerId):[0,0];
   return {type:'affine',point:ref(a),matrix,offset:math.sub(center,matrix.map(row=>math.dot(row,center)))};
  }
+ function order(raw){
+  const n=number(raw);
+  check(Number.isInteger(n)&&n>=3&&n<=12,'Use an integer polygon order from 3 to 12');
+  return n;
+ }
  function point(c){
   const {op,args}=c;
   const [a,b,d]=args;
@@ -211,6 +216,13 @@ function expandDrawing(source,classic=false){
     if(result.type==='affine'&&by.get(b).domain?.type==='circle')result.radialBounds=true;
     return result;
    }
+   case 'vertex':{
+    arity(c,4);
+    const n=order(d),i=number(args[3]);
+    check(Number.isInteger(i)&&i>=0&&i<n,'Vertex index must be an integer from 0 to '+(n-1));
+    const angle=2*Math.PI*i/n;
+    return point({op:'local',args:[a,b,String(trig(Math.cos(angle))),String(trig(Math.sin(angle)))]});
+   }
    case 'rotate':case 'scale':{
     arity(c,2,3);
     const k=number(b),t=k*Math.PI/180;
@@ -245,13 +257,13 @@ function expandDrawing(source,classic=false){
  }
  // Lower point expressions once. The existing model handles dependency
  // tracking, motion, and all three SVG modes without a runtime interpreter.
- let expressions,guides=false;
+ let expressions,guides=false,rangeLabels=false;
  function lower(node){
   if(typeof node==='string')return node;
   const {id,op,args,mods}=node;
   check(!id&&!mods.length,'Name a point separately to style it');
   check(['point','mid','foot','meet','circum','intersect','intersectLine','ortho','mix','sum','diff',
-   'centroid','reflect','local','rotate','scale','translate','shift','map'].includes(op),
+   'centroid','reflect','local','vertex','rotate','scale','translate','shift','map'].includes(op),
    'Expected a point expression, got '+op+' (name draggable points separately)');
   const inputs=args.map(lower);
   const key=op+'('+inputs.join(',')+')';
@@ -264,6 +276,26 @@ function expandDrawing(source,classic=false){
   return p.id;
  }
  function compose(c){
+  if(c.op==='regular'){
+   arity(c,3,4);
+   const [center,rim,raw,stride='1']=c.args;
+   check(!c.id&&c.args.every(v=>typeof v==='string'),'Use regular(center,rim,order[,step]) with named points');
+   check(ref(center)!==ref(rim),'Use distinct center and rim points');
+   const n=order(raw),step=number(stride);
+   check(Number.isInteger(step)&&step>0&&2*step<n,'Use a positive integer step smaller than half the order');
+   // Each orbit closes independently, e.g. a six-point star is two triangles.
+   const seen=new Set();
+   for(let start=0;start<n;start++){
+    if(seen.has(start))continue;
+    const args=[];
+    for(let i=start;!seen.has(i);i=(i+step)%n){
+     seen.add(i);
+     args.push(i===0?rim:{op:'vertex',args:[center,rim,raw,String(i)],mods:[]});
+    }
+    compose({op:'polygon',args,mods:c.mods});
+   }
+   return;
+  }
   if(c.op==='median'||c.op==='altitude'){
    guides=true;
    arity(c,3);
@@ -395,7 +427,8 @@ function expandDrawing(source,classic=false){
    for(let i=1;i<args.length;i++)shape({op:op==='path'?'segment':'vector',args:args.slice(i-1,i+1),mods});
    return;
   }
-  check(!mods.length,'Unexpected modifier on '+op);
+  if(op==='names'&&mods.length===1&&mods[0]==='range')rangeLabels=true;
+  else check(!mods.length,'Unexpected modifier on '+op);
   switch(op){
    case 'style':{
     arity(c,2);
@@ -476,7 +509,7 @@ function expandDrawing(source,classic=false){
   check(plots.length+traces.length<=4,'At most four plots and traces');
   spec.traces=[...plots,...(spec.traces||[])];
  }
- if(fit||names.size)require('./layout-drawing.cjs').layout(drawing,names,fit,(p,s,c)=>autoView(p,s,c,plots),classic,guides||!!expressions);
+ if(fit||names.size)require('./layout-drawing.cjs').layout(drawing,names,fit,(p,s,c)=>autoView(p,s,c,plots),classic,guides||!!expressions,rangeLabels);
  return drawing;
 }
 
