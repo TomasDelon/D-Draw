@@ -1,5 +1,7 @@
 # D Draw beta delivery plan
 
+Current planning handoff · [Geometry-first milestones and dependencies](../geometry/plan.md). The earlier evaluation remains historical evidence.
+
 Tomás approved [2.0](../v2/report.md) as the reference and the [whole development cycle](../next/plan.md). Checkpoints A through D have a [local evaluation and a pending product decision](../next/report.md). Keep the 2.0 reference in place. Use Sol or Terra for every subagent. Astra coordinates. No external publication.
 
 ## 1. Authoring direction

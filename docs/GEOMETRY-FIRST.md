@@ -1,5 +1,7 @@
 # D Draw from geometry
 
+See the [delivery plan, review points and tickets](../.scratch/geometry/plan.md) and [mathematical authoring specification](../.scratch/geometry/spec.md).
+
 A figure starts with mathematical objects, domains and relationships. Examples are editable source files. A catalog entry can demonstrate the language, but removing the catalog must leave the figure working. Keep the existing CLI, Studio, SVG revision format and geometry engine.
 
 ## Decisions

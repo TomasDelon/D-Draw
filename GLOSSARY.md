@@ -35,3 +35,11 @@ Scientific illustrations built from a mathematical description, with an appearan
 **Section plane** — A plane intersecting a solid. In an equation ax + by + cz = d, the signed distance from the origin is d divided by the length of (a, b, c).
 
 **View** — The camera used to project a spatial construction onto the page. Orbit and zoom change this projection while preserving the geometry.
+
+**Independent parameter** — A quantity an author, reader or timeline may vary within its domain. A section plane’s height can be independent while the section radius follows from it.
+
+**Parameter line** — A curve on a surface obtained by fixing one surface parameter and varying the other. A sphere’s latitude angle and a cutting plane’s height use different units.
+
+**Section** — The set of points shared by a surface and a cutting plane. Depending on the position it can be empty, a single point, one curve or several components.
+
+**Linked views** — Two or more views of the same mathematical state. Changing a shared parameter updates each view while each camera can remain independent.
