@@ -104,6 +104,18 @@ function expandDrawing(source,classic=false){
   const scale=(point,k)=>k===1?point:helper({type:'affine',point,matrix:[[k,0],[0,k]],offset:[0,0]});
   return {type:'midpoint',points:[scale(a,2*u),scale(b,2*v)]};
  }
+ function transform(a,centerId,matrix){
+  if(centerId&&movingPoints().has(centerId)){
+   const point=ref(a),center=ref(centerId);
+   check(![point,center].some(id=>math.conditional(by.get(id))),'A conditional intersection cannot define another point');
+   // R(P - C) + C = R(P) + (I - R)C. The midpoint averages the doubled terms.
+   const term=(point,matrix)=>helper({type:'affine',point,matrix:matrix.map(row=>math.mul(row,2)),offset:[0,0]});
+   const complement=matrix.map((row,i)=>row.map((v,j)=>Number(i===j)-v));
+   return {type:'midpoint',points:[term(point,matrix),term(center,complement)]};
+  }
+  const center=centerId?fixed(centerId):[0,0];
+  return {type:'affine',point:ref(a),matrix,offset:math.sub(center,matrix.map(row=>math.dot(row,center)))};
+ }
  function point(c){
   const {op,args}=c;
   const [a,b,d]=args;
@@ -175,20 +187,19 @@ function expandDrawing(source,classic=false){
     const foot=helper({type:'projection',point:ref(a),line:[ref(b),ref(d)]});
     return combine(foot,a,2,-1);
    }
+   case 'local':{
+    arity(c,4);
+    const x=number(d),y=number(args[3]);
+    // The basis is AB and its counterclockwise quarter-turn.
+    const result=transform(b,a,[[x,-y],[y,x]]);
+    if(result.type==='affine'&&by.get(b).domain?.type==='circle')result.radialBounds=true;
+    return result;
+   }
    case 'rotate':case 'scale':{
     arity(c,2,3);
     const k=number(b),t=k*Math.PI/180;
     const matrix=op==='scale'?[[k,0],[0,k]]:[[trig(Math.cos(t)),-trig(Math.sin(t))],[trig(Math.sin(t)),trig(Math.cos(t))]];
-    if(d&&movingPoints().has(d)){
-     const point=ref(a),center=ref(d);
-     check(![point,center].some(id=>math.conditional(by.get(id))),'A conditional intersection cannot define another point');
-     // R(P - C) + C = R(P) + (I - R)C. The midpoint averages the doubled terms.
-     const term=(point,matrix)=>helper({type:'affine',point,matrix:matrix.map(row=>math.mul(row,2)),offset:[0,0]});
-     const complement=matrix.map((row,i)=>row.map((v,j)=>Number(i===j)-v));
-     return {type:'midpoint',points:[term(point,matrix),term(center,complement)]};
-    }
-    const center=d?fixed(d):[0,0];
-    return {type:'affine',point:ref(a),matrix,offset:math.sub(center,matrix.map(row=>math.dot(row,center)))};
+    return transform(a,d,matrix);
    }
    case 'translate':{
     arity(c,3);

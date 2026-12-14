@@ -11,16 +11,31 @@ function checkDrawing(source,checks,{samples=25}={}){
   const {tolerance=1e-7,...terms}=rule;
   if(!Number.isFinite(tolerance)||tolerance<0)throw RangeError('Expected a finite nonnegative tolerance');
   const [op]=Object.keys(terms),args=terms[op];
-  if(Object.keys(terms).length!==1||!['distance','onPlane','perpendicular','conserved'].includes(op))
-   throw TypeError('Use distance, onPlane, perpendicular or conserved');
-  if(op==='conserved'?typeof args!=='string':!Array.isArray(args)||args.length!==({distance:4,onPlane:3,perpendicular:2})[op])
+  if(Object.keys(terms).length!==1||!['distance','onPlane','perpendicular','conserved','at','signedArea'].includes(op))
+   throw TypeError('Use distance, onPlane, perpendicular, conserved, at or signedArea');
+  if(op==='conserved'?typeof args!=='string':!Array.isArray(args)||args.length!==({distance:4,onPlane:3,perpendicular:2,at:3,signedArea:2})[op])
    throw TypeError('Invalid arguments for '+op);
+  if(op==='at'){
+   const [id,t,value]=args;
+   if(typeof id!=='string'||!Number.isFinite(t)||t<0||t>1||
+      !(Number.isFinite(value)||Array.isArray(value)&&[2,3].includes(value.length)&&value.every(Number.isFinite)))
+    throw TypeError('Use at: [name, phase in [0,1], expected number or point]');
+  }
+  if(op==='signedArea'){
+   const [ids,target]=args;
+   if(!Array.isArray(ids)||ids.length<3||ids.length>128||!ids.every(id=>typeof id==='string')||!Number.isFinite(target))
+    throw TypeError('Use signedArea: [[point names in order], expected signed area]');
+  }
   return {op,args,tolerance};
  });
  const sampler=drawingSampler(source);
  let worst=0;
- for(let i=0;i<samples;i++){
-  const phase=i/(samples-1),o=sampler.sample(phase).observations;
+ // Include explicit phases even when the regular grid misses them.
+ const phases=new Set(rules.filter(r=>r.op==='at').map(r=>r.args[1]));
+ if(rules.some(r=>r.op!=='at'))for(let i=0;i<samples;i++)phases.add(i/(samples-1));
+ samples=phases.size;
+ for(const phase of [...phases].sort((a,b)=>a-b)){
+  const o=sampler.sample(phase).observations;
   const get=ref=>{
    if(typeof ref!=='string')return ref;
    if(Object.hasOwn(o,ref))return o[ref];
@@ -41,9 +56,32 @@ function checkDrawing(source,checks,{samples=25}={}){
   for(const [index,rule] of rules.entries()){
    const {op,args,tolerance}=rule;
    let error,actual;
-   if(op==='conserved'){
+   if(op==='at'){
+    const [id,t,expected]=args;
+    if(t!==phase)continue;
+    if(Array.isArray(expected)){
+     actual=vector(id);
+     if(actual.length!==expected.length)throw TypeError('Dimension mismatch');
+     error=Math.hypot(...actual.map((v,j)=>v-expected[j]));
+    }else{
+     actual=number(id);
+     error=Math.abs(actual-expected);
+    }
+   }else if(op==='signedArea'){
+    const [ids,target]=args;
+    const points=ids.map(vector);
+    if(points.some(p=>p.length!==2))throw TypeError('Signed area needs planar points');
+    // Triangulate relative to the first vertex to avoid large coordinate products.
+    const [x,y]=points[0];
+    actual=0;
+    for(let j=2;j<points.length;j++){
+     const [a,b]=points[j-1],[c,d]=points[j];
+     actual+=((a-x)*(d-y)-(b-y)*(c-x))/2;
+    }
+    error=Math.abs(actual-target);
+   }else if(op==='conserved'){
     actual=number(args);
-    if(i===0)rule.initial=actual;
+    if(phase===0)rule.initial=actual;
     error=Math.abs(actual-rule.initial);
    }else{
     const a=vector(args[0]),b=vector(args[1]);

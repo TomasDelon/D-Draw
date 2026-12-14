@@ -37,3 +37,16 @@ node generate-cli.cjs check 'cut(sphere(5),3).linked.sweep(-3,2)' '[{"onPlane":[
 ```
 
 The check samples 2–145 phases including the endpoints, with 25 by default. Distance takes two points and inclusive bounds. Other checks include {"perpendicular":["normal","partialU"]} and {"conserved":"energy","tolerance":0.00001}. Use names from the drawing's observations. A failing sample supplies a counterexample. A passing run establishes only the sampled values.
+
+## Moving local coordinates
+
+`P=local(A,B,x,y)` starts at A, travels x times the vector AB and y times the vector AB rotated 90° counterclockwise. Both axes have length |AB|. The shape stays rigid when |AB| stays constant. If A and B coincide the derived point coincides with them. P follows its parents and has no independent handle.
+
+```sh
+node generate-cli.cjs draw 'A=(0,0);B=on(A,4,0);C=local(A,B,1,.5);triangle(A,B,C);spin(B)' turn.svg animated
+node generate-cli.cjs check turn.svg '[{"at":["C",0.25,[-2,4]]},{"signedArea":[["A","B","C"],4]}]'
+```
+
+At the quarter turn B is at (0,4) and C lies two units to its left. Reversing the spin preserves area and fails that position check. The CLI returns a failing phase and exits nonzero. Use `at` for one scalar or a two- or three-dimensional point at the specified phase in [0,1]. It checks that exact phase even between regular samples. Other rules also run at these extra phases. The result counts distinct phases visited on a successful run. A failed result reports the planned count. Signed area uses ordered planar vertices, positive counterclockwise. Self-intersections contribute algebraically.
+
+Checks evaluate editable source in world coordinates. Verify the actual rendered file and interactions separately. Open an interactive SVG as its own document or embed it with an iframe. An image element disables interaction.

@@ -1,0 +1,5 @@
+O=(0,0);A=on(O,5,18);B=local(O,A,-.6,.8)
+C=scale(A,-1,O);D=scale(B,-1,O)
+circle(O,5).muted.dash;polygon(A,B,C,D).primary.fill
+segment(A,C).secondary;segment(B,D).secondary;right(D,A,B).tertiary
+spin(A);time(8);view(-9,9,-5.3,5.3)

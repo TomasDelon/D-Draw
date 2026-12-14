@@ -33,7 +33,7 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
  };
  const points=arr(s.points,1,48,'points').map(located(n=>{
   const common=['id','type','label','color','labelSide','visible'];
-  const allowed={fixed:['at'],free:['initial','domain','snap'],orthocenter:['points'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset'],meet:['points'],'line-circle-intersection':['points','radii','side'],'circle-intersection':['points','radii','side']};
+  const allowed={fixed:['at'],free:['initial','domain','snap'],orthocenter:['points'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset','radialBounds'],meet:['points'],'line-circle-intersection':['points','radii','side'],'circle-intersection':['points','radii','side']};
   check(Object.hasOwn(allowed,n?.type),'Unsupported point operator');record(n,[...common,...allowed[n.type]],'point');
   const key=claim(n.id),label=n.label===null?null:text(n.label??key,'point label',24),labelSide=n.labelSide??'above';check(['above','below','left','right','upperLeft','upperRight','lowerLeft','lowerRight'].includes(labelSide)||labelSide==='chord'&&n.type==='line-circle-intersection','Invalid label side');
   check(n.visible===undefined||typeof n.visible==='boolean','Invalid point visibility');
@@ -111,7 +111,16 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
    check(lower>=.001,'Inversion domain may meet its center');const upper=o.radius*o.radius/lower;o.bounds=c.at.map(v=>[v-upper,v+upper]);
    check(n.draggable===undefined||typeof n.draggable==='boolean','Invalid inverse drag flag');o.draggable=!!n.draggable;if(o.draggable)check(p.type==='free','Inverse drag requires a free source point');
   }else if(n.type==='affine'){
-   const p=point(n.point);dependencies=[p];o.point=n.point;o.matrix=arr(n.matrix,2,2,'matrix').map(v=>pair(v));o.offset=pair(n.offset??[0,0]);o.bounds=o.matrix.map((row,i)=>intAdd(row.reduce((r,k,j)=>intAdd(r,intMul([k,k],p.bounds[j])),[0,0]),[o.offset[i],o.offset[i]]));
+   const p=point(n.point);dependencies=[p];o.point=n.point;o.matrix=arr(n.matrix,2,2,'matrix').map(v=>pair(v));o.offset=pair(n.offset??[0,0]);
+   if(n.radialBounds!==undefined){
+    // A row's range on a circle is its centre value ± radius times row length.
+    // Opt in at expansion to keep historical fitted viewports reproducible.
+    check(n.radialBounds===true&&p.domain?.type==='circle','Radial bounds require a circle control');
+    o.bounds=o.matrix.map((row,i)=>{
+     const center=M.dot(row,p.domain.center)+o.offset[i],reach=p.domain.radius*M.norm(row);
+     return [center-reach,center+reach];
+    });
+   }else o.bounds=o.matrix.map((row,i)=>intAdd(row.reduce((r,k,j)=>intAdd(r,intMul([k,k],p.bounds[j])),[0,0]),[o.offset[i],o.offset[i]]));
   }
   check(!dependencies.some(M.conditional),'A conditional intersection cannot define another point');
   if(dependencies.length)o.dependencies=[...new Set(dependencies.flatMap(p=>p.dependencies))];
