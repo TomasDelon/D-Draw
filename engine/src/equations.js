@@ -112,6 +112,10 @@ function parseSpatial(source,resolve){
   if(name==='view'&&!view&&raw&&fieldsOf(raw).length===2){
    const [az,el]=fieldsOf(raw).map(number);
    camera.azimuth=az*Math.PI/180;camera.elevation=el*Math.PI/180;view=true;
+  }else if(kind==='curve3'&&name==='tube'&&raw&&model.tubeRadius===undefined){
+   const radius=number(raw);
+   if(radius<=0)throw RangeError('Expected positive tube radius');
+   model.tubeRadius=radius;
   }else if(model.v&&['u','v'].includes(name)&&raw&&lines.length<8){
    const at=number(raw),[lo,hi]=model[name];
    if(at<lo||at>hi)throw RangeError('Parameter line outside domain');
@@ -307,5 +311,7 @@ function parseObjects(source){
 export function parseEquation(source){
  if(source.length>1024)throw TypeError('Expected a spatial expression up to 1024 characters');
  if(source.includes(';')||/^[A-Za-z]\w*\s*=/.test(source)||/^repeat\s*\(/.test(source))return parseObjects(source);
- return parseSpatial(source);
+ const state=parseSpatial(source);
+ if(state.geometry.tubeRadius!==undefined)state.geometry={kind:'construction',objects:[state.geometry]};
+ return state;
 }

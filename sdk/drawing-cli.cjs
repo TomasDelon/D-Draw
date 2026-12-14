@@ -37,6 +37,12 @@ function patch(manifest,[action,value,replacement]){
 }
 function runDrawingCommand(cmd,args){
  const [first,second,third,fourth]=args;
+ if(cmd==='review'&&args.length>=1&&args.length<=2){
+  if(second!==undefined&&second!=='--fit')throw Error('Use review source.dd [--fit]');
+  const report=require('./review.cjs').reviewDrawing(input(first),{fit:second==='--fit'});
+  if(['invalid','partial'].includes(report.status))process.exitCode=1;
+  return console.log(JSON.stringify(report));
+ }
  if(cmd==='check'&&args.length>=2&&args.length<=3){
   const source=first.endsWith('.svg')?getRevision(first).source.input:input(first);
   const rules=second.endsWith('.json')?read(second):JSON.parse(second);

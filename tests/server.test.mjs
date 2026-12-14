@@ -47,6 +47,13 @@ test('MCP client discovers, adjusts and exports real diagrams via stdio', { time
   assert.ok(Math.abs(values.points.H[0]-1.8)<1e-8);
   assert.equal(values.points.H[1],-1);
   const {recoverRevision} = await import('../sdk/revision.cjs');
+  const {default:motion}=await import('../sdk/motion.cjs');
+  for(const direct of ['polar(cos(5*t))','cut(sphere(5),3).linked.measure(cm,2).sweep(-3,2)']){
+    const observed=await first('draw_study',{source:direct,format:'values',phase:.25});
+    assert.deepEqual(JSON.parse(observed.text),JSON.parse(JSON.stringify(motion.sampleDrawing(direct,.25).observations)));
+    const document=await first('draw_study',{source:direct,format:'interactive'});
+    assert.equal(recoverRevision(document.resource.text).manifest.source.input,direct);
+  }
   assert.ok(keys.includes('case-47'));
   const best = JSON.parse((await first('get_study',{best:'case-47'})).text);
   assert.equal(best.key,'case-47');

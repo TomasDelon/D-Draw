@@ -52,7 +52,9 @@ function strokeProfile(renderer,scale){
 }
 function figureRenderer(drawing,design,poster,previous=false,previousCanvas=false){
  const priorHandles=previousCanvas==='handles';
- const renderer=familyRenderer(drawing,design,poster,previous,priorHandles||previousCanvas);
+ let renderer=familyRenderer(drawing,design,poster,previous,priorHandles||previousCanvas);
+ if(!previous&&!previousCanvas&&['section','equation'].includes(drawing.spec.kind))
+  renderer=require('./publication.cjs').projected(renderer,design);
  const {spec}=drawing;
  if(!renderer||!['lab','section','space','equation','gallery'].includes(spec.kind))return renderer;
  const linked=spec.kind==='gallery'&&Object.keys(spec.state.params).length>0;

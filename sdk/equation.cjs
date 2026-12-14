@@ -24,7 +24,12 @@ function renderer({state},theme,zoom){
    const frame=motion(animated,phase);
    svg=frame.svg;observations.points=frame.points;
   }else svg=paint(stable(draw(id,state)),theme);
-  if(format==='interactive-svg')svg=require('./original-controls.cjs')(svg,{spatial:state.geometry.objects?spatial:require('./equation-v1.cjs')},{id,type:'spatial',labels:[]},state,theme,zoom,stable);
+  if(format==='interactive-svg'){
+   const objects=state.geometry.objects;
+   const factory=!objects?require('./equation-v1.cjs'):
+    objects.some(o=>o.tubeRadius!==undefined)?spatial:require('./equation-v2.cjs');
+   svg=require('./original-controls.cjs')(svg,{spatial:factory},{id,type:'spatial',labels:[]},state,theme,zoom,stable);
+  }
   return {svg,title:id,id,observations};
  }
  return {seconds:moving?6:0,moving,render,sample:t=>render('static-svg',t,true)};

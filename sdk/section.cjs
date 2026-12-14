@@ -63,8 +63,12 @@ function parse(source){
   if(key==='detail'||key==='measure'){
    if(solid.kind!=='sphere')fail('A rim detail or measurement requires a sphere');
    if(key==='measure'){
-    if(raw!==undefined)fail('Use .measure without arguments');
-    spec.measure=true;
+    if(raw===undefined)spec.measure=true;
+    else{
+     const unit=/^(mm|cm|m|km|μm|nm)(?:,\s*([0-4]))?$/.exec(raw.trim());
+     if(!unit)fail('Use .measure or .measure(cm,2) with a length unit and 0–4 decimal places');
+     spec.units={name:unit[1],digits:Number(unit[2]??2)};
+    }
    }else{
     const factor=raw===undefined?3:value(raw);
     if(!(factor>=1.5&&factor<=12))fail('Choose detail magnification between 1.5 and 12');
@@ -98,7 +102,7 @@ function parse(source){
   spec.az=Math.atan2(eye[1],eye[0]);
   spec.el=Math.asin(eye[2]);
  }
- if(spec.measure||spec.detail){
+ if(spec.measure||spec.detail||spec.units){
   if(!spec.linked)fail('Add .linked to show the true section beside the sphere');
   if(!spec.radius&&!flags.has('view'))require('./section-detail.cjs').choose(spec);
  }

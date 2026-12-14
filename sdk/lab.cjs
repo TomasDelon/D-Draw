@@ -17,10 +17,12 @@ function parse(source){
  const name=source.slice(0,source.indexOf('('));
  if(!factory(name))return;
  if(source.length>1024||/[<>&\[\]{}"'\\]/.test(source))throw TypeError('Expected a mathematical expression within 1024 characters');
+ const accessible=(name==='frenet'||name==='tangentPlane')&&source.endsWith('.accessible()');
+ if(accessible)source=source.slice(0,-'.accessible()'.length);
  const suffix=name==='fn'?null:source.match(/\.(symbols|details)\(\)$/);
  const annotations=name==='fn'?'symbols':suffix?.[1]||'quiet';
  if(suffix)source=source.slice(0,-suffix[0].length);
- return {spec:{kind:'lab',source,name,annotations},seconds:6};
+ return {spec:{kind:'lab',source,name,annotations,...(accessible?{accessible}:{})},seconds:6};
 }
 function interact(source,settings,make,tools){
  const root=document.currentScript.ownerSVGElement,view=root.querySelector('[data-lab]');
@@ -177,7 +179,7 @@ function playback(model,initial,repeat){
  }
  throw RangeError('Animation exceeds portable size budget. Reduce detail.');
 }
-function renderer({name,source,annotations},design,previous=false,priorHandles=false){
+function renderer({name,source,annotations,accessible},design,previous=false,priorHandles=false){
  const settings=[design.theme,design.palette[design.theme],design.geometry.strokeScale,design.typography.scale,annotations];
  const legacy=previous||priorHandles;
  const make=factory(name),api=tools(...settings);
@@ -191,6 +193,9 @@ function renderer({name,source,annotations},design,previous=false,priorHandles=f
   const title=name.replace(/[A-Z]/g,c=>' '+c.toLowerCase());
   if(motion&&model.moving===false)throw TypeError('Add a moving construction to animate this figure');
   const body=motion?playback(model,model.frame(0,{}).svg,(legacy&&name==='pendulum')||frame.observations.loopCloses!==false):frame.svg;
+  if(live&&accessible&&!legacy){
+   return require('./lab-access.cjs').render({name,title,body,frame,t,source,settings,make,tools,api});
+  }
   const controls=previous?require('./prior-lab.cjs'):priorHandles?require('./prior-handles.cjs'):interact;
   const factorySource=!live?null:symbolic?'(s,a)=>('+make+')(s,a,'+symbolic+')':legacy?require('./prior-handles.cjs').factory(make):make;
   const runtime=model.seek?require('./lab-seek.cjs'):controls;

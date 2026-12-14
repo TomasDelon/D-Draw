@@ -32,7 +32,7 @@
     "test:theme": "node test-theme.mjs",
     "build:studio": "node scripts/studio-build.cjs",
     "test:drawings": "node test-graph.cjs && node test-data-figure.cjs && node test-panels.cjs && node test-spatial-motion.cjs && node test-dynamic.cjs && node test-geometry-v2.cjs && node test-space.cjs && node test-drawing.cjs && node test-motion.cjs && node test-drawing-cli.cjs",
-    "test:geometry": "node test-intent.cjs && node test-intent-cli.cjs && node test-invariants.cjs && node test-definitions.cjs && node test-finite-run.cjs && node test-section-motion.cjs && node test-section-detail.cjs && node test-lab-proof.cjs && node test-lab-locus.cjs && node test-lab-signals.cjs",
+    "test:geometry": "node test-intent.cjs && node test-intent-cli.cjs && node test-invariants.cjs && node test-definitions.cjs && node test-finite-run.cjs && node test-section-motion.cjs && node test-section-detail.cjs && node test-lab-proof.cjs && node test-lab-locus.cjs && node test-lab-signals.cjs && node test-review.cjs && node test-publication.cjs",
     "test:media": "node test-drawing-media.cjs",
     "test:studio": "npm run build:studio && node test-studio.cjs && node test-studio-playback.cjs && node test-lock-browser.cjs && node test-problems.cjs && node test-spatial-browser.cjs"
   },

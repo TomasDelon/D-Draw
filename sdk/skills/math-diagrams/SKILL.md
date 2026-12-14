@@ -7,6 +7,10 @@ description: Create, edit and verify D Draw scientific illustrations, static and
 
 Use Node 20+ from the SDK directory. Keep source. Write to unused names.
 
+For keyboard and touch control of a Frenet frame or tangent plane, append [`.accessible()`](references/local-access.md). For a shaded spatial curve, use [`curve3(...).tube(radius)`](references/equations.md).
+
+Start from the requested equations. For a failed drawing run `node generate-cli.cjs review source.dd`. Add `--fit` only to permit a viewport change. Read [profiles and recovery](references/publication.md) for units, print and partial panels.
+
 For a polar curve, amplitude envelope, Gaussian interval or paired derivative, see [linked functions](references/linked-functions.md).
 
 For a [camera sequence, linked detail, reusable construction or numerical check](references/geometry.md), use the mathematical source directly. For local revisions see [intent](references/intent.md). Use [proof stages](references/proof.md) or [traces and envelopes](references/locus.md) when the process matters.
@@ -30,7 +34,7 @@ node generate-cli.cjs edit a.svg b.svg replace 'move(P,2)' 'move(P,1)'
 ```
 
 - For automata and networks use [graph](references/graph.md). For explicit data and units use [data](references/data.md). For two to four stills start with `panels()` on its own line and separate complete sources with a line containing only `---`. Use static mode.
-- Start with a short [drawing](references/drawings.md), [spatial figure](references/space.md) or [3D section](references/sections.md). Reuse a study by key. Inspect the math with `sample`. Request only source for edits. Keep the matching JSON beside each SVG.
+- Start with a short [drawing](references/drawings.md), [spatial figure](references/space.md) or [3D section](references/sections.md). Use a study key only to reopen an existing drawing. Inspect the math with `sample`. Request only source for edits. Keep the matching JSON beside each SVG.
 - Use [compact JSON](references/compact.md), registered IDs from `capabilities --brief` or [composition](references/revisions.md) when needed. The [guide](GUIDE.md) covers custom work.
 - In an MCP-only client, call `get_study` with a topic in `best` for one source and mode. Use `query` to see alternatives. Pass its text to `draw_study`. Use format `values` for a numerical check and `static`, `interactive` or `animated` for a source-bearing SVG.
 - When a trajectory or coupled motion is a constraint, append `lock()` after the tracks. Test drags across the path.

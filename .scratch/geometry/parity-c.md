@@ -14,30 +14,30 @@ The check emits the table below to standard output and exits with an error if a 
 - **Partial** means a direct editable source passed the listed checks and the row identifies a missing or unverified behavior.
 - **Legacy** means the historical render passed and this check has no verified direct source for the entry.
 
-The direct pass blocks imports of the study registry, gallery parser and historical scene registry. It runs two authored parameter choices per direct row, checks the edited poster or sampled result, and round-trips the first source through an interactive revision. Applicable rows also export a script-free animated SVG. The static matrix/eigenvector variants, Taylor snapshots and fixed-plane projection skip animated export. Spatial equation tests evaluate the parsed model with the checkout's equation evaluator and compare it with independent identities. These are checks of model geometry and export availability. SVG acceptance here checks markup boundaries and finite poster output. Trefoil crossing tests confirm projected coincidence and depth order for three analytic crossing pairs in the top view. Tube-level visibility and arbitrary camera crossings remain open.
+The direct pass blocks imports of the study registry, gallery parser and historical scene registry. It runs two authored parameter choices per direct row, checks the edited poster or sampled result, and round-trips the first source through an interactive revision. Applicable rows also export a script-free animated SVG. The static matrix/eigenvector variants, Taylor snapshots and fixed-plane projection skip animated export. Spatial equation tests evaluate the parsed model with the checkout's equation evaluator and compare it with independent identities. These are checks of model geometry and export availability. SVG acceptance here checks markup boundaries and finite poster output. Trefoil crossing tests confirm projected coincidence and depth order for three analytic crossing pairs in the top view. The [spatial check](spatial-recovery.md) also tests the top and bottom tube crossings. Arbitrary-angle occlusion remains open.
 
 The planar projection and triangle checks sample named points and measurements at the start, edited midpoint and end. The emitted point names occur once per sampled frame. The animated variants omit numerical readouts because the current script-free export rejects them. The triangle's attached dimension and brace layout remains open. Linked motion checks use SDK sample phases and check for native animation elements in exports. Pointer gestures, browser playback, label overlap and visual equivalence remain unverified in this run.
 
-The complete run passed with **26 verified, 21 partial and 22 legacy** entries. An existing screenshot reference difference for the root orthogonal-projection figure is outside this check, which verifies that the root output is callable and has finite SVG markup.
+The complete run passed with **30 verified, 17 partial and 22 legacy** entries. An existing screenshot reference difference for the root orthogonal-projection figure is outside this check, which verifies that the root output is callable and has finite SVG markup.
 
 The [linked-function check](../../checks/linked-signals.cjs) separately exercises seven constructions in offline Chromium, including the tangent’s clearance from coordinate labels. The cycloid uses the existing rolling construction. A legacy classification records a gap in direct authoring and keeps the original available.
 
 | Origin | ID | View | Study | Status | Evidence and remaining gap |
 |---|---|---|---|---|---|
-| Original | trefoil | 3D | Trefoil knot | partial | All three top-view crossing pairs and depth order agree. The original tube and its occlusion remain in gallery. |
+| Original | trefoil | 3D | Trefoil knot | verified | An editable shaded tube preserves closure and the three top-view crossing pairs. |
 | Original | mobius | 3D | Möbius strip | verified | The strip reverses across its seam and its single boundary closes after two turns. |
 | Original | torus-cycles | 3D | Torus and fundamental cycles | verified | The held angles produce independent closed meridian and longitude circles. |
 | Original | torus-knot | 3D | Torus knot (2,3) | verified | A named torus and curve share radii. Two and three full windings close on the torus. |
 | Original | klein | 3D | Klein bottle | legacy | The historical immersed surface is callable. No direct self-intersection or seam check. |
 | Original | triangulated-sphere | 3D | Triangulated sphere | legacy | The original diagonal mesh remains callable. The editable sphere grid does not establish triangle connectivity. |
 | Original | torus-slice | 3D | Horizontal sections of a torus | verified | The surface and linked slice preserve both radial components and annular area. |
-| Original | paraboloid | 3D | Elliptic paraboloid | partial | Editable quadratic mesh. The original sampled-normal overlay is missing. |
+| Original | paraboloid | 3D | Elliptic paraboloid | verified | Three editable normal segments attach to the quadratic mesh and follow the analytic normal. |
 | Original | saddle | 3D | Hyperbolic paraboloid | verified | Two axial profiles have opposite quadratic signs. |
 | Original | sphere-grid | 3D | Sphere | verified | Latitude rings and meridians lie on the authored sphere at both radii. |
 | Original | cone | 3D | Circular cone | verified | Generatrices are straight and the horizontal rings scale linearly with height. |
-| Original | helix | 3D | Circular helix | partial | Radius and pitch are preserved. The original axis overlay is omitted. |
+| Original | helix | 3D | Circular helix | verified | Radius, pitch and the editable axial segment agree at two pitches. |
 | Original | cylindrical-helix | 3D | Curve on a cylinder | legacy | The historical surface and curve retain depth ordering. No direct combined replacement was checked. |
-| Original | lissajous | 3D | Spatial Lissajous curve | partial | The three oscillations and closure agree. The original tube is absent. |
+| Original | lissajous | 3D | Spatial Lissajous curve | verified | An editable shaded tube follows the three oscillations and closes. |
 | Original | sphere-geodesic | 3D | Great-circle geodesic | partial | The exact great-circle locus is present. The original two marked points and geodesic labeling are absent. |
 | Original | frenet | 3D | Frenet frame | verified | Helix position, all three frame vectors and curvature agree at two phases and pitches. |
 | Original | helicoid | 3D | Plane sections of a helicoid | verified | The linked line section follows height with direction πh and constant half-length. |

@@ -538,6 +538,49 @@ return [a * Math.cos(u), a * Math.sin(u), Math.sin(u / 2) * Math.sin(v) + Math.c
 exports.klein = klein;
 
 },{"./core.js":"engine/src/core.js","./spatial-model.js":"engine/src/spatial-model.js"}],
+"engine/src/equation-tube.js":[function(loadLocal,module,exports){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.addEquationTube = addEquationTube;
+const geometry3d_js_1 = loadLocal("./geometry3d.js");
+function addEquationTube(mesh, curve, domain, radius) {
+const count = 240, radial = 16;
+const centers = (0, geometry3d_js_1.linspace)(...domain, count).map(curve);
+const scale = Math.max(...centers.map(p => (0, geometry3d_js_1.norm)((0, geometry3d_js_1.sub)(p, centers[0]))));
+const closed = (0, geometry3d_js_1.norm)((0, geometry3d_js_1.sub)(centers[count], centers[0])) <= 1e-10 * scale;
+const tangents = centers.map((p, i) => {
+const left = i === 0 && closed ? count - 1 : Math.max(i - 1, 0);
+const right = i === count && closed ? 1 : Math.min(i + 1, count);
+const difference = (0, geometry3d_js_1.sub)(centers[right], centers[left]);
+const length = (0, geometry3d_js_1.norm)(difference);
+if (length <= 1e-12 * scale)
+throw RangeError('Tube needs a regular curve; change the domain or parameterization');
+return (0, geometry3d_js_1.mul)(difference, 1 / length);
+});
+const first = tangents[0];
+const reference = Math.abs(first[2]) < .9 ? [0, 0, 1] : [0, 1, 0];
+const normals = [(0, geometry3d_js_1.unit)((0, geometry3d_js_1.cross)(first, reference))];
+for (let i = 1; i <= count; i++) {
+const previous = tangents[i - 1], next = tangents[i], normal = normals[i - 1];
+const alignment = 1 + (0, geometry3d_js_1.dot)(previous, next);
+if (alignment < 1e-8)
+throw RangeError('Tube needs a regular curve without sharp reversals');
+normals.push((0, geometry3d_js_1.unit)((0, geometry3d_js_1.sub)(normal, (0, geometry3d_js_1.mul)((0, geometry3d_js_1.add)(previous, next), (0, geometry3d_js_1.dot)(normal, next) / alignment))));
+}
+const twist = closed ? Math.atan2((0, geometry3d_js_1.dot)(first, (0, geometry3d_js_1.cross)(normals[count], normals[0])), (0, geometry3d_js_1.dot)(normals[count], normals[0])) : 0;
+const surface = (sample, angle) => {
+const i = Math.round(sample);
+const offset = angle + twist * i / count;
+const normal = normals[i], binormal = (0, geometry3d_js_1.cross)(tangents[i], normal);
+return (0, geometry3d_js_1.add)(centers[i], (0, geometry3d_js_1.mul)((0, geometry3d_js_1.add)((0, geometry3d_js_1.mul)(normal, Math.cos(offset)), (0, geometry3d_js_1.mul)(binormal, Math.sin(offset))), radius));
+};
+const faceCount = mesh.faces.length;
+mesh.addSurface(surface, { u: [0, count], v: [0, 2 * Math.PI], nu: count, nv: radial, meshU: 0, meshV: 0, palette: 'teal' });
+if (mesh.faces.length === faceCount)
+throw RangeError('Degenerate tube; increase the radius or curve scale');
+}
+
+},{"./geometry3d.js":"engine/src/geometry3d.js"}],
 "engine/src/equations.js":[function(loadLocal,module,exports){
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
@@ -691,6 +734,12 @@ const [az, el] = fieldsOf(raw).map(number);
 camera.azimuth = az * Math.PI / 180;
 camera.elevation = el * Math.PI / 180;
 view = true;
+}
+else if (kind === 'curve3' && name === 'tube' && raw && model.tubeRadius === undefined) {
+const radius = number(raw);
+if (radius <= 0)
+throw RangeError('Expected positive tube radius');
+model.tubeRadius = radius;
 }
 else if (model.v && ['u', 'v'].includes(name) && raw && lines.length < 8) {
 const at = number(raw), [lo, hi] = model[name];
@@ -928,7 +977,10 @@ if (source.length > 1024)
 throw TypeError('Expected a spatial expression up to 1024 characters');
 if (source.includes(';') || /^[A-Za-z]\w*\s*=/.test(source) || /^repeat\s*\(/.test(source))
 return parseObjects(source);
-return parseSpatial(source);
+const state = parseSpatial(source);
+if (state.geometry.tubeRadius !== undefined)
+state.geometry = { kind: 'construction', objects: [state.geometry] };
+return state;
 }
 
 },{"./geometry3d.js":"engine/src/geometry3d.js"}],
@@ -937,6 +989,7 @@ return parseSpatial(source);
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.renderer = renderer;
 const geometry3d_js_1 = loadLocal("./geometry3d.js");
+const equation_tube_js_1 = loadLocal("./equation-tube.js");
 const core_js_1 = loadLocal("./core.js");
 const equations_js_1 = loadLocal("./equations.js");
 function renderer() {
@@ -977,16 +1030,25 @@ track(t => fn(t, value), u, '#459d94', true);
 if (!lines.length)
 track(t => fn(t, (v[0] + v[1]) / 2), u, '#ce934e', false);
 }
+else if (object.tubeRadius !== undefined) {
+(0, equation_tube_js_1.addEquationTube)(mesh, fn, u, object.tubeRadius);
+track(fn, u, '#528ebc', false);
+}
 else
 track(fn, u, '#528ebc', true);
 }
 for (const object of model.objects ?? [model])
 (0, equations_js_1.located)(object.location, () => add(object));
-const center = [0, 1, 2].map(i => {
-const values = mesh.samples.map(p => p[i]);
-return (Math.min(...values) + Math.max(...values)) / 2;
-});
-const radius = Math.max(...mesh.samples.map(p => Math.hypot(...p.map((x, i) => x - center[i]))));
+const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+for (const p of mesh.samples)
+for (let i = 0; i < 3; i++) {
+min[i] = Math.min(min[i], p[i]);
+max[i] = Math.max(max[i], p[i]);
+}
+const center = min.map((x, i) => (x + max[i]) / 2);
+let radius = 0;
+for (const p of mesh.samples)
+radius = Math.max(radius, Math.hypot(...p.map((x, i) => x - center[i])));
 if ((model.objects ? !Number.isFinite(132 / radius) : radius < 1e-6) && mesh.dots.length === 0)
 throw RangeError('Degenerate geometry');
 return { mesh, frame: { center, radius: radius || 1 }, tracks };
@@ -1009,7 +1071,7 @@ draw.parse = equations_js_1.parseEquation;
 return draw;
 }
 
-},{"./geometry3d.js":"engine/src/geometry3d.js","./core.js":"engine/src/core.js","./equations.js":"engine/src/equations.js"}]
+},{"./geometry3d.js":"engine/src/geometry3d.js","./equation-tube.js":"engine/src/equation-tube.js","./core.js":"engine/src/core.js","./equations.js":"engine/src/equations.js"}]
 };
 const __cache=Object.create(null);function __load(id){if(id.startsWith('node:')){throw Error('Node module in browser')}if(__cache[id])return __cache[id].exports;const [factory,deps]=__modules[id]??[];if(!factory)throw Error('Missing module '+id);const m=__cache[id]={exports:{}};factory(s=>{if(!Object.hasOwn(deps,s))throw Error('Unknown import '+s);return __load(deps[s])},m,m.exports);return m.exports;}
 

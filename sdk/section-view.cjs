@@ -154,9 +154,15 @@ function timeline(spec,solve){
 module.exports=function renderer(spec,theme,allowZoom,solve){
  const sequence=require('./section-motion.cjs');
  const factory=spec.motion&&spec.solid.kind==='sphere'?sequence.sphere:spatial;
- const extra=spec.detail||spec.measure;
- const {decorate}=require('./section-detail.cjs');
- const create=extra?decorate(sectionView):sectionView;
+ const extra=spec.detail||spec.measure||spec.units;
+ const {decorate,measured}=require('./section-detail.cjs');
+ let create=sectionView,program=sectionView;
+ function wrap(decorator){
+  create=decorator(create);
+  program='('+decorator+')('+program+')';
+ }
+ if(spec.detail||spec.measure)wrap(decorate);
+ if(spec.units)wrap(measured);
  const view=create(spec,theme,factory(),stable);
  function layers(state,observations,frames){
   return ['<svg width="412" height="360" overflow="hidden"><g transform="translate(206 180)" data-body="">'+view.surface(state)+'</g></svg>',
@@ -170,7 +176,7 @@ module.exports=function renderer(spec,theme,allowZoom,solve){
   if(spec.motion||extra)observations.camera={azimuth:initial.az*180/Math.PI,elevation:initial.el*180/Math.PI};
   const live=format==='interactive-svg',motion=format==='animated-svg';
   const title='Plane section of a '+spec.solid.kind;
-  const script=live?require('./section-controls.cjs')({spec,theme,initial,allowZoom},extra?'('+decorate+')('+sectionView+')':sectionView,factory,stable,solve):'';
+  const script=live?require('./section-controls.cjs')({spec,theme,initial,allowZoom},program,factory,stable,solve):'';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+view.width+' 360" role="'+(live?'group':'img')+'"'+
    (live?' tabindex="0" style="touch-action:none;cursor:grab;user-select:none"':'')+'><title>'+title+'</title>'+
    '<rect width="100%" height="100%" fill="'+view.paper+'"/>'+

@@ -54,4 +54,23 @@ function controls(root,state,initial,schedule,allowZoom){
   schedule();
  },{capture:true,passive:false});
 }
-module.exports={decorate,controls,choose};
+// Serialize only when a unit has been requested. The unit annotates the
+// authored lengths and never rescales or rounds the actual construction.
+function measured(base){
+ return function(spec,theme,draw,stable){
+  const view=base(spec,theme,draw,stable);
+  const {name,digits}=spec.units;
+  function length(x,symbol,value){
+   const rounded=Number(value.toFixed(digits));
+   const text=rounded.toFixed(digits).replace('-','−');
+   const relation=value===rounded?' = ':' ≈ ';
+   return '<text x="'+x+'" y="339" text-anchor="middle" fill="'+(theme==='dark'?'#ededed':'#202020')+
+    '" font-family="Cambria Math,STIX Two Math,serif" font-size="18" style="font-variant-numeric:tabular-nums">'+
+    symbol+relation+text+' <tspan font-style="normal">'+name+'</tspan></text>';
+  }
+  return {...view,views(state,o){
+   return view.views(state,o)+length(view.center,'h',o.height)+(o.type==='empty'?'':length(view.flat,'r',o.radius));
+  }};
+ };
+}
+module.exports={decorate,controls,choose,measured};

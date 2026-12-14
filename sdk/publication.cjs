@@ -1,0 +1,30 @@
+// Return ordinary partial profiles so illustrations can override a project
+// choice and old clients can still inspect the stored settings.
+function publicationProfile(mode){
+ if(mode==='screen'||mode==='dark')return {theme:mode==='dark'?'dark':'light'};
+ if(!['gray','print'].includes(mode))throw RangeError('Choose screen, dark, print or gray publication');
+ const light=mode==='gray'?{
+  ink:'#111111',paper:'#ffffff',primary:'#292929',secondary:'#555555',
+  tertiary:'#737373',quaternary:'#494949',warning:'#353535',grid:'#dedede',muted:'#888888'
+ }:{paper:'#ffffff',ink:'#111111',primary:'#164f83',secondary:'#075b4c',tertiary:'#914806'};
+ return {theme:'light',palette:{light},geometry:{strokeScale:1.12}};
+}
+// Projected sections and equations carry literal colours in their standalone
+// programs. Recolour the same constants on both sides of serialization.
+function projected(renderer,design){
+ const palette=design.palette[design.theme];
+ const gray=Object.values(palette).every(c=>/^#(..)\1\1$/i.test(c));
+ if(!gray&&!(palette.paper==='#ffffff'&&palette.ink==='#111111'))return renderer;
+ function color(c){
+  if(c==='#fcfcfc'||c==='#101010')return palette.paper;
+  if(c==='#ededed'||c==='#202020')return palette.ink;
+  if(['#efae61','#a85b10','#ce934e'].includes(c))return palette.tertiary;
+  if(['#438ab1','#447fa5','#528ebc','#326397','#82b7e5'].includes(c))return palette.primary;
+  if(!gray)return c;
+  const [r,g,b]=c.slice(1).match(/../g).map(v=>parseInt(v,16));
+  return '#'+Math.round(.2126*r+.7152*g+.0722*b).toString(16).padStart(2,'0').repeat(3);
+ }
+ const paint=result=>({...result,svg:result.svg.replace(/#[a-fA-F0-9]{6}\b/g,color)});
+ return {...renderer,render:(...a)=>paint(renderer.render(...a)),sample:t=>paint(renderer.sample(t))};
+}
+module.exports={publicationProfile,projected};

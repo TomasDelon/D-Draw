@@ -13,7 +13,7 @@ try{
   if(jsonErrors)diagnostic(error);else console.error(error.message);
   process.exitCode=1;
  });
- else if(['check','inspect','patch','undo','draw','edit','source','sample','expand','studies','frame'].includes(cmd))require('./drawing-cli.cjs').runDrawingCommand(cmd,args);
+ else if(['review','check','inspect','patch','undo','draw','edit','source','sample','expand','studies','frame'].includes(cmd))require('./drawing-cli.cjs').runDrawingCommand(cmd,args);
  else if(cmd==='diagnose'){
   if(args.length!==1)throw Error('diagnose requires one quoted error message');
   console.log(JSON.stringify(diagnoseError(args[0]),null,2));

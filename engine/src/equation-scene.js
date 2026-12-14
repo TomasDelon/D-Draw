@@ -1,4 +1,5 @@
 import {Scene3D,linspace} from './geometry3d.js';
+import {addEquationTube} from './equation-tube.js';
 import {renderDiagram} from './core.js';
 import {located,parameterization,parseEquation} from './equations.js';
 export function renderer(){
@@ -33,14 +34,19 @@ export function renderer(){
      else track(t=>fn(t,value),u,'#459d94',true);
     }
     if(!lines.length)track(t=>fn(t,(v[0]+v[1])/2),u,'#ce934e',false);
+   }else if(object.tubeRadius!==undefined){
+    addEquationTube(mesh,fn,u,object.tubeRadius);
+    track(fn,u,'#528ebc',false);
    }else track(fn,u,'#528ebc',true);
   }
   for(const object of model.objects??[model])located(object.location,()=>add(object));
-  const center=[0,1,2].map(i=>{
-   const values=mesh.samples.map(p=>p[i]);
-   return (Math.min(...values)+Math.max(...values))/2;
-  });
-  const radius=Math.max(...mesh.samples.map(p=>Math.hypot(...p.map((x,i)=>x-center[i]))));
+  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+  for(const p of mesh.samples)for(let i=0;i<3;i++){
+   min[i]=Math.min(min[i],p[i]);max[i]=Math.max(max[i],p[i]);
+  }
+  const center=min.map((x,i)=>(x+max[i])/2);
+  let radius=0;
+  for(const p of mesh.samples)radius=Math.max(radius,Math.hypot(...p.map((x,i)=>x-center[i])));
   if((model.objects?!Number.isFinite(132/radius):radius<1e-6)&&mesh.dots.length===0)throw RangeError('Degenerate geometry');
   return {mesh,frame:{center,radius:radius||1},tracks};
  }

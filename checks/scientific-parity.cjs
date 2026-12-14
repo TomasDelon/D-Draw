@@ -30,17 +30,21 @@ function entry(id, status, reason, cases, verify, animated = true) {
   migrations.set(id, {status, reason, cases, verify, animated});
 }
 
-entry('trefoil', 'partial', 'All three top-view crossing pairs and depth order agree. The original tube and its occlusion remain in gallery.', [
-  [source('trefoil'), 1], [source('trefoil').replace('r=1', 'r=.6'), .6]
-], (observe, input, r, parameterization) => {
-  const curve = parameterization(observe(0).geometry.objects[0]);
-  vector(curve(0), curve(tau));
-  for (let k = 0; k < 3; k++) {
-    const t = PI / 6 + k * PI / 3;
-    const a = curve(t), b = curve(t + PI);
-    vector(a.slice(0, 2), b.slice(0, 2));
-    near(hypot(...a.slice(0, 2)), 2);
-    near(a[2] - b[2], 2 * r * (-1) ** k);
+entry('trefoil', 'verified', 'An editable shaded tube preserves closure and the three top-view crossing pairs.', [
+  [1,.2], [.6,.12]
+].map(([r,width]) => [
+  source('trefoil').replace('r=1', `r=${r}`).replace('); show(C)', `).tube(${width}).view(0,90); show(C)`), [r,width]
+]), (observe, input, [r,width], parameterization) => {
+  const [model] = observe(0).geometry.objects;
+  near(model.tubeRadius,width);
+  const curve = parameterization(model);
+  vector(curve(0),curve(tau));
+  for (let k=0;k<3;k++) {
+    const t=PI/6+k*PI/3;
+    const a=curve(t),b=curve(t+PI);
+    vector(a.slice(0,2),b.slice(0,2));
+    near(hypot(...a.slice(0,2)),2);
+    near(a[2]-b[2],2*r*(-1)**k);
   }
 });
 
@@ -229,9 +233,21 @@ function equation(id, status, reason, cases, oracle) {
     oracle(parameterization(observe(0).geometry), expected));
 }
 
-equation('paraboloid', 'partial', 'Editable quadratic mesh. The original sampled-normal overlay is missing.', [
-  ['surface((x^2+y^2)/2,-1.6,1.6)', .5], ['surface(x^2+y^2,-1.6,1.6)', 1]
-], (p,k) => vector(p(.7,-.3),[.7,-.3,.58*k]));
+entry('paraboloid', 'verified', 'Three editable normal segments attach to the quadratic mesh and follow the analytic normal.', [.5,1].map(k => [
+  `k=${k}; L=.38; S=surface(k*(x^2+y^2),-1.6,1.6); f=.7; g=.8; A=point(S,f,0); B=point(S,0,g); C=point(S,-f,-g); N=chord(A,point(f-2*k*f*L,0,k*f^2+L)); M=chord(B,point(0,g-2*k*g*L,k*g^2+L)); O=chord(C,point(-f+2*k*f*L,-g+2*k*g*L,k*(f^2+g^2)+L)); show(S,N,M,O)`, k
+]), (observe,input,k,parameterization) => {
+  const [surface,...normals]=observe(0).geometry.objects;
+  const p=parameterization(surface);
+  for (const [i,[x,y]] of [[.7,0],[0,.8],[-.7,-.8]].entries()) {
+    const [start,end]=normals[i].points;
+    vector(start,[x,y,k*(x*x+y*y)]);
+    vector(start,p(x,y));
+    const direction=minus(end,start);
+    near(direction[2],.38);
+    near(dot(direction,[1,0,2*k*x]),0);
+    near(dot(direction,[0,1,2*k*y]),0);
+  }
+});
 
 equation('saddle', 'verified', 'Two axial profiles have opposite quadratic signs.', [
   [example('saddle-surface'), .5], ['surface(x^2-y^2,-1.7,1.7)',1]
@@ -259,20 +275,31 @@ equation('cone', 'verified', 'Generatrices are straight and the horizontal rings
   near(hypot(...p(.8,2).slice(0,2)),2*k);
 });
 
-equation('helix', 'partial', 'Radius and pitch are preserved. The original axis overlay is omitted.', [
-  ['curve3(cos(t),sin(t),t/(2*pi)-1.25,0,5*pi)',1],
-  ['curve3(cos(t),sin(t),t/pi-1.25,0,5*pi)',2]
-], (p,pitch) => {
+entry('helix', 'verified', 'Radius, pitch and the editable axial segment agree at two pitches.', [1,2].map(p => [
+  `p=${p}; a=-1.25; b=a+5*p/2; C=curve3(cos(t),sin(t),a+p*t/(2*pi),0,5*pi); Z=chord(point(0,0,a-.2),point(0,0,b+.2)); show(C,Z)`,p
+]), (observe,input,pitch,parameterization) => {
+  const [curve,axis]=observe(0).geometry.objects;
+  const p=parameterization(curve);
   near(hypot(...p(.5).slice(0,2)),1);
   vector(minus(p(.5+tau),p(.5)),[0,0,pitch]);
+  vector(axis.points[0],[0,0,-1.45]);
+  vector(axis.points[1],[0,0,-1.05+2.5*pitch]);
 });
 
-equation('lissajous', 'partial', 'The three oscillations and closure agree. The original tube is absent.', [
-  ['curve3(sin(3*t+.4),sin(4*t),sin(5*t+.9))',.4],
-  ['curve3(sin(3*t+.8),sin(4*t),sin(5*t+.9))',.8]
-], (p,shift) => {
+entry('lissajous', 'verified', 'An editable shaded tube follows the three oscillations and closes.', [
+  [.4,.035], [.8,.025]
+].map(([shift,width]) => [
+  `curve3(sin(3*t+${shift}),sin(4*t),sin(5*t+.9)).tube(${width}).view(0,90)`, [shift,width]
+]), (observe,input,[shift,width],parameterization) => {
+  const [model]=observe(0).geometry.objects;
+  near(model.tubeRadius,width);
+  const p=parameterization(model);
   vector(p(0),p(tau));
   vector(p(.13),[sin(.39+shift),sin(.52),sin(1.55)]);
+  const t=(PI-shift)/3;
+  const a=p(t),b=p(t+PI);
+  vector(a.slice(0,2),b.slice(0,2));
+  near(a[2]-b[2],2*sin(5*t+.9));
 });
 
 entry('torus-knot','verified','A named torus and curve share radii. Two and three full windings close on the torus.', [ .7,.45 ].map(r => [
