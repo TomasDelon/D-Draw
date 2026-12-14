@@ -22,7 +22,9 @@ export async function encodeFrames(frame,{format='mp4',seconds=5,fps=20,width=13
       if(box[3]/box[2]!==ratio)throw Error('Keep the same aspect ratio throughout an animation');
       const h=2*Math.round(width*ratio/2);
       if(h<2||h>4096)throw Error('Invalid image height');
-      const source=xml.replace(/^<svg\b([^>]*)>/,(_,attrs)=>'<svg'+attrs.replace(/\s(?:width|height)="[^"]*"/g,'')+' width="'+width+'" height="'+h+'">');
+      // A file frame has a fixed viewport. librsvg resolves the responsive
+      // height against its own default canvas even with explicit attributes.
+      const source=xml.replace(/^<svg\b([^>]*)>/,(_,attrs)=>'<svg'+attrs.replace(' style="max-width:100%;height:auto"','').replace(/\s(?:width|height)="[^"]*"/g,'')+' width="'+width+'" height="'+h+'">');
       await writeFile(join(dir,String(i).padStart(4,'0')+'.svg'),source);
     }
     const output=join(dir,'out.'+format);
