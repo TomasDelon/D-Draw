@@ -61,3 +61,18 @@ Values are milliseconds and show reference → candidate. Each cell gives the me
 - **Other latency changes did not retain direction.** No case had a timing regression above 10% in all three pairs of either run. The same host ran concurrent qualification during the repeat. The two runs contain startup and tail outliers in both arms. Every drag trial had a 16.7 ms median and p95 within 16.7–16.8 ms to one decimal place.
 
 Retain the spatial navigation pending final qualification. Its size cost is reproducible and pays for the added gestures. The repeat identifies interactive case-47 and animated case-26 as timing checks to carry into the final rerun. No SDK optimization was made in this preliminary pass. Exact own-version recovery, deterministic artifact hashes and pointer-driven handle movement passed in all six trials. Accuracy and visual qualification belong to the separate geometry checks.
+
+## Frozen build 04dac7d
+
+The final comparison used the reference and candidate directories in `output/finish`. Two runs each made three paired trials. The table shows the median of trial medians and the median of trial p95 values in milliseconds. Each cell runs from reference to candidate. Byte columns show raw and gzip sizes. Raw samples are in the review archive.
+
+| Workload | Cold median/p95 | Warm median/p95 | Recovery median/p95 | Gesture median/p95 | SVG bytes |
+| --- | --- | --- | --- | --- | --- |
+| 07 interactive | 94.26/99.40 → 99.46/102.49 | 4.99/5.77 → 5.47/7.21 | 5.67/6.06 → 5.76/6.67 | 16.70/16.70 → 16.70/16.70 | 32038/22597 → 32230/22662 |
+| 47 animated | 163.41/173.25 → 155.04/167.93 | 63.85/70.97 → 49.68/51.85 | 63.54/65.76 → 49.01/50.44 | — | 162607/53733 → 18385/6012 |
+| 47 interactive | 83.76/85.01 → 89.08/91.52 | 1.68/1.83 → 1.75/2.06 | 1.82/1.94 → 1.89/2.16 | 16.70/16.75 → 16.70/16.75 | 13620/6194 → 16803/7269 |
+| 37 static | 77.56/80.67 → 87.65/91.91 | 0.82/1.01 → 0.89/1.01 | 1.02/1.27 → 1.05/1.23 | — | 3105/528 → 3105/528 |
+| Altitude interactive | 92.06/94.14 → 97.67/102.37 | 4.88/5.50 → 5.01/5.55 | 5.03/5.27 → 4.92/5.31 | 16.70/16.70 → 16.70/16.75 | 31479/22152 → 31671/22215 |
+| 26 animated | 118.10/120.30 → 124.17/130.67 | 20.25/24.25 → 20.49/24.80 | 20.48/22.67 → 20.62/23.49 | — | 33924/7523 → 33924/7523 |
+
+The cold static cube regression exceeded 10% in five of six pairs. A fresh process loaded 44 modules totaling 275,048 bytes for the candidate and 33 totaling 194,858 bytes for the reference. The emitted image was unchanged. Loading overhead is a plausible contributor. The measurements do not isolate a single cause. No frozen package was changed after qualification started. Hosts running repeated local draws can amortize startup by reusing the SDK in one process. These are shared-host measurements. They do not predict frame rates on physical mobile devices.

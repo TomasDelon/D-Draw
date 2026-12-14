@@ -1,16 +1,12 @@
 # D Draw · From mathematical source to a verified illustration
 
-**Current handoff** — Tomás approved [Geometry A](report.md) and authorized all of B. [B is ready for bundled review](report-b.md). The [local review build](review-c.md) includes the interaction audit and initial C work. The [linked functions review](linked-functions.md) extends C3 and C4. Continue with the remaining access, compatibility and performance checks. No new release is approved. The [specification](spec.md) defines the product and the [research note](research.md) identifies current discrepancies. This plan expands the [geometry direction](../../docs/GEOMETRY-FIRST.md) and carries the [beta plan](../beta/plan.md) forward.
+**Current handoff** — [The local release decision](decision.md) retains 2.0. The independent comparison is closed for adoption purposes. The candidate at 04dac7d is available separately. No release was published.
 
-## Execution order after the orbit correction
+## Evidence since the orbit correction
 
-Use this sequence for scheduling. The ticket tables below define scope and dependencies. A was approved at `1d09cfe`. B remains open at `19ea184`. The [B evidence](report-b.md) and [interaction checks](interaction-b.md) distinguish export coverage from actual manipulation. The last correction made near-side motion follow horizontal drags. Do not equate 32 successful zoom checks with 32 fully verified experiments.
-
-### Next assignment within B
-
-Start with the saddle and helix. The current picker in `sdk/lab.cjs` identifies the point by the circle radius. Change marker styling in a test and show that dragging still selects the same mathematical point. Give the renderer an explicit handle identity, writable parameter, permitted domain and branch rule. Keep author syntax unchanged for unambiguous cases. Use the existing signed sphere inverse to test ambiguity. See the [language study](interaction-language.md) before extending syntax.
-
-Apply the same checks to all 32 review studies. For each visible point, plane or vector, record which input it edits or why it is derived. Exercise each distinct allowed gesture and a rejected gesture after zooming. Verify that orbit preserves the mathematical state, that a drag updates dependents and that Home restores the source state. Retest the original six briefs and their variations at 365 and 720 pixels in both themes. Inspect the critical frames for depth errors, sudden label motion and clipping. Fix failures, preserve prior revisions and present the six results together for B review.
+- [Geometry A](report.md) was approved. [Geometry B](report-b.md) and its [gesture audit](gesture-audit.md) cover the 32 public studies. The signed camera correction and semantic handles are in the candidate.
+- [Editing and motion](review-c.md), [linked functions](linked-functions.md), [spatial recovery](spatial-recovery.md) and [the compatibility ledger](parity-c.md) document the implemented scope and limits. [Preliminary performance](performance-c.md) is supplemented by final paired measurements in the release evidence.
+- The owner authorized autonomous completion across batches. The earlier product reviews remain evidence, without implying manual approval of individual illustrations. The reserved briefs have been consumed. Follow the stop rule and use fresh briefs for a future candidate.
 
 ### Delivery batches
 
@@ -19,7 +15,7 @@ Each row finishes with runnable evidence. Only the ends of B, C and D call for a
 | Batch | Tickets | Evidence required to finish |
 | --- | --- | --- |
 | A · Geometry, approved | 01 02 18 03 04 19 20 05 06 21 | Retain the [geometry regressions](report.md) throughout later work. |
-| B · Experiments and interaction, open | 07 08 09 10 22 23 24 25 26 27 28 29 30 31 32 | Deliver the interaction audit above, six working demonstrations and their limits. Decide whether the interaction standard is met. |
+| B · Experiments and interaction, reviewed | 07 08 09 10 22 23 24 25 26 27 28 29 30 31 32 | Deliver the interaction audit above, six working demonstrations and their limits. Decide whether the interaction standard is met. |
 | C1 · AI editing | 13 42 41 43 45 | Recover a drawing, inspect its dependencies, edit one relationship, undo, reuse it and show a failing mathematical assertion. Compare source-only and embedded edits. |
 | C2 · Motion and export | 11 12 33 34 35 | Move a plane independently of the camera, construct a proof in stages and trace a locus. Check a still, interactive SVG, script-free SVG and decoded GIF against samples. |
 | C3 · Visual quality and access | 36 37 38 39 40 44 | Link a detail view, select a legible camera, typeset requested symbols, reuse a style, test keyboard and touch, then detect and repair a clipped example. |
@@ -28,7 +24,7 @@ Each row finishes with runnable evidence. Only the ends of B, C and D call for a
 | D1 · Independent qualification | 47 | Compare against 2.0 on the reserved 40 core and 20 transfer briefs. Score mathematics, behavior, appearance, rendering and follow-up edits separately. |
 | D2 · Local adoption | 48 | Deliver a verified offline package, known failures, hashes and rollback. Decide whether to adopt or retain 2.0. Publication remains separate. |
 
-Run C1 and C2 together after B approval. For each, use the same inclined sphere and a second unrelated construction before adding an abstraction. Begin compatibility measurements early and repeat them on the frozen build. Keep the reserved briefs sealed until D1. Use the thresholds and failure rule in [Acceptance and measurement](#acceptance-and-measurement).
+The following sections preserve the scope and original acceptance criteria for audit. The release decision above supersedes scheduling instructions.
 
 ## Product direction
 
