@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {chromium}=require('../sdk/node_modules/playwright');
 const {pathToFileURL}=require('node:url');
-const sdk=require('../output/speed/candidate/package');
+const sdk=require(require('node:path').resolve(process.argv[2]||'output/speed/delivery/package'));
 (async()=>{
  const browser=await chromium.launch();
  try{

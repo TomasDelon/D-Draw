@@ -1,3 +1,4 @@
+// Reuse occupied tile slots to avoid clearing thousands of arrays per frame.
 // SVG-only renderer for one shaded tube. Keep every quad, including back
 // faces. A path can paint many subpaths of the same colour in one DOM write.
 function tubeOrbit(layer,initial,build,camera,shade){
@@ -14,7 +15,7 @@ function tubeOrbit(layer,initial,build,camera,shade){
   return colors.get(hex);
  }
  const faces=mesh.faces.map((f,index)=>({
-  index,normal:f.normal,corners:f.points.map(vertex),
+  index,slot:0,seen:null,left:0,right:0,top:0,bottom:0,normal:f.normal,corners:f.points.map(vertex),
   center:[0,1,2].map(i=>f.points.reduce((v,p)=>v+p[i],0)/4),
   front:color(shade(f,1)),back:color(shade(f,-1)),z:0
  }));
@@ -23,6 +24,7 @@ function tubeOrbit(layer,initial,build,camera,shade){
  // The camera fits a 264-unit sphere in a fixed 520 by 300 viewBox. Zoom
  // and pan operate on the outer SVG. Tiles only track painting conflicts.
  const stride=130,tiles=Array.from({length:stride*75},()=>[]);
+ const counts=new Uint32Array(tiles.length);
  const layers=[],points=[...vertices.values()];
  const template=layer.querySelector('path').cloneNode(false);
  const weight=parseFloat(getComputedStyle(layer.querySelector('path')).strokeWidth);
@@ -75,7 +77,7 @@ function tubeOrbit(layer,initial,build,camera,shade){
   }
   for(const f of faces)f.z=dot(f.center,toward);
   faces.sort((a,b)=>a.z-b.z||a.index-b.index);
-  for(const tile of tiles)tile.length=0;
+  counts.fill(0);
   for(const f of faces){
    const a=f.corners[0],b=f.corners[1],c=f.corners[2],d=f.corners[3];
    f.left=Math.min(a.x,b.x,c.x,d.x);f.right=Math.max(a.x,b.x,c.x,d.x);
@@ -84,13 +86,13 @@ function tubeOrbit(layer,initial,build,camera,shade){
    let slot=0;
    for(let y=top;y<=bottom;y+=stride)for(let k=y+left;k<=y+right;k++){
     const tile=tiles[k];
-    for(let i=tile.length-1;i>=0;i--){
+    for(let i=counts[k]-1;i>=0;i--){
      const g=tile[i];
      if(g.slot<slot||g.seen===f||g.left>=f.right||g.right<=f.left||g.top>=f.bottom||g.bottom<=f.top)continue;
      g.seen=f;
      if(!separates(f.corners,g.corners)&&!separates(g.corners,f.corners))slot=g.slot+1;
     }
-    tile.push(f);
+    tile[counts[k]++]=f;
    }
    f.slot=slot;f.seen=null;
    const id=dot(f.normal,toward)<0?f.back:f.front;
