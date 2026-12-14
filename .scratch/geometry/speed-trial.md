@@ -50,3 +50,20 @@ The upper bound from math and behavior together is 14 of 40 core and 4 of 20 tra
 4. Only then measure whether shorter guidance reduces total traffic at equal correctness. Retire this trial and reserve new tasks for qualification. Keep the local performance archive experimental.
 
 Reproduce the candidate summary with DDRAW_TRIAL=speed node checks/qualification-report.cjs --candidate-only in the imported measurement environment. The paired comparison additionally requires both completed reference assessments.
+
+## Paired independent results
+
+All four reviews are complete. All values below count briefs. A corrected parent must render and the edit must change the source for edit eligibility. An edit can meet its own mathematics criterion even if its parent failed mathematics.
+
+| Cohort and stage | Reference math | Trial math | Math gained / lost | Reference math and behavior | Trial math and behavior | Reference all three | Trial all three |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Core first | 13 | 13 | 1 / 1 | 13 | 13 | 2 | 10 |
+| Core after correction | 14 | 14 | 1 / 1 | 14 | 14 | 2 | 10 |
+| Core edits | 13 | 14 | 3 / 2 | 13 | 14 | 1 | 10 |
+| Transfer first | 2 | 7 | 5 / 0 | 2 | 4 | 1 | 4 |
+| Transfer after correction | 4 | 7 | 3 / 0 | 3 | 4 | 1 | 4 |
+| Transfer edits | 4 | 5 | 2 / 1 | 2 | 2 | 1 | 2 |
+
+After correction the trial gained four math passes and lost one. Its net advantage was zero percentage points on core and 15 points on transfer. Paired 95% bootstrap intervals over 5,000 resamples were −7.5 to +7.5 and 0 to +30 percentage points respectively. These intervals omit model rerun variability and reviewer differences. A gain in automated visual passes cannot establish human preference. Neither build met the adoption thresholds. The two builds used different generated sources, so these changes do not isolate renderer regressions.
+
+Run the paired report without --candidate-only. The aggregate file is output/speed/qualification.json. Retain the private rows locally and exclude them from distributions.

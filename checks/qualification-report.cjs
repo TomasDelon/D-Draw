@@ -74,18 +74,23 @@ for(const cohort of ['core','transfer'])for(const stage of ['first','final','edi
    complete:count(r=>r.complete),medianSourceTokens:median(group.filter(r=>r.tokens).map(r=>r.tokens))};
  }
  if(solo){summary.push(item);continue}
- const changes=[],ratios=[];
+ const changes=[],mathChanges=[],ratios=[];
  for(const a of set.filter(r=>r.arm==='reference')){
   const b=set.find(r=>r.arm==='candidate'&&r.id===a.id);
+  mathChanges.push(Number(b.rendered&&b.math==='pass')-Number(a.rendered&&a.math==='pass'));
   changes.push(Number(b.rendered)-Number(a.rendered));
   if(a.editRatio!=null&&b.editRatio!=null)ratios.push([a.editRatio,b.editRatio]);
  }
- const n=changes.length,mean=changes.reduce((x,y)=>x+y)/n;
- // Paired sample bootstrap over briefs. This excludes model rerun variability.
- let seed=217;
- const sample=()=>{seed=(1664525*seed+1013904223)>>>0;return changes[Math.floor(seed*n/4294967296)]};
- const intervals=Array.from({length:5000},()=>changes.reduce(x=>x+sample(),0)/n).sort((a,b)=>a-b);
- item.pairedRender={gained:changes.filter(x=>x>0).length,lost:changes.filter(x=>x<0).length,mean,interval:[intervals[124],intervals[4874]]};
+ function paired(changes){
+  const n=changes.length,mean=changes.reduce((x,y)=>x+y)/n;
+  // Paired sample bootstrap over briefs. This excludes model rerun variability.
+  let seed=217;
+  const sample=()=>{seed=(1664525*seed+1013904223)>>>0;return changes[Math.floor(seed*n/4294967296)]};
+  const intervals=Array.from({length:5000},()=>changes.reduce(x=>x+sample(),0)/n).sort((a,b)=>a-b);
+  return {gained:changes.filter(x=>x>0).length,lost:changes.filter(x=>x<0).length,mean,interval:[intervals[124],intervals[4874]]};
+ }
+ item.pairedRender=paired(changes);
+ item.pairedMath=paired(mathChanges);
  if(stage==='edit')item.matchedRenderedEdits={n:ratios.length,reference:median(ratios.map(a=>a[0])),candidate:median(ratios.map(a=>a[1]))};
  summary.push(item);
 }
