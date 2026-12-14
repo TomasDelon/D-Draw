@@ -577,7 +577,17 @@ function autoView(points,shapes,coordinates,plots=[]){
   else if(d.type==='box')samples.push([d.x[0],d.y[0]],[d.x[1],d.y[1]]);
   else include(d.center,d.radius??d.max);
  }
- for(const s of shapes)if(s.type==='circle'&&locations[s.center])include(locations[s.center],s.through?(locations[s.through]?math.norm(math.sub(locations[s.center],locations[s.through])):0):s.radius);
+ // The extrema of center ± distance on a pair of boxes occur at corners.
+ function corners(id){
+  const d=points.find(p=>p.id===id)?.domain;
+  return d?.type==='box'?d.x.flatMap(x=>d.y.map(y=>[x,y])):[locations[id]];
+ }
+ for(const s of shapes)if(s.type==='circle'&&locations[s.center]){
+  if(!s.through)include(locations[s.center],s.radius);
+  else for(const center of corners(s.center))for(const rim of corners(s.through)){
+   if(rim)include(center,math.norm(math.sub(center,rim)));
+  }
+ }
  for(const p of points)if(p.bounds){
   const radii=shapes.filter(s=>s.type==='circle'&&s.center===p.id).map(s=>s.radius||0);
   const endpoint=shapes.some(s=>s.type!=='line'&&!(s.type==='right-angle'&&p.id.startsWith('aux-'))&&s.points?.includes(p.id));

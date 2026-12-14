@@ -31,3 +31,20 @@ close(atSource(guides)[ext.points[1]],[0,0]);
 close(sdk.sampleDrawing(guides,.5).observations.points[ext.points[1]],[2,0]);
 const ray='A=drag(0,0);B=(2,0);P=ray(A,B,1.5,3);segment(A,P);move(A,1,1)';
 close(atSource(ray).P,[3,0]);close(sdk.sampleDrawing(ray,.5).observations.points.P,[2.5,-.5]);
+const movingCircle='A=drag(0,0,-1,1,-1,1);B=drag(2,0,1,3,-1,1);circle(A,B);move(A,1,0);move(B,1,0)';
+const box=sdk.expandDrawing(movingCircle).spec.viewport;
+assert.ok(box.x[0]<=-1-Math.sqrt(20)&&box.y[1]>=1+Math.sqrt(20));
+assert.match(sdk.sampleDrawing(movingCircle,.5).svg,/<circle [^>]* r="0"/);
+const triangle=sdk.compileSampler('A=(0,0);B=(4,0);C=drag(0,3,-2,4,1,4);triangle(A,B,C);I=incenter(A,B,C);circle(I,foot(I,A,B));move(C,3,2)');
+for(let i=0;i<=144;i++){
+ const {A,B,C,I}=triangle(i/144).observations.points;
+ for(const [a,b] of [[A,B],[B,C],[C,A]]){
+  const x=b[0]-a[0],y=b[1]-a[1];
+  const distance=Math.abs(x*(I[1]-a[1])-y*(I[0]-a[0]))/Math.hypot(x,y);
+  assert.ok(Math.abs(distance-I[1])<1e-10);
+ }
+}
+for(const [offset,type] of [[494.99999,'circle'],[495,'point'],[495.00001,'empty'],[495,'point'],[494.99999,'circle']]){
+ const cut=sdk.sampleDrawing('cut(sphere(5),plane(1,70,70,'+offset+')).linked.range(-6,6)',0);
+ assert.equal(cut.observations.type,type);
+}
