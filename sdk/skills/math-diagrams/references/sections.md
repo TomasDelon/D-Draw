@@ -2,6 +2,24 @@
 
 Use `cut(sphere(2),1)` or `cut(cylinder(2),1)` for a radius of 2 and a horizontal plane at height 1. The solid is centered at the origin. Cylinder caps are at ±R. Use ordinary decimals with R positive and |h| ≤ R. Append `.radius` only if a radius segment is requested. At the sphere poles the section collapses to a point.
 
+## Gallery sphere
+
+Use `cut(sphere(1),.38).gallery` for the translucent latitude and longitude mesh, gold plane and section, coordinate triad and typeset equation. For another radius the formula uses R². Append `.radius` after `.gallery` only for an explicit radius segment. The gallery option applies to horizontal sphere sections. Other sections retain their original rendering.
+
+Choose the dark theme for the original gallery appearance. The SDK defaults to light. In Studio paste the expression and choose the theme and mode. From the SDK directory use fresh output names.
+
+```sh
+node generate-cli.cjs draw 'cut(sphere(1),.38).gallery' sphere.svg interactive
+node generate-cli.cjs edit sphere.svg night.svg theme dark
+node generate-cli.cjs edit night.svg lower.svg replace .38 -.5
+node generate-cli.cjs edit lower.svg sweep.svg mode animated
+node generate-cli.cjs source sweep.svg
+```
+
+The embedded source stores the authored height. Dragging and orbiting change only the open view. The six-second animation starts at the authored height and visits both poles. The matching SDK or Studio build can reopen these files.
+
+## Other surfaces
+
 Use `cut(solid(R),h)` with a horizontal plane. The new wireframes use the same height interval. With t = h/R, multiply the following factors by R to obtain the section radius.
 
 | Solid | Radius factor |

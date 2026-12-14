@@ -1,18 +1,19 @@
 const {surfaceScene,radiusAt,solids,profileFor}=require('./surface.cjs');
 const number=String.raw`(-?(?:\d+(?:\.\d+)?|\.\d+))`;
-const grammar=new RegExp(String.raw`^cut\(\s*(${solids.join('|')})\(\s*${number}\s*\)\s*,\s*${number}\s*\)(\.radius)?$`);
+const grammar=new RegExp(String.raw`^cut\(\s*(${solids.join('|')})\(\s*${number}\s*\)\s*,\s*${number}\s*\)(\.gallery)?(\.radius)?$`);
 
 function sectionSpec(input){
  const match=typeof input==='string' && input.length<=256 && grammar.exec(input);
- if(!match)throw TypeError('Expected cut(solid(R),h) with a supported solid, optionally followed by .radius');
- const [,solid,size,height,mark]=match;
+ if(!match)throw TypeError('Expected cut(solid(R),h) with a supported solid, optional .gallery for spheres and optional .radius');
+ const [,solid,size,height,gallery,mark]=match;
+ if(gallery&&solid!=='sphere')throw TypeError('.gallery requires a sphere');
  const R=Number(size),h=Number(height);
  if(!Number.isFinite(R)||R<=0||Math.abs(h)>R)throw RangeError('Require positive radius R and -R <= h <= R');
- return {kind:'section',solid,radius:R,height:h,mark:Boolean(mark)};
+ return {kind:'section',solid,radius:R,height:h,mark:Boolean(mark),...(gallery?{gallery:true}:{})};
 }
 function parseCut(input){
- const {solid,radius,height,mark}=sectionSpec(input);
- return {solid,h:height/radius,mark};
+ const {solid,radius,height,mark,gallery}=sectionSpec(input);
+ return {solid,h:height/radius,mark,...(gallery?{gallery:true,unit:radius===1}:{})};
 }
 
 // Orthographic camera on a unit solid. This same function runs in the interactive document.
@@ -86,6 +87,7 @@ function displayedProfile(profile){
 }
 function cutSVG(cut,{format,profile,theme}){
  const state={...cut,azimuth:.57,elevation:.37,magnification:1,colors:profile.palette[theme]};
+ if(cut.gallery)return require('./sphere-gallery.cjs').render(state,format,profile.interaction.zoom,timeline);
  const interactive=format==='interactive-svg';
  const title='Horizontal section of a '+cut.solid;
  const original=['sphere','cylinder'].includes(cut.solid);

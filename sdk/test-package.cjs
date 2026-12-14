@@ -33,6 +33,10 @@ try{
  const study=installed+'examples/studies/altitude.dd';
  assert.equal(cli('studies','altitude').trim(),fs.readFileSync(path.join(dir,study),'utf8').trim());
  for(const mode of ['static','animated','interactive']){
+  const section='cut(sphere(1),.38).gallery';
+  cli('draw',section,mode+'-sphere.svg',mode);
+  cli('edit',mode+'-sphere.svg',mode+'-shift.svg','replace','.38','-.5');
+  assert.equal(cli('source',mode+'-shift.svg').trim(),'cut(sphere(1),-.5).gallery');
   cli('draw',study,mode+'-study.svg',mode);
   assert.equal(cli('source',mode+'-study.svg'),cli('studies','altitude'));
  }

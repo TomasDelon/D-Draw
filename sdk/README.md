@@ -10,6 +10,8 @@ node generate-cli.cjs edit example.svg loop.svg mode animated
 node generate-cli.cjs source loop.svg
 ```
 
+Try `cut(sphere(1),.38).gallery` in Studio with the dark theme for a [translucent sphere and moving section](skills/math-diagrams/references/sections.md#gallery-sphere).
+
 Open an interactive SVG as a document. In image mode it shows the initial poster. Animated SVG plays without JavaScript in viewers that support SVG animation. Studio can reopen its own editable exports. Keep the matching SDK build for CLI revisions and keep the .dd file for long-term authoring. Changes made by dragging are temporary.
 
 The [1.2 validation guide](VALIDATION-1.2.md) covers migration, the test matrix, authoring trials and offline packaging.
