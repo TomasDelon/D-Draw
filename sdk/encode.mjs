@@ -5,7 +5,7 @@ import {join} from 'node:path';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 const run=promisify(execFile);
-export async function encodeFrames(frame,{format='mp4',seconds=5,fps=20,width=1360,loop=true}={}) {
+export async function encodeFrames(frame,{format='mp4',seconds=5,fps=20,width=1360,loop=true,whitePaper=false}={}) {
   if(!['mp4','gif'].includes(format))throw Error('Select mp4 or gif');
   if(!Number.isInteger(fps)||fps<1||fps>60||!Number.isFinite(seconds)||seconds<=0||seconds>60||
      !Number.isInteger(width)||width<128||width>4096||width%2)throw RangeError('Invalid frame size or timing');
@@ -25,7 +25,11 @@ export async function encodeFrames(frame,{format='mp4',seconds=5,fps=20,width=13
       // A file frame has a fixed viewport. librsvg resolves the responsive
       // height against its own default canvas even with explicit attributes.
       const source=xml.replace(/^<svg\b([^>]*)>/,(_,attrs)=>'<svg'+attrs.replace(' style="max-width:100%;height:auto"','').replace(/\s(?:width|height)="[^"]*"/g,'')+' width="'+width+'" height="'+h+'">');
-      await writeFile(join(dir,String(i).padStart(4,'0')+'.svg'),source);
+      // GIF has binary transparency. Composite before palette reduction to
+      // retain translucent surfaces and antialiased strokes on white paper.
+      const paper='<rect x="'+box[0]+'" y="'+box[1]+'" width="'+box[2]+'" height="'+box[3]+'" fill="white"/>';
+      const rendered=whitePaper?source.replace(/^<svg\b[^>]*>/,tag=>tag+paper):source;
+      await writeFile(join(dir,String(i).padStart(4,'0')+'.svg'),rendered);
     }
     const output=join(dir,'out.'+format);
     const codec=format==='gif'?

@@ -2,7 +2,7 @@
 
 **Decision — keep the candidate available for evaluation. Keep the previous default.**
 
-Renderer snapshot `e21493a`. The current package retains its historical development version, so identify it by checksum. The local bundle is `output/100/D-Draw-Science.zip`. Its SHA-256 is `122a073aeb3f055d98ddca09d37278c9a3d21f8adc30cc3ca3aeb10df1bec709`.
+Renderer snapshot `e21493a`. The current package retains its historical development version, so identify it by checksum. The local bundle is `output/100/D-Draw-Science.zip`. Its SHA-256 is `56f358e8d3810d8db3777d62aa7f39c0ce4ef563d38f974f18691883619deaa6`.
 
 ## Release evidence
 
@@ -57,6 +57,25 @@ The archive and source maps retain every failure. Terra delivered all 12 artifac
 - `node checks/trial100.cjs` verifies the 18 artifacts against their recorded input and checks distances, contact orthogonality, angles, harmonic magnitudes, derivatives and section positions. The script creates anonymous screenshot pairs. Preserve the existing review mapping when reproducing.
 - `node checks/trial-gestures100.cjs` checks the twelve interactive or animated artifacts at 365 and 720 px. All 24 checks passed. They cover entering and exiting the circle, reflected incidence, staged playback and a linked plane change following orbit and reset.
 - The independent visual reviewer accepted four of 18 pairs at both widths. Missing explanatory labels were a major reason for rejection. The product intentionally keeps labels optional. Faint crowded sphere grids, tiny warning text and wasted space on narrow screens remain valid issues independent of that preference. Review notes are in visual.md.
-- The final archive changes only the skill and topic help relative to this trial package. It adds full commands for the three failed constructions and a mirror. All 16 topic tests passed when executed from the extracted package.
+- The guide recheck archive changes only the skill and topic help relative to this trial package. It adds full commands for the three failed constructions and a mirror. All 16 topic tests passed when executed from the extracted package.
 - `node checks/ray100.cjs` covers the angle bisector convention, reference location and moving ray. Straight or missing arms omit the lines when the direction collapses. Coincident rays retain their common line and its perpendicular. Pointer projection clamps at both bounds even after the supporting direction reverses.
 - `node checks/gesture-audit.cjs output/100/build/package` passed 64 of 64 study/viewport pairs on the renderer snapshot. This checks selected gestures in 32 figures. It does not cover every interaction in the SDK.
+
+## Recheck after guide and GIF changes
+
+Luna repeated the same six briefs with the new instructions. All twelve versions compiled on the first attempt. Run `node checks/trial100.cjs --retest`, `node checks/trial-gestures100.cjs --retest` and `node checks/edits100.cjs`. Mathematical assertions passed for 12/12 files. Sixteen gesture or playback checks passed on eight dynamic files at two widths. All six changes modified only the requested source arguments and retained output options and profile hashes. The original trial had nine verified pairs in twelve assignments. The repeat uses familiar briefs and cannot establish the expected success rate on unseen requests. Its visual quality has no separate independent grade.
+
+The subsequent CLI GIF change composites onto white before palette conversion. Use `transparent` after the width and frame rate to retain legacy binary transparency. The low-level encoder keeps its previous default. In `node checks/playback100.cjs output/100/build/package`, the maximum mean absolute error across sampled sphere frames fell from 7.21 to 0.913 RGB channel levels. The slider and sphere respectively decoded to 20 and 60 frames at exact 0.1 s intervals. Each loop seam changed less than the largest within-loop frame step. Chromium playback matched five independent source samples per figure within 0.044 levels. The candidate ZIP was rebuilt twice and checked after this change. The clean full suites predate the final guide and GIF adapter changes. Focused package, CLI, media and playback checks cover those changes.
+
+`node checks/inventory100.cjs output/100/build/package` records sources, modes, detected handles and camera or gesture signals in output/100/controls.json. All 230 interactive studies responded to a wheel event, with 67 other studies defaulting to static or animated output. The inventory detects exposed controls and does not infer a valid mathematical edit from a pointer listener. `node checks/narrow100.cjs` rechecks the 19 retired candidate records flagged for cropping, clipping or 365 px rendering. All outer frames fit in direct SVG, an image embed and the Studio preview. This check cannot detect internal label collisions.
+
+## Small regression sources
+
+| Source | Invariant |
+|---|---|
+| `A=(0,0);B=drag(2,0);P=ray(A,B,1.5,3);segment(A,P)` | P begins at (3,0) and stays on the bounded ray. |
+| `fn(x^2,-4,4).tangent(2)` | Contact (2,4), slope 4. |
+| `cut(sphere(5),plane(2,1,2,9)).linked` | Center (2,1,2), radius 4. |
+| `surface((x^2-y^2)/2,-1.7,1.7).view(30,-25)` | The origin is stationary and the diagonal sections have zero height. |
+| `curve3(sin(t),sin(2*t),.04*t,0,20*pi).tube(.035)` | A regular rising centerline with constant tube radius, 3,840 projected faces. |
+| `waves(1,1,odd(5))` | Five odd terms with reciprocal amplitudes, all visible in the poster. |

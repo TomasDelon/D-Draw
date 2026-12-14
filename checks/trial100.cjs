@@ -1,12 +1,13 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('../sdk/node_modules/playwright');
-const root=path.resolve('output/100/trial'),sdk=require(root+'/package'),output=root+'/anonymous';
+const retest=process.argv.includes('--retest');
+const root=path.resolve(retest?'output/100/retest':'output/100/trial'),sdk=require(retest?path.resolve('output/100/build/package'):root+'/package'),output=root+'/anonymous';
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-7,x+' != '+y);
 function check(id,edit,s){
  const o=sdk.sampleDrawing(s,id===4?.8:0).observations;
  if(id===1){
   const {A,B,C,I}=o.points;
-  assert.deepEqual(C,edit?[-1,5]:[1,4]);
+  assert.deepEqual(A,[-3,0]);assert.deepEqual(B,[3,0]);assert.deepEqual(C,edit?[-1,5]:[1,4]);
   for(const [a,b] of [[A,B],[B,C],[C,A]]){
    const x=b[0]-a[0],y=b[1]-a[1];
    near(Math.abs(x*(I[1]-a[1])-y*(I[0]-a[0]))/Math.hypot(x,y),I[1]);
@@ -34,9 +35,9 @@ function check(id,edit,s){
  fs.mkdirSync(output,{recursive:true});
  const records=[];
  const prior=fs.existsSync(root+'/scores.json')?JSON.parse(fs.readFileSync(root+'/scores.json','utf8')):[];
- for(const model of ['terra','luna'])for(const phase of ['first','edit'])for(let id=1;id<=6;id++){
-  const s=require(root+'/'+model+'/'+phase+'.json')[id];
-  const prefix=root+'/'+model+'/'+(phase==='first'&&model==='luna'?'':phase+'-')+id;
+ for(const model of (retest?['luna']:['terra','luna']))for(const phase of ['first','edit'])for(let id=1;id<=6;id++){
+  const entry=require(root+'/'+model+'/'+phase+'.json')[id],s=entry.source||entry;
+  const prefix=root+'/'+model+'/'+(!retest&&phase==='first'&&model==='luna'?'':phase+'-')+id;
   const tokenCount=s.match(/[A-Za-z_]\w*|\d*\.\d+|\d+|\S/g).length;
   const row={model,phase,id,tokenCount};records.push(row);
   if(!fs.existsSync(prefix+'.svg')){

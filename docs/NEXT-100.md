@@ -10,12 +10,12 @@ The goal is a short mathematical description that produces a correct, attractive
 
 - [x] 001. Run the 69-entry scientific compatibility ledger at the current commit and record a reason for every partial or legacy result.
 - [ ] 002. Reproduce the ten most frequent mathematical failures from retired authoring trials and separate compiler defects from author mistakes.
-- [ ] 003. Recheck figures previously cropped at 365 px in standalone SVG, image embeds and Studio.
-- [ ] 004. Record representative sources for points, curves, sections, surfaces, tubes and animations with expected mathematical invariants.
+- [x] 003. Recheck figures previously cropped at 365 px in standalone SVG, image embeds and Studio.
+- [x] 004. Record representative sources for points, curves, sections, surfaces, tubes and animations with expected mathematical invariants.
 - [ ] 005. Capture approved pre-handoff visual references for those families in both themes at identical scales.
 - [x] 006. Measure cold and warm compilation separately, retaining the median, p95, output bytes and environment.
 - [ ] 007. Measure pointer-to-paint latency during the same full-detail orbit in HTML and SVG over five runs.
-- [ ] 008. Inventory which figures expose real point handles, gesture regions, camera controls or no interaction.
+- [x] 008. Inventory which figures expose real point handles, gesture regions, camera controls or no interaction.
 - [x] 009. Pin representative historical revisions and verify source recovery and exact reconstruction in the packaged SDK.
 - [ ] 010. Publish one local baseline report linking each failure to a runnable reproduction and its acceptance criterion.
 
@@ -77,7 +77,7 @@ The goal is a short mathematical description that produces a correct, attractive
 - [x] 052. Check front and rear sphere arcs against camera depth through a full orbit above and below the plane.
 - [x] 053. Test torus self-occlusion through the central hole at shallow and oblique angles.
 - [x] 054. Check tube crossing order at arbitrary angles against an independent depth calculation and rendered pixels.
-- [ ] 055. Preserve one camera and section state across spatial and flat views during drag, zoom and reset.
+- [x] 055. Preserve one camera and section state across spatial and flat views during drag, zoom and reset.
 - [x] 056. Verify inclined sphere cuts at exact tangency, near tangency, empty intersection and re-entry.
 - [x] 057. Classify plane cuts of a circular cone and test ellipse, parabola, hyperbola and degenerate cases.
 - [ ] 058. Express a Möbius strip directly and verify the reversed seam without a visible crack.
@@ -99,14 +99,14 @@ The goal is a short mathematical description that produces a correct, attractive
 
 ## 8. P1 · Make exports faithful and efficient
 
-- [ ] 071. Compare sampled geometry with actual script-free playback at regular phases and critical events.
+- [x] 071. Compare sampled geometry with actual script-free playback at regular phases and critical events.
 - [x] 072. Confirm that nonperiodic animations hold their conclusion without jumping back to another branch.
 - [x] 073. Keep moving annotations synchronized with their geometry in standalone SVG and image embeds.
 - [ ] 074. Reduce repeated coordinates in large spatial animations and measure bytes and maximum projected error.
 - [x] 075. Compare compile-once sampling with independent calls across planar, spatial and laboratory studies.
 - [x] 076. Check repeated and out-of-order sampling for state leakage across figures, profiles and themes.
 - [x] 077. Measure memory during long frame batches and verify retained memory stabilizes after repeated runs.
-- [ ] 078. Decode representative GIFs and compare timing, loop seams and selected frames against SVG playback.
+- [x] 078. Decode representative GIFs and compare timing, loop seams and selected frames against SVG playback.
 - [x] 079. Verify portable edits preserve theme, scale, motion settings and immediate-parent undo.
 - [x] 080. Test offline artifacts in Chromium, Firefox and WebKit and list unsupported viewer features explicitly.
 
@@ -117,7 +117,7 @@ The goal is a short mathematical description that produces a correct, attractive
 - [x] 083. Balance Terra and Luna assignments across geometry, analysis, physics and all three SVG modes.
 - [x] 084. Run blind first attempts using only the packaged interface and retain every omission and error.
 - [x] 085. Permit one documented correction and measure recovery separately from first-pass success.
-- [ ] 086. Request a local edit for each figure and check that unrelated geometry and styling stay unchanged.
+- [x] 086. Request a local edit for each figure and check that unrelated geometry and styling stay unchanged.
 - [x] 087. Grade mathematical correctness with independent numerical or symbolic checks.
 - [x] 088. Grade actual drag behavior and playback separately from successful compilation.
 - [x] 089. Review anonymous renders for clarity, hierarchy, clipping and label placement at both widths.

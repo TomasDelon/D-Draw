@@ -98,13 +98,13 @@ function runDrawingCommand(cmd,args){
  throw Error('Invalid '+cmd+' arguments. See --help');
 }
 async function exportGif(args){
- const [first,output,width='640',fps='20']=args;
- if(args.length<2||args.length>4||!output.endsWith('.gif'))throw Error('Use gif source.dd output.gif [width] [fps]');
+ const [first,output,width='640',fps='20',paper='white']=args;
+ if(args.length<2||args.length>5||!['white','transparent'].includes(paper)||!output.endsWith('.gif'))throw Error('Use gif source.dd output.gif [width] [fps] [white|transparent]');
  if(fs.existsSync(output))throw Error('Output already exists');
  const sampler=require('./motion.cjs').drawingSampler(input(first));
  if(!sampler.moving)throw Error('GIF requires motion');
  const {encodeFrames}=await import('./encode.mjs');
- const bytes=await encodeFrames(t=>sampler.sample(t).svg,{format:'gif',loop:sampler.loop,seconds:sampler.seconds,width:Number(width),fps:Number(fps)});
+ const bytes=await encodeFrames(t=>sampler.sample(t).svg,{format:'gif',whitePaper:paper==='white',loop:sampler.loop,seconds:sampler.seconds,width:Number(width),fps:Number(fps)});
  writeNew(output,bytes);
  console.log(output);
 }

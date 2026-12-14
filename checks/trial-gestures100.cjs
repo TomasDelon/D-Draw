@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('../sdk/node_modules/playwright');
 const {pathToFileURL}=require('node:url');
-const scores=require('../output/100/trial/scores.json');
+const scores=require(process.argv.includes('--retest')?'../output/100/retest/scores.json':'../output/100/trial/scores.json');
 (async()=>{
  const browser=await chromium.launch();
  try{
@@ -40,8 +40,19 @@ const scores=require('../output/100/trial/scores.json');
      await drag([width*.055,width*.36],width*.24,width*.08);
      assert.notEqual(await mesh(),m);assert.ok(await pane()===initial);
      await page.keyboard.press('Home');await page.waitForTimeout(100);
+     const box=()=>page.locator('svg:root').getAttribute('viewBox');
+     const viewport=await box();
+     const plane=await center('polygon[data-plane]');
+     await page.mouse.move(...plane);await page.mouse.wheel(0,-95);
+     await page.waitForFunction(v=>document.documentElement.getAttribute('viewBox')!==v,viewport,{timeout:2000});
+     const zoomed=await box();
+     assert.ok(await pane()===initial&&await mesh()===m);
      const p=await center('polygon[data-plane]');
      await drag(p,p[0]+width*.02,p[1]+width*.08);assert.ok(await pane()!==initial);
+     assert.equal(await box(),zoomed);
+     await page.keyboard.press('Home');await page.waitForTimeout(100);
+     assert.ok(await pane()===initial&&await mesh()===m);
+     assert.equal(await box(),viewport);
     }
     console.log(row.key,width,'passed');
    }
