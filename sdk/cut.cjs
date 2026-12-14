@@ -8,7 +8,8 @@ function renderCut(input,c){
 function renderState(cut,c){
  const {format,theme,profileHash,profile}=c;
  if(!require('./formats.cjs').sectionFormats.includes(format))throw RangeError('Sections require an SVG format');
- const {svg,id,title}=cutSVG(cut,c);
+ const result=cutSVG(cut,c);
+ const {svg,id,title}=c.previous?result:require('./navigation.cjs').attach(result,format,profile.interaction.zoom);
  const interactive=format==='interactive-svg';
  const profileCoverage={applied:[],notApplicable:[],unsupported:[]};
  for(const key of changedPaths(profile)){

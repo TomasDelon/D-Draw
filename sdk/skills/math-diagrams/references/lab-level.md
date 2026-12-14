@@ -1,6 +1,6 @@
 # Regions and level sets
 
-Open a study in Studio or pass its editable source to the SDK drawing CLI. Drag the highlighted geometry. Drag through a point in the implicit plot to select its level. Drag vertically on a spatial cut to change its height. On a surface, Shift-drag to orbit the wireframe. Space plays or pauses the authored motion, the arrow keys step its phase, and Home restores the authored state. With a target value, motion reaches it halfway through the loop and returns to the initial value at the end.
+Open a study in Studio or pass its editable source to the SDK drawing CLI. Drag the highlighted geometry. Drag through a point in the implicit plot to select its level. Drag vertically on a spatial cut to change its height. Drag the background to orbit, or Shift-drag over the plane. Space plays or pauses the authored motion, the arrow keys step its phase, and Home restores the authored state. With a target value, motion reaches it halfway through the loop and returns to the initial value at the end.
 
 ## Regions
 

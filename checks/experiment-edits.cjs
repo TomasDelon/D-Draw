@@ -23,5 +23,5 @@ for(const [a,b] of pairs){
  assert.equal(changed.artifact,createRevision(input,{format:'interactive-svg',theme:'dark'}).artifact);
  evidence.push({a,b,parent:original.manifest.revisionId,patch,id:result.manifest.revisionId});
 }
-fs.writeFileSync('output/b/edits.json',JSON.stringify(evidence,null,2)+'\n');
+fs.writeFileSync(path.resolve(process.argv[3]||'output/b','edits.json'),JSON.stringify(evidence,null,2)+'\n');
 console.log('PASS',evidence.length,'editable transformations');

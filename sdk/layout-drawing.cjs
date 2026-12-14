@@ -115,3 +115,10 @@ module.exports.priorBranches=source=>source
  .replace('const tangent=Math.abs(distance-r)<=tolerance;\n   const spread=tangent?0:', 'const spread=Math.abs(distance-r)<=tolerance?0:')
  .replace("return {point:add(a,mul(axis,along)),status:tangent?'tangent':'visible'};",'return {point:add(a,mul(axis,along))};')
  .replace("n.type==='line-circle-intersection'||!points[n.id]?M.intersection(n,points).status:'visible'", "points[n.id]?'visible':M.intersection(n,points).status");
+
+// The nested canvas only receives events over painted pixels. A transparent
+// first child lets blank space participate in the same point picking and zoom.
+const canvasHit="svgEl('rect',{width:640,height:360,fill:'transparent','pointer-events':'all'}),";
+module.exports.canvasBackground=(program,enabled)=>enabled
+ ?program.replace('svg.append(staticArt,art,fx,focus)', 'svg.append('+canvasHit+'staticArt,art,fx,focus)')
+ :program.replace(canvasHit,'');

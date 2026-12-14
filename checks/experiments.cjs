@@ -3,7 +3,7 @@ const path=require('node:path'),fs=require('node:fs'),assert=require('node:asser
 const target=path.resolve(process.argv[2]||'sdk');
 const sdk=require(target);
 const {readStudy,studies}=require(path.join(target,'studies.cjs'));
-const out=path.resolve('output/b/figures');
+const out=path.resolve(process.argv[3]||'output/b','figures');
 const {chromium}=require('../sdk/node_modules/playwright');
 const {pathToFileURL}=require('node:url');
 async function test(){

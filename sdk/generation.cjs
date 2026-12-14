@@ -60,12 +60,12 @@ function acceptDirect(input,options={}){
 function generateDiagram(input,options={}){
  return generateWith(input,options,generateDiagram);
 }
-function generateWith(input,options,generatePart,legacyOutput=false,priorBranches=false){
+function generateWith(input,options,generatePart,legacyOutput=false,priorBranches=false,previousCanvas=false){
  const cut=isCut(input);
  const c=context(options,isDrawing(input));
  if(cut&&['compiled','auto'].includes(c.mode)){
   if(options.variant!==undefined||options.preset!==undefined||options.compress!==undefined)throw TypeError('Section expressions do not accept variants, presets or compression');
-  return require('./cut.cjs').renderCut(input,c);
+  return require('./cut.cjs').renderCut(input,{...c,previous:priorBranches||legacyOutput});
  }
  if(c.mode==='hybrid' && input?.kind!=='composition')throw TypeError('Hybrid mode requires a composition');
  if(input?.kind==='direct-svg'){
@@ -85,7 +85,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
    const drawing=require('./drawing.cjs').expandDrawing(input,!!legacyOutput);
    if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
    const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(c.profile,c.theme,!legacyOutput),
-    source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme,classic:!!legacyOutput}));
+    source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme,classic:!!legacyOutput}),priorBranches||legacyOutput);
    if(renderer){
     if(!require('./formats.cjs').sectionFormats.includes(c.format))throw TypeError('This figure requires SVG');
     if(options.compress===true)throw TypeError('This figure does not support script compression');
@@ -94,7 +94,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
     return {svg,id,title,format,theme,profileHash,themeResolution,status:'ready',mode:'compiled',
      profileCoverage:require('./profiles.cjs').changedPaths(c.profile).reduce((report,key)=>{
       const styling=['graph','data','panels'].includes(drawing.spec.kind)&&['typography.scale','typography.text','geometry.strokeScale'].includes(key);
-      const used=styling||key==='geometry.strokeScale'&&['lab','equation','section'].includes(drawing.spec.kind)||key==='typography.scale'&&drawing.spec.kind==='lab'&&svg.includes('<text ')||key==='theme'||key==='interaction.zoom'&&['space','equation','section'].includes(drawing.spec.kind)&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
+      const used=styling||key==='geometry.strokeScale'&&['lab','equation','section'].includes(drawing.spec.kind)||key==='typography.scale'&&drawing.spec.kind==='lab'&&svg.includes('<text ')||key==='theme'||key==='interaction.zoom'&&['space','equation','section','lab','gallery'].includes(drawing.spec.kind)&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
       report[used?'applied':'notApplicable'].push(key);
       return report;
      },{applied:[],notApplicable:[],unsupported:[]}),metrics:{bytes:Buffer.byteLength(svg),sha256:hash(svg)}};
@@ -105,7 +105,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
   }
   const {renderDiagram}=compiler();
   if(typeof input==='string'&&!registeredIds().has(input))throw RangeError('Unknown registered diagram: '+input);
-  const artifact=renderDiagram(input,{lockedTracks,priorBranches,classic:!!legacyOutput,legacyOutput:legacyOutput===true,drawing:compact,profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
+  const artifact=renderDiagram(input,{lockedTracks,priorBranches,previousCanvas,classic:!!legacyOutput,legacyOutput:legacyOutput===true,drawing:compact,profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
   return {...artifact,status:'ready',mode:'compiled',theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution};
  }catch(error){
   if(c.mode!=='auto'||!(error instanceof UnsupportedCapabilityError))throw error;
@@ -135,3 +135,4 @@ Object.defineProperty(module.exports,'priorBranches',{value:(input,options)=>gen
 Object.defineProperty(module.exports,'priorLayout',{value:(input,options)=>generateWith(input,options,generateDiagram,'layout')});
 Object.defineProperty(module.exports,'legacyOutput',{value:(input,options)=>generateWith(input,options,generateDiagram,true)});
 if(!isMainThread&&workerData?.generationPool)parentPort.on('message',({index,input,options})=>{try{parentPort.postMessage({index,result:generateDiagram(input,options)})}catch(e){parentPort.postMessage({index,error:e.message})}});
+Object.defineProperty(module.exports,'previousCanvas',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,true)});

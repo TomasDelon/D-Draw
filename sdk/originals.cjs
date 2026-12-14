@@ -39,7 +39,7 @@ function parseOriginal(source){
 }
 
 const {stable,paint}=require('./scene-paint.cjs');
-function originalRenderer(spec,theme,allowZoom){
+function originalRenderer(spec,theme,allowZoom,previous=false){
  const {key,state}=spec,item=library.catalog[key];
  if(!engines.has(item.type))engines.set(item.type,library[item.type](tex=>library.math[tex]));
  const draw=engines.get(item.type);
@@ -66,7 +66,7 @@ function originalRenderer(spec,theme,allowZoom){
    svg=frame.svg;
    observations.points=frame.points;
   }else svg=poster(observations);
-  if(format==='interactive-svg')svg=require('./original-controls.cjs')(svg,library,item,state,theme,allowZoom,stable);
+  if(format==='interactive-svg')svg=require('./original-controls.cjs')(svg,library,item,state,theme,allowZoom,stable,previous);
   return {svg,title:item.title,id:'gallery-'+key,observations};
  }
  return {seconds:moving?6:0,moving,render,sample:t=>render('static-svg',t,true)};

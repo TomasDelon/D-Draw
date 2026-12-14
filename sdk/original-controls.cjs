@@ -82,14 +82,75 @@ function orbit(factory,stable,math,item,initial,theme,allowZoom){
   event.preventDefault();schedule();
  };
 }
-module.exports=function interactive(svg,library,item,state,theme,zoom,stable){
+module.exports=function interactive(svg,library,item,state,theme,zoom,stable,previous){
  const spatial=item.type==='spatial',linked=Object.keys(item.params||{}).length>0;
- const factory=spatial||linked?library[item.type]:null;
+ const surface=!previous&&['sphere-slice','torus-slice','helicoid'].includes(item.id);
+ let factory=spatial||linked?library[item.type]:null;
+ if(surface){
+  // Adapt the frozen preset factory without changing previously signed scenes.
+  const call='items.find(i=>i.id===id)';
+  if(!String(factory).includes(call))throw Error('Missing linked scene lookup');
+  factory=String(factory).replace(call,'('+withCamera+')('+call+',state.camera)');
+  state={...state,camera:{azimuth:.65,elevation:.45}};
+ }
  const math=Object.fromEntries((factory?item.labels:[]).map(tex=>[tex,library.math[tex]]));
- const args=[math,{id:item.id,params:item.params},state,theme,zoom].map(v=>JSON.stringify(v)).join(',');
- const program=';('+orbit+')('+factory+','+stable+','+args+')';
- const hint=spatial?'Drag to orbit. Press M to change material.':linked?'Drag horizontally to change the parameter. Use arrows for fine adjustments.':'Drag to pan.';
+ const args=[math,{id:item.id,params:item.params,surface:surface||undefined},state,theme,zoom].map(v=>JSON.stringify(v)).join(',');
+ const program=';('+(surface?linkedOrbit:orbit)+')('+factory+','+stable+','+args+')';
+ const hint=surface?'Drag the surface to orbit or drag the section to change the parameter.':spatial?'Drag to orbit. Press M to change material.':linked?'Drag horizontally to change the parameter. Use arrows for fine adjustments.':'Drag to pan.';
  return svg.replace('<svg ','<svg tabindex="0" style="touch-action:none;cursor:grab;user-select:none" ')
   .replace(/^(<svg [^>]+><rect [^>]+>)/,s=>s+'<desc>'+hint+' Home resets the view.</desc><g data-original="">')
   .slice(0,-6)+'</g><script><![CDATA['+program.replaceAll(']]>',']]]]><![CDATA[>')+']]></script></svg>';
 };
+
+function withCamera(item,camera){
+ return {...item,panels:item.panels.map(panel=>({...panel,objects:panel.objects.map(o=>
+  o.type==='isosurface'||o.type==='parametricSurface'?{...o,yaw:camera.azimuth,pitch:camera.elevation}:o)}))};
+}
+
+// A surface and its linked planar section share parameters, but only the
+// spatial pane has a camera. Determine the pane in drawing coordinates.
+function linkedOrbit(factory,stable,math,item,initial,theme){
+ const root=document.currentScript.ownerSVGElement,layer=root.querySelector('[data-original]');
+ const render=factory(tex=>math[tex]),keys=Object.keys(item.params);
+ let state=initial,drag,frame;
+ function schedule(){
+  if(frame)return;
+  frame=requestAnimationFrame(()=>{
+   frame=0;
+   const xml=stable(render(item.id,state,theme));
+   const scene=new DOMParser().parseFromString(xml,'image/svg+xml').documentElement;
+   layer.replaceChildren(...Array.from(scene.children,n=>document.importNode(n,true)));
+  });
+ }
+ function set(i,value){
+  const key=keys[i],p=item.params[key];
+  state={...state,params:{...state.params,[key]:Math.max(p.min,Math.min(p.max,value))}};
+ }
+ root.onpointerdown=e=>{
+  if(drag||e.button!==0)return;
+  e.preventDefault();root.focus();root.setPointerCapture(e.pointerId);
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse());
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,state,orbit:e.shiftKey||p.x<320};
+ };
+ root.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(drag.orbit){
+   const {azimuth,elevation}=drag.state.camera;
+   state={...state,camera:{azimuth:azimuth+dx/110,elevation:elevation+dy/105}};
+  }else keys.forEach((key,i)=>{
+   const p=item.params[key];
+   set(i,drag.state.params[key]+(i?-dy:dx)*(p.max-p.min)/(640*root.getScreenCTM().a));
+  });
+  schedule();
+ };
+ root.onlostpointercapture=()=>{drag=null};
+ root.onkeydown=e=>{
+  if(e.key==='Home')state=initial;
+  else if(e.key.startsWith('Arrow')){
+   const i=keys.length>1&&['ArrowUp','ArrowDown'].includes(e.key)?1:0,key=keys[i];
+   set(i,state.params[key]+(['ArrowUp','ArrowRight'].includes(e.key)?1:-1)*item.params[key].step);
+  }else return;
+  e.preventDefault();schedule();
+ };
+}

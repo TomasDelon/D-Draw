@@ -1,0 +1,278 @@
+[
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "sphere(2)",
+      "options": {
+        "format": "interactive-svg",
+        "theme": "dark",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "bac05cac1f9538a257ebbb7960006d4ec828ba1ae79ac436de60304cb39676e7",
+    "artifact": {
+      "id": "sphere",
+      "format": "interactive-svg",
+      "theme": "dark",
+      "profileHash": "defca093a0e2992e615acb10f3cecc8c3c0cafe8b6f133f9326bcab7cb60d0fd",
+      "bytes": 529992,
+      "sha256": "763d8dad26bf895c6c3a90d18b6d3e4a424d98154011e41b11cd39c82a65e033"
+    },
+    "revisionId": "8e8e15df830026be6cad7b06ad34028d2edd1288c31645786c620d324a9c056f"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "gallery(helicoid)",
+      "options": {
+        "format": "interactive-svg",
+        "theme": "dark",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "9aceeec032a743aab64242fbcd107864a266741a958bf6b10798e660ee61d333",
+    "artifact": {
+      "id": "gallery-helicoid",
+      "format": "interactive-svg",
+      "theme": "dark",
+      "profileHash": "defca093a0e2992e615acb10f3cecc8c3c0cafe8b6f133f9326bcab7cb60d0fd",
+      "bytes": 177042,
+      "sha256": "4c49b07cf92ea03f4e524b5bb985fea06462d7bd0ac5b0a0f67bb3e29f312488"
+    },
+    "revisionId": "4516b55ae1132f336f39cad9b041a2f0ef213dede7ee97dd7e1a7e31bd434ee5"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "cut(sphere(1),.3)",
+      "options": {
+        "format": "interactive-svg",
+        "theme": "dark",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "f2ca9dc51a9e7f65d09a700ff8332a24b8d9b9ab9d7094e332648d6b1592f423",
+    "artifact": {
+      "id": "sphere-cut",
+      "format": "interactive-svg",
+      "theme": "dark",
+      "profileHash": "defca093a0e2992e615acb10f3cecc8c3c0cafe8b6f133f9326bcab7cb60d0fd",
+      "bytes": 6222,
+      "sha256": "15b01dc9b209a0a8546c5df81ac5b5fa5293046b1963eb07e57c6e75597e2b71"
+    },
+    "revisionId": "fb1b3bae70f285f4b66d897767e978a1fb141dbc11ccd2410068e3478d515a6b"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "cut(sphere(2),.2).linked",
+      "options": {
+        "format": "interactive-svg",
+        "theme": "dark",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "8f3c53c2c1b74ccdbb70ed79d7a6a3e2eeff384f83da181664f2997de80acf80",
+    "artifact": {
+      "id": "section-sphere",
+      "format": "interactive-svg",
+      "theme": "dark",
+      "profileHash": "defca093a0e2992e615acb10f3cecc8c3c0cafe8b6f133f9326bcab7cb60d0fd",
+      "bytes": 130903,
+      "sha256": "36e0a0f57df45b5f9b52aaf3453aed4153092269e2a21927e0b7369d54d95a9d"
+    },
+    "revisionId": "bbb785c11fdb62fb53f81cb9227492cc01789464151342cb2ac9bf5a55763297"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "fn(x^2)",
+      "options": {
+        "format": "interactive-svg",
+        "theme": "dark",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "8fe05f56dcc3c6a57a26f970673d3d06fc5c663c71fbc25dd2d7662271dc2e2c",
+    "artifact": {
+      "id": "lab-fn",
+      "format": "interactive-svg",
+      "theme": "dark",
+      "profileHash": "defca093a0e2992e615acb10f3cecc8c3c0cafe8b6f133f9326bcab7cb60d0fd",
+      "bytes": 11967,
+      "sha256": "0df69c9011dd66ce0b6d17d9bfaed444cf922764e2784f7b810773926da742fb"
+    },
+    "revisionId": "d11286caa97d3a7c39efbf05dc5a1013bee6f8a99fa0d3d51b25c090770fa5cd"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "frenet(2*cos(t),2*sin(t),t,0,2*pi,0)",
+      "options": {
+        "format": "interactive-svg",
+        "theme": "dark",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "8ded4870be1720fe5f40cd8380779273d71ac9450fd3edd9cc434db21ed44d4d",
+    "artifact": {
+      "id": "lab-frenet",
+      "format": "interactive-svg",
+      "theme": "dark",
+      "profileHash": "defca093a0e2992e615acb10f3cecc8c3c0cafe8b6f133f9326bcab7cb60d0fd",
+      "bytes": 36309,
+      "sha256": "65efdc80473ae607a0725bda22dc2c1c3cbd387623512deb031072b860a3dff2"
+    },
+    "revisionId": "43cdf3e42494c3cb74b1f9e640867154c25650bdeb6604a2f8031c2e18c1e98d"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "level3(x^2+y^2+z^2,1,1.3,0.6,0.95)",
+      "options": {
+        "format": "interactive-svg",
+        "theme": "dark",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "9671617bb89c4ddaef60349e959b84dc6c1430c32a17e461aad3bef6483cd3cb",
+    "artifact": {
+      "id": "lab-level3",
+      "format": "interactive-svg",
+      "theme": "dark",
+      "profileHash": "defca093a0e2992e615acb10f3cecc8c3c0cafe8b6f133f9326bcab7cb60d0fd",
+      "bytes": 50978,
+      "sha256": "59836af23286d13c35f5ff4a2f79af430ce2742fdd32999dedd1c901a1b28321"
+    },
+    "revisionId": "f31f499a32d2de7f13e6507b3c5fe305cc428e1ac7275b0dc133e0395cb8f279"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "waves(1,0,odd(4))",
+      "options": {
+        "format": "interactive-svg",
+        "theme": "dark",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "8d9d9db83a62db510123a1e96e13b7458a953f363ffb448687b895d7c8df4a88",
+    "artifact": {
+      "id": "lab-waves",
+      "format": "interactive-svg",
+      "theme": "dark",
+      "profileHash": "defca093a0e2992e615acb10f3cecc8c3c0cafe8b6f133f9326bcab7cb60d0fd",
+      "bytes": 34144,
+      "sha256": "c0c659ad472b9969c71f8f22dbf41b382d1631882d7443fcb0b60813f6a5976a"
+    },
+    "revisionId": "525448339ae61a051a9b6734fedbf00caa8e32373ef6f53f57e636c5ff89c192"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "A=drag(0,0);B=(1,1);segment(A,B)",
+      "options": {
+        "format": "interactive-svg",
+        "theme": "dark",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "5e8f90f5161d4e5069237b2123ed29d76daca5d92f7206b2ebbaa89d518ffd20",
+    "artifact": {
+      "id": "drawing",
+      "format": "interactive-svg",
+      "theme": "dark",
+      "profileHash": "defca093a0e2992e615acb10f3cecc8c3c0cafe8b6f133f9326bcab7cb60d0fd",
+      "bytes": 29454,
+      "sha256": "263a9666ecb34751c692ff1b1612ae43e828173c15e1aa0d4d5078e68b6a654e"
+    },
+    "revisionId": "29f6b7e559e23217d39f24385cb180cc7bc2e5d77ab61b599fc34a012743080d"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "A=drag(0,0);B=(2,2);C=(0,2);D=(2,0);P=meet(A,B,C,D);segment(A,P)",
+      "options": {
+        "format": "interactive-svg",
+        "theme": "dark",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "8e947a29d79a72316a5dfa4d89fa6c40cb5599d110f879d498c891ef780599a5",
+    "artifact": {
+      "id": "drawing",
+      "format": "interactive-svg",
+      "theme": "dark",
+      "profileHash": "defca093a0e2992e615acb10f3cecc8c3c0cafe8b6f133f9326bcab7cb60d0fd",
+      "bytes": 31408,
+      "sha256": "ec398a5c10fa8d14f08b5d386e3ce860f644168b9b04d6cbc7fbb008061a429f"
+    },
+    "revisionId": "8757b40cebbf293f87dfc53ec8ad2b0595127e3fa27232134b5031db905fa34b"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "tangent(sin,0)",
+      "options": {
+        "format": "interactive-svg",
+        "theme": "dark",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "3e11bd63a78cd3d9f2903e193c9f5085d0cc5a512ab1f048c687a0a57f0ef42e",
+    "artifact": {
+      "id": "curve-study",
+      "format": "interactive-svg",
+      "theme": "dark",
+      "profileHash": "defca093a0e2992e615acb10f3cecc8c3c0cafe8b6f133f9326bcab7cb60d0fd",
+      "bytes": 39686,
+      "sha256": "0b6a065b606864cf0da4fe18373e3f7893c7cfa3356e4f2481ef36c7321c5b56"
+    },
+    "revisionId": "669b5b6ef009e66852ee18ddee355121644c7f643b55d2e0b424b39a315a71bc"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "project(3,4,1,0)",
+      "options": {
+        "format": "interactive-svg",
+        "theme": "dark",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "ae58df04e384e8de09dd7a8c8de82887596f67603ffd0c29cb962a8c4fee7b2a",
+    "artifact": {
+      "id": "projection-study",
+      "format": "interactive-svg",
+      "theme": "dark",
+      "profileHash": "defca093a0e2992e615acb10f3cecc8c3c0cafe8b6f133f9326bcab7cb60d0fd",
+      "bytes": 29112,
+      "sha256": "6cb68f74831473c1d6779fcd49b7510bac21d3d716699dbd5a89a065e5dfcaf3"
+    },
+    "revisionId": "b7897def0844fbe4ec34871c31398bbeb8ecdc7ab9b33090f51241f178a7aea0"
+  }
+]

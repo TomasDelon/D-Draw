@@ -29,19 +29,20 @@ const dd=(()=>{
    return {...captureStudy(demo,params),observations:demo.observe(params)};
   };
  }
- function render(input,format,theme,phase=undefined,legacyOutput=false,priorBranches=false){
+ function render(input,format,theme,phase=undefined,legacyOutput=false,priorBranches=false,previousCanvas=false){
   const authored=phase===undefined;phase??=0;
   if(!['static-svg','animated-svg','interactive-svg'].includes(format)||!['light','dark'].includes(theme))throw Error('Unknown output settings');
   const {design:current,priorFonts,programs}=data.themes[theme];
   const design=legacyOutput?{...current,fonts:priorFonts}:current;
   if(family.compactCut(input)){
    const {cut,observations}=sectionAt(input,phase);
-   return {...cutSVG(cut,{format,theme,profile:design}),observations};
+   const result=cutSVG(cut,{format,theme,profile:design});
+   return {...(legacyOutput||priorBranches?result:__load('sdk/navigation.cjs').attach(result,format,design.interaction.zoom)),observations};
   }
   const drawing=expandDrawing(input,!!legacyOutput);
   if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
   const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design,
-   source=>render(source,'static-svg',theme,0,legacyOutput));
+   source=>render(source,'static-svg',theme,0,legacyOutput),legacyOutput||priorBranches);
   if(renderer)return renderer.render(format,authored&&drawing.spec.kind==='lab'?undefined:phase);
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format!=='interactive-svg',true);
@@ -59,6 +60,7 @@ const dd=(()=>{
    const [start,end]=programs[spec.traces?'trace':kind];
    let program=kind==='construction'?__load('sdk/layout-drawing.cjs').legacyProgram(start,spec):start;
    if(kind==='construction')program=__load('sdk/layout-drawing.cjs').modelProgram(program,spec);
+   if(previousCanvas||legacyOutput||priorBranches)program=__load('sdk/layout-drawing.cjs').canvasBackground(program,false);
    if(priorBranches)program=__load('sdk/layout-drawing.cjs').priorBranches(program);
    if(legacyOutput)program=program.replace(json(current.fonts),json(priorFonts));
    if(legacyOutput===true)program=program.replaceAll('art.getScreenCTM()', 'svg.getScreenCTM()');
@@ -123,6 +125,7 @@ const dd=(()=>{
   const matches=svg=>compressed?matchesCompressed(artifact,svg):svg===artifact;
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
+     !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,false,true).svg))&&
      !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,true).svg))&&
      !await matches(render(input,format,theme,0,'layout').svg)&&
      !(['interactive-svg','animated-svg'].includes(format)&&await matches(render(input,format,theme,0,true).svg)))

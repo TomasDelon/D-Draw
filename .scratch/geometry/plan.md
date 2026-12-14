@@ -53,6 +53,8 @@ Ticket numbers are stable identifiers. Follow the order below, which respects al
 
 ### B · Mathematical analysis and scientific experiments
 
+**Review remains open.** See the [camera and direct manipulation checks](interaction-b.md) and [language study](interaction-language.md).
+
 | Ticket | Requires | Demonstrable result |
 | --- | --- | --- |
 | [07 · Infer a consistent mathematical drawing](issues/07-profile.md) | 02 | Apply one profile across a spatial surface, section and planar construction, then customize just one object. |

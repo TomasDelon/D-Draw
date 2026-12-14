@@ -20,6 +20,42 @@ function parse(source){
 function interact(source,settings,make,tools){
  const root=document.currentScript.ownerSVGElement,view=root.querySelector('[data-lab]');
  const model=make(source,tools(...settings));
+ const name=view.getAttribute('data-lab');
+ const local=name==='tangentPlane'||name==='frenet';
+ const near=(p,x,y,r)=>p&&Math.hypot(p.cx.baseVal.value-x,p.cy.baseVal.value-y)<r;
+ function pick(x,y){
+  if(local){
+   if(name==='tangentPlane'&&x>=460)return 'domain';
+   return near(view.querySelector('circle[r="7"]'),x,y,20)?'point':'orbit';
+  }
+  if(name==='level3'){
+   const plane=view.querySelector('path[stroke-width="0"][fill]:not([fill="none"])');
+   return x>350||plane?.isPointInFill(new DOMPoint(x,y))?'height':'orbit';
+  }
+  if(name==='waves'&&near(view.querySelector('circle[r="4.5"]'),x,y,19))return 'phase';
+  return 'edit';
+ }
+ // Follow the local branch of the phasor locus. The same forward evaluation
+ // supplies both the displayed tip and the inverse search, including staging.
+ function phaseAt(x,y){
+  let phase=start.phase;
+  const score=q=>{
+   const {endpoint,magnitudes}=model.frame(q,{}).observations;
+   const scale=96/(magnitudes.reduce((a,b)=>a+b,0)||1);
+   return Math.hypot(143+scale*endpoint[0]-x,169-scale*endpoint[1]-y);
+  };
+  let best=score(phase);
+  for(let step=1/32;step>1/8192;step/=2){
+   for(const direction of [-1,1]){
+    let q=phase+step*direction;
+    q=repeat?(q+1)%1:Math.max(0,Math.min(1-1e-12,q));
+    const distance=score(q);
+    if(distance<best){phase=q;best=distance}
+   }
+  }
+  start.phase=phase;
+  return {offset:phase-t};
+ }
  const repeat=model.frame(0,{}).observations.loopCloses!==false;
  let state={},t=0,start,request,stamp;
  function draw(){
@@ -38,14 +74,25 @@ function interact(source,settings,make,tools){
   if(start||e.button!==0)return;
   e.preventDefault();stop();root.focus();root.setPointerCapture(e.pointerId);
   const {x,y}=point(e);
-  start={x,y,state,t,shift:e.shiftKey,id:e.pointerId};
+  const action=e.shiftKey&&(local||name==='level3')?'orbit':pick(x,y);
+  start={x,y,state,t,shift:e.shiftKey||action==='orbit',action,id:e.pointerId,phase:(t+(state.offset||0)+1)%1};
+  root.setAttribute('data-gesture',action);root.style.cursor='grabbing';
  };
  root.onpointermove=e=>{
-  if(start?.id!==e.pointerId)return;
   const {x,y}=point(e);
-  state=model.drag(x,y,state,t,start);draw();
+  if(!start){
+   if(local||name==='level3'||name==='waves'){
+    const action=pick(x,y);
+    root.style.cursor=action==='orbit'?'grab':action==='height'?'ns-resize':action==='edit'?'default':'move';
+   }
+   return;
+  }
+  if(start.id!==e.pointerId)return;
+  state=start.action==='phase'?phaseAt(x,y):model.drag(x,y,state,t,start);draw();
  };
- root.onlostpointercapture=()=>{start=null};
+ root.onlostpointercapture=root.onpointercancel=e=>{
+  if(start?.id===e.pointerId){start=null;root.style.cursor='grab';root.removeAttribute('data-gesture')}
+ };
  root.onkeydown=e=>{
   if(e.key===' '){e.preventDefault();if(request)stop();else {if(t===1)t=0;request=requestAnimationFrame(tick)}return}
   if(e.key.toLowerCase()==='g'&&model.advance){stop();state=model.advance(state,t);draw();return}
@@ -112,7 +159,7 @@ function playback(model,initial,repeat){
  }
  throw RangeError('Animation exceeds portable size budget. Reduce detail.');
 }
-function renderer({name,source,annotations},design){
+function renderer({name,source,annotations},design,previous=false){
  const settings=[design.theme,design.palette[design.theme],design.geometry.strokeScale,design.typography.scale,annotations];
  const make=factory(name),api=tools(...settings),model=make(source,api);
  function render(format,t=format==='static-svg'?model.poster??0:0){
@@ -122,11 +169,11 @@ function renderer({name,source,annotations},design){
   const title=name.replace(/[A-Z]/g,c=>' '+c.toLowerCase());
   if(motion&&model.moving===false)throw TypeError('Add a moving construction to animate this figure');
   const body=motion?playback(model,model.frame(0,{}).svg,frame.observations.loopCloses!==false):frame.svg;
-  const program=live?';('+interact+')('+JSON.stringify(source)+','+JSON.stringify(settings)+','+make+','+tools+');':'';
+  const program=live?';('+(previous?require('./prior-lab.cjs'):interact)+')('+JSON.stringify(source)+','+JSON.stringify(settings)+','+make+','+tools+');':'';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="'+(live?'group':'img')+'"'+
    (live?' tabindex="0" style="touch-action:none;cursor:grab;user-select:none"':'')+'><title>'+title+'</title>'+
    '<rect width="720" height="360" fill="'+api.bg+'"/><g stroke-linecap="round" stroke-linejoin="round" data-lab="'+name+'">'+body+'</g>'+
-   (live?'<desc>Drag the geometry. Space plays or pauses. Arrow keys step through time. Home resets.</desc><script><![CDATA['+program.replaceAll(']]>',']]]]><![CDATA[>')+']]></script>':'')+'</svg>';
+   (live?'<desc>'+(previous?'':'Alt-drag to pan. '+(design.interaction.zoom?'Wheel or pinch to zoom. ':'')+(['frenet','tangentPlane','level3'].includes(name)?'Drag the background to orbit. ':''))+'Drag the geometry. Space plays or pauses. Arrow keys step through time. Home resets.</desc><script><![CDATA['+program.replaceAll(']]>',']]]]><![CDATA[>')+']]></script>':'')+'</svg>';
   return {svg,observations:frame.observations,id:'lab-'+name,title};
  }
  return {moving:model.moving!==false,seconds:6,sample:t=>render('static-svg',t),render};

@@ -1,6 +1,6 @@
 # Local geometry of curves and surfaces
 
-Use the same source with `draw` in static, interactive or animated mode. The static view starts at the authored point. Interactive views support dragging the selected point and Shift-dragging to orbit. Space plays or pauses the six-second loop, arrow keys step through it, and Home restores the authored view. The `` suffix displays the guide controls, readouts and diagnostics. Run `sample` for numerical observations at a chosen phase.
+Use the same source with `draw` in static, interactive or animated mode. The static view starts at the authored point. Interactive views support dragging the selected point and dragging the background to orbit. Space plays or pauses the six-second loop, arrow keys step through it, and Home restores the authored view. The `.details()` suffix displays the guide controls, readouts and diagnostics. Run `sample` for numerical observations at a chosen phase.
 
 ## Frenet frame
 

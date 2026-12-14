@@ -13,6 +13,8 @@ For [functions and experiments](references/analysis.md), start with `fn(sin(x)).
 
 For an oblique sphere, try `cut(sphere(5),plane(2,1,2,9)).linked`. See [linked sections](references/linked-sections.md) for plane drag, inverse radius control, torus and helicoid. See [constraints](references/constraints.md) for independent starts and secant branches. Use named expressions when a mathematical object is reused.
 
+For interactive experiments, scroll or pinch to zoom, Alt-drag to pan and press Home to reset. Drag the background to orbit in 3D. A point on a curve stays on its curve. See [interaction](references/interaction.md) for handles and branch selection.
+
 Start with the mathematical relationship. Use a sparse textbook figure with equal geometric scale, fine strokes, restrained accents and only the requested annotations. Prefer `names(A,B)` for automatic placement. Check the actual lettering near curves, intersections and moving points at the beginning, middle, and limits. Keep grids, values and equations opt-in. Use graphs or statistical charts only when the user asks for them.
 
 ```sh

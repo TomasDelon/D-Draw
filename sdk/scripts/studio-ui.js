@@ -46,7 +46,7 @@
    el.src=blob(result.svg);
    $('preview').replaceChildren(el);
    if(previous)URL.revokeObjectURL(previous.src);
-   $('hint').textContent=live?(__load('sdk/lab.cjs').parse(source)?'Drag the geometry. Space plays or pauses. Arrows step through time. Home resets.':__load('sdk/drawing-family.cjs').section(source)?'Drag the plane. Shift-drag to orbit. Scroll to zoom.':__load('sdk/drawing-family.cjs').equation(source)?'Drag to orbit. Scroll to zoom. Home resets.':source.startsWith('gallery(')?(result.svg.includes('Press M')?'Drag to orbit. Press M for material. Scroll to zoom. Home resets.':result.svg.includes('Drag horizontally')?'Drag horizontally to vary the parameter. Use arrows for fine adjustments.':'Drag to pan. Scroll to zoom. Home resets.'):source.startsWith('space()')?'Drag to orbit. Drag a cutting plane along its normal. Scroll to zoom.':source.startsWith('cut(')?'Drag the plane. Shift-drag to orbit. Scroll to zoom.':result.locked?'Drag along the motion path. Scroll to zoom.':'Drag a control point to explore. Scroll to zoom.'):(format==='animated-svg'?'Looping SVG animation without JavaScript.':'Static poster for print and image viewers.');
+   $('hint').textContent=live?gestureHint(source,result):format==='animated-svg'?'SVG animation without JavaScript.':'Static poster for print and image viewers.';
    $('bytes').textContent=new TextEncoder().encode(result.svg).length.toLocaleString('en-US')+' bytes';
    $('status').className='status good';
    $('status').textContent=!result.portable?'Editable export requires a secure browser context.':result.warnings.length?'Rendered. '+result.warnings[0]+'.':'Ready to export';
@@ -214,3 +214,29 @@
  };
  filter();choose(current);setTheme(theme);
 })();
+
+function gestureHint(source,result){
+ const family=__load('sdk/drawing-family.cjs');
+ const lab=__load('sdk/lab.cjs').parse(source)?.spec.name;
+ const camera=' Scroll to zoom. Alt-drag to pan. Home resets.';
+ if(lab){
+  const gesture={
+   tangentPlane:'Drag the point or the direction handle. Drag the background to orbit.',
+   frenet:'Drag the point along the curve or the background to orbit.',
+   level3:'Drag the plane vertically or the background to orbit.',
+   waves:'Drag the vector tip or scrub along the waveform.',
+   optics:'Drag the incoming ray.',
+   pendulum:'Drag the bob along its arc.'
+  }[lab]||'Drag the highlighted geometry.';
+  return gesture+' Space plays or pauses.'+camera;
+ }
+ if(family.section(source)||source.startsWith('cut('))return 'Drag the plane. Shift-drag to orbit.'+camera;
+ if(family.equation(source)||source.startsWith('space()'))return 'Drag to orbit.'+camera;
+ if(source.startsWith('gallery(')){
+  if(result.svg.includes('Drag the surface'))return 'Drag the surface to orbit or the section to change its parameter.'+camera;
+  if(result.svg.includes('Press M'))return 'Drag to orbit. Press M for material.'+camera;
+  if(result.svg.includes('Drag horizontally'))return 'Drag horizontally to vary the parameter.'+camera;
+  return 'Drag to pan. Scroll to zoom. Home resets.';
+ }
+ return (result.locked?'Drag along the motion path.':'Drag a control point to explore.')+' Scroll to zoom.';
+}

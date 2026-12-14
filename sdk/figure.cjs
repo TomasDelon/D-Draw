@@ -50,14 +50,22 @@ function strokeProfile(renderer,scale){
  }
  return {...renderer,render:(...a)=>style(renderer.render(...a)),sample:t=>style(renderer.sample(t))};
 }
-function figureRenderer(drawing,design,poster){
+function figureRenderer(drawing,design,poster,previous=false){
+ const renderer=familyRenderer(drawing,design,poster,previous);
+ const {spec}=drawing;
+ if(!renderer||previous||!['lab','section','space','equation','gallery'].includes(spec.kind))return renderer;
+ const linked=spec.kind==='gallery'&&Object.keys(spec.state.params).length>0;
+ if(spec.kind==='gallery'&&!linked&&!spec.state.camera)return renderer;
+ return {...renderer,render:(format,t)=>require('./navigation.cjs').attach(renderer.render(format,t),format,design.interaction.zoom,linked||spec.kind==='lab')};
+}
+function familyRenderer(drawing,design,poster,previous){
  const colors=design.palette[design.theme],zoom=design.interaction.zoom;
  const {spec}=drawing;
  switch(spec.kind){
-  case 'lab':return require('./lab.cjs').renderer(spec,design);
+  case 'lab':return require('./lab.cjs').renderer(spec,design,previous);
   case 'section':return strokeProfile(require('./section.cjs').renderer(spec,design.theme,zoom),drawing.classic?1:design.geometry.strokeScale);
   case 'equation':return strokeProfile(require('./equation.cjs').renderer(spec,design.theme,zoom),drawing.classic?1:design.geometry.strokeScale);
-  case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom);
+  case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom,previous);
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
   case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic);
   case 'data':return require('./data-figure.cjs').dataRenderer(spec,colors,design);

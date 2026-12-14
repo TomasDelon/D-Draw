@@ -1,6 +1,6 @@
 # Sections and their planar views
 
-Start with the intersection. Add `.linked` for a true-shape view in the plane. Orbit and zoom reproject the left view. The planar scale remains fixed. No UI outside the SVG is needed.
+Start with the intersection. Add `.linked` for a true-shape view in the plane. Orbit changes only the left view. The wheel zooms the entire drawing at the pointer. The plus and minus keys scale the spatial view. No UI outside the SVG is needed.
 
 ```text
 cut(sphere(5),plane(2,1,2,9)).linked.inverse

@@ -93,6 +93,8 @@ function buildPortable(entry,options,toolkit){
  let program='',script='';
  if(options.format!=='static-svg'){
   let runtime=runtimeSource(!native).replace('window.mdPresentation=presentation;','');
+  if(!native&&!options.previousCanvas&&!options.classic&&!options.priorBranches)
+   runtime=require('./layout-drawing.cjs').canvasBackground(runtime,true);
   // The untransformed group reflects the nested SVG's viewBox zoom in Firefox.
   // Keep the earlier spelling when reproducing old drawing revisions.
   if(options.legacyOutput||!options.drawing)runtime=runtime.replaceAll('art.getScreenCTM()', 'svg.getScreenCTM()');

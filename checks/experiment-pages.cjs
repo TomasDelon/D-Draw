@@ -2,7 +2,7 @@ const path=require('node:path'),fs=require('node:fs');
 const target=path.resolve(process.argv[2]||'sdk');
 const {generateDiagram}=require(target);
 const {readStudy}=require(path.join(target,'studies.cjs'));
-const out=path.resolve('output/b');
+const out=path.resolve(process.argv[3]||'output/b');
 const pairs=require(path.join(out,'edits.json'));
 const pages={
  Start:['cycle-local-saddle','physicslab-critical-angle','waves(1,0,odd(4))'],
