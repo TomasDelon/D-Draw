@@ -1,6 +1,6 @@
 # Restore mathematical illustration quality
 
-One figure at a time. The sphere is the current visual direction. The user liked the improvement and has not accepted an SDK release. Keep the 2.0 reference and preserve the original catalog. The earlier evaluation remains in [the cycle report](../next/report.md).
+Batch restoration approved following the sphere review. The sphere is the current visual direction. The user liked the improvement and has not accepted an SDK release. Keep the 2.0 reference and preserve the original catalog. The earlier evaluation remains in [the cycle report](../next/report.md).
 
 ## What survived
 
@@ -29,4 +29,8 @@ The portable [sphere study](../../sdk/examples/studies/sphere.dd) generated stat
 4. [Linked views](issues/04-linked.md). Start with horizontal torus sections. A single parameter must drive both views. Follow with the helicoid and the moving projection.
 5. [AI qualification](issues/05-authoring.md). Evaluate compact creation and revision throughout. Run the independent trial once the visual and behavioral checks pass.
 
-Each example is a review checkpoint. Preserve graph, statistics and legacy APIs for compatibility. Defer biology, generic diagrams, dashboard work, orchestration and language migration. Keep the existing CLI and skill. Use the optional MCP adapter only where needed. No publication.
+Review the collection as a batch. Preserve graph, statistics and legacy APIs for compatibility. Defer biology, generic diagrams, dashboard work, orchestration and language migration. Keep the existing CLI and skill. Use the optional MCP adapter only where needed. No publication.
+
+## Batch verification
+
+The sphere is integrated. Spatial, notation and linked studies are available from the same SDK. The offline gallery includes 59 restored entries and ten additions. Run `node sdk/scripts/studio-build.cjs`, `node sdk/test-originals-browser.cjs`, `node checks/originals-export.cjs` and `node checks/originals-playback.cjs` from the repository root. See the [gallery guide](../../sdk/skills/math-diagrams/references/gallery.md) for interaction and motion limits. Independent Sol or Terra qualification and final visual acceptance remain open.

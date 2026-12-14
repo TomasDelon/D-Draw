@@ -11,7 +11,7 @@ const {json,stabilizeSamples}=require('../svg-markup.cjs');
 const sdk=path.dirname(__dirname);
 const read=file=>fs.readFileSync(path.join(sdk,file),'utf8');
 const out=path.join(sdk,'output/studio');
-const studies=require('../studies.cjs').studies.map(item=>({...item,source:read('examples/studies/'+item.key+'.dd').trim()}));
+const studies=require('../studies.cjs').studies.map(item=>({...item,source:require('../studies.cjs').readStudy(item.key)}));
 
 // The live runtime is compiler-owned and invariant for each kind and theme.
 // Extract the one data slot from an actual uncompressed export. Fail the build
@@ -45,3 +45,6 @@ const html=read('scripts/studio.html').replace('/*STUDIO*/',()=>script.replace(/
 fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'index.html'),html);
 console.log(studies.length,'studies',Buffer.byteLength(html),'bytes',out);
+// Browse the same studies and export through the same revision compiler.
+const galleryCode=[loader(modules,true),'const data='+json({...data,studies:studies.filter(s=>s.key.startsWith('gallery-'))}),runtime].join('\n;\n');
+fs.writeFileSync(path.join(out,'gallery.html'),read('scripts/scientific-gallery.html').replace('/*STUDIO*/',()=>galleryCode.replace(/<\/script/gi,'<\\/script')));

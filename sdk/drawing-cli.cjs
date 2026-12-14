@@ -59,7 +59,7 @@ function runDrawingCommand(cmd,args){
  if(cmd==='draw'&&args.length>=2&&args.length<=4){
   const settings=fourth?read(fourth):{};
   const source=input(first);
-  const preferred=/^(graph|data|panels)\(\)/.test(source)?'static':'interactive';
+  const preferred=source.startsWith('gallery(')||/^(graph|data|panels)\(\)/.test(source)?'static':'interactive';
   const result=createRevision(source,{...settings,format:format(third||preferred)});
   return deliver(result,second,pair(second),{},true);
  }

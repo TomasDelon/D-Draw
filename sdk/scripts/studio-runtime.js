@@ -116,7 +116,7 @@ const dd=(()=>{
   if(options.mode!=='compiled'||Object.keys(options).some(k=>!['mode','format','theme','compress'].includes(k)))
    throw Error('Use the SDK to recover custom settings and export .dd source.');
   const result=render(input,format,theme);
-  const compressed=format==='interactive-svg'&&!input.startsWith('space()')&&!input.startsWith('cut(')&&options.compress!==false;
+  const compressed=format==='interactive-svg'&&!input.startsWith('gallery(')&&!input.startsWith('space()')&&!input.startsWith('cut(')&&options.compress!==false;
   const matches=svg=>compressed?matchesCompressed(artifact,svg):svg===artifact;
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&

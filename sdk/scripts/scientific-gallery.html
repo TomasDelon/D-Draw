@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>D Draw · Mathematical illustrations</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:var(--foreground,#dcdfe3);font:14px var(--font-sans,Arial,sans-serif);color-scheme:dark}
+main{max-width:1360px;margin:auto}
+nav,footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px 18px;margin:6px 0 15px}
+button,a{color:inherit;background:none;border:0;font:inherit;cursor:pointer;text-decoration:none;padding:6px 0}
+nav button{border-bottom:2px solid transparent;color:inherit}nav button[aria-pressed=true]{border-color:#ce934e}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:13px}
+article,#detail{background:#101010;color:#eceeef;border:1px solid #303236;border-radius:var(--radius,10px);padding:16px;display:flex;flex-direction:column;min-width:0}
+[hidden]{display:none!important}
+h2{font-size:15px;margin:0 0 6px;font-weight:550}p{font-size:13px;line-height:1.55;color:#abb4bd;margin:0 0 8px}
+article p{min-height:3.1em}
+article img{display:block;width:100%;height:100%;object-fit:contain}
+.poster{display:block;width:100%;aspect-ratio:520/306;margin:auto 0 8px;padding:0;overflow:hidden}
+footer{justify-content:space-between;margin:0;border-top:1px solid #303236;padding-top:6px;font-size:12px;color:#b8c5cf;gap:4px 12px}
+footer button:hover,a:hover{color:#f5bf7c}
+#detail{max-width:900px;margin:auto}
+#detail header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:12px}
+#detail header h2{margin:0}code{color:#e8bc83;overflow-wrap:anywhere;user-select:all;font-size:13px}
+#frame img,#frame iframe{display:block;border:0;width:100%;height:100%}
+#frame{aspect-ratio:520/300;margin:4px 0 12px}
+#hint{min-height:1.6em}
+#detail button[aria-pressed=true]{color:#e8bc83}
+@media(min-width:950px){#grid{grid-template-columns:repeat(3,1fr)}}
+@media(prefers-color-scheme:light){nav{color:var(--foreground,#29353e)}}
+</style>
+<main><nav aria-label="Collections"></nav><div id="grid"></div>
+<section id="detail" hidden><header><h2></h2><button id="back">← Gallery</button></header>
+<code></code><div id="frame"></div><p id="hint"></p>
+<footer><button data-show="interactive">Explore</button><button data-show="animated">Animate</button><button data-show="static">Still</button><a id="download" download>Save SVG ↓</a></footer>
+</section></main>
+<script>/*STUDIO*/</script>
+<script>
+(()=>{
+const $=q=>document.querySelector(q),grid=$('#grid'),detail=$('#detail'),nav=$('nav'),frame=$('#frame');
+const list=data.studies.filter(x=>x.key.startsWith('gallery-'));
+const order=['torus-cycles','trefoil','mobius','sphere-section','klein','triangulated-sphere','saddle','paraboloid','sphere-geodesic','cylindrical-helix','torus-knot','tangent-plane'];
+const rank=x=>order.includes(x.key.slice(8))?order.indexOf(x.key.slice(8)):100;
+list.sort((a,b)=>rank(a)-rank(b));
+let selected,url,download,job=0,previous;
+const blob=svg=>URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+const observer=new IntersectionObserver(events=>{
+ for(const e of events)if(e.isIntersecting){
+  const img=e.target;observer.unobserve(img);
+  if(!img.isConnected)continue;
+  img.src=blob(dd.sample(img.dataset.source,0,'dark').svg);
+ }
+},{rootMargin:'150px'});
+function collection(group){
+ observer.disconnect();
+ for(const img of grid.querySelectorAll('img'))if(img.src)URL.revokeObjectURL(img.src);
+ grid.replaceChildren();
+ for(const button of nav.children)button.setAttribute('aria-pressed',button.dataset.group===group);
+ for(const item of list.filter(x=>x.group===group)){
+  const card=document.createElement('article');
+  card.innerHTML='<h2></h2><p></p><button class="poster"><img></button><footer><button>Explore</button><button>Animate</button><button>Still</button></footer>';
+  card.querySelector('h2').textContent=item.title;card.querySelector('p').textContent=item.description;
+  const img=card.querySelector('img');img.alt=item.title;img.dataset.source=item.source;
+  const buttons=card.querySelectorAll('button');
+  buttons[2].hidden=!item.motion;
+  buttons.forEach((b,i)=>b.onclick=()=>{
+   previous=window.scrollY;selected=item;
+   nav.hidden=grid.hidden=true;detail.hidden=false;window.scrollTo(0,0);
+   show(['interactive','interactive','animated','static'][i]);
+  });
+  grid.append(card);observer.observe(img);
+ }
+}
+function back(){
+ job++;frame.replaceChildren();URL.revokeObjectURL(url);URL.revokeObjectURL(download);
+ detail.hidden=true;nav.hidden=grid.hidden=false;window.scrollTo(0,previous);
+}
+async function show(mode){
+ const current=++job;
+ $('#detail h2').textContent=selected.title;
+ $('code').textContent=selected.source;
+ $('[data-show=animated]').hidden=!selected.motion;
+ for(const b of document.querySelectorAll('[data-show]'))b.setAttribute('aria-pressed',b.dataset.show===mode);
+ $('#download').removeAttribute('href');
+ $('#hint').textContent='Rendering…';
+ try{
+ const result=await dd.compile(selected.source,mode+'-svg','dark');
+ if(current!==job)return;
+ const live=mode==='interactive';
+ const el=document.createElement(live?'iframe':'img');
+ if(live)el.setAttribute('sandbox','allow-scripts');
+ el.title=selected.title;
+ const [,w,h]=result.svg.match(/viewBox="[-.\d]+ [-.\d]+ ([.\d]+) ([.\d]+)"/);
+ frame.style.aspectRatio=w+'/'+h;
+ URL.revokeObjectURL(url);URL.revokeObjectURL(download);
+ el.src=url=blob(result.svg);frame.replaceChildren(el);
+ $('#download').href=download=blob(result.portable||result.svg);
+ $('#download').download=selected.key+'-'+mode+'.svg';
+ $('#hint').textContent=live?(selected.source.startsWith('cut(')?'Drag the plane to change height. Shift-drag to rotate.':result.svg.includes('Press M')?'Drag to rotate. Press M for material, scroll to zoom, Home to reset.':result.svg.includes('Drag horizontally')?'Drag horizontally to vary the parameter. Use arrow keys for fine adjustments.':'Drag to pan. Scroll to zoom. Home resets.'):(mode==='animated'?'Six-second loop. Plays without JavaScript.':selected.description);
+ }catch(e){$('#hint').textContent=e.message}
+}
+$('#back').onclick=back;
+document.onkeydown=e=>{if(e.key==='Escape'&&!detail.hidden)back()};
+for(const b of document.querySelectorAll('[data-show]'))b.onclick=()=>show(b.dataset.show);
+for(const [group,name] of [['Original 3D','3D'],['Linked views','Linked views'],['Original 2D','2D'],['New science','New studies'],['Archive','Archive']]){
+ const b=document.createElement('button');b.textContent=name;b.dataset.group=group;
+ b.onclick=()=>{collection(group);window.scrollTo(0,0)};nav.append(b);
+}
+collection('Original 3D');
+})();
+</script></html>

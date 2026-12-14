@@ -1,13 +1,13 @@
 (()=>{
  const $=id=>document.getElementById(id);
  const list=data.studies;
- const selection=['altitude','rotation','inversion','cycle-plane-line-circle','thales','varignon',
-  'projection','addition','phasor','tangent','limit','sine-normal','sphere','case-47','cycle-space-perpendicular'];
+ const selection=['gallery-torus-cycles','gallery-sphere-section','gallery-mobius','gallery-saddle','gallery-taylor','gallery-torus-slice','altitude','rotation','inversion','cycle-plane-line-circle','thales','varignon',
+  'projection','addition','phasor','tangent','limit','sine-normal','case-47','cycle-space-perpendicular'];
  const featured=new Set(selection);
  const order=key=>featured.has(key)?selection.indexOf(key):selection.length;
  list.sort((a,b)=>order(a.key)-order(b.key));
  const drafts=new Map();
- let current=list.find(s=>s.key==='altitude'),format='interactive-svg',theme='light',group='Mathematics';
+ let current=list.find(s=>s.key==='gallery-torus-cycles'),format='interactive-svg',theme='dark',group='Mathematics';
  let serial=0,timer;
  const blob=(text,type='image/svg+xml')=>URL.createObjectURL(new Blob([text],{type}));
  function download(id,text,name){
@@ -46,7 +46,7 @@
    el.src=blob(result.svg);
    $('preview').replaceChildren(el);
    if(previous)URL.revokeObjectURL(previous.src);
-   $('hint').textContent=live?(source.startsWith('space()')?'Drag to orbit. Drag a cutting plane along its normal. Scroll to zoom.':source.startsWith('cut(')?'Drag the plane. Shift-drag to orbit. Scroll to zoom.':result.locked?'Drag along the motion path. Scroll to zoom.':'Drag a control point to explore. Scroll to zoom.'):(format==='animated-svg'?'Looping SVG animation without JavaScript.':'Static poster for print and image viewers.');
+   $('hint').textContent=live?(source.startsWith('gallery(')?(result.svg.includes('Press M')?'Drag to orbit. Press M for material. Scroll to zoom. Home resets.':result.svg.includes('Drag horizontally')?'Drag horizontally to vary the parameter. Use arrows for fine adjustments.':'Drag to pan. Scroll to zoom. Home resets.'):source.startsWith('space()')?'Drag to orbit. Drag a cutting plane along its normal. Scroll to zoom.':source.startsWith('cut(')?'Drag the plane. Shift-drag to orbit. Scroll to zoom.':result.locked?'Drag along the motion path. Scroll to zoom.':'Drag a control point to explore. Scroll to zoom.'):(format==='animated-svg'?'Looping SVG animation without JavaScript.':'Static poster for print and image viewers.');
    $('bytes').textContent=new TextEncoder().encode(result.svg).length.toLocaleString('en-US')+' bytes';
    $('status').className='status good';
    $('status').textContent=!result.portable?'Editable export requires a secure browser context.':result.warnings.length?'Rendered. '+result.warnings[0]+'.':'Ready to export';
@@ -130,14 +130,26 @@
     .replace(/viewBox="[^"]*"/,'viewBox="'+view.join(' ')+'"'));
   }finally{root.remove()}
  }
- async function thumbnails(){
-  const selected=theme;
+ // Build expensive surface thumbnails only when they enter the library viewport.
+ const observer=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue;
+   const el=entry.target;
+   observer.unobserve(el);
+   const item=list[+el.dataset.index];
+   try{
+    const thumb=el.querySelector('img');
+    const {svg}=dd.sample(item.source,0,theme);
+    if(thumb.src)URL.revokeObjectURL(thumb.src);
+    thumb.src=blob(item.key.startsWith('gallery-')?svg:thumbnail(svg));
+   }catch(error){el.title=error.message}
+  }
+ },{rootMargin:'140px'});
+ function thumbnails(){
+  observer.disconnect();
   for(const [i,el] of Array.from($('library').children).entries()){
-   const thumb=el.querySelector('img');
-   const result=await dd.compile(list[i].source,'static-svg',selected);
-   if(selected!==theme)return;
-   if(thumb.src)URL.revokeObjectURL(thumb.src);
-   thumb.src=blob(thumbnail(result.svg));
+   el.dataset.index=i;
+   observer.observe(el);
   }
  }
  function setTheme(next){
@@ -200,5 +212,5 @@
    $('toast').textContent='Opened locally';
   }catch(error){$('toast').textContent=error.message}
  };
- filter();choose(current);thumbnails();
+ filter();choose(current);setTheme(theme);
 })();

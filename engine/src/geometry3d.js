@@ -111,16 +111,24 @@ class Scene3D {
     };
     return this.addSurface(tube, { u: o.domain, v: [0, 2 * Math.PI], nu: o.segments ?? 144, nv: o.radial ?? 12, meshU: 0, meshV: 0, palette: o.palette ?? "teal" });
   }
+  preview() {
+    if (this.faces.length <= 550) return this;
+    const low = new Scene3D();
+    for (const { fn, o } of this.sources) {
+      const nu = o.nu ?? 36, nv = o.nv ?? 24;
+      const coarseU = Math.min(nu, Math.max(6, Math.ceil(nu / 2))), coarseV = Math.min(nv, Math.max(6, Math.ceil(nv / 2)));
+      const stride = (step, ratio) => step === 0 ? 0 : Math.max(1, Math.round(step * ratio));
+      low.addSurface(fn, { ...o, adaptive: void 0, nu: coarseU, nv: coarseV, meshU: stride(o.meshU ?? 6, coarseU / nu), meshV: stride(o.meshV ?? 4, coarseV / nv) });
+    }
+    low.segments = this.segments;
+    low.dots = this.dots;
+    low.samples = this.samples;
+    return low;
+  }
   toInteractive(c) {
     const m = packSpatialModel(this.faces, this.segments, this.dots, c);
     if (this.faces.length > 550) {
-      const low = new Scene3D();
-      for (const { fn, o } of this.sources) {
-        const nu = o.nu ?? 36, nv = o.nv ?? 24;
-        const coarseU = Math.min(nu, Math.max(6, Math.ceil(nu / 2))), coarseV = Math.min(nv, Math.max(6, Math.ceil(nv / 2)));
-        const stride = (step, ratio) => step === 0 ? 0 : Math.max(1, Math.round(step * ratio));
-        low.addSurface(fn, { ...o, adaptive: void 0, nu: coarseU, nv: coarseV, meshU: stride(o.meshU ?? 6, coarseU / nu), meshV: stride(o.meshV ?? 4, coarseV / nv) });
-      }
+      const low = this.preview();
       m.levels = { coarse: packSpatialModel(low.faces, this.segments, this.dots, c) };
     }
     return m;

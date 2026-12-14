@@ -15,13 +15,13 @@ async function run(){
    await page.route(/^https?:/,r=>r.abort());
    await page.goto(pathToFileURL(path.resolve('sdk/output/studio/index.html')).href);
    const visible=page.locator('#library button:visible');
-   assert.equal(await visible.count(),15);
+   assert.equal(await visible.count(),20);
    assert.equal(await page.locator('#library button[data-key^="cycle-graph"]:visible,#library button[data-key^="cycle-data"]:visible').count(),0);
    await page.fill('#search','observatory');
    assert.equal(await visible.count(),1);
    await page.fill('#search','');
    await page.locator('#filters button').getByText('All',{exact:true}).click();
-   assert.equal(await visible.count(),179);
+   assert.equal(await visible.count(),248);
    await page.setViewportSize({width:365,height:800});
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    await page.setViewportSize({width:640,height:500});

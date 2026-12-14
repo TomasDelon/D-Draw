@@ -2,6 +2,7 @@
 function parseFigure(source){
  if(typeof source!=='string')return;
  if(source.length>8192)throw TypeError('Drawing source must be at most 8192 characters');
+ if(source.startsWith('gallery('))return {spec:require('./originals.cjs').parseOriginal(source),seconds:0};
  if(source.startsWith('graph()'))return {spec:require('./graph.cjs').parseGraph(source),seconds:0};
  if(source.startsWith('data()'))return {spec:require('./data-figure.cjs').parseData(source),seconds:0};
  if(source.startsWith('panels()')){
@@ -37,6 +38,7 @@ function figureRenderer(drawing,design,poster){
  const colors=design.palette[design.theme],zoom=design.interaction.zoom;
  const {spec}=drawing;
  switch(spec.kind){
+  case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom);
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
   case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic);
   case 'data':return require('./data-figure.cjs').dataRenderer(spec,colors,design);

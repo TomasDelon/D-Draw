@@ -10,6 +10,8 @@ const url=svg=>'data:image/svg+xml;base64,'+Buffer.from(svg).toString('base64');
 async function editor(page){
  await page.goto(pathToFileURL(path.join(__dirname,'output/studio/index.html')).href);
  const ready=()=>page.waitForSelector('#portable[href]');
+ await page.selectOption('#example','altitude');
+ await page.click('#theme');
  await ready();
  assert.equal(await page.textContent('#status'),'Ready to export');
  const frame=page.frameLocator('#preview iframe');
