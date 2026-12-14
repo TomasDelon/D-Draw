@@ -40,9 +40,13 @@ for(const arm of ['reference','candidate']){
     const behavior=r.rendered?evidence.behavior??'unchecked':'incomplete';
     const visual=r.rendered?evidence.visual??'unchecked':'incomplete';
     const rendered=eligible&&r.rendered;
-    const complete=rendered&&math==='pass'&&behavior==='pass'&&visual==='human-pass';
+    // Keep SVG rendering separate from the supplemental GIF export.
+    // Older evidence compared two thumbnails rasterized at the same wrong size.
+    const gifSizeFailure=!!(r.rendered&&r.mode==='animated'&&
+     fs.readFileSync(path.join(dir,id+'-'+r.phase,'movie.gif')).readUInt16LE(6)!==366);
+    const complete=rendered&&!gifSizeFailure&&math==='pass'&&behavior==='pass'&&visual==='human-pass';
     rows.push({id,cohort:tasks.find(t=>t.id===id).cohort,arm,model,stage,correction:!!fix,omitted:!r.source,
-     tokens:r.tokens,compiled:eligible&&r.compiled,rendered,math,behavior,visual,complete,
+     tokens:r.tokens,compiled:eligible&&r.compiled,rendered,gifSizeFailure,math,behavior,visual,complete,
      reason:r.error||r.failure||evidence.reason||'',...(stage==='edit'&&rendered?{editRatio:delta(final.source,r.source)/r.tokens}:{})});
    }
   }
@@ -56,7 +60,7 @@ for(const cohort of ['core','transfer'])for(const stage of ['first','final','edi
  for(const arm of ['reference','candidate']){
   const group=set.filter(r=>r.arm===arm);
   const count=fn=>group.filter(fn).length;
-  item[arm]={n:group.length,omitted:count(r=>r.omitted),compiled:count(r=>r.compiled),rendered:count(r=>r.rendered),
+  item[arm]={n:group.length,omitted:count(r=>r.omitted),compiled:count(r=>r.compiled),rendered:count(r=>r.rendered),gifSizeFailures:count(r=>r.gifSizeFailure),
    math:count(r=>r.math==='pass'),behavior:count(r=>r.behavior==='pass'),machineVisual:count(r=>r.visual==='machine-pass'),humanVisual:count(r=>r.visual==='human-pass'),
    complete:count(r=>r.complete),medianSourceTokens:median(group.filter(r=>r.tokens).map(r=>r.tokens))};
  }

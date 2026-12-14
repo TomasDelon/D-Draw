@@ -1,0 +1,26 @@
+# Frozen authoring trial · technical checks
+
+The reference was the archived D Draw 2.0 package. The trial used the frozen candidate at 49ecfe0. Two Sol reference sessions ended without performing the test. A fresh Sol session completed that assignment. Terra and Sol each had 20 core and 10 transfer briefs per build. Every edit was revealed after the first attempt and any correction. No sealed sources are included here.
+
+| Observed result | Reference core | Trial core | Reference transfer | Trial transfer |
+| --- | ---: | ---: | ---: | ---: |
+| First SVG rendered | 34 | 39 | 14 | 20 |
+| SVG rendered after at most one fix | 40 | 40 | 19 | 20 |
+| Rendered parent with distinct edited source and rendered edit | 38 | 40 | 19 | 20 |
+| At least one changed capture among those edits | 36 | 38 | 19 | 19 |
+
+Capture checks compare PNG files in both themes at 365 and 720 CSS pixels and image embeds at 1200 pixels. Animations have five additional time samples per theme. Different screenshots can reflect playback timing. Identical captures can conceal a changed interaction. Neither result assigns semantic credit.
+
+## Authoring costs
+
+Across both models, the trial reduced source tokens from 20,579 to 11,843. The full command stream including sources fell from 22,306 to 13,664. Guidance rose from 9,447 to 20,297. Other responses fell from 7,516 to 6,990. Total recorded traffic rose from 39,269 to 40,951 tokens, about 4.3%. These o200k_base measurements exclude model reasoning and context outside the interface.
+
+The trial spent 1,304 tokens on topic help and 18,993 on guides. No identical guidance response was repeated within a session. The next development experiment should test targeted reference excerpts on separate public exercises. The existing figures do not demonstrate lower total authoring cost.
+
+## GIF checks
+
+The archived test compared decoded GIFs against SVGs rasterized with the same responsive sizing defect. Eight of the 30 animated candidate outputs had a width of 100 pixels when 366 was requested. The reference had zero width failures. Retain the original results and record these failures separately from SVG rendering.
+
+The distributed performance build re-encoded all 30 candidate animations at the requested size. The supplemental check verified dimensions, decoded five sampled frames per animation and compared composited colors on light and dark backgrounds. The largest sampled mean absolute RGB channel error was 2.475 on a 255 scale. This average cannot certify fine labels or motion between samples. GIF has binary transparency.
+
+Run node checks/qualification-visible-edits.cjs and node checks/qualification-export-audit.cjs followed by reference or candidate from the checkout with the imported environment. The latter writes only the separate delivery replay directory for the candidate. The original qualification artifacts are preserved. Independent mathematical, interaction and visual grading remains separate. Retain 2.0 until the adoption criteria are satisfied.
