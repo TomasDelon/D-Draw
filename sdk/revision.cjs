@@ -79,7 +79,7 @@ function reviseRevision(previous,operations,session){
 function reproduce(source,parent,id){
  const result=compile(source,parent);
  if(result.manifest.revisionId!==id&&(typeof source.input==='object'||/[=(]/.test(source.input))){
-  if(typeof source.input==='string'&&source.input.includes('intersect')&&result.manifest.artifact.format==='interactive-svg'){
+  if(result.manifest.artifact.format==='interactive-svg'){
    const previous=compile(source,parent,{generateDiagram:require('./generation.cjs').priorBranches});
    if(previous.manifest.revisionId===id)return previous;
   }

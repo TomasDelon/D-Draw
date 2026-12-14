@@ -891,7 +891,8 @@ if (items.length < (closed ? 3 : 2) || items.some(item => item.kind !== 'point')
 throw TypeError('Use a pattern of at least ' + (closed ? 3 : 2) + ' points for ' + name);
 const points = items.map(item => item.position);
 const distance = (a, b) => Math.hypot(...a.map((value, i) => value - b[i]));
-if (points.some((p, i) => points.slice(0, i).some(q => distance(p, q) < 1e-8)))
+const tolerance = 64 * Number.EPSILON * Math.max(...points.map(([x, y]) => Math.hypot(x, y)));
+if (points.some((p, i) => points.slice(0, i).some(q => distance(p, q) <= tolerance)))
 throw RangeError('Pattern contains duplicate vertices; change the count, angle or scale');
 if (closed) {
 const edge = distance(points[0], points[1]);
@@ -986,9 +987,9 @@ const values = mesh.samples.map(p => p[i]);
 return (Math.min(...values) + Math.max(...values)) / 2;
 });
 const radius = Math.max(...mesh.samples.map(p => Math.hypot(...p.map((x, i) => x - center[i]))));
-if (radius < 1e-6 && mesh.dots.length === 0)
+if ((model.objects ? !Number.isFinite(132 / radius) : radius < 1e-6) && mesh.dots.length === 0)
 throw RangeError('Degenerate geometry');
-return { mesh, frame: { center, radius: Math.max(radius, 1e-6) }, tracks };
+return { mesh, frame: { center, radius: radius || 1 }, tracks };
 }
 function draw(id, state) {
 const key = JSON.stringify(state.geometry);

@@ -122,7 +122,7 @@ const dd=(()=>{
   const matches=svg=>compressed?matchesCompressed(artifact,svg):svg===artifact;
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
-     !(input.includes('intersect')&&await matches(render(input,format,theme,0,false,true).svg))&&
+     !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,true).svg))&&
      !await matches(render(input,format,theme,0,'layout').svg)&&
      !(['interactive-svg','animated-svg'].includes(format)&&await matches(render(input,format,theme,0,true).svg)))
    throw Error('Cannot reproduce this SVG. Preserve it and verify with the original SDK.');

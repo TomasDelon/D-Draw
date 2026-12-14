@@ -46,3 +46,18 @@ near(norm(triangle.rim),5);
 near(norm(triangle.rim.map((x,i)=>x-triangle.center[i])),4);
 near(triangle.rim.reduce((sum,x,i)=>sum+x*triangle.normal[i],0),3);
 assert.throws(()=>draw('cut(torus(2,.7),.3).linked.radius'),/sphere/);
+for(const extra of ['','.range(-6,6)']){
+ const tangent=sample('cut(sphere(5),plane(1,70,70,495)).linked'+extra);
+ assert.equal(tangent.type,'point');assert.equal(tangent.radius,0);
+}
+assert.equal(sample('cut(sphere(5),plane(1,70,70,495.00001)).linked.range(-6,6)').type,'empty');
+const side=draw('cut(torus(4,1),0).linked.view(0,0)');
+const front=side.match(/<path d="([^"]*)" data-mesh="front"/)[1];
+assert.ok(front.includes('M0 0L9.28 0')&&!front.includes('M0 0L5.57 0'),'outer equator occludes the inner one');
+for(const d of [-5,-3,0,3,5]){
+ const o=sample('cut(sphere(5),plane(2,1,2,'+(3*d)+')).linked');
+ const [x,y,z]=o.center;
+ near(2*x+y+2*z,3*d);
+ near(o.radius**2+d*d,25);
+ near(o.area,Math.PI*(25-d*d));
+}

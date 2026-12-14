@@ -37,7 +37,10 @@ function parse(source){
  const solid=value(match[1]),plane=value(match[2]);
  if(!solid.kind)fail('First argument must be a solid');
  if(!Number.isFinite(plane)&&!plane.normal)fail('Second argument must be a height or plane');
- const normal=plane.normal||[0,0,1],h=plane.h??plane;
+ const normal=plane.normal||[0,0,1];
+ const distance=plane.h??plane;
+ const h=Math.abs(Math.abs(distance)-solid.limit)<=16*Number.EPSILON*solid.limit?
+  Math.sign(distance)*solid.limit:distance;
  if(solid.kind!=='sphere'&&(normal[0]||normal[1]||normal[2]!==1))fail('Use a horizontal height for a torus or helicoid');
  const limit=solid.limit;
  const rawAxis=Math.abs(normal[2])>.99?[normal[2],0,-normal[0]]:[-normal[1],normal[0],0];
@@ -77,6 +80,7 @@ function parse(source){
 
 function solve(spec,h){
  const {solid:{kind,R,limit,pitch},normal}=spec;
+ if(Math.abs(Math.abs(h)-limit)<=16*Number.EPSILON*limit)h=Math.sign(h)*limit;
  const center=normal.map(x=>x*h);
  const result={height:h,normal,center,type:'empty',radii:[]};
  if(Math.abs(h)>limit)return result;

@@ -10,8 +10,10 @@ Define a surface once, mark a point on it and reference both from another constr
 
 ## Acceptance criteria
 
-- [ ] Change one coefficient and verify all uses update. A rename preserves the output and an unrelated object stays fixed.
-- [ ] Reject cycles, unknown references and incompatible object types with a short location and repair. Keep single expressions concise.
-- [ ] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
+- [x] Change one coefficient and verify all uses update. A rename preserves the output and an unrelated object stays fixed.
+- [x] Reject cycles, unknown references and incompatible object types with a short location and repair. Keep single expressions concise.
+- [x] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
 
 ## Comments
+
+Implemented for bundled review. See the [verification report and limitations](../report.md).

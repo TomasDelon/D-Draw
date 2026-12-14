@@ -10,8 +10,10 @@ Drag a secant through a circle and keep both labeled roots on their geometric br
 
 ## Acceptance criteria
 
-- [ ] Track two roots, one double root and zero roots. Reverse the drag and verify identity away from contact under the documented branch convention.
-- [ ] Restart at tangency without a prior frame. Keep ambiguity explicit, hide invalid dependents and restore them when valid.
-- [ ] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
+- [x] Track two roots, one double root and zero roots. Reverse the drag and verify identity away from contact under the documented branch convention.
+- [x] Restart at tangency without a prior frame. Keep ambiguity explicit, hide invalid dependents and restore them when valid.
+- [x] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
 
 ## Comments
+
+Implemented for bundled review. See the [verification report and limitations](../report.md).

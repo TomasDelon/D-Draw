@@ -10,8 +10,10 @@ Drag the rim of a sphere section to vary height when the author explicitly permi
 
 ## Acceptance criteria
 
-- [ ] At radius 4 on a sphere of radius 5 preserve the selected positive or negative height branch. Prevent an ambiguous jump at the equator.
-- [ ] When inversion is ambiguous without a chosen branch, leave the input unchanged and indicate why. Ordinary dependent points remain locked.
-- [ ] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
+- [x] At radius 4 on a sphere of radius 5 preserve the selected positive or negative height branch. Prevent an ambiguous jump at the equator.
+- [x] When inversion is ambiguous without a chosen branch, leave the input unchanged and indicate why. Ordinary dependent points remain locked.
+- [x] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
 
 ## Comments
+
+Implemented for bundled review. See the [verification report and limitations](../report.md).

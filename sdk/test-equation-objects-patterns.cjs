@@ -30,3 +30,4 @@ assert.throws(()=>draw('repeat(64,repeat(8,point(1,0),1),1)'),/Statement 1: .*ex
 assert.throws(()=>draw('V=repeat(5,point(1,0),pi/2); S=polygon(V); show(S)'),/Statement 2 .*duplicate vertices/i);
 assert.throws(()=>draw('V=repeat(4,point(1,0),.5); S=polygon(V); show(S)'),/Statement 2 .*does not close regularly/i);
 assert.throws(()=>draw('V=repeat(4,point(1,0),pi/2); P=at(V,4); show(P)'),/Statement 2 .*index from 0 to 3/i);
+assert.equal(draw('N=4;V=repeat(N,point(0.000000001,0),2*pi/N);show(polygon(V))').observations.geometry.objects[0].points.length,4);

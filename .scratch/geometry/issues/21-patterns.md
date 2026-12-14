@@ -10,8 +10,10 @@ Create a regular polygon, then use the same bounded repetition to build a family
 
 ## Acceptance criteria
 
-- [ ] Changing the count updates geometry and stable references. Check rotational closure and exclude accidental duplicate endpoints.
-- [ ] Enforce an expansion budget before rendering nested repetitions. A bad count reports a useful bound.
-- [ ] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
+- [x] Changing the count updates geometry and stable references. Check rotational closure and exclude accidental duplicate endpoints.
+- [x] Enforce an expansion budget before rendering nested repetitions. A bad count reports a useful bound.
+- [x] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
 
 ## Comments
+
+Implemented for bundled review. See the [verification report and limitations](../report.md).

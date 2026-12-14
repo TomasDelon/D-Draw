@@ -23,11 +23,35 @@ const {readStudy}=require('./studies.cjs');
    const state=()=>page.evaluate(()=>document.querySelector('[data-original]').innerHTML);
    const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
    const initial=await state();
-   await page.mouse.move(260,140);await page.mouse.down();await page.mouse.move(310,270);await page.mouse.up();
+   await page.mouse.move(260,140);await page.mouse.down();await page.mouse.move(310,270);
+   await settle();
+   const held=await state();
+   await page.mouse.up();
    await settle();
    assert.ok(initial!==await state(),key+' drag');
+   assert.ok(held===await state(),key+' pointer release');
    await page.keyboard.press('Home');await settle();
    assert.ok(initial===await state(),key+' reset');
+   if(['latitude','torus','twisted-band','viviani'].includes(key)){
+    const bounds=()=>page.evaluate(()=>{
+     const {x,y,width,height}=document.querySelector('[data-original]').getBBox();
+     return [x,y,width,height];
+    });
+    const first=await bounds();
+    let previous=first;
+    for(let i=0;i<24;i++){
+     await page.keyboard.press('ArrowUp');await settle();
+     const current=await bounds();
+     assert.ok(current.every(Number.isFinite)&&current[2]>0&&current[3]>0,key+' finite frame');
+     assert.ok(Math.abs(Math.max(...current.slice(2))/Math.max(...previous.slice(2))-1)<.35,key+' scale');
+     previous=current;
+    }
+    assert.ok(first.every((v,i)=>Math.abs(v-previous[i])<.1),key+' full turn');
+    await page.keyboard.press('=');await settle();
+    assert.ok((await bounds())[2]>first[2],key+' zoom');
+    await page.keyboard.press('Home');await settle();
+    assert.ok(initial===await state(),key+' orbit reset');
+   }
    assert.deepEqual(errors,[]);
    console.log(key,'offline import, drag and reset');
   }

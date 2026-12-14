@@ -1,0 +1,71 @@
+[
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "A=point(0,0);B=drag(1,1);segment(A,B)",
+      "options": {
+        "compress": false,
+        "format": "interactive-svg",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "0dc4b7a1538eae837764c78e4628eb91bd75e34df3517b3ad629e40d4712a539",
+    "artifact": {
+      "id": "drawing",
+      "format": "interactive-svg",
+      "theme": "light",
+      "profileHash": "eabf3d5701a43f954b424ec7c2e064e6af5059afdf994afe802de811f1166a72",
+      "bytes": 59096,
+      "sha256": "6b4e29119562cbcfc190d2aff535566164b8f08e0c60fc0f899f77ee033b38fe"
+    },
+    "revisionId": "b3f289c95b87c7dee37d16668c6a83052c3baca1c63cc99b6509dc92d3f51032"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "A=drag(0,0);B=(2,2);C=(0,2);D=(2,0);P=meet(A,B,C,D);segment(A,P)",
+      "options": {
+        "compress": false,
+        "format": "interactive-svg",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "88e5883d764f9dc4db230f7a6e79f98330f74b16973ac1cfff67aca60c319572",
+    "artifact": {
+      "id": "drawing",
+      "format": "interactive-svg",
+      "theme": "light",
+      "profileHash": "eabf3d5701a43f954b424ec7c2e064e6af5059afdf994afe802de811f1166a72",
+      "bytes": 63227,
+      "sha256": "9a56b199ab27df3b8f72d4e065aca15f75f822436f9c4bae0348dff8a11480b1"
+    },
+    "revisionId": "7d9246c14ee94db17f50fcd0f2c5664ae3464c1682c0203e209e728e47ab8481"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "A=drag(-2,0,-3,-1,0,1);B=(2,0);O=(0,0);P=intersectLine(A,B,O,1,1);circle(O,1);names(P)",
+      "options": {
+        "compress": false,
+        "format": "interactive-svg",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "d8e3266c63b184589b2d220591dd1cf4152c7c1336c132208383994b32d629e6",
+    "artifact": {
+      "id": "drawing",
+      "format": "interactive-svg",
+      "theme": "light",
+      "profileHash": "eabf3d5701a43f954b424ec7c2e064e6af5059afdf994afe802de811f1166a72",
+      "bytes": 64088,
+      "sha256": "5916f1276b919b5ebb45ff178bd238995acd499d148d585603b22daad75653ee"
+    },
+    "revisionId": "aea0c8a6ff62a0a1be6f6392fc8b6c5c89277462b67511aaed6ead91888023be"
+  }
+]

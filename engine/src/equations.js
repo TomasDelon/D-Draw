@@ -274,7 +274,8 @@ function parseObjects(source){
     throw TypeError('Use a pattern of at least '+(closed?3:2)+' points for '+name);
    const points=items.map(item=>item.position);
    const distance=(a,b)=>Math.hypot(...a.map((value,i)=>value-b[i]));
-   if(points.some((p,i)=>points.slice(0,i).some(q=>distance(p,q)<1e-8)))
+   const tolerance=64*Number.EPSILON*Math.max(...points.map(([x,y])=>Math.hypot(x,y)));
+   if(points.some((p,i)=>points.slice(0,i).some(q=>distance(p,q)<=tolerance)))
     throw RangeError('Pattern contains duplicate vertices; change the count, angle or scale');
    if(closed){
     const edge=distance(points[0],points[1]);

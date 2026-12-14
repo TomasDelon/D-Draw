@@ -41,8 +41,8 @@ export function renderer(){
    return (Math.min(...values)+Math.max(...values))/2;
   });
   const radius=Math.max(...mesh.samples.map(p=>Math.hypot(...p.map((x,i)=>x-center[i]))));
-  if(radius<1e-6&&mesh.dots.length===0)throw RangeError('Degenerate geometry');
-  return {mesh,frame:{center,radius:Math.max(radius,1e-6)},tracks};
+  if((model.objects?!Number.isFinite(132/radius):radius<1e-6)&&mesh.dots.length===0)throw RangeError('Degenerate geometry');
+  return {mesh,frame:{center,radius:radius||1},tracks};
  }
  function draw(id,state){
   const key=JSON.stringify(state.geometry);

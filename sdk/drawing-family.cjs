@@ -6,7 +6,8 @@ function section(s){
 }
 function equation(s){
  return /^(?:surface|sphere|torus|curve3|repeat)\(/.test(s)||
-  named.test(s)&&/\b(?:surface|sphere|torus|curve3|repeat|point)\s*\(/.test(s);
+  named.test(s)&&(/\b(?:surface|sphere|torus|curve3|repeat|chord)\s*\(/.test(s)||
+   /\bpoint\s*\([^()]*,[^()]*,[^()]*\)/.test(s)&&/;\s*show\s*\(/.test(s));
 }
 function compactCut(s){return typeof s==='string'&&s.startsWith('cut(')&&!section(s)}
 module.exports={section,equation,compactCut};
