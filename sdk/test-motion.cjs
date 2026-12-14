@@ -29,7 +29,7 @@ for(const [text,op,result] of [
 }
 for(const input of [study,parabola,spin,projection,reflection]){
  const a=createRevision(input,{format:'animated-svg'});
- assert.match(a.artifact,/^<svg xmlns=/);
+ assert.match(a.artifact,/^<svg\b[^>]* xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
  assert.equal(sampleDrawing(input,0).svg,generateDiagram(input,{format:'static-svg'}).svg);
  assert.match(a.artifact,/<animate/);
  assert.doesNotMatch(a.artifact,/<script|NaN|Infinity|undefined/);

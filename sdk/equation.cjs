@@ -30,7 +30,7 @@ function renderer({state},theme,zoom,previousOrbit,old){
     objects.some(o=>o.tubeRadius!==undefined)?spatial:require('./equation-v2.cjs');
    svg=require('./original-controls.cjs')(svg,{spatial:factory},{id,type:'spatial',labels:[]},state,theme,zoom,stable);
    if(!previousOrbit&&objects?.length&&objects.every(o=>o.tubeRadius!==undefined))
-    svg=(old?require('./tube-orbit-v1.cjs'):require('./tube-orbit.cjs'))(svg);
+    svg=(old===true?require('./tube-orbit-v1.cjs'):old||objects.length>1?require('./tube-orbit-v2.cjs'):require('./tube-orbit.cjs'))(svg);
   }
   return {svg,title:id,id,observations};
  }

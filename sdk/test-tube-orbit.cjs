@@ -19,15 +19,30 @@ function render(input,format){
     await settle();
     const result=await page.evaluate(xml=>{
      const expected=new DOMParser().parseFromString(xml,'image/svg+xml').querySelectorAll('path');
-     const actual=document.querySelectorAll('[data-original] path');
-     if(expected.length!==3840||expected.length!==actual.length)return [expected.length,actual.length];
-     for(let i=0;i<actual.length;i++){
-      if(!actual[i].getClientRects().length)return ['hidden',i];
-      for(const key of ['d','fill','stroke']){
-       const a=actual[i].getAttribute(key),b=expected[i].getAttribute(key);
-       if(a!==b)return [i,key,a,b];
+     // Batching preserves each quadrilateral and its ink. Compare the full
+     // multiset in thousandths of a viewBox unit, including duplicates.
+     const quads=(paths,scale)=>{
+      const result=[];
+      for(const path of paths){
+       const ink=path.getAttribute('fill');
+       if(path.getAttribute('stroke')!==ink)throw Error('Stroke differs from fill');
+       for(const face of path.getAttribute('d').split('M').slice(1)){
+        const nums=face.match(/-?[0-9.]+/g).map(x=>Math.round(x*scale));
+        if(nums.length!==8)throw Error('Expected quadrilateral');
+        result.push(ink+' '+nums.join(' '));
+       }
       }
+      return result.sort();
+     };
+     const paths=document.querySelectorAll('[data-original] path[d]');
+     if(!paths.length||paths.length>=expected.length)return ['unbatched',paths.length];
+     for(const path of paths){
+      if(!path.getClientRects().length)return ['hidden'];
+      if(Math.abs(path.parentNode.transform.baseVal.getItem(0).matrix.a-.001)>1e-8)return ['scale'];
      }
+     const actual=quads(paths,1),reference=quads(expected,1000);
+     if(reference.length!==3840||actual.length!==3840)return [reference.length,actual.length];
+     for(let i=0;i<actual.length;i++)if(actual[i]!==reference[i])return [i,actual[i],reference[i]];
     },render(input,'static-svg'));
     assert.equal(result,undefined,JSON.stringify(result));
    }

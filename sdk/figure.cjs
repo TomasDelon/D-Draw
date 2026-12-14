@@ -59,7 +59,7 @@ function figureRenderer(drawing,design,poster,previous=false,previousCanvas=fals
  if(!renderer||!['lab','section','space','equation','gallery'].includes(spec.kind))return renderer;
  const linked=spec.kind==='gallery'&&Object.keys(spec.state.params).length>0;
  const flat=spec.kind==='gallery'&&!linked&&!spec.state.camera;
- if(flat&&old)return renderer;
+ if(flat&&old===true)return renderer;
  return {...renderer,render:(format,t)=>require('./navigation.cjs').attach(renderer.render(format,t),format,design.interaction.zoom,linked||spec.kind==='lab',previous,previousCanvas===true,old,flat)};
 }
 function familyRenderer(drawing,design,poster,previous,priorHandles,previousView,old){

@@ -128,10 +128,19 @@ function expandDrawing(source,classic=false){
    }
    case 'ortho':arity(c,3);fixed(a);fixed(b);return {type:'orthocenter',points:args.map(ref)};
    case 'slide':{
-    arity(c,2,3);
+    check([2,3,5].includes(args.length),'slide expects (A,B), (A,B,start) or (A,B,start,min,max)');
     const start=fixed(a),end=fixed(b),t=d===undefined?.5:number(d);
+    const along=f=>math.add(start,math.mul(math.sub(end,start),f));
+    if(args.length===5){
+     const [lo,hi]=args.slice(3).map(number);
+     check(0<=lo&&lo<hi&&hi<=1,'Use increasing slide bounds in [0,1]');
+     check(lo<=t&&t<=hi,'Use a start fraction within the slide bounds');
+     const from=along(lo),to=along(hi);
+     check(math.norm(math.sub(from,to))>.0001,'Slide bounds must define a nondegenerate segment');
+     return {type:'free',initial:along(t),domain:{type:'segment',start:from,end:to}};
+    }
     check(t>=0&&t<=1&&math.norm(math.sub(start,end))>.0001,'Use distinct endpoints and a fraction in [0,1]');
-    return {type:'free',initial:math.add(start,math.mul(math.sub(end,start),t)),domain:{type:'segment',start,end}};
+    return {type:'free',initial:along(t),domain:{type:'segment',start,end}};
    }
    case 'arc':{
     arity(c,4,5);
@@ -168,8 +177,17 @@ function expandDrawing(source,classic=false){
    }
    case 'rotate':case 'scale':{
     arity(c,2,3);
-    const k=number(b),t=k*Math.PI/180,center=d?fixed(d):[0,0];
+    const k=number(b),t=k*Math.PI/180;
     const matrix=op==='scale'?[[k,0],[0,k]]:[[trig(Math.cos(t)),-trig(Math.sin(t))],[trig(Math.sin(t)),trig(Math.cos(t))]];
+    if(d&&movingPoints().has(d)){
+     const point=ref(a),center=ref(d);
+     check(![point,center].some(id=>math.conditional(by.get(id))),'A conditional intersection cannot define another point');
+     // R(P - C) + C = R(P) + (I - R)C. The midpoint averages the doubled terms.
+     const term=(point,matrix)=>helper({type:'affine',point,matrix:matrix.map(row=>math.mul(row,2)),offset:[0,0]});
+     const complement=matrix.map((row,i)=>row.map((v,j)=>Number(i===j)-v));
+     return {type:'midpoint',points:[term(point,matrix),term(center,complement)]};
+    }
+    const center=d?fixed(d):[0,0];
     return {type:'affine',point:ref(a),matrix,offset:math.sub(center,matrix.map(row=>math.dot(row,center)))};
    }
    case 'translate':{

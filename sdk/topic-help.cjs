@@ -1,0 +1,69 @@
+const topics = new Map([
+  ['geometry', ['Planar points, lines and constructions', 'drawings',
+    'Name points before using them. Separate statements with semicolons.',
+    "draw 'A=(0,0);B=(4,0);C=(1,3);F=foot(C,A,B);segment(A,B);segment(C,F);names(A,B,C,F)' geometry.svg static"]],
+  ['constraints', ['Segment sliders, arcs and intersections', 'constraints',
+    'Use slide(A,B,start,min,max) for a bounded fraction along AB. Rotate in degrees about a named center.',
+    "draw 'A=(0,0);B=(4,0);C=(1,3);P=slide(A,B,.4,.2,.8);Q=rotate(C,90,P);segment(A,B);segment(C,P);segment(P,Q);names(P,Q)' slider.svg interactive"]],
+  ['space', ['Spatial constructions and projections', 'space',
+    'Start with space(). The plane(a,b,c,d) equation is ax+by+cz=d.',
+    "draw 'space();H=plane(0,0,1,1);P=(1,2,3);F=foot(P,H);slide(H,-2,2);segment(P,F);names(P,F)' projection.svg interactive"]],
+  ['surfaces', ['Height graphs, parametric surfaces and tubes', 'equations',
+    'Use explicit multiplication and ^ for powers. Append .tube(radius) to curve3(...).',
+    "draw 'surface(sin(x)*cos(y),-pi,pi)' surface.svg interactive",
+    "draw 'curve3(cos(t),sin(t),t/5,0,4*pi).tube(.08)' tube.svg interactive"]],
+  ['sections', ['Plane cuts and linked planar views', 'linked-sections',
+    'The plane coefficients mean ax+by+cz=d. Add .linked to show the section in its own plane.',
+    "draw 'cut(sphere(5),plane(2,1,2,9)).linked' section.svg interactive",
+    "check section.svg '[{\"onPlane\":[\"rim\",\"normal\",\"height\"]}]'"]],
+  ['functions', ['Function plots, tangents and Taylor polynomials', 'analysis',
+    'Use fn(expression,xmin,xmax). Write 2*x and x^3.',
+    "draw 'fn(sin(x),-4,4).tangent(0).taylor(3)' function.svg interactive"]],
+  ['regions', ['Region fills, implicit curves and level sets', 'lab-level',
+    'implicit(f,level,bound) plots f(x,y)=level in a square with half-width bound.',
+    "draw 'implicit(x^2+y^2,1,1.5)' contour.svg interactive",
+    "draw 'region(annulus,1.6,.45,1.25)' region.svg interactive"]],
+  ['maps', ['Linear and complex transformations', 'lab-map',
+    'Read matrix entries in row order. Expressions in t use phase from 0 to 1.',
+    "draw 'linearMap(1,.8,0,1,.55,-.65)' map.svg interactive"]],
+  ['physics', ['Fields, pendulums, optics and waves', 'lab-physics',
+    'For optics(n1,n2,angle,sweep), both angles are in degrees from the normal.',
+    "draw 'optics(1.5,1,25,60)' optics.svg interactive"]],
+  ['proofs', ['Geometric proof animations', 'proof',
+    'Choose a proof by name. Append .details() for labels and the conclusion.',
+    "draw 'proof(pythagorean).details()' proof.svg animated"]],
+  ['motion', ['Motion, frame export and GIF', 'drawings',
+    'time(seconds) sets playback duration. frame takes a normalized phase. GIF export needs FFmpeg with librsvg.',
+    "draw 'O=(0,0);P=on(O,2,0);vector(O,P);spin(P);time(4)' orbit.svg animated"]],
+  ['edits', ['Source recovery, edits and intent patches', 'intent',
+    'Use source to recover editable text, edit for text changes, and inspect and patch for named relationships.',
+    "draw 'cut(sphere(5),3).linked' original.svg interactive",
+    "edit original.svg revised.svg replace 'sphere(5)' 'sphere(6)'",
+    'source revised.svg',
+    'inspect revised.svg cutting-plane',
+    "patch revised.svg moved.svg '{\"op\":\"replace-plane\",\"target\":\"cutting-plane\",\"coefficients\":[2,1,2,-9]}'"]]
+]);
+
+function topicHelp(args) {
+  if (args.length > 1) throw Error('Usage: help [topic]');
+  const [name] = args;
+  if (!args.length) {
+    return [
+      'Run node generate-cli.cjs help <topic> for syntax and a runnable example.',
+      ...Array.from(topics, ([topic, [summary]]) => `  ${topic}  ${summary}`)
+    ].join('\n');
+  }
+
+  const topic = topics.get(name);
+  if (!topic) throw Error(`Unknown help topic "${name}". Run help to list topics.`);
+  const [summary, guide, hint, ...commands] = topic;
+  return [
+    summary,
+    hint,
+    'From the SDK directory, use fresh output filenames.',
+    ...commands.map(command => `  node generate-cli.cjs ${command}`),
+    `Syntax guide skills/math-diagrams/references/${guide}.md`
+  ].join('\n');
+}
+
+module.exports = { topicHelp };

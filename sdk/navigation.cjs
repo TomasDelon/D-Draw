@@ -110,15 +110,18 @@ function attach(result,format,zoom,keys=false,previous=false,previousCanvas=fals
  if(format!=='interactive-svg')return result;
  if(previous||previousCanvas)result={...result,svg:previousOrbit(result.svg)};
  if(previous)return result;
- const legacy=old||previousCanvas;
+ const legacy=old===true||previousCanvas;
  // Flat originals have no handles. The shared viewport owns ordinary pan.
  if(flat){
   const at=result.svg.indexOf('<script>');
   if(at<0)throw Error('Missing original controls');
   result={...result,svg:result.svg.slice(0,at)+'</svg>'};
  }
+ // The object can cover the entire viewport at maximum zoom.
+ const current=old==='detail'?String(navigate):String(navigate).replace("if(e.key==='Home')",
+  "if(e.key==='0'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){consume(e);root.setAttribute('viewBox',initial);return}\n  if(e.key==='Home')");
  const program=legacy?';('+require('./navigation-v1.cjs')+')('+!!zoom+','+keys+');':
-  ';('+navigate+')('+!!zoom+','+flat+','+require('./viewport.cjs').background+');';
+  ';('+current+')('+!!zoom+','+flat+','+require('./viewport.cjs').background+');';
  if(!legacy)result={...result,svg:result.svg.replace('moving:!!drag','moving:false')};
  return {...result,svg:result.svg.replace(/<\/svg>$/,()=>'<script><![CDATA['+program+']]></script></svg>')};
 }

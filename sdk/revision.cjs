@@ -79,6 +79,10 @@ function reviseRevision(previous,operations,session){
 function reproduce(source,parent,id){
  const result=compile(source,parent);
  if(result.manifest.revisionId!==id&&['interactive-svg','inline-svg'].includes(result.manifest.artifact.format)){
+  if(typeof source.input==='string'&&/[=(]/.test(source.input)){
+   const full=compile(source,parent,{generateDiagram:require('./generation.cjs').fullDetail});
+   if(full.manifest.revisionId===id)return full;
+  }
   const prior=compile(source,parent,{generateDiagram:require('./generation.cjs').previousGestures});
   if(prior.manifest.revisionId===id)return prior;
  }

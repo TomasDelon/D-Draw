@@ -30,16 +30,19 @@ Use one drawing family per file. Write commands on separate lines or separate th
 | Intention | Forms |
 | --- | --- |
 | Fixed or draggable | `A=(0,0)`, `P=drag(1,2)`, `P=drag(1,2,-3,3,0,4)`. The short box extends 1.5 units in each direction. |
+| Segment slider | `P=slide(A,B)`, `P=slide(A,B,.25)`, `P=slide(A,B,.4,.2,.8)`. The endpoints must be fixed. Fractions run from A (0) to B (1). |
 | Circle or annulus | `P=on(A,2,30)`, `P=ring(A,2,30,1,3)`. Fixed center, initial radius, degrees and optional lower and upper radii. |
 | Derived points | `M=mid(A,B)`, `T=mix(A,B,.25)`, `H=foot(P,A,B)`, `G=centroid(A,B,C)`, `S=sum(A,B)`, `D=diff(A,B)`. Sum and difference use position vectors. |
 | Intersections | `P=meet(A,B,C,D)` intersects two infinite lines. `P=intersectLine(A,B,O,3,-1)` intersects an infinite line and a circle. `P=intersect(O,3,Q,2,1)` intersects two circles. |
-| Transformations | `Q=reflect(P,A,B)`, `Q=inverse(P,O,2)`, `Q=rotate(P,60,O)`, `Q=scale(P,2,O)`, `Q=shift(P,1,2)`, `Q=map(P,1,.5,0,1,0,0)`. The matrix is row-major with optional translation. Rotation and scaling default to the origin. |
+| Transformations | `Q=reflect(P,A,B)`, `Q=inverse(P,O,2)`, `Q=rotate(P,60,O)`, `Q=scale(P,2,O)`, `Q=shift(P,1,2)`, `Q=map(P,1,.5,0,1,0,0)`. The matrix is row-major with optional translation. `rotate` and `scale` accept a fixed or moving center and default to the origin. |
 | Geometry | `segment(A,B)`, `line(A,B)`, `vector(A,B)`, `circle(O,2)`, `polygon(A,B,C).fill`, `right(A,H,C)`. Place the right-angle marker at H only if the underlying geometry warrants it. |
 | Style and viewport | `.primary`, `.secondary`, `.tertiary`, `.quaternary`, `.ink`, `.muted`, `.grid`, `.warning`. Shapes accept `.dash`. Circles and polygons accept `.fill`. Points accept `.hide` and label sides `.above`, `.below`, `.left`, `.right`. Use `labels(A,B)`, `axes()`, `view(-4,4,-3,3)`. Check moving derived points at the extremes. |
 | Optional readouts | `x(P)`, `y(P)`, `distance(A,B)`, `angle(A,B,C)`, `area(A,B,C)`, `dot(A,B,C,D)`. For dot, use endpoints of two arrows. |
 | Calculus | Start with `tangent(sin,0)`, `normal([0,0,.5],1)` or `secant(cos,-1,1)`. Use sin, cos or coefficients starting with the constant term. Add `domain(-2,2)`, `equation()`, `read(x,slope)` or `move(P,1)`. A secant also has Q. Inputs to the trig functions are radians. |
 | Projection | `project(3,4,1,0)` gives vector and line direction. Optionally add `move(direction,45)` in degrees or `read(length,projection)`. |
 | Space | Use a single [section expression](sections.md), such as `cut(cone(2),-.5).radius`. |
+
+`Q=rotate(P,90,C)` rotates P counterclockwise by 90 degrees about the current position of C. If C is draggable or derived from a movable point, Q follows changes to both P and C during dragging and playback. Use Q as an endpoint in forms such as `line(C,Q)`.
 
 ### Moving intersections and projections
 
@@ -71,7 +74,7 @@ Try `studies cycle-plane-line-circle` for a bounded slider, `studies cycle-plane
 
 ## Geometric language 2.0
 
-- Keep movement independent from animation. `P=slide(A,B,.25)` starts at a quarter of the fixed segment. Dragging stops at its endpoints. Optional `move(P,x,y)` must stay on the segment. `P=arc(O,3,0,180)` starts at zero degrees and permits only the upper semicircle. The end angle must exceed the start by at most 360 degrees. Optionally add `swing(P,180)`. A constrained point needs no lock. Use `lock()` to synchronize tracks, such as `spin(A);spin(B,2)` for a 1 to 2 frequency ratio. Signed turns are integers from −8 to 8 except zero.
+- Keep movement independent from animation. `P=slide(A,B,.4,.2,.8)` starts 40% of the way from A to B and clamps dragging to the interval from 20% to 80%. Bounds must increase within `[0,1]`, and the start may equal either bound. The optional target `move(P,x,y)` uses Cartesian coordinates and must lie in the same interval. Without bounds, the whole segment is available. `P=arc(O,3,0,180)` starts at zero degrees and permits only the upper semicircle. The end angle must exceed the start by at most 360 degrees. Optionally add `swing(P,180)`. A constrained point needs no lock. Use `lock()` to synchronize tracks, such as `spin(A);spin(B,2)` for a 1 to 2 frequency ratio. Signed turns are integers from −8 to 8 except zero.
 - Use `X=meet(A,B,C,D)` for two infinite lines through fixed points, `O=circum(A,B,C)` for a circumcenter, `circle(O,A)` for a circle through a fixed point and `X=intersect(A,3,B,3,1)` for two circles with fixed centers and radii. Use −1 for the other side. Coincident circles and parallel lines are rejected. `H=ortho(A,B,C)` is a live orthocenter. Fix A and B. The domain of C must stay strictly on one side of the base.
 - `triangle(A,B,C)` is a polygon. `bezier(A,B,C)` samples a quadratic with three fixed controls. `plot(sin,0,12.56637)`, `plot(cos,-3,3)` and `plot(decay,0,4)` plot sine, cosine and exp(−x) using 256 intervals. Add `axes()` if wanted. Use a static format for fixed geometry.
 - Give a shape a name for later edits, e.g. `edge=segment(A,B)`. Append `style(edge,secondary)`, `hide(edge)`, `show(edge)` or `label(A,Peak)`. Use a short identifier for label text. Point visibility is independent of geometry. Editing an earlier definition recalculates the entire graph.

@@ -4,7 +4,7 @@ Open the interactive SVG directly or in Studio. A static SVG, a script-free anim
 
 ## Experiments and spatial drawings
 
-Scroll at the feature of interest or pinch with two fingers. The main viewport ranges from 50% to 400% of its opening scale. Double-click empty background to restore the opening framing while retaining the current construction and rotation. A separate detail inset has its own magnification. Alt-drag or middle-drag to pan. Alt with an arrow key moves the viewport. Home resets the camera and authored state. In experiments, Space plays or pauses and the arrows step through time. An explicit interaction.zoom setting of false disables zoom.
+Scroll at the feature of interest or pinch with two fingers. The main viewport ranges from 50% to 400% of its opening scale. Double-click empty background to restore the opening framing while retaining the current construction and rotation. A separate detail inset has its own magnification. Alt-drag or middle-drag to pan. Alt with an arrow key moves the viewport. Press 0 to fit when the object covers the background. Home resets the camera and authored state. In experiments, Space plays or pauses and the arrows step through time. An explicit interaction.zoom setting of false disables zoom.
 
 Drag empty space to orbit a spatial drawing. Shift-drag overrides the plane or point in a section or local geometry study. Dragging a geometric handle should change its mathematical input. A derived point remains dependent unless an inverse is available. The classic planar editor retains its own wheel, pinch and background drag controls.
 
