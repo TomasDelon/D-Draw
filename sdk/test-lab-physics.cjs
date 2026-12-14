@@ -124,5 +124,5 @@ test('quiet wave drawings still show numerical warnings', () => {
   const unresolved = physics('waves(1,0,term(1,100,0))', quietApi);
   assert.match(unresolved.frame(0, {}).svg, /Unresolved waveform/);
   const discontinuous = physics('waves(2,0,term(1,5.75,90))', quietApi);
-  assert.match(discontinuous.frame(0, {}).svg, /Loop resets at the seam/);
+  assert.match(discontinuous.frame(0, {}).svg, /Open time interval/);
 });

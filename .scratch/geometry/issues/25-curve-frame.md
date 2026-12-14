@@ -10,8 +10,10 @@ Move a point along a helix and show its tangent, normal, binormal and osculating
 
 ## Acceptance criteria
 
-- [ ] Check unit lengths, mutual orthogonality and analytic curvature. Verify the circle touches at the selected point.
-- [ ] Use a curve with a stationary point or zero curvature. Omit undefined vectors with a diagnostic and avoid spurious flips on regular intervals.
-- [ ] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
+- [x] Check unit lengths, mutual orthogonality and analytic curvature. Verify the circle touches at the selected point.
+- [x] Use a curve with a stationary point or zero curvature. Omit undefined vectors with a diagnostic and avoid spurious flips on regular intervals.
+- [x] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
 
 ## Comments
+
+Implemented for bundled review. See [Geometry B evidence, reproduction and remaining limits](../report-b.md).

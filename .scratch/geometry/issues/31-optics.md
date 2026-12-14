@@ -10,8 +10,10 @@ Drag an incident ray across a boundary and derive the normal, reflected ray and 
 
 ## Acceptance criteria
 
-- [ ] Check equal reflection angles and Snell’s law, including normal incidence and the critical angle.
-- [ ] Above the critical angle remove the transmitted ray. Reverse the media and check the permitted branch without free dragging of derived endpoints.
-- [ ] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
+- [x] Check equal reflection angles and Snell’s law, including normal incidence and the critical angle.
+- [x] Above the critical angle remove the transmitted ray. Reverse the media and check the permitted branch without free dragging of derived endpoints.
+- [x] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
 
 ## Comments
+
+Implemented for bundled review. See [Geometry B evidence, reproduction and remaining limits](../report-b.md).

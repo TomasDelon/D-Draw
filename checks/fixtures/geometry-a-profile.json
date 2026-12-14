@@ -1,0 +1,164 @@
+[
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "sphere(2)",
+      "options": {
+        "format": "interactive-svg",
+        "profile": {
+          "geometry": {
+            "strokeScale": 1.25
+          }
+        },
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "47d53424c2d9b7b877bf000b4d585230aa28d4548b705bd84c3d592e10c6caa7",
+    "artifact": {
+      "id": "sphere",
+      "format": "interactive-svg",
+      "theme": "light",
+      "profileHash": "ae47c7567d73c2736797007f4817109e164d034b1f33eb5fa8efe8b8fbed3d7a",
+      "bytes": 529993,
+      "sha256": "131c7b9a656801a4a8582d0b5fb0e4a3a1b9efd1ba902ff8c39028e8d0f4e8cc"
+    },
+    "revisionId": "2d36969ad83e2fa8c858e637c418d5fcb8f5c339c021e0cf5c6125a7c1ab6c65"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "sphere(2)",
+      "options": {
+        "format": "static-svg",
+        "profile": {
+          "geometry": {
+            "strokeScale": 1.25
+          }
+        },
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "f1d511b716900f52e65a486fe36c116beb416d56425631d86f78c0bc21fec86c",
+    "artifact": {
+      "id": "sphere",
+      "format": "static-svg",
+      "theme": "light",
+      "profileHash": "ae47c7567d73c2736797007f4817109e164d034b1f33eb5fa8efe8b8fbed3d7a",
+      "bytes": 495738,
+      "sha256": "9631d5d610002b81cc730e896007899adafa56b4a0e35c3b29a29712c5e67e3a"
+    },
+    "revisionId": "49002a6e1e124fd8038b12eefadfc4b896da5f4c07c4c5d5e4cb38f9cb5bac7b"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "sphere(2)",
+      "options": {
+        "format": "animated-svg",
+        "profile": {
+          "geometry": {
+            "strokeScale": 1.25
+          }
+        },
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "53d1feca3809e8c90ad8f385909c4b7ce19230c68699536f376a018ddb24dc9b",
+    "artifact": {
+      "id": "sphere",
+      "format": "animated-svg",
+      "theme": "light",
+      "profileHash": "ae47c7567d73c2736797007f4817109e164d034b1f33eb5fa8efe8b8fbed3d7a",
+      "bytes": 499721,
+      "sha256": "e259a3c67f65b498ae208a2231c0dc1bcbd905643896478afadc5e2e40009519"
+    },
+    "revisionId": "9a43db5a764a4c8a7e82b39a0f90a29dce08cf39bea0dc8b57d34461574188bf"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "cut(sphere(1),.2).linked",
+      "options": {
+        "format": "interactive-svg",
+        "profile": {
+          "geometry": {
+            "strokeScale": 1.25
+          }
+        },
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "d4cf9cf9ef3c2a677c316a0a3ccf608c50fd836ebf82c03910f06a052ede755e",
+    "artifact": {
+      "id": "section-sphere",
+      "format": "interactive-svg",
+      "theme": "light",
+      "profileHash": "ae47c7567d73c2736797007f4817109e164d034b1f33eb5fa8efe8b8fbed3d7a",
+      "bytes": 130895,
+      "sha256": "8803f9e173583d8c7ef658429126dbc40a9d2c1d5e3950ab941023213a7d6ca4"
+    },
+    "revisionId": "28d1f161b3e3086d9aae11d198a19f1599a4a0c128992f885293e1b6fee9a6e0"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "cut(sphere(1),.2).linked",
+      "options": {
+        "format": "static-svg",
+        "profile": {
+          "geometry": {
+            "strokeScale": 1.25
+          }
+        },
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "917e6a144c3fa8caae064b3a49a2a4ef1c2e90ff68fb150021254dee7a991c16",
+    "artifact": {
+      "id": "section-sphere",
+      "format": "static-svg",
+      "theme": "light",
+      "profileHash": "ae47c7567d73c2736797007f4817109e164d034b1f33eb5fa8efe8b8fbed3d7a",
+      "bytes": 92353,
+      "sha256": "b39446acfcd9a489a9dba43999b9a5d922b7be92ac8a58262a7a549e611aa612"
+    },
+    "revisionId": "09c600f33cad4d1dab35cb1f9b789277106b3c52d2f708b2f651cb4761ac65e0"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "cut(sphere(1),.2).linked",
+      "options": {
+        "format": "animated-svg",
+        "profile": {
+          "geometry": {
+            "strokeScale": 1.25
+          }
+        },
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "d38a5c626a7c0930ded2767e038bd03141f1c8039c0f37c85bb3ddc786bc5d6c",
+    "artifact": {
+      "id": "section-sphere",
+      "format": "animated-svg",
+      "theme": "light",
+      "profileHash": "ae47c7567d73c2736797007f4817109e164d034b1f33eb5fa8efe8b8fbed3d7a",
+      "bytes": 136066,
+      "sha256": "72afa221612c05920027c08b02ffcf017a975338242eda11effcd2a4c2f9b0a0"
+    },
+    "revisionId": "ef42fa35a9b62107090c3eff888ff9585c81dd162c6f0fc3067b7922a618661e"
+  }
+]

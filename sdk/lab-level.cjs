@@ -257,7 +257,27 @@ module.exports = function level(source, api) {
     const coordinates = points(grid + 1, (i) => -radius + i * step);
     const values = coordinates.map((y) => coordinates.map((x) => evaluate(x, y)));
     const vertices = new Map();
-    const marked = [];
+    const marked = [], isolatedPoints = [];
+    // An entire oval can sit between four corners of the same sign. Probe a
+    // local quadratic extremum when curvature is large relative to the level.
+    function extremum(p, c, z) {
+      const mean=(c[0]+c[1]+c[2]+c[3])/4;
+      if(Math.abs(z)>2*Math.abs(mean-z))return;
+      const [x,y]=p,h=step/2;
+      const l=evaluate(x-h,y),r=evaluate(x+h,y),d=evaluate(x,y-h),u=evaluate(x,y+h);
+      const xx=l+r-2*z,yy=d+u-2*z,xy=(c[0]-c[1]+c[2]-c[3])/4;
+      const det=xx*yy-xy*xy;
+      if(!(det>0))return;
+      const dx=((u-d)*xy-(r-l)*yy)/(2*det);
+      const dy=((r-l)*xy-(u-d)*xx)/(2*det);
+      if(Math.max(Math.abs(dx),Math.abs(dy))>1)return;
+      const q=[x+h*dx,y+h*dy],v=evaluate(...q);
+      if(v===0 && c.every(a=>a*xx>0)){
+        const around=[[1,0],[0,1],[-1,0],[0,-1]].map(([i,j])=>evaluate(q[0]+i*h/4,q[1]+j*h/4));
+        if(around.every(a=>a*xx>0)){isolatedPoints.push(q);return true}
+      }
+      if(!Number.isFinite(v)||v*c[0]<=0){marked.push(q);return true}
+    }
     let residual = 0;
     function vertex(key, p, value) {
       if (!vertices.has(key)) {
@@ -335,6 +355,8 @@ module.exports = function level(source, api) {
             join(edges[start], edges[start + 1]);
             join(edges[(start + 2) % 4], edges[(start + 3) % 4]);
           }
+        } else if (!active.length && extremum(p,corner,center)) {
+          continue;
         } else if ((center === 0 || (center < 0) !== (corner[0] < 0))
             && !corner.every((v) => v === 0)) {
           marked.push(p);
@@ -365,7 +387,7 @@ module.exports = function level(source, api) {
     for (const [v, rest] of remaining) {
       for (const next of rest) follow(v, next);
     }
-    return { branches, marked, residual, grid, step };
+    return { branches, marked, isolatedPoints, residual, grid, step };
   }
 
   function summarize(drawing) {
@@ -374,6 +396,7 @@ module.exports = function level(source, api) {
     const all = branches.flatMap(({ samples }) => samples);
     const stride = Math.max(1, Math.ceil(all.length / 80));
     return {
+      isolatedPoints: drawing.isolatedPoints,
       closedComponents,
       openComponents: branches.length - closedComponents,
       samples: all.filter((_, i) => i % stride === 0),
@@ -387,7 +410,7 @@ module.exports = function level(source, api) {
     const drawing = contour(evaluate, radius, 63);
     const old = summarize(coarse);
     const current = summarize(drawing);
-    const topologyChanged = old.closedComponents !== current.closedComponents || old.openComponents !== current.openComponents;
+    const topologyChanged = old.isolatedPoints.length !== current.isolatedPoints.length || old.closedComponents !== current.closedComponents || old.openComponents !== current.openComponents;
     // Compare the coarse and fine polygonal traces in both directions.
     function directed(a, b) {
       if (!a.length) return 0;
@@ -422,7 +445,7 @@ module.exports = function level(source, api) {
     };
   }
   const paths = (drawing, project, color, width) => drawing.branches.map(({ samples }) =>
-    path(samples.map(project), color, width)).join('');
+    path(samples.map(project), color, width)).join('') + drawing.isolatedPoints.map(p=>dot(...project(p),color,3.8)).join('');
   const marks = (drawing, project) => opacity(.75, drawing.marked.slice(0, 100).map((p) =>
     dot(...project(p), gold, 1.8)).join(''));
 

@@ -1,6 +1,6 @@
 # D Draw · From mathematical source to a verified illustration
 
-**Current handoff** — Tomás approved [Geometry A](report.md) and authorized all of B. Start with [07](issues/07-profile.md). No new release is approved. The [specification](spec.md) defines the product and the [research note](research.md) identifies current discrepancies. This plan expands the [geometry direction](../../docs/GEOMETRY-FIRST.md) and carries the [beta plan](../beta/plan.md) forward.
+**Current handoff** — Tomás approved [Geometry A](report.md) and authorized all of B. [B is ready for bundled review](report-b.md). After approval, begin [11](issues/11-motion.md). No new release is approved. The [specification](spec.md) defines the product and the [research note](research.md) identifies current discrepancies. This plan expands the [geometry direction](../../docs/GEOMETRY-FIRST.md) and carries the [beta plan](../beta/plan.md) forward.
 
 ## Product direction
 

@@ -10,8 +10,10 @@ Show a pendulum, phase trajectory and energy together. A drag sets initial angle
 
 ## Acceptance criteria
 
-- [ ] Compare a small displacement with the small-angle limit and demonstrate its breakdown at larger amplitudes. Keep units explicit.
-- [ ] Bound energy drift in the conservative case and verify loss with damping. Check restart, pause, edit and replay.
-- [ ] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
+- [x] Compare a small displacement with the small-angle limit and demonstrate its breakdown at larger amplitudes. Keep units explicit.
+- [x] Bound energy drift in the conservative case and verify loss with damping. Check restart, pause, edit and replay.
+- [x] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
 
 ## Comments
+
+Implemented for bundled review. See [Geometry B evidence, reproduction and remaining limits](../report-b.md).

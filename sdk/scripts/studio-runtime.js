@@ -29,7 +29,8 @@ const dd=(()=>{
    return {...captureStudy(demo,params),observations:demo.observe(params)};
   };
  }
- function render(input,format,theme,phase=0,legacyOutput=false,priorBranches=false){
+ function render(input,format,theme,phase=undefined,legacyOutput=false,priorBranches=false){
+  const authored=phase===undefined;phase??=0;
   if(!['static-svg','animated-svg','interactive-svg'].includes(format)||!['light','dark'].includes(theme))throw Error('Unknown output settings');
   const {design:current,priorFonts,programs}=data.themes[theme];
   const design=legacyOutput?{...current,fonts:priorFonts}:current;
@@ -41,7 +42,7 @@ const dd=(()=>{
   if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
   const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design,
    source=>render(source,'static-svg',theme,0,legacyOutput));
-  if(renderer)return renderer.render(format,phase);
+  if(renderer)return renderer.render(format,authored&&drawing.spec.kind==='lab'?undefined:phase);
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format!=='interactive-svg',true);
   stabilizeSamples(spec);

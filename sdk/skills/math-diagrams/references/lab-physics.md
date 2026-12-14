@@ -1,6 +1,6 @@
 # Physics studies
 
-Use a study's single editable expression for static, interactive and animated SVG. The examples below use `.details()` to show units, labels and numerical warnings. In an interactive SVG, Space plays or pauses, the arrow keys step, and Home restores the authored state. Time in each model is independent of the six-second presentation loop.
+Use a study's single editable expression for static, interactive and animated SVG. Append `.details()` to see units and labels. In an interactive SVG, Space plays or pauses, the arrow keys step, and Home restores the authored state. Time in each model is independent of the six-second presentation loop.
 
 | Study | Editable original | Variation |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ For `flow(y,-x,1,0,2,2*pi,.05)`, the oracle is `(cos(t),-sin(t))` with energy `(
 
 ## Pendulum
 
-`pendulum(angle,length,damping,periods,step,gravity,energy).details()` defaults to `60,1,0,4,.04,9.81,1`. Angle is authored in degrees from the downward vertical. Length is in metres, gravity in m/s², damping in s⁻¹ and integration step in seconds. The solver releases from rest and evolves `θ″ = -(g/L) sin(θ) - damping × θ′`. The phase portrait uses radians and radians per second. The energy panel shows specific kinetic and potential energy in joules per kilogram. Use `0` as the seventh positional value to hide it. The rod drawing uses a bounded visual scale.
+`pendulum(angle,length,damping,periods,step,gravity,energy).details()` defaults to `60,1,0,4,.04,9.81,0`. Angle is authored in degrees from the downward vertical. Length is in metres, gravity in m/s², damping in s⁻¹ and integration step in seconds. The solver releases from rest and evolves `θ″ = -(g/L) sin(θ) - damping × θ′`. The phase portrait uses radians and radians per second. The energy panel shows specific kinetic and potential energy in joules per kilogram. Use `0` as the seventh positional value to hide it. The rod drawing uses a bounded visual scale.
 
 Drag the bob to release it from a new angle. Seeking, pausing and replaying use one trajectory for all three views. The duration is the requested number of small-angle periods. The presentation restarts the release when the loop wraps. `sample` reports both the small-angle estimate and a measured period when two downward zero crossings fit in the window. The step comparison uses the same sampling procedure as the planar field solver.
 
@@ -47,7 +47,7 @@ The reflected angle has the same magnitude as the incident angle. Transmission u
 
 `waves(seconds,staged,term(amplitude,frequency,phase),...).details()` takes one to six terms, with frequencies in hertz and phases in degrees. The signed amplitude sets the phasor and its absolute value sets the spectrum bar. Drag along the waveform to select time. The gold endpoint and waveform cursor display the vertical projection of the vector sum. Each term keeps its color in the vector chain, its contribution at the cursor and the spectrum.
 
-Set `staged` to 0 to show the full sum throughout. With `staged=1`, playback begins with the fundamental, introduces the other terms in order and reveals the spectrum. Export phase `.84` with `frame` for the final still. The added harmonics fade before the loop wraps. The waveform shows the same active coefficients as the vectors in every frame. For the odd sequence, the magnitudes are 1, 1/3, 1/5 and 1/7. Overshoot near the jump stays visible. Equal amplitudes at the same frequency and phases 90° and 270° cancel.
+Use `waves(1,1,odd(4))` for the first four odd harmonics with reciprocal amplitudes. The staged poster shows the complete construction at phase .8. Set `staged` to 0 to show the full sum throughout. With `staged=1`, playback begins with the fundamental, introduces the other terms in order and reveals the spectrum. Export phase `.84` with `frame` for the final still. The added harmonics fade before the loop wraps. The waveform shows the same active coefficients as the vectors in every frame. For the odd sequence, the magnitudes are 1, 1/3, 1/5 and 1/7. Overshoot near the jump stays visible. Equal amplitudes at the same frequency and phases 90° and 270° cancel.
 
 The beat study uses 5 and 5.5 Hz, giving a .5 Hz beat. Change the second frequency to 5.75 Hz to obtain .75 Hz and expose a nonclosing two-second loop. The plotted samples use at least 12 intervals per shortest cycle up to a 384-interval budget. A trace beyond that budget is flagged and omitted, and the details view warns separately about more than 12 cycles in the animation. Loop closure checks whether each nonzero term completes an integer number of turns in the requested duration.
 
@@ -58,5 +58,3 @@ The public seam tests exercise these analytical checks, alternate field expressi
 For an independent four-term sine sum at 101 off-key phases, the largest difference from the observed waveform value was `3.34 × 10⁻¹⁵`. The observed endpoint projection and waveform sample agreed at all 101 phases.
 
 All eight studies produced static, interactive and script-free animated SVGs in both themes. Browser checks at 360 and 960 pixels verified geometry changed on drag, Home restored the first frame, arrow stepping reproduced the same frame and pause stopped playback. They also checked grazing transmission and total internal reflection at their respective phases, plus transmission for the reversed media. The exported SVGs retained all 144 animation frames. The largest animated SVG was approximately 710 KB.
-
-The local evidence directory was `/tmp/ddraw-physicslab-evidence`. It includes the authored SVGs, browser screenshots at quarter phase, and decoded GIF samples at phases 0, .25, .5 and .75. The GIFs were encoded at 4 fps from browser-rendered SVG frames because the available FFmpeg build lacked the librsvg decoder used by the SDK GIF command.

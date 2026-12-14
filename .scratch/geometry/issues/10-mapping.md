@@ -10,8 +10,10 @@ Map a grid under complex squaring and draw a harmonic oscillator field with a se
 
 ## Acceptance criteria
 
-- [ ] Check z and −z have identical images. Verify axis scale and a known mapped line. Keep the two views synchronized.
-- [ ] Check field tangency and constant oscillator energy. Prevent dragging a point away from its orbit and test a second field without a named preset.
-- [ ] Attach the reproducible evidence, limitations and any decision to the [milestone report](../plan.md).
+- [x] Check z and −z have identical images. Verify axis scale and a known mapped line. Keep the two views synchronized.
+- [x] Check field tangency and constant oscillator energy. Prevent dragging a point away from its orbit and test a second field without a named preset.
+- [x] Attach the reproducible evidence, limitations and any decision to the [milestone report](../plan.md).
 
 ## Comments
+
+Implemented for bundled review. See [Geometry B evidence, reproduction and remaining limits](../report-b.md).

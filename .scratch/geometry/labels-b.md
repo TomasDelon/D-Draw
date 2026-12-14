@@ -63,6 +63,4 @@ the authored elevation and zoom. At extreme zoom or when an anchor reaches
 the SVG edge, edge clamping can reduce the available space on the chosen
 side. Dense strokes, legacy labels, and different system fonts can leave
 overlaps. Planar axes and ticks are outside the symbol collision model.
-Browser verification covers Chromium. The portable SDK is covered. The
-Studio planar preview uses a separate rendering path and needs corresponding
-integration before this feature can be qualified there.
+Browser verification covers Chromium. The portable SDK is covered. Studio now renders the same planar symbols. Run `node checks/experiment-symbols.cjs` after building Studio to compare static and interactive bytes and reopen both in Chromium.

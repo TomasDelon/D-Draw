@@ -24,12 +24,13 @@ module.exports=function tools(theme,palette={},scale=1,font=1,annotations="detai
    if(t==='-'||t==='+'){const f=read(3);a=t==='-'?v=>-f(v):f}
    else if(index>=0)a=v=>v[index];
    else if(t==='pi'||t==='e')a=()=>t==='pi'?Math.PI:Math.E;
-   else if(Number.isFinite(Number(t)))a=()=>+t;
+   else if(Number.isFinite(Number(t))){a=()=>+t;a.constant=+t}
    else if(t==='('||['sin','cos','tan','asin','acos','atan','sinh','cosh','exp','log','sqrt','abs'].includes(t)){
     if(t!=='('&&ts[i++]!=='(')throw TypeError('Expected ( after '+t);
     const inner=read();
     if(ts[i++]!==')')throw TypeError('Missing )');
     a=t==='('?inner:v=>Math[t](inner(v));
+    if(t==='abs')a.factors=inner.factors||[inner];
     if(watch&&t==='tan')watch.push((...v)=>Math.cos(inner(v)));
    }else throw TypeError('Unknown term '+(t??'at end of expression'));
    while(i<ts.length){
@@ -37,8 +38,11 @@ module.exports=function tools(theme,palette={},scale=1,font=1,annotations="detai
     if(!rank||rank<min)break;
     i++;
     const l=a,r=read(rank+(op==='^'?0:1));
-    if(watch&&op==='/')watch.push((...v)=>r(v));
+    // Even powers and products can hide a zero from endpoint sign tests.
+    if(watch&&op==='/')for(const factor of r.factors||[r])watch.push((...v)=>factor(v));
     a=v=>{const x=l(v),y=r(v);return op==='+'?x+y:op==='-'?x-y:op==='*'?x*y:op==='/'?x/y:x**y};
+    if(op==='^'&&r.constant>0)a.factors=l.factors||[l];
+    if(op==='*')a.factors=[...l.factors||[l],...r.factors||[r]];
    }
    return a;
   }

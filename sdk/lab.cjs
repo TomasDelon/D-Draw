@@ -20,20 +20,23 @@ function parse(source){
 function interact(source,settings,make,tools){
  const root=document.currentScript.ownerSVGElement,view=root.querySelector('[data-lab]');
  const model=make(source,tools(...settings));
+ const repeat=model.frame(0,{}).observations.loopCloses!==false;
  let state={},t=0,start,request,stamp;
  function draw(){
   view.innerHTML=model.frame(t,state).svg;
   root.setAttribute('data-phase',t);
  }
  function tick(now){
-  if(stamp)t=(t+Math.min(100,now-stamp)/6000)%1;
+  if(stamp)t+=Math.min(100,now-stamp)/6000;
+  if(!repeat&&t>=1){t=1;draw();stop();return}
+  t%=1;
   stamp=now;draw();request=requestAnimationFrame(tick);
  }
  function stop(){cancelAnimationFrame(request);request=stamp=undefined}
  const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse());
  root.onpointerdown=e=>{
   if(start||e.button!==0)return;
-  stop();root.focus();root.setPointerCapture(e.pointerId);
+  e.preventDefault();stop();root.focus();root.setPointerCapture(e.pointerId);
   const {x,y}=point(e);
   start={x,y,state,t,shift:e.shiftKey,id:e.pointerId};
  };
@@ -44,18 +47,21 @@ function interact(source,settings,make,tools){
  };
  root.onlostpointercapture=()=>{start=null};
  root.onkeydown=e=>{
-  if(e.key===' '){e.preventDefault();if(request)stop();else request=requestAnimationFrame(tick);return}
+  if(e.key===' '){e.preventDefault();if(request)stop();else {if(t===1)t=0;request=requestAnimationFrame(tick)}return}
   if(e.key.toLowerCase()==='g'&&model.advance){stop();state=model.advance(state,t);draw();return}
   if(e.key==='Home'){state={};t=0}
   else if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key))
-   t=(t+1+(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)/144)%1;
+  {
+   const next=t+(['ArrowRight','ArrowUp'].includes(e.key)?1:-1)/144;
+   t=repeat?(next+1)%1:Math.max(0,Math.min(1,next));
+  }
   else return;
   stop();e.preventDefault();draw();
  };
 }
 // Share identical leading and trailing primitives. Keep each changing frame
 // atomic so a discontinuous branch never morphs into an unrelated one.
-function playback(model,initial){
+function playback(model,initial,repeat){
  const frames=[initial],n=144;
  // The fragments contain only compiler-generated SVG primitives and groups.
  // Compare whole siblings to avoid pulling an unmatched group out of a frame.
@@ -75,7 +81,7 @@ function playback(model,initial){
  }
  const ends=parts(initial);
  let left=ends.length,right=ends.length;
- for(let i=1;i<n;i++){
+ for(let i=1;i<(repeat?n:n+1);i++){
   const svg=model.frame(i/n,{}).svg,p=parts(svg);
   let k=0;
   while(k<left&&p[k]===ends[k])k++;left=k;
@@ -93,10 +99,11 @@ function playback(model,initial){
    if(i%step)return '';
    const body=s.slice(prefix.length,s.length-suffix.length);
    if(!body)return '';
+   if(i===n)return '<g visibility="hidden">'+body+'<set attributeName="visibility" to="visible" begin="6s" fill="freeze"/></g>';
    const first=i===0,last=i+step===n;
    const times=[0,...first?[]:[time(i)],...last?[]:[time(i+step)],1];
    const values=[...first?[]:['hidden'],'visible',...last?[]:['hidden'],'hidden'];
-   return '<g visibility="'+(first?'visible':'hidden')+'">'+body+'<animate attributeName="visibility" dur="6s" repeatCount="indefinite" calcMode="discrete" keyTimes="'+times.join(';')+'" values="'+values.join(';')+'"/></g>';
+   return '<g visibility="'+(first?'visible':'hidden')+'">'+body+'<animate attributeName="visibility" dur="6s" '+(repeat?'repeatCount="indefinite"':'fill="freeze"')+' calcMode="discrete" keyTimes="'+times.join(';')+'" values="'+values.join(';')+'"/></g>';
   }).join('')+suffix;
  }
  for(const step of [1,2,3,4,6,8,12]){
@@ -108,13 +115,13 @@ function playback(model,initial){
 function renderer({name,source,annotations},design){
  const settings=[design.theme,design.palette[design.theme],design.geometry.strokeScale,design.typography.scale,annotations];
  const make=factory(name),api=tools(...settings),model=make(source,api);
- function render(format,t=0){
+ function render(format,t=format==='static-svg'?model.poster??0:0){
   if(!(Number.isFinite(t)&&t>=0&&t<=1))throw RangeError('Expected phase in [0,1]');
   const frame=model.frame(t,{});
   const live=format==='interactive-svg',motion=format==='animated-svg';
   const title=name.replace(/[A-Z]/g,c=>' '+c.toLowerCase());
   if(motion&&model.moving===false)throw TypeError('Add a moving construction to animate this figure');
-  const body=motion?playback(model,model.frame(0,{}).svg):frame.svg;
+  const body=motion?playback(model,model.frame(0,{}).svg,frame.observations.loopCloses!==false):frame.svg;
   const program=live?';('+interact+')('+JSON.stringify(source)+','+JSON.stringify(settings)+','+make+','+tools+');':'';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="'+(live?'group':'img')+'"'+
    (live?' tabindex="0" style="touch-action:none;cursor:grab;user-select:none"':'')+'><title>'+title+'</title>'+

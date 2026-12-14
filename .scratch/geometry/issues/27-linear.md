@@ -10,10 +10,12 @@ Apply one parameterized linear map to vectors, the unit circle, a lattice and an
 
 ## Acceptance criteria
 
-- [ ] Check image coordinates, determinant area scaling, orientation reversal and collapse at rank loss.
-- [ ] Compare shear and anisotropic scaling. Show real eigenlines only when mathematically meaningful, with repeated eigenvalues handled explicitly.
-- [ ] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
+- [x] Check image coordinates, determinant area scaling, orientation reversal and collapse at rank loss.
+- [x] Compare shear and anisotropic scaling. Show real eigenlines only when mathematically meaningful, with repeated eigenvalues handled explicitly.
+- [x] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
 
 ## Comments
 
 The throwaway prototype on branch `prototype/geometry-b-collapse` tests whether dragging an image can still select a unique input at rank loss. Keep the last domain point and permit direct input changes at collapse. Resume inverse drag only when full rank returns.
+
+Implemented for bundled review. See [Geometry B evidence, reproduction and remaining limits](../report-b.md).

@@ -55,8 +55,8 @@ function figureRenderer(drawing,design,poster){
  const {spec}=drawing;
  switch(spec.kind){
   case 'lab':return require('./lab.cjs').renderer(spec,design);
-  case 'section':return strokeProfile(require('./section.cjs').renderer(spec,design.theme,zoom),design.geometry.strokeScale);
-  case 'equation':return strokeProfile(require('./equation.cjs').renderer(spec,design.theme,zoom),design.geometry.strokeScale);
+  case 'section':return strokeProfile(require('./section.cjs').renderer(spec,design.theme,zoom),drawing.classic?1:design.geometry.strokeScale);
+  case 'equation':return strokeProfile(require('./equation.cjs').renderer(spec,design.theme,zoom),drawing.classic?1:design.geometry.strokeScale);
   case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom);
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
   case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic);

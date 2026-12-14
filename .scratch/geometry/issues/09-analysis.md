@@ -10,8 +10,10 @@ Plot a new expression, move a tangent, then add a Taylor approximation from the 
 
 ## Acceptance criteria
 
-- [ ] Verify values and slopes analytically at named samples. Test a pole between samples, a removable hole and a restricted square root. Never connect separate branches.
-- [ ] Show Taylor order and tangent symbols only on request. Test edit, export and recovery in both themes.
-- [ ] Attach the reproducible evidence, limitations and any decision to the [milestone report](../plan.md).
+- [x] Verify values and slopes analytically at named samples. Test a pole between samples, a removable hole and a restricted square root. Never connect separate branches.
+- [x] Show Taylor order and tangent symbols only on request. Test edit, export and recovery in both themes.
+- [x] Attach the reproducible evidence, limitations and any decision to the [milestone report](../plan.md).
 
 ## Comments
+
+Implemented for bundled review. See [Geometry B evidence, reproduction and remaining limits](../report-b.md).

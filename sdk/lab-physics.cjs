@@ -459,7 +459,7 @@ module.exports = function physics(source, api) {
         });
       }
       if (!loopCloses || !playbackResolved) {
-        svg += warning(140, 284, !loopCloses ? 'Loop resets at the seam' : 'Playback may undersample');
+        svg += warning(140, 284, !loopCloses ? 'Open time interval' : 'Playback may undersample');
       }
       return { svg, observations: { time, endpoint, value, magnitudes, gains, spectrumVisible,
         resolved, playbackResolved, samples: resolved ? samples + 1 : 0,
@@ -469,6 +469,6 @@ module.exports = function physics(source, api) {
       if (x < 270 || y > 282) return state;
       return { offset: clamp((x - 303) / 365, 0, 1 - 1e-12) - t };
     }
-    return { frame, drag };
+    return { frame, drag, poster: staged ? .8 : 0 };
   }
 };

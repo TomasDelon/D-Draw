@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node test-section.cjs && node test-orbit.cjs && node test-constraints.cjs && node test-equation-objects.cjs && node test-equation-objects-patterns.cjs && node test-equations.cjs && node test-originals.cjs && node test-gallery-sphere.cjs && node test-cut.cjs && node test-short.cjs && node test-compiler.cjs",
+    "test": "node test-lab.cjs && node test-lab-local.cjs && node test-lab-level.cjs && node test-lab-map.cjs && node test-lab-physics.cjs && node test-section.cjs && node test-orbit.cjs && node test-constraints.cjs && node test-equation-objects.cjs && node test-equation-objects-patterns.cjs && node test-equations.cjs && node test-originals.cjs && node test-gallery-sphere.cjs && node test-cut.cjs && node test-short.cjs && node test-compiler.cjs",
     "test:diagnostics": "node test-diagnostics.cjs",
     "test:autonomy": "node benchmarks/ai-autonomy/test.cjs",
     "test:visual": "node test-audit-visual.cjs",
