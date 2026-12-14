@@ -9,7 +9,7 @@ function renderState(cut,c){
  const {format,theme,profileHash,profile}=c;
  if(!require('./formats.cjs').sectionFormats.includes(format))throw RangeError('Sections require an SVG format');
  const result=cutSVG(cut,c);
- const {svg,id,title}=c.previous?result:require('./navigation.cjs').attach(result,format,profile.interaction.zoom);
+ const {svg,id,title}=require('./navigation.cjs').attach(result,format,profile.interaction.zoom,false,c.previous,c.previousCanvas);
  const interactive=format==='interactive-svg';
  const profileCoverage={applied:[],notApplicable:[],unsupported:[]};
  for(const key of changedPaths(profile)){

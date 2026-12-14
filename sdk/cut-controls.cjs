@@ -30,7 +30,7 @@ function controls(initial,scene,allowZoom){
    const vertical=Math.cos(elevation);
    const sensitivity=Math.abs(vertical)<.2?1:vertical;
    update({h:clamp(h-dy/(100*sensitivity*magnification*scale),-1,1)});
-  }else update({azimuth:azimuth+(event.clientX-x)/110,elevation:elevation+dy/105});
+  }else update({azimuth:azimuth-(event.clientX-x)/110,elevation:elevation+dy/105});
  };
  root.addEventListener('wheel',event=>{
   if(allowZoom){event.preventDefault();zoom(Math.exp(-event.deltaY*.001))}
@@ -43,7 +43,7 @@ function controls(initial,scene,allowZoom){
     update(event.shiftKey?{elevation:elevation+d*Math.PI/12}:{h:clamp(h+d*.05,-1,1)});
     break;
    }
-   case 'ArrowLeft':case 'ArrowRight':update({azimuth:azimuth+(event.key==='ArrowLeft'?-1:1)*Math.PI/12});break;
+   case 'ArrowLeft':case 'ArrowRight':update({azimuth:azimuth-(event.key==='ArrowLeft'?-1:1)*Math.PI/12});break;
    case '+':case '=':zoom(1.2);break;
    case '-':zoom(1/1.2);break;
    case 'Home':update(initial);break;

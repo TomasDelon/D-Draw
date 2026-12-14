@@ -37,12 +37,12 @@ const dd=(()=>{
   if(family.compactCut(input)){
    const {cut,observations}=sectionAt(input,phase);
    const result=cutSVG(cut,{format,theme,profile:design});
-   return {...(legacyOutput||priorBranches?result:__load('sdk/navigation.cjs').attach(result,format,design.interaction.zoom)),observations};
+   return {...(__load('sdk/navigation.cjs').attach(result,format,design.interaction.zoom,false,legacyOutput||priorBranches,previousCanvas)),observations};
   }
   const drawing=expandDrawing(input,!!legacyOutput);
   if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
   const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design,
-   source=>render(source,'static-svg',theme,0,legacyOutput),legacyOutput||priorBranches);
+   source=>render(source,'static-svg',theme,0,legacyOutput),legacyOutput||priorBranches,previousCanvas);
   if(renderer)return renderer.render(format,authored&&drawing.spec.kind==='lab'?undefined:phase);
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format!=='interactive-svg',true);

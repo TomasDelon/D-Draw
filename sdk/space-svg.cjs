@@ -174,7 +174,7 @@ function interact(model,initial,project,limit,zoomable){
    const [u,v]=drag.axis,d=u*u+v*v;
    const shift=d*limit*limit<400?-y*limit/126:(x*u+y*v)/d;
    state.h=clamp(drag.h+shift/drag.scale,limit);
-  }else{state.az=drag.az+x/110;state.el=drag.el+y/105}
+  }else{state.az=drag.az-x/110;state.el=drag.el+y/105}
   render();
  };
  function zoom(factor){if(zoomable){state.zoom=Math.max(.5,Math.min(4,state.zoom*factor));render()}}
@@ -184,7 +184,7 @@ function interact(model,initial,project,limit,zoomable){
   if(e.key==='Home')Object.assign(state,initial);
   else if(e.key==='+'||e.key==='=')return zoom(1.2);
   else if(e.key==='-')return zoom(1/1.2);
-  else if(['ArrowLeft','ArrowRight'].includes(e.key))state.az+=direction*Math.PI/12;
+  else if(['ArrowLeft','ArrowRight'].includes(e.key))state.az-=direction*Math.PI/12;
   else if(['ArrowUp','ArrowDown'].includes(e.key)){
    if(limit&&!e.shiftKey)state.h=clamp(state.h+direction*.05*limit,limit);
    else state.el+=direction*Math.PI/12;

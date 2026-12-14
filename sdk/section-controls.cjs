@@ -64,7 +64,7 @@ function install({spec,theme,initial,allowZoom},sectionView,spatial,stable,solve
    const length=x*x+y*y;
    height(drag.h+(length<.04*k*k?-dy/k:(dx*x+dy*y)/length));
   }else{
-   state.az=drag.az+dx/110;state.el=drag.el+dy/110;
+   state.az=drag.az-dx/110;state.el=drag.el+dy/110;
    schedule(true);
   }
  };
@@ -79,7 +79,7 @@ function install({spec,theme,initial,allowZoom},sectionView,spatial,stable,solve
    Object.assign(state,initial);branch=Math.sign(initial.h);
    root.removeAttribute('data-warning');desc.textContent=hint;schedule(true);
   }else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-   state.az+=sign*Math.PI/12;schedule(true);
+   state.az-=sign*Math.PI/12;schedule(true);
   }else if(e.key==='ArrowUp'||e.key==='ArrowDown'){
    if(e.shiftKey){state.el+=sign*Math.PI/12;schedule(true)}
    else height(state.h+sign*(spec.hi-spec.lo)/40);

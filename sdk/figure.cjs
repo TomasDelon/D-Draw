@@ -50,13 +50,13 @@ function strokeProfile(renderer,scale){
  }
  return {...renderer,render:(...a)=>style(renderer.render(...a)),sample:t=>style(renderer.sample(t))};
 }
-function figureRenderer(drawing,design,poster,previous=false){
+function figureRenderer(drawing,design,poster,previous=false,previousCanvas=false){
  const renderer=familyRenderer(drawing,design,poster,previous);
  const {spec}=drawing;
- if(!renderer||previous||!['lab','section','space','equation','gallery'].includes(spec.kind))return renderer;
+ if(!renderer||!['lab','section','space','equation','gallery'].includes(spec.kind))return renderer;
  const linked=spec.kind==='gallery'&&Object.keys(spec.state.params).length>0;
  if(spec.kind==='gallery'&&!linked&&!spec.state.camera)return renderer;
- return {...renderer,render:(format,t)=>require('./navigation.cjs').attach(renderer.render(format,t),format,design.interaction.zoom,linked||spec.kind==='lab')};
+ return {...renderer,render:(format,t)=>require('./navigation.cjs').attach(renderer.render(format,t),format,design.interaction.zoom,linked||spec.kind==='lab',previous,previousCanvas)};
 }
 function familyRenderer(drawing,design,poster,previous){
  const colors=design.palette[design.theme],zoom=design.interaction.zoom;

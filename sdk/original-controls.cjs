@@ -41,7 +41,7 @@ function orbit(factory,stable,math,item,initial,theme,allowZoom){
   if(!drag||drag.id!==event.pointerId)return;
   const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
   if(spatial){
-   state.camera.azimuth=drag.state.camera.azimuth+dx/110;
+   state.camera.azimuth=drag.state.camera.azimuth-dx/110;
    state.camera.elevation=drag.state.camera.elevation+dy/105;
   }else if(linked){
    keys.forEach((key,i)=>{
@@ -73,7 +73,7 @@ function orbit(factory,stable,math,item,initial,theme,allowZoom){
    const materials=['translucent','wireframe','shaded'];
    state.material=materials[(materials.indexOf(state.material)+1)%3];
   }else if(key.startsWith('Arrow')){
-   if(spatial)state.camera[vertical?'elevation':'azimuth']+=sign*Math.PI/12;
+   if(spatial)state.camera[vertical?'elevation':'azimuth']+=(vertical?sign:-sign)*Math.PI/12;
    else if(linked){
     const i=vertical&&keys.length>1?1:0,k=keys[i];
     parameter(i,state.params[k]+sign*item.params[k].step);
@@ -137,7 +137,7 @@ function linkedOrbit(factory,stable,math,item,initial,theme){
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(drag.orbit){
    const {azimuth,elevation}=drag.state.camera;
-   state={...state,camera:{azimuth:azimuth+dx/110,elevation:elevation+dy/105}};
+   state={...state,camera:{azimuth:azimuth-dx/110,elevation:elevation+dy/105}};
   }else keys.forEach((key,i)=>{
    const p=item.params[key];
    set(i,drag.state.params[key]+(i?-dy:dx)*(p.max-p.min)/(640*root.getScreenCTM().a));

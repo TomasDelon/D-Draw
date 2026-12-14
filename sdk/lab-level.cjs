@@ -571,7 +571,7 @@ module.exports = function level(source, api) {
       },
       drag(x, y, state, t, start) {
         if (start?.shift) {
-          return { ...state, yaw: (start.state.yaw ?? -.66) + (x - start.x) / 95,
+          return { ...state, yaw: (start.state.yaw ?? -.66) - (x - start.x) / 95,
             tilt: (start.state.tilt ?? .58) + (y - start.y) / 110 };
         }
         const previous = resolve(t, state);

@@ -65,7 +65,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
  const c=context(options,isDrawing(input));
  if(cut&&['compiled','auto'].includes(c.mode)){
   if(options.variant!==undefined||options.preset!==undefined||options.compress!==undefined)throw TypeError('Section expressions do not accept variants, presets or compression');
-  return require('./cut.cjs').renderCut(input,{...c,previous:priorBranches||legacyOutput});
+  return require('./cut.cjs').renderCut(input,{...c,previous:priorBranches||legacyOutput,previousCanvas});
  }
  if(c.mode==='hybrid' && input?.kind!=='composition')throw TypeError('Hybrid mode requires a composition');
  if(input?.kind==='direct-svg'){
@@ -85,7 +85,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
    const drawing=require('./drawing.cjs').expandDrawing(input,!!legacyOutput);
    if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
    const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(c.profile,c.theme,!legacyOutput),
-    source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme,classic:!!legacyOutput}),priorBranches||legacyOutput);
+    source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme,classic:!!legacyOutput}),priorBranches||legacyOutput,previousCanvas);
    if(renderer){
     if(!require('./formats.cjs').sectionFormats.includes(c.format))throw TypeError('This figure requires SVG');
     if(options.compress===true)throw TypeError('This figure does not support script compression');

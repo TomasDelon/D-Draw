@@ -79,8 +79,25 @@ function navigate(zoom,keys){
  listen('pointerup',release);listen('pointercancel',release);
  root.addEventListener('lostpointercapture',e=>{if(pan?.id===e.pointerId)pan=null});
 }
-function attach(result,format,zoom,keys=false){
+// Only during revision verification, restore the historical emitted controls.
+// Static output, animation and the mathematical projection are unchanged.
+function previousOrbit(svg){
+ return svg
+  .replaceAll("azimuth-(event.clientX-x)/110","azimuth+(event.clientX-x)/110")
+  .replaceAll("azimuth-(event.key==='ArrowLeft'?-1:1)","azimuth+(event.key==='ArrowLeft'?-1:1)")
+  .replaceAll("drag.az-dx/110","drag.az+dx/110")
+  .replaceAll("state.az-=sign*Math.PI/12","state.az+=sign*Math.PI/12")
+  .replaceAll("drag.az-x/110","drag.az+x/110")
+  .replaceAll("state.az-=direction*Math.PI/12","state.az+=direction*Math.PI/12")
+  .replaceAll("azimuth-dx/110","azimuth+dx/110")
+  .replaceAll(":'azimuth']+=(vertical?sign:-sign)*Math.PI/12",":'azimuth']+=sign*Math.PI/12")
+  .replaceAll("?? -0.57) - (x - start.x) / 115","?? -0.57) + (x - start.x) / 115")
+  .replaceAll("?? -.66) - (x - start.x) / 95","?? -.66) + (x - start.x) / 95");
+}
+function attach(result,format,zoom,keys=false,previous=false,previousCanvas=false){
  if(format!=='interactive-svg')return result;
+ if(previous||previousCanvas)result={...result,svg:previousOrbit(result.svg)};
+ if(previous)return result;
  const program=';('+navigate+')('+!!zoom+','+keys+');';
  return {...result,svg:result.svg.replace(/<\/svg>$/,()=>'<script><![CDATA['+program+']]></script></svg>')};
 }

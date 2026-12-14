@@ -34,7 +34,7 @@ module.exports = function local(source, api) {
   const phase = t => t === 1 ? 0 : t;
   const orbit = (x, y, start, defaultTilt = 0.54) => ({
     ...start.state,
-    yaw: (start.state.yaw ?? -0.57) + (x - start.x) / 115,
+    yaw: (start.state.yaw ?? -0.57) - (x - start.x) / 115,
     tilt: (start.state.tilt ?? defaultTilt) + (y - start.y) / 115
   });
 
