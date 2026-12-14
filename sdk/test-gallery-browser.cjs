@@ -1,18 +1,20 @@
 const assert=require('node:assert/strict');
 const engine=require('playwright')[process.env.STUDIO_BROWSER||'chromium'];
 const {createRevision,recoverRevision,generateDiagram,sampleDrawing}=require('./index.cjs');
-const source='cut(sphere(1),.38).gallery';
+const sources=['cut(sphere(1),.38).gallery','cut(sphere(1),z=.38)'];
 const url=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 (async()=>{
  const browser=await engine.launch({executablePath:engine.name()==='chromium'?process.env.CHROMIUM_PATH:undefined});
  try{
+ const studio=await browser.newPage({offline:true});
+ await studio.goto('file://'+__dirname+'/output/studio/index.html');
  const p=await browser.newPage({offline:engine.name()!=='webkit',viewport:{width:630,height:537}});
  const errors=[];
  await p.route(/^https?:/,route=>route.abort());
  p.on('pageerror',err=>errors.push(err.message));
- await p.goto('file://'+__dirname+'/output/studio/index.html');
+ for(const source of sources){
  for(const theme of ['dark','light'])for(const format of ['static-svg','interactive-svg','animated-svg']){
-  const result=await p.evaluate(({source,format,theme})=>window.dd.compile(source,format,theme),{source,format,theme});
+  const result=await studio.evaluate(({source,format,theme})=>window.dd.compile(source,format,theme),{source,format,theme});
   const expected=createRevision(source,result.options);
   assert.ok(result.svg===expected.artifact,theme+' '+format+' mismatch');
   assert.equal(recoverRevision(result.portable).manifest.source.input,source);
@@ -34,7 +36,7 @@ const url=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   const rect=e=>e.getBoundingClientRect();
   const plane=rect(document.querySelector('polygon'));
   const sphere=rect(document.querySelector('circle[fill^="url"]'));
-  const equation=rect(document.querySelector('[data-tex]'));
+  const equation=document.querySelector('[data-tex]')?.getBoundingClientRect()||{bottom:0};
   return {x:sphere.x+sphere.width/2,y:sphere.y+sphere.height/2,
    fits:plane.top>equation.bottom&&plane.bottom<innerHeight,width:sphere.width};
  });
@@ -62,5 +64,7 @@ const url=svg=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   assert.ok(Math.abs(radius-o.radius)<.001&&Math.abs(y+100*Math.cos(.35)*o.height)<.1,'phase '+phase);
  }
  assert.deepEqual(errors,[]);
+ console.log('PASS',source);
+ }
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

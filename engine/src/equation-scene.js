@@ -1,0 +1,43 @@
+import {Scene3D,torus,sphere,linspace} from './geometry3d.js';
+import {renderDiagram} from './core.js';
+import {parameterization,parseEquation} from './equations.js';
+export function renderer(){
+ let previous,scene;
+ function build(model){
+  const {kind,radii,u,v,lines}=model;
+  const fn=radii?(kind==='sphere'?sphere:torus)(...radii):parameterization(model);
+  const mesh=new Scene3D(),tracks=[];
+  function track(fn,domain,color,visible){
+   const points=linspace(...domain,240).map(fn);
+   if(visible)mesh.addPolyline(points,{stroke:color,'stroke-width':2.6},.002);
+   tracks.push({points,color});
+  }
+  if(v){
+   mesh.addSurface(fn,{u,v,nu:radii?60:36,nv:radii?32:24,meshU:5,meshV:4,palette:'blue'});
+   if(!mesh.faces.length)throw RangeError('Degenerate surface');
+   for(const [axis,value] of lines){
+    if(axis==='u')track(t=>fn(value,t),v,'#ce934e',true);
+    else track(t=>fn(t,value),u,'#459d94',true);
+   }
+   if(!lines.length)track(t=>fn(t,(v[0]+v[1])/2),u,'#ce934e',false);
+  }else track(fn,u,'#528ebc',true);
+  const center=[0,1,2].map(i=>{
+   const values=mesh.samples.map(p=>p[i]);
+   return (Math.min(...values)+Math.max(...values))/2;
+  });
+  const radius=Math.max(...mesh.samples.map(p=>Math.hypot(...p.map((x,i)=>x-center[i]))));
+  if(radius<1e-6)throw RangeError('Degenerate geometry');
+  return {mesh,frame:{center,radius},tracks};
+ }
+ function draw(id,state){
+  const key=JSON.stringify(state.geometry);
+  if(key!==previous){scene=build(state.geometry);previous=key}
+  const {mesh,frame,tracks}=scene;
+  const size=264*state.zoom;
+  const result=mesh.render(state.camera,[260-size/2,150-size/2,size,size],{material:state.material,frame});
+  if(state.tracks)for(const {points,color} of tracks)state.tracks.push({points:points.map(result.project),color});
+  return renderDiagram({viewBox:[0,0,520,300],title:id,attrs:{fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},children:result.nodes});
+ }
+ draw.parse=parseEquation;
+ return draw;
+}

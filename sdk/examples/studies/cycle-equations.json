@@ -1,0 +1,72 @@
+[
+  {
+    "key": "torus",
+    "title": "Torus",
+    "description": "Fix each angular parameter in turn to draw the two fundamental cycles.",
+    "group": "Equations",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "wave-surface",
+    "title": "Standing wave",
+    "description": "A product of two harmonic factors over a square.",
+    "group": "Equations",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "twisted-band",
+    "title": "Möbius band",
+    "description": "A half twist joins the two ends of the strip with reversed orientation.",
+    "group": "Equations",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "saddle-surface",
+    "title": "Saddle",
+    "description": "Two opposing quadratic profiles through the origin.",
+    "group": "Equations",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "catenoid",
+    "title": "Catenoid",
+    "description": "Revolve a catenary and mark its waist.",
+    "group": "Equations",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "latitude",
+    "title": "Latitude and meridian",
+    "description": "A parallel and a meridian on the unit sphere.",
+    "group": "Equations",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "screw",
+    "title": "Helicoid",
+    "description": "A moving line rotates and rises with its parameter.",
+    "group": "Equations",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "helix-3d",
+    "title": "Circular helix",
+    "description": "Three turns with constant vertical pitch.",
+    "group": "Equations",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "viviani",
+    "title": "Viviani’s curve",
+    "description": "A cylinder and sphere meet along a spatial figure eight.",
+    "group": "Equations",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "lissajous-3d",
+    "title": "Spatial Lissajous curve",
+    "description": "Three harmonic coordinates with distinct frequencies.",
+    "group": "Equations",
+    "mode": "interactive-svg"
+  }
+]

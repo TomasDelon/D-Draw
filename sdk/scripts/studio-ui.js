@@ -1,13 +1,13 @@
 (()=>{
  const $=id=>document.getElementById(id);
  const list=data.studies;
- const selection=['gallery-torus-cycles','gallery-sphere-section','gallery-mobius','gallery-saddle','gallery-taylor','gallery-torus-slice','altitude','rotation','inversion','cycle-plane-line-circle','thales','varignon',
+ const selection=['torus','wave-surface','twisted-band','saddle-surface','catenoid','latitude','altitude','rotation','inversion','cycle-plane-line-circle','thales','varignon',
   'projection','addition','phasor','tangent','limit','sine-normal','case-47','cycle-space-perpendicular'];
  const featured=new Set(selection);
  const order=key=>featured.has(key)?selection.indexOf(key):selection.length;
  list.sort((a,b)=>order(a.key)-order(b.key));
  const drafts=new Map();
- let current=list.find(s=>s.key==='gallery-torus-cycles'),format='interactive-svg',theme='dark',group='Mathematics';
+ let current=list.find(s=>s.key==='torus'),format='interactive-svg',theme='dark',group='Mathematics';
  let serial=0,timer;
  const blob=(text,type='image/svg+xml')=>URL.createObjectURL(new Blob([text],{type}));
  function download(id,text,name){
@@ -46,7 +46,7 @@
    el.src=blob(result.svg);
    $('preview').replaceChildren(el);
    if(previous)URL.revokeObjectURL(previous.src);
-   $('hint').textContent=live?(source.startsWith('gallery(')?(result.svg.includes('Press M')?'Drag to orbit. Press M for material. Scroll to zoom. Home resets.':result.svg.includes('Drag horizontally')?'Drag horizontally to vary the parameter. Use arrows for fine adjustments.':'Drag to pan. Scroll to zoom. Home resets.'):source.startsWith('space()')?'Drag to orbit. Drag a cutting plane along its normal. Scroll to zoom.':source.startsWith('cut(')?'Drag the plane. Shift-drag to orbit. Scroll to zoom.':result.locked?'Drag along the motion path. Scroll to zoom.':'Drag a control point to explore. Scroll to zoom.'):(format==='animated-svg'?'Looping SVG animation without JavaScript.':'Static poster for print and image viewers.');
+   $('hint').textContent=live?(/^(surface|sphere|torus|curve3)\(/.test(source)?'Drag to orbit. Scroll to zoom. Home resets.':source.startsWith('gallery(')?(result.svg.includes('Press M')?'Drag to orbit. Press M for material. Scroll to zoom. Home resets.':result.svg.includes('Drag horizontally')?'Drag horizontally to vary the parameter. Use arrows for fine adjustments.':'Drag to pan. Scroll to zoom. Home resets.'):source.startsWith('space()')?'Drag to orbit. Drag a cutting plane along its normal. Scroll to zoom.':source.startsWith('cut(')?'Drag the plane. Shift-drag to orbit. Scroll to zoom.':result.locked?'Drag along the motion path. Scroll to zoom.':'Drag a control point to explore. Scroll to zoom.'):(format==='animated-svg'?'Looping SVG animation without JavaScript.':'Static poster for print and image viewers.');
    $('bytes').textContent=new TextEncoder().encode(result.svg).length.toLocaleString('en-US')+' bytes';
    $('status').className='status good';
    $('status').textContent=!result.portable?'Editable export requires a secure browser context.':result.warnings.length?'Rendered. '+result.warnings[0]+'.':'Ready to export';

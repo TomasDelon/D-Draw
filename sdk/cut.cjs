@@ -13,7 +13,7 @@ function renderState(cut,c){
  const profileCoverage={applied:[],notApplicable:[],unsupported:[]};
  for(const key of changedPaths(profile)){
   const used=key==='theme'||(interactive&&key==='interaction.zoom')||
-   (cut.gallery?['primary','tertiary','paper','ink']:['primary','secondary','muted',...(cut.mark?['tertiary']:[])]).some(color=>key==='palette.'+theme+'.'+color);
+   (cut.gallery||cut.mesh?['primary','tertiary','paper','ink']:['primary','secondary','muted',...(cut.mark?['tertiary']:[])]).some(color=>key==='palette.'+theme+'.'+color);
   profileCoverage[used?'applied':'notApplicable'].push(key);
  }
  return {status:'ready',mode:'compiled',id,title,format,theme,profileHash,profileCoverage,themeResolution:c.themeResolution,svg,metrics:{bytes:Buffer.byteLength(svg),sha256:sha(svg)}};

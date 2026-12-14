@@ -1,0 +1,30 @@
+const spatial=require('./equation-engine.cjs');
+const {paint,stable}=require('./scene-paint.cjs');
+const {trace}=require('./original-motion.cjs');
+const draw=spatial();
+function parse(source){
+ return {spec:{kind:'equation',state:draw.parse(source)},seconds:6};
+}
+function renderer({state},theme,zoom){
+ const id=state.geometry.kind;
+ let motion;
+ function render(format,phase=0,sampling=false){
+  if(!Number.isFinite(phase)||phase<0||phase>1)throw RangeError('Expected phase in [0,1]');
+  const animated=format==='animated-svg';
+  const observations={...state};
+  let svg;
+  if(animated||sampling||phase>0){
+   if(!motion){
+    const tracks=[];
+    const base=paint(stable(draw(id,{...state,tracks})),theme);
+    motion=trace(tracks,base,theme==='dark'?'#ededed':'#202020');
+   }
+   const frame=motion(animated,phase);
+   svg=frame.svg;observations.points=frame.points;
+  }else svg=paint(stable(draw(id,state)),theme);
+  if(format==='interactive-svg')svg=require('./original-controls.cjs')(svg,{spatial},{id,type:'spatial',labels:[]},state,theme,zoom,stable);
+  return {svg,title:id,id,observations};
+ }
+ return {seconds:6,moving:true,render,sample:t=>render('static-svg',t,true)};
+}
+module.exports={parse,renderer};

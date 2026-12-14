@@ -1,0 +1,1 @@
+surface((2+v*cos(u/2))*cos(u),(2+v*cos(u/2))*sin(u),v*sin(u/2),0,2*pi,-.7,.7).translucent

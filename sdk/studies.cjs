@@ -33,7 +33,7 @@ function bestStudy(query){
  const matches=new Set(findStudies(query)),q=query.trim().toLowerCase();
  let best,score=Infinity;
  for(const {key,title,mode} of studies){
-  if(!matches.has(key))continue;
+  if(!matches.has(key)||key.startsWith('gallery-')&&key!==q)continue;
   const source=readStudy(key);
   const cost=key===q?-2:title.toLowerCase()===q?-1:source.length;
   if(cost<score){score=cost;best={key,mode:mode||'interactive-svg',source}}

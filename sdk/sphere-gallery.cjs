@@ -110,7 +110,7 @@ function render(state,format,zoom,timeline){
  <mask id="outside" maskUnits="userSpaceOnUse" x="-200" y="-200" width="400" height="400"><rect x="-200" y="-200" width="400" height="400" fill="white"/><circle r="100" fill="black"/></mask>
  <marker id="tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="${ink}"/></marker>
  ${['x','y','z'].map(id=>`<path id="axis${id}" d="${tex[id]}"/>`).join('')}</defs>
- ${scene}<g data-equation=""><rect x="-210" y="-198" width="420" height="38" fill="${paper}"/>${tex[state.unit?'1':'R^2']}</g>${script}</svg>`;
+ ${scene}<g data-equation="">${state.mesh?'':`<rect x="-210" y="-198" width="420" height="38" fill="${paper}"/>${tex[state.unit?'1':'R^2']}`}</g>${script}</svg>`;
  return {svg,title,id:'sphere-cut'};
 }
 module.exports={render};

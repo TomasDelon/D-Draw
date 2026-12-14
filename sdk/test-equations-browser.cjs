@@ -1,0 +1,35 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('node:url');
+const {createRevision,shareRevision}=require('./index.cjs');
+const {readStudy}=require('./studies.cjs');
+(async()=>{
+ const browser=await chromium.launch();
+ try{
+  const studio=await browser.newPage({offline:true});
+  const page=await browser.newPage({offline:true,viewport:{width:520,height:300}});
+  const errors=[];
+  for(const p of [studio,page])p.on('pageerror',e=>errors.push(e.message));
+  await studio.goto(pathToFileURL(__dirname+'/output/studio/index.html').href);
+  assert.equal(await studio.inputValue('#source'),readStudy('torus'));
+  for(const {key} of require('./examples/studies/cycle-equations.json')){
+   const input=readStudy(key);
+   const rev=createRevision(input,{theme:'dark',format:'interactive-svg'});
+   const file=shareRevision(rev.manifest,rev.artifact);
+   const recovered=await studio.evaluate(async file=>(await dd.recover(file)).input,file);
+   assert.equal(recovered,input);
+   await page.goto('data:image/svg+xml;base64,'+Buffer.from(file).toString('base64'));
+   assert.equal(await page.locator('parsererror,button,input,foreignObject').count(),0);
+   const state=()=>page.evaluate(()=>document.querySelector('[data-original]').innerHTML);
+   const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
+   const initial=await state();
+   await page.mouse.move(260,140);await page.mouse.down();await page.mouse.move(310,270);await page.mouse.up();
+   await settle();
+   assert.ok(initial!==await state(),key+' drag');
+   await page.keyboard.press('Home');await settle();
+   assert.ok(initial===await state(),key+' reset');
+   assert.deepEqual(errors,[]);
+   console.log(key,'offline import, drag and reset');
+  }
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

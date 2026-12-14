@@ -26,3 +26,10 @@ for(const h of [-1,0,1]){
  assert.equal(observations.radius,h===0?1:0);
  assert.equal(svg.includes('data-point'),h!==0);
 }
+const plane='cut(sphere(5),z=3)';
+assert.match(render(plane),/data-mesh/);
+assert.doesNotMatch(render(plane),/data-tex|data-radius/);
+assert.match(render(plane+'.radius'),/data-radius/);
+assert.equal(sampleDrawing(plane,0).observations.radius,4);
+assert.match(render(plane,'interactive-svg'),/data-plane/);
+assert.doesNotMatch(render(plane,'animated-svg'),/<script/);

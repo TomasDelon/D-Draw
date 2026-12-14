@@ -1,9 +1,11 @@
 # Math Diagrams 1.3 development branch
 
 
+Start with [spatial equations](skills/math-diagrams/references/equations.md). Try `torus(2,.7).u(0).v(0)` or `surface(sin(x)*cos(y),-pi,pi)`.
+
 Open `output/studio/gallery.html` after building Studio to browse the [mathematical gallery](skills/math-diagrams/references/gallery.md) offline.
 
-**D Draw Studio scientific authoring candidate** supports [compact scientific drawings](skills/math-diagrams/references/drawings.md), [spatial constructions](skills/math-diagrams/references/space.md) and [ten horizontal sections](skills/math-diagrams/references/sections.md). From the repository's SDK directory run `npm run build:studio`, then open `output/studio/index.html` locally. The single HTML file includes the compiler and 248 studies. No server is needed. Use [graphs](skills/math-diagrams/references/graph.md) for automata and connectivity, [data](skills/math-diagrams/references/data.md) for measurements and [spatial figures](skills/math-diagrams/references/space.md) for moving projections. The CLI defaults to static output for graphs, data and panel comparisons. Try `node generate-cli.cjs studies --best "moving section"` for one complete source and its recommended mode.
+**D Draw Studio scientific authoring candidate** supports [compact scientific drawings](skills/math-diagrams/references/drawings.md), [spatial constructions](skills/math-diagrams/references/space.md) and [ten horizontal sections](skills/math-diagrams/references/sections.md). From the repository's SDK directory run `npm run build:studio`, then open `output/studio/index.html` locally. The single HTML file includes the compiler and 258 studies. No server is needed. Use [graphs](skills/math-diagrams/references/graph.md) for automata and connectivity, [data](skills/math-diagrams/references/data.md) for measurements and [spatial figures](skills/math-diagrams/references/space.md) for moving projections. The CLI defaults to static output for graphs, data and panel comparisons. Try `node generate-cli.cjs studies --best "moving section"` for one complete source and its recommended mode.
 
 ```sh
 node generate-cli.cjs studies altitude > demo.dd
@@ -12,7 +14,7 @@ node generate-cli.cjs edit example.svg loop.svg mode animated
 node generate-cli.cjs source loop.svg
 ```
 
-Try `cut(sphere(1),.38).gallery` in Studio with the dark theme for a [translucent sphere and moving section](skills/math-diagrams/references/sections.md#gallery-sphere).
+Try `cut(sphere(1),z=.38)` in Studio with the dark theme for a [translucent sphere and moving section](skills/math-diagrams/references/sections.md#sphere-and-plane).
 
 Open an interactive SVG as a document. In image mode it shows the initial poster. Animated SVG plays without JavaScript in viewers that support SVG animation. Studio can reopen its own editable exports. Keep the matching SDK build for CLI revisions and keep the .dd file for long-term authoring. Changes made by dragging are temporary.
 

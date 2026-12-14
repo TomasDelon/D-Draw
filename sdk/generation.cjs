@@ -94,7 +94,7 @@ function generateWith(input,options,generatePart,legacyOutput=false){
     return {svg,id,title,format,theme,profileHash,themeResolution,status:'ready',mode:'compiled',
      profileCoverage:require('./profiles.cjs').changedPaths(c.profile).reduce((report,key)=>{
       const styling=['graph','data','panels'].includes(drawing.spec.kind)&&['typography.scale','typography.text','geometry.strokeScale'].includes(key);
-      const used=styling||key==='theme'||key==='interaction.zoom'&&drawing.spec.kind==='space'&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
+      const used=styling||key==='theme'||key==='interaction.zoom'&&['space','equation'].includes(drawing.spec.kind)&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
       report[used?'applied':'notApplicable'].push(key);
       return report;
      },{applied:[],notApplicable:[],unsupported:[]}),metrics:{bytes:Buffer.byteLength(svg),sha256:hash(svg)}};

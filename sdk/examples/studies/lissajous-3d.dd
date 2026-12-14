@@ -1,0 +1,1 @@
+curve3(sin(3*t+.4),sin(4*t),sin(5*t+.9))

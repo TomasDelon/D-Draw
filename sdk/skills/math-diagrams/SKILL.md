@@ -7,9 +7,7 @@ description: Create, edit and verify D Draw scientific illustrations, static and
 
 Use Node 20+ from the SDK directory. Keep source. Write to unused names.
 
-For [gallery studies](references/gallery.md), find the closest mathematical construction with `node generate-cli.cjs studies --find torus`. Choose dark for the original gallery palette.
-
-For a [gallery sphere section](references/sections.md), use `cut(sphere(1),.38).gallery` and the dark theme.
+Write mathematical source directly. For [spatial equations](references/equations.md), try `surface(sin(x)*cos(y),-pi,pi)`, `torus(2,.7).u(0).v(0)` or `cut(sphere(1),z=.38)`. Select dark for the original mathematical palette. Keep controls in the SVG. Reserve catalog IDs for reopening legacy files.
 
 Start with the mathematical relationship. Use a sparse textbook figure with equal geometric scale, fine strokes, restrained accents and only the requested annotations. Prefer `names(A,B)` for automatic placement. Check the actual lettering near curves, intersections and moving points at the beginning, middle, and limits. Keep grids, values and equations opt-in. Use graphs or statistical charts only when the user asks for them.
 
