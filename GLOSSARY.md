@@ -59,3 +59,9 @@ Scientific illustrations built from a mathematical description, with an appearan
 **Envelope** — A curve tangent to members of a family of curves. A family of tangent lines to a parabola has the parabola as its envelope.
 
 **Invariant** — A relationship that must hold throughout the declared changes to a figure, such as a fixed distance during a rigid rotation.
+
+## Teaching and appearance
+
+**Teaching sequence** — An author or AI chooses the mathematics, construction and order of explanation. The compiler evaluates general relationships and renders the declared stages. Named classroom examples belong in editable sources or skills. Existing proof recipes remain compatibility cases.
+
+**Style policy** — The existing mathematical typography, spacing and palette provide continuity. Choose materials per object and purpose. Expose a section through a translucent shell, use opaque shading to read curvature, and reserve gradients for a depth cue or an encoded quantity. Explicit author choices override automatic choices. Styling must preserve mathematical endpoints, corners and incidences.
