@@ -179,7 +179,7 @@ function playback(model,initial,repeat){
  }
  throw RangeError('Animation exceeds portable size budget. Reduce detail.');
 }
-function renderer({name,source,annotations,accessible},design,previous=false,priorHandles=false){
+function renderer({name,source,annotations,accessible},design,previous=false,priorHandles=false,hints=true){
  const settings=[design.theme,design.palette[design.theme],design.geometry.strokeScale,design.typography.scale,annotations];
  const legacy=previous||priorHandles;
  const make=factory(name),api=tools(...settings);
@@ -193,8 +193,13 @@ function renderer({name,source,annotations,accessible},design,previous=false,pri
   const title=name.replace(/[A-Z]/g,c=>' '+c.toLowerCase());
   if(motion&&model.moving===false)throw TypeError('Add a moving construction to animate this figure');
   const body=motion?playback(model,model.frame(0,{}).svg,(legacy&&name==='pendulum')||frame.observations.loopCloses!==false):frame.svg;
+  function finish(result){
+   if(!live||legacy||!hints||design.interaction.hover===false||!frame.handles?.some(h=>h.at))return result;
+   const program=';('+pointHints+')('+JSON.stringify(settings[1].ink)+');';
+   return {...result,svg:result.svg.replace('</svg>',()=>'<script><![CDATA['+program+']]></script></svg>')};
+  }
   if(live&&accessible&&!legacy){
-   return require('./lab-access.cjs').render({name,title,body,frame,t,source,settings,make,tools,api});
+   return finish(require('./lab-access.cjs').render({name,title,body,frame,t,source,settings,make,tools,api}));
   }
   const controls=previous?require('./prior-lab.cjs'):priorHandles?require('./prior-handles.cjs'):interact;
   const factorySource=!live?null:symbolic?'(s,a)=>('+make+')(s,a,'+symbolic+')':legacy?require('./prior-handles.cjs').factory(make):make;
@@ -204,8 +209,58 @@ function renderer({name,source,annotations,accessible},design,previous=false,pri
    (live?' tabindex="0" style="touch-action:none;cursor:grab;user-select:none"':'')+'><title>'+title+'</title>'+
    '<rect width="720" height="360" fill="'+api.bg+'"/><g stroke-linecap="round" stroke-linejoin="round" data-lab="'+name+'">'+body+'</g>'+
    (live?'<desc>'+(previous?'':'Alt-drag to pan. '+(design.interaction.zoom?'Wheel or pinch to zoom. ':'')+(['frenet','tangentPlane','level3'].includes(name)?'Drag the background to orbit. ':''))+'Drag the geometry. Space plays or pauses. Arrow keys step through time. Home resets.</desc><script><![CDATA['+program.replaceAll(']]>',']]]]><![CDATA[>')+']]></script>':'')+'</svg>';
-  return {svg,observations:frame.observations,id:'lab-'+name,title};
+  return finish({svg,observations:frame.observations,id:'lab-'+name,title});
  }
  return {moving:model.moving!==false,get loop(){return model.frame(0,{}).observations.loopCloses!==false},seconds:6,sample:t=>render('static-svg',t),render};
 }
 module.exports={parse,renderer};
+
+// Labs redraw their artwork during playback and orbit. Keep rings outside it
+// and use the same projected positions and hit radii as the geometry picker.
+function pointHints(ink){
+ const root=document.currentScript.ownerSVGElement;
+ const layer=document.createElementNS(root.namespaceURI,'g');
+ layer.setAttribute('data-point-hints','');
+ layer.setAttribute('pointer-events','none');
+ layer.setAttribute('aria-hidden','true');
+ layer.setAttribute('stroke',ink);
+ layer.setAttribute('fill','none');
+ root.append(layer);
+ let inside=false,held=null;
+ const points=()=>root.mathDiagram.snapshot().handles.filter(h=>h.at);
+ function refresh(){
+  const scale=root.viewBox.baseVal.width/720;
+  const list=inside||held?points():[];
+  const show=held?list.filter((h,i)=>i===held.index&&h.action===held.action):list;
+  while(layer.childElementCount>show.length)layer.lastChild.remove();
+  layer.setAttribute('opacity',held?'.92':'.22');
+  for(const [i,h] of show.entries()){
+   const ring=layer.children[i]||layer.appendChild(document.createElementNS(root.namespaceURI,'circle'));
+   ring.setAttribute('cx',h.at[0]);ring.setAttribute('cy',h.at[1]);
+   ring.setAttribute('r',9*scale);ring.setAttribute('stroke-width',2*scale);
+  }
+ }
+ const observer=new MutationObserver(refresh);
+ function visible(value){
+  inside=value;
+  if(inside||held)observer.observe(root,{attributes:true,attributeFilter:['data-phase','viewBox']});
+  else observer.disconnect();
+  refresh();
+ }
+ root.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')visible(true)});
+ root.addEventListener('pointerleave',()=>visible(false));
+ root.addEventListener('pointerdown',e=>{
+  if(!inside||held||e.button!==0||e.pointerType==='touch')return;
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse());
+  const list=points();
+  const index=root.getAttribute('data-gesture')==='orbit'?-1:
+   list.findIndex(h=>Math.hypot(p.x-h.at[0],p.y-h.at[1])<=h.hit);
+  held={id:e.pointerId,index,action:list[index]?.action};
+  refresh();
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(type,e=>{
+  if(held?.id!==e.pointerId)return;
+  held=null;
+  visible(type!=='pointercancel'&&root.contains(document.elementFromPoint(e.clientX,e.clientY)));
+ });
+}

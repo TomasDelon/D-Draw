@@ -78,7 +78,9 @@ function reviseRevision(previous,operations,session){
 }
 function reproduce(source,parent,id){
  const result=compile(source,parent);
- if(result.manifest.revisionId!==id&&['interactive-svg','inline-svg'].includes(result.manifest.artifact.format)){
+ if(result.manifest.revisionId!==id&&['interactive-svg','inline-svg','html'].includes(result.manifest.artifact.format)){
+  const priorCues=compile(source,parent,{generateDiagram:require('./generation.cjs').previousCues});
+  if(priorCues.manifest.revisionId===id)return priorCues;
   if(typeof source.input==='string'&&/[=(]/.test(source.input)){
    const full=compile(source,parent,{generateDiagram:require('./generation.cjs').fullDetail});
    if(full.manifest.revisionId===id)return full;

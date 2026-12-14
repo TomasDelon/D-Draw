@@ -60,7 +60,7 @@ function acceptDirect(input,options={}){
 function generateDiagram(input,options={}){
  return generateWith(input,options,generateDiagram);
 }
-function generateWith(input,options,generatePart,legacyOutput=false,priorBranches=false,previousCanvas=false,previousView=false,old=!!(legacyOutput||priorBranches||previousCanvas||previousView)){
+function generateWith(input,options,generatePart,legacyOutput=false,priorBranches=false,previousCanvas=false,previousView=false,old=!!(legacyOutput||priorBranches||previousCanvas||previousView),priorCues=false){
  const cut=isCut(input);
  const c=context(options,isDrawing(input));
  if(cut&&['compiled','auto'].includes(c.mode)){
@@ -85,7 +85,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
    const drawing=require('./drawing.cjs').expandDrawing(input,!!legacyOutput);
    if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
    const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(c.profile,c.theme,!legacyOutput),
-    source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme,classic:!!legacyOutput}),priorBranches||legacyOutput,previousCanvas,previousView,old);
+    source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme,classic:!!legacyOutput}),priorBranches||legacyOutput,previousCanvas,previousView,old,priorCues);
    if(renderer){
     if(!require('./formats.cjs').sectionFormats.includes(c.format))throw TypeError('This figure requires SVG');
     if(options.compress===true)throw TypeError('This figure does not support script compression');
@@ -105,7 +105,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
   }
   const {renderDiagram}=compiler();
   if(typeof input==='string'&&!registeredIds().has(input))throw RangeError('Unknown registered diagram: '+input);
-  const artifact=renderDiagram(input,{lockedTracks,priorBranches,previousCanvas,previousView,old,classic:!!legacyOutput,legacyOutput:legacyOutput===true,drawing:compact,profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
+  const artifact=renderDiagram(input,{lockedTracks,priorBranches,previousCanvas,previousView,old,priorCues,classic:!!legacyOutput,legacyOutput:legacyOutput===true,drawing:compact,profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
   return {...artifact,status:'ready',mode:'compiled',theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution};
  }catch(error){
   if(c.mode!=='auto'||!(error instanceof UnsupportedCapabilityError))throw error;
@@ -135,6 +135,7 @@ Object.defineProperty(module.exports,'priorBranches',{value:(input,options)=>gen
 Object.defineProperty(module.exports,'priorLayout',{value:(input,options)=>generateWith(input,options,generateDiagram,'layout')});
 Object.defineProperty(module.exports,'legacyOutput',{value:(input,options)=>generateWith(input,options,generateDiagram,true)});
 if(!isMainThread&&workerData?.generationPool)parentPort.on('message',({index,input,options})=>{try{parentPort.postMessage({index,result:generateDiagram(input,options)})}catch(e){parentPort.postMessage({index,error:e.message})}});
+Object.defineProperty(module.exports,'previousCues',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,true)});
 Object.defineProperty(module.exports,'fullDetail',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,'detail')});
 Object.defineProperty(module.exports,'previousGestures',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,true)});
 Object.defineProperty(module.exports,'previousView',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,true)});

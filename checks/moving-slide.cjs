@@ -4,7 +4,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require('../sdk/node_modules/playwright');
 const pack=path.resolve(process.argv[2]||'sdk');
 const sdk=require(pack);
-const out=path.resolve('output/rail');
+const out=path.resolve(process.argv[4]||'output/rail');
 fs.mkdirSync(out,{recursive:true});
 const source=fs.readFileSync(path.join(pack,'examples/verification/similar.dd'),'utf8').trim();
 const checks=require(path.join(pack,'examples/verification/similar.json'));
@@ -50,7 +50,17 @@ const modes=['static-svg','interactive-svg','animated-svg'];
     const old=previous.createRevision(input,{format,theme:'dark'});
     assert.ok(sdk.rebuildRevision(old.manifest).artifact===old.artifact);
    }
-   console.log('12 prior revisions reproduced');
+   for(const format of ['html','inline-svg','interactive-svg']){
+    const old=previous.createRevision(source,{format,theme:'dark'});
+    assert.equal(sdk.rebuildRevision(old.manifest).manifest.revisionId,old.manifest.revisionId);
+    if(format==='interactive-svg'){
+     const svg=previous.shareRevision(old.manifest,old.artifact);
+     await page.goto(pathToFileURL('sdk/output/studio/index.html').href);
+     const recovered=await page.evaluate(s=>window.dd.recover(s),svg);
+     assert.equal(recovered.revisionId,old.manifest.revisionId);
+    }
+   }
+   console.log('15 prior revisions reproduced including HTML, inline SVG and Studio recovery');
   }
  }finally{await browser.close()}
 })().catch(err=>{console.error(err.message.slice(0,200));process.exitCode=1});

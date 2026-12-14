@@ -11,7 +11,7 @@
     "test:diagnostics": "node test-diagnostics.cjs",
     "test:autonomy": "node benchmarks/ai-autonomy/test.cjs",
     "test:visual": "node test-audit-visual.cjs",
-    "test:browser": "node scripts/studio-build.cjs && node test-section-browser.cjs && node test-constraints-browser.cjs && node test-equations-browser.cjs && node test-drawing-segment-transform-browser.cjs && node test-moving-slide-browser.cjs && node test-tube-orbit.cjs && node test-viewport.cjs && node test-planar-size.cjs && node test-originals-browser.cjs && node test-gallery-browser.cjs && node test-cut-browser.cjs && node test-short-browser.cjs && python3 test-browser.py single && python3 test-browser.py matrix && python3 test-browser.py gestures",
+    "test:browser": "node scripts/studio-build.cjs && node test-section-browser.cjs && node test-constraints-browser.cjs && node test-equations-browser.cjs && node test-drawing-segment-transform-browser.cjs && node test-moving-slide-browser.cjs && node test-hover-cues.cjs && node test-tube-orbit.cjs && node test-viewport.cjs && node test-planar-size.cjs && node test-originals-browser.cjs && node test-gallery-browser.cjs && node test-cut-browser.cjs && node test-short-browser.cjs && python3 test-browser.py single && python3 test-browser.py matrix && python3 test-browser.py gestures",
     "test:portable": "node test-portable.cjs && python3 test-portable-browser.py matrix light && python3 test-portable-browser.py matrix dark && python3 test-portable-browser.py integration",
     "test:inline": "node test-inline.cjs && python3 test-inline-browser.py",
     "test:dual": "node test-dual.cjs && python3 test-dual-browser.py",

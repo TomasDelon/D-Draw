@@ -29,7 +29,7 @@ const dd=(()=>{
    return {...captureStudy(demo,params),observations:demo.observe(params)};
   };
  }
- function render(input,format,theme,phase=undefined,legacyOutput=false,priorBranches=false,previousCanvas=false,previousView=false,old=!!(previousView||previousCanvas||legacyOutput||priorBranches)){
+ function render(input,format,theme,phase=undefined,legacyOutput=false,priorBranches=false,previousCanvas=false,previousView=false,old=!!(previousView||previousCanvas||legacyOutput||priorBranches),priorCues=false){
   const authored=phase===undefined;phase??=0;
   if(!['static-svg','animated-svg','interactive-svg'].includes(format)||!['light','dark'].includes(theme))throw Error('Unknown output settings');
   const {design:current,priorFonts,programs}=data.themes[theme];
@@ -42,7 +42,7 @@ const dd=(()=>{
   const drawing=expandDrawing(input,!!legacyOutput);
   if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
   const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design,
-   source=>render(source,'static-svg',theme,0,legacyOutput),legacyOutput||priorBranches,previousCanvas,previousView,old);
+   source=>render(source,'static-svg',theme,0,legacyOutput),legacyOutput||priorBranches,previousCanvas,previousView,old,priorCues);
   if(renderer)return renderer.render(format,authored&&drawing.spec.kind==='lab'?undefined:phase);
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format!=='interactive-svg',true);
@@ -71,7 +71,7 @@ const dd=(()=>{
     suffix=end.replace(marker,()=>__load('sdk/path-lock.cjs').lockProgram(kind,drawing.tracks)+marker);
    }
    const script=format==='interactive-svg'?program+json(spec)+suffix:'';
-   svg=header+poster+'</g>'+(old?script:__load('sdk/viewport.cjs').controls(script,false))+'</svg>';
+   svg=header+poster+'</g>'+(old?script:__load('sdk/viewport.cjs').controls(script,false,priorCues))+'</svg>';
   }
   if(!previousView&&!legacyOutput&&!previousCanvas&&!priorBranches)svg=__load('sdk/drawing-document.cjs').fitPlanar(svg);
   return {svg,observations,id:spec.id,locked:!!drawing.locked,warnings:spec.warnings||[]};
@@ -126,6 +126,7 @@ const dd=(()=>{
   const matches=svg=>compressed?matchesCompressed(artifact,svg):svg===artifact;
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
+     !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,false,false,false,false,true).svg))&&
      !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,false,false,false,'detail').svg))&&
      !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,false,false,false,true).svg))&&
      !await matches(render(input,format,theme,0,false,false,false,true).svg)&&
