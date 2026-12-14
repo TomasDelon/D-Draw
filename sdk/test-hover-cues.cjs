@@ -54,7 +54,18 @@ const source=fs.readFileSync(path.join(__dirname,'examples/verification/similar.
     await page.mouse.move(x+8,y+5,{steps:4});
     assert.equal(await rings.count(),1);
     await page.mouse.up();assert.equal(await rings.count(),count);
+    const [u,v]=await center('[data-point-hints] circle:first-child');
+    await page.mouse.move(u,v);
+    await page.evaluate(()=>document.addEventListener('pointerdown',e=>window.testPointer=e.pointerId,{once:true,capture:true}));
+    await page.mouse.down();
+    await page.keyboard.press('Home');
+    assert.ok(await rings.count()<=1);
+    await page.evaluate(()=>document.documentElement.dispatchEvent(new PointerEvent('pointercancel',{pointerId:window.testPointer,bubbles:true})));
+    assert.equal(await rings.count(),0);
+    await page.mouse.up();
     await page.mouse.move(-5,-5);assert.equal(await rings.count(),0);
+    await page.mouse.move(24,width*.32);assert.equal(await rings.count(),count);
+    await page.mouse.move(-5,-5);
    }
    assert.deepEqual(errors,[]);await page.close();
    console.log(width,theme,'hover, exclusive drag, release, leave and disabled hover passed');

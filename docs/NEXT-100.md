@@ -9,7 +9,7 @@ The goal is a short mathematical description that produces a correct, attractive
 ## 1. P0 · Establish what still fails
 
 - [x] 001. Run the 69-entry scientific compatibility ledger at the current commit and record a reason for every partial or legacy result.
-- [ ] 002. Reproduce the ten most frequent mathematical failures from retired authoring trials and separate compiler defects from author mistakes.
+- [x] 002. Reproduce the ten most frequent mathematical failures from retired authoring trials and separate compiler defects from author mistakes.
 - [x] 003. Recheck figures previously cropped at 365 px in standalone SVG, image embeds and Studio.
 - [x] 004. Record representative sources for points, curves, sections, surfaces, tubes and animations with expected mathematical invariants.
 - [x] 005. Capture approved pre-handoff visual references for those families in both themes at identical scales.
@@ -17,33 +17,33 @@ The goal is a short mathematical description that produces a correct, attractive
 - [x] 007. Measure pointer-to-paint latency during the same full-detail orbit in HTML and SVG over five runs.
 - [x] 008. Inventory which figures expose real point handles, gesture regions, camera controls or no interaction.
 - [x] 009. Pin representative historical revisions and verify source recovery and exact reconstruction in the packaged SDK.
-- [ ] 010. Publish one local baseline report linking each failure to a runnable reproduction and its acceptance criterion.
+- [x] 010. Publish one local baseline report linking each failure to a runnable reproduction and its acceptance criterion.
 
 ## 2. P0 · Make interaction predictable and fast
 
 - [x] 011. Profile the slowest orbit and separate time spent projecting, sorting, updating SVG and painting.
 - [x] 012. Coalesce redundant pointer moves within a frame and prove the final released position is preserved.
 - [x] 013. Reuse unchanged geometry during camera motion and compare projected vertices with a fresh render.
-- [ ] 014. Verify that click, drag and release retain identical mesh density, strokes and labels.
-- [ ] 015. Check horizontal drag direction and continuous pole crossings on every 3D renderer, including views from below.
-- [ ] 016. Make orbit, pan and point drag mutually exclusive and test that camera gestures leave mathematical parameters unchanged.
+- [x] 014. Verify that click, drag and release retain identical mesh density, strokes and labels.
+- [x] 015. Check horizontal drag direction and continuous pole crossings on every 3D renderer, including views from below.
+- [x] 016. Make orbit, pan and point drag mutually exclusive and test that camera gestures leave mathematical parameters unchanged.
 - [x] 017. Verify wheel, pinch and keyboard zoom bounds across all interactive families, including linked views.
 - [x] 018. Test background double-click fit at extreme zoom and provide a reachable fit gesture when artwork fills the viewport.
-- [ ] 019. Extend subtle point cues to uncovered draggable controls and suppress all inactive cues during capture, cancellation and reset.
-- [ ] 020. Widen unnecessarily narrow example domains and verify every declared endpoint, including drags after zoom.
+- [x] 019. Extend subtle point cues to uncovered draggable controls and suppress all inactive cues during capture, cancellation and reset.
+- [x] 020. Widen unnecessarily narrow example domains and verify every declared endpoint, including drags after zoom.
 
 ## 3. P0 · Improve automatic composition
 
 - [x] 021. Measure actual math glyph bounds for italic letters, primes, subscripts and fractions in both themes.
-- [ ] 022. Score label rectangles against segments, arrowheads, circles and point markers using those bounds.
+- [x] 022. Score label rectangles against segments, arrowheads, circles and point markers using those bounds.
 - [x] 023. Check the four corners, edges and interior of independent drag domains for label collisions.
 - [x] 024. Add bounded joint samples for coupled controls and compare missed overlaps against a dense reference sweep.
-- [ ] 025. Keep a stable label position when viable and interpolate necessary changes without jumps during drag or playback.
+- [x] 025. Keep a stable label position when viable and interpolate necessary changes without jumps during drag or playback.
 - [x] 026. Keep rotating radius and chord labels attached through a full revolution without text outlines.
 - [x] 027. Detect coincident labels at tangencies and restore separate labels when the points split.
-- [ ] 028. Fit visible geometry, markers and labels at 320, 365, 720 and 1200 px while retaining equal axis scale.
-- [ ] 029. Verify sparse defaults for axes, ticks, values, function names and colors against approved mathematical references.
-- [ ] 030. Review narrow and wide exports in both themes and preserve a regression case for each corrected visual defect.
+- [x] 028. Fit visible geometry, markers and labels at 320, 365, 720 and 1200 px while retaining equal axis scale.
+- [x] 029. Verify sparse defaults for axes, ticks, values, function names and colors against approved mathematical references.
+- [x] 030. Review narrow and wide exports in both themes and preserve a regression case for each corrected visual defect.
 
 ## 4. P0 · Make the language easier for AI authors
 
@@ -55,7 +55,7 @@ The goal is a short mathematical description that produces a correct, attractive
 - [x] 036. Expose authored dependencies for named shapes and nested expressions without leaking generated helper IDs.
 - [x] 037. Support renaming one object and its references without changing comments or similarly named objects.
 - [x] 038. Allow a local edit to one nested expression while preserving unrelated source formatting and revision ancestry.
-- [ ] 039. Validate expansion limits before rendering and identify the expression responsible for exceeding a limit.
+- [x] 039. Validate expansion limits before rendering and identify the expression responsible for exceeding a limit.
 - [x] 040. Update the authoring skill and topic help with the shortest verified examples and execute every example from the package.
 
 ## 5. P1 · Generalize Euclidean constructions

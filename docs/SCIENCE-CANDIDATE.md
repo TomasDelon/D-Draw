@@ -2,7 +2,7 @@
 
 **Decision — keep the candidate available for evaluation. Keep the previous default.**
 
-Renderer snapshot `e21493a`. The current package retains its historical development version, so identify it by checksum. The local bundle is `output/100/D-Draw-Science.zip`. Its SHA-256 is `56f358e8d3810d8db3777d62aa7f39c0ce4ef563d38f974f18691883619deaa6`.
+Renderer snapshot `de355bd`. The current package retains its historical development version, so identify it by checksum. The local bundle is `output/100/D-Draw-Science.zip`. Its SHA-256 is `4c7de0aec0da13930f95349e01bc52db0767bff8b63aae46bb08961beeec1294`.
 
 ## Release evidence
 
@@ -65,7 +65,7 @@ The archive and source maps retain every failure. Terra delivered all 12 artifac
 
 Luna repeated the same six briefs with the new instructions. All twelve versions compiled on the first attempt. Run `node checks/trial100.cjs --retest`, `node checks/trial-gestures100.cjs --retest` and `node checks/edits100.cjs`. Mathematical assertions passed for 12/12 files. Sixteen gesture or playback checks passed on eight dynamic files at two widths. All six changes modified only the requested source arguments and retained output options and profile hashes. The original trial had nine verified pairs in twelve assignments. The repeat uses familiar briefs and cannot establish the expected success rate on unseen requests. Its visual quality has no separate independent grade.
 
-The subsequent CLI GIF change composites onto white before palette conversion. Use `transparent` after the width and frame rate to retain legacy binary transparency. The low-level encoder keeps its previous default. In `node checks/playback100.cjs output/100/build/package`, the maximum mean absolute error across sampled sphere frames fell from 7.21 to 0.913 RGB channel levels. The slider and sphere respectively decoded to 20 and 60 frames at exact 0.1 s intervals. Each loop seam changed less than the largest within-loop frame step. Chromium playback matched five independent source samples per figure within 0.044 levels. The candidate ZIP was rebuilt twice and checked after this change. The clean full suites predate the final guide and GIF adapter changes. Focused package, CLI, media and playback checks cover those changes.
+The subsequent CLI GIF change composites onto white before palette conversion. Use `transparent` after the width and frame rate to retain legacy binary transparency. The low-level encoder keeps its previous default. In `node checks/playback100.cjs output/100/build/package`, the maximum mean absolute error across sampled sphere frames fell from 7.21 to 0.913 RGB channel levels. The slider and sphere respectively decoded to 20 and 60 frames at exact 0.1 s intervals. Each loop seam changed less than the largest within-loop frame step. Chromium playback matched five independent source samples per figure within 0.044 levels. The candidate ZIP was rebuilt twice and checked after this change. The final clean suites include the guide and GIF adapter changes.
 
 `node checks/inventory100.cjs output/100/build/package` records sources, modes, detected handles and camera or gesture signals in output/100/controls.json. All 230 interactive studies responded to a wheel event, with 67 other studies defaulting to static or animated output. The inventory detects exposed controls and does not infer a valid mathematical edit from a pointer listener. `node checks/narrow100.cjs` rechecks the 19 retired candidate records flagged for cropping, clipping or 365 px rendering. All outer frames fit in direct SVG, an image embed and the Studio preview. This check cannot detect internal label collisions.
 
@@ -88,3 +88,41 @@ The subsequent CLI GIF change composites onto white before palette conversion. U
 - `node checks/seam100.cjs` paired all 24 seam edges and checked for continuous raster color across the seam from above at two strip widths in each theme. `node checks/branches100.cjs` checked square-root and logarithm continuations through both windings, endpoint holds and replay. Derived image points reject inverse edits in the gesture audit.
 - `node checks/ring100.cjs` compared the moving ring against the 2.0 package at 145 phases, including tangency, with 96 vertices per phase. The existing compact animation reduced 162,607 bytes to 18,385. Maximum displacement was below 0.0017 SVG units in Chromium, Firefox and WebKit. Composing the animated transforms explicitly avoids an identity matrix returned by Firefox at singular scale.
 - `node checks/references100.cjs <supplied-html>` extracts ten original inline drawings at 720 by 460 in both themes under output/100/references. The source HTML SHA-256 is recorded with the captures. These are comparison references only. The compiler does not load the supplied page.
+
+## Retired baseline and acceptance criteria
+
+Run `node checks/retired100.cjs output/100/build/package` with the local output/speed records. The check ranks the combined original and edit failures across both historical arms, breaking ties by ID. Each row has four failures. It reproduces a representative source from the candidate arm for each row. Passing this check confirms the baseline failures remain reproducible. It does not certify corrected drawings.
+
+| ID | Diagnosis | Requirement for a replacement |
+|---|---|---|
+| GC04 | An infinite-line foot was used for a finite segment. | Clamp the projected abscissa to [0,3] as the input moves from −3 to 5. |
+| GC06 | The chosen swing reverses halfway. | Follow the requested one-way arc, reach 150° at the end and show the angle. |
+| GC08 | The author intersected supporting lines. | Clip the vertical slice at 2.2 to the triangle, ending at 3.8 instead of 4.4. |
+| GC10 | The default motion returns to its start. | Reach abscissa 4 at the final phase and retain it. |
+| GC12 | Cylinder defaults describe a different extent. | Use the requested caps and suppress the section beyond them. |
+| GC14 | The author hard-coded a projected point. | Recompute F from the adjustable line and verify orthogonality. |
+| GC16 | A static chord stands in for a moving arm. | Synchronize the arm with the helix and winding. |
+| GC17 | Intersections extend beyond the cube. | Reject coordinates beyond finite edges and order the remaining polygon. |
+| GC19 | A literal angle replaces a hinge. | Rotate the face from 15° to 150° and recompute its dihedral. |
+| GC20 | Only the marker moves. | Rotate the actual plane and keep the marker incident throughout. |
+
+The evidence isolates modeling errors, motion defaults and gaps in direct expression. No row alone demonstrates a wrong evaluation of a valid declared construction.
+
+## Geometry checks on the rebuilt package
+
+- `node checks/detail100.cjs` compared pointer down, rotation and release across nine examples. Mesh edges, text and stroke widths stayed stable. The torus changed from 1,278 to 1,274 path moves because projected fill strips split at folds.
+- `node checks/fit100.cjs` tested the five bundled figures in light and dark at 320, 365, 720 and 1200 px. The visible geometry and text boxes stayed inside the initial viewport with equal axis scale. The check excludes hidden controls and definition nodes.
+- `node checks/sparse100.cjs` pins arrowheads, the blue curve and optional gold tangent in both palettes. The supplied tangent reference has a grid and a formula. The newer sparse default omits both and keeps symbolic annotations opt-in.
+- `node sdk/test-hover-cues.cjs output/100/build/package` exercises exclusive capture, Home and cancellation for the tangent plane with and without accessibility controls. The cancellation event uses the captured pointer ID. `node checks/navigation-targets.cjs output/100/build/package` covers pinch release, orbit, pan and edits after zoom.
+- Joint label scoring now accounts for glyph rectangle extents against strokes, circle boundaries, arrow tips and markers. Placement can differ from the unpublished preview. For exact recovery of those preview files, use output/100/preview/D-Draw-Science.zip with SHA-256 `56f358e8d3810d8db3777d62aa7f39c0ce4ef563d38f974f18691883619deaa6`. The previous default remains covered by the replay test.
+
+## Final interaction review at de355bd
+
+The clean Git export passed 208 root tests and all four SDK commands listed above, including the 316 paired Studio checks. The extra browser checks below used the rebuilt package. They describe the covered renderer families and examples. They cannot guarantee the quality of arbitrary future source programs.
+
+- `node checks/camera100.cjs` observes disposable copies during real pointer drags across eleven examples covering the original, surface, tube, section, spatial and lab camera implementations. Rightward motion decreased azimuth. Equal vertical steps crossed both poles without clamping, reversal or a change to the recorded non-camera parameters. This measures camera state. The independent mesh, seam and depth checks cover selected projected views.
+- `node checks/domains100.cjs` reached all 20 corners of the free-point domains for Tangents, Euler, Incircle, medians and similar after wheel zoom, plus both limits of the dependent slider. The wide examples allow a median outside either end of the base and a tangent contact to disappear inside the circle. The narrower Euler height range avoids poorly conditioned circumcenters. User-declared bounds remain authoritative.
+- `node checks/cues100.cjs` found hover elements for all 109 point-bearing studies identified by the inventory. Three further controls use an entire cutting plane. The focused hover test checks exclusivity and cancellation. The inventory establishes element presence only.
+- `sdk/test-short-browser.cjs` interrupts a label animation at its midpoint and checks that the next movement starts at the displayed position. The smart label suite checks stable offsets during slide, orbit and animated playback. These complement the joint rectangle and secant regressions above.
+- I reviewed the 20 captures from `checks/fit100.cjs` at 365 and 720 px in both themes. Euler and Tangents keep distinct labels at the starting view. Incircle retains its angle marker. Mirror has no transmitted ray. Series starts on its fundamental and shows a sampling warning. Its optional captions are small on narrow displays. Initial fit does not guarantee readability or clearance after arbitrary edits.
+- With the other suites stopped, five further runs of `node checks/orbit-speed.cjs` passed both limits in both formats. Medians ranged from 18.7 to 20.2 ms and p95 from 25.7 to 31.7 ms. Logs are in output/100/quiet-1.log through quiet-5.log. Keep the two earlier misses in the record. These measurements do not establish a sustained 60 fps.
