@@ -74,7 +74,9 @@ function buildPortable(entry,options,toolkit){
  const w=native?520:640,h=native?300:360,rows=snapshot.rows,extra=rows.length*(native?21:26)*(design?.typography.scale??1)+(rows.length?(native?12:15):0),total=h+extra;
  const title=escape(entry.title),metadata=native?'<metadata id="md-config">'+escape(JSON.stringify(config))+'</metadata>':'';
  const poster='<g id="md-poster"><rect width="'+w+'" height="'+total+'" fill="'+snapshot.palette.paper+'"/>'+artwork+formulaPoster(rows,w,h,snapshot.palette,(native?14:17)*(design?.typography.scale??1),design)+'</g>';
- const shell='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+w+' '+total+'" width="'+w+'" height="'+total+'" role="img" aria-label="'+title+'"><title>'+title+'</title>'+metadata+poster;
+ let shell='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+w+' '+total+'" width="'+w+'" height="'+total+'" role="img" aria-label="'+title+'"><title>'+title+'</title>'+metadata+poster;
+ if(options.drawing&&!native&&!options.previousView&&!options.classic&&!options.previousCanvas&&!options.priorBranches)
+  shell=require('./drawing-document.cjs').fitPlanar(shell);
  if(toolkit.sampler){
   const capture=vm.runInContext(`params=>{
    demo.validate(params);

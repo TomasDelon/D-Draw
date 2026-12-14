@@ -50,9 +50,9 @@ function strokeProfile(renderer,scale){
  }
  return {...renderer,render:(...a)=>style(renderer.render(...a)),sample:t=>style(renderer.sample(t))};
 }
-function figureRenderer(drawing,design,poster,previous=false,previousCanvas=false){
+function figureRenderer(drawing,design,poster,previous=false,previousCanvas=false,previousView=false){
  const priorHandles=previousCanvas==='handles';
- let renderer=familyRenderer(drawing,design,poster,previous,priorHandles||previousCanvas);
+ let renderer=familyRenderer(drawing,design,poster,previous,priorHandles||previousCanvas,previousView);
  if(!previous&&!previousCanvas&&['section','equation'].includes(drawing.spec.kind))
   renderer=require('./publication.cjs').projected(renderer,design);
  const {spec}=drawing;
@@ -61,13 +61,13 @@ function figureRenderer(drawing,design,poster,previous=false,previousCanvas=fals
  if(spec.kind==='gallery'&&!linked&&!spec.state.camera)return renderer;
  return {...renderer,render:(format,t)=>require('./navigation.cjs').attach(renderer.render(format,t),format,design.interaction.zoom,linked||spec.kind==='lab',previous,previousCanvas===true)};
 }
-function familyRenderer(drawing,design,poster,previous,priorHandles){
+function familyRenderer(drawing,design,poster,previous,priorHandles,previousView){
  const colors=design.palette[design.theme],zoom=design.interaction.zoom;
  const {spec}=drawing;
  switch(spec.kind){
   case 'lab':return require('./lab.cjs').renderer(spec,design,previous,priorHandles);
   case 'section':return strokeProfile(require('./section.cjs').renderer(spec,design.theme,zoom),drawing.classic?1:design.geometry.strokeScale);
-  case 'equation':return strokeProfile(require('./equation.cjs').renderer(spec,design.theme,zoom),drawing.classic?1:design.geometry.strokeScale);
+  case 'equation':return strokeProfile(require('./equation.cjs').renderer(spec,design.theme,zoom,previousView),drawing.classic?1:design.geometry.strokeScale);
   case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom,previous);
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
   case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic);

@@ -5,7 +5,7 @@ const draw=spatial();
 function parse(source){
  return {spec:{kind:'equation',state:draw.parse(source)},seconds:6};
 }
-function renderer({state},theme,zoom){
+function renderer({state},theme,zoom,previousOrbit){
  const id=state.geometry.kind;
  const moving=!state.geometry.objects||state.geometry.objects.some(o=>o.kind!=='point');
  let motion;
@@ -29,6 +29,8 @@ function renderer({state},theme,zoom){
    const factory=!objects?require('./equation-v1.cjs'):
     objects.some(o=>o.tubeRadius!==undefined)?spatial:require('./equation-v2.cjs');
    svg=require('./original-controls.cjs')(svg,{spatial:factory},{id,type:'spatial',labels:[]},state,theme,zoom,stable);
+   if(!previousOrbit&&objects?.length&&objects.every(o=>o.tubeRadius!==undefined))
+    svg=require('./tube-orbit.cjs')(svg);
   }
   return {svg,title:id,id,observations};
  }

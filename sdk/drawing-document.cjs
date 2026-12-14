@@ -26,3 +26,6 @@ function unpack(svg,sdkVersion){
 }
 module.exports={embed,unpack,fields,bytes,binary,maxBytes};
 module.exports.compressedBoot=payload=>`(async()=>{const r=document.documentElement;try{const bytes=Uint8Array.from(atob('${payload}'),c=>c.charCodeAt(0)),src=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();const s=document.createElementNS(r.namespaceURI,'script');s.textContent=src;r.appendChild(s);s.remove()}catch(e){r.setAttribute('data-md-error',String(e.message||e));console.error(e)}})();`;
+// Preserve intrinsic dimensions for embedding and print. In a narrow host,
+// scale the standalone planar document using its original viewBox ratio.
+module.exports.fitPlanar=svg=>svg.replace(/^<svg /,'<svg style="max-width:100%;height:auto" ');
