@@ -2,6 +2,34 @@
 
 **Current handoff** — Tomás approved [Geometry A](report.md) and authorized all of B. [B is ready for bundled review](report-b.md). After approval, begin [11](issues/11-motion.md). No new release is approved. The [specification](spec.md) defines the product and the [research note](research.md) identifies current discrepancies. This plan expands the [geometry direction](../../docs/GEOMETRY-FIRST.md) and carries the [beta plan](../beta/plan.md) forward.
 
+## Execution order after the orbit correction
+
+Use this sequence for scheduling. The ticket tables below define scope and dependencies. A was approved at `1d09cfe`. B remains open at `19ea184`. The [B evidence](report-b.md) and [interaction checks](interaction-b.md) distinguish export coverage from actual manipulation. The last correction made near-side motion follow horizontal drags. Do not equate 32 successful zoom checks with 32 fully verified experiments.
+
+### Next assignment within B
+
+Start with the saddle and helix. The current picker in `sdk/lab.cjs` identifies the point by the circle radius. Change marker styling in a test and show that dragging still selects the same mathematical point. Give the renderer an explicit handle identity, writable parameter, permitted domain and branch rule. Keep author syntax unchanged for unambiguous cases. Use the existing signed sphere inverse to test ambiguity. See the [language study](interaction-language.md) before extending syntax.
+
+Apply the same checks to all 32 review studies. For each visible point, plane or vector, record which input it edits or why it is derived. Exercise each distinct allowed gesture and a rejected gesture after zooming. Verify that orbit preserves the mathematical state, that a drag updates dependents and that Home restores the source state. Retest the original six briefs and their variations at 365 and 720 pixels in both themes. Inspect the critical frames for depth errors, sudden label motion and clipping. Fix failures, preserve prior revisions and present the six results together for B review.
+
+### Delivery batches
+
+Each row finishes with runnable evidence. Only the ends of B, C and D call for a product decision. Within C, start independent work as soon as its listed prerequisites pass. Keep one integration owner. Use Sol or Terra for independent authoring and review.
+
+| Batch | Tickets | Evidence required to finish |
+| --- | --- | --- |
+| A · Geometry, approved | 01 02 18 03 04 19 20 05 06 21 | Retain the [geometry regressions](report.md) throughout later work. |
+| B · Experiments and interaction, open | 07 08 09 10 22 23 24 25 26 27 28 29 30 31 32 | Deliver the interaction audit above, six working demonstrations and their limits. Decide whether the interaction standard is met. |
+| C1 · AI editing | 13 42 41 43 45 | Recover a drawing, inspect its dependencies, edit one relationship, undo, reuse it and show a failing mathematical assertion. Compare source-only and embedded edits. |
+| C2 · Motion and export | 11 12 33 34 35 | Move a plane independently of the camera, construct a proof in stages and trace a locus. Check a still, interactive SVG, script-free SVG and decoded GIF against samples. |
+| C3 · Visual quality and access | 36 37 38 39 40 44 | Link a detail view, select a legible camera, typeset requested symbols, reuse a style, test keyboard and touch, then detect and repair a clipped example. |
+| C4 · Compatibility and cost | 14 15 16 17 | Classify every original family as reproduced, partial or legacy. Measure latency, bytes and edit cost. Teach the packaged skill with unfamiliar public examples. |
+| C5 · Transfer and candidate freeze | 46 | Sol and Terra attempt fresh combinations without example lookup. Repair general failures and repeat on new material. Review the candidate and decide whether to freeze it. |
+| D1 · Independent qualification | 47 | Compare against 2.0 on the reserved 40 core and 20 transfer briefs. Score mathematics, behavior, appearance, rendering and follow-up edits separately. |
+| D2 · Local adoption | 48 | Deliver a verified offline package, known failures, hashes and rollback. Decide whether to adopt or retain 2.0. Publication remains separate. |
+
+Run C1 and C2 together after B approval. For each, use the same inclined sphere and a second unrelated construction before adding an abstraction. Begin compatibility measurements early and repeat them on the frozen build. Keep the reserved briefs sealed until D1. Use the thresholds and failure rule in [Acceptance and measurement](#acceptance-and-measurement).
+
 ## Product direction
 
 An author describes relationships once. The result can act as a diagram, a constrained experiment, a sequence of proof steps or an animation. Another author can ask which quantity controls a feature, change that quantity, and check the consequences. The [six demonstration briefs](challenges.md) define how to tell whether this works on genuinely different problems.
