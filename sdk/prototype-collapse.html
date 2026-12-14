@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Prototype · Inverse at collapse</title>
+<style>body{font:18px system-ui;margin:6% auto;max-width:620px;background:#101010;color:#ddd}button{color:#ddd;background:#183650;border:0;padding:12px;margin:6px;cursor:pointer}output{display:block;color:#9bdafe;margin:30px 0}</style>
+<h1>What survives a collapse?</h1><p>Change the second scale of a diagonal map. Can moving the image still determine a unique input?</p><output></output><section></section>
+<h2>Walkthroughs</h2><nav></nav><p id="hint"></p><footer></footer>
+<script>
+let t,y,actions=['Reset','Collapse','Reverse','Raise image','Restore'],scenarios=[
+['Invertible','Moving the image updates the input.',3,2,3],['Singular','Try moving the image at zero scale. The input must stay fixed.',1,3,4],['Orientation','A reflection reverses the sign of area.',2,3,4]];
+function press(i){
+ if(!i)t=y=1;if(i===1)t=0;if(i===2)t=-1;if(i===3&&t)y+=1/t;if(i===4)t=1;
+ document.querySelector('output').innerText='Input (1, '+y+')    Image (1, '+t*y+')    Signed area '+t+'    '+(t?'Unique inverse':'Inverse locked');
+}
+function button(parent,text,action){let b=document.createElement('button');b.innerText=text;b.onclick=action;document.querySelector(parent).append(b)}
+actions.forEach((s,i)=>button('section',s,()=>press(i)));
+scenarios.forEach(([s,h,...steps])=>button('nav',s,()=>{press(0);document.querySelector('#hint').innerText=h;document.querySelector('footer').replaceChildren();steps.forEach(i=>button('footer',actions[i],()=>press(i)))}));press(0)
+</script>
