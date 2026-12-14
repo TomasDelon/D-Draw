@@ -57,6 +57,9 @@ function diagnoseDrawing(source) {
     const message = error.message;
     const lineMatch = /^Drawing line (\d+): (.*)$/.exec(message);
     const detail = lineMatch ? lineMatch[2] : message;
+    if (source.length>8192 && /8192 characters/.test(detail)) {
+      return {code:'EXPANSION_LIMIT',message:detail,line:source.slice(0,8192).split(/\n/).length,span:{start:8192,end:source.length}};
+    }
     const lines = source.split(/\r?\n/);
     const line = lineMatch ? Number(lineMatch[1]) : null;
     let lineStart = 0;
@@ -71,15 +74,16 @@ function diagnoseDrawing(source) {
       if (raw.trim()) statements.push({text:raw.trim(), start:lineStart + position + leading});
       position += raw.length + 1;
     }
-    // Locate the failing statement by compiling each original prefix. This is
-    // only reliable when source lines have not been rewritten by definitions.
-    let statement;
-    if (!/(?:^|[;\n])\s*(?:def|use|end)\s*\(/.test(source)) {
+    // Definitions retain the caller's line. Replaying a prefix through
+    // each complete statement identifies which use exceeded the limit.
+    function failingStatement() {
       for (const item of statements) {
-        try { expandDrawing(source.slice(0, item.start + item.text.length)); }
-        catch (e) { if (e.message === message) { statement = item; break; } }
+        try { expandDrawing(source.slice(0,item.start+item.text.length)); }
+        catch (e) { if (e.message===message) return item; }
       }
     }
+    const definitions=/(?:^|[;\n])\s*(?:def|use|end)\s*\(/.test(source);
+    const statement=definitions ? undefined : failingStatement();
     const result = {code:'DRAWING_ERROR', message:detail, line, span:null};
     const tokenSpan = token => {
       if (!statement) return null;
@@ -148,7 +152,8 @@ function diagnoseDrawing(source) {
         }
       } else if (/^(?:Too many statements|Too many points after expansion|Use at most eight nested point expressions|Expansion limit of 128 statements exceeded|Expanded source exceeds 8192 characters|Definition source exceeds 8192 characters|Drawing source must be at most 8192 characters)$/.test(detail)) {
         result.code = 'EXPANSION_LIMIT';
-        if (statement) result.span = {start:statement.start,end:statement.start+statement.text.length};
+        const item=definitions ? failingStatement() : statement;
+        if (item) result.span={start:item.start,end:item.start+item.text.length};
       }
     }
     return result;

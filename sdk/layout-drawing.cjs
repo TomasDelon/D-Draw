@@ -87,13 +87,19 @@ function layout(drawing,names,fit,autoView,classic,diagonals=false,rangeLabels=f
  const choices=rangeLabels||diagonals||circles.length?{...directions,upperLeft:[-1,1],upperRight:[1,1],lowerLeft:[-1,-1],lowerRight:[1,-1]}:directions;
  const visible=spec.points.filter(p=>p.visible!==false);
  const fixed=visible.filter(p=>p.label&&(!names.has(p.id)||p.labelSide));
+ // Chromium reference boxes for single italic capitals reach 14 by 21.
+ // Keep the joint policy deterministic in CLI builds without a font engine.
+ const joint=rangeLabels==='joint';
+ const halfWidth=text=>[...text].reduce((w,c)=>w+(/[MW]/.test(c)?8:/[A-Z]/.test(c)?7:5),0);
  const place=(p,side)=>{
   const dir=choices[side]||directions.above;
-  return {id:p.id,dx:Math.max(15,9+6*p.label.length)*dir[0]/scale,dy:15*dir[1]/scale,length:p.label.length};
+  return {id:p.id,dx:Math.max(15,9+6*p.label.length)*dir[0]/scale,dy:15*dir[1]/scale,half:joint?halfWidth(p.label):6*p.label.length};
  };
  const labels=fixed.map(q=>place(q,q.labelSide));
  for(const p of visible){
   if(!names.has(p.id)||p.labelSide)continue;
+  const w=joint?halfWidth(p.label):6*p.label.length,h=joint?10.5:9;
+  const markerGap=(a,b,q)=>Math.hypot(Math.max(0,Math.abs(a-q[0])*scale-w),Math.max(0,Math.abs(b-q[1])*scale-h));
   let best=Infinity;
   for(const side of Object.keys(choices)){
    // Prefer the closer cardinal position when it already clears all marks.
@@ -106,19 +112,19 @@ function layout(drawing,names,fit,autoView,classic,diagonals=false,rangeLabels=f
     const a=frame[p.id][0]+candidate.dx,b=frame[p.id][1]+candidate.dy;
     const dx=Math.abs(a-(x[0]+x[1])/2)*scale;
     const dy=Math.abs(b-(y[0]+y[1])/2)*scale;
-    if(dx+6*p.label.length>316||dy+12>178)score+=1e6;
+    if(dx+w>316||dy+12>178)score+=1e6;
     for(const edge of lines){
      const from=frame[edge[0]],to=frame[edge[1]];
      if(!from||!to)continue;
      const gap=scale*clearance(a,b,from,to,edge[2],scale);
      score+=Math.max(0,10-gap);
-     if(rangeLabels==='joint'){
+     if(joint){
       // Project the padded glyph box onto the segment normal.
       const ex=to[0]-from[0],ey=to[1]-from[1],length=Math.hypot(ex,ey);
-      const reach=length?(Math.abs(ey)*6*p.label.length+Math.abs(ex)*9)/length:9;
+      const reach=length?(Math.abs(ey)*w+Math.abs(ex)*h)/length:9;
       const d=scale*clearance(a,b,from,to,edge[2],0);
       score+=Math.max(0,reach+3-d)*3;
-      if(edge[3]&&Math.hypot(a-to[0],b-to[1])*scale<16)score+=20;
+      if(edge[3]&&markerGap(a,b,to)<9)score+=20;
      }
     }
     for(const circle of circles){
@@ -129,15 +135,22 @@ function layout(drawing,names,fit,autoView,classic,diagonals=false,rangeLabels=f
      const radius=circle.radius??Math.hypot(rim[0]-center[0],rim[1]-center[1]);
      const gap=scale*Math.abs(Math.hypot(a-center[0],b-center[1])-radius);
      score+=Math.max(0,12-gap);
+     if(joint){
+      // A circle crosses the label when its radius lies between the
+      // rectangle's nearest and farthest distances from the center.
+      const far=Math.hypot(Math.abs(a-center[0])*scale+w,Math.abs(b-center[1])*scale+h);
+      if(radius*scale>=markerGap(a,b,center)-2&&radius*scale<=far+2)score+=45;
+     }
     }
     for(const q of visible)if(q!==p&&frame[q.id]){
      const pos=frame[q.id],distance=scale*Math.hypot(pos[0]-a,pos[1]-b);
+     if(joint&&markerGap(a,b,pos)<5)score+=40;
      score+=Math.max(0,16-distance)+1/(1+distance);
     }
     for(const q of labels){
      if(!frame[q.id])continue;
      const u=frame[q.id][0]+q.dx,v=frame[q.id][1]+q.dy;
-     if(Math.abs(a-u)*scale<6*(p.label.length+q.length)+4&&Math.abs(b-v)*scale<16)score+=50;
+     if(Math.abs(a-u)*scale<w+q.half+4&&Math.abs(b-v)*scale<(joint?22:16))score+=50;
     }
    }
    score=Math.round(score*1e6);
