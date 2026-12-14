@@ -2,10 +2,6 @@
 // construction. Only the camera and painter order change during orbit.
 function tubeOrbit(layer,build,geometry,camera,shade){
  const {mesh,frame}=build(geometry);
- // The preview samples the same transported rings at every second vertex.
- // Both resolutions share the original bounding sphere and camera target.
- const low=new mesh.constructor();
- for(const {fn,o} of mesh.sources)low.addSurface(fn,{...o,nu:o.nu/2,nv:o.nv/2});
  function prepare(model){
   const vertices=new Map();
   function vertex(p){
@@ -38,27 +34,22 @@ function tubeOrbit(layer,build,geometry,camera,shade){
    }
   };
  }
- const full=prepare(mesh),preview=prepare(low);
- let paths,extra;
- function bind(){
-  if(layer.querySelector('[data-mesh]'))return false;
-  paths=Array.from(layer.querySelectorAll('path'));
-  if(paths.length!==mesh.faces.length){paths=null;return false}
-  // A single visibility change hides the unused paths for the whole drag.
-  extra=document.createElementNS(layer.namespaceURI,'g');
-  for(let i=low.faces.length;i<paths.length;i++)extra.append(paths[i]);
-  layer.append(extra);
-  return true;
- }
- bind();
- return (state,moving)=>{
+ const full=prepare(mesh);
+ let paths,last;
+ return state=>{
   if(state.material!=='shaded'){
-   paths=extra=null;
+   paths=last=null;
    return false;
   }
-  if(!paths&&!bind())return false;
-  extra.setAttribute('display',moving?'none':'inline');
-  (moving?preview:full)(paths,state);
+  if(!paths){
+   if(layer.querySelector('[data-mesh]'))return false;
+   paths=Array.from(layer.querySelectorAll('path'));
+   if(paths.length!==mesh.faces.length){paths=null;return false}
+  }
+  const {azimuth,elevation}=state.camera;
+  if(last&&last.azimuth===azimuth&&last.elevation===elevation&&last.zoom===state.zoom)return true;
+  full(paths,state);
+  last={azimuth,elevation,zoom:state.zoom};
   layer.setAttribute('data-material-mode',state.material);
   return true;
  };
@@ -74,6 +65,6 @@ module.exports=function accelerate(program){
  insert('return draw;', 'draw.prepare=(layer,geometry)=>('+tubeOrbit+')(layer,build,geometry,__load("engine/src/geometry3d.js").camera,__load("engine/src/geometry3d.js").shade);');
  insert('exports.camera = camera;', 'exports.shade=(f,sign)=>tone(f.palette,0.5+0.82*Math.max(0,sign*dot(f.normal,light)));');
  insert('function paint(){','const update=render.prepare(root.querySelector("[data-original]"),initial.geometry);');
- insert('const xml=stable(render(', 'if(update(state,!!drag))return;');
+ insert('const xml=stable(render(', 'if(update(state))return;');
  return program;
 };

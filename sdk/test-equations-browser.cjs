@@ -34,7 +34,7 @@ const {readStudy}=require('./studies.cjs');
    assert.ok(initial===await state(),key+' reset');
    if(['latitude','torus','twisted-band','viviani'].includes(key)){
     const bounds=()=>page.evaluate(()=>{
-     const {x,y,width,height}=document.querySelector('[data-original]').getBBox();
+     const {x,y,width,height}=document.querySelector('[data-original]').getBoundingClientRect();
      return [x,y,width,height];
     });
     const first=await bounds();

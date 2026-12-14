@@ -29,7 +29,7 @@ const dd=(()=>{
    return {...captureStudy(demo,params),observations:demo.observe(params)};
   };
  }
- function render(input,format,theme,phase=undefined,legacyOutput=false,priorBranches=false,previousCanvas=false,previousView=false){
+ function render(input,format,theme,phase=undefined,legacyOutput=false,priorBranches=false,previousCanvas=false,previousView=false,old=!!(previousView||previousCanvas||legacyOutput||priorBranches)){
   const authored=phase===undefined;phase??=0;
   if(!['static-svg','animated-svg','interactive-svg'].includes(format)||!['light','dark'].includes(theme))throw Error('Unknown output settings');
   const {design:current,priorFonts,programs}=data.themes[theme];
@@ -37,12 +37,12 @@ const dd=(()=>{
   if(family.compactCut(input)){
    const {cut,observations}=sectionAt(input,phase);
    const result=cutSVG(cut,{format,theme,profile:design});
-   return {...(__load('sdk/navigation.cjs').attach(result,format,design.interaction.zoom,false,legacyOutput||priorBranches,previousCanvas)),observations};
+   return {...(__load('sdk/navigation.cjs').attach(result,format,design.interaction.zoom,false,legacyOutput||priorBranches,previousCanvas,old)),observations};
   }
   const drawing=expandDrawing(input,!!legacyOutput);
   if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
   const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design,
-   source=>render(source,'static-svg',theme,0,legacyOutput),legacyOutput||priorBranches,previousCanvas,previousView);
+   source=>render(source,'static-svg',theme,0,legacyOutput),legacyOutput||priorBranches,previousCanvas,previousView,old);
   if(renderer)return renderer.render(format,authored&&drawing.spec.kind==='lab'?undefined:phase);
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format!=='interactive-svg',true);
@@ -71,7 +71,7 @@ const dd=(()=>{
     suffix=end.replace(marker,()=>__load('sdk/path-lock.cjs').lockProgram(kind,drawing.tracks)+marker);
    }
    const script=format==='interactive-svg'?program+json(spec)+suffix:'';
-   svg=header+poster+'</g>'+script+'</svg>';
+   svg=header+poster+'</g>'+(old?script:__load('sdk/viewport.cjs').controls(script,false))+'</svg>';
   }
   if(!previousView&&!legacyOutput&&!previousCanvas&&!priorBranches)svg=__load('sdk/drawing-document.cjs').fitPlanar(svg);
   return {svg,observations,id:spec.id,locked:!!drawing.locked,warnings:spec.warnings||[]};
@@ -126,6 +126,7 @@ const dd=(()=>{
   const matches=svg=>compressed?matchesCompressed(artifact,svg):svg===artifact;
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
+     !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,false,false,false,true).svg))&&
      !await matches(render(input,format,theme,0,false,false,false,true).svg)&&
      !(format==='interactive-svg'&&__load('sdk/lab.cjs').parse(input)&&await matches(render(input,format,theme,0,false,false,'handles').svg))&&
      !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,false,true).svg))&&

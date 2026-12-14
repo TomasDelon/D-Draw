@@ -21,7 +21,7 @@ function interactiveTemplate(source,profile){
  const {kind,...data}=input;
  const normalized=({projection:validateProjection,curve:validateCurveStudy,construction:validateConstruction})[kind](data,profile);
  stabilizeSamples(normalized);
- const {svg}=renderDiagram(input,{profile,format:'interactive-svg',compress:false,drawing:true});
+ const {svg}=renderDiagram(input,{profile,format:'interactive-svg',compress:false,drawing:true,old:true});
  const parts=svg.slice(svg.indexOf('<style>'),-6).split(json(normalized));
  if(parts.length!==2)throw Error('Missing unique compiled study data slot for '+source);
  return parts;

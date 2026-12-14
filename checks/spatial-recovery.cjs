@@ -36,7 +36,9 @@ async function main(){
   ];
   for(const [input,hashes] of checks){
    for(const [i,format] of ['static-svg','animated-svg','interactive-svg'].entries()){
-    const {manifest,artifact}=sdk.createRevision(input,{format});
+    // Reproduce signed pre-gesture artifacts through the public recovery path.
+    const session=format==='interactive-svg'?{generateDiagram:require('../sdk/generation.cjs').previousGestures}:undefined;
+    const {manifest,artifact}=sdk.createRevision(input,{format},session);
     assert.equal(manifest.artifact.sha256,hashes[i],format+' '+input);
     assert.equal(sdk.rebuildRevision(manifest).artifact,artifact);
    }

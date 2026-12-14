@@ -35,8 +35,10 @@ async function main(){
    const below=await state();
    assert.equal(below[0],poster[0]);
    assert.ok(below[1]>0);
+   const width=()=>page.evaluate(()=>document.documentElement.viewBox.baseVal.width);
+   const before=await width();
    await page.keyboard.press('+');
-   assert.equal(await page.locator('g').first().getAttribute('transform'),'scale(1.2)');
+   assert.ok(Math.abs(before/await width()-1.2)<1e-6);
    await page.keyboard.press('Home');
    assert.deepEqual(await state(),poster);
    await page.keyboard.press('ArrowUp');

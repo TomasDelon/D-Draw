@@ -1,6 +1,6 @@
 // Serialized after a figure's controls. Camera gestures must never reach the
 // construction as parameter edits. Existing pickers use the inverse screen CTM.
-function navigate(zoom,keys){
+function navigate(zoom,flat,isBackground){
  const root=document.currentScript.ownerSVGElement;
  const initial=root.getAttribute('viewBox'),box=root.viewBox.baseVal;
  const width=box.width,height=box.height;
@@ -13,11 +13,16 @@ function navigate(zoom,keys){
   root.setAttribute('viewBox',[x,y,w,height*w/width].join(' '));
  }
  function scale(anchor,factor){
-  const w=Math.min(width*2,Math.max(width/8,box.width/factor));
+  const w=Math.min(width*2,Math.max(width/4,box.width/factor));
   camera(anchor.x+(box.x-anchor.x)*w/box.width,anchor.y+(box.y-anchor.y)*w/box.width,w);
  }
  function consume(e){e.stopImmediatePropagation();e.preventDefault()}
  function listen(type,handler){root.addEventListener(type,handler,{capture:true,passive:false})}
+ listen('dblclick',e=>{
+  if(e.button!==0||!isBackground(root,e))return;
+  consume(e);
+  root.setAttribute('viewBox',initial);
+ });
  listen('wheel',e=>{
   if(!zoom||points.size||pan)return;
   consume(e);
@@ -25,10 +30,10 @@ function navigate(zoom,keys){
  });
  listen('keydown',e=>{
   if(e.key==='Home'){root.setAttribute('viewBox',initial);return}
-  if(keys&&zoom&&['+','=','-'].includes(e.key)){
+  if(zoom&&['+','=','-'].includes(e.key)){
    consume(e);scale({x:box.x+box.width/2,y:box.y+box.height/2},e.key==='-'?1/1.2:1.2);
   }
-  if(e.altKey&&e.key.startsWith('Arrow')){
+  if((flat||e.altKey)&&e.key.startsWith('Arrow')){
    consume(e);
    camera(box.x+box.width*.08*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),
     box.y+box.height*.08*((e.key==='ArrowDown')-(e.key==='ArrowUp')),box.width);
@@ -42,7 +47,14 @@ function navigate(zoom,keys){
  listen('pointerdown',e=>{
   if(e.pointerType==='touch'){
    points.set(e.pointerId,e);
-   if(points.size===1)return;
+   if(points.size===1){
+    if(flat){
+     root.setPointerCapture(e.pointerId);
+     pan={id:e.pointerId,anchor:here(e)};
+    }
+    return;
+   }
+   pan=null;
    consume(e);
    root.setPointerCapture(e.pointerId);
    if(points.size===2){
@@ -52,7 +64,7 @@ function navigate(zoom,keys){
     const p=pair();
     pinch={anchor:here(p),distance:p.distance,w:box.width};
    }
-  }else if(e.button===1||e.altKey&&e.button===0){
+  }else if(e.button===1||(flat||e.altKey)&&e.button===0){
    consume(e);root.focus();root.setPointerCapture(e.pointerId);
    pan={id:e.pointerId,anchor:here(e)};
   }
@@ -94,11 +106,20 @@ function previousOrbit(svg){
   .replaceAll("?? -0.57) - (x - start.x) / 115","?? -0.57) + (x - start.x) / 115")
   .replaceAll("?? -.66) - (x - start.x) / 95","?? -.66) + (x - start.x) / 95");
 }
-function attach(result,format,zoom,keys=false,previous=false,previousCanvas=false){
+function attach(result,format,zoom,keys=false,previous=false,previousCanvas=false,old=false,flat=false){
  if(format!=='interactive-svg')return result;
  if(previous||previousCanvas)result={...result,svg:previousOrbit(result.svg)};
  if(previous)return result;
- const program=';('+navigate+')('+!!zoom+','+keys+');';
+ const legacy=old||previousCanvas;
+ // Flat originals have no handles. The shared viewport owns ordinary pan.
+ if(flat){
+  const at=result.svg.indexOf('<script>');
+  if(at<0)throw Error('Missing original controls');
+  result={...result,svg:result.svg.slice(0,at)+'</svg>'};
+ }
+ const program=legacy?';('+require('./navigation-v1.cjs')+')('+!!zoom+','+keys+');':
+  ';('+navigate+')('+!!zoom+','+flat+','+require('./viewport.cjs').background+');';
+ if(!legacy)result={...result,svg:result.svg.replace('moving:!!drag','moving:false')};
  return {...result,svg:result.svg.replace(/<\/svg>$/,()=>'<script><![CDATA['+program+']]></script></svg>')};
 }
 module.exports={attach};

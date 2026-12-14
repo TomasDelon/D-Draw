@@ -51,7 +51,7 @@ async function run(){
   assert.ok(hit);
   await drag(...hit,0,85);
   assert.notEqual(await state(),start);
-  const radius=()=>page.locator('circle').first().getAttribute('r');
+  const radius=()=>page.locator('circle').first().evaluate(c=>c.getBoundingClientRect().width);
   const r=await radius();
   await page.keyboard.press('=');
   assert.ok(+await radius()>+r);

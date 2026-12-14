@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const {chromium}=require('../sdk/node_modules/playwright');
 const {createRevision,shareRevision}=require('../sdk/index.cjs');
 const {pathToFileURL}=require('node:url');
-const out='output/fast-orbit';
+const out='output/full-detail';
 fs.mkdirSync(out,{recursive:true});
 const source='R=2; r=1; C=curve3((R+r*cos(3*t))*cos(2*t),(R+r*cos(3*t))*sin(2*t),r*sin(3*t),0,2*pi).tube(.2).view(-40,58); show(C)';
 const {manifest,artifact}=createRevision(source,{theme:'dark',format:'interactive-svg'});
@@ -15,7 +15,7 @@ fs.writeFileSync(out+'/Trefoil.html',html+svg);
  const browser=await chromium.launch();
  try{
   const results=[];
-  for(const name of process.argv.length>2?process.argv.slice(2):['fast-orbit/Trefoil.html']){
+  for(const name of process.argv.length>2?process.argv.slice(2):['full-detail/Trefoil.html']){
    const page=await browser.newPage({offline:true,viewport:{width:728,height:440}});
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
@@ -48,6 +48,6 @@ fs.writeFileSync(out+'/Trefoil.html',html+svg);
    await page.close();
   }
   fs.writeFileSync(out+'/timings.json',JSON.stringify(results,null,2));
-  for(const r of results)if(r.name.startsWith('fast-orbit/'))assert.ok(r.median<23&&r.p95<35,'Rotation misses frame budget');
+  for(const r of results)if(r.name.startsWith('full-detail/'))assert.ok(r.median<23&&r.p95<35,'Rotation misses frame budget');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

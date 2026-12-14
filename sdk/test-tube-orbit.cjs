@@ -34,8 +34,9 @@ function render(input,format){
    await check(source);
    await page.mouse.move(160,230);await page.mouse.down();
    await page.mouse.move(233,95,{steps:5});await settle();
-   await page.mouse.up();
    const a=-40-73/110*180/Math.PI,b=58-135/105*180/Math.PI;
+   await check(source.replace('-40,58',a+','+b));
+   await page.mouse.up();
    await check(source.replace('-40,58',a+','+b));
    await page.keyboard.press('Home');await check(source);
    for(let i=0;i<3;i++){await page.keyboard.press('m');await settle()}
