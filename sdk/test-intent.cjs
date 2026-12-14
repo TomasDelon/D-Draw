@@ -56,6 +56,20 @@ assert.throws(()=>editDrawing(added,add),{code:'INTENT_CONFLICT'});
 assert.throws(()=>editDrawing(median,{...replace,sourceHash:inspectDrawing(revisedMedian).sourceHash}),{code:'INTENT_STALE'});
 assert.throws(()=>editDrawing(median,{...replace,parents:['C','A','A']}),{code:'INTENT_INVALID_SOURCE'});
 
+const nested='A=(0,0); B=(4,0); C=(0,4); D=mid( mid(A,B) , C ).above # A stays\nsegment(D,A)';
+const nestedEdit={op:'replace-nested',target:'D',path:[0],expression:'foot(C,A,B)'};
+const nestedResult=editDrawing(nested,nestedEdit);
+assert.equal(nestedResult,nested.replace('mid(A,B) ,','foot(C,A,B) ,'));
+assert.deepEqual(detail(nestedResult,'D').parents,['C','A','B']);
+assert.throws(()=>editDrawing(nested,{...nestedEdit,path:[1,0]}),{code:'INTENT_EDIT'});
+const renamed=editDrawing(nested,{op:'rename',target:'A',id:'Anchor'});
+assert.equal(renamed,'Anchor=(0,0); B=(4,0); C=(0,4); D=mid( mid(Anchor,B) , C ).above # A stays\nsegment(D,Anchor)');
+assert.throws(()=>editDrawing(nested,{op:'rename',target:'A',id:'B'}),{code:'INTENT_CONFLICT'});
+const namedShape='A=(0,0);B=(4,0);C=(0,4);edge=segment(A,mid(B,C))';
+assert.deepEqual(detail(namedShape,'edge').parents,['A','B','C']);
+const nestedRevision=createRevision(nested,{format:'static-svg'});
+assert.equal(reviseDrawing(nestedRevision.manifest,nestedEdit,nestedRevision.manifest.revisionId).manifest.parentRevisionId,nestedRevision.manifest.revisionId);
+
 const share=({manifest,artifact})=>shareRevision(manifest,artifact);
 for(const [source,edit,changed] of [[sphere,planeEdit,moved],[median,replace,revisedMedian],[revisedMedian,add,added]]){
  const options={format:'interactive-svg',theme:'dark'};
@@ -89,3 +103,4 @@ for(const [source,edit,changed] of [[sphere,planeEdit,moved],[median,replace,rev
 }
 
 console.log('PASS intent inspection, local edits, portable conflicts and immutable undo');
+assert.equal(editDrawing('A=(0,0);B=(1,1);segment(A,B);label(A,A)',{op:'rename',target:'A',id:'P'}),'P=(0,0);B=(1,1);segment(P,B);label(P,A)');

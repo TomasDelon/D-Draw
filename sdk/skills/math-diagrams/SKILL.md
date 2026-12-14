@@ -6,6 +6,7 @@ description: Create, edit or verify scientific SVGs, interactive geometry, anima
 From the SDK with Node 20+, run `node generate-cli.cjs help`, then `help <topic>` using that CLI. Read only the relevant guide section if needed. [Other routes](references/routes.md).
 
 List the required relationships, motion and edits. Use equal scales and sparse symbols. Add numbers and grids on request.
+For linked or moving constructions, use the geometry and constraints topics. Prefer names().joint when several points move. For a reflecting mirror use optics(1,1,30,60,1,mirror). Check the sampled slope whenever a tangent is requested.
 
 Choose static, interactive or animated. Keep source and JSON. Use fresh filenames. Recover files without executing them. Preserve manual edits.
 

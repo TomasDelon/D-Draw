@@ -135,6 +135,7 @@ Object.defineProperty(module.exports,'priorBranches',{value:(input,options)=>gen
 Object.defineProperty(module.exports,'priorLayout',{value:(input,options)=>generateWith(input,options,generateDiagram,'layout')});
 Object.defineProperty(module.exports,'legacyOutput',{value:(input,options)=>generateWith(input,options,generateDiagram,true)});
 if(!isMainThread&&workerData?.generationPool)parentPort.on('message',({index,input,options})=>{try{parentPort.postMessage({index,result:generateDiagram(input,options)})}catch(e){parentPort.postMessage({index,error:e.message})}});
+Object.defineProperty(module.exports,'previousScience',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'science')});
 Object.defineProperty(module.exports,'previousCues',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,true)});
 Object.defineProperty(module.exports,'fullDetail',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,'detail')});
 Object.defineProperty(module.exports,'previousGestures',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,true)});

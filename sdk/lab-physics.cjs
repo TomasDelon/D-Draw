@@ -107,8 +107,8 @@ module.exports = function physics(source, api) {
       if (!finite(to)) return 'singularity';
       if (to.some(v => Math.abs(v) > extent)) return 'domain exit';
       for (const pole of poles) {
-        const a = pole(...from), b = pole(...to);
-        if (!Number.isFinite(b) || Math.abs(b) < 1e-14 || Math.sign(a) !== Math.sign(b)) return 'singularity';
+        const zero = api.zeroBetween(t => pole(...from.map((v, i) => mix(v, to[i], t))), 0, 1);
+        if (zero !== null) return 'singularity';
       }
     }
     const oscillator = fields[0].trim() === 'y' && fields[1].replace(/\s/g, '') === '-x';
@@ -270,14 +270,16 @@ module.exports = function physics(source, api) {
     return { frame, drag };
   }
   if (kind === 'optics') {
-    count(5);
+    count(6);
+    if (fields[5] && fields[5] !== 'mirror') throw Error('Optics mode must be mirror');
+    const mirror = fields[5] === 'mirror';
     const degrees = Math.PI / 180;
     const n1 = number(0, 1.5, 'Incident refractive index', .05, 20);
     const n2 = number(1, 1, 'Transmitted refractive index', .05, 20);
     const initial = number(2, 25, 'Initial angle (degrees)', -65, 65) * degrees;
     const peak = number(3, 60, 'Sweep angle (degrees)', -65, 65) * degrees;
     const arcs = number(4, 1, 'Angle arcs', 0, 1) !== 0;
-    const criticalAngle = n1 > n2 ? Math.asin(n2 / n1) : null;
+    const criticalAngle = !mirror && n1 > n2 ? Math.asin(n2 / n1) : null;
     const smooth = q => q * q * (3 - 2 * q);
     const height = 110, level = 180, emitterX = 360;
     function incident(t, state) {
@@ -302,7 +304,7 @@ module.exports = function physics(source, api) {
     function geometry(t, state) {
       const angle = incident(t, state);
       const sine = n1 / n2 * Math.sin(angle);
-      const transmitted = Math.abs(sine) > 1 + 1e-13 ? null : Math.asin(clamp(sine, -1, 1));
+      const transmitted = mirror || Math.abs(sine) > 1 + 1e-13 ? null : Math.asin(clamp(sine, -1, 1));
       return { angle, transmitted, x: emitterX + height * Math.tan(angle) };
     }
     function frame(t, state = {}) {
@@ -323,7 +325,7 @@ module.exports = function physics(source, api) {
         return path(points, color, 1.2);
       }
       let svg = label(95, 36, 'Medium 1  ·  n = ' + fmt(n1), ink)
-        + label(95, 322, 'Medium 2  ·  n = ' + fmt(n2), ink)
+        + (mirror ? label(95, 322, 'Mirror', ink) : label(95, 322, 'Medium 2  ·  n = ' + fmt(n2), ink))
         + line(27, level, 693, level, muted, 1)
         + line(x, 58, x, 300, muted, 1, '4 5') + label(x, 47, 'Normal', muted)
         + arrow(emitterX, level - height, ...impact, blue, 2.4)
@@ -336,8 +338,8 @@ module.exports = function physics(source, api) {
       }
       svg += label(132, 112, 'Incidence ' + fmt(Math.abs(angle / degrees), 1) + '°', blue)
         + label(598, 26, 'Reflection ' + fmt(Math.abs(angle / degrees), 1) + '°', purple)
-        + label(579, 322, transmitted === null ? 'Total internal reflection'
-          : 'Transmission ' + fmt(Math.abs(transmitted / degrees), 1) + '°', transmitted === null ? red : teal);
+        + (mirror ? '' : label(579, 322, transmitted === null ? 'Total internal reflection'
+          : 'Transmission ' + fmt(Math.abs(transmitted / degrees), 1) + '°', transmitted === null ? red : teal));
       if (criticalAngle !== null) svg += label(360, 340, 'Critical angle ' + fmt(criticalAngle / degrees, 2) + '°', muted);
       return { svg, observations: { thetaIncident: angle, thetaReflected: angle,
         thetaTransmitted: transmitted, criticalAngle, impactX: x, n1, n2 } };
@@ -357,7 +359,7 @@ module.exports = function physics(source, api) {
     return { frame, drag };
   }
   if (kind === 'waves') {
-    const family = /^odd\(([1-6])\)$/.exec(fields[2]);
+    const family = /^odd\(([1-7])\)$/.exec(fields[2]);
     if(family && fields.length===3){
       const orders=Array.from({length:+family[1]},(_,i)=>2*i+1);
       fields.splice(2,1,...orders.map(k=>'term(1/'+k+','+k+',0)'));
@@ -375,8 +377,8 @@ module.exports = function physics(source, api) {
         phase: numeric(parameters[2], 'Phase (degrees)', -3600, 3600) * Math.PI / 180
       };
     });
-    if (terms.length < 1 || terms.length > 6) throw Error('waves needs one to six terms');
-    const colors = [blue, teal, purple, red, ink, muted];
+    if (terms.length < 1 || terms.length > 7) throw Error('waves needs one to seven terms');
+    const colors = [blue, teal, purple, red, ink, muted, gold];
     const magnitudes = terms.map(term => Math.abs(term.amplitude));
     const total = magnitudes.reduce((sum, magnitude) => sum + magnitude, 0);
     const maximum = Math.max(...magnitudes) || 1;
@@ -457,8 +459,9 @@ module.exports = function physics(source, api) {
           const x = 275 + 392 * (i + .5) / terms.length;
           const magnitude = magnitudes[i];
           if (magnitude) svg += line(x, 326, x, 326 - 32 * magnitude / maximum, colors[i], 10);
-          svg += label(x, 343, fmt(term.frequency, 2) + ' Hz', colors[i]);
+          svg += label(x, 343, fmt(term.frequency, 2) + (terms.length === 7 ? '' : ' Hz'), colors[i]);
         });
+        if (terms.length === 7) svg += label(145, 343, 'Frequency (Hz)', muted);
       }
       if (!loopCloses || !playbackResolved) {
         svg += warning(140, 284, !loopCloses ? 'Open time interval' : 'Playback may undersample');

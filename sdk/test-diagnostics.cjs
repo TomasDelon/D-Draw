@@ -23,6 +23,8 @@ function check(message, code, stage) {
   return a;
 }
 const cases = [
+  ['MD_DRAWING_REFERENCE', 'authoring', ['Drawing line 2: Unknown point Secret (define it first)']],
+  ['MD_DRAWING_MODIFIER', 'authoring', ['Drawing line 1: Unknown modifier .secret']],
   ['MD_NEEDS_DIRECT_AUTHORING', 'authoring', ['needs-direct-authoring']],
   ['MD_UNSUPPORTED_CAPABILITY', 'capability', ['Unsupported mathematical family: secret', 'Unsupported profile settings for vector: precision.angles', 'Direct mode accepts complete SVG documents; package them in a compatible host separately']],
   ['MD_UNKNOWN_RECIPE', 'selection', ['Unknown registered diagram: secret', 'Unknown diagram secret', 'No configured alternative for secret']],
@@ -164,3 +166,27 @@ assert.equal(a.status,0,a.stderr);assert.deepEqual([a.stdout,a.stderr,a.status],
 assert.deepEqual(fs.readFileSync(output),saved);
 assert.equal(require('math-diagrams-single/diagnostics').diagnoseError, diagnoseError);
 console.log(`PASS diagnostics: ${count} catalog and producer cases, CLI modes, privacy, determinism and no mutation`);
+
+// Drawing diagnostics refer to the unmodified source, even on CRLF lines.
+const {diagnoseDrawing} = require('./diagnostics.cjs');
+for (const [source, code, token] of [
+  ['A=(0,0);segment(A,B)', 'MISSING_REFERENCE', 'B'],
+  ['A=mid(B,C);B=(0,0);C=(1,0)', 'FORWARD_REFERENCE', 'B'],
+  ['A=mid(B,C);B=mid(A,C);C=(0,0)', 'CIRCULAR_REFERENCE', 'B'],
+  ['A=(0,0);B=(1,0);edge=segment(A,B)\r\nC=mid(edge,A)', 'WRONG_REFERENCE_TYPE', 'edge'],
+  ['A=(0,0).hid', 'INVALID_MODIFIER', '.hid']
+]) {
+  const d = diagnoseDrawing(source);
+  assert.equal(d.code, code);
+  assert.equal(source.slice(d.span.start, d.span.end), token);
+}
+const correction = 'A=(0,0).hid';
+const fix = diagnoseDrawing(correction).suggestion;
+assert.equal(fix.replacement, '.hide');
+assert.equal(diagnoseDrawing(correction.slice(0,fix.span.start)+fix.replacement+correction.slice(fix.span.end)), null);
+assert.equal(diagnoseDrawing('A=(0,0).xyz').suggestion, undefined);
+const tooMany = 'A=(0,0);' + 'axes();'.repeat(128);
+const limit = diagnoseDrawing(tooMany);
+assert.equal(limit.code, 'EXPANSION_LIMIT');
+assert.equal(tooMany.slice(limit.span.start,limit.span.end), 'axes()');
+assert.equal(diagnoseDrawing('A=(0,0)'), null);

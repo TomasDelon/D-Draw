@@ -51,6 +51,10 @@ function sphereObjects(spec){
    fixedReason:'Intersection determined by the sphere and plane'}
  ];
 }
+function authoredParents(args,namedPoints){
+ const leaves=values=>values.flatMap(arg=>typeof arg==='string'?[arg]:leaves(arg.args));
+ return [...new Set(leaves(args).filter(arg=>namedPoints.has(arg)))];
+}
 function constructionObjects(spec,declarations){
  const world=math.evaluate(spec,math.initial(spec));
  const points=spec.points.filter(p=>declarations.has(p.id));
@@ -58,16 +62,15 @@ function constructionObjects(spec,declarations){
  return [...points.map(p=>{
   const {op,args}=declarations.get(p.id);
   // Source retains dependencies when the compiler folds constant constructions or introduces helper points.
-  const leaves=values=>values.flatMap(arg=>typeof arg==='string'?arg:leaves(arg.args));
-  const parents=[...new Set(leaves(op==='median'?args.slice(1):args).filter(arg=>namedPoints.has(arg)))];
+  const parents=authoredParents(op==='median'?args.slice(1):args,namedPoints);
   return {id:p.id,role:op==='foot'||op==='altitude'?'perpendicular-foot':op==='mid'||op==='median'?'midpoint':'point',
    kind:'point',relationship:op,parents,world:world[p.id],bounds:p.bounds,visible:p.visible,
    ...(op==='slide'?{editable:{fraction:{value:Number(args[2]??.5),interval:args.length===5?args.slice(3).map(Number):[0,1],interactive:p.visible},
     ...(p.domain?{initial:{value:p.initial,domain:p.domain,interactive:p.visible}}:{})}}:p.domain?{editable:{initial:{value:p.initial,domain:p.domain,interactive:true}}}:
     {fixedReason:parents.length?'Determined by its parent points':'Fixed coordinates in source'}),
    ...(p.draggable?{inverse:{active:true}}:{})};
- }),...spec.shapes.filter(shape=>declarations.has(shape.id)).map(shape=>({
-  id:shape.id,role:shape.type,kind:shape.type,parents:shape.points??[shape.center,shape.point].filter(Boolean)
+ }),...[...declarations.values()].filter(d=>!namedPoints.has(d.id)&&['segment','line','vector','circle','polygon','triangle','right'].includes(d.op)).map(d=>({
+  id:d.id,role:d.op,kind:d.op,parents:authoredParents(d.args,namedPoints)
  }))];
 }
 function select(objects,target){
@@ -116,7 +119,57 @@ function editSphere(input,edit){
  const [,prefix,,suffix]=cut;
  return splice(input,part,prefix+'plane('+edit.coefficients.map(decimal).join(',')+')'+suffix);
 }
+function argumentSpans(text,start,end){
+ const spans=[]; let depth=0,bracket=0,begin=start;
+ for(let i=start;i<=end;i++){
+  const c=text[i];
+  if(i===end||(c===','&&!depth&&!bracket)){
+   let a=begin,b=i; while(/\s/.test(text[a]??''))a++; while(b>a&&/\s/.test(text[b-1]))b--;
+   if(a<b)spans.push([a,b]); begin=i+1;
+  }else if(c==='(')depth++; else if(c===')')depth--; else if(c==='[')bracket++; else if(c===']')bracket--;
+ }
+ return spans;
+}
+function editNested(input,edit,declarations){
+ const d=declarations.get(edit.target);
+ if(!d||!Array.isArray(edit.path)||!edit.path.length||!edit.path.every(Number.isInteger))
+  fail('INTENT_EDIT','Expected an authored target and a nonempty argument index path');
+ if(typeof edit.expression!=='string')fail('INTENT_EDIT','Expected a point expression');
+ const replacement=parseStatement(edit.expression);
+ if(replacement.id||replacement.mods.length||!Object.hasOwn(relations,replacement.op))
+  fail('INTENT_EDIT','Expected a bare mid, foot, median or altitude expression');
+ let open=d.part.text.indexOf('('),close=d.part.text.lastIndexOf(')'),selected;
+ for(let i=0;i<edit.path.length;i++){
+  selected=argumentSpans(d.part.text,open+1,close)[edit.path[i]];
+  if(!selected)fail('INTENT_EDIT','Argument path does not exist');
+  if(i<edit.path.length-1){open=d.part.text.indexOf('(',selected[0]); close=selected[1]-1;
+   if(open<0||open>=close||d.part.text[close]!==')')fail('INTENT_EDIT','Argument path crosses a non-expression');}
+ }
+ if(!d.part.text.slice(...selected).includes('('))fail('INTENT_EDIT','Selected argument must be a nested point expression');
+ return splice(input,d.part,d.part.text.slice(0,selected[0])+edit.expression+d.part.text.slice(selected[1]));
+}
+function renamePoint(input,edit,declarations,spec){
+ const object=select(constructionObjects(spec,declarations),edit.target);
+ if(object.kind!=='point'||!name.test(edit.id??''))fail('INTENT_EDIT','Expected a point target and a valid new ID');
+ if(declarations.has(edit.id))fail('INTENT_CONFLICT','The ID is already in use');
+ if(expandDefinitions(input)!==input)fail('INTENT_EDIT','Rename points in definition sources directly');
+ const escaped=object.id.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const token=new RegExp('\\b'+escaped+'\\b','g');
+ // Readout arguments may be symbolic quantities rather than point references.
+ for(const part of statements(input,true)){
+  const node=parseStatement(part.text);
+  if(node.op==='read'&&node.args.includes(object.id))fail('INTENT_EDIT','Rename is ambiguous with a readout quantity; edit the source directly');
+ }
+ return input.replace(/#[^\r\n]*|[^;#\r\n]+/g,part=>part.startsWith('#')?part:part.replace(token,(match,offset)=>{
+  const before=part.slice(0,offset),after=part.slice(offset+match.length);
+  if(/^\s*(?:label|symbol|style)\s*\([^,]+,/.test(before))return match;
+  if(/\.\s*$/.test(before)||/^\s*\(/.test(after))return match;
+  return edit.id;
+ }));
+}
 function editConstruction(input,edit,spec,declarations){
+ if(edit.op==='rename')return renamePoint(input,edit,declarations,spec);
+ if(edit.op==='replace-nested')return editNested(input,edit,declarations);
  if(edit.op==='set-fraction'){
   const object=select(constructionObjects(spec,declarations),edit.target);
   if(object.relationship!=='slide')fail('INTENT_EDIT','Expected an authored slide point');
@@ -152,7 +205,7 @@ function editDrawing(input,edit){
  edit=clone(edit);
  if(!edit||Array.isArray(edit)||typeof edit!=='object')fail('INTENT_EDIT','Expected a JSON edit object');
  const {family,spec,declarations}=model(input);
- if(family==='construction'&&['replace-relationship','set-fraction'].includes(edit.op)&&expandDefinitions(input)!==input)
+ if(family==='construction'&&['replace-relationship','set-fraction','replace-nested'].includes(edit.op)&&expandDefinitions(input)!==input)
   fail('INTENT_EDIT','Edit the definition or its use arguments directly to preserve instance bindings');
  if(edit.sourceHash!==undefined&&edit.sourceHash!==sha(input))fail('INTENT_STALE','Source changed since inspection');
  const next=family==='sphere-section'?editSphere(input,edit):editConstruction(input,edit,spec,declarations);

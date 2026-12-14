@@ -92,6 +92,11 @@ for (const [d, area] of [[0, Math.PI], [1, 2 * Math.PI / 3 - Math.sqrt(3) / 2], 
   const pole = level('region(between,1/(x-.0123),0,-1,1,-1,1,1)', api).frame(0, {}).observations;
   assert.equal(pole.intervals, 2);
   assert.equal(pole.undefinedIntervals, 1);
+  const hole = level('region(between,.1*(x*x-.0246*x+.00015129)/(x*x-.0246*x+.00015129),0,-1,1,-1,1,1)', api).frame(0, {}).observations;
+  assert.equal(hole.intervals, 2);
+  assert.equal(hole.undefinedIntervals, 1);
+  near(hole.signedArea, .2, .001);
+  near(hole.area, .2, .001);
 }
 
 {

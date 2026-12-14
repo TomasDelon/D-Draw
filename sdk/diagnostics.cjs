@@ -18,6 +18,8 @@ const rules = [
   ['MD_PROFILE_CONFIGURATION', 'configuration', /^(?:(?:Unknown|Invalid) setting profile\.|profile(?:\.[A-Za-z]+)* must be a plain object$|Ink and paper must have a contrast ratio of at least 4\.5 in |contextOpacity must be at least unrelatedOpacity$|Invalid hostTheme$|Invalid profile layers$|Unknown generation option$|Unknown generation mode or format$|Invalid variant$|Invalid theme$|Invalid posterQuality$|Configured variant requires a registered ID$|Direct artifact cannot enter compiled mode$|Hybrid mode requires a composition$|Use auto or hybrid mode for a composition$)/, 'The profile or generation options do not satisfy the configuration contract.', 'Run check-profile for profile layers and inspect schema; check generation mode, format, variant and hostTheme against capabilities.', 'CONFIGURATION.md'],
   ['MD_POINT_DOMAIN', 'schema', /^(?:Point domain outside viewport|Point domain may leave the visible y range; widen viewport or narrow domain|Vector outside its domain|Initial point outside its constraint|Snap point outside domain|Preset outside point domain|Preset outside domain|Unknown point domain|Invalid point domain|Expected increasing point domain|Fixed point domain must equal initial x|Projection line may collapse; use separated point domains|Inversion domain may meet its center|Expected positive radial domain)$|^(?:Initial point outside viewport: |(?:Curve point|Point) outside domain: )/, 'A point, preset or derived construction violates its declared domain or viewport.', 'Check initial values, snap anchors and presets against domains; adjust domains or viewport and avoid singular configurations.', 'CONSTRUCTIONS.md'],
   ['MD_SCHEMA', 'schema', /^(?:Unsupported diagram schema version|Expected a data-only diagram specification|Invalid (?:curve study|projection spec|construction spec|viewport|coordinate|range|ID|identifier|title|point|points|vector|vector initial value|direction|direction interval|readouts|presets|curve|height|camera)|Expected increasing (?:range|x range|y range)|Expected finite number|Unknown sphere section field|Supported curve types: polynomial, sin, cos|Supported constructions: tangent, normal, secant|Unsupported point operator|Unsupported readout quantity|Unsupported readout|Unknown semantic role|Unknown semantic color|Unknown shape|Duplicate preset name|Invalid preset point|Viewport must contain the full projection disk|Height must stay within the sphere|Sphere radius must be \.05–100)$/, 'The diagram specification does not satisfy a supported data schema.', 'Compare the specification with the matching family example; check schemaVersion, allowed fields, types and finite numeric ranges.', 'AUTHORING.md'],
+  ['MD_DRAWING_REFERENCE', 'authoring', /^(?:Drawing line \d+: )?Unknown point [A-Za-z][A-Za-z0-9_]* \(define it first\)$/, 'A point reference is missing or is used before its declaration.', 'Check the point name and define it earlier in the drawing.', 'AUTHORING.md'],
+  ['MD_DRAWING_MODIFIER', 'authoring', /^(?:Drawing line \d+: )?Unknown modifier \.[a-z]+$/, 'The modifier is not supported on this object.', 'Check the modifiers allowed for points and shapes in the drawing guide.', 'AUTHORING.md'],
   ['MD_SCHEMA', 'schema', /^Point dependency must be defined earlier: /, 'A construction references a point before it is defined.', 'Define each dependency before the point or shape that uses it; check point IDs.', 'CONSTRUCTIONS.md'],
   ['MD_SCHEMA', 'schema', /^(?:Unexpected token .* in JSON(?: at position \d+)?|Unexpected token .* is not valid JSON|Unexpected end of JSON input|Expected (?:property name or|double-quoted property name|.* after property value|.* after JSON)|Unexpected non-whitespace character after JSON)/, 'An input could not be parsed as JSON.', 'Validate the input JSON locally, including quoting, commas and complete objects, then retry.', 'AUTHORING.md']
 ];
@@ -45,3 +47,111 @@ function diagnoseError(error, context = {}) {
   return {schemaVersion: 1, code, stage, known: Boolean(rule), explanation, nextStep, reference};
 }
 module.exports = {diagnoseError};
+
+// Diagnostics for the bounded planar drawing language. Offsets are UTF-16,
+// zero-based and end-exclusive, matching String.prototype.slice.
+function diagnoseDrawing(source) {
+  if (typeof source !== 'string') throw new TypeError('Expected drawing source');
+  const {expandDrawing, parseStatement} = require('./drawing.cjs');
+  try { expandDrawing(source); return null; } catch (error) {
+    const message = error.message;
+    const lineMatch = /^Drawing line (\d+): (.*)$/.exec(message);
+    const detail = lineMatch ? lineMatch[2] : message;
+    const lines = source.split(/\r?\n/);
+    const line = lineMatch ? Number(lineMatch[1]) : null;
+    let lineStart = 0;
+    if (line && line <= lines.length) {
+      for (let i = 0; i < line - 1; i++) lineStart += lines[i].length + (source.slice(lineStart + lines[i].length, lineStart + lines[i].length + 2) === '\r\n' ? 2 : 1);
+    }
+    const text = line && line <= lines.length ? lines[line - 1].split('#')[0] : '';
+    const statements = [];
+    let position = 0;
+    for (const raw of text.split(';')) {
+      const leading = raw.length - raw.trimStart().length;
+      if (raw.trim()) statements.push({text:raw.trim(), start:lineStart + position + leading});
+      position += raw.length + 1;
+    }
+    // Locate the failing statement by compiling each original prefix. This is
+    // only reliable when source lines have not been rewritten by definitions.
+    let statement;
+    if (!/(?:^|[;\n])\s*(?:def|use|end)\s*\(/.test(source)) {
+      for (const item of statements) {
+        try { expandDrawing(source.slice(0, item.start + item.text.length)); }
+        catch (e) { if (e.message === message) { statement = item; break; } }
+      }
+    }
+    const result = {code:'DRAWING_ERROR', message:detail, line, span:null};
+    const tokenSpan = token => {
+      if (!statement) return null;
+      const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const matches = [...statement.text.matchAll(new RegExp(escaped, 'g'))];
+      if (matches.length !== 1) return null;
+      const start = statement.start + matches[0].index;
+      return {start, end:start + token.length};
+    };
+    const reference = /^Unknown point ([A-Za-z][A-Za-z0-9_]*) \(define it first\)$/.exec(detail);
+    if (reference) {
+      const name = reference[1];
+      result.code = 'MISSING_REFERENCE';
+      result.expected = 'point';
+      // References are identifiers, never occurrences in a longer identifier.
+      if (statement) {
+        const matches = [...statement.text.matchAll(/[A-Za-z][A-Za-z0-9_]*/g)].filter(m => m[0] === name);
+        if (matches.length === 1) result.span = {start:statement.start + matches[0].index, end:statement.start + matches[0].index + name.length};
+      }
+      const declarations = new Map();
+      let offset = 0;
+      for (const rawLine of lines) {
+        let local = 0;
+        for (const raw of rawLine.split('#')[0].split(';')) {
+          const trimmed = raw.trim();
+          try {
+            const node = parseStatement(trimmed);
+            if (node.id) declarations.set(node.id, {node, start:offset + local + raw.length - raw.trimStart().length});
+          } catch { /* Invalid declarations are not evidence of a reference. */ }
+          local += raw.length + 1;
+        }
+        offset += rawLine.length + (source.slice(offset + rawLine.length, offset + rawLine.length + 2) === '\r\n' ? 2 : 1);
+      }
+      const declaration = declarations.get(name);
+      const shapeOps = new Set(['segment','line','vector','circle','polygon','triangle','path','vectors','bisector','bezier','regular','right']);
+      if (declaration && shapeOps.has(declaration.node.op)) {
+        result.code = 'WRONG_REFERENCE_TYPE'; result.actual = 'shape';
+      } else if (declaration && statement) {
+        const refs = node => node.args.flatMap(arg => typeof arg === 'string' ? [arg] : refs(arg));
+        const owner = [...declarations.entries()].find(([, value]) => value.start === statement.start)?.[0];
+        const reaches = (id, target, seen = new Set()) => {
+          if (id === target) return true;
+          if (seen.has(id) || !declarations.has(id)) return false;
+          seen.add(id);
+          return refs(declarations.get(id).node).some(next => reaches(next, target, seen));
+        };
+        if (owner && reaches(name, owner)) result.code = 'CIRCULAR_REFERENCE';
+        else if (declaration.start > statement.start) result.code = 'FORWARD_REFERENCE';
+      }
+    } else {
+      const modifier = /^Unknown modifier (\.[a-z]+)$/.exec(detail);
+      if (modifier) {
+        result.code = 'INVALID_MODIFIER'; result.span = tokenSpan(modifier[1]);
+        if (result.span) {
+          const distance = (a,b) => {
+            const row = Array.from({length:b.length+1}, (_,i)=>i);
+            for (let i=1;i<=a.length;i++) { let prev=row[0]; row[0]=i; for(let j=1;j<=b.length;j++){const old=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]!==b[j-1]));prev=old;} }
+            return row[b.length];
+          };
+          const candidates = ['primary','secondary','tertiary','quaternary','ink','muted','grid','warning','above','below','left','right','hide','dash','fill']
+            .filter(m => distance(modifier[1].slice(1),m) === 1);
+          const valid = candidates.filter(m => {
+            try { expandDrawing(source.slice(0,result.span.start)+'.'+m+source.slice(result.span.end)); return true; } catch { return false; }
+          });
+          if (valid.length === 1) result.suggestion = {span:result.span, replacement:'.'+valid[0]};
+        }
+      } else if (/^(?:Too many statements|Too many points after expansion|Use at most eight nested point expressions|Expansion limit of 128 statements exceeded|Expanded source exceeds 8192 characters|Definition source exceeds 8192 characters|Drawing source must be at most 8192 characters)$/.test(detail)) {
+        result.code = 'EXPANSION_LIMIT';
+        if (statement) result.span = {start:statement.start,end:statement.start+statement.text.length};
+      }
+    }
+    return result;
+  }
+}
+module.exports.diagnoseDrawing = diagnoseDrawing;

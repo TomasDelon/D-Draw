@@ -1,0 +1,8 @@
+A=(-3,0);B=(3,0);C=drag(2.1,4.5,-3.6,3.6,2.4,6)
+triangle(A,B,C)
+O=circum(A,B,C).below.secondary;H=ortho(A,B,C).above.tertiary
+G=centroid(A,B,C).above
+circle(O,A).muted
+segment(O,H).secondary
+names(O,G,H).joint
+move(C,2.8,3.2);time(8);view(-6,6,-3.9,6.5)

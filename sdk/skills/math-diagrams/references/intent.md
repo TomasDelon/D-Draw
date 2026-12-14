@@ -62,3 +62,9 @@ node generate-cli.cjs patch similar.svg changed.svg '{"op":"set-fraction","targe
 ```
 
 Use the reported fraction interval. The edit changes the starting fraction only. The endpoints, motion target and explicit bounds stay in place. Update any initial-position check independently when changing the start.
+
+## Rename and revise nested points
+
+For a planar drawing without definitions, rename a named point and its references with `{"op":"rename","target":"A","id":"Anchor"}`. Comments and other names are retained. The new ID must be unused. Definition sources must be edited directly.
+
+To replace one nested point expression in a named declaration, use a zero-based path through its arguments. For `D=mid(mid(A,B),C)`, `{"op":"replace-nested","target":"D","path":[0],"expression":"foot(C,A,B)"}` replaces only the inner expression. The replacement accepts bare `mid`, `foot`, `median` or `altitude` expressions. The edited source must still compile; surrounding spacing and modifiers are retained. Both operations support `sourceHash` and revision ancestry as above. Inspection reports named point dependencies from authored expressions, including nested expressions, rather than generated helper IDs.

@@ -8,7 +8,7 @@ function edges(shapes){
  for(const {points,type} of shapes){
   if(!points||type==='right-angle')continue;
   if(type==='polygon')result.push([points.at(-1),points[0],false]);
-  for(let i=1;i<points.length;i++)result.push([points[i-1],points[i],type==='line']);
+  for(let i=1;i<points.length;i++)result.push([points[i-1],points[i],type==='line',type==='vector']);
  }
  return result;
 }
@@ -22,11 +22,17 @@ function clearance(a,b,start,end,line,scale){
 }
 // Probe one independent control at a time. Every derived point follows the
 // ordinary solver, so layout never treats dependent points as free inputs.
-function probeDomains(model,initial,frames){
+function probeDomains(model,initial,frames,joint){
+ const controls=[];
  for(const {id,type,domain:d,limits} of model.points){
-  const put=(x,y)=>frames.push(math.evaluate(model,{...initial,[id+'X']:x,[id+'Y']:y}));
+  const probes=[];
+  const sample=delta=>{
+   frames.push(math.evaluate(model,{...initial,...delta}));
+   if(joint)probes.push(delta);
+  };
+  const put=(x,y)=>sample({[id+'X']:x,[id+'Y']:y});
   if(type==='slider'){
-   for(const t of limits)frames.push(math.evaluate(model,{...initial,[id+'T']:t}));
+   for(const t of limits)sample({[id+'T']:t});
   }else if(type==='free'){
    if(d.type==='box'){
     const axis=([a,b])=>[a,(a+b)/2,b];
@@ -41,6 +47,16 @@ function probeDomains(model,initial,frames){
     }
    }
   }
+  if(probes.length)controls.push(probes);
+ }
+ // Bound joint work independently of the Cartesian product of the domains.
+ if(controls.length>1)for(let i=0;i<32;i++){
+  const state={...initial};
+  controls.forEach((list,k)=>{
+   const j=i<2?i*(list.length-1):Math.floor(((i*(.61803398875+k*.13750352375)+k*.37)%1)*list.length);
+   Object.assign(state,list[j]);
+  });
+  frames.push(math.evaluate(model,state));
  }
 }
 function layout(drawing,names,fit,autoView,classic,diagonals=false,rangeLabels=false){
@@ -63,7 +79,7 @@ function layout(drawing,names,fit,autoView,classic,diagonals=false,rangeLabels=f
   frames.push(i>48&&keys.every(k=>Object.is(state[k],values[j][k]))?frames[j]:math.evaluate(model,state));
   if(i<48)values.push(state);
  }
- if(rangeLabels)probeDomains(model,initial,frames);
+ if(rangeLabels)probeDomains(model,initial,frames,rangeLabels==='joint');
 
  const {x,y}=spec.viewport,scale=Math.min(520/(x[1]-x[0]),248/(y[1]-y[0]));
  const lines=edges(spec.shapes);
@@ -96,11 +112,22 @@ function layout(drawing,names,fit,autoView,classic,diagonals=false,rangeLabels=f
      if(!from||!to)continue;
      const gap=scale*clearance(a,b,from,to,edge[2],scale);
      score+=Math.max(0,10-gap);
+     if(rangeLabels==='joint'){
+      // Project the padded glyph box onto the segment normal.
+      const ex=to[0]-from[0],ey=to[1]-from[1],length=Math.hypot(ex,ey);
+      const reach=length?(Math.abs(ey)*6*p.label.length+Math.abs(ex)*9)/length:9;
+      const d=scale*clearance(a,b,from,to,edge[2],0);
+      score+=Math.max(0,reach+3-d)*3;
+      if(edge[3]&&Math.hypot(a-to[0],b-to[1])*scale<16)score+=20;
+     }
     }
     for(const circle of circles){
      const center=frame[circle.center];
      if(!center)continue;
-     const gap=scale*Math.abs(Math.hypot(a-center[0],b-center[1])-circle.radius);
+     const rim=frame[circle.through];
+     if(circle.through&&!rim)continue;
+     const radius=circle.radius??Math.hypot(rim[0]-center[0],rim[1]-center[1]);
+     const gap=scale*Math.abs(Math.hypot(a-center[0],b-center[1])-radius);
      score+=Math.max(0,12-gap);
     }
     for(const q of visible)if(q!==p&&frame[q.id]){
@@ -137,6 +164,8 @@ function sliderProgram(source,spec){
   .replace(/\/\*slider\*\/[\s\S]*?\/\*end slider\*\//g,'');
 }
 function legacyProgram(source,spec){
+ if(!spec.points.some(p=>p.type==='contact'))source=source.replace("n.type==='contact'||n.type==='line-circle-intersection'","n.type==='line-circle-intersection'");
+ if(!spec.shapes.some(s=>s.through))source=source.replace(/^ +\/\/ BEGIN moving radius[\s\S]*? +\/\/ END moving radius\n/gm,'').replace('(n.radius??seg[2])*u','n.radius*u');
  source=sliderProgram(source,spec);
  if(spec.symbols?.length)source=symbolProgram(source);
  if(!spec.points.some(p=>p.labelSide==='chord'))source=source
@@ -150,9 +179,11 @@ function legacyProgram(source,spec){
 }
 // Older editable files verify their exact embedded model, including whitespace.
 function modelProgram(source,spec){
+ if(!spec.points.some(p=>p.type==='contact'))source=source.replace("['contact','meet',","['meet',").replace(/^ +\/\/ BEGIN circle contact[\s\S]*? +\/\/ END circle contact\n/gm,'');
+ if(!spec.points.some(p=>p.type==='incenter'||p.type==='nearest'))source=source.replace(/^ +\/\/ BEGIN triangle centers[\s\S]*? +\/\/ END triangle centers\n/gm,'');
  source=sliderProgram(source,spec);
  if(!spec.points.some(math.conditional))source=stripConditional(source).replace(',conditional,intersection};','};');
- if(spec.points.some(p=>p.type==='orthocenter'||['arc','segment'].includes(p.domain?.type)))return source;
+ if(spec.points.some(p=>p.type==='orthocenter'||p.type==='nearest'||['arc','segment'].includes(p.domain?.type)))return source;
  return source.replace(/^ +\/\/ BEGIN extended geometry[\s\S]*? +\/\/ END extended geometry\n/gm,'');
 }
 module.exports={layout,legacyProgram,modelProgram,symbolProgram};

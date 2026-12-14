@@ -179,10 +179,10 @@ function playback(model,initial,repeat){
  }
  throw RangeError('Animation exceeds portable size budget. Reduce detail.');
 }
-function renderer({name,source,annotations,accessible},design,previous=false,priorHandles=false,hints=true){
+function renderer({name,source,annotations,accessible},design,previous=false,priorHandles=false,hints=true,priorScience=false){
  const settings=[design.theme,design.palette[design.theme],design.geometry.strokeScale,design.typography.scale,annotations];
  const legacy=previous||priorHandles;
- const make=factory(name),api=tools(...settings);
+ const make=name==='fn'&&(priorScience||legacy||!hints)?require('./prior-plot.cjs'):factory(name),api=tools(...settings);
  if(legacy)api.legacy=true;
  const symbolic=name==='derivative'?require('./symbolic-engine.cjs'):null;
  const model=make(source,api,symbolic);
@@ -194,6 +194,9 @@ function renderer({name,source,annotations,accessible},design,previous=false,pri
   if(motion&&model.moving===false)throw TypeError('Add a moving construction to animate this figure');
   const body=motion?playback(model,model.frame(0,{}).svg,(legacy&&name==='pendulum')||frame.observations.loopCloses!==false):frame.svg;
   function finish(result){
+   if(live&&(priorScience||legacy||!hints||!['fn','flow','pendulum','optics','waves','implicit','region','level3'].includes(name))){
+    result.svg=result.svg.replace(/<script><!\[CDATA\[([\s\S]*?)\]\]><\/script>/,(_,program)=>'<script><![CDATA['+require('./prior-science.cjs')(program)+']]></script>');
+   }
    if(!live||legacy||!hints||design.interaction.hover===false||!frame.handles?.some(h=>h.at))return result;
    const program=';('+pointHints+')('+JSON.stringify(settings[1].ink)+');';
    return {...result,svg:result.svg.replace('</svg>',()=>'<script><![CDATA['+program+']]></script></svg>')};

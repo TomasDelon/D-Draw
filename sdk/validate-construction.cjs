@@ -33,7 +33,7 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
  };
  const points=arr(s.points,1,48,'points').map(located(n=>{
   const common=['id','type','label','color','labelSide','visible'];
-  const allowed={fixed:['at'],free:['initial','domain','snap'],slider:['points','fraction','limits'],orthocenter:['points'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset','radialBounds'],meet:['points'],'line-circle-intersection':['points','radii','side'],'circle-intersection':['points','radii','side']};
+  const allowed={fixed:['at'],free:['initial','domain','snap'],slider:['points','fraction','limits'],nearest:['points'],incenter:['points'],orthocenter:['points'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset','radialBounds'],contact:['points','radii','side'],meet:['points'],'line-circle-intersection':['points','radii','side'],'circle-intersection':['points','radii','side']};
   check(Object.hasOwn(allowed,n?.type),'Unsupported point operator');record(n,[...common,...allowed[n.type]],'point');
   const key=claim(n.id),label=n.label===null?null:text(n.label??key,'point label',24),labelSide=n.labelSide??'above';check(['above','below','left','right','upperLeft','upperRight','lowerLeft','lowerRight'].includes(labelSide)||labelSide==='chord'&&n.type==='line-circle-intersection','Invalid label side');
   check(n.visible===undefined||typeof n.visible==='boolean','Invalid point visibility');
@@ -70,6 +70,9 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
     const at=k=>(1-k)*v+k*b.bounds[i][j];
     return j?Math.max(at(lo),at(hi)):Math.min(at(lo),at(hi));
    }));
+  }else if(n.type==='incenter'||n.type==='nearest'){
+   dependencies=refs(n.points,3);o.points=n.points.slice();
+   o.bounds=[0,1].map(i=>[Math.min(...dependencies.map(p=>p.bounds[i][0])),Math.max(...dependencies.map(p=>p.bounds[i][1]))]);
   }else if(n.type==='orthocenter'){
    const [a,b,c]=dependencies=refs(n.points,3);
    check(a.at&&b.at,'Orthocenter needs a fixed base');
@@ -92,7 +95,7 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
     o.bounds=o.window;
    }else{
     const lineCircle=n.type==='line-circle-intersection';
-    const count=lineCircle?1:2;
+    const count=lineCircle||n.type==='contact'?1:2;
     o.radii=arr(n.radii,count,count,'intersection radii').map(r=>num(r,'radius'));
     check(o.radii.every(r=>r>0),'Expected positive radii');
     check(n.side===1||n.side===-1,'Select intersection side 1 or -1');
@@ -142,11 +145,14 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
  // The renderer uses parameter keys derived from point IDs. Reject collisions.
  const parameters=points.filter(p=>p.type==='free').flatMap(p=>[p.id+'X',p.id+'Y']);check(new Set(parameters).size===parameters.length,'Duplicate state keys');
  const shapes=arr(s.shapes??[],0,64,'shapes').map(located(n=>{
-  record(n,['id','type','points','center','radius','color','fill','dashed','toggle','showWhen'],'shape');
+  record(n,['id','type','points','center','radius','through','color','fill','dashed','toggle','showWhen'],'shape');
   const o={id:claim(n.id),type:n.type,color:color(n.color,'ink'),dashed:n.dashed??false,fill:n.fill==null?null:color(n.fill)};check(typeof o.dashed==='boolean','Invalid dash flag');
   let dep;
-  if(n.type==='circle'){check(!('points'in n),'Unexpected circle points');dep=[point(n.center)];o.center=n.center;o.radius=num(n.radius,'circle radius');check(o.radius>0,'Invalid circle radius')}
-  else{check(!('center'in n)&&!('radius'in n),'Unexpected radius/center');check(['segment','vector','line','polygon','right-angle'].includes(n.type),'Unknown shape');dep=refs(n.points,n.type==='polygon'?3:n.type==='right-angle'?3:2,n.type==='polygon'?12:n.type==='right-angle'?3:2);o.points=n.points.slice()}
+  if(n.type==='circle'){check(!('points'in n),'Unexpected circle points');dep=[point(n.center)];o.center=n.center;
+   if(n.through!==undefined){check(n.radius===undefined,'Choose a rim point or radius');dep.push(point(n.through));o.through=n.through}
+   else{o.radius=num(n.radius,'circle radius');check(o.radius>0,'Invalid circle radius')}
+  }
+  else{check(!('center'in n)&&!('through'in n)&&!('radius'in n),'Unexpected radius/center');check(['segment','vector','line','polygon','right-angle'].includes(n.type),'Unknown shape');dep=refs(n.points,n.type==='polygon'?3:n.type==='right-angle'?3:2,n.type==='polygon'?12:n.type==='right-angle'?3:2);o.points=n.points.slice()}
   if(n.toggle!==undefined){check(['segment','vector','line'].includes(n.type),'Only line shapes can toggle');o.toggle=id(n.toggle);groups.add(o.toggle)}
   if(n.showWhen!==undefined)o.showWhen=id(n.showWhen);
   o.dependencies=[...new Set(dep.flatMap(p=>p.dependencies))];o.static=!o.dependencies.length&&!o.showWhen&&!o.toggle;return o;

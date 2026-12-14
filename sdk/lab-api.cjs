@@ -50,6 +50,24 @@ module.exports=function tools(theme,palette={},scale=1,font=1,annotations="detai
   if(i!==ts.length)throw TypeError('Unexpected '+ts[i]+' (use * to multiply)');
   return (...v)=>f(v);
  }
+ // Locate a denominator zero along a sampled segment, including a tangential zero.
+ // This is a bounded numerical probe, not a proof that arbitrary expressions are continuous.
+ function zeroBetween(f,a,b){
+  const left=f(a),right=f(b),middle=f((a+b)/2);
+  if(![left,right,middle].every(Number.isFinite))return (a+b)/2;
+  if(left===0)return a;
+  if(right===0)return b;
+  if(Math.sign(left)!==Math.sign(right)){
+   let l=a,r=b;for(let i=0;i<48;i++){const m=(l+r)/2;if(Math.sign(f(m))===Math.sign(left))l=m;else r=m}return (l+r)/2;
+  }
+  const curvature=Math.abs(left)-2*Math.abs(middle)+Math.abs(right);
+  const vertex=curvature>0 ? .5+(Math.abs(left)-Math.abs(right))/(4*curvature) : -1;
+  if(!(vertex>0&&vertex<1))return null;
+  let l=a,r=b;
+  for(let i=0;i<48;i++){const x=l+(r-l)/3,y=r-(r-l)/3;if(Math.abs(f(x))<Math.abs(f(y)))r=y;else l=x}
+  const x=(l+r)/2,scale=Math.max(Math.abs(left),Math.abs(right));
+  return Math.abs(f(x))<=scale*1e-12?x:null;
+ }
  const n=x=>{if(!Number.isFinite(x))throw RangeError('Non-finite coordinate');return Math.round(Math.round(x*1e7)/1e5)/100};
  const style=(c,w,f,d)=>' fill="'+f+'" stroke="'+c+'" stroke-width="'+n(w*scale)+'"'+(d?' stroke-dasharray="'+d+'"':'');
  const path=(p,c=ink,w=1.5,f='none',d='')=>p.length?'<path d="M'+p.map(([x,y])=>n(x)+' '+n(y)).join('L')+'"'+style(c,w,f,d)+'/>':'';
@@ -73,5 +91,5 @@ module.exports=function tools(theme,palette={},scale=1,font=1,annotations="detai
   const w=Math.max(...frac.map(v=>v.length))*4.3*font;
   return glyph(frac[0],-3,13)+line(x-w,y,x+w,y,c,.85)+glyph(frac[1],12,13);
  }
- return {annotations,ink,muted,blue,gold,teal,purple,red,bg,line,path,dot,arrow,circle,label,expr,args};
+ return {annotations,ink,muted,blue,gold,teal,purple,red,bg,line,path,dot,arrow,circle,label,expr,args,zeroBetween};
 };

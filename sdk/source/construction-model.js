@@ -24,7 +24,7 @@ const constructionMath=(()=>{
   return add(domain.center,mul(u,r/l));
  }
  // BEGIN conditional geometry
- const conditional=n=>['meet','line-circle-intersection','circle-intersection'].includes(n.type);
+ const conditional=n=>['contact','meet','line-circle-intersection','circle-intersection'].includes(n.type);
  function intersection(n,points){
   const inputs=n.points.map(id=>points[id]);
   if(inputs.some(p=>!p))return {status:'degenerate'};
@@ -45,6 +45,15 @@ const constructionMath=(()=>{
   const [r,s]=n.radii;
   if(length<1e-10)return {status:'degenerate'};
   const axis=mul(u,1/length);
+  // BEGIN circle contact
+  if(n.type==='contact'){
+   const tolerance=16*Number.EPSILON*Math.max(r,length);
+   if(length<r-tolerance)return {status:'disjoint'};
+   if(Math.abs(length-r)<=tolerance)return {status:'tangent',point:b};
+   const ratio=r/length,offset=n.side*r*Math.sqrt((1-ratio)*(1+ratio));
+   return {status:'visible',point:add(a,add(mul(axis,r*ratio),mul([-axis[1],axis[0]],offset)))};
+  }
+  // END circle contact
   if(n.type==='line-circle-intersection'){
    const fromStart=sub(c,a),distance=Math.abs(cross(axis,fromStart));
    const tolerance=16*Number.EPSILON*Math.max(r,distance);
@@ -86,6 +95,17 @@ const constructionMath=(()=>{
      p=add(a,add(mul(u,x),mul(v,x*(d-x)/y)));break;
     }
     // END extended geometry
+    // BEGIN triangle centers
+    case 'nearest':{
+     const [q,start,end]=n.points.map(id=>points[id]);
+     p=constrain(q,{type:'segment',start,end},start);break;
+    }
+    case 'incenter':{
+     const [a,b,c]=n.points.map(id=>points[id]);
+     const x=norm(sub(b,c)),y=norm(sub(a,c)),z=norm(sub(a,b));
+     p=x+y+z?mul(add(add(mul(a,x),mul(b,y)),mul(c,z)),1/(x+y+z)):a;break;
+    }
+    // END triangle centers
     case 'midpoint':p=mul(add(...n.points.map(k=>points[k])),.5);break;
     case 'projection':{const [a,b]=n.line.map(k=>points[k]),u=sub(b,a),d=dot(u,u);if(!(d>1e-14))throw RangeError('Degenerate projection line');p=add(a,mul(u,dot(sub(points[n.point],a),u)/d));break}
     case 'inversion':p=inv(points[n.point],points[n.center],n.radius);break;

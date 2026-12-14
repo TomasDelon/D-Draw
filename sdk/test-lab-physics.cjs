@@ -85,6 +85,33 @@ test('rotating vectors agree with an independent sum and close a square-wave loo
   assert.equal(observe(staged, .84).spectrumVisible, true);
 });
 
+test('seven odd harmonics render and sum with a readable spectrum', () => {
+  const scene = physics('waves(1,1,odd(7))', api);
+  const frame = scene.frame(.84, {});
+  assert.deepEqual(frame.observations.magnitudes, [1, 1/3, 1/5, 1/7, 1/9, 1/11, 1/13]);
+  near(frame.observations.value, Array.from({length: 7}, (_, i) => {
+    const k = 2 * i + 1;
+    return Math.sin(2 * Math.PI * k * .84) / k;
+  }).reduce((a, b) => a + b, 0));
+  assert.match(frame.svg, /Frequency \(Hz\)/);
+  assert.match(frame.svg, />13<\/text>/);
+  assert.throws(() => physics('waves(1,0,odd(8))', api));
+});
+
+test('mirror optics edits the angle and never displays transmission', () => {
+  const scene = physics('optics(1.5,1,25,60,1,mirror)', api);
+  const initial = observe(scene);
+  const state = scene.drag(360, 180, {}, 0, {x: initial.impactX, y: 180, t: 0, state: {}});
+  near(observe(scene, 0, state).thetaIncident, 0);
+  for (const phase of [0, .25, .5, .75]) {
+    const frame = scene.frame(phase, state);
+    near(frame.observations.thetaReflected, frame.observations.thetaIncident);
+    assert.equal(frame.observations.thetaTransmitted, null);
+    assert.match(frame.svg, /Mirror/);
+    assert.doesNotMatch(frame.svg, /Transmission|Total internal reflection|Medium 2/);
+  }
+});
+
 test('two authored frequencies beat, cancellation is exact and undersampling is flagged', () => {
   const beat = physics('waves(2,0,term(1,5,90),term(1,5.5,90))', api);
   near(observe(beat).value, 2);
@@ -115,6 +142,11 @@ test('expression-defined flow agrees with the saddle solution and stops before e
   const crossing = observe(physics('flow(1,x/x,-.25,0,2,1,.2)', api), 1);
   assert.equal(crossing.forwardStop, 'singularity');
   assert.ok(crossing.x < 0);
+  const tangential = observe(physics('flow(1,(x*x-.0246*x+.00015129)/(x*x-.0246*x+.00015129),-.25,0,2,1,.2)', api), 1);
+  assert.equal(tangential.forwardStop, 'singularity');
+  assert.ok(tangential.x < .0123);
+  const nearMiss = observe(physics('flow(1,1/(x*x+.0001),-.25,0,2,.1,.02)', api), 1);
+  assert.notEqual(nearMiss.forwardStop, 'singularity');
   const equilibrium = observe(physics('flow(y,-x,0,0)', api), .5);
   assert.deepEqual([equilibrium.x, equilibrium.y, equilibrium.vx, equilibrium.vy], [0, 0, 0, -0]);
 });

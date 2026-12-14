@@ -66,7 +66,7 @@ function familyRenderer(drawing,design,poster,previous,priorHandles,previousView
  const colors=design.palette[design.theme],zoom=design.interaction.zoom;
  const {spec}=drawing;
  switch(spec.kind){
-  case 'lab':return require('./lab.cjs').renderer(spec,design,previous,priorHandles,!old&&!priorCues);
+  case 'lab':return require('./lab.cjs').renderer(spec,design,previous,priorHandles,!old&&priorCues!==true,priorCues==='science');
   case 'section':return strokeProfile(require('./section.cjs').renderer(spec,design.theme,zoom),drawing.classic?1:design.geometry.strokeScale);
   case 'equation':return strokeProfile(require('./equation.cjs').renderer(spec,design.theme,zoom,previousView,old),drawing.classic?1:design.geometry.strokeScale);
   case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom,previous);

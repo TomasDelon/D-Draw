@@ -1,0 +1,8 @@
+O=(0,0);P=drag(4,1,-5,5,-3,3)
+T=contact(P,O,2,1);U=contact(P,O,2,-1)
+circle(O,2)
+segment(P,T).secondary;segment(P,U).secondary
+segment(O,T).muted.dash;segment(O,U).muted.dash
+right(P,T,O).muted;right(P,U,O).muted
+names(O,P).joint
+move(P,-4,1);time(8)

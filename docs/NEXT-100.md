@@ -112,7 +112,7 @@ The goal is a short mathematical description that produces a correct, attractive
 
 - [ ] 081. Freeze the candidate package, authoring skill, topic guides and reference hashes before testing.
 - [ ] 082. Reserve fresh mathematical briefs with an independent reviewer checking each expected result.
-- [ ] 083. Balance Sol and Terra assignments across geometry, analysis, physics and all three SVG modes.
+- [ ] 083. Balance Terra and Luna assignments across geometry, analysis, physics and all three SVG modes.
 - [ ] 084. Run blind first attempts using only the packaged interface and retain every omission and error.
 - [ ] 085. Permit one documented correction and measure recovery separately from first-pass success.
 - [ ] 086. Request a local edit for each figure and check that unrelated geometry and styling stay unchanged.

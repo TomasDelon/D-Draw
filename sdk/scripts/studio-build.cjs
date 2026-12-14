@@ -29,7 +29,7 @@ function interactiveTemplate(source,profile){
 const themes={};
 for(const theme of ['light','dark']){
  const profile=resolveProfile({theme});
- const construction='B=(-2,0);C=(2,0);A=slide(B,C);Y=slide(A,C);O=(0,0);X=intersectLine(B,C,O,1,1);circle(O,1);circle(O,2);line(B,C);names(B,X)';
+ const construction='B=(-2,0);C=(2,0);A=slide(B,C);Y=slide(A,C);O=(0,0);X=intersectLine(B,C,O,1,1);I=incenter(B,C,A);T=contact(C,O,1,1);circle(O,A);circle(O,1);circle(O,2);line(B,C);names(B,X)';
  const fixtures={projection:'project(3,4,1,0)',curve:'tangent(sin,0)',construction,trace:construction+';move(A,1,0);trace(A)'};
  const programs=Object.fromEntries(Object.entries(fixtures).map(([k,source])=>[k,interactiveTemplate(source,profile)]));
  themes[theme]={design:runtimeProfile(profile,theme,true),priorFonts:runtimeProfile(profile,theme).fonts,profileHash:digest(profile),programs};

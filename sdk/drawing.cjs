@@ -138,7 +138,14 @@ function expandDrawing(source,classic=false){
     if(ids.some(id=>moving.has(id)))return {type:'meet',points:ids};
     return {type:'fixed',at:require('./euclid.cjs').meet(...ids.map(fixed))};
    }
-   case 'circum':arity(c,3);return {type:'fixed',at:require('./euclid.cjs').circum(...args.map(fixed))};
+   case 'incenter':arity(c,3);return {type:'incenter',points:args.map(ref)};
+   case 'circum':{
+    arity(c,3);
+    const moving=movingPoints();
+    if(!args.some(id=>moving.has(id)))return {type:'fixed',at:require('./euclid.cjs').circum(...args.map(fixed))};
+    const bisect=(x,y)=>[helper(point({op:'mid',args:[x,y]})),helper(point({op:'local',args:[x,y,'.5','.5']}))];
+    return {type:'meet',points:[...bisect(a,b),...bisect(a,d)]};
+   }
    case 'intersect':{
     arity(c,5);
     const centers=[ref(a),ref(d)],radii=[number(b),number(args[3])],side=number(args[4]);
@@ -146,11 +153,22 @@ function expandDrawing(source,classic=false){
     if(centers.some(id=>moving.has(id)))return {type:'circle-intersection',points:centers,radii,side};
     return {type:'fixed',at:require('./euclid.cjs').intersect(fixed(a),radii[0],fixed(d),radii[1],side)};
    }
+   case 'contact':{
+    arity(c,4);
+    return {type:'contact',points:[ref(b),ref(a)],radii:[number(d)],side:number(args[3])};
+   }
    case 'intersectLine':{
     arity(c,5);
     return {type:'line-circle-intersection',points:[ref(a),ref(b),ref(d)],radii:[number(args[3])],side:number(args[4])};
    }
    case 'ortho':arity(c,3);fixed(a);fixed(b);return {type:'orthocenter',points:args.map(ref)};
+   case 'ray':{
+    arity(c,4);
+    const start=number(d),limit=number(args[3]);
+    check(limit>0&&start>=0&&start<=limit,'Use a positive ray limit and a start inside it');
+    const end=helper(point({op:'scale',args:[b,args[3],a]}));
+    return {type:'slider',points:[ref(a),end],fraction:start/limit,limits:[0,1]};
+   }
    case 'slide':{
     check([2,3,5].includes(args.length),'slide expects (A,B), (A,B,start) or (A,B,start,min,max)');
     const moving=movingPoints(),ids=[ref(a),ref(b)],t=d===undefined?.5:number(d);
@@ -248,7 +266,13 @@ function expandDrawing(source,classic=false){
   if(op==='triangle')arity(c,3);
   if(attrs.fill){check(['polygon','circle'].includes(type),'Only polygons and circles support fill');attrs.fill=attrs.color||'primary'}
   const base={id:'shape-'+(shapes.length+1),type,color:['vector','polygon','circle'].includes(type)?'primary':'ink',...attrs};
-  if(type==='circle'){arity(c,2);shapes.push({...base,center:ref(args[0]),radius:by.has(args[1])?math.norm(math.sub(fixed(args[0]),fixed(args[1]))):number(args[1])})}
+  if(type==='circle'){
+   arity(c,2);
+   const center=ref(args[0]),rim=args[1];
+   const moving=by.has(rim)&&movingPoints();
+   if(moving&&(moving.has(center)||moving.has(rim)))shapes.push({...base,center,through:rim});
+   else shapes.push({...base,center,radius:moving?math.norm(math.sub(fixed(center),fixed(rim))):number(rim)});
+  }
   else{
    if(type==='polygon')arity(c,3,12);
    else arity(c,type==='right-angle'?3:2);
@@ -262,7 +286,7 @@ function expandDrawing(source,classic=false){
   if(typeof node==='string')return node;
   const {id,op,args,mods}=node;
   check(!id&&!mods.length,'Name a point separately to style it');
-  check(['point','mid','foot','meet','circum','intersect','intersectLine','ortho','mix','sum','diff',
+  check(['point','mid','foot','meet','incenter','circum','contact','intersect','intersectLine','ortho','mix','sum','diff',
    'centroid','reflect','local','vertex','rotate','scale','translate','shift','map'].includes(op),
    'Expected a point expression, got '+op+' (name draggable points separately)');
   const inputs=args.map(lower);
@@ -276,6 +300,26 @@ function expandDrawing(source,classic=false){
   return p.id;
  }
  function compose(c){
+  if(c.op==='angleBisector'||c.op==='externalBisector'){
+   arity(c,3);
+   check(!c.id&&c.args.every(v=>typeof v==='string'),'Use three named points, vertex first');
+   const [a,b,d]=c.args.map(ref);
+   const center={op:'incenter',args:[a,b,d],mods:[]};
+   const tip=c.op==='angleBisector'?center:{op:'local',args:[a,center,'0','1'],mods:[]};
+   return compose({op:'line',args:[a,tip],mods:c.mods});
+  }
+  if(c.op==='bisector'){
+   arity(c,2);
+   check(!c.id&&c.args.every(v=>typeof v==='string'),'Use bisector(A,B) with named points');
+   const [a,b]=c.args.map(ref);
+   check(a!==b,'Use distinct segment endpoints');
+   // The midpoint and a quarter-turn of the half-segment define the line.
+   // Lower to existing operators so motion and export use the same graph.
+   return compose({op:'line',args:[
+    {op:'mid',args:[a,b],mods:[]},
+    {op:'local',args:[a,b,'.5','.5'],mods:[]}
+   ],mods:c.mods});
+  }
   if(c.op==='regular'){
    arity(c,3,4);
    const [center,rim,raw,stride='1']=c.args;
@@ -307,7 +351,9 @@ function expandDrawing(source,classic=false){
    const pointOnly=m=>sides.includes(m)||m==='hide';
    const placement=c.mods.filter(pointOnly);
    check(c.id||!placement.length,'Name the guide endpoint before styling it');
-   const attrs=style(c.mods.filter(m=>!pointOnly(m)),false);
+   const extend=c.mods.includes('extend');
+   check(!extend||height,'Use .extend on an altitude');
+   const attrs=style(c.mods.filter(m=>!pointOnly(m)&&m!=='extend'),false);
    check(!attrs.fill,'A guide cannot be filled');
    const color=attrs.color||(height?'tertiary':'secondary');
    if(c.id)command({...end,id:c.id,mods:[color,...placement]});
@@ -316,13 +362,17 @@ function expandDrawing(source,classic=false){
    if(height){
     // Use the side vector rather than an endpoint. H can pass through A or B.
     const foot=shapes.at(-1).points[1];
+    if(extend){
+     const nearest=helper({type:'nearest',points:[foot,a,b]});
+     shapes.push({id:'shape-'+(shapes.length+1),type:'segment',points:[foot,nearest],color:'muted',dashed:true});
+    }
     const direction=helper(combine(foot,helper(combine(b,a,1,-1)),1,1));
     shapes.push({id:'shape-'+(shapes.length+1),type:'right-angle',points:[direction,foot,vertex],color});
    }
    return;
   }
   if(!c.args.some(a=>typeof a!=='string'))return command(c);
-  check(!['slide','drag','ring','on','arc','inverse'].includes(c.op),'Name control inputs separately');
+  check(!['ray','slide','drag','ring','on','arc','inverse'].includes(c.op),'Name control inputs separately');
   check(c.id||['segment','line','vector','circle','polygon','triangle','right'].includes(c.op),
    'Use inline points in a shape or point definition');
   expressions??=new Map();
@@ -427,7 +477,7 @@ function expandDrawing(source,classic=false){
    for(let i=1;i<args.length;i++)shape({op:op==='path'?'segment':'vector',args:args.slice(i-1,i+1),mods});
    return;
   }
-  if(op==='names'&&mods.length===1&&mods[0]==='range')rangeLabels=true;
+  if(op==='names'&&mods.length===1&&['range','joint'].includes(mods[0]))rangeLabels=mods[0];
   else check(!mods.length,'Unexpected modifier on '+op);
   switch(op){
    case 'style':{
@@ -527,9 +577,9 @@ function autoView(points,shapes,coordinates,plots=[]){
   else if(d.type==='box')samples.push([d.x[0],d.y[0]],[d.x[1],d.y[1]]);
   else include(d.center,d.radius??d.max);
  }
- for(const s of shapes)if(s.type==='circle'&&locations[s.center])include(locations[s.center],s.radius);
+ for(const s of shapes)if(s.type==='circle'&&locations[s.center])include(locations[s.center],s.through?(locations[s.through]?math.norm(math.sub(locations[s.center],locations[s.through])):0):s.radius);
  for(const p of points)if(p.bounds){
-  const radii=shapes.filter(s=>s.type==='circle'&&s.center===p.id).map(s=>s.radius);
+  const radii=shapes.filter(s=>s.type==='circle'&&s.center===p.id).map(s=>s.radius||0);
   const endpoint=shapes.some(s=>s.type!=='line'&&!(s.type==='right-angle'&&p.id.startsWith('aux-'))&&s.points?.includes(p.id));
   if(!p.visible&&!radii.length&&!endpoint)continue;
   for(const i of [0,1])include(p.bounds.map(range=>range[i]),Math.max(0,...radii));

@@ -78,6 +78,7 @@ Try `studies cycle-plane-line-circle` for a bounded slider, `studies cycle-plane
 
 ## Geometric language 2.0
 
+- `bisector(A,B)` draws the perpendicular bisector of the segment between two named points, including moving points. It accepts line styles such as `.dash` and `.secondary`. The endpoints must be distinct; if they coincide during motion, the bisector is undefined.
 - Keep movement independent from animation. `P=slide(A,B,.4,.2,.8)` starts 40% of the way from A to B and clamps dragging to the interval from 20% to 80%. Bounds must increase within `[0,1]`, and the start may equal either bound. The optional target `move(P,x,y)` uses Cartesian coordinates and must lie in the same interval. Without bounds, the whole segment is available. `P=arc(O,3,0,180)` starts at zero degrees and permits only the upper semicircle. The end angle must exceed the start by at most 360 degrees. Optionally add `swing(P,180)`. A constrained point needs no lock. Use `lock()` to synchronize tracks, such as `spin(A);spin(B,2)` for a 1 to 2 frequency ratio. Signed turns are integers from −8 to 8 except zero.
 - Use `X=meet(A,B,C,D)` for two infinite lines through fixed points, `O=circum(A,B,C)` for a circumcenter, `circle(O,A)` for a circle through a fixed point and `X=intersect(A,3,B,3,1)` for two circles with fixed centers and radii. Use −1 for the other side. Coincident circles and parallel lines are rejected. `H=ortho(A,B,C)` is a live orthocenter. Fix A and B. The domain of C must stay strictly on one side of the base.
 - `triangle(A,B,C)` is a polygon. `bezier(A,B,C)` samples a quadratic with three fixed controls. `plot(sin,0,12.56637)`, `plot(cos,-3,3)` and `plot(decay,0,4)` plot sine, cosine and exp(−x) using 256 intervals. Add `axes()` if wanted. Use a static format for fixed geometry.
@@ -119,3 +120,12 @@ For `space()` anchors, see [Spatial constructions](space.md).
 ## Repeated samples
 
 For batch work use `const frame = sdk.compileSampler(source, {theme:'dark'})` once. Call `frame(phase)` for SVG and observations at any phase from 0 to 1. Compile a new sampler when the source or profile changes.
+
+## Moving Euclidean constructions
+
+- Use `O=circum(A,B,C)` and `circle(O,A)` for a moving circumcircle. An undefined or offscreen moving center disappears. Provide an explicit view for extreme triangles. Fixed collinear inputs are rejected.
+- Use `I=incenter(A,B,C)` and `circle(I,foot(I,A,B))` for an incircle. At collinearity the weighted center is a limiting position and the radius may vanish.
+- `H=altitude(C,A,B).extend` adds a dashed extension between the nearest endpoint and an exterior foot. `angleBisector(A,B,C)` and `externalBisector(A,B,C)` use A as the vertex and require a nondegenerate angle.
+- `T=contact(P,O,2,1)` is a point of tangency from P to the circle with center O and radius 2. Use -1 for the other branch. Both contacts coincide on the circle and disappear inside it. Draw `segment(P,T)` separately.
+- `P=ray(A,B,1.5,3)` starts at 1.5 times AB, bounded from zero to three times AB. For playback, move P by a fraction of that full bounded interval.
+- `names().joint` adds 32 simultaneous control samples to independent domain probes. It accounts for line direction and arrow tips. Explicit label sides still win. This is a bounded search and can miss collisions.

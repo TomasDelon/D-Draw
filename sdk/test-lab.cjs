@@ -7,6 +7,10 @@ assert.ok(Math.abs(a.coefficients[3]+1/6)<1e-6);
 const value=s=>sampleDrawing(s,0).observations;
 assert.equal(value('fn(1/(x-.0123))').branches,2);
 assert.equal(value('fn((x^2-1)/(x-1),-5,5)').holes.length,1);
+const quadraticHole=value('fn(.1*(x*x-.0246*x+.00015129)/(x*x-.0246*x+.00015129),-1,1)');
+assert.equal(quadraticHole.branches,2);
+assert.ok(Math.abs(quadraticHole.holes[0].x-.0123)<1e-7);
+assert.equal(value('fn(.1/(x*x+.000001),-1,1)').holes.length,0);
 assert.equal(value('fn(sqrt(x))').branches,1);
 assert.ok(Math.abs(value('fn(x^3).tangent(.5)').slope-.75)<1e-8);
 assert.throws(()=>value('fn(eval(x))'),/Unknown/);
@@ -31,4 +35,11 @@ for(const theme of ['dark','light']){
 for(const s of ['pendulum(45)','linearMap(1,0,0,cos(2*pi*t))','complexMap(square)','optics(1.5,1,25,60)','implicit(x*y,0,1.5,.2)','frenet(cos(t),sin(t),t,0,2*pi,0)']){
  const plain=sampleDrawing(s,0).svg;
  assert.doesNotMatch(plain,/<text|foreignObject|<button/);
+}
+for(const limit of [3,5]){
+ const sample=require('./index.cjs').compileSampler('fn(x^2,-'+limit+','+limit+').tangent(2)');
+ for(let i=0;i<=48;i++){
+  const o=sample(i/48).observations;
+  assert.ok(Math.abs(o.slope-2*o.x)<1e-8,'requested quadratic tangent must remain visible');
+ }
 }

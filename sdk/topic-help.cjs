@@ -1,6 +1,6 @@
 const topics = new Map([
   ['geometry', ['Planar points, lines and constructions', 'drawings',
-    'regular(O,P,7,2) draws a star. names().range probes drag positions. Use segment(C,mid(A,B)) for an unmarked endpoint. M=median(C,A,B) and H=altitude(C,A,B) draw guides and name their endpoints.',
+    'regular(O,P,7,2) draws a star. names().joint checks combined drags. contact(P,O,2,1) finds a tangent point. Use segment(C,mid(A,B)) for an unmarked endpoint. M=median(C,A,B) and H=altitude(C,A,B) draw guides and name their endpoints.',
     "draw 'A=(0,0);B=(6,0);C=(2,4);triangle(A,B,C);H=altitude(C,A,B).dash;median(C,A,B);names()' geometry.svg static"]],
   ['constraints', ['Segment sliders, arcs and intersections', 'constraints',
     'slide(A,B,start,min,max) follows moving endpoints. move(P,.7) targets 70% of AB. Use onSegment to check bounds.',

@@ -547,10 +547,52 @@ entry('critical-points','verified','Two labeled extrema on the cubic agree with 
     near(max.x,-r);near(min.x,r);near(max.value,2*r**3);near(min.value,-2*r**3);
   });
 
+entry('cylindrical-helix','partial','The editable cylinder and helix share radius and pitch. The historical curve is offset slightly for visibility; depth ordering is not independently checked.',
+  [1,1.4].map(r=>[`r=${r}; S=surface(r*cos(u),r*sin(u),v,0,2*pi,-1.25,1.25); C=curve3(r*cos(t),r*sin(t),t/(2*pi)-1.25,0,5*pi); show(S,C)`,r]),
+  (observe,input,r,parameterization)=>{
+    const [surface,curve]=observe(0).geometry.objects.map(parameterization);
+    for(const t of [0,.7,PI,5*PI]) {
+      const p=curve(t);
+      vector(p,surface(t,t/tau-1.25));
+      near(hypot(p[0],p[1]),r);
+    }
+    vector(minus(curve(tau),curve(0)),[0,0,1]);
+  });
+
+entry('hyperboloid','partial','An editable shell and two straight generators meet at the waist and satisfy the quadric. Historical material and depth ordering are not independently checked.',
+  [1,1.4].map(r=>[`r=${r}; S=surface(r*cosh(v)*cos(u),r*cosh(v)*sin(u),r*sinh(v),0,2*pi,-1.1,1.1); A=curve3(r,r*t,r*t,-1.3,1.3); B=curve3(r,-r*t,r*t,-1.3,1.3); show(S,A,B)`,r]),
+  (observe,input,r,parameterization)=>{
+    const [surface,a,b]=observe(0).geometry.objects.map(parameterization);
+    vector(a(0),b(0)); vector(a(0),surface(0,0));
+    for(const t of [-1.3,-.4,0,.8,1.3]) for(const curve of [a,b]) {
+      const [x,y,z]=curve(t);
+      near(x*x+y*y-z*z,r*r);
+      vector(curve(t),curve(0).map((v,i)=>v+t*(curve(1)[i]-v)));
+    }
+    for(const [u,v] of [[.2,-.8],[2,.7]]) {
+      const [x,y,z]=surface(u,v); near(x*x+y*y-z*z,r*r);
+    }
+  });
+
+equation('klein','partial','The editable immersion has the reversed seam and a self-intersection at two scales. Rendered seam and self-occlusion remain unchecked.',
+  [1,1.3].map(s=>[`surface(${s}*(2.2+cos(u/2)*sin(v)-sin(u/2)*sin(2*v))*cos(u),${s}*(2.2+cos(u/2)*sin(v)-sin(u/2)*sin(2*v))*sin(u),${s}*(sin(u/2)*sin(v)+cos(u/2)*sin(2*v)),0,2*pi,0,2*pi)`,s]),
+  (p,s)=>{
+    for(const v of [0,.4,1.8,PI,4.2]) vector(p(0,v),p(tau,-v));
+    for(const u of [.2,2,5]) vector(p(u,0),p(u,PI));
+    near(hypot(...p(0,0)),2.2*s);
+  });
+
+entry('triangulated-sphere','partial','An editable sphere and one diagonal connect adjacent sampled vertices at two radii. The complete historical triangular mesh is not reconstructed.',
+  [1,1.4].map(r=>[`r=${r}; S=sphere(r); A=point(S,0,0); B=point(S,pi/12,pi/12); D=chord(A,B); show(S,D)`,r]),
+  (observe,input,r,parameterization)=>{
+    const [surface,diagonal]=observe(0).geometry.objects;
+    const p=parameterization(surface);
+    vector(diagonal.points[0],p(0,0));
+    vector(diagonal.points[1],p(PI/12,PI/12));
+    diagonal.points.forEach(point=>near(hypot(...point),r));
+  });
+
 const remaining = {
-  'cylindrical-helix': 'The historical surface and curve retain depth ordering. No direct combined replacement was checked.',
-  klein: 'The historical immersed surface is callable. No direct self-intersection or seam check.',
-  'triangulated-sphere': 'The original diagonal mesh remains callable. The editable sphere grid does not establish triangle connectivity.',
   'complex-plane': 'Historical Cartesian and polar annotations remain callable. No exact editable labeled replacement was checked.',
   'slope-field': 'Historical direction field and three analytic solution curves remain callable. No direct combined replacement was checked.',
   'probability-tree': 'Archived branch probabilities and path products remain callable.',
@@ -569,7 +611,6 @@ const remaining = {
   asymptote: 'Historical split paths and labeled vertical asymptote remain callable. No direct replacement with a movable pole was checked.',
   parity: 'Archived Workbench parity diagram remains callable. No direct graph state-machine parity check.',
   'parse-tree': 'Archived expression tree remains callable. No direct parse-tree reconstruction was checked.',
-  hyperboloid: 'The historical surface and two generator families remain callable. No direct generator check.',
 };
 for (const [id,reason] of Object.entries(remaining)) entry(id,'legacy',reason,[]);
 

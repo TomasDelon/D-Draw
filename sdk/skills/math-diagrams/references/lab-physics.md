@@ -43,11 +43,15 @@ At 1° the measured periods at 1 m and 4 m are 2.006106 s and 4.012207 s, a rati
 
 The reflected angle has the same magnitude as the incident angle. Transmission uses the principal branch of `asin((n1/n2) sin(θi))`. The sweep holds at the critical angle when it crosses it. With 1.5 and 1, the critical angle is 41.810315°. At phase .25 the limiting transmitted ray grazes the interface. At phase .5 the transmission observation is `null` and its ray is absent. Reverse the first two arguments and phase .5 gives a transmitted angle of 35.264390° at 60° incidence. For numerical boundary checks, author angles `asin(2/3)*180/pi-.001`, `asin(2/3)*180/pi` and `asin(2/3)*180/pi+.001`.
 
+For a mirror without a transmitted ray, use `optics(1.5,1,25,60,1,mirror).details()`. Drag the incident segment or impact point to edit the incidence angle; the reflected angle follows it. The two index arguments are retained for the shared optics syntax and do not affect reflection in mirror mode.
+
 ## Rotating vectors
 
-`waves(seconds,staged,term(amplitude,frequency,phase),...).details()` takes one to six terms, with frequencies in hertz and phases in degrees. The signed amplitude sets the phasor and its absolute value sets the spectrum bar. Drag along the waveform to select time. The gold endpoint and waveform cursor display the vertical projection of the vector sum. Each term keeps its color in the vector chain, its contribution at the cursor and the spectrum.
+`waves(seconds,staged,term(amplitude,frequency,phase),...).details()` takes one to seven terms, with frequencies in hertz and phases in degrees. The signed amplitude sets the phasor and its absolute value sets the spectrum bar. Drag along the waveform to select time. The gold endpoint and waveform cursor display the vertical projection of the vector sum. Each term keeps its color in the vector chain, its contribution at the cursor and the spectrum.
 
 Use `waves(1,1,odd(4))` for the first four odd harmonics with reciprocal amplitudes. The staged poster shows the complete construction at phase .8. Set `staged` to 0 to show the full sum throughout. With `staged=1`, playback begins with the fundamental, introduces the other terms in order and reveals the spectrum. Export phase `.84` with `frame` for the final still. The added harmonics fade before the loop wraps. The waveform shows the same active coefficients as the vectors in every frame. For the odd sequence, the magnitudes are 1, 1/3, 1/5 and 1/7. Overshoot near the jump stays visible. Equal amplitudes at the same frequency and phases 90° and 270° cancel.
+
+`odd(7)` extends the sequence through the thirteenth harmonic. Its spectrum uses a shared frequency unit to keep the seven labels apart.
 
 The beat study uses 5 and 5.5 Hz, giving a .5 Hz beat. Change the second frequency to 5.75 Hz to obtain .75 Hz and expose a nonclosing two-second loop. The plotted samples use at least 12 intervals per shortest cycle up to a 384-interval budget. A trace beyond that budget is flagged and omitted, and the details view warns separately about more than 12 cycles in the animation. Loop closure checks whether each nonzero term completes an integer number of turns in the requested duration.
 

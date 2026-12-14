@@ -4,7 +4,7 @@ function registerConstruction(s,ranges){
  const evaluate=M.incremental(s,geometry),initial=M.initial(s),fixed=evaluate(initial),colorMap=new Map([...s.points,...s.shapes].map(p=>[p.id,p.color]));
  // BEGIN conditional geometry
  const intersections=s.points.filter(n=>M.conditional?.(n));
- const status=(n,points)=>n.type==='line-circle-intersection'||!points[n.id]?M.intersection(n,points).status:'visible';
+ const status=(n,points)=>n.type==='contact'||n.type==='line-circle-intersection'||!points[n.id]?M.intersection(n,points).status:'visible';
  // END conditional geometry
  function point(n,q,g,points){if(!n.visible||!q)return;const p=P(q);g.dot(p,n.color,{key:n.id,r:3.3});if(!n.label)return;
   const offset={above:[0,-15],below:[0,15],left:[-15,0],right:[15,0],upperLeft:[-15,-15],upperRight:[15,-15],lowerLeft:[-15,15],lowerRight:[15,15],chord:[0,0]}[n.labelSide],xy=[p[0]+offset[0],p[1]+offset[1]];
@@ -33,6 +33,12 @@ function registerConstruction(s,ranges){
   // BEGIN conditional geometry
   if(n.type==='circle'?!p[n.center]:n.points.some(id=>!p[id]))return;
   // END conditional geometry
+  // BEGIN moving radius
+  if(n.through){
+   if(!p[n.through]||!p[n.center])return;
+   const q=P(p[n.center]);q.push(M.norm(M.sub(p[n.through],p[n.center])));return q;
+  }
+  // END moving radius
   if(n.type==='circle')return P(p[n.center]);
   const q=n.points.map(k=>p[k]);
   if(n.type==='right-angle'){
@@ -49,7 +55,7 @@ function registerConstruction(s,ranges){
   if(n.type==='right-angle'){g.poly(seg,c,{...opts,w:1.2});return}
   if(n.type==='circle'||n.type==='polygon'){
    const paint={...opts,fill:n.fill||'none',fillOpacity:n.fill ? .10 : undefined};
-   if(n.type==='circle')g.circle(seg,n.radius*u,c,paint);
+   if(n.type==='circle')g.circle(seg,(n.radius??seg[2])*u,c,paint);
    else g.poly(seg,c,{...paint,closed:true});
    return;
   }

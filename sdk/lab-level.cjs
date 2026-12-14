@@ -123,17 +123,18 @@ module.exports = function level(source, api) {
       let current = [];
       let gaps = 0;
       let inGap = false;
-      let previous;
+      let previous, previousX;
       for (const p of points(513, (i) => read(lo + (hi - lo) * i / 512))) {
         const signature = watches.map((watch) => watch(p[0]));
         const finite = known(p) && signature.every((v) => Number.isFinite(v) && v !== 0);
-        const cut = previous && signature.some((v, i) => (v < 0) !== (previous[i] < 0));
+        const cut = previous && watches.some((watch) => api.zeroBetween(watch, previousX, p[0]) !== null);
         if (finite && cut && current.length) {
           runs.push(current);
           current = [];
           gaps++;
         }
         previous = finite ? signature : undefined;
+        previousX = p[0];
         if (finite) {
           current.push(p);
           inGap = false;
