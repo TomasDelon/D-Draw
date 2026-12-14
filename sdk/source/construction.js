@@ -4,7 +4,7 @@ function registerConstruction(s,ranges){
  const evaluate=M.incremental(s,geometry),initial=M.initial(s),fixed=evaluate(initial),colorMap=new Map([...s.points,...s.shapes].map(p=>[p.id,p.color]));
  // BEGIN conditional geometry
  const intersections=s.points.filter(n=>M.conditional?.(n));
- const status=(n,points)=>points[n.id]?'visible':M.intersection(n,points).status;
+ const status=(n,points)=>n.type==='line-circle-intersection'||!points[n.id]?M.intersection(n,points).status:'visible';
  // END conditional geometry
  function point(n,q,g,points){if(!n.visible||!q)return;const p=P(q);g.dot(p,n.color,{key:n.id,r:3.3});if(!n.label)return;
   const offset={above:[0,-15],below:[0,15],left:[-15,0],right:[15,0],upperLeft:[-15,-15],upperRight:[15,-15],lowerLeft:[-15,15],lowerRight:[15,15],chord:[0,0]}[n.labelSide],xy=[p[0]+offset[0],p[1]+offset[1]];

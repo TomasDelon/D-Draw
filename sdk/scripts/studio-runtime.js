@@ -1,6 +1,7 @@
 // Build the same validated study in the page and in the exported document.
 // The concatenated declarations below are fixed SDK code, never editor input.
 const dd=(()=>{
+ const family=__load('sdk/drawing-family.cjs');
  const {expandDrawing}=__load('sdk/drawing.cjs');
  const {parameters}=__load('sdk/trajectory.cjs');
  const {canonical}=__load('sdk/canonical.cjs');
@@ -28,11 +29,11 @@ const dd=(()=>{
    return {...captureStudy(demo,params),observations:demo.observe(params)};
   };
  }
- function render(input,format,theme,phase=0,legacyOutput=false){
+ function render(input,format,theme,phase=0,legacyOutput=false,priorBranches=false){
   if(!['static-svg','animated-svg','interactive-svg'].includes(format)||!['light','dark'].includes(theme))throw Error('Unknown output settings');
   const {design:current,priorFonts,programs}=data.themes[theme];
   const design=legacyOutput?{...current,fonts:priorFonts}:current;
-  if(input.startsWith('cut(')){
+  if(family.compactCut(input)){
    const {cut,observations}=sectionAt(input,phase);
    return {...cutSVG(cut,{format,theme,profile:design}),observations};
   }
@@ -57,6 +58,7 @@ const dd=(()=>{
    const [start,end]=programs[spec.traces?'trace':kind];
    let program=kind==='construction'?__load('sdk/layout-drawing.cjs').legacyProgram(start,spec):start;
    if(kind==='construction')program=__load('sdk/layout-drawing.cjs').modelProgram(program,spec);
+   if(priorBranches)program=__load('sdk/layout-drawing.cjs').priorBranches(program);
    if(legacyOutput)program=program.replace(json(current.fonts),json(priorFonts));
    if(legacyOutput===true)program=program.replaceAll('art.getScreenCTM()', 'svg.getScreenCTM()');
    let suffix=end;
@@ -85,7 +87,7 @@ const dd=(()=>{
  async function compile(input,format,theme,parentRevisionId=null){
   const {svg,id,locked=false,warnings=[]}=render(input,format,theme);
   const options={format,theme,mode:'compiled'};
-  if(!input.startsWith('cut(')&&format==='interactive-svg')options.compress=false;
+  if(!family.compactCut(input)&&format==='interactive-svg')options.compress=false;
   const portable=globalThis.crypto?.subtle?await share(svg,id,{input,options},parentRevisionId):null;
   return {svg,options,warnings,portable,locked};
  }
@@ -116,10 +118,11 @@ const dd=(()=>{
   if(options.mode!=='compiled'||Object.keys(options).some(k=>!['mode','format','theme','compress'].includes(k)))
    throw Error('Use the SDK to recover custom settings and export .dd source.');
   const result=render(input,format,theme);
-  const compressed=format==='interactive-svg'&&!/^(surface|sphere|torus|curve3|gallery)\(/.test(input)&&!input.startsWith('space()')&&!input.startsWith('cut(')&&options.compress!==false;
+  const compressed=format==='interactive-svg'&&!family.section(input)&&!family.equation(input)&&!input.startsWith('gallery(')&&!input.startsWith('space()')&&!family.compactCut(input)&&options.compress!==false;
   const matches=svg=>compressed?matchesCompressed(artifact,svg):svg===artifact;
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
+     !(input.includes('intersect')&&await matches(render(input,format,theme,0,false,true).svg))&&
      !await matches(render(input,format,theme,0,'layout').svg)&&
      !(['interactive-svg','animated-svg'].includes(format)&&await matches(render(input,format,theme,0,true).svg)))
    throw Error('Cannot reproduce this SVG. Preserve it and verify with the original SDK.');

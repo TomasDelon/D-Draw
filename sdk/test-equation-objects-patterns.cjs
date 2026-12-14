@@ -1,0 +1,32 @@
+const assert=require('node:assert/strict');
+const {parse,renderer}=require('./equation.cjs');
+const close=(actual,expected)=>actual.forEach((value,i)=>assert.ok(Math.abs(value-expected[i])<1e-9,actual));
+const draw=input=>renderer(parse(input).spec,'dark').render('static-svg');
+const polygon='N=4; V=repeat(N,point(1,0),2*pi/N); G=polygon(V); P=at(V,1); show(G,P)';
+const result=draw(polygon);
+const [shape,point]=result.observations.geometry.objects;
+assert.equal(result.observations.camera.elevation,Math.PI/2);
+assert.equal(shape.closed,true);
+assert.equal(shape.points.length,4);
+[[1,0,0],[0,1,0],[-1,0,0],[0,-1,0]].forEach((value,index)=>close(shape.points[index],value));
+close(point.position,[0,1,0]);
+assert.equal((result.svg.match(/<line\b/g)||[]).length,4);
+const [hex,updated]=draw(polygon.replace('N=4','N=6')).observations.geometry.objects;
+assert.equal(hex.points.length,6);
+close(updated.position,[.5,Math.sqrt(3)/2,0]);
+const chords='N=4; V=repeat(N,point(1,0),2*pi/N); C=chord(at(V,0),at(V,1)); R=repeat(N,C,2*pi/N); show(R)';
+const edges=draw(chords).observations.geometry.objects;
+assert.equal(edges.length,4);
+edges.forEach((edge,i)=>close(edge.points[1],edges[(i+1)%edges.length].points[0]));
+const spiral='N=5; V=repeat(N,point(1,0),pi/2,2); S=path(V); show(S)';
+const open=draw(spiral);
+assert.equal((open.svg.match(/<line\b/g)||[]).length,4);
+open.observations.geometry.objects[0].points.forEach((point,i)=>assert.equal(Math.round(Math.hypot(...point)),2**i));
+assert.equal(draw('repeat(4,point(1,0),pi/2)').observations.geometry.objects.length,4);
+for(const count of ['0','65','2.1']){
+ assert.throws(()=>draw('repeat('+count+',point(1,0),1)'),/Statement 1: .*integer repeat count from 1 to 64/);
+}
+assert.throws(()=>draw('repeat(64,repeat(8,point(1,0),1),1)'),/Statement 1: .*exceeds 256 vertices.*reduce/i);
+assert.throws(()=>draw('V=repeat(5,point(1,0),pi/2); S=polygon(V); show(S)'),/Statement 2 .*duplicate vertices/i);
+assert.throws(()=>draw('V=repeat(4,point(1,0),.5); S=polygon(V); show(S)'),/Statement 2 .*does not close regularly/i);
+assert.throws(()=>draw('V=repeat(4,point(1,0),pi/2); P=at(V,4); show(P)'),/Statement 2 .*index from 0 to 3/i);

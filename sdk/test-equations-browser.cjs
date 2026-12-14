@@ -11,7 +11,7 @@ const {readStudy}=require('./studies.cjs');
   const errors=[];
   for(const p of [studio,page])p.on('pageerror',e=>errors.push(e.message));
   await studio.goto(pathToFileURL(__dirname+'/output/studio/index.html').href);
-  assert.equal(await studio.inputValue('#source'),readStudy('torus'));
+  assert.equal(await studio.inputValue('#source'),readStudy('oblique-sphere'));
   for(const {key} of require('./examples/studies/cycle-equations.json')){
    const input=readStudy(key);
    const rev=createRevision(input,{theme:'dark',format:'interactive-svg'});

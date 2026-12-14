@@ -2,7 +2,9 @@
 function parseFigure(source){
  if(typeof source!=='string')return;
  if(source.length>8192)throw TypeError('Drawing source must be at most 8192 characters');
- if(/^(surface|sphere|torus|curve3)\(/.test(source))return require('./equation.cjs').parse(source);
+ const family=require('./drawing-family.cjs');
+ if(family.section(source))return require('./section.cjs').parse(source);
+ if(family.equation(source))return require('./equation.cjs').parse(source);
  if(source.startsWith('gallery('))return {spec:require('./originals.cjs').parseOriginal(source),seconds:0};
  if(source.startsWith('graph()'))return {spec:require('./graph.cjs').parseGraph(source),seconds:0};
  if(source.startsWith('data()'))return {spec:require('./data-figure.cjs').parseData(source),seconds:0};
@@ -39,6 +41,7 @@ function figureRenderer(drawing,design,poster){
  const colors=design.palette[design.theme],zoom=design.interaction.zoom;
  const {spec}=drawing;
  switch(spec.kind){
+  case 'section':return require('./section.cjs').renderer(spec,design.theme,zoom);
   case 'equation':return require('./equation.cjs').renderer(spec,design.theme,zoom);
   case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom);
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);

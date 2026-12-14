@@ -1,33 +1,48 @@
-import {Scene3D,torus,sphere,linspace} from './geometry3d.js';
+import {Scene3D,linspace} from './geometry3d.js';
 import {renderDiagram} from './core.js';
-import {parameterization,parseEquation} from './equations.js';
+import {located,parameterization,parseEquation} from './equations.js';
 export function renderer(){
  let previous,scene;
  function build(model){
-  const {kind,radii,u,v,lines}=model;
-  const fn=radii?(kind==='sphere'?sphere:torus)(...radii):parameterization(model);
   const mesh=new Scene3D(),tracks=[];
   function track(fn,domain,color,visible){
    const points=linspace(...domain,240).map(fn);
    if(visible)mesh.addPolyline(points,{stroke:color,'stroke-width':2.6},.002);
    tracks.push({points,color});
   }
-  if(v){
-   mesh.addSurface(fn,{u,v,nu:radii?60:36,nv:radii?32:24,meshU:5,meshV:4,palette:'blue'});
-   if(!mesh.faces.length)throw RangeError('Degenerate surface');
-   for(const [axis,value] of lines){
-    if(axis==='u')track(t=>fn(value,t),v,'#ce934e',true);
-    else track(t=>fn(t,value),u,'#459d94',true);
+  function add(object){
+   const {kind,radii,u,v,lines}=object;
+   if(kind==='point'){
+    mesh.addPoint(object.position,4,{fill:'#ce934e',stroke:'none'});
+    return;
    }
-   if(!lines.length)track(t=>fn(t,(v[0]+v[1])/2),u,'#ce934e',false);
-  }else track(fn,u,'#528ebc',true);
+   if(kind==='path'){
+    const color='#528ebc';
+    const points=object.closed?[...object.points,object.points[0]]:object.points;
+    mesh.addPolyline(points,{stroke:color,'stroke-width':2.6},.002);
+    tracks.push({points,color});
+    return;
+   }
+   const fn=parameterization(object);
+   if(v){
+    const faceCount=mesh.faces.length;
+    mesh.addSurface(fn,{u,v,nu:radii?60:36,nv:radii?32:24,meshU:5,meshV:4,palette:'blue'});
+    if(mesh.faces.length===faceCount)throw RangeError('Degenerate surface');
+    for(const [axis,value] of lines){
+     if(axis==='u')track(t=>fn(value,t),v,'#ce934e',true);
+     else track(t=>fn(t,value),u,'#459d94',true);
+    }
+    if(!lines.length)track(t=>fn(t,(v[0]+v[1])/2),u,'#ce934e',false);
+   }else track(fn,u,'#528ebc',true);
+  }
+  for(const object of model.objects??[model])located(object.location,()=>add(object));
   const center=[0,1,2].map(i=>{
    const values=mesh.samples.map(p=>p[i]);
    return (Math.min(...values)+Math.max(...values))/2;
   });
   const radius=Math.max(...mesh.samples.map(p=>Math.hypot(...p.map((x,i)=>x-center[i]))));
-  if(radius<1e-6)throw RangeError('Degenerate geometry');
-  return {mesh,frame:{center,radius},tracks};
+  if(radius<1e-6&&mesh.dots.length===0)throw RangeError('Degenerate geometry');
+  return {mesh,frame:{center,radius:Math.max(radius,1e-6)},tracks};
  }
  function draw(id,state){
   const key=JSON.stringify(state.geometry);

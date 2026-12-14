@@ -1,0 +1,65 @@
+[
+  {
+    "key": "oblique-sphere",
+    "title": "Oblique sphere section",
+    "description": "Drag the plane or change its radius in the other view.",
+    "group": "Constructions",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "ring-section",
+    "title": "Two circles in a torus",
+    "description": "Drag the plane through the tube and past tangency.",
+    "group": "Constructions",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "screw-section",
+    "title": "Horizontal section of a helicoid",
+    "description": "The segment turns as the plane moves.",
+    "group": "Constructions",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "surface-chord",
+    "title": "Point on a torus",
+    "description": "The chord endpoint follows the surface when either radius changes.",
+    "group": "Constructions",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "rotating-chords",
+    "title": "Rotated chords",
+    "description": "A single chord repeated under a rotation.",
+    "group": "Constructions",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "spiral-path",
+    "title": "Growth under rotation",
+    "description": "A sequence of scaled rotations.",
+    "group": "Constructions",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "regular-polygon",
+    "title": "Regular polygon",
+    "description": "Change the order to rebuild the polygon.",
+    "group": "Constructions",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "arc-start",
+    "title": "A constrained arc",
+    "description": "The point begins inside the allowed arc.",
+    "group": "Constructions",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "secant-contact",
+    "title": "From a chord to tangency",
+    "description": "Drag the blue point through the two intersections, tangency and a miss.",
+    "group": "Constructions",
+    "mode": "interactive-svg"
+  }
+]

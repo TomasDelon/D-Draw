@@ -33,9 +33,9 @@ try{
  const study=installed+'examples/studies/altitude.dd';
  assert.equal(cli('studies','altitude').trim(),fs.readFileSync(path.join(dir,study),'utf8').trim());
  for(const mode of ['static','animated','interactive']){
-  for(const name of ['gallery(torus-cycles)','torus(2,.7).u(0).v(0)']){
+  for(const name of ['gallery(torus-cycles)','torus(2,.7).u(0).v(0)','cut(sphere(5),plane(2,1,2,9)).linked.inverse']){
    const orbit=name+'.view(30,-25)';
-   const file=mode+(name.startsWith('gallery')?'-original':'-equation');
+   const file=mode+'-'+name.split('(')[0];
    cli('draw',orbit,file+'-orbit.svg',mode);
    cli('edit',file+'-orbit.svg',file+'-view.svg','replace','-25','45');
    assert.equal(cli('source',file+'-view.svg').trim(),orbit.replace('-25','45'));

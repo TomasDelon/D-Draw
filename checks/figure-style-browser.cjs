@@ -21,7 +21,7 @@ async function run(){
    assert.equal(await visible.count(),1);
    await page.fill('#search','');
    await page.locator('#filters button').getByText('All',{exact:true}).click();
-   assert.equal(await visible.count(),258);
+   assert.equal(await visible.count(),267);
    await page.setViewportSize({width:365,height:800});
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    await page.setViewportSize({width:640,height:500});

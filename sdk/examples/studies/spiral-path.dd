@@ -1,0 +1,1 @@
+N=31;V=repeat(N,point(1,0),pi/7,1.07);S=path(V);show(S)

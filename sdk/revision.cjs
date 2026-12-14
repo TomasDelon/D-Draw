@@ -79,6 +79,10 @@ function reviseRevision(previous,operations,session){
 function reproduce(source,parent,id){
  const result=compile(source,parent);
  if(result.manifest.revisionId!==id&&(typeof source.input==='object'||/[=(]/.test(source.input))){
+  if(typeof source.input==='string'&&source.input.includes('intersect')&&result.manifest.artifact.format==='interactive-svg'){
+   const previous=compile(source,parent,{generateDiagram:require('./generation.cjs').priorBranches});
+   if(previous.manifest.revisionId===id)return previous;
+  }
   const prior=compile(source,parent,{generateDiagram:require('./generation.cjs').priorLayout});
   if(prior.manifest.revisionId===id)return prior;
  }
@@ -97,7 +101,7 @@ function rebuildRevision(manifest){
 }
 function assertPortable(source){
  if(typeof source?.input!=='string'||!require('./formats.cjs').sectionFormats.includes(source.options?.format??'interactive-svg'))throw TypeError('Expected a portable SVG drawing');
- if(source.input.startsWith('cut('))require('./cut.cjs').parseCut(source.input);
+ if(require('./drawing-family.cjs').compactCut(source.input))require('./cut.cjs').parseCut(source.input);
  else require('./drawing.cjs').expandDrawing(source.input);
 }
 function shareRevision(manifest,artifact){

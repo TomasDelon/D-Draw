@@ -7,13 +7,15 @@ function parse(source){
 }
 function renderer({state},theme,zoom){
  const id=state.geometry.kind;
+ const moving=!state.geometry.objects||state.geometry.objects.some(o=>o.kind!=='point');
  let motion;
  function render(format,phase=0,sampling=false){
   if(!Number.isFinite(phase)||phase<0||phase>1)throw RangeError('Expected phase in [0,1]');
   const animated=format==='animated-svg';
   const observations={...state};
   let svg;
-  if(animated||sampling||phase>0){
+  if(animated&&!moving)throw TypeError('An isolated set of points has no path to animate');
+  if(moving&&(animated||sampling||phase>0)){
    if(!motion){
     const tracks=[];
     const base=paint(stable(draw(id,{...state,tracks})),theme);
@@ -22,9 +24,9 @@ function renderer({state},theme,zoom){
    const frame=motion(animated,phase);
    svg=frame.svg;observations.points=frame.points;
   }else svg=paint(stable(draw(id,state)),theme);
-  if(format==='interactive-svg')svg=require('./original-controls.cjs')(svg,{spatial},{id,type:'spatial',labels:[]},state,theme,zoom,stable);
+  if(format==='interactive-svg')svg=require('./original-controls.cjs')(svg,{spatial:state.geometry.objects?spatial:require('./equation-v1.cjs')},{id,type:'spatial',labels:[]},state,theme,zoom,stable);
   return {svg,title:id,id,observations};
  }
- return {seconds:6,moving:true,render,sample:t=>render('static-svg',t,true)};
+ return {seconds:moving?6:0,moving,render,sample:t=>render('static-svg',t,true)};
 }
 module.exports={parse,renderer};

@@ -9,6 +9,8 @@ Use Node 20+ from the SDK directory. Keep source. Write to unused names.
 
 Write mathematical source directly. For [spatial equations](references/equations.md), try `surface(sin(x)*cos(y),-pi,pi)`, `torus(2,.7).u(0).v(0)` or `cut(sphere(1),z=.38)`. Select dark for the original mathematical palette. Keep controls in the SVG. Reserve catalog IDs for reopening legacy files.
 
+For an oblique sphere, try `cut(sphere(5),plane(2,1,2,9)).linked`. See [linked sections](references/linked-sections.md) for plane drag, inverse radius control, torus and helicoid. See [constraints](references/constraints.md) for independent starts and secant branches. Use named expressions when a mathematical object is reused.
+
 Start with the mathematical relationship. Use a sparse textbook figure with equal geometric scale, fine strokes, restrained accents and only the requested annotations. Prefer `names(A,B)` for automatic placement. Check the actual lettering near curves, intersections and moving points at the beginning, middle, and limits. Keep grids, values and equations opt-in. Use graphs or statistical charts only when the user asks for them.
 
 ```sh

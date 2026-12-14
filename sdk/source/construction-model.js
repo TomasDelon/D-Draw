@@ -49,9 +49,10 @@ const constructionMath=(()=>{
    const fromStart=sub(c,a),distance=Math.abs(cross(axis,fromStart));
    const tolerance=16*Number.EPSILON*Math.max(r,distance);
    if(distance>r+tolerance)return {status:'disjoint'};
-   const spread=Math.abs(distance-r)<=tolerance?0:Math.sqrt((r-distance)*(r+distance));
+   const tangent=Math.abs(distance-r)<=tolerance;
+   const spread=tangent?0:Math.sqrt((r-distance)*(r+distance));
    const along=dot(fromStart,axis)+n.side*spread;
-   return {point:add(a,mul(axis,along))};
+   return {point:add(a,mul(axis,along)),status:tangent?'tangent':'visible'};
   }
   const inner=Math.abs(r-s),outer=r+s;
   const tolerance=16*Number.EPSILON*Math.max(length,r,s);

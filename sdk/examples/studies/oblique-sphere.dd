@@ -1,0 +1,1 @@
+cut(sphere(5),plane(2,1,2,9)).linked.inverse

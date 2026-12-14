@@ -28,3 +28,29 @@ node generate-cli.cjs edit cycles.svg thinner.svg replace .7 .45
 node generate-cli.cjs source thinner.svg
 node generate-cli.cjs sample 'cut(sphere(5),z=3)' 0
 ```
+
+## Named objects
+
+Use semicolons between assignments and finish with `show(...)`. Names are case-sensitive. A scalar assignment can be used in coordinates, radii, domain bounds, and other numeric arguments. The coordinate variables x, y, u, v and t keep their local meaning inside parameterizations.
+
+```text
+R=2; S=torus(R,.7); P=point(S,0,0); Q=point(0,0,0); C=chord(P,Q); show(S,P,Q,C)
+```
+
+- `point(S,u,v)` evaluates the surface at parameters within its declared domain. Editing the surface or the parameters recomputes the point and objects derived from it.
+- `point(x,y)` lies in the xy plane. `point(x,y,z)` takes world coordinates. `chord(P,Q)` draws a segment between two points.
+- `show(...)` takes up to eight drawable objects or patterns. The first shown spatial object with an explicit view sets the scene camera. The first with an explicit material sets the scene material. Parameter lines belong to their own surface.
+
+## Repeated rotations
+
+`repeat(count,seed,angle[,scale])` applies successive rotations about the z axis, using radians. The optional positive scale multiplies the radial distance on each step. The first copy is the seed. Use `at(pattern,index)` for a zero-based reference to a copy. Increasing the count adds copies while keeping the existing indices.
+
+```text
+N=6; V=repeat(N,point(1,0),2*pi/N); G=polygon(V); show(G)
+N=6; V=repeat(N,point(1,0),2*pi/N); C=chord(at(V,0),at(V,2)); R=repeat(N,C,2*pi/N); show(R)
+N=12; V=repeat(N,point(1,0),pi/3,1.18); S=path(V); show(S)
+```
+
+`polygon(pattern)` connects the points in order and closes the last edge. Generate its vertices with a step of `2*pi/N` and count `N` so the final copy does not repeat the first. `path(pattern)` connects the points in order and leaves the ends open. Scenes made from points and paths in the xy plane start face-on.
+
+Repeat counts range from 1 to 64. Nested patterns share a budget of 256 expanded vertices, and the total shown geometry from points and paths is also limited to 256 vertices.

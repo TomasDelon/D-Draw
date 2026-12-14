@@ -70,7 +70,7 @@ function expandDrawing(source,classic=false){
  if(typeof source==='string'&&source.startsWith('space()'))return require('./space-model.cjs').spatialModel(source,{parseStatement,number,arity,style,identifier,reserved});
  check(typeof source==='string'&&source.length<=8192,'Drawing source must be at most 8192 characters');
  const points=[],shapes=[],readouts=[],tracks=[],traces=[],by=new Map();
- const plots=[],names=new Set(),objects=new Map();
+ const plots=[],names=new Set(),objects=new Map(),arcStarts=new Map();
  let locked=false,fit=false,spec,viewport,seconds=6,coordinates='geometry',count=0,internal=0;
  const ref=id=>{check(by.has(id),'Unknown point '+id+' (define it first)');return id};
  function movingPoints(){
@@ -133,10 +133,13 @@ function expandDrawing(source,classic=false){
     return {type:'free',initial:math.add(start,math.mul(math.sub(end,start),t)),domain:{type:'segment',start,end}};
    }
    case 'arc':{
-    arity(c,4);
+    arity(c,4,5);
     const center=fixed(a),radius=number(b),start=number(d),end=number(args[3]);
     check(radius>=.001&&end>start&&end-start<=360&&Math.abs(start)<=360,'Use a positive radius and an increasing arc up to 360 degrees');
-    const t=start*Math.PI/180;
+    const initialAngle=args.length===5?number(args[4]):start;
+    check(initialAngle>=start&&initialAngle<=end,'Use an initial angle within the arc');
+    arcStarts.set(c.id,initialAngle);
+    const t=initialAngle*Math.PI/180;
     return {type:'free',initial:math.add(center,[radius*trig(Math.cos(t)),radius*trig(Math.sin(t))]),domain:{type:'arc',center,radius,start,end}};
    }
    case 'drag':{
@@ -347,7 +350,7 @@ function expandDrawing(source,classic=false){
    'lock() requires a visible tracked handle');
  }
  const drawing={spec,tracks,seconds,...(locked?{locked:true}:{})};
- prepareTracks(drawing,traces);
+ prepareTracks(drawing,traces,arcStarts);
  if(plots.length){
   check(plots.length+traces.length<=4,'At most four plots and traces');
   spec.traces=[...plots,...(spec.traces||[])];

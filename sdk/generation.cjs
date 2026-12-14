@@ -1,5 +1,5 @@
 const isDrawing=input=>typeof input==='string'&&/[=(]/.test(input);
-const isCut=input=>typeof input==='string'&&input.startsWith('cut(');
+const isCut=require('./drawing-family.cjs').compactCut;
 // Public dual-mode API. The author, not the compiler, owns direct SVG code.
 const crypto=require('node:crypto'),path=require('node:path'),vm=require('node:vm'),fs=require('node:fs'),os=require('node:os');
 const {spawnSync}=require('node:child_process');
@@ -60,7 +60,7 @@ function acceptDirect(input,options={}){
 function generateDiagram(input,options={}){
  return generateWith(input,options,generateDiagram);
 }
-function generateWith(input,options,generatePart,legacyOutput=false){
+function generateWith(input,options,generatePart,legacyOutput=false,priorBranches=false){
  const cut=isCut(input);
  const c=context(options,isDrawing(input));
  if(cut&&['compiled','auto'].includes(c.mode)){
@@ -94,7 +94,7 @@ function generateWith(input,options,generatePart,legacyOutput=false){
     return {svg,id,title,format,theme,profileHash,themeResolution,status:'ready',mode:'compiled',
      profileCoverage:require('./profiles.cjs').changedPaths(c.profile).reduce((report,key)=>{
       const styling=['graph','data','panels'].includes(drawing.spec.kind)&&['typography.scale','typography.text','geometry.strokeScale'].includes(key);
-      const used=styling||key==='theme'||key==='interaction.zoom'&&['space','equation'].includes(drawing.spec.kind)&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
+      const used=styling||key==='theme'||key==='interaction.zoom'&&['space','equation','section'].includes(drawing.spec.kind)&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
       report[used?'applied':'notApplicable'].push(key);
       return report;
      },{applied:[],notApplicable:[],unsupported:[]}),metrics:{bytes:Buffer.byteLength(svg),sha256:hash(svg)}};
@@ -105,7 +105,7 @@ function generateWith(input,options,generatePart,legacyOutput=false){
   }
   const {renderDiagram}=compiler();
   if(typeof input==='string'&&!registeredIds().has(input))throw RangeError('Unknown registered diagram: '+input);
-  const artifact=renderDiagram(input,{lockedTracks,classic:!!legacyOutput,legacyOutput:legacyOutput===true,drawing:compact,profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
+  const artifact=renderDiagram(input,{lockedTracks,priorBranches,classic:!!legacyOutput,legacyOutput:legacyOutput===true,drawing:compact,profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
   return {...artifact,status:'ready',mode:'compiled',theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution};
  }catch(error){
   if(c.mode!=='auto'||!(error instanceof UnsupportedCapabilityError))throw error;
@@ -130,6 +130,7 @@ async function generateBatch(inputs,{parallel=false,concurrency=2,...options}={}
 function capabilities(){return {version:1,drawings:{extension:'.dd',examples:'studies [key | --find query | --best query]',syntax:'A=drag(1,2);B=(0,0);vector(B,A);move(A,2,1)',guide:'skills/math-diagrams/references/drawings.md'},sections:{syntax:'cut(sphere(R),h)[.gallery][.radius]',solids:[...require('./surface.cjs').solids],formats:[...require('./formats.cjs').sectionFormats]},modes:[...modes],hybrid:{kind:'composition',schemaVersion:1,formats:['interactive-svg','static-svg'],layers:'static SVG with shared profile and theme',maxLayers:64},revisions:{schemaVersion:1,modes:['compiled','hybrid']},compiledFamilies:['curve','projection','construction','sphere-section'],configuredAlternatives:require('./configured.cjs').configuredAlternatives(),registered:compiler().listDiagrams().map(d=>({id:d.id,native:d.native,profile:d.native?'original artwork, palette, geometry, interaction, timing and readout typography. Check profileCoverage for recipe-specific fields':'shared styles and interaction settings; coordinate topology and precision locked'})),direct:{format:['interactive-svg','static-svg'],validation:'XML, local resource references, script syntax; no execution',requiresAuthor:true},profileSchema:'profile.schema.json',defaultFormat:'interactive-svg',defaultBatch:'sequential'}}
 const validateStaticSubset=svg=>validateDirectSVG(svg,{format:'static-subset'});
 module.exports={generateDiagram,generateBatch,createBuildSession,prepareDirect,acceptDirect,validateDirectSVG,validateStaticSubset,capabilities,resolveProfile};
+Object.defineProperty(module.exports,'priorBranches',{value:(input,options)=>generateWith(input,options,generateDiagram,false,true)});
 // Only used to verify prior SVG bytes. Never selected by drawing input.
 Object.defineProperty(module.exports,'priorLayout',{value:(input,options)=>generateWith(input,options,generateDiagram,'layout')});
 Object.defineProperty(module.exports,'legacyOutput',{value:(input,options)=>generateWith(input,options,generateDiagram,true)});

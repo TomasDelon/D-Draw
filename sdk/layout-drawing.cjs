@@ -100,3 +100,9 @@ function modelProgram(source,spec){
  return source.replace(/^ +\/\/ BEGIN extended geometry[\s\S]*? +\/\/ END extended geometry\n/gm,'');
 }
 module.exports={layout,legacyProgram,modelProgram};
+
+// Only used to reproduce trusted compiler output from before directed tangency.
+module.exports.priorBranches=source=>source
+ .replace('const tangent=Math.abs(distance-r)<=tolerance;\n   const spread=tangent?0:', 'const spread=Math.abs(distance-r)<=tolerance?0:')
+ .replace("return {point:add(a,mul(axis,along)),status:tangent?'tangent':'visible'};",'return {point:add(a,mul(axis,along))};')
+ .replace("n.type==='line-circle-intersection'||!points[n.id]?M.intersection(n,points).status:'visible'", "points[n.id]?'visible':M.intersection(n,points).status");

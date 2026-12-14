@@ -99,7 +99,7 @@ function buildPortable(entry,options,toolkit){
   // No gallery globals, storage, navigation or page chrome enter the SVG.
   const quantities=custom?'function quantityRanges(id,key){return customRanges[id]?.[key]??[]}':quantitySource(new Set([entry.id]),false);
   const lock=options.lockedTracks?require('./path-lock.cjs').lockProgram(entry.specKind,options.lockedTracks):'';
-  const study=register+lock+'\n;\n'+quantities;
+  const study=(options.priorBranches?require('./layout-drawing.cjs').priorBranches(register):register)+lock+'\n;\n'+quantities;
   // The offline gallery can share the surrounding runtime. Delimit only
   // build-time source that comes from the compiler's own inline emitter.
   const grouped=inline&&!native;

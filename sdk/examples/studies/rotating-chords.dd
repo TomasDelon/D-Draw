@@ -1,0 +1,1 @@
+N=17;V=repeat(N,point(1,0),2*pi/N);C=chord(at(V,0),at(V,7));R=repeat(N,C,2*pi/N);show(R)

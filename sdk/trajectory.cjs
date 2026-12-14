@@ -37,7 +37,7 @@ function bound(value,range,id){
   throw RangeError(id+' outside motion domain ['+range.join(',')+']');
 }
 // Include analytic extrema. Sampling alone could miss a narrow domain violation.
-function checkTrack(spec,{id,op,values:[a,b,c,d]}){
+function checkTrack(spec,{id,op,values:[a,b,c,d]},arcStarts){
  if(spec.kind==='curve'){
   const limit=Array.isArray(spec.curve)?2:Math.PI;
   return bound(a,spec.domain||[-limit,limit],id);
@@ -48,7 +48,10 @@ function checkTrack(spec,{id,op,values:[a,b,c,d]}){
   if(math.norm(math.sub([a,b],math.constrain([a,b],domain)))>1e-8)throw RangeError('Motion leaves the segment');
   return;
  }
- if(domain.type==='arc')return bound(a,[0,domain.end-domain.start],id);
+ if(domain.type==='arc'){
+  const initialAngle=arcStarts.get(id)??domain.start;
+  return bound(a,[domain.start-initialAngle,domain.end-initialAngle],id);
+ }
  if(op==='spin')return;
  if(op==='swing')return bound(a,[-360,360],id);
  if(op==='wave'){
@@ -70,9 +73,9 @@ function checkTrack(spec,{id,op,values:[a,b,c,d]}){
   if(u>0&&u<1)bound(y+(b-y)*u+4*c*u*(1-u),domain.y,id);
  }
 }
-function prepareTracks(drawing,traces){
+function prepareTracks(drawing,traces,arcStarts){
  const {spec,tracks}=drawing;
- tracks.forEach(located(track=>checkTrack(spec,track)));
+ tracks.forEach(located(track=>checkTrack(spec,track,arcStarts)));
  if(!traces.length)return;
  if(!tracks.length)throw Error('A trace requires motion');
  const initial=math.initial({...spec,groups:[]});

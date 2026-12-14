@@ -52,7 +52,7 @@ function runDrawingCommand(cmd,args){
  }
  if(cmd==='expand'&&args.length===1){
   const source=input(first);
-  const expanded=source.startsWith('cut(')?{spec:require('./cut-svg.cjs').sectionSpec(source),seconds:6}:expandDrawing(source);
+  const expanded=require('./drawing-family.cjs').compactCut(source)?{spec:require('./cut-svg.cjs').sectionSpec(source),seconds:6}:expandDrawing(source);
   return console.log(JSON.stringify(expanded));
  }
  if(cmd==='sample'&&args.length===2)return console.log(JSON.stringify(sampleDrawing(input(first),Number(second)).observations));

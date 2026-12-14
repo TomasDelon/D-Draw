@@ -6,7 +6,9 @@ D Draw keeps the existing package and command names during the beta. From `sdk/`
 
 ## Using D Draw
 
-**D Draw Studio scientific authoring candidate** supports [compact scientific drawings](sdk/skills/math-diagrams/references/drawings.md), [spatial constructions](sdk/skills/math-diagrams/references/space.md) and [ten horizontal sections](sdk/skills/math-diagrams/references/sections.md). From the repository's SDK directory run `npm run build:studio`, then open `output/studio/index.html` locally. The single HTML file includes the compiler and 179 studies. No server is needed. See the [Studio walkthrough](STUDIO.md). From the repository root, build a complete example collection with `node scripts/studio-examples.cjs output/my-studio --gif`. Omit `--gif` if FFmpeg is unavailable.
+Try `cut(sphere(5),plane(2,1,2,9)).linked.inverse` in Studio for an [inclined section with a directly editable rim](sdk/skills/math-diagrams/references/linked-sections.md).
+
+**D Draw Studio scientific authoring candidate** supports [compact scientific drawings](sdk/skills/math-diagrams/references/drawings.md), [spatial constructions](sdk/skills/math-diagrams/references/space.md) and [ten horizontal sections](sdk/skills/math-diagrams/references/sections.md). From the repository's SDK directory run `npm run build:studio`, then open `output/studio/index.html` locally. The single HTML file includes the compiler and 267 studies. No server is needed. See the [Studio walkthrough](STUDIO.md). From the repository root, build a complete example collection with `node scripts/studio-examples.cjs output/my-studio --gif`. Omit `--gif` if FFmpeg is unavailable.
 
 ```sh
 node generate-cli.cjs studies altitude > demo.dd
