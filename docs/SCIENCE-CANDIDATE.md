@@ -79,3 +79,12 @@ The subsequent CLI GIF change composites onto white before palette conversion. U
 | `surface((x^2-y^2)/2,-1.7,1.7).view(30,-25)` | The origin is stationary and the diagonal sections have zero height. |
 | `curve3(sin(t),sin(2*t),.04*t,0,20*pi).tube(.035)` | A regular rising centerline with constant tube radius, 3,840 projected faces. |
 | `waves(1,1,odd(5))` | Five odd terms with reciprocal amplitudes, all visible in the poster. |
+
+## Depth, playback and latency checks
+
+- `node checks/paint100.cjs` measured 50 synthetic moves per run and five runs per format in Chromium. Median input to final main-thread Paint event ranged from 32.34 to 32.57 ms. Paint itself took 0.97 to 1.05 ms at the median. This two-frame protocol isolates moves. It includes a scheduling wait and excludes compositor and display latency. Raw traces are summarized in output/100/paint.json.
+- `node checks/zoom100.cjs` checked both 0.5× and 4× limits across 13 interactive examples with a pinch followed by keyboard and wheel attempts to exceed each bound.
+- `node checks/labels100.cjs` measured italic, subscript, fraction and prime glyphs in both themes. The prime was a separate font probe. The DSL symbol parser still accepts only its documented grammar. Across 145 phases the radius and chord label offsets varied by under 0.002 viewBox units. The secant labels remained separate, disappeared outside the circle and returned. These results concern the selected examples.
+- `node checks/seam100.cjs` paired all 24 seam edges and checked for continuous raster color across the seam from above at two strip widths in each theme. `node checks/branches100.cjs` checked square-root and logarithm continuations through both windings, endpoint holds and replay. Derived image points reject inverse edits in the gesture audit.
+- `node checks/ring100.cjs` compared the moving ring against the 2.0 package at 145 phases, including tangency, with 96 vertices per phase. The existing compact animation reduced 162,607 bytes to 18,385. Maximum displacement was below 0.0017 SVG units in Chromium, Firefox and WebKit. Composing the animated transforms explicitly avoids an identity matrix returned by Firefox at singular scale.
+- `node checks/references100.cjs <supplied-html>` extracts ten original inline drawings at 720 by 460 in both themes under output/100/references. The source HTML SHA-256 is recorded with the captures. These are comparison references only. The compiler does not load the supplied page.
