@@ -38,7 +38,10 @@ const modules=collect(['space-svg.cjs','path-lock.cjs','drawing-document.cjs','c
 // Preserve whitespace of emitted functions because it contributes to revision digests.
 for(const [id,module] of modules)module.out=fs.readFileSync(path.join(root,id),'utf8');
 const data={version:require('../package.json').version,themes,studies};
-const studyCode=['study-core','coordinates','construction','projection','declarative'].map(file=>read('source/'+file+'.js')).join('\n;\n');
+const studyCode=['study-core','coordinates','construction','projection','declarative'].map(file=>{
+ const code=read('source/'+file+'.js');
+ return file==='construction'?code+'\n'+require('../layout-drawing.cjs').symbolProgram(code).replace('function registerConstruction(','function registerSymbols('):code;
+}).join('\n;\n');
 const runtime=read('scripts/studio-runtime.js').replace('/*STUDY*/',()=>studyCode);
 const script=[loader(modules,true),'const data='+json(data),runtime,read('scripts/studio-ui.js')].join('\n;\n');
 const html=read('scripts/studio.html').replace('/*STUDIO*/',()=>script.replace(/<\/script/gi,'<\\/script'));

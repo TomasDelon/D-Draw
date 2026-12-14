@@ -1,0 +1,65 @@
+[
+  {
+    "key": "cycle-level-lens",
+    "title": "Overlap of two disks",
+    "group": "Regions and level sets",
+    "description": "Move two equal disks from coincidence through tangency to disjointness.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-level-between",
+    "title": "Signed area between crossing curves",
+    "group": "Regions and level sets",
+    "description": "Move the right integration limit and compare signed and unsigned area.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-level-annulus",
+    "title": "Region with a hole",
+    "group": "Regions and level sets",
+    "description": "Change the inner radius of an annulus and follow its area.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-level-circle",
+    "title": "A circle as a level set",
+    "group": "Regions and level sets",
+    "description": "Change the level of a squared distance field and inspect the circular contour.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-level-saddle",
+    "title": "Saddle level crossing",
+    "group": "Regions and level sets",
+    "description": "Pass through the crossing where the saddle branches reconnect.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-level-cassini",
+    "title": "Cassini oval merger",
+    "group": "Regions and level sets",
+    "description": "Move the level through the point where two Cassini ovals merge.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-level-sphere-cut",
+    "title": "Implicit sphere and plane section",
+    "group": "Regions and level sets",
+    "description": "Move the plane through a sphere and compare the linked circular section.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-level-torus-cut",
+    "title": "Implicit torus and plane section",
+    "group": "Regions and level sets",
+    "description": "Move a plane through a torus and compare its concentric sections.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-level-quartic-cut",
+    "title": "Quartic surface and plane section",
+    "group": "Regions and level sets",
+    "description": "Cut an implicit quartic surface and follow the changing section in both panes.",
+    "mode": "interactive-svg"
+  }
+]

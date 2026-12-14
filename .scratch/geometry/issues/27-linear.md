@@ -15,3 +15,5 @@ Apply one parameterized linear map to vectors, the unit circle, a lattice and an
 - [ ] Record the source, reproduction steps, evidence and any remaining limits in the [delivery plan](../plan.md).
 
 ## Comments
+
+The throwaway prototype on branch `prototype/geometry-b-collapse` tests whether dragging an image can still select a unique input at rank loss. Keep the last domain point and permit direct input changes at collapse. Resume inverse drag only when full rank returns.

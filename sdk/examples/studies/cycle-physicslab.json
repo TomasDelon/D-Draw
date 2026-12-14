@@ -1,0 +1,66 @@
+[
+  {
+    "key": "physicslab-oscillator",
+    "title": "Harmonic oscillator field",
+    "description": "Trace a constant-energy orbit. Drag the tracer along its orbit or choose a new initial condition.",
+    "group": "Physics",
+    "mode": "interactive-svg",
+    "motion": true
+  },
+  {
+    "key": "physicslab-saddle-flow",
+    "title": "Saddle phase portrait",
+    "description": "Follow a trajectory in both time directions in an expression-defined field.",
+    "group": "Physics",
+    "mode": "interactive-svg",
+    "motion": true
+  },
+  {
+    "key": "physicslab-pendulum",
+    "title": "Pendulum and phase portrait",
+    "description": "Drag the bob to release from a new angle. Compare its motion, phase trajectory and energy.",
+    "group": "Physics",
+    "mode": "interactive-svg",
+    "motion": true
+  },
+  {
+    "key": "physicslab-damped-pendulum",
+    "title": "Damped pendulum",
+    "description": "Compare the inward phase trajectory with the loss of mechanical energy.",
+    "group": "Physics",
+    "mode": "interactive-svg",
+    "motion": true
+  },
+  {
+    "key": "physicslab-critical-angle",
+    "title": "Critical angle",
+    "description": "Sweep the incident ray through grazing transmission and total internal reflection.",
+    "group": "Physics",
+    "mode": "interactive-svg",
+    "motion": true
+  },
+  {
+    "key": "physicslab-reversed-media",
+    "title": "Refraction into the denser medium",
+    "description": "Reverse the refractive indices and compare the permitted transmission branch.",
+    "group": "Physics",
+    "mode": "interactive-svg",
+    "motion": true
+  },
+  {
+    "key": "physicslab-odd-harmonics",
+    "title": "Rotating vectors and odd harmonics",
+    "description": "Build a square-wave approximation from the fundamental and successive odd harmonics.",
+    "group": "Physics",
+    "mode": "interactive-svg",
+    "motion": true
+  },
+  {
+    "key": "physicslab-beats",
+    "title": "Two-frequency beats",
+    "description": "Follow the alternating constructive and destructive interference of nearby frequencies.",
+    "group": "Physics",
+    "mode": "interactive-svg",
+    "motion": true
+  }
+]

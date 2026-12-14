@@ -1,0 +1,1 @@
+fn(sin(x),-4,4).tangent(0).taylor(3)

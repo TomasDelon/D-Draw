@@ -16,7 +16,7 @@ const distanceMax=(a,b)=>Math.hypot(...a.map((r,i)=>absmax(intSub(r,b[i]))));
 const distanceMin=(a,b)=>Math.hypot(...a.map((r,i)=>Math.max(0,r[0]-b[i][1],b[i][0]-r[1])));
 const fixed=p=>p.map(x=>[x,x]);
 function validateConstruction(s,profile,allowFixed=false,tight=false){
- record(s,['id','title','viewport','coordinates','points','shapes','readouts','presets','traces','stableLabels'],'construction spec');
+ record(s,['id','title','viewport','coordinates','points','shapes','readouts','presets','traces','stableLabels','symbols'],'construction spec');
  const name=id(s.id),title=text(s.title,'title');record(s.viewport,['x','y'],'viewport');const viewport={x:range(s.viewport.x),y:range(s.viewport.y)};
  const coordinates=s.coordinates??'geometry';check(['geometry','cartesian'].includes(coordinates),'Invalid coordinate context');
  const by=new Map(),names=new Set(),groups=new Set();
@@ -155,6 +155,20 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
  if(s.stableLabels!==undefined){
   check(typeof s.stableLabels==='boolean','Expected a boolean for stableLabels');
   if(s.stableLabels)spec.stableLabels=true;
+ }
+ if(s.symbols!==undefined){
+  const {readSymbol}=require('./smart-labels.cjs'),seen=new Set(),symbolNames=new Set();
+  spec.symbols=arr(s.symbols,1,24,'symbols').map(item=>{
+   record(item,['id','target','text','side'],'symbol');
+   const name=id(item.id),target=by.get(item.target)||shapes.find(shape=>shape.id===item.target);
+   check(target&&(by.has(item.target)||['line','segment','vector','circle'].includes(target.type)),'Invalid symbol target');
+   check(!seen.has(item.target)&&!symbolNames.has(name),'Expected unique symbol names and targets');
+   seen.add(item.target);
+   symbolNames.add(name);
+   const fallback=target.type==='line-circle-intersection'?(target.side===1?'right':'left'):target.type==='circle-intersection'?(target.side===1?'above':'below'):undefined;
+   check(item.side===undefined||['above','below','left','right'].includes(item.side),'Invalid symbol side');
+   return {id:name,target:item.target,text:readSymbol(item.text),side:item.side??fallback};
+  });
  }
  const warnings=[];for(const p of points)if(p.visible&&p.bounds.some((r,i)=>r[0]<viewport[i?'y':'x'][0]||r[1]>viewport[i?'y':'x'][1]))warnings.push('Conservative bounds for '+p.id+' extend outside viewport');
  if(s.traces){

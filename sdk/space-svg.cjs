@@ -1,7 +1,8 @@
 const {json,drawingNode:node,drawingAttrs:attrs,escape,cdata}=require('./svg-markup.cjs');
+const {labelGlyphs,labelLayout}=require('./smart-labels.cjs');
 const {motionSVG}=require('./motion-svg.cjs');
 // Self-contained projection shared by offline interaction and captured frames.
-function project(model,camera){
+function project(model,camera,placeLabels){
  const {parts,extent,colors}=model,{az,el,zoom,h}=camera;
  const {sin,cos,PI}=Math;
  const f=v=>+v.toFixed(5);
@@ -12,6 +13,9 @@ function project(model,camera){
  const delta=([x,y,z])=>[scale*(y*cos(az)-x*sin(az)),scale*((x*cos(az)+y*sin(az))*sin(el)-z*cos(el))];
  const screen=v=>add([220,180],delta(v)).map(f);
  const nodes=[],dots=[];
+ // BEGIN space symbols
+ const anchors=Object.create(null);
+ // END space symbols
  let normal,section;
  function emit(tag,attrs,text){
   nodes.push({tag,attrs:{...attrs,'data-link':String(nodes.length)},text});
@@ -30,6 +34,9 @@ function project(model,camera){
  for(const p of parts){
   if(p.visible===false)continue;
   const paint=style(p);
+  // BEGIN space symbols
+  const start=nodes.length;
+  // END space symbols
   switch(p.type){
    case 'sphere':{
     emit('circle',{...style(p,'muted',1.4),cx:220,cy:180,r:f(p.r*scale),fill:paint.stroke,'fill-opacity':p.fill?.13:.055});
@@ -75,7 +82,7 @@ function project(model,camera){
     const [cx,cy]=screen(p.at);
     dots.push([cx,cy]);
     emit('circle',{cx,cy,r:3.3,fill:colors[p.color||'ink']});
-    if(p.label){
+    if(p.label&&!p.symbol){
      const [dx,dy]=model.offsets[p.labelSide||p.autoSide||'above'];
      const half=Math.min(210,8*p.label.length+3);
      const x=Math.max(half,Math.min(440-half,cx+dx));
@@ -85,8 +92,57 @@ function project(model,camera){
    }
    default:path(p.path,p.fill?{...paint,fill:paint.stroke,'fill-opacity':.15}:paint,p.type==='face');
   }
+  // BEGIN space symbols
+  const gatePosition=p.gate&&p.gate.t+(h-model.startOffset)*p.gate.slope;
+  if(p.symbol&&nodes.length>start&&!(gatePosition< -1e-10||gatePosition>1+1e-10)){
+   const attrs=nodes[start].attrs;
+   if(p.type==='point')anchors[p.symbol.id]=[attrs.cx,attrs.cy];
+   else{
+    const path=attrs.points.split(' ').map(pair=>pair.split(',').map(Number));
+    anchors[p.symbol.id]=p.type==='cut'||p.type==='face'?path[0]:path[0].map((x,i)=>(x+path[1][i])/2);
+   }
+  }
+  // END space symbols
  }
+ // BEGIN space symbols
+ if(placeLabels)return placeLabels(model,{nodes,normal,section,dots},anchors);
+ // END space symbols
  return {nodes,normal,section,dots};
+}
+
+// Remove the opt-in code from historical embedded programs.
+const legacyProject=project.toString().replace(',placeLabels','')
+ .replace(/^ +\/\/ BEGIN space symbols[\s\S]*? +\/\/ END space symbols\n/gm,'')
+ .replace('if(p.label&&!p.symbol)', 'if(p.label)');
+
+function placeSpaceLabels(model,frame,anchors){
+ if(!model.symbolOffsets){
+  const marks=[];
+  for(const {tag,attrs} of frame.nodes){
+   if(tag==='circle')marks.push({circle:[attrs.cx,attrs.cy,attrs.r],dot:!attrs.stroke});
+   if(tag==='polygon'||tag==='polyline'){
+    const points=attrs.points.split(' ').map(pair=>pair.split(',').map(Number));
+    for(let i=1;i<points.length;i++)marks.push({segment:[points[i-1],points[i]]});
+    if(tag==='polygon')marks.push({segment:[points.at(-1),points[0]]});
+   }
+  }
+  return {...frame,labelGeometry:{anchors,marks}};
+ }
+ for(const p of model.parts){
+  const label=p.symbol,anchor=label&&anchors[label.id];
+  if(!anchor)continue;
+  const [dx,dy]=model.symbolOffsets[label.id],w=label.width/2+2,h=label.height/2+2;
+  const x=Math.max(4+w,Math.min(436-w,anchor[0]+dx)),y=Math.max(4+h,Math.min(356-h,anchor[1]+dy));
+  const color=model.colors[p.color||'ink'];
+  label.glyphs.forEach((glyph,i)=>{
+   const a=x+glyph.x,b=y+glyph.y,key='symbol-'+label.id+'-'+i;
+   const common={'data-link':key};
+   if(glyph.rule){
+    frame.nodes.push({tag:'line',attrs:{...common,x1:a-glyph.width/2,x2:a+glyph.width/2,y1:b,y2:b,stroke:color,'stroke-width':1}});
+   }else frame.nodes.push({tag:'text',text:glyph.text,attrs:{...common,x:a,y:b,fill:color,'text-anchor':'middle','dominant-baseline':'central','font-size':glyph.size,'font-style':'italic','font-family':'Georgia, serif','data-label-id':key}});
+  });
+ }
+ return frame;
 }
 
 function interact(model,initial,project,limit,zoomable){
@@ -243,13 +299,22 @@ function spaceRenderer(drawing,colors,zoom=true){
   if(section)model.section={n:section.plane.n,r:section.r};
   if(spec.slide)model.slide=spec.slide.plane.n;
  }
- const capture=extended?(state=>spatialProjection(model,state,project)):(state=>project(model,state));
+ const smart=parts.some(p=>p.symbol);
+ const projector=smart?((m,state)=>project(m,state,placeSpaceLabels)):project;
+ const capture=extended?(state=>spatialProjection(model,state,projector)):(state=>projector(model,state));
+ if(smart){
+  const frames=[];
+  for(let i=0;i<48;i++)frames.push(capture({...initial,az:initial.az+2*Math.PI*i/48}).labelGeometry);
+  if(controller)for(let i=0;i<=24;i++)frames.push(capture({...initial,h:limit*(i/12-1)}).labelGeometry);
+  const labels=model.parts.filter(p=>p.symbol).map(p=>Object.assign(p.symbol,labelGlyphs(p.symbol.text)));
+  model.symbolOffsets=labelLayout(labels,frames,[4,4,436,356]);
+ }
  const occupied=capture(initial).dots;
  let i=0;
  for(const p of model.parts){
   if(p.type!=='point'||p.visible===false)continue;
   const [x,y]=occupied[i++];
-  if(!p.label)continue;
+  if(!p.label||p.symbol)continue;
   const offsets=model.offsets;
   let best=-Infinity,position;
   for(const [side,[dx,dy]] of Object.entries(offsets)){
@@ -280,10 +345,16 @@ function spaceRenderer(drawing,colors,zoom=true){
   if(format==='animated-svg')return {id,title,observations,svg:motionSVG({moving:true,spec,seconds},{header,frame,node,attrs,escape,depth:true})};
   const plane=live&&extended&&nodes.find(n=>n.attrs['data-plane']);
   const hit=plane?'<polygon data-plane="true" data-plane-hit="true" fill="none" stroke="transparent" stroke-width="12" pointer-events="stroke" points="'+plane.attrs.points+'"/>':'';
-  const body=nodes.map(n=>node(n).replace(/^<polygon /,n.attrs['data-plane']?'<polygon data-plane="true" ':'<polygon ')).join('');
+  const body=nodes.map(n=>{
+   const markup=node(n);
+   const id=n.attrs['data-label-id'];
+   if(id)return markup.replace('<text ','<text data-label-id="'+escape(id)+'" ');
+   return markup.replace(/^<polygon /,n.attrs['data-plane']?'<polygon data-plane="true" ':'<polygon ');
+  }).join('');
   let script='';
   if(live){
-   const args=json(model)+','+json(initial)+','+project+','+limit+','+zoom;
+   const program=smart?'((project,place)=>(model,state)=>project(model,state,place))('+project+','+placeSpaceLabels+')':legacyProject;
+   const args=json(model)+','+json(initial)+','+program+','+limit+','+zoom;
    const setup=extended?'('+interactSpatial+')('+args+','+spatialProjection+','+interact+')':'('+interact+')('+args+')';
    script='<script>'+cdata(';'+setup)+'</script>';
   }

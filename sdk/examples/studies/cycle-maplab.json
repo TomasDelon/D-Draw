@@ -1,0 +1,44 @@
+[
+  {
+    "key": "cycle-maplab-collapse",
+    "title": "Where a linear map loses information",
+    "group": "Mappings",
+    "description": "Drag either image basis vector through the other. The signed unit square collapses and reverses orientation while the point correspondence stays visible.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-maplab-shear",
+    "title": "Shear and its repeated eigenvalue",
+    "group": "Mappings",
+    "description": "A unit determinant preserves area, while the shear has just one real eigenline despite its repeated eigenvalue.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-maplab-stretch",
+    "title": "Anisotropic scaling and its two eigenlines",
+    "group": "Mappings",
+    "description": "Change the ratio of the two stretches and observe the ellipse, signed area and eigendirections at the same scale.",
+    "mode": "static-svg"
+  },
+  {
+    "key": "cycle-maplab-square",
+    "title": "Two preimages under complex squaring",
+    "group": "Mappings",
+    "description": "Move either preimage or drag the image through a declared inverse square-root cut. The highlighted vertical grid line maps to a parabola.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-maplab-root",
+    "title": "The principal square root across a cut",
+    "group": "Mappings",
+    "description": "Cross the negative real ray and watch the image jump between its two one-sided limits.",
+    "mode": "animated-svg"
+  },
+  {
+    "key": "cycle-maplab-log",
+    "title": "Logarithm continuation through a reversed winding",
+    "group": "Mappings",
+    "description": "Follow a clockwise winding and its return. The image moves continuously while the mapped grid changes sheets.",
+    "mode": "animated-svg"
+  }
+]

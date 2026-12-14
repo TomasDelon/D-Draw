@@ -83,7 +83,16 @@ function layout(drawing,names,fit,autoView,classic){
 // A portable SVG verifies the full program bytes. Keep the prior template
 // when a drawing does not request the new label policy.
 const stripConditional=source=>source.replace(/^ +\/\/ BEGIN conditional geometry[\s\S]*? +\/\/ END conditional geometry\n/gm,'');
+function symbolProgram(source){
+  const {labelGlyphs,labelLayout}=require('./smart-labels.cjs');
+  const program=require('./construction-labels.cjs');
+  return source.replace('function registerConstruction(',()=>[labelGlyphs,labelLayout,program,'function registerConstruction('].join('\n'))
+   .replace(' function point(', ' const symbols=constructionSymbols(s,P,u,evaluate,initial);\n function point(')
+   .replace('if(!n.label)return;', 'if(!n.label||symbols.replaced.has(n.id))return;')
+   .replace('   // Bound numbers', '   symbols.draw(g,{points:p,shapes},params.reveal);\n   // Bound numbers');
+}
 function legacyProgram(source,spec){
+ if(spec.symbols?.length)source=symbolProgram(source);
  if(!spec.points.some(p=>p.labelSide==='chord'))source=source
   .replace(/^  \/\/ BEGIN chord labels[\s\S]*?  \/\/ END chord labels\n/m,'')
   .replace('point(n,q,g,points)','point(n,q,g)').replace('point(n,p[n.id],g,p)','point(n,p[n.id],g)')
@@ -99,7 +108,7 @@ function modelProgram(source,spec){
  if(spec.points.some(p=>p.type==='orthocenter'||['arc','segment'].includes(p.domain?.type)))return source;
  return source.replace(/^ +\/\/ BEGIN extended geometry[\s\S]*? +\/\/ END extended geometry\n/gm,'');
 }
-module.exports={layout,legacyProgram,modelProgram};
+module.exports={layout,legacyProgram,modelProgram,symbolProgram};
 
 // Only used to reproduce trusted compiler output from before directed tangency.
 module.exports.priorBranches=source=>source

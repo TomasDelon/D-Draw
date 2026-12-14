@@ -1,0 +1,4 @@
+[
+  {"key":"sine-jet","title":"Local approximation of sine","description":"Move the point to recompute the tangent and cubic approximation.","group":"Analysis","mode":"interactive-svg"},
+  {"key":"punctured-curve","title":"A removable discontinuity","description":"The missing point stays open when the tangent moves.","group":"Analysis","mode":"interactive-svg"}
+]

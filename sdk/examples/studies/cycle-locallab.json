@@ -1,0 +1,37 @@
+[
+  {
+    "key": "cycle-local-helix",
+    "title": "Frenet frame on a helix",
+    "group": "Local geometry",
+    "description": "Follow a space curve and reveal its tangent, normal, binormal and osculating circle.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-local-stationary",
+    "title": "Frenet frame at a stationary point",
+    "group": "Local geometry",
+    "description": "Drag away from the stationary point to recover the Frenet frame.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-local-saddle",
+    "title": "Which way is steepest on a saddle?",
+    "group": "Local geometry",
+    "description": "Drag the point, reveal its tangent plane and level curve, and turn the direction to change the slope of the vertical section.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-local-wave",
+    "title": "Directional slope at the edge of a wave surface",
+    "group": "Local geometry",
+    "description": "Explore a directional section from the boundary of the domain. The surface only supplies one side of the initial slice.",
+    "mode": "interactive-svg"
+  },
+  {
+    "key": "cycle-local-rank-loss",
+    "title": "A surface parametrization loses rank",
+    "group": "Local geometry",
+    "description": "Move away from the singular point to recover the surface normal and tangent plane.",
+    "mode": "interactive-svg"
+  }
+]

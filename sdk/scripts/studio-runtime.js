@@ -19,7 +19,7 @@ const dd=(()=>{
   const cases=[],add=demo=>cases.push(demo);
   /*STUDY*/
   Object.assign(colors,theme==='dark'?darkColors:lightColors);
-  const register={construction:registerConstruction,projection:registerProjectionStudy,curve:registerCurveStudy};
+  const register={construction:spec.symbols?.length?registerSymbols:registerConstruction,projection:registerProjectionStudy,curve:registerCurveStudy};
   register[kind](spec,{});
   const demo=cases[0];
   if(spec.traces)installTraces(demo,coordinateFrame);
@@ -118,7 +118,7 @@ const dd=(()=>{
   if(options.mode!=='compiled'||Object.keys(options).some(k=>!['mode','format','theme','compress'].includes(k)))
    throw Error('Use the SDK to recover custom settings and export .dd source.');
   const result=render(input,format,theme);
-  const compressed=format==='interactive-svg'&&!family.section(input)&&!family.equation(input)&&!input.startsWith('gallery(')&&!input.startsWith('space()')&&!family.compactCut(input)&&options.compress!==false;
+  const compressed=format==='interactive-svg'&&!__load('sdk/lab.cjs').parse(input)&&!family.section(input)&&!family.equation(input)&&!input.startsWith('gallery(')&&!input.startsWith('space()')&&!family.compactCut(input)&&options.compress!==false;
   const matches=svg=>compressed?matchesCompressed(artifact,svg):svg===artifact;
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&

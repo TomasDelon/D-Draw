@@ -83,3 +83,28 @@ Try `studies cycle-plane-line-circle` for a bounded slider, `studies cycle-plane
 Use `panels()` followed by two to four independent drawings. Start each drawing on a fresh line. Separate them with a line containing only `---`. The output is a static SVG with an independent namespace for each panel and a shared palette. Each drawing uses its own coordinates and control values. To change one panel, use a unique replacement. For repeated values change the relevant source lines together. Inspect the panel observations with `sample`.
 
 For compact directed or undirected graphs and state machines use [graphs](graph.md). For explicit measurements and units use [data](data.md). Keep a copy of the source and verify the numerical observations after an edit.
+
+### Mathematical symbols
+
+Use `symbol(object,expression)` for a typeset annotation on a point or a named
+line, segment, vector or circle. A point constrained by `arc(...)` carries
+its symbol as it moves along the arc. On a circle the anchor is its top rim,
+and on a straight object it is the midpoint of the visible stroke.
+
+```text
+A=(-3,0)
+B=(3,0)
+P=slide(A,B,.25).above
+L=segment(A,B)
+symbol(P,x_1)
+symbol(L,1/2,below)
+x(P)
+```
+
+Use letters and digits, an underscore for a subscript, and a slash for a
+stacked fraction, as in `a_1/b_2`. An optional third argument
+(`above`, `below`, `left` or `right`) overrides the point's side modifier.
+A symbol on a point takes precedence over its plain `label` or `names`
+annotation. A numerical readout such as `x(P)` updates independently.
+
+For `space()` anchors, see [Spatial constructions](space.md).

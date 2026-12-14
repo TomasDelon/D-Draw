@@ -3,6 +3,7 @@ function parseFigure(source){
  if(typeof source!=='string')return;
  if(source.length>8192)throw TypeError('Drawing source must be at most 8192 characters');
  const family=require('./drawing-family.cjs');
+ const experiment=require('./lab.cjs').parse(source);if(experiment)return experiment;
  if(family.section(source))return require('./section.cjs').parse(source);
  if(family.equation(source))return require('./equation.cjs').parse(source);
  if(source.startsWith('gallery('))return {spec:require('./originals.cjs').parseOriginal(source),seconds:0};
@@ -37,12 +38,25 @@ function panelsRenderer(spec,poster){
   return sample();
  }};
 }
+// Preserve the original emitted programs. Scoped rules also apply to replacement
+// geometry during orbit, without scaling transparent pointer targets.
+function strokeProfile(renderer,scale){
+ if(scale===1)return renderer;
+ function style(result){
+  const widths=new Set(Array.from(result.svg.split('<script')[0].matchAll(/ stroke-width="([.0-9]+)"/g),m=>m[1]));
+  const scope='[data-stroke-scale="'+scale+'"]';
+  const rules=[...widths].filter(w=>+w>0&&+w<10).map(w=>scope+' [stroke-width="'+w+'"]{stroke-width:'+ +(scale*w).toFixed(4)+'}').join('');
+  return {...result,svg:result.svg.replace(/^<svg ([^>]+)>/,(_,attrs)=>'<svg data-stroke-scale="'+scale+'" '+attrs+'><style>'+rules+'</style>')};
+ }
+ return {...renderer,render:(...a)=>style(renderer.render(...a)),sample:t=>style(renderer.sample(t))};
+}
 function figureRenderer(drawing,design,poster){
  const colors=design.palette[design.theme],zoom=design.interaction.zoom;
  const {spec}=drawing;
  switch(spec.kind){
-  case 'section':return require('./section.cjs').renderer(spec,design.theme,zoom);
-  case 'equation':return require('./equation.cjs').renderer(spec,design.theme,zoom);
+  case 'lab':return require('./lab.cjs').renderer(spec,design);
+  case 'section':return strokeProfile(require('./section.cjs').renderer(spec,design.theme,zoom),design.geometry.strokeScale);
+  case 'equation':return strokeProfile(require('./equation.cjs').renderer(spec,design.theme,zoom),design.geometry.strokeScale);
   case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom);
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
   case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic);

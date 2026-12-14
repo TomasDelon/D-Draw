@@ -18,3 +18,13 @@ space();A=(-2,0,-1);B=(2,0,1);H=plane(0,0,1,0);X=meet(A,B,H);slide(H,-2,2);line(
 - `cube(2)` is centered at the origin. `pyramid(2,3).fill` has a square base in z=0 and an apex at z=3. `tetra(A,B,C,D)` takes four spatial vertices. Back edges on these convex solids use dashes. This does not resolve occlusion between separate objects.
 - `helix(1,2,2)` uses radius, pitch per revolution and 1 to 8 full turns centered on z=0. `surface(saddle,1)` shows z=x²−y² on [−1,1]². Use bowl for z=x²+y². These are bounded wireframes. Use `cut(cone(3),-1)` without `space()` for the older horizontal cuts.
 - `view(azimuth,elevation[,zoom])` sets the starting orthographic camera in degrees. Azimuth runs from −360° to 360°, elevation from −90° to 90° and zoom from 0.5 to 4. Drag to orbit, wheel to zoom, Home to reset. Drag the cutting plane along the projected normal or use up and down. Shift-drag orbits over a plane. Animation moves the plane through its height range or revolves the camera in a scene with no sliding plane. `time(5)` sets seconds. The animation uses sampled projected geometry and no scripts. For exact values use `sample`. The output is orthographic. Coordinates are bounded to ±100, with up to 64 commands and 740 explicit or sampled vertices.
+
+### Mathematical symbols
+
+Use `symbol(object,expression[,side])` on a named point, line, segment, vector
+or section. For example, `symbol(F,z_1,left)` follows the projected position
+of `F`. `symbol(C,1/2,above)` on a circular section follows a fixed parameter
+on the rim through rotation, including when the section shrinks to a point.
+The layout samples the orbit and slide range to choose an offset. An explicit
+side constrains that choice. Read the
+[planar symbol syntax](drawings.md#mathematical-symbols) for notation examples.

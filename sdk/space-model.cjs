@@ -59,7 +59,7 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
  }
  function command(c){
   const {id,args,op,mods}=c,[a,b,d]=args;
-  if(['style','label','hide','show','time','names','view','slide'].includes(op)){
+  if(['style','label','symbol','hide','show','time','names','view','slide'].includes(op)){
    check(!id&&!mods.length,'Unexpected assignment or modifier');
    if(op==='time'){arity(c,1);seconds=value(a);check(seconds>=.5&&seconds<=30,'Use time from .5 to 30');return}
    if(op==='slide'){
@@ -85,6 +85,13 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
    if(op==='names'){for(const k of args.length?args:Object.keys(points))take(k,'point').label=k;return}
    const target=objects.get(a);check(target,'Unknown object '+a);
    if(op==='style'){arity(c,2);const {color}=style([b],false);check(color,'Expected semantic color');target.color=color}
+   else if(op==='symbol'){
+    arity(c,2,3);
+    check(['point','segment','line','vector','cut'].includes(target.type),'Expected a named point, line, segment, vector or section');
+    check(!target.symbol,'Use one symbol per object');
+    check(!d||['above','below','left','right'].includes(d),'Expected above, below, left or right');
+    target.symbol={id:a,text:require('./smart-labels.cjs').readSymbol(b),side:d||target.labelSide};
+   }
    else if(op==='label'){arity(c,2);check(identifier.test(b),'Expected a label identifier');take(a,'point').label=b}
    else{arity(c,1);target.visible=op==='show'}
    return;
@@ -256,6 +263,7 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
   for(const v of vertices)extent=Math.max(extent,length(v));
   extent=Math.max(extent,p.r||0,p.at?length(p.at):0,p.origin?length(p.origin)+1:0,p.type==='plane'&&!p.moving?Math.abs(p.offset)+1:0);
  }
+ check(parts.filter(p=>p.symbol).length<=24,'Use up to 24 symbols');
  check(size<=740,'Reduce spatial sampling complexity');
  check(parts.some(p=>p.visible!==false),'Define visible geometry after space()');
  return {spec:{kind:'space',parts,extent:Math.max(extent,.001),observations,...(view?{view}:{}),...(slide?{slide}:{})},seconds};

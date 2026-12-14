@@ -70,7 +70,7 @@ function expandDrawing(source,classic=false){
  if(typeof source==='string'&&source.startsWith('space()'))return require('./space-model.cjs').spatialModel(source,{parseStatement,number,arity,style,identifier,reserved});
  check(typeof source==='string'&&source.length<=8192,'Drawing source must be at most 8192 characters');
  const points=[],shapes=[],readouts=[],tracks=[],traces=[],by=new Map();
- const plots=[],names=new Set(),objects=new Map(),arcStarts=new Map();
+ const symbols=[],plots=[],names=new Set(),objects=new Map(),arcStarts=new Map();
  let locked=false,fit=false,spec,viewport,seconds=6,coordinates='geometry',count=0,internal=0;
  const ref=id=>{check(by.has(id),'Unknown point '+id+' (define it first)');return id};
  function movingPoints(){
@@ -294,6 +294,16 @@ function expandDrawing(source,classic=false){
     check(object&&roles.includes(b),'Choose a named object and a semantic color');
     object.color=b;if(object.fill)object.fill=b;break;
    }
+   case 'symbol':{
+    arity(c,2,3);
+    const target=by.get(a)||objects.get(a);
+    check(target&&(by.has(a)||['line','segment','vector','circle'].includes(target.type)),'Expected a named point, line, segment, vector or circle');
+    const side=args[2]||(sides.includes(target.labelSide)?target.labelSide:undefined);
+    check(!side||sides.includes(side),'Expected above, below, left or right');
+    check(!symbols.some(label=>label.target===target.id),'Use one symbol per object');
+    symbols.push({id:a,target:target.id,text:require('./smart-labels.cjs').readSymbol(b),...(side?{side}:{})});
+    break;
+   }
    case 'label':{
     arity(c,2);check(identifier.test(b)&&b.length<=24,'Expected a short label identifier');
     by.get(ref(a)).label=b;names.add(a);break;
@@ -341,8 +351,9 @@ function expandDrawing(source,classic=false){
    if(shapes[i].hidden)shapes.splice(i,1);
    else delete shapes[i].hidden;
   }
+  const visibleSymbols=symbols.filter(label=>by.has(label.target)||shapes.some(shape=>shape.id===label.target));
   spec={kind:'construction',id:'drawing',title:'Geometric construction',coordinates,points,shapes,readouts,
-   viewport:viewport||autoView(points,shapes,coordinates,plots)};
+   viewport:viewport||autoView(points,shapes,coordinates,plots),...(visibleSymbols.length?{symbols:visibleSymbols}:{})};
  }
  if(locked&&spec.kind==='construction'){
   const tracked=new Set(tracks.map(t=>t.id));
