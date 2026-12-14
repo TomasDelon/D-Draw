@@ -52,3 +52,13 @@ Include the returned `sourceHash` in the edit to reject a stale source. The patc
 Portable recovery checks the metadata, SDK version and full SVG against a deterministic rebuild without executing document scripts. If a hand edit causes a conflict, keep the modified file and use the original verified source or manifest to generate a separate output. For sphere cuts the inspection reports empty intersections, contact and an undetermined inverse branch at the equator. Invalid geometry, stale edits, and ambiguous targets raise errors before returning a revised source or artifact.
 
 Run `node test-intent.cjs` in the SDK directory for both fixture workflows, including direct source comparison, portable recovery and immutable undo.
+
+## Revise one slider
+
+```sh
+node generate-cli.cjs draw examples/verification/similar.dd similar.svg interactive
+node generate-cli.cjs inspect similar.svg P
+node generate-cli.cjs patch similar.svg changed.svg '{"op":"set-fraction","target":"P","value":0.4}'
+```
+
+Use the reported fraction interval. The edit changes the starting fraction only. The endpoints, motion target and explicit bounds stay in place. Update any initial-position check independently when changing the start.

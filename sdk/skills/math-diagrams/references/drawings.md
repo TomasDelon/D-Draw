@@ -30,7 +30,7 @@ Use one drawing family per file. Write commands on separate lines or separate th
 | Intention | Forms |
 | --- | --- |
 | Fixed or draggable | `A=(0,0)`, `P=drag(1,2)`, `P=drag(1,2,-3,3,0,4)`. The short box extends 1.5 units in each direction. |
-| Segment slider | `P=slide(A,B)`, `P=slide(A,B,.25)`, `P=slide(A,B,.4,.2,.8)`. The endpoints must be fixed. Fractions run from A (0) to B (1). |
+| Segment slider | `P=slide(A,B)`, `P=slide(A,B,.25)`, `P=slide(A,B,.4,.2,.8)`. Endpoints can move. Use `move(P,.7)` to target a fraction of the current segment. Fractions run from A (0) to B (1). |
 | Circle or annulus | `P=on(A,2,30)`, `P=ring(A,2,30,1,3)`. Fixed center, initial radius, degrees and optional lower and upper radii. |
 | Derived points | `M=mid(A,B)`, `T=mix(A,B,.25)`, `H=foot(P,A,B)`, `G=centroid(A,B,C)`, `S=sum(A,B)`, `D=diff(A,B)`. Sum and difference use position vectors. |
 | Intersections | `P=meet(A,B,C,D)` intersects two infinite lines. `P=intersectLine(A,B,O,3,-1)` intersects an infinite line and a circle. `P=intersect(O,3,Q,2,1)` intersects two circles. |

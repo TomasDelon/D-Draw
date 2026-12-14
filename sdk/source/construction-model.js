@@ -70,6 +70,13 @@ const constructionMath=(()=>{
    let p;
    switch(n.type){
     case 'fixed':p=n.at;break;
+    // BEGIN moving slider
+    case 'slider':{
+     const [a,b]=n.points.map(id=>points[id]),t=params[n.id+'T'];
+     if(!Number.isFinite(t)||t<n.limits[0]||t>n.limits[1])throw RangeError('Slide fraction outside bounds: '+n.id);
+     p=add(a,mul(sub(b,a),t));break;
+    }
+    // END moving slider
     case 'free':p=constrain([params[n.id+'X'],params[n.id+'Y']],n.domain,n.initial);break;
     // BEGIN extended geometry
     case 'orthocenter':{
@@ -106,6 +113,9 @@ const constructionMath=(()=>{
  // including indirect inputs reached through intermediate operators.
  function incremental(spec,projectShape,report){
   const inputs=spec.points.filter(n=>n.type==='free').map(n=>[n.id,n.id+'X',n.id+'Y']);
+  // BEGIN moving slider
+  for(const n of spec.points)if(n.type==='slider')inputs.push([n.id,n.id+'T',n.id+'T']);
+  // END moving slider
   const dependencies=new Map(spec.points.map(n=>[n.id,n.dependencies]));
   const reads=spec.readouts.map(q=>[q,[...new Set((q.points??[q.point]).flatMap(id=>dependencies.get(id)))]]);
   let previous,coordinates,reveal;
@@ -144,7 +154,7 @@ const constructionMath=(()=>{
    return previous;
   };
  }
- function initial(spec){const p={};for(const n of spec.points)if(n.type==='free'){p[n.id+'X']=n.initial[0];p[n.id+'Y']=n.initial[1]}if(spec.groups.length)p.reveal='none';return p}
+ function initial(spec){const p={};for(const n of spec.points)if(n.type==='free'){p[n.id+'X']=n.initial[0];p[n.id+'Y']=n.initial[1]}/*slider*/else if(n.type==='slider')p[n.id+'T']=n.fraction;/*end slider*/if(spec.groups.length)p.reveal='none';return p}
  return {add,sub,mul,dot,cross,norm,constrain,evaluate,incremental,quantity,initial,inv,conditional,intersection};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=constructionMath;

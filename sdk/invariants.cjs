@@ -11,15 +11,20 @@ function checkDrawing(source,checks,{samples=25}={}){
   const {tolerance=1e-7,...terms}=rule;
   if(!Number.isFinite(tolerance)||tolerance<0)throw RangeError('Expected a finite nonnegative tolerance');
   const [op]=Object.keys(terms),args=terms[op];
-  if(Object.keys(terms).length!==1||!['distance','onPlane','perpendicular','conserved','at','signedArea'].includes(op))
-   throw TypeError('Use distance, onPlane, perpendicular, conserved, at or signedArea');
-  if(op==='conserved'?typeof args!=='string':!Array.isArray(args)||args.length!==({distance:4,onPlane:3,perpendicular:2,at:3,signedArea:2})[op])
+  if(Object.keys(terms).length!==1||!['distance','onPlane','perpendicular','conserved','at','signedArea','onSegment'].includes(op))
+   throw TypeError('Use distance, onPlane, perpendicular, conserved, at, signedArea or onSegment');
+  if(op==='conserved'?typeof args!=='string':!Array.isArray(args)||args.length!==({distance:4,onPlane:3,perpendicular:2,at:3,signedArea:2,onSegment:5})[op])
    throw TypeError('Invalid arguments for '+op);
   if(op==='at'){
    const [id,t,value]=args;
    if(typeof id!=='string'||!Number.isFinite(t)||t<0||t>1||
       !(Number.isFinite(value)||Array.isArray(value)&&[2,3].includes(value.length)&&value.every(Number.isFinite)))
     throw TypeError('Use at: [name, phase in [0,1], expected number or point]');
+  }
+  if(op==='onSegment'){
+   const [,,,lo,hi]=args;
+   if(!Number.isFinite(lo)||!Number.isFinite(hi)||lo<0||lo>hi||hi>1)
+    throw RangeError('Use segment bounds 0 <= min <= max <= 1');
   }
   if(op==='signedArea'){
    const [ids,target]=args;
@@ -86,7 +91,17 @@ function checkDrawing(source,checks,{samples=25}={}){
    }else{
     const a=vector(args[0]),b=vector(args[1]);
     if(a.length!==b.length)throw TypeError('Dimension mismatch');
-    if(op==='distance'){
+    if(op==='onSegment'){
+     const end=vector(args[2]);
+     if(end.length!==a.length)throw TypeError('Dimension mismatch');
+     const dir=end.map((x,j)=>x-b[j]);
+     const length=Math.hypot(...dir);
+     // A collapsed interval has one point, regardless of the stored fraction.
+     const t=length?a.reduce((sum,x,j)=>sum+(x-b[j])*(dir[j]/length),0)/length:0;
+     const nearest=Math.max(args[3],Math.min(args[4],t));
+     actual=a;
+     error=Math.hypot(...a.map((x,j)=>x-b[j]-nearest*dir[j]));
+    }else if(op==='distance'){
      const lo=number(args[2]),hi=number(args[3]);
      if(lo<0||hi<lo)throw RangeError('Use increasing nonnegative distance bounds');
      actual=Math.hypot(...a.map((v,j)=>v-b[j]));

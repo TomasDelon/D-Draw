@@ -42,6 +42,12 @@ function installLock(demo,kind,tracks,parameters){
    if(curve){
     const value=move(q)[id];
     cost=p=>(p[id]-value)**2;
+   }else if(n.type==='slider'){
+    const [x,y]=inverse(q);
+    cost=p=>{
+     const [a,b]=constructionMath.evaluate(spec,p)[id];
+     return (x-a)**2+(y-b)**2;
+    };
    }else{
     const [x,y]=inverse(q);
     const center=n.type==='inversion'?spec.points.find(p=>p.id===n.center).at:null;
@@ -69,7 +75,12 @@ function lockProgram(kind,tracks){
  const {parameters}=require('./trajectory.cjs');
  // The original single-turn program is embedded verbatim in RC2 revisions.
  if(!String(parameters).includes('t*(a??1)'))throw Error('Check legacy trajectory serialization');
- const solver=tracks.some(t=>t.op==='spin'&&t.values.length)?parameters:String(parameters).replace('t*(a??1)','t');
- return '('+installLock+')(cases.at(-1),'+json(kind)+','+json(tracks)+','+solver+');';
+ let solver=tracks.some(t=>t.op==='spin'&&t.values.length)?parameters:String(parameters).replace('t*(a??1)','t');
+ let install=String(installLock);
+ if(!tracks.some(t=>t.op==='fraction')){
+  solver=String(solver).replace(/^   case 'fraction':.*\n/m,'');
+  install=install.replace(/^   }else if\(n.type==='slider'\)\{[\s\S]*?(?=^   }else\{)/m,'');
+ }
+ return '('+install+')(cases.at(-1),'+json(kind)+','+json(tracks)+','+solver+');';
 }
 module.exports={lockProgram};

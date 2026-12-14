@@ -70,12 +70,25 @@ function registerConstruction(s,ranges){
    return {points,quantities,intersections:Object.fromEntries(intersections.map(n=>[n.id,status(n,points)]))};
   }}:{}),
   // END conditional geometry
-  validate(params){for(const n of s.points)if(n.type==='free'){const p=[params[n.id+'X'],params[n.id+'Y']];if(M.norm(M.sub(M.constrain(p,n.domain,n.initial),p))>1e-8)throw RangeError('Point outside domain: '+n.id)}if(s.groups.length&&!['none',...s.groups].includes(params.reveal))throw RangeError('Unknown reveal group')},
+  validate(params){for(const n of s.points)if(n.type==='free'){const p=[params[n.id+'X'],params[n.id+'Y']];if(M.norm(M.sub(M.constrain(p,n.domain,n.initial),p))>1e-8)throw RangeError('Point outside domain: '+n.id)}/*slider*/else if(n.type==='slider'){
+   const t=params[n.id+'T'];
+   if(!Number.isFinite(t)||t<n.limits[0]||t>n.limits[1])throw RangeError('Slide fraction outside bounds: '+n.id);
+  }/*end slider*/if(s.groups.length&&!['none',...s.groups].includes(params.reveal))throw RangeError('Unknown reveal group')},
   staticDraw(g){configuredCoordinates(g,frame,s.coordinates==='cartesian');for(const n of s.shapes)if(n.static)shape(n,fixed.shapes[n.id],g);for(const n of s.points)if(!n.dependencies.length)point(n,fixed.points[n.id],g)},
   draw(params,g){const {points:p,quantities,shapes}=evaluate(params);
    for(const n of s.shapes){if(n.showWhen&&params.reveal!==n.showWhen)continue;if(!n.static)shape(n,shapes[n.id],g);g.link(n.id,n.id,n.type==='right-angle'?'Perpendicular directions':'Mathematical '+n.type)}
-   for(const n of s.points){if(n.dependencies.length)point(n,p[n.id],g,p);if(n.visible)g.link(n.id,n.label??n.id,n.type==='free'?'Movable constrained point':'Point defined by '+n.type);
+   for(const n of s.points){if(n.dependencies.length)point(n,p[n.id],g,p);if(n.visible)g.link(n.id,n.label??n.id,n.type==='free'/*slider*/||n.type==='slider'/*end slider*/?'Movable constrained point':'Point defined by '+n.type);
     if(!n.visible)continue;if(n.type==='free')g.handle(n.id,P(p[n.id]),'Move '+(n.label??n.id),q=>move(n,q,g));
+    // BEGIN moving slider
+    else if(n.type==='slider'){
+     const [a,b]=n.points.map(id=>p[id]),v=M.sub(b,a),d=M.dot(v,v);
+     // At coincidence leave the endpoint handles reachable and keep the last fraction.
+     if(d>1e-14)g.handle(n.id,P(p[n.id]),'Slide '+(n.label??n.id),q=>{
+      const t=M.dot(M.sub(inverse(q),a),v)/d;
+      return {[n.id+'T']:Math.max(n.limits[0],Math.min(n.limits[1],t))};
+     });
+    }
+    // END moving slider
     else if(n.type==='inversion'&&n.draggable){const free=pointMap.get(n.point),c=p[n.center];g.handle(n.id,P(p[n.id]),'Move inverse point',q=>{const x=inverse(q);if(M.norm(M.sub(x,c))<1e-8)return {};return move(free,P(M.inv(x,c,n.radius)),g)})}
    }
    // BEGIN conditional geometry

@@ -33,11 +33,11 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
  };
  const points=arr(s.points,1,48,'points').map(located(n=>{
   const common=['id','type','label','color','labelSide','visible'];
-  const allowed={fixed:['at'],free:['initial','domain','snap'],orthocenter:['points'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset','radialBounds'],meet:['points'],'line-circle-intersection':['points','radii','side'],'circle-intersection':['points','radii','side']};
+  const allowed={fixed:['at'],free:['initial','domain','snap'],slider:['points','fraction','limits'],orthocenter:['points'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset','radialBounds'],meet:['points'],'line-circle-intersection':['points','radii','side'],'circle-intersection':['points','radii','side']};
   check(Object.hasOwn(allowed,n?.type),'Unsupported point operator');record(n,[...common,...allowed[n.type]],'point');
   const key=claim(n.id),label=n.label===null?null:text(n.label??key,'point label',24),labelSide=n.labelSide??'above';check(['above','below','left','right','upperLeft','upperRight','lowerLeft','lowerRight'].includes(labelSide)||labelSide==='chord'&&n.type==='line-circle-intersection','Invalid label side');
   check(n.visible===undefined||typeof n.visible==='boolean','Invalid point visibility');
-  const o={id:key,type:n.type,label,color:color(n.color,n.type==='free'?'primary':'ink'),labelSide,visible:n.visible!==false,dependencies:[],bounds:null};
+  const o={id:key,type:n.type,label,color:color(n.color,n.type==='free'||n.type==='slider'?'primary':'ink'),labelSide,visible:n.visible!==false,dependencies:[],bounds:null};
   let dependencies=[];
   if(n.type==='fixed'){o.at=pair(n.at);o.bounds=fixed(o.at)}
   if(n.type==='free'){
@@ -60,6 +60,16 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
    o.initial=pair(n.initial);check(M.norm(M.sub(M.constrain(o.initial,o.domain,o.initial),o.initial))<1e-8,'Initial point outside its constraint');
    o.snap=arr(n.snap??[],0,32,'snap points').map(v=>pair(v));check(o.snap.every(p=>M.norm(M.sub(M.constrain(p,o.domain,o.initial),p))<1e-8),'Snap point outside domain');
    o.dependencies=[key];
+  }else if(n.type==='slider'){
+   const [a,b]=dependencies=refs(n.points,2);
+   const [lo,hi]=pair(n.limits),t=num(n.fraction);
+   check(a.id!==b.id&&0<=lo&&lo<hi&&hi<=1&&t>=lo&&t<=hi,'Invalid moving slide bounds');
+   o.points=n.points.slice();o.limits=[lo,hi];o.fraction=t;
+   // The extrema of a convex interpolation over a bounded interval occur at its ends.
+   o.bounds=a.bounds.map((axis,i)=>axis.map((v,j)=>{
+    const at=k=>(1-k)*v+k*b.bounds[i][j];
+    return j?Math.max(at(lo),at(hi)):Math.min(at(lo),at(hi));
+   }));
   }else if(n.type==='orthocenter'){
    const [a,b,c]=dependencies=refs(n.points,3);
    check(a.at&&b.at,'Orthocenter needs a fixed base');
@@ -124,10 +134,11 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
   }
   check(!dependencies.some(M.conditional),'A conditional intersection cannot define another point');
   if(dependencies.length)o.dependencies=[...new Set(dependencies.flatMap(p=>p.dependencies))];
+  if(n.type==='slider')o.dependencies.push(key);
   check(o.bounds.flat().every(v=>Number.isFinite(v)&&Math.abs(v)<1e5),'Unbounded point '+key);by.set(key,o);return o;
  }));
- check(allowFixed||points.some(p=>p.type==='free'),'At least one free point is required for interactive construction');
- if(tight&&!allowFixed)check(points.some(p=>p.visible&&(p.type==='free'||p.draggable)),'Interactive drawing needs a visible drag handle');
+ check(allowFixed||points.some(p=>p.type==='free'||p.type==='slider'),'At least one free point is required for interactive construction');
+ if(tight&&!allowFixed)check(points.some(p=>p.visible&&(p.type==='free'||p.type==='slider'||p.draggable)),'Interactive drawing needs a visible drag handle');
  // The renderer uses parameter keys derived from point IDs. Reject collisions.
  const parameters=points.filter(p=>p.type==='free').flatMap(p=>[p.id+'X',p.id+'Y']);check(new Set(parameters).size===parameters.length,'Duplicate state keys');
  const shapes=arr(s.shapes??[],0,64,'shapes').map(located(n=>{

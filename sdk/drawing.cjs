@@ -71,14 +71,14 @@ function expandDrawing(source,classic=false){
  if(typeof source==='string'&&source.startsWith('space()'))return require('./space-model.cjs').spatialModel(source,{parseStatement,number,arity,style,identifier,reserved});
  check(typeof source==='string'&&source.length<=8192,'Drawing source must be at most 8192 characters');
  const points=[],shapes=[],readouts=[],tracks=[],traces=[],by=new Map();
- const symbols=[],plots=[],names=new Set(),objects=new Map(),arcStarts=new Map();
+ const fixedSlides=new Map(),symbols=[],plots=[],names=new Set(),objects=new Map(),arcStarts=new Map();
  let locked=false,fit=false,spec,viewport,seconds=6,coordinates='geometry',count=0,internal=0;
  const ref=id=>{check(by.has(id),'Unknown point '+id+' (define it first)');return id};
  function movingPoints(){
   const moving=new Set();
   for(const p of points){
    const refs=[p.point,p.center,...p.points||[],...p.line||[]];
-   if(p.type==='free'||math.conditional(p)||refs.some(k=>moving.has(k)))moving.add(p.id);
+   if(p.type==='free'||p.type==='slider'||math.conditional(p)||refs.some(k=>moving.has(k)))moving.add(p.id);
   }
   return moving;
  }
@@ -141,10 +141,19 @@ function expandDrawing(source,classic=false){
    case 'ortho':arity(c,3);fixed(a);fixed(b);return {type:'orthocenter',points:args.map(ref)};
    case 'slide':{
     check([2,3,5].includes(args.length),'slide expects (A,B), (A,B,start) or (A,B,start,min,max)');
-    const start=fixed(a),end=fixed(b),t=d===undefined?.5:number(d);
+    const moving=movingPoints(),ids=[ref(a),ref(b)],t=d===undefined?.5:number(d);
+    if(ids.some(id=>moving.has(id))){
+     check(a!==b,'Use distinct segment endpoints');
+     const [lo,hi]=args.length===5?args.slice(3).map(number):[0,1];
+     check(0<=lo&&lo<hi&&hi<=1,'Use increasing slide bounds in [0,1]');
+     check(lo<=t&&t<=hi,'Use a start fraction within the slide bounds');
+     return {type:'slider',points:ids,fraction:t,limits:[lo,hi]};
+    }
+    const start=fixed(a),end=fixed(b);
     const along=f=>math.add(start,math.mul(math.sub(end,start),f));
+    fixedSlides.set(c.id,{along,limits:args.length===5?args.slice(3).map(number):[0,1]});
     if(args.length===5){
-     const [lo,hi]=args.slice(3).map(number);
+     const [lo,hi]=fixedSlides.get(c.id).limits;
      check(0<=lo&&lo<hi&&hi<=1,'Use increasing slide bounds in [0,1]');
      check(lo<=t&&t<=hi,'Use a start fraction within the slide bounds');
      const from=along(lo),to=along(hi);
@@ -238,10 +247,18 @@ function expandDrawing(source,classic=false){
    check(!mods.length,'Motion has no style modifiers');
    const target=spec?null:by.get(ref(a));
    if(spec)check(spec.kind==='curve'?(a==='P'||a==='Q'&&Array.isArray(spec.at)):a==='direction','Unknown study control '+a);
-   else check(target.type==='free',a+' must be a free point');
+   else check(target.type==='free'||target.type==='slider',a+' must be a free point');
    check(!tracks.some(t=>t.id===a),'Duplicate motion for '+a);
    check(tracks.length<8,'At most 8 simultaneous tracks');
    const values=args.slice(1).map(number);
+   if(target?.type==='slider'||op==='move'&&fixedSlides.has(a)&&args.length===2){
+    check(op==='move'&&args.length===2,'Use move('+a+',fraction) for a moving segment');
+    const [lo,hi]=target.limits||fixedSlides.get(a).limits;
+    check(values[0]>=lo&&values[0]<=hi,'Motion fraction outside slide bounds');
+    if(target.type==='slider')tracks.push({id:a,op:'fraction',values});
+    else tracks.push({id:a,op,values:fixedSlides.get(a).along(values[0])});
+    return;
+   }
    if(spec){check(op==='move','Use move for a study');arity(c,2)}
    else{
     const {domain,arity:expected}=motions[op];

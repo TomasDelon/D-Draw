@@ -1,0 +1,54 @@
+const assert=require('node:assert/strict');
+const {sampleDrawing,createRevision,shareRevision,recoverRevision,checkDrawing}=require('./index.cjs');
+const source='A=drag(0,0);B=drag(4,0);P=slide(A,B,.25,.1,.8);Q=mid(P,B);segment(A,B);move(A,1,1);move(B,3,-1);fit()';
+const points=(s,t)=>sampleDrawing(s,t).observations.points;
+const close=(p,q)=>p.forEach((v,i)=>assert.ok(Math.abs(v-q[i])<1e-8,JSON.stringify([p,q])));
+close(points(source,0).P,[1,0]);
+close(points(source,.5).P,[1.5,.5]);
+close(points(source,.5).Q,[2.25,-.25]);
+const animated=source+';move(P,.75)';
+close(points(animated,.5).P,[2.5,-.5]);
+close(points(animated,.25).P,[2,0]);
+const fixed='A=(1,1);B=(11,1);P=slide(A,B,.25,.1,.8);segment(A,B);move(P,.75)';
+close(points(fixed,.5).P,[8.5,1]);
+for(const s of [fixed,animated])assert.throws(()=>points(s.replace('move(P,.75)','move(P,.95)'),0),/fraction/);
+const collapse='A=(0,0);B=drag(2,0,-2,2,-1,1);P=slide(A,B,.25);segment(A,B);move(B,-2,0)';
+for(const [t,x] of [[0,.5],[.25,0],[.5,-.5],[.75,0],[1,.5]])close(points(collapse,t).P,[x,0]);
+const nested=animated+';R=slide(P,B,.5);move(R,.25)';
+close(points(nested,.5).R,[2.625,-.625]);
+assert.throws(()=>points(source+';move(P,2,0)',0),/fraction/);
+assert.throws(()=>points(source+';X=slide(P,P)',0),/distinct/);
+assert.throws(()=>points(source.replace(',.25,',',.01,'),0),/fraction/);
+for(const s of [nested,collapse,animated+';lock()'])for(const format of ['static-svg','animated-svg','interactive-svg']){
+ const revision=createRevision(s,{format});
+ assert.equal(recoverRevision(shareRevision(revision.manifest,revision.artifact)).manifest.revisionId,revision.manifest.revisionId);
+ if(format==='animated-svg')assert.doesNotMatch(revision.artifact,/<script/);
+}
+const {inspectDrawing,editDrawing}=require('./intent.cjs');
+const edit={op:'set-fraction',target:'P',value:.5};
+const edited=editDrawing(animated,edit);
+assert.equal(edited,animated.replace('B,.25,','B,0.5,'));
+assert.deepEqual(inspectDrawing(edited,{target:'P'}).object.editable.fraction,{value:.5,interval:[.1,.8],interactive:true});
+close(points(edited,0).P,[2,0]);
+close(points(edited,.5).P,[2.5,-.5]);
+assert.throws(()=>editDrawing(edited,{...edit,value:.95}),/bounds/);
+assert.throws(()=>editDrawing(edited,{...edit,target:'Q'}),/slide/);
+assert.equal(editDrawing('A=(0,0);B=(1,1);P=slide(A,B).above;segment(A,B)',{...edit,value:.25}),'A=(0,0);B=(1,1);P=slide(A,B,0.25).above;segment(A,B)');
+const rail=[{onSegment:['P','A','B',.1,.8]}];
+assert.ok(checkDrawing(animated,rail).ok);
+assert.ok(checkDrawing(collapse,[{onSegment:['P','A','B',.25,.25]}]).ok);
+assert.equal(checkDrawing(animated,[{onSegment:['P','A','B',.25,.25]}]).ok,false);
+assert.equal(checkDrawing('A=(0,0);B=(4,0);P=(1,1);segment(A,B)',rail).failure.error,1);
+assert.throws(()=>checkDrawing(animated,[{onSegment:['P','A','B',.8,.1]}]),/bounds/);
+const lower='A=(0,0);B=drag(5,1);P=slide(A,B,.8,.1,.8);segment(A,B);move(P,.1)';
+close(points(lower,.5).P,[.5,.1]);
+console.log('PASS moving segments, nested sliders, bounded fractions, locks, recovery and local edits');
+const example=require('node:fs').readFileSync(__dirname+'/examples/verification/similar.dd','utf8').trim();
+assert.ok(checkDrawing(example,require('./examples/verification/similar.json'),{samples:145}).ok);
+for(let i=0;i<=144;i++){
+ const {B,C,P,Q}=points(example,i/144);
+ const cross=([x,y],[u,v])=>x*v-y*u;
+ const ratio=Math.hypot(...P)/Math.hypot(...B);
+ assert.ok(Math.abs(cross(P,Q)/cross(B,C)-ratio**2)<1e-10);
+ assert.ok(Math.abs(cross([C[0]-B[0],C[1]-B[1]],[Q[0]-P[0],Q[1]-P[1]]))<1e-10);
+}

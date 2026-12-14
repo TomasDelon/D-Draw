@@ -91,7 +91,14 @@ function symbolProgram(source){
    .replace('if(!n.label)return;', 'if(!n.label||symbols.replaced.has(n.id))return;')
    .replace('   // Bound numbers', '   symbols.draw(g,{points:p,shapes},params.reveal);\n   // Bound numbers');
 }
+// Keep byte-exact historical programs for drawings without moving sliders.
+function sliderProgram(source,spec){
+ if(spec.points.some(p=>p.type==='slider'))return source;
+ return source.replace(/^ +\/\/ BEGIN moving slider[\s\S]*? +\/\/ END moving slider\n/gm,'')
+  .replace(/\/\*slider\*\/[\s\S]*?\/\*end slider\*\//g,'');
+}
 function legacyProgram(source,spec){
+ source=sliderProgram(source,spec);
  if(spec.symbols?.length)source=symbolProgram(source);
  if(!spec.points.some(p=>p.labelSide==='chord'))source=source
   .replace(/^  \/\/ BEGIN chord labels[\s\S]*?  \/\/ END chord labels\n/m,'')
@@ -104,6 +111,7 @@ function legacyProgram(source,spec){
 }
 // Older editable files verify their exact embedded model, including whitespace.
 function modelProgram(source,spec){
+ source=sliderProgram(source,spec);
  if(!spec.points.some(math.conditional))source=stripConditional(source).replace(',conditional,intersection};','};');
  if(spec.points.some(p=>p.type==='orthocenter'||['arc','segment'].includes(p.domain?.type)))return source;
  return source.replace(/^ +\/\/ BEGIN extended geometry[\s\S]*? +\/\/ END extended geometry\n/gm,'');

@@ -61,7 +61,8 @@ function constructionObjects(spec,declarations){
   const parents=[...new Set(args.filter(arg=>namedPoints.has(arg)))];
   return {id:p.id,role:op==='foot'?'perpendicular-foot':op==='mid'?'midpoint':'point',
    kind:'point',relationship:op,parents,world:world[p.id],bounds:p.bounds,visible:p.visible,
-   ...(p.domain?{editable:{initial:{value:p.initial,domain:p.domain,interactive:true}}}:
+   ...(op==='slide'?{editable:{fraction:{value:Number(args[2]??.5),interval:args.length===5?args.slice(3).map(Number):[0,1],interactive:p.visible},
+    ...(p.domain?{initial:{value:p.initial,domain:p.domain,interactive:p.visible}}:{})}}:p.domain?{editable:{initial:{value:p.initial,domain:p.domain,interactive:true}}}:
     {fixedReason:parents.length?'Determined by its parent points':'Fixed coordinates in source'}),
    ...(p.draggable?{inverse:{active:true}}:{})};
  }),...spec.shapes.filter(shape=>declarations.has(shape.id)).map(shape=>({
@@ -115,6 +116,19 @@ function editSphere(input,edit){
  return splice(input,part,prefix+'plane('+edit.coefficients.map(decimal).join(',')+')'+suffix);
 }
 function editConstruction(input,edit,spec,declarations){
+ if(edit.op==='set-fraction'){
+  const object=select(constructionObjects(spec,declarations),edit.target);
+  if(object.relationship!=='slide')fail('INTENT_EDIT','Expected an authored slide point');
+  const {value,interval:[lo,hi]}=object.editable.fraction;
+  if(!Number.isFinite(edit.value)||edit.value<lo||edit.value>hi)fail('INTENT_EDIT','Fraction outside slide bounds');
+  if(value===edit.value)return input;
+  const {part,args}=declarations.get(object.id);
+  const end=part.text.indexOf(')');
+  const text=part.text.slice(0,end);
+  const next=args.length===2?text+','+decimal(edit.value):
+   text.replace(/^(.*?\([^,]+,[^,]+,\s*)[^,\s]+/,(_,prefix)=>prefix+decimal(edit.value));
+  return splice(input,part,next+part.text.slice(end));
+ }
  if(!Object.hasOwn(relations,edit.relationship)||!Array.isArray(edit.parents)||
     edit.parents.length!==relations[edit.relationship]||!edit.parents.every(id=>typeof id==='string'&&name.test(id)))
   fail('INTENT_EDIT','Use foot with three point IDs or mid with two point IDs');
@@ -137,7 +151,7 @@ function editDrawing(input,edit){
  edit=clone(edit);
  if(!edit||Array.isArray(edit)||typeof edit!=='object')fail('INTENT_EDIT','Expected a JSON edit object');
  const {family,spec,declarations}=model(input);
- if(family==='construction'&&edit.op==='replace-relationship'&&expandDefinitions(input)!==input)
+ if(family==='construction'&&['replace-relationship','set-fraction'].includes(edit.op)&&expandDefinitions(input)!==input)
   fail('INTENT_EDIT','Edit the definition or its use arguments directly to preserve instance bindings');
  if(edit.sourceHash!==undefined&&edit.sourceHash!==sha(input))fail('INTENT_STALE','Source changed since inspection');
  const next=family==='sphere-section'?editSphere(input,edit):editConstruction(input,edit,spec,declarations);

@@ -1,0 +1,4 @@
+O=(0,0).left;B=drag(8,-.4,6,9,-1,1).right;P=slide(O,B,.58,.2,.86).below
+C=local(O,B,.65,.5).above;Q=local(O,P,.65,.5).above
+triangle(O,B,C).primary;triangle(O,P,Q).secondary.fill
+names(O,B,C,P,Q);move(B,7,1);move(P,.82);time(8);view(-1,10,-1.6,5.7)

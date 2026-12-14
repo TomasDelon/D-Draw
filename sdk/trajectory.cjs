@@ -14,6 +14,7 @@ function parameters({tracks,spec},initial,phase){
   if(spec.kind==='projection'){p.angle+=(a*Math.PI/180-p.angle)*k;continue}
   const x=id+'X',y=id+'Y';
   switch(op){
+   case 'fraction':{const key=id+'T',b=p[key];p[key]=Math.max(Math.min(a,b),Math.min(Math.max(a,b),b+(a-b)*k));break}
    case 'move':p[x]+=(a-p[x])*k;p[y]+=(b-p[y])*k;break;
    case 'ellipse':p[x]+=a*(Math.cos(t)-1);p[y]+=b*Math.sin(t);break;
    case 'wave':p[x]+=a*Math.sin(c*t);p[y]+=b*Math.sin(d*t);break;
@@ -43,7 +44,9 @@ function checkTrack(spec,{id,op,values:[a,b,c,d]},arcStarts){
   return bound(a,spec.domain||[-limit,limit],id);
  }
  if(spec.kind==='projection')return bound(a,[-90,90],id);
- const {initial:[x,y],domain}=spec.points.find(n=>n.id===id);
+ const node=spec.points.find(n=>n.id===id);
+ if(op==='fraction')return bound(a,node.limits,id);
+ const {initial:[x,y],domain}=node;
  if(domain.type==='segment'){
   if(math.norm(math.sub([a,b],math.constrain([a,b],domain)))>1e-8)throw RangeError('Motion leaves the segment');
   return;
