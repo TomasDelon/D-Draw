@@ -15,7 +15,7 @@ fs.writeFileSync(out+'/Trefoil.html',html+svg);
  const browser=await chromium.launch();
  try{
   const results=[];
-  for(const name of process.argv.length>2?process.argv.slice(2):['speed/Trefoil.html']){
+  for(const name of process.argv.length>2?process.argv.slice(2):['speed/Trefoil.html','speed/Trefoil.svg']){
    const page=await browser.newPage({offline:true,viewport:{width:728,height:440}});
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));

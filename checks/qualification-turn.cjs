@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const [arm,model,command,...args]=process.argv.slice(2);
 if(!['candidate','reference'].includes(arm)||!['terra','sol'].includes(model))throw Error('Use an assigned arm and model');
-const root=path.resolve(__dirname,'../output/finish'),dir=path.join(root,'trials',arm,model);
+const root=path.resolve(__dirname,process.env.DDRAW_TRIAL==='speed'?'../output/speed':'../output/finish'),dir=path.join(root,'trials',arm,model);
 fs.mkdirSync(dir,{recursive:true,mode:0o700});
 const sdkRoot=path.join(root,arm,'package');
 const log=path.join(dir,'traffic.jsonl');
@@ -11,6 +11,12 @@ function answer(output){
  fs.appendFileSync(log,JSON.stringify({command,args,text})+'\n',{mode:0o600});
  console.log(text);
 }
+if(command==='help'){
+ const helper=path.join(sdkRoot,'topic-help.cjs');
+ if(!fs.existsSync(helper))answer('No topic index in this package. Use guide.');
+ else try{answer(require(helper).topicHelp(args))}catch(e){answer(e.message)}
+ return;
+}
 if(command==='guide'){
  const file=args[0]||'SKILL.md';
  if(!/^(?:SKILL|GUIDE|references\/[a-z0-9-]+)\.md$/.test(file))throw Error('Use a packaged guide path');
@@ -18,7 +24,7 @@ if(command==='guide'){
  answer(fs.existsSync(p)?fs.readFileSync(p,'utf8'):'No such guide');
  return;
 }
-const tasks=require('../output/geometry/sealed/prompts.json').filter(t=>
+const tasks=require(process.env.DDRAW_TRIAL==='speed'?'../output/speed/sealed/prompts.json':'../output/geometry/sealed/prompts.json').filter(t=>
  (Number(t.id.slice(2))<=(t.cohort==='core'?20:10))===(model==='sol'));
 function next(){
  for(const {id,mode,brief,edit} of tasks){

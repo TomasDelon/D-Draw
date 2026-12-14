@@ -1,8 +1,8 @@
 // Aggregate only finished, immutable submissions. Rendering is an upper bound
 // on full success. A pending human inspection cannot be marked as a pass.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const out=path.resolve(__dirname,'../output/finish');
-const tasks=require('../output/geometry/sealed/prompts.json');
+const out=path.resolve(__dirname,process.env.DDRAW_TRIAL==='speed'?'../output/speed':'../output/finish');
+const tasks=require(process.env.DDRAW_TRIAL==='speed'?'../output/speed/sealed/prompts.json':'../output/geometry/sealed/prompts.json');
 assert.equal(tasks.length,60);
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
 const enc=require('js-tiktoken').getEncoding('o200k_base');

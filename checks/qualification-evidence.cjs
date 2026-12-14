@@ -2,14 +2,14 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require('../sdk/node_modules/playwright');
-const base=path.resolve(__dirname,'../output/finish');
+const base=path.resolve(__dirname,process.env.DDRAW_TRIAL==='speed'?'../output/speed':'../output/finish');
 const [arm,model]=process.argv.slice(2);
 assert.ok(['candidate','reference'].includes(arm)&&['sol','terra'].includes(model));
 const lib=path.join(base,arm,'package'),sdk=require(lib);
 const dir=path.join(base,'trials',arm,model),out=path.join(base,'grading',arm,model);
 fs.mkdirSync(out,{recursive:true,mode:0o700});
 const read=f=>fs.readFileSync(f,'utf8');
-const tasks=require('../output/geometry/sealed/prompts.json').filter(t=>
+const tasks=require(process.env.DDRAW_TRIAL==='speed'?'../output/speed/sealed/prompts.json':'../output/geometry/sealed/prompts.json').filter(t=>
  (Number(t.id.slice(2))<=(t.cohort==='core'?20:10))===(model==='sol'));
 const traffic=read(path.join(dir,'traffic.jsonl')).trim().split('\n').map(l=>JSON.parse(l));
 const enc=require('js-tiktoken').getEncoding('o200k_base');
@@ -18,7 +18,7 @@ const costs={guide:0,instructions:0,commands:0,returned:0,submitted:0,turns:traf
 for(const entry of traffic){
  const {command,args,text}=entry;
  costs.commands+=tokens(['node','checks/qualification-turn.cjs',arm,model,command,...args].join(' '));
- costs[command==='guide'?'guide':'returned']+=tokens(text);
+ costs[command==='guide'||command==='help'?'guide':'returned']+=tokens(text);
  if(args.length===2)costs.submitted+=tokens(args[1]);
 }
 const math=(s,p)=>sdk.sampleDrawing(s,p,{theme:'dark'}).observations;

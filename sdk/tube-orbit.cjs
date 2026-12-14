@@ -4,8 +4,6 @@ function tubeOrbit(layer,initial,build,camera,shade){
  const {mesh,frame}=build(initial.geometry);
  const {nu,nv}=mesh.sources[0].o;
  if(mesh.faces.length!==nu*nv||initial.zoom!==1)return ()=>false;
- const start=mesh.faces[0].points[0],end=mesh.faces[(nu-1)*nv].points[1];
- const closed=Math.hypot(...start.map((v,i)=>end[i]-v))<=frame.radius*1e-9;
  const vertices=new Map(),colors=new Map();
  function vertex(p){
   if(!vertices.has(p))vertices.set(p,{p,x:0,y:0,xy:''});
@@ -16,7 +14,7 @@ function tubeOrbit(layer,initial,build,camera,shade){
   return colors.get(hex);
  }
  const faces=mesh.faces.map((f,index)=>({
-  index,ring:Math.floor(index/nv),normal:f.normal,corners:f.points.map(vertex),
+  index,normal:f.normal,corners:f.points.map(vertex),
   center:[0,1,2].map(i=>f.points.reduce((v,p)=>v+p[i],0)/4),
   front:color(shade(f,1)),back:color(shade(f,-1)),z:0
  }));
@@ -24,7 +22,7 @@ function tubeOrbit(layer,initial,build,camera,shade){
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
  // The camera fits a 264-unit sphere in a fixed 520 by 300 viewBox. Zoom
  // and pan operate on the outer SVG. Tiles only track painting conflicts.
- const stride=130,depth=new Uint16Array(stride*75),ring=new Uint16Array(depth.length);
+ const stride=130,tiles=Array.from({length:stride*75},()=>[]);
  const layers=[],points=[...vertices.values()];
  const template=layer.querySelector('path').cloneNode(false);
  const weight=parseFloat(getComputedStyle(layer.querySelector('path')).strokeWidth);
@@ -54,33 +52,48 @@ function tubeOrbit(layer,initial,build,camera,shade){
    g.used.push(id);g.data[id]='';
   }
  }
+ // A separating edge proves that the projected interiors are disjoint.
+ // Use the rounded SVG vertices so shared edges use identical endpoints.
+ function separates(p,q){
+  for(let i=0;i<4;i++){
+   const a=p[i],b=p[(i+1)&3],c=p[(i+2)&3],d=p[(i+3)&3];
+   let x=b.y-a.y,y=a.x-b.x;
+   const u=x*(c.x-a.x)+y*(c.y-a.y),v=x*(d.x-a.x)+y*(d.y-a.y);
+   if(u*v<0||(!u&&!v))continue;
+   if(u+v<0){x=-x;y=-y}
+   if(x*(q[0].x-a.x)+y*(q[0].y-a.y)<=0&&x*(q[1].x-a.x)+y*(q[1].y-a.y)<=0&&
+      x*(q[2].x-a.x)+y*(q[2].y-a.y)<=0&&x*(q[3].x-a.x)+y*(q[3].y-a.y)<=0)return true;
+  }
+  return false;
+ }
  function update(view){
   const {right,up,toward}=camera(view);
   const cx=dot(frame.center,right),cy=dot(frame.center,up),s=132/frame.radius;
   for(const v of points){
    v.x=260+(dot(v.p,right)-cx)*s;v.y=150-(dot(v.p,up)-cy)*s;
-   v.xy=Math.round(v.x*1000)+' '+Math.round(v.y*1000);
+   v.x=Math.round(v.x*1000);v.y=Math.round(v.y*1000);v.xy=v.x+' '+v.y;
   }
   for(const f of faces)f.z=dot(f.center,toward);
   faces.sort((a,b)=>a.z-b.z||a.index-b.index);
-  depth.fill(0);
+  for(const tile of tiles)tile.length=0;
   for(const f of faces){
    const a=f.corners[0],b=f.corners[1],c=f.corners[2],d=f.corners[3];
-   const left=(Math.min(a.x,b.x,c.x,d.x)-.3)>>2,right=(Math.max(a.x,b.x,c.x,d.x)+.3)>>2;
-   const top=((Math.min(a.y,b.y,c.y,d.y)-.3)>>2)*stride,bottom=((Math.max(a.y,b.y,c.y,d.y)+.3)>>2)*stride;
-   // Neighbouring rings share a local surface. At a crossing, put the
-   // nearer strand in a fresh layer over every tile the face touches.
-   let rank=1;
+   f.left=Math.min(a.x,b.x,c.x,d.x);f.right=Math.max(a.x,b.x,c.x,d.x);
+   f.top=Math.min(a.y,b.y,c.y,d.y);f.bottom=Math.max(a.y,b.y,c.y,d.y);
+   const left=f.left/4000|0,right=f.right/4000|0,top=(f.top/4000|0)*stride,bottom=(f.bottom/4000|0)*stride;
+   let slot=0;
    for(let y=top;y<=bottom;y+=stride)for(let k=y+left;k<=y+right;k++){
-    const gap=Math.abs(f.ring-ring[k]);
-    rank=Math.max(rank,depth[k]+(gap>8&&(!closed||nu-gap>8)?1:0));
+    const tile=tiles[k];
+    for(let i=tile.length-1;i>=0;i--){
+     const g=tile[i];
+     if(g.slot<slot||g.seen===f||g.left>=f.right||g.right<=f.left||g.top>=f.bottom||g.bottom<=f.top)continue;
+     g.seen=f;
+     if(!separates(f.corners,g.corners)&&!separates(g.corners,f.corners))slot=g.slot+1;
+    }
+    tile.push(f);
    }
-   for(let y=top;y<=bottom;y+=stride)for(let k=y+left;k<=y+right;k++){
-    if(depth[k]!==rank){depth[k]=rank;ring[k]=f.ring}
-   }
-   // The transported tube's normals point inward. Paint its far side first.
-   const near=dot(f.normal,toward)<0,id=near?f.back:f.front;
-   const slot=(rank-1)*2+Number(near);
+   f.slot=slot;f.seen=null;
+   const id=dot(f.normal,toward)<0?f.back:f.front;
    while(layers.length<=slot)layers.push(group());
    const data=layers[slot].data;
    data[id]=(data[id]||'')+'M'+a.xy+'L'+b.xy+'L'+c.xy+'L'+d.xy+'Z';
@@ -103,12 +116,12 @@ function tubeOrbit(layer,initial,build,camera,shade){
 }
 // Bind the existing scene builder and lighting inside the portable factory.
 // Leave the signed historical factory and all other controls byte-identical.
-module.exports=function accelerate(program){
+module.exports=function accelerate(program,renderer=tubeOrbit){
  function insert(anchor,code){
   if(!program.includes(anchor))throw Error('Missing orbit integration point '+anchor);
   program=program.replace(anchor,()=>code+'\n'+anchor);
  }
- insert('return draw;', 'draw.prepare=(layer,initial)=>('+tubeOrbit+')(layer,initial,build,__load("engine/src/geometry3d.js").camera,__load("engine/src/geometry3d.js").shade);');
+ insert('return draw;', 'draw.prepare=(layer,initial)=>('+renderer+')(layer,initial,build,__load("engine/src/geometry3d.js").camera,__load("engine/src/geometry3d.js").shade);');
  insert('exports.camera = camera;', 'exports.shade=(f,sign)=>tone(f.palette,0.5+0.82*Math.max(0,sign*dot(f.normal,light)));');
  insert('function paint(){','const update=render.prepare(root.querySelector("[data-original]"),initial);');
  insert('const xml=stable(render(', 'if(update(state))return;');

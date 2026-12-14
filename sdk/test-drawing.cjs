@@ -17,6 +17,9 @@ const still=s=>generateDiagram(s,{format:'static-svg'}).svg;
 // Compare numeric coordinates individually. Rounding both sides to a fixed
 // grid would reject tiny differences that straddle a rounding boundary.
 function equivalent(a,b){
+ // The compact document adds responsive framing to the same artwork.
+ assert.match(a,/^<svg style="max-width:100%;height:auto" /);
+ a=a.replace(/^<svg style="max-width:100%;height:auto" /,'<svg ');
  const numbers=/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi;
  assert.equal(a.replace(numbers,'#'),b.replace(numbers,'#'));
  const expected=b.match(numbers);
