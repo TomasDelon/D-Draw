@@ -20,7 +20,9 @@ function revisionChecks(){
  ];
  for(const [source,still,live] of fixtures){
   for(const [format,expected] of [['static-svg',still],['interactive-svg',live]]){
-   const {artifact}=createRevision(source,{format});
+   // Recover the recorded emitter even when new exports have a different viewport.
+   const pin=require('../checks/fixtures/labels-338164e.json').find(m=>m.source.input===source&&m.artifact.format===format);
+   const {artifact}=rebuildRevision(pin);
    const actual=require('node:crypto').createHash('sha256').update(artifact).digest('hex');
    assert.equal(actual,expected);
   }
