@@ -213,15 +213,14 @@ entry('diffraction', 'partial', 'Minima and the removable limit agree. The edita
   near(a.holes[0].y,1,1e-7);
 });
 
-entry('beats', 'partial', 'The two cosine terms, linked cursor and difference frequency agree. The original signed envelope overlay is absent.', [4,5].map(w => [
-  `waves(2*pi,0,term(.5,3/(2*pi),90),term(.5,${w}/(2*pi),90)).details()`,w
+entry('beats', 'verified', 'The displacement agrees with the sum of both cosine terms. The direct amplitude form draws both signed envelopes.', [4,5].map(w => [
+  `oscillation(cos(${w-3}*t/2),${w+3}*t/2,15)`,w
 ]), (observe,input,w) => {
   for (const phase of [.05,.2,.5]) {
-    const a = observe(phase), t = tau*phase;
+    const a = observe(phase), t = 15*phase;
     near(a.time,t);
     near(a.value,cos((w-3)*t/2)*cos((w+3)*t/2));
-    near(a.endpoint[1],a.value);
-    near(a.beatFrequency,(w-3)/tau);
+    vector(a.bounds,[cos((w-3)*t/2),-cos((w-3)*t/2)]);
   }
 });
 
@@ -463,25 +462,70 @@ equation('cone-spiral','verified','Radius and height grow linearly while the cur
     }
   });
 
-equation('cycloid','partial','The parametric rim point follows a no-slip arch. The moving rolling circle is missing.',
-  [1,.7].map(r => [`curve3(${r}*(t-sin(t)),${r}*(1-cos(t)),0,0,2*pi).view(-90,90)`,r]),
-  (p,r) => {
-    vector(p(0),[0,0,0]); vector(p(tau),[r*tau,0,0]);
-    for (const t of [.31,1.8,PI,4.7]) {
-      const [x,y,z]=p(t);
-      near(hypot(x-r*t,y-r),r);
-      near(z,0);
+entry('cycloid','verified','The rolling center, contact, tracer and circumference agree through two complete arches.',
+  [1,.7].map(r => [`locus(cycloid,${r},2)`,r]), (observe,input,r) => {
+    for(const phase of [0,.125,.25,.5,.75,1]){
+      const {center,contact,tracer}=observe(phase), angle=2*tau*phase;
+      vector(center,[r*angle,r]);
+      vector(contact,[r*angle,0]);
+      vector(tracer,[r*(angle-sin(angle)),r*(1-cos(angle))]);
+      near(hypot(...minus(tracer,center)),r);
     }
+  });
+
+entry('rose','verified','The signed radial trace and planar point agree, including negative radii and crossings of the origin.',
+  [3,4].map(n=>[`polar(cos(${n}*t)).symbols()`,n]),(observe,input,n)=>{
+    for(const t of [0,PI/(2*n),PI/n,PI,1.3*PI,tau]){
+      const a=observe(t/tau),r=cos(n*t);
+      near(a.radius,r);
+      vector(a.point,[r*cos(t),r*sin(t)]);
+    }
+  });
+
+entry('damped-wave','verified','Exponential decay, displacement and both signed envelopes agree throughout the original interval.',
+  [6,4].map(d=>[`oscillation(exp(-t/${d}),3*t,15)`,d]),(observe,input,d)=>{
+    for(const t of [0,PI/6,PI/3,6,9,15]){
+      const a=observe(t/15),r=Math.exp(-t/d);
+      near(a.value,r*cos(3*t));vector(a.bounds,[r,-r]);
+    }
+  });
+
+entry('normal-area','verified','Central Gaussian probability and symmetric endpoints match tabulated one- and two-deviation intervals.',
+  [['gaussian(0,1,1).details()',.6826894921370859],['gaussian(0,1,2).details()',.9544997361036416]],(observe,input,p)=>{
+    near(observe(0).probability,0);
+    near(observe(1).probability,p);
+    const k=p<.9?1:2;
+    vector(observe(1).interval,[-k,k]);
+  });
+
+entry('normal','partial','The normalized density and mean marker are editable. The original typeset density formula and numbered ticks remain absent.',
+  [1,2].map(s=>[`gaussian(0,${s}).symbols()`,s]),(observe,input,s)=>{
+    near(observe(.5).density,1/(s*sqrt(tau)));
+    near(observe(.625).density,Math.exp(-.5)/(s*sqrt(tau)));
+    near(observe(.375).density,observe(.625).density);
+  });
+
+entry('derivative','verified','A shared symbolic derivative drives the moving tangent and the linked ordinate, including zero slope.',
+  [2,3].map(d=>[`derivative((x^3-3*x)/${d},-2.2,2.2).details()`,d]),(observe,input,d)=>{
+    for(const t of [0,.25,.5,.75,1]){
+      const x=4.4*t-2.2,p=observe(t);
+      near(p.x,x);near(p.value,(x*x*x-3*x)/d);near(p.slope,(3*x*x-3)/d);
+    }
+  });
+
+entry('critical-points','verified','Two labeled extrema on the cubic agree with the analytic roots of the derivative and their classifications.',
+  [1,.8].map(r=>[`derivative(x^3-${3*r*r}*x,-2.08,2.08).extrema().details()`,r]),(observe,input,r)=>{
+    const [max,min]=observe(0).extrema;
+    assert.equal(max.kind,'maximum');assert.equal(min.kind,'minimum');
+    near(max.x,-r);near(min.x,r);near(max.value,2*r**3);near(min.value,-2*r**3);
   });
 
 const remaining = {
   'cylindrical-helix': 'The historical surface and curve retain depth ordering. No direct combined replacement was checked.',
   klein: 'The historical immersed surface is callable. No direct self-intersection or seam check.',
   'triangulated-sphere': 'The original diagonal mesh remains callable. The editable sphere grid does not establish triangle connectivity.',
-  'critical-points': 'Historical paired extrema and annotations remain callable. No direct study showing both computed extrema was checked.',
   'complex-plane': 'Historical Cartesian and polar annotations remain callable. No exact editable labeled replacement was checked.',
   'slope-field': 'Historical direction field and three analytic solution curves remain callable. No direct combined replacement was checked.',
-  'normal-area': 'Historical probability fill and readout remain callable. No direct normal-probability replacement was checked.',
   'probability-tree': 'Archived branch probabilities and path products remain callable.',
   regression: 'Archived fitted line and residuals remain callable.',
   histogram: 'Archived normalized bins and reference density remain callable.',
@@ -490,19 +534,15 @@ const remaining = {
   automaton: 'Archived parity automaton remains callable. No direct equivalence check for its displayed transitions.',
   pascal: 'Historical coefficients remain callable. No direct recurrence model was checked.',
   sierpinski: 'Historical recursive mesh remains callable. No direct recursion check.',
-  normal: 'Historical density and formula remain callable. No direct normalized curve with comparable labels was checked.',
   ball: 'Historical membership diagram remains callable. No direct replacement for its open-boundary and membership annotations.',
   probability: 'Historical conditional-probability diagram and formula remain callable. The lens alternative covers geometry only.',
   recursion: 'Archived tree sizes and labels remain callable.',
   gradient: 'Historical multi-contour arrows remain callable. No direct simultaneous contour and gradient check.',
   'inequality-region': 'Historical intersection of inequalities remains callable. No direct clipped-fill replacement was checked.',
-  rose: 'Historical paired polar and Cartesian views remain callable. No direct linked negative-radius check.',
-  derivative: 'Historical function and derivative panels remain callable. The tangent alternative alone lacks the linked derivative plot.',
   asymptote: 'Historical split paths and labeled vertical asymptote remain callable. No direct replacement with a movable pole was checked.',
   parity: 'Archived Workbench parity diagram remains callable. No direct graph state-machine parity check.',
   'parse-tree': 'Archived expression tree remains callable. No direct parse-tree reconstruction was checked.',
   hyperboloid: 'The historical surface and two generator families remain callable. No direct generator check.',
-  'damped-wave': 'The historical displacement and signed envelope remain callable. No direct combined replacement was checked.'
 };
 for (const [id,reason] of Object.entries(remaining)) entry(id,'legacy',reason,[]);
 

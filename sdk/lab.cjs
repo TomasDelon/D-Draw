@@ -1,6 +1,9 @@
 const tools=require('./lab-api.cjs');
 function factory(name){
  switch(name){
+  case 'polar':case 'oscillation':return require('./lab-signals.cjs');
+  case 'gaussian':return require('./lab-gaussian.cjs');
+  case 'derivative':return require('./lab-calculus.cjs');
   case 'proof':return require('./lab-proof.cjs');
   case 'locus':case 'envelope':return require('./lab-locus.cjs');
   case 'fn':return require('./lab-plot.cjs');
@@ -179,8 +182,9 @@ function renderer({name,source,annotations},design,previous=false,priorHandles=f
  const legacy=previous||priorHandles;
  const make=factory(name),api=tools(...settings);
  if(legacy)api.legacy=true;
- const model=make(source,api);
- function render(format,t=format==='static-svg'?model.poster??0:0){
+ const symbolic=name==='derivative'?require('./symbolic-engine.cjs'):null;
+ const model=make(source,api,symbolic);
+ function render(format,t=format==='static-svg'?model.poster??0:format==='interactive-svg'?model.initial??0:0){
   if(!(Number.isFinite(t)&&t>=0&&t<=1))throw RangeError('Expected phase in [0,1]');
   const frame=model.frame(t,{});
   const live=format==='interactive-svg',motion=format==='animated-svg';
@@ -188,8 +192,9 @@ function renderer({name,source,annotations},design,previous=false,priorHandles=f
   if(motion&&model.moving===false)throw TypeError('Add a moving construction to animate this figure');
   const body=motion?playback(model,model.frame(0,{}).svg,(legacy&&name==='pendulum')||frame.observations.loopCloses!==false):frame.svg;
   const controls=previous?require('./prior-lab.cjs'):priorHandles?require('./prior-handles.cjs'):interact;
-  const factorySource=live&&legacy?require('./prior-handles.cjs').factory(make):make;
-  const program=live?';('+controls+')('+JSON.stringify(source)+','+JSON.stringify(settings)+','+factorySource+','+tools+');':'';
+  const factorySource=!live?null:symbolic?'(s,a)=>('+make+')(s,a,'+symbolic+')':legacy?require('./prior-handles.cjs').factory(make):make;
+  const runtime=model.seek?require('./lab-seek.cjs'):controls;
+  const program=live?';('+runtime+')('+JSON.stringify(source)+','+JSON.stringify(settings)+','+factorySource+','+tools+');':'';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="'+(live?'group':'img')+'"'+
    (live?' tabindex="0" style="touch-action:none;cursor:grab;user-select:none"':'')+'><title>'+title+'</title>'+
    '<rect width="720" height="360" fill="'+api.bg+'"/><g stroke-linecap="round" stroke-linejoin="round" data-lab="'+name+'">'+body+'</g>'+

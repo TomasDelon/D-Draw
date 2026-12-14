@@ -18,7 +18,9 @@ The direct pass blocks imports of the study registry, gallery parser and histori
 
 The planar projection and triangle checks sample named points and measurements at the start, edited midpoint and end. The emitted point names occur once per sampled frame. The animated variants omit numerical readouts because the current script-free export rejects them. The triangle's attached dimension and brace layout remains open. Linked motion checks use SDK sample phases and check for native animation elements in exports. Pointer gestures, browser playback, label overlap and visual equivalence remain unverified in this run.
 
-The complete run passed with **19 verified, 22 partial and 28 legacy** entries. An existing screenshot reference difference for the root orthogonal-projection figure is outside this check, which verifies that the root output is callable and has finite SVG markup.
+The complete run passed with **26 verified, 21 partial and 22 legacy** entries. An existing screenshot reference difference for the root orthogonal-projection figure is outside this check, which verifies that the root output is callable and has finite SVG markup.
+
+The [linked-function check](../../checks/linked-signals.cjs) separately exercises seven constructions in offline Chromium, including the tangent’s clearance from coordinate labels. The cycloid uses the existing rolling construction. A legacy classification records a gap in direct authoring and keeps the original available.
 
 | Origin | ID | View | Study | Status | Evidence and remaining gap |
 |---|---|---|---|---|---|
@@ -46,7 +48,7 @@ The complete run passed with **19 verified, 22 partial and 28 legacy** entries. 
 | Original | projection-line | 2D | Projection onto a moving line | verified | An editable line moves the perpendicular foot, attached right-angle marker and distance. |
 | Original | tangent | 2D | Derivative and tangent | verified | The point and tangent slope agree with the quadratic derivative at two authored inputs. |
 | Original | taylor | 2D | Taylor approximation | partial | The editable series agrees with sine at cubic and quintic order. Each source shows one approximation. |
-| Original | critical-points | 2D | Stationary points | legacy | Historical paired extrema and annotations remain callable. No direct study showing both computed extrema was checked. |
+| Original | critical-points | 2D | Stationary points | verified | Two labeled extrema on the cubic agree with the analytic roots of the derivative and their classifications. |
 | Original | fourier | 2D | Fourier partial sum | partial | Square-wave normalization and odd terms agree. The original square-wave reference overlay is missing. |
 | Original | complex-plane | 2D | Polar form of a complex number | legacy | Historical Cartesian and polar annotations remain callable. No exact editable labeled replacement was checked. |
 | Original | complex-square | 2D | Complex squaring map | verified | The linked domain and image tracers agree throughout a winding, including the mapped grid probe. |
@@ -54,7 +56,7 @@ The complete run passed with **19 verified, 22 partial and 28 legacy** entries. 
 | Original | slope-field | 2D | Slope field | legacy | Historical direction field and three analytic solution curves remain callable. No direct combined replacement was checked. |
 | Original | phase-portrait | 2D | Harmonic oscillator | partial | The linked trajectory follows the exact oscillator solution. The original simultaneous seed curves or energy contours are absent. |
 | Original | newton | 2D | Newton iteration | partial | Editable tangent implies the correct next iterate. The intercept and iteration labels are absent from this source. |
-| Original | normal-area | 2D | Normal probability | legacy | Historical probability fill and readout remain callable. No direct normal-probability replacement was checked. |
+| Original | normal-area | 2D | Normal probability | verified | Central Gaussian probability and symmetric endpoints match tabulated one- and two-deviation intervals. |
 | Original | probability-tree | 2D | Probability tree | legacy | Archived branch probabilities and path products remain callable. |
 | Original | regression | 2D | Least-squares regression | legacy | Archived fitted line and residuals remain callable. |
 | Original | histogram | 2D | Histogram and density | legacy | Archived normalized bins and reference density remain callable. |
@@ -63,7 +65,7 @@ The complete run passed with **19 verified, 22 partial and 28 legacy** entries. 
 | Original | automaton | 2D | Deterministic finite automaton | legacy | Archived parity automaton remains callable. No direct equivalence check for its displayed transitions. |
 | Original | pascal | 2D | Pascal's triangle | legacy | Historical coefficients remain callable. No direct recurrence model was checked. |
 | Original | sierpinski | 2D | Sierpiński triangle | legacy | Historical recursive mesh remains callable. No direct recursion check. |
-| Original | normal | 2D | Gaussian density | legacy | Historical density and formula remain callable. No direct normalized curve with comparable labels was checked. |
+| Original | normal | 2D | Gaussian density | partial | The normalized density and mean marker are editable. The original typeset density formula and numbered ticks remain absent. |
 | Original | ball | 2D | Open ball | legacy | Historical membership diagram remains callable. No direct replacement for its open-boundary and membership annotations. |
 | Original | integral | 2D | Definite integral | partial | Linked fill and readout follow the x² integral. The original exact fraction typography is missing. |
 | Original | matrix | 2D | Linear transformation | partial | The shear and transformed basis agree. The original typeset matrix is missing. |
@@ -73,10 +75,10 @@ The complete run passed with **19 verified, 22 partial and 28 legacy** entries. 
 | Original | gradient | 2D | Contours and gradients | legacy | Historical multi-contour arrows remain callable. No direct simultaneous contour and gradient check. |
 | Original | damped-flow | 2D | Trajectories of a damped oscillator | partial | The linked trajectory follows the exact oscillator solution. The original simultaneous seed curves or energy contours are absent. |
 | Original | inequality-region | 2D | A disk cut by a parabola | legacy | Historical intersection of inequalities remains callable. No direct clipped-fill replacement was checked. |
-| Original | rose | 2D | A rose in two coordinate systems | legacy | Historical paired polar and Cartesian views remain callable. No direct linked negative-radius check. |
+| Original | rose | 2D | A rose in two coordinate systems | verified | The signed radial trace and planar point agree, including negative radii and crossings of the origin. |
 | Original | sphere-slice | 3D | Latitude on the unit sphere | partial | Named sphere and selected point reproduce latitude and longitude. The original shared controls and horizontal panel are absent. |
 | Original | studio-lens | 2D | The intersection of two disks | partial | The editable disks have correct overlap area and contact transitions. Two marked boundary intersections are missing. |
-| Original | derivative | 2D | A function and its derivative | legacy | Historical function and derivative panels remain callable. The tangent alternative alone lacks the linked derivative plot. |
+| Original | derivative | 2D | A function and its derivative | verified | A shared symbolic derivative drives the moving tangent and the linked ordinate, including zero slope. |
 | Original | asymptote | 2D | A translated reciprocal | legacy | Historical split paths and labeled vertical asymptote remain callable. No direct replacement with a movable pole was checked. |
 | Original | triangle | 2D | A right triangle with measurements | partial | Both editable legs drive a right-angle marker, three lengths and area. Original dimension and brace layout is missing. |
 | Original | parity | 2D | An automaton for even parity | legacy | Archived Workbench parity diagram remains callable. No direct graph state-machine parity check. |
@@ -88,6 +90,6 @@ The complete run passed with **19 verified, 22 partial and 28 legacy** entries. 
 | Addition | spherical-spiral | 3D | Spherical spiral | verified | The spiral starts and ends at opposite poles and keeps its authored angular winding on the sphere. |
 | Addition | cone-spiral | 3D | Conical spiral | verified | Radius and height grow linearly while the curve winds on the cone. |
 | Addition | diffraction | 2D | Single-slit diffraction | partial | Minima and the removable limit agree. The editable quotient deliberately leaves a hole at the central maximum. |
-| Addition | cycloid | 2D | Cycloid | partial | The parametric rim point follows a no-slip arch. The moving rolling circle is missing. |
-| Addition | beats | 2D | Beats | partial | The two cosine terms, linked cursor and difference frequency agree. The original signed envelope overlay is absent. |
-| Addition | damped-wave | 2D | Damped oscillation | legacy | The historical displacement and signed envelope remain callable. No direct combined replacement was checked. |
+| Addition | cycloid | 2D | Cycloid | verified | The rolling center, contact, tracer and circumference agree through two complete arches. |
+| Addition | beats | 2D | Beats | verified | The displacement agrees with the sum of both cosine terms. The direct amplitude form draws both signed envelopes. |
+| Addition | damped-wave | 2D | Damped oscillation | verified | Exponential decay, displacement and both signed envelopes agree throughout the original interval. |
