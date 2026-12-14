@@ -12,7 +12,11 @@ A figure starts with mathematical objects, domains and relationships. Examples a
 4. Project through one camera. Use the same geometry for static output, direct manipulation and motion sampling. The SVG owns its interaction. Studio is an optional editor. Keep the original readers for old documents.
 5. Measure results through the public drawing, sampling and revision interfaces. Browser checks cover actual interaction, clipping and animation. They cannot establish aesthetic acceptance on their own.
 
-## Delivery order
+## Expanded ambition
+
+Use the [current work order](../.scratch/geometry/plan.md) for scheduling. The [six scientific challenges](../.scratch/geometry/challenges.md) combine geometry, analysis, transformations, dynamics, optics and waves. The [design experiments](../.scratch/geometry/design.md) define how to test proposed language features before committing to them. The original delivery themes below remain the baseline.
+
+## Original delivery themes
 
 - **Spatial expressions.** Draw surfaces and space curves from equations. Test a new equation, changes of domain, torus cycles, material inference, below-plane orbit, script-free motion and offline revision. The compiler must work without the study catalog.
 - **Constructions.** Unify horizontal and oblique sections with the spatial model. Start with sphere, torus and helicoid. Derive intersections and linked planar views from one parameter. Test tangency, empty sections, two components and crossing the equator. Drag on geometry, constrain the result, preserve the camera.

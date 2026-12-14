@@ -31,6 +31,20 @@ Describe objects, relationships and the quantities allowed to change. Choose out
 17. As an illustrator, I want hand edits detected and protected so that regeneration cannot silently erase work.
 18. As an existing user, I want my older figures to reopen so that a new language feature does not invalidate my archive.
 
+19. As an author, I want to name a relationship once and reuse it across views so that a single edit updates all consequences.
+20. As a reader, I want a selected branch to remain identifiable through a crossing so that I can trace a continuous geometric argument.
+21. As an author, I want to describe regions and surfaces implicitly so that I can work without deriving a parameterization.
+22. As a teacher, I want tangent planes, gradients and local frames to follow a moving point so that the illustrated differential quantities remain correct.
+23. As a student, I want to deform a linear map through a singular state so that I can see what information disappears.
+24. As a physicist, I want the motion and phase portrait to share units and an initial condition so that I can detect drift.
+25. As a teacher, I want to change a physical law or boundary condition while preserving its drawing so that students can compare cases.
+26. As an author, I want a staged proof and a final still from the same objects so that key relationships survive each presentation.
+27. As a reader, I want a magnified view of a critical event so that I can follow details without losing context.
+28. As an author, I want to reuse a parameterized construction in unrelated figures so that I do not repeat boilerplate.
+29. As a keyboard or touch user, I want the same constrained motion and a motion-free alternative so that I can inspect the figure independently.
+30. As an AI editor, I want compact failure witnesses so that I can distinguish a bad equation from a misplaced label.
+31. As a reviewer, I want the drawing to state where a numerical approximation is unresolved so that I cannot mistake uncertainty for an empty intersection.
+
 ## Implementation Decisions
 
 - Keep one public authoring path through the skill and local CLI. Studio is an optional editor. The existing MCP adapter delegates to the same behavior. Keep the current JavaScript code and portable package.

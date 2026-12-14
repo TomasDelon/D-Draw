@@ -11,7 +11,7 @@ Give a clean installation a reproducible baseline and protect the final trial fr
 ## Acceptance criteria
 
 - [ ] Record hashes of 2.0, the current equation build and reference artwork. Inventory the 59 originals and ten additions by mathematical behavior and supported modes.
-- [ ] Freeze 40 new mathematical briefs, follow-up edits and independent rubrics with a separate Sol or Terra context. Keep them out of development and record isolation limitations.
+- [ ] Freeze 40 core briefs and 20 additional unseen transfer briefs, follow-up edits and independent rubrics with a separate Sol or Terra context. Keep them out of development and record isolation limitations.
 - [ ] Attach the reproducible evidence, limitations and any decision to the [milestone report](../plan.md).
 
 ## Comments

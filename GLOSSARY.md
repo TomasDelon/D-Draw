@@ -43,3 +43,13 @@ Scientific illustrations built from a mathematical description, with an appearan
 **Section** — The set of points shared by a surface and a cutting plane. Depending on the position it can be empty, a single point, one curve or several components.
 
 **Linked views** — Two or more views of the same mathematical state. Changing a shared parameter updates each view while each camera can remain independent.
+
+**Branch** — One of several possible solutions to a mathematical relationship. A chosen branch distinguishes, for example, the two heights giving the same circular section of a sphere.
+
+**Level set** — All points in a domain where a function takes a chosen value. A contour is a planar level set.
+
+**Locus** — The set of positions satisfying a geometric condition. A point may trace only part of its locus during playback.
+
+**Envelope** — A curve tangent to members of a family of curves. A family of tangent lines to a parabola has the parabola as its envelope.
+
+**Invariant** — A relationship that must hold throughout the declared changes to a figure, such as a fixed distance during a rigid rotation.

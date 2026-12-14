@@ -1,8 +1,8 @@
-# 19 · Prepare the local release decision
+# 48 · Prepare the local release decision
 
 Status: ready-for-agent
 
-**Blocked by** [18](18-qualification.md)
+**Blocked by** [47](47-qualification.md)
 
 ## What to build
 

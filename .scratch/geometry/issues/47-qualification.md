@@ -1,12 +1,12 @@
-# 18 · Run the frozen independent comparison
+# 47 · Run the frozen independent comparison
 
 Status: ready-for-agent
 
-**Blocked by** [14](14-spatial-migration.md), [15](15-planar-migration.md), [16](16-efficiency.md), [17](17-authoring.md)
+**Blocked by** [14](14-spatial-migration.md), [15](15-planar-migration.md), [16](16-efficiency.md), [17](17-authoring.md), [46](46-transfer.md)
 
 ## What to build
 
-Compare the candidate and reference on sealed tasks with identical author instructions and scoring.
+Report core and transfer cohorts separately. Compare the candidate and reference on sealed tasks with identical author instructions and scoring.
 
 ## Acceptance criteria
 
