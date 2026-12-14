@@ -2,7 +2,7 @@
 
 **Decision — keep the candidate available for evaluation. Keep the previous default.**
 
-Production snapshot `e21493a`. The current package retains its historical development version, so identify it by checksum. The local bundle is `output/100/D-Draw-Science.zip`. Its SHA-256 is `5837bb4b5605b8882578936752fdd19cb1e58dec8e5df33f98a25be5ec950f16`.
+Renderer snapshot `e21493a`. The current package retains its historical development version, so identify it by checksum. The local bundle is `output/100/D-Draw-Science.zip`. Its SHA-256 is `122a073aeb3f055d98ddca09d37278c9a3d21f8adc30cc3ca3aeb10df1bec709`.
 
 ## Release evidence
 
@@ -47,3 +47,16 @@ After the clean suites finished, `node checks/geometry-performance.cjs output/10
 The separate full-detail orbit profile measured 0.9 ms projection, 0.9 ms depth sorting, 5.1 ms grouping and 4.6–4.7 ms DOM writes at the median. These numbers exclude browser rasterization. `node checks/viewport-audit.cjs` passed 16 viewport checks. `node checks/tube-depth100.cjs output/100/build/package` independently projected mesh vertices and confirmed the foremost face by centroid depth at 1,068 crossing samples in three oblique views. The previous failure at pixel (336,88) matched within four RGB levels. Two other live pixels differed from the static raster by more than 20 levels, with a maximum of 27. This leaves an antialiasing or paint difference to investigate. The check cannot certify intersections inside a single face.
 
 Rollback was exercised in output/100/rollback by extracting the frozen package, drawing `cut(sphere(5),3).linked`, recovering its exact source and running `node package/generate-cli.cjs revision-verify restored.json restored.svg`. Both manifest and artifact passed. The candidate stays separate.
+
+## Candidate authoring trial
+
+The subsequent six-brief trial under output/100/trial used package SHA-256 `487903a4ec8a65aa447e9919ac5daf4183b0bf55754643078706deacf1b1724f`. An independent reviewer derived the expected results without access to the submissions. Authors had separate directories and instructions to use only the distributed skill, CLI and briefs. Isolation was procedural. This is a new set of inputs within familiar families. It cannot establish transfer to entirely new kinds of mathematics.
+
+The archive and source maps retain every failure. Terra delivered all 12 artifacts. Luna delivered six, including both parabola files despite the written account saying they were missing. The evidence comes from exact source, manifest and artifact verification. Each of the original and edited rounds had nine successful outputs in twelve attempts. No failed brief was recovered by the permitted correction. The failures were the incircle, tangent pair and harmonic series. CLI time for Terra ranged from 0.070 to 0.113 seconds per file. Luna reported aggregate time only. Lexical counts are in scores.json.
+
+- `node checks/trial100.cjs` verifies the 18 artifacts against their recorded input and checks distances, contact orthogonality, angles, harmonic magnitudes, derivatives and section positions. The script creates anonymous screenshot pairs. Preserve the existing review mapping when reproducing.
+- `node checks/trial-gestures100.cjs` checks the twelve interactive or animated artifacts at 365 and 720 px. All 24 checks passed. They cover entering and exiting the circle, reflected incidence, staged playback and a linked plane change following orbit and reset.
+- The independent visual reviewer accepted four of 18 pairs at both widths. Missing explanatory labels were a major reason for rejection. The product intentionally keeps labels optional. Faint crowded sphere grids, tiny warning text and wasted space on narrow screens remain valid issues independent of that preference. Review notes are in visual.md.
+- The final archive changes only the skill and topic help relative to this trial package. It adds full commands for the three failed constructions and a mirror. All 16 topic tests passed when executed from the extracted package.
+- `node checks/ray100.cjs` covers the angle bisector convention, reference location and moving ray. Straight or missing arms omit the lines when the direction collapses. Coincident rays retain their common line and its perpendicular. Pointer projection clamps at both bounds even after the supporting direction reverses.
+- `node checks/gesture-audit.cjs output/100/build/package` passed 64 of 64 study/viewport pairs on the renderer snapshot. This checks selected gestures in 32 figures. It does not cover every interaction in the SDK.

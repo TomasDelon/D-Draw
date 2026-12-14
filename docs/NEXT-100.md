@@ -49,26 +49,26 @@ The goal is a short mathematical description that produces a correct, attractive
 
 - [x] 031. Document one grammar for named points, inline expressions, shapes, modifiers, references and motion.
 - [x] 032. Compare two equivalent syntaxes for ten constructions using token count, first-attempt correctness and edit cost.
-- [ ] 033. Report the exact source span and expected object type when a shape is used where a point is required.
+- [x] 033. Report the exact source span and expected object type when a shape is used where a point is required.
 - [x] 034. Distinguish missing references, forward references and circular definitions with minimal failing examples.
 - [x] 035. Suggest a valid local correction for common modifier mistakes and verify the suggestion compiles.
 - [x] 036. Expose authored dependencies for named shapes and nested expressions without leaking generated helper IDs.
 - [x] 037. Support renaming one object and its references without changing comments or similarly named objects.
 - [x] 038. Allow a local edit to one nested expression while preserving unrelated source formatting and revision ancestry.
 - [ ] 039. Validate expansion limits before rendering and identify the expression responsible for exceeding a limit.
-- [ ] 040. Update the authoring skill and topic help with the shortest verified examples and execute every example from the package.
+- [x] 040. Update the authoring skill and topic help with the shortest verified examples and execute every example from the package.
 
 ## 5. P1 · Generalize Euclidean constructions
 
 - [x] 041. Draw only the missing extension from an exterior altitude foot to the nearest side endpoint.
 - [x] 042. Support perpendicular bisectors of moving segments and verify equal distances on both sides.
-- [ ] 043. Add internal and external angle bisectors with explicit behavior at straight and collapsed angles.
+- [x] 043. Add internal and external angle bisectors with explicit behavior at straight and collapsed angles.
 - [x] 044. Construct a moving triangle’s incenter and verify equal distances to all three supporting lines.
 - [x] 045. Support moving circumcenters and explicitly represent the collinear case without offscreen artifacts.
 - [x] 046. Derive incircles and circumcircles from those centers and test tangency and incidence during motion.
 - [x] 047. Construct tangents from a moving point to a circle and preserve branch identity through contact.
 - [x] 048. Support a circle through a moving point with a moving center and test the zero-radius limit.
-- [ ] 049. Add constrained positions on moving rays and verify projection, endpoint clamping and reversal.
+- [x] 049. Add constrained positions on moving rays and verify projection, endpoint clamping and reversal.
 - [x] 050. Build an editable Euler-line study and check collinearity, the centroid ratio and the equilateral exception.
 
 ## 6. P1 · Restore and extend 3D mathematics
@@ -113,14 +113,14 @@ The goal is a short mathematical description that produces a correct, attractive
 ## 9. P1 · Qualify AI generation independently
 
 - [x] 081. Freeze the candidate package, authoring skill, topic guides and reference hashes before testing.
-- [ ] 082. Reserve fresh mathematical briefs with an independent reviewer checking each expected result.
+- [x] 082. Reserve fresh mathematical briefs with an independent reviewer checking each expected result.
 - [x] 083. Balance Terra and Luna assignments across geometry, analysis, physics and all three SVG modes.
-- [ ] 084. Run blind first attempts using only the packaged interface and retain every omission and error.
-- [ ] 085. Permit one documented correction and measure recovery separately from first-pass success.
+- [x] 084. Run blind first attempts using only the packaged interface and retain every omission and error.
+- [x] 085. Permit one documented correction and measure recovery separately from first-pass success.
 - [ ] 086. Request a local edit for each figure and check that unrelated geometry and styling stay unchanged.
-- [ ] 087. Grade mathematical correctness with independent numerical or symbolic checks.
-- [ ] 088. Grade actual drag behavior and playback separately from successful compilation.
-- [ ] 089. Review anonymous renders for clarity, hierarchy, clipping and label placement at both widths.
+- [x] 087. Grade mathematical correctness with independent numerical or symbolic checks.
+- [x] 088. Grade actual drag behavior and playback separately from successful compilation.
+- [x] 089. Review anonymous renders for clarity, hierarchy, clipping and label placement at both widths.
 - [x] 090. Report success per brief, tokens, elapsed time, corrections and uncertainty, including failed attempts in denominators.
 
 ## 10. P2 · Prepare the reusable release
@@ -130,7 +130,7 @@ The goal is a short mathematical description that produces a correct, attractive
 - [x] 093. Run the complete root, SDK, browser and offline Studio suites on a clean checkout.
 - [x] 094. Repeat the performance baseline on a quiet host and investigate reproducible regressions before promotion.
 - [x] 095. Verify installation in a clean offline directory with no runtime npm dependencies.
-- [ ] 096. Test the reusable skill in a separate project using only the distributed package and documentation.
+- [x] 096. Test the reusable skill in a separate project using only the distributed package and documentation.
 - [x] 097. Produce a short migration guide covering legacy names, supported syntax, source recovery and known limits.
 - [x] 098. Assemble the SDK, skill, offline Studio, independent examples and checksums into one reproducible archive.
 - [x] 099. Extract that archive and independently generate, edit and verify one 2D and one 3D figure.
