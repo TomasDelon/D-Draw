@@ -1,0 +1,23 @@
+u=drag(.78,-2,2)
+O=dot(0,1.3)
+B=dot(u,1.3)
+I=dot(u/2,1.3)
+P=dot(u,-.3-.6*abs(u))
+A=dot(-3, .8)
+Z=dot(3,.8)
+C=dot(-3,-1.5)
+D=dot(3,-1.5)
+F=plot(-.3-.6*abs(x),-2,2)
+swatch(fixed,blue,1.9,.08,solid)
+swatch(moving,gold,2,.1,solid)
+swatch(overlap,teal,1.6,.38,solid)
+show(
+ segment(A,Z).ink,segment(C,D).ink,
+ block(O,2,1).fixed,block(B,2,1).moving,
+ block(I,2-abs(u),1).overlap,
+ segment(B,P).auxiliary,F.overlap,P.overlap,B.focus,
+ tag(O,f,-.7,.73).fixed,
+ tag(B,g,.7,.73).moving,
+ tag(P,h,.19,.19).overlap
+)
+handle(B)

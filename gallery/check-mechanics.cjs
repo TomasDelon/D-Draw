@@ -1,6 +1,7 @@
 const {chromium}=require('../sdk/node_modules/playwright')
 const assert=require('node:assert/strict')
-const url=require('node:url').pathToFileURL(__dirname+'/../output/gallery/Mechanics.html').href
+const next=process.argv.includes('--constructions')
+const url=require('node:url').pathToFileURL(__dirname+'/../output/gallery/'+(next?'Constructions':'Mechanics')+'.html').href
 ;(async()=>{
  const b=await chromium.launch()
  try{
@@ -16,9 +17,9 @@ const url=require('node:url').pathToFileURL(__dirname+'/../output/gallery/Mechan
  await handle.waitFor({timeout:4000})
  const center=async()=>{const r=await handle.boundingBox();return [r.x+r.width/2,r.y+r.height/2]}
  const [x,y]=await center()
- await p.mouse.move(x+(i===0?12:0),y)
+ await p.mouse.move(x+(!next&&i===0?12:0),y)
  await p.mouse.down()
- await p.mouse.move(x+[-126,-132,-40,70][i],y+[0,15,-55,-28][i],{steps:12})
+ await p.mouse.move(x+(next?[-48,60,-65,-90]:[-126,-132,-40,70])[i],y+(next?[-40,0,0,0]:[0,15,-55,-28])[i],{steps:12})
  await p.mouse.up()
  await p.waitForTimeout(80)
  const [u,v]=await center()

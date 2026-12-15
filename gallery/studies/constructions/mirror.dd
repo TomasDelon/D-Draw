@@ -1,0 +1,20 @@
+u=drag(2.2,.65,3.55)
+S=dot(-u,.3)
+V=dot(u,.3)
+A=dot(0,1.25)
+B=dot(0,-.8)
+D=dot(0,-1.7)
+E=dot(0,2.1)
+P=dot(-u,2.2)
+Q=dot(-u,-1.9)
+swatch(ray,blue,2.1,0,solid)
+swatch(image,teal,1.5,0,dash)
+show(
+ support(D,E,.14).ink,
+ directed(S,A,.55).ray,directed(A,P,.62).ray,
+ directed(S,B,.55).ray,directed(B,Q,.62).ray,
+ segment(A,V).image,segment(B,V).image,
+ S.focus,V.image,
+ tag(S,S,-.18,.24).focus,tag(V,S_i,.22,.24).image
+)
+handle(S)

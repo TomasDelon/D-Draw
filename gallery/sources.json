@@ -363,5 +363,29 @@
     "id": "M06-B",
     "title": "Direcciones propias",
     "group": "Álgebra lineal"
+  },
+  {
+    "id": "spring",
+    "group": "Mecánica",
+    "title": "Desplazamiento del resorte",
+    "folder": "mechanics"
+  },
+  {
+    "id": "pendulum",
+    "group": "Mecánica",
+    "title": "Péndulo al soltarlo",
+    "folder": "mechanics"
+  },
+  {
+    "id": "incline",
+    "group": "Mecánica",
+    "title": "Plano inclinado sin rozamiento",
+    "folder": "mechanics"
+  },
+  {
+    "id": "rolling",
+    "group": "Mecánica",
+    "title": "Velocidades en rodadura sin deslizamiento",
+    "folder": "mechanics"
   }
 ]

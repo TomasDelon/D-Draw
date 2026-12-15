@@ -20,3 +20,9 @@ const tagged=sdk.generateDiagram('model();A=dot(0,0);B=dot(2,1);show(A,B,tag(B,v
 assert.match(tagged.slice(0,tagged.indexOf('<script')),/<use [^>]*href="#dd-mark-/)
 const multiline=caption.replace('show(P,Q)','show(\n  P,\n  Q\n)')
 assert.equal(sdk.generateDiagram(multiline,{format:'static-svg'}).svg,sdk.generateDiagram(caption,{format:'static-svg'}).svg)
+const ray=sample('R=directed(A,B,.6)','R').R
+assert.deepEqual(ray.lines[0],[[0,0,0],[4,0,0]])
+assert.deepEqual(ray.lines[1][1],[2.4,0,0])
+assert.throws(()=>sample('R=directed(A,B,1.1)','R'),/fraction/)
+assert.deepEqual(sample('K=block(A,0,1)','A,K').K.lines,[])
+assert.throws(()=>sample('K=block(A,-1,1)','K'),/nonnegative/)

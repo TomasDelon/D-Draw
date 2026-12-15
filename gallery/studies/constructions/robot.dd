@@ -1,0 +1,18 @@
+u=drag(3.1,.4,4)
+O=dot(0,0)
+P=dot(u,0)
+A=dot(u/2,sqrt(4-u^2/4))
+B=dot(u/2,-sqrt(4-u^2/4))
+swatch(link,blue,4,0,solid)
+swatch(other,teal,3,0,dash)
+show(
+ segment(O,P).auxiliary,
+ segment(O,B).other,segment(B,P).other,
+ segment(O,A).link,segment(A,P).link,
+ O.ink,A.ink,B.ink,P.focus,
+ tag(O,O,-.24,0).ink,
+ tag(A,A,0,.26).link,
+ tag(B,B,0,-.26).other,
+ tag(P,P,.23,0).focus
+)
+handle(P)

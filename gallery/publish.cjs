@@ -1,11 +1,14 @@
 'use strict'
 const fs=require('node:fs')
 const {glyphs,mount}=require('./math-labels.cjs')
-const {compile,collection}=require('./language.cjs')
-const review=process.argv.includes('--mechanics')
-const rows=review?['spring','pendulum','incline','rolling'].map((id,i)=>compile({
- id,title:['Spring displacement','Pendulum at release','Frictionless incline','Rolling without slipping'][i],
- group:'Drafts',source:fs.readFileSync(__dirname+'/studies/mechanics/'+id+'.dd','utf8').trim()
+const {compile,collection,read}=require('./language.cjs')
+const batches={
+ mechanics:require('./sources.json').filter(row=>row.folder==='mechanics'),
+ constructions:Object.entries({curvature:'Círculo osculador',mirror:'Imagen virtual',robot:'Cinemática inversa',convolution:'Convolución de pulsos'}).map(([id,title])=>({id,title}))
+}
+const review=Object.keys(batches).find(key=>process.argv.includes('--'+key))
+const rows=review?batches[review].map(({id,title})=>compile({
+ id,title,group:'Drafts',source:read(id,review)
 })):collection()
 const palette=require('../sdk/profiles.cjs').defaultProfile().palette.dark
 const data=JSON.stringify({rows,palette,library:glyphs(rows)}).replaceAll('<','\\u003c')
@@ -13,5 +16,5 @@ const template=fs.readFileSync(__dirname+'/atlas.html','utf8')
 const license=fs.readFileSync(__dirname+'/../vendor/MathJax-LICENSE.txt','utf8')
 const out=__dirname+'/../output/gallery'
 fs.mkdirSync(out,{recursive:true})
-fs.writeFileSync(out+(review?'/Mechanics.html':'/D-Draw.html'),template.replace('/*DATA*/null',()=>data).replace('/*MOUNT*/',()=>mount.toString())+'\n<!-- MathJax\n'+license+'-->')
+fs.writeFileSync(out+(review?'/'+review[0].toUpperCase()+review.slice(1)+'.html':'/D-Draw.html'),template.replace('/*DATA*/null',()=>data).replace('/*MOUNT*/',()=>mount.toString())+'\n<!-- MathJax\n'+license+'-->')
 console.log(rows.length+' D Draw sources compiled and recovered')

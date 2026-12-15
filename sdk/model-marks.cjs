@@ -1,7 +1,7 @@
 // Planar drafting primitives. Endpoints live in model coordinates, including
 // the head lengths, so a change of view cannot move a force off its anchor.
 module.exports=function marks(op,a,{get,number}){
- const arity={coil:4,support:3,block:3,shiftBy:3,span:2,push:3,tag:4,arcFrom:4,polarAt:3}
+ const arity={directed:3,coil:4,support:3,block:3,shiftBy:3,span:2,push:3,tag:4,arcFrom:4,polarAt:3}
  if(!Object.hasOwn(arity,op))return
  if(a.length!==arity[op]&&!(op==='tag'&&a.length===5)&&!(op==='block'&&a.length===4))throw TypeError(op+' expects '+arity[op]+' arguments')
  function point(name){
@@ -27,7 +27,8 @@ module.exports=function marks(op,a,{get,number}){
  if(op==='shiftBy')return {flat:true,dots:true,points:[at(number(a[1]),number(a[2]))]}
  if(op==='block'){
   const w=number(a[1])/2,h=number(a[2])/2
-  if(!(w>0&&h>0))throw RangeError('Choose positive dimensions')
+  if(!(w>=0&&h>=0))throw RangeError('Choose nonnegative dimensions')
+  if(!w||!h)return shape([])
   const angle=a.length===4?number(a[3]):0,c=Math.cos(angle),s=Math.sin(angle)
   const corner=(x,y)=>at(c*x-s*y,s*x+c*y)
   const border=[corner(-w,-h),corner(w,-h),corner(w,h),corner(-w,h)]
@@ -35,8 +36,10 @@ module.exports=function marks(op,a,{get,number}){
  }
  const B=op==='push'?at(number(a[1]),number(a[2])):point(a[1])
  const dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)
+ const fraction=op==='directed'?number(a[2]):1
+ if(!(fraction>0&&fraction<=1))throw RangeError('Choose an arrow fraction in (0,1]')
  if(d<1e-10){
-  if(op==='push'||op==='span')return shape([])
+  if(op==='push'||op==='span'||op==='directed')return shape([])
   throw RangeError('Separate the endpoints of '+op)
  }
  const local=(u,v)=>at((dx*u-dy*v)/d,(dy*u+dx*v)/d)
@@ -59,7 +62,7 @@ module.exports=function marks(op,a,{get,number}){
   for(let i=1;i<=n;i++)lines.push([local(pitch*i,0),local(pitch*(i-.7),-.7*pitch)])
   return shape(lines)
  }
- const length=Math.min(.16,d*.25)
+ const length=Math.min(.16,d*.25,d*fraction)
  const head=(u,h)=>[local(u+h,.42*length),local(u,0),local(u+h,-.42*length)]
- return {...shape([[A,B],head(d,-length),...op==='span'?[head(0,length)]:[]]),end:B}
+ return {...shape([[A,B],head(d*fraction,-length),...op==='span'?[head(0,length)]:[]]),end:B}
 }

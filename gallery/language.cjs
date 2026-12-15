@@ -11,11 +11,14 @@ function compile({group,title,source,format='interactive-svg',id}){
  if(restored.manifest.source.input!==source||restored.artifact!==artifact||sdk.generateDiagram(source,options).svg!==artifact)throw Error('Source mismatch '+title)
  return {group,title,id,source,format,svg:gzipSync(artifact).toString('base64')}
 }
+function read(id,folder='review'){
+ return fs.readFileSync(__dirname+'/studies/'+folder+'/'+id+'.dd','utf8').trim()
+}
 function collection(){
  const entries=require('./sources.json')
  return entries.map(({id,...entry})=>{
-  try{return compile({...entry,id,source:fs.readFileSync(__dirname+'/studies/review/'+id+'.dd','utf8').trim()})}
+  try{return compile({...entry,id,source:read(id,entry.folder)})}
   catch(e){throw Error(id+' '+e.message)}
  })
 }
-module.exports={collection,compile}
+module.exports={collection,compile,read}

@@ -4,6 +4,8 @@ Identify the body, instant and question. Keep assumptions in the editable source
 
 - Anchor a force tail at its physical application point. Use the center of mass for uniform gravity, the attachment for a pull and the resultant contact point for a support. For a point mass all forces share its position. Keep the whole shaft visible. Move a label if necessary, never the force.
 - Draw a vector with one head. Use a common force scale, shorten the head with short shafts and omit zero vectors.
+- For propagation along a path use `directed(A,B,.6)`. The line reaches B and its arrowhead sits 60% along the path. Choose a fraction in (0,1]. For mirror rays draw virtual extensions dashed without arrows and check reflection angles as the source moves.
+- For a variable overlap, use the exact width. A zero width or height in `block` produces no painted area. Check first contact and full overlap.
 - Check the rendered endpoints after screen transforms. For tension, the shaft must be collinear with the string and point toward the support. Test both sides of vertical.
 - For a scalar separation, join the two projected landmarks with a thin double-headed dimension arrow. Center its MathJax symbol beside it. Use matching dashed guides all the way to the landmarks. Omit the number line unless coordinates matter. Use an arc between the defining rays for an angle.
 - Keep a reference pose faint and dashed when it clarifies a comparison. Prefer local symbols to equations, legends or instructions. Hide drag cues until hover. Allow temporary label crossings during manipulation.

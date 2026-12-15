@@ -1,12 +1,12 @@
 'use strict'
 const {chromium}=require('../sdk/node_modules/playwright')
 const assert=require('node:assert/strict')
-const fs=require('node:fs')
+const {read:source}=require('./language.cjs')
 const {gunzipSync}=require('node:zlib')
 const sdk=require('../sdk')
 const url=require('node:url').pathToFileURL(__dirname+'/../output/gallery/D-Draw.html').href
 const entries=require('./sources.json')
-const read=id=>fs.readFileSync(__dirname+'/studies/review/'+id+'.dd','utf8').trim()
+const read=id=>source(id,entries.find(row=>row.id===id).folder)
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,x+' != '+y)
 for(let step=0;step<=20;step++){
  for(const id of ['M01-A','M03-A','M03-B','M05-A','M10-A','I01-A','M15-A','M19-C']){

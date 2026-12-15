@@ -1,0 +1,19 @@
+u=drag(.86,0,2*pi)
+E=trajectory(1.5*cos(t),2*sin(t),0,2*pi,180)
+P=dot(1.5*cos(u),2*sin(u))
+C=dot(-7/6*cos(u)^3,.875*sin(u)^3)
+K=circle(C,(2.25*sin(u)^2+4*cos(u)^2)^1.5/3)
+A=shiftBy(P,.615*sin(u),-.82*cos(u))
+B=shiftBy(P,-.615*sin(u),.82*cos(u))
+swatch(curve,ink,2.4,0,solid)
+swatch(contact,teal,2,0,solid)
+show(
+ E.curve,
+ K.contact,
+ segment(C,P).auxiliary,
+ segment(A,B).focus,
+ C.contact,P.focus,
+ tag(C,C,-.38,-.24).contact,
+ tag(P,P,.43*cos(u),.42*sin(u)).ink
+)
+handle(P)
