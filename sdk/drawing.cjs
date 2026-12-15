@@ -72,10 +72,10 @@ function study(command){
 }
 
 function expandDefinitions(source){return require('./definitions.cjs')(source,parseStatement)}
-function expandDrawing(source,classic=false,sampled=false){
+function expandDrawing(source,classic=false,sampled=false,legacySelection=false){
  if(typeof source==='string'&&/^\s*(style|paint|math)\(/.test(source))source=require('./paint.cjs')(source).source;
  const original=source;
- source=require('./model-short.cjs')(source);
+ source=require('./model-short.cjs')(source,legacySelection);
  const shortened=source!==original;
  source=require('./formulas.cjs')(source);
  if(typeof source==='string'){

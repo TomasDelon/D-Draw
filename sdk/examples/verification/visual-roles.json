@@ -1,0 +1,9 @@
+{
+ "tangent": "model();A=dot(-2,0);B=dot(2,0);X=segment(A,B);F=plot(x^2/2,-2,2);P=at(F,1);H=dot(1,0);D=segment(P,H);T=tangent(F,P);show(X.ink,F.construction,D.context,T.focus)",
+ "projection": "model();O=dot(0,0);B=dot(3,0);P=dot(2,1.5);Q=dot(2,0);X=segment(O,B);V=vector(O,P);L=segment(P,Q);U=vector(O,Q);show(X.ink,V.construction,L.context,U.focus)",
+ "parallelogram": "model();O=dot(0,0);P=dot(2,0);Q=dot(.6,1.6);R=dot(2.6,1.6);A=vector(O,P);B=vector(O,Q);C=segment(P,R);D=segment(Q,R);V=vector(O,R);show(A.ink,B.construction,C.context,D.context,V.focus)",
+ "reflection": "model();A=dot(-2,0);B=dot(2,0);O=dot(0,0);N=dot(0,2);P=dot(-1.6,1.4);Q=dot(1.6,1.4);X=segment(A,B);D=segment(O,N);I=vector(P,O);R=vector(O,Q);show(X.ink,I.construction,D.context,R.focus)",
+ "circle": "model();O=dot(0,0);P=dot(.6,.8);Q=dot(.6,0);F=curve(cos(t),sin(t),0,2*pi);A=segment(O,P);D=segment(P,Q);V=segment(O,Q);show(F.ink,A.construction,D.context,V.focus)",
+ "oscillator": "model();A=dot(-pi,0);B=dot(pi,0);Y=dot(pi/2,1);H=dot(pi/2,0);X=segment(A,B);D=segment(Y,H);F=plot(sin(x),-pi,pi);G=plot(cos(x),-pi,pi);show(X.ink,F.construction,D.context,G.focus)",
+ "secant": "model();A=dot(-2,0);B=dot(2,0);X=segment(A,B);F=plot(x^3/3-x,-2,2);P=at(F,-1);Q=at(F,1);H=dot(-1,0);K=dot(1,0);D=segment(P,H);E=segment(Q,K);L=segment(P,Q);show(X.ink,F.construction,D.context,E.context,L.focus)"
+}

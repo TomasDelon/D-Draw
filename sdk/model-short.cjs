@@ -1,19 +1,18 @@
 // Lower concise declarations to ordinary model statements before formula expansion.
 const {args}=require('./lab-api.cjs')()
-module.exports=function lower(source){
+module.exports=function lower(source,legacy=false){
  if(typeof source!=='string'||!/(?:^|[;\n])\s*show\(/.test(source))return source
  if(source.length>8192)throw RangeError('Drawing source must be at most 8192 characters')
+ if(/^\s*(?:panels|graph|molecule|truss|circuit|space|data)\(\)/.test(source))return source
  source=require('./model-author.cjs')(source)
  const rows=source.split(/[;\n]/).map(s=>s.trim()).filter(Boolean)
- const styled=rows.some(row=>/^show\(.*\b[A-Z]\w*\.\w+/.test(row))
- const concise=rows.some(row=>/^(?:labels|sequence|paintOrder|swatch)\(|^[a-z]\w*\s*=\s*animate\(/.test(row))||(source.includes("sphere(")&&source.includes("tangentPlane(")&&source.includes("dot("))||rows.some(row=>/^(?:[A-Z]\w*\s*=\s*(?:on|plane|cylinder|line|reflect|project)\(|[a-z]\w*\s*=\s*drag\()/.test(row))
- const explicit=rows.indexOf('model()')
- if(explicit>=0){
-  if(!styled&&!concise)return source
-  rows.splice(explicit,1)
- }else if(!styled&&!concise&&!rows.some(row=>/^[A-Z]\w*\s*=\s*(?:line|plot|graph|patch|solid|fieldArrows|sheets|frame|sectionMesh|torusKnot|sweep)\(/.test(row)))return source
+ const {lower,explicit}=require('./drawing-family.cjs').modelSelection(source,rows,legacy)
+ if(!lower)return source
+ if(explicit>=0)rows.splice(explicit,1)
  const declarations=[],body=[],functions=new Set()
  const styles={construction:'blue,1.5,.15,solid',auxiliary:'ink,1,.1,dash',focus:'gold,2.4,1,highlight',shaded:'purple,1,1,shaded',glass:'blue,1.1,.18,glass',faint:'teal,1,.10,solid',highlight:'gold,2.4,1,highlight',wire:'blue,1.2,0,wire'}
+ // Preserve existing custom swatches named ink or context.
+ const roles={ink:'ink,1.8,0,solid',context:'ink,1.15,.06,dash'}
  const driver=[],paint=new Map(),planes=[],shown=new Set()
  let id=0
  function unique(){
@@ -70,7 +69,7 @@ module.exports=function lower(source){
    const names=args(out[1]).map(item=>{
     const style=/^([A-Z]\w*)\.(\w+)$/.exec(item)
     if(style){
-     if(!Object.hasOwn(styles,style[2]))throw TypeError('Unknown style .'+style[2])
+     if(!Object.hasOwn(styles,style[2])&&!Object.hasOwn(roles,style[2]))throw TypeError('Unknown style .'+style[2])
      if(paint.has(style[1]))throw TypeError('Choose one style for '+style[1])
      paint.set(style[1],style[2])
      return style[1]
@@ -94,7 +93,7 @@ module.exports=function lower(source){
  }
  for(const [name,style] of paint){
   const key=unique()
-  body.push('material('+key+','+styles[style]+')','use('+name+','+key+')')
+  body.push('material('+key+','+(styles[style]??roles[style])+')','use('+name+','+key+')')
  }
  if(driver.length&&!rows.some(row=>row.startsWith('handle('))){
   const target=planes.find(([name,offset])=>shown.has(name)&&offset===driver[0].split('=')[0])

@@ -37,18 +37,18 @@ const dd=(()=>{
   const paint=__load('sdk/paint.cjs')(input,design.colors);
   if(paint){
    const result=render(paint.source,format,theme,authored?undefined:phase,legacyOutput,priorBranches,previousCanvas,previousView,old,priorCues);
-   return {...result,svg:paint.apply(result.svg)};
+   return {...result,svg:paint.apply(result.svg,!!(old||priorCues))};
   }
   if(family.compactCut(input)){
    const {cut,observations}=sectionAt(input,phase);
    const result=cutSVG(cut,{format,theme,profile:design});
    return {...(__load('sdk/navigation.cjs').attach(result,format,design.interaction.zoom,false,legacyOutput||priorBranches,previousCanvas,old)),observations};
   }
-  const drawing=expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues));
+  const drawing=expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues),!!(old||priorCues));
   if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
   const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design,
    source=>render(source,'static-svg',theme,0,legacyOutput),legacyOutput||priorBranches,previousCanvas,previousView,old,priorCues);
-  if(renderer)return renderer.render(format,authored&&['lab','model'].includes(drawing.spec.kind)?undefined:phase);
+  if(renderer)return !authored&&format==='static-svg'?renderer.sample(phase):renderer.render(format,authored?undefined:phase);
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format!=='interactive-svg',true);
   stabilizeSamples(spec);
@@ -76,7 +76,7 @@ const dd=(()=>{
     suffix=end.replace(marker,()=>__load('sdk/path-lock.cjs').lockProgram(kind,drawing.tracks)+marker);
    }
    const script=format==='interactive-svg'?program+json(spec)+suffix:'';
-   svg=header+poster+'</g>'+(old?script:__load('sdk/viewport.cjs').controls(script,false,priorCues))+'</svg>';
+   svg=header+poster+'</g>'+(old?script:__load('sdk/viewport.cjs').controls(script,false,priorCues==='notation'?false:priorCues))+'</svg>';
   }
   if(!previousView&&!legacyOutput&&!previousCanvas&&!priorBranches)svg=__load('sdk/drawing-document.cjs').fitPlanar(svg);
   return {svg,observations,id:spec.id,locked:!!drawing.locked,warnings:spec.warnings||[]};
@@ -126,11 +126,19 @@ const dd=(()=>{
   const {format='interactive-svg',theme='light'}=options;
   if(options.mode!=='compiled'||Object.keys(options).some(k=>!['mode','format','theme','compress'].includes(k)))
    throw Error('Use the SDK to recover custom settings and export .dd source.');
-  const result=render(input,format,theme);
+  let result;
+  try{result=render(input,format,theme)}
+  catch(e){
+   if(e.code!=='DD_FAMILY_CONFLICT')throw e;
+   result=render(input,format,theme,undefined,false,false,false,false,false,'notation');
+  }
+  if(options.compress&&format==='animated-svg'&&result.id==='model')result.svg=__load('sdk/compact-motion.cjs')(result.svg);
   const compressed=format==='interactive-svg'&&!__load('sdk/lab.cjs').parse(input)&&!family.section(input)&&!family.equation(input)&&!input.startsWith('gallery(')&&!input.startsWith('space()')&&!family.compactCut(input)&&options.compress!==false;
   const matches=svg=>artifact===svg||compressed&&matchesCompressed(artifact,svg);
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
+     !(format==='static-svg'&&['graph','circuit','truss','molecule'].includes(result.id)&&await matches(render(input,format,theme,0,false,false,false,false,false,'notation').svg))&&
+     !(typeof input==='string'&&/\b(?:math|graph|circuit|truss)\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'notation').svg))&&
      !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'targets').svg))&&
      !((['model','circuit'].includes(result.id)||input.trimStart().startsWith('graph('))&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'spatial').svg))&&
      !(result.id==='model'&&/\bintersect\s*\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'sampled').svg))&&

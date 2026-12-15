@@ -131,3 +131,16 @@ For batch work use `const frame = sdk.compileSampler(source, {theme:'dark'})` on
 - `T=contact(P,O,2,1)` is a point of tangency from P to the circle with center O and radius 2. Use -1 for the other branch. Both contacts coincide on the circle and disappear inside it. Draw `segment(P,T)` separately.
 - `P=ray(A,B,1.5,3)` starts at 1.5 times AB, bounded from zero to three times AB. For playback, move P by a fraction of that full bounded interval.
 - `names().joint` adds 32 simultaneous control samples to independent domain probes. It accounts for line direction and arrow tips. Explicit label sides still win. This is a bounded search and can miss collisions.
+
+## Mixing constructions and plots
+
+Keep `plot(sin,-1,1)` in a planar drawing. For named functions that share objects with a solid, declare the compiler family explicitly, as in `model();S=sphere(2);F=plot(x^2,-1,1);show(S,F)`. A potentially ambiguous assigned plot raises `DD_FAMILY_CONFLICT` so it cannot silently reinterpret an existing construction. Older recorded SVGs still use their historical parser for recovery. Add the explicit header when editing them.
+
+Use separate coordinate systems for independent pictures. Each panel selects its own grammar. Export the following as static SVG.
+
+```text
+panels()
+S=sphere(2);show(S)
+---
+F=plot(x^2,-1,1);show(F)
+```

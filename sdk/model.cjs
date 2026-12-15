@@ -129,6 +129,7 @@ function parse(source,memo,sampled=false){
     return {...require('./model-local.cjs')(G,P.points[0],op,require('./model-dependent.cjs')),anchor:a[1],relation:op,base:a[0]}
    }
    case 'project4':case 'curve':{
+    if(op==='curve'&&a.length===4)return {...build(op,[a[0],a[1],'0',a[2],a[3]]),flat:true}
     const four=op==='project4',dim=four?4:3
     count(four?7:5)
     const distance=four?number(a[6]):0

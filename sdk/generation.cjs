@@ -79,7 +79,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
   const paint=require('./paint.cjs')(input,require('./profiles.cjs').runtimeProfile(c.profile,c.theme).colors);
   const result=generatePart(paint.source,options);
   if(!result.svg)throw TypeError('Paint requires SVG output');
-  const svg=paint.apply(result.svg);
+  const svg=paint.apply(result.svg,!!(old||priorCues));
   return {...result,svg,metrics:{...result.metrics,bytes:Buffer.byteLength(svg),sha256:hash(svg)}};
  }
  if(cut&&['compiled','auto'].includes(c.mode)){
@@ -101,20 +101,23 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
   const compact=isDrawing(input);
   if(compact){
    if(options.preset!==undefined||options.variant!==undefined)throw TypeError('Drawing expressions have no preset or variant');
-   const drawing=require('./drawing.cjs').expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues));
+   const drawing=require('./drawing.cjs').expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues),!!(old||priorCues));
    if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
    const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(c.profile,c.theme,!legacyOutput),
     source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme,classic:!!legacyOutput}),priorBranches||legacyOutput,previousCanvas,previousView,old,priorCues);
    if(renderer){
     if(!require('./formats.cjs').sectionFormats.includes(c.format))throw TypeError('This figure requires SVG');
-    if(options.compress===true)throw TypeError('This figure does not support script compression');
-    const {svg,id,title}=renderer.render(c.format);
+    const compactPaths=options.compress===true&&drawing.spec.kind==='model'&&c.format==='animated-svg';
+    if(options.compress===true&&!compactPaths)throw TypeError('This figure does not support script compression');
+    const {svg:original,id,title}=renderer.render(c.format);
+    const svg=compactPaths?require('./compact-motion.cjs')(original):original;
     const {format,theme,profileHash,themeResolution}=c;
     return {svg,id,title,format,theme,profileHash,themeResolution,status:'ready',mode:'compiled',
      ...(format==='animated-svg'?{timeline:{meaning:animationMeaning(drawing.spec),clock:'playback'}}:{}),
      profileCoverage:require('./profiles.cjs').changedPaths(c.profile).reduce((report,key)=>{
       const styling=['graph','data','panels'].includes(drawing.spec.kind)&&['typography.scale','typography.text','geometry.strokeScale'].includes(key);
-      const used=styling||key==='geometry.strokeScale'&&['lab','equation','section','schematic'].includes(drawing.spec.kind)||key==='typography.scale'&&['lab','schematic'].includes(drawing.spec.kind)&&svg.includes('<text ')||key==='theme'||key==='interaction.zoom'&&['space','equation','section','lab','gallery','model','graph','schematic'].includes(drawing.spec.kind)&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
+      const vector=key==='vectors.arrowhead'?svg.includes('data-tip='):key==='vectors.arrowSize'&&svg.includes('<path data-tip=');
+      const used=vector||styling||key==='geometry.strokeScale'&&['lab','equation','section','schematic','model'].includes(drawing.spec.kind)||key==='typography.scale'&&['lab','schematic'].includes(drawing.spec.kind)&&svg.includes('<text ')||key==='theme'||key==='interaction.zoom'&&['space','equation','section','lab','gallery','model','graph','schematic'].includes(drawing.spec.kind)&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
       report[used?'applied':'notApplicable'].push(key);
       return report;
      },{applied:[],notApplicable:[],unsupported:[]}),metrics:{bytes:Buffer.byteLength(svg),sha256:hash(svg)}};
@@ -171,3 +174,5 @@ Object.defineProperty(module.exports,'previousSampled',{value:(input,options)=>g
 Object.defineProperty(module.exports,'previousFrontier',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'frontier')});
 Object.defineProperty(module.exports,'previousOrbit',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'orbit')});
 Object.defineProperty(module.exports,'previousStage',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'stage')});
+
+Object.defineProperty(module.exports,'previousNotation',{value:function notation(input,options){return generateWith(input,options,notation,false,false,false,false,false,'notation')}});

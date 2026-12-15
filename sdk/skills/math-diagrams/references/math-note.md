@@ -11,3 +11,13 @@ Additional forms use a backslash and braced arguments:
 - `\det{[[a,b],[c,d]]}` draws determinant bars around a square grid.
 
 These forms nest, subject to the existing 512-character and nesting limits. When writing a JavaScript string passed to `math`, escape each backslash: `math(.5,.5,"\\sum{i=1}{n}{i}")`. This is a small notation, not LaTeX; ordinary text and XML-sensitive characters are escaped by the renderer.
+
+## Variable and unit style
+
+Single letters such as `x` and `α` use italic type. Numerals, operators and words such as `sin` stay upright. Use `\unit{N}`, `\chem{H_2O}`, `\chem{Ca^{2+}}` or `\roman{A}` to keep a group upright, including its scripts. The source string uses JSON escaping, so a command starts with two backslashes in a drawing.
+
+```text
+math(.5,.1,"F=3 \\unit{N}");A=(0,0);B=(3,0);vector(A,B)
+```
+
+These groups control typography only. They do not validate units or molecular structure. Write a product as `a b` to distinguish it from the word `ab`. Fraction bars sit on the mathematical axis above the baseline.

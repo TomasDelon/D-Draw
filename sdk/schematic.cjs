@@ -57,10 +57,16 @@ function parse(source){
  return {spec:{kind:'schematic',family,sites,values,ring,...rings.length>1?{rings}:{},skeletal,views,...data},seconds:.8*(data.parts.length+1)}
 }
 const molecule=require('./molecule.cjs')
-function renderer(spec,design,legacyWires=false){
+function renderer(spec,design,legacyWires=false,legacyStyle=legacyWires){
  if(spec.family==='molecule'&&spec.views)return require('./molecule-views.cjs')(spec,design)
  const {family,sites,parts,kind,...info}=spec
  const api=require('./lab-api.cjs')(design.theme,design.palette[design.theme],design.geometry.strokeScale,design.typography.scale)
+ if(!legacyStyle&&family!=='molecule'){
+  const tip=require('./network-tip.cjs')(design)
+  if(tip)api.arrow=(x,y,X,Y,color,width)=>tip([X,Y],[X-x,Y-y],color,(u,v)=>api.line(x,y,u,v,color,width))
+  const value=api.label
+  api.label=(...args)=>value(...args).replace('font-style="italic"','font-style="normal"')
+ }
  const {ink,bg,teal}=api
  const {xy,edge,width,height}=require('./port-layout.cjs')(sites,spec.bonds,design.typography.scale)
  const context={legacyWires,spec:{...spec,font:design.typography.scale},api,xy,edge}

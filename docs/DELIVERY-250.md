@@ -1,6 +1,6 @@
 # Connected scientific drawings
 
-Open Connected.html for the four interactive acceptance studies. Drag the apex in the first drawing and the voltage marker in the second. Step the automaton with the arrow keys. Select an atom or a bond in the fourth. Science.html collects the executable reference examples. Both files embed their SVGs and can be copied individually. Open them as documents in a browser that permits scripts in SVG frames. The source for each study is in connected.json or the numbered science directory.
+Open Roles.html for seven visual conventions and two views of a sphere. Studio.html is the offline editor. Open Connected.html for the four interactive acceptance studies. Drag the apex in the first drawing and the voltage marker in the second. Step the automaton with the arrow keys. Select an atom or a bond in the fourth. Science.html collects the executable reference examples. Both files embed their SVGs and can be copied individually. Open them as documents in a browser that permits scripts in SVG frames. The source for each study is in connected.json or the numbered science directory.
 
 ## Verified scope
 
@@ -8,6 +8,13 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 
 | IDs | Reproduction and scope |
 |---|---|
+| 010 | checks/offline-formats.cjs exercises the five compiler formats plus the optional Python adapter and FFmpeg CLI using the extracted SDK. Both 2-second clips decoded into 24 distinct frames. The browser contexts were offline. Node and FFmpeg used local files on a host with network access. |
+| 019 | sdk/test-family-boundary.cjs checks the shared shorthand selection in drawing-family.cjs, explicit model opt-in and three mixed panel cases. A named plot that would silently switch the tested sphere or point construction now reports DD_FAMILY_CONFLICT. checks/previous-notation.cjs includes recorded pre-change mixed sources. |
+| 021, 028 | checks/visual-roles.cjs renders seven editable references with ink, construction, context and focus. See roles-dark.png and roles-light.png. The last two views use one sphere and camera with either shaded exterior or transparent shell and highlighted section. Each fits its own visible bounds. Browser checks cover both themes at 365 and 720 pixels. |
+| 022 | checks/print-strokes.cjs measures 42 dashed guides using computed stroke widths and screen transforms. With publicationProfile(mode,width), the guides measure 1.049 to 1.288 CSS pixels at 365, 640 and 960 pixels in screen and print media. Physical PDF placement is tracked separately under DD-243. |
+| 023, 024, 031 | sdk/test-notation.cjs checks typed spans and recovery. checks/notation-ink.cjs measures the ink bounds of x^2, a fraction, H_2O and a charged calcium ion in two themes at three widths. It detects a wide-letter collision missed by estimated widths. The browser probe isolates text from the rest of the scene and reports truncation. See the model audit guide for font and clipping limitations. |
+| 029 | sdk/test-network-design.cjs changes typography and vector settings together for directed graphs, current sources and truss loads. It compares head sizes, unchanged endpoints, upright electrical units and suppressed arrowheads. |
+| 249 | checks/figure-size.cjs measures raw and compressed bytes, repeated script bodies, paths, style attributes and animation values for each of the 150 study and connected SVGs. Repetition can encode required motion. Optional path compression on the animated beam reduces 398,091 bytes to 276,191 without dropping frames. checks/compact-playback.cjs checks 19,107 locations over 193 phases per browser in Chromium, Firefox and WebKit. Maximum sampled displacement or length error was below 0.001 SVG unit. |
 | 014 | sdk/test-intent-network.cjs checks persistent named edge and explicit bond targets through reordering, edits and linked views. Legacy positional bond aliases still depend on source order. |
 | 015 | checks/apex-update.cjs counts DOM changes during one pointer move. Both incident members and both reactions update once, with the fixed member unchanged and reactions checked against equilibrium. |
 | 017 | sdk/test-audit-drawing.cjs checks validity records for empty, tangent, multiple, coincident and uncertain results. Only reported solver states can be classified. |
@@ -61,9 +68,16 @@ The DD-250 reproduction log is restore.log. A bare repository restored from D-Dr
 | Static SVG | Browser, image element or vector editor | No script needed. Font fallback can change text metrics. |
 | Interactive SVG | Standalone document or permitted frame | Requires JavaScript for gestures. Embedded image elements disable it. Some static scenes only offer camera gestures. |
 | Animated SVG | Viewer with SVG animation support | Script-free. Generated for the 19 guide studies with a driver, camera or supported execution. Time in a trace denotes progression through states unless a physical model defines it. |
-| GIF, PNG and PDF | External export tools | Outside this kit. GIF needs a rasterizer and FFmpeg. The separate Python export path is not a requirement for portable SVG. |
+| HTML and inline module | HTML document or trusted application | A compiled vector ran in a local document. Its ES module mounted in a shadow tree. Both require browser JavaScript for interaction. |
+| GIF and MP4 | Local CLI, then any compatible player | FFmpeg with librsvg, palettegen and paletteuse for GIF and libx264 for MP4. |
+| PNG and captured SVG | renderStatic adapter | Python with Playwright and local Chromium. The vector captures decoded at 1200 by 693 and 520 by 300 pixels respectively. |
+| PDF | Host printing | No native PDF encoder. Physical output remains unverified. |
+
+The compatibility checks also recovered 68 earlier revisions in Node. Offline Studio matched 24 new exports and recovered 28 previous portable documents in the focused comparison. The broader Studio round-trip suite passed 600 cases.
 
 ## Reproduce from a checkout
+
+Set PYTHON to the Playwright Python interpreter and CHROMIUM_PATH to the local Chromium executable when they are outside the default locations. The test checkout also needs the three Playwright browsers and FFmpeg on PATH.
 
 Use Node 24, the project test dependencies and Chromium installed for Playwright. From the project root run the following in a fresh output directory.
 
@@ -79,6 +93,19 @@ export DDRAW_SDK="$PWD/output/dd/release/package"
  for name in connected-guides connected-visual connected connected-motion connected-trial
  do node "checks/$name.cjs"
  done
+ mkdir -p output/dd/prior-notation
+ git archive d813010 sdk | tar xf - -C output/dd/prior-notation
+ node checks/previous-notation.cjs output/dd/prior-notation/sdk
+ node checks/notation-ink.cjs >output/dd/ink.log 2>&1
+ node checks/notation-studio.cjs output/dd/prior-notation/sdk >output/dd/notation-studio.log 2>&1
+ (cd sdk && node test-studio.cjs) >output/dd/studio-export.log 2>&1
+ node checks/offline-formats.cjs >output/dd/offline-formats.log 2>&1
+ for name in visual-roles print-strokes figure-size
+ do node "checks/$name.cjs"
+ done
+ (for engine in chromium firefox webkit
+ do STUDIO_BROWSER=$engine node checks/compact-playback.cjs
+ done) >output/dd/compact-playback.log 2>&1
  node checks/connected-legacy.cjs "$PWD/output/dd/prior/sdk"
  node checks/depth-pixels.cjs >output/dd/pixels.log
  node checks/connected-baseline.cjs "$PWD/output/dd/prior/sdk"

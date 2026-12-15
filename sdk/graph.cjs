@@ -635,7 +635,9 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
   const notation=(value,at,size,color,extra='')=>(spec.proof||spec.comparison||spec.walk?.algorithm==='logic')&&/[∨∧→↔¬∀∃⊢⊥⊤∘≠]/.test(value)
     ?require('./graph-grammar.cjs').formula(value,at,size,color,extra,text,escape,s=>advance(s,size))
     :text(value,at,size,color,extra)
+  const configured=!previous&&!classic&&design?.vectors&&require('./network-tip.cjs')(design);
   const tip=(end,tangent,color)=>{
+    if(configured)return configured(end,tangent,color);
     if(classic)return arrow(end,tangent,color);
     const along=unit(tangent),cross=normal(along),base=add(end,along,-7);
     return stroke({d:'M'+point(add(base,cross,3.2))+' L'+point(end)+' L'+point(add(base,cross,-3.2))},color,1.3);

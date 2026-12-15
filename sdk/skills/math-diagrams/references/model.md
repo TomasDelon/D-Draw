@@ -185,3 +185,13 @@ Use `intersect(A,B)` in either order. The following results are available under 
 The cylinder is its lateral wall, including the two rims. Caps add no segments. Coincident surfaces have no unique intersection curve. They produce no extra stroke. Downstream operations requiring a single point cannot accept a pair or an empty result. Near parallelism, tangency and large coordinate offsets are sensitive to floating-point rounding. Curves use analytic parameterizations sampled into SVG paths. The view and dashed visibility of meshes remain approximate.
 
 The ten standalone examples are in `examples/verification/spatial-tools.json`. Use a style suffix such as `.glass` on a sphere for the analytic spatial model. The older bare field form `model();A=sphere(1);B=sphere(1,1,0,0);C=intersect(A,B);show(C)` retains sampled implicit surfaces.
+
+## Visual roles and dimensions
+
+Use `.ink` for the structural line, `.construction` for the curve or working geometry, `.context` for a fine dashed guide and `.focus` for the result. Assign only the roles the reader needs. Custom swatches called ink or context retain their definitions. The editable sources in `examples/verification/visual-roles.json` apply the same hierarchy to seven constructions.
+
+For a 2D parametric curve use `curve(x(t),y(t),start,end)`, for example `model();C=curve(cos(t),sin(t),0,2*pi);show(C.ink)`. Adding a third coordinate chooses spatial projection even when that coordinate is zero. A planar curve can still drive a spatial sweep.
+
+Use `show(S.shaded)` to read exterior shape. When the section is the subject, keep the same sphere and cut definitions and switch to `show(S.glass,P.faint,C.highlight)`. The camera fits the visible objects, so the scale can change when a plane is added.
+
+For one 640-unit model view, pass `profile: publicationProfile('print',365)` to set the placement width in CSS pixels. Stroke correction is bounded from 0.65 to 1.6 times natural size. The same optional width works with screen, dark and gray presets. Omit it for the original profile. Multi-panel layouts need their own scale. Transparent pointer targets are excluded from fine stroke correction when their width is 10 units or more.

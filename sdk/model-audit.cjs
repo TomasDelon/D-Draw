@@ -63,4 +63,4 @@ function auditModel(svg) {
   if (texts.length >= 500) warn('audit-truncated', [], 'Inspect fewer than 500 labels at a time for complete collision checks.')
   return warnings
 }
-module.exports = { auditModel }
+module.exports = { auditModel, ...require("./glyphs.cjs") }

@@ -64,3 +64,11 @@ The compiled document API is synchronous. The frame adapter returns promises for
 - `destroy()` releases listeners. The frame adapter also removes its frame and revokes the Blob URL.
 
 Test the actual target application before claiming support. A successful browser test establishes behavior in that browser and embedding mode only.
+
+## Motion and local adapters
+
+- `animated-svg` uses script-free SVG animation on supported constructions. Playback requires a viewer that implements the SVG animation elements in the output.
+- For a model animation, `createRevision(source,{format:'animated-svg',compress:true})` requests shorter path coordinates. The compiler picks absolute or relative coordinates at the same vertex across all keyframes. This applies to compatible move/line paths with up to two decimals. Other paths pass through. It preserves frame count and can increase compile time. It does not compress an interactive model's script.
+- The CLI commands `gif` and `mp4` require FFmpeg with librsvg. GIF uses palettegen and paletteuse. MP4 uses libx264 and yuv420p. Supply an even pixel width. For example, run `node generate-cli.cjs gif figure.dd figure.gif 320 12`.
+- The separate `renderStatic('vector',{format:'png'})` adapter uses Python with Playwright and local Chromium. Set PYTHON and CHROMIUM_PATH for nonstandard installations. The adapter can also capture SVG from its HTML renderer. The native static SVG compiler requires none of those external programs.
+- PDF placement uses a host's print or publishing tools. There is no native PDF format in this SDK.

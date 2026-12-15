@@ -33,3 +33,14 @@ const old=require('./index.cjs').reviseRevision(styled.manifest,[{op:'replace',p
 assert.match(old.artifact,/#ff0000/);
 assert.equal(require('./index.cjs').rebuildRevision(styled.manifest).artifact,styled.artifact);
 console.log('PASS unit notation, four publication profiles, isolated overrides and recovery');
+const planar=require('./examples/verification/visual-roles.json').circle
+for(const mode of ['screen','print','gray','dark']){
+ const profile=publicationProfile(mode,365)
+ assert.equal(profile.geometry.strokeScale,1.6)
+ const r=createRevision(planar,{format:'static-svg',profile})
+ assert.match(r.artifact,/data-stroke-scale="1.6"/)
+ assert.equal(recoverRevision(shareRevision(r.manifest,r.artifact)).artifact,r.artifact)
+}
+assert.throws(()=>publicationProfile('print',0),/placement width/)
+const custom=planar.replace('model();','model();swatch(ink,red,2,.2,solid);')
+assert.match(createRevision(custom,{format:'static-svg'}).artifact,/data-object="F"[^>]+stroke-width="2"/)

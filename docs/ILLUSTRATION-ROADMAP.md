@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 141 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 109 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 151 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 99 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -60,7 +60,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-007** Harden the default test command. A deliberate network regression fails the standard contributor check.
 - [x] **DD-008** Inventory compiler exceptions. Identify all fixed examples and the operations needed to express each.
 - [x] **DD-009** Freeze visual references. Record original and regenerated SVGs with source, theme and intended size.
-- [ ] **DD-010** Inventory supported output paths. Verify requirements in an offline environment for each advertised format.
+- [x] **DD-010** Inventory supported output paths. Verify requirements in an offline environment for each advertised format.
 
 ## 011 · Shared objects and compiler (P0)
 
@@ -72,25 +72,25 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-016** Separate physical objects from projected marks. Rerouting a wire leaves electrical nodes unchanged.
 - [x] **DD-017** Represent validity explicitly. Empty, tangent, multiple and uncertain solutions remain distinguishable.
 - [x] **DD-018** Check dimensions. Reject adding a length and a duration while accepting cm plus m.
-- [ ] **DD-019** Centralize family selection. Adding a plot cannot silently switch the surrounding parser.
+- [x] **DD-019** Centralize family selection. Adding a plot cannot silently switch the surrounding parser.
 - [x] **DD-020** Retain old readers. Rebuild pinned legacy sources byte for byte or offer a named migration.
 
 ## 021 · Mathematical visual identity (P0)
 
-- [ ] **DD-021** Define roles for ink, construction, focus and context. Seven reference figures communicate the same hierarchy.
-- [ ] **DD-022** Normalize strokes by intended display size. Fine guides survive 365 px placement and print.
-- [ ] **DD-023** Unify mathematical typography. Match italic variables, upright units and upright chemical symbols.
-- [ ] **DD-024** Align scripts, fractions and operators. Check baseline consistency for x^2, H2O and a charged ion.
+- [x] **DD-021** Define roles for ink, construction, focus and context. Seven reference figures communicate the same hierarchy.
+- [x] **DD-022** Normalize strokes by intended display size. Fine guides survive 365 px placement and print.
+- [x] **DD-023** Unify mathematical typography. Match italic variables, upright units and upright chemical symbols.
+- [x] **DD-024** Align scripts, fractions and operators. Check baseline consistency for x^2, H2O and a charged ion.
 - [x] **DD-025** Standardize arrowheads. Preserve a visible shaft on short, dense and foreshortened vectors.
 - [ ] **DD-026** Make marker meanings unambiguous. Active, selected, accepting and draggable states stay distinct.
 - [ ] **DD-027** Restore quiet defaults. No unsolicited legends, long labels, values, controls or decoration.
-- [ ] **DD-028** Select material by purpose. Compare a solid exterior with a transparent section of the same object.
-- [ ] **DD-029** Provide reusable profile overrides. One change updates labels and arrows in three families.
+- [x] **DD-028** Select material by purpose. Compare a solid exterior with a transparent section of the same object.
+- [x] **DD-029** Provide reusable profile overrides. One change updates labels and arrows in three families.
 - [ ] **DD-030** Approve a blind visual baseline. Record preferences and defects at mobile, document and presentation sizes.
 
 ## 031 · Layout and annotation (P0)
 
-- [ ] **DD-031** Measure actual glyph bounds. Catch overlaps missed by estimated widths in both themes.
+- [x] **DD-031** Measure actual glyph bounds. Catch overlaps missed by estimated widths in both themes.
 - [ ] **DD-032** Anchor labels to geometry. A symbol stays closest to its intended point, curve or edge.
 - [ ] **DD-033** Avoid covering critical marks. Labels leave arrow tips, bond multiplicity and intersections legible.
 - [ ] **DD-034** Smooth moving labels. Measure offset speed through a full orbit and a crossing.
@@ -371,5 +371,5 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [ ] **DD-246** Test assistive technology. Verify focus order and announcements on real host combinations.
 - [ ] **DD-247** Bound computational cost. Reject oversized expressions, meshes, timelines and unstable systems with remedies.
 - [x] **DD-248** Reuse unchanged work. Compare cold and incremental output byte for byte after edits.
-- [ ] **DD-249** Keep compiled artifacts small. Measure duplicated scripts, paths and style declarations per figure.
+- [x] **DD-249** Keep compiled artifacts small. Measure duplicated scripts, paths and style declarations per figure.
 - [x] **DD-250** Make releases reproducible. Rebuild a clean package, recover older revisions and publish exact test evidence.

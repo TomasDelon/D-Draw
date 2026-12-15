@@ -77,7 +77,16 @@ function reviseRevision(previous,operations,session){
  return compile(source,m.revisionId,session);
 }
 function reproduce(source,parent,id){
- const result=compile(source,parent);
+ let result;
+ try{result=compile(source,parent)}
+ catch(error){
+  if(error.code!=='DD_FAMILY_CONFLICT')throw error;
+  result=compile(source,parent,{generateDiagram:require('./generation.cjs').previousNotation});
+ }
+ if(result.manifest.revisionId!==id&&typeof source.input==='string'&&(result.manifest.artifact.id==='model'||/\b(?:math|graph|circuit|truss)\(/.test(source.input))){
+  const prior=compile(source,parent,{generateDiagram:require('./generation.cjs').previousNotation});
+  if(prior.manifest.revisionId===id)return prior;
+ }
  if(result.manifest.revisionId!==id&&(['model','circuit'].includes(result.manifest.artifact.id)||typeof source.input==='string'&&source.input.trimStart().startsWith('graph('))){
   if(result.manifest.artifact.id==='model'){
    const targets=compile(source,parent,{generateDiagram:require('./generation.cjs').previousTargets});
@@ -154,7 +163,7 @@ function rebuildRevision(manifest){
 function assertPortable(source){
  if(typeof source?.input!=='string'||!require('./formats.cjs').sectionFormats.includes(source.options?.format??'interactive-svg'))throw TypeError('Expected a portable SVG drawing');
  if(require('./drawing-family.cjs').compactCut(source.input))require('./cut.cjs').parseCut(source.input);
- else require('./drawing.cjs').expandDrawing(source.input);
+ else require('./drawing.cjs').expandDrawing(source.input,false,false,true);
 }
 function shareRevision(manifest,artifact){
  if(artifact===undefined)throw TypeError('Expected original SVG');

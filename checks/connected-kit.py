@@ -5,7 +5,11 @@ import json
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 out = Path('output/dd')
-files = {}
+files = {'Studio.html': Path('sdk/output/studio/index.html'),
+         'visual-roles.json': Path('sdk/examples/verification/visual-roles.json')}
+for name in ['Roles.html', 'roles-dark.png', 'roles-light.png', 'notation-studio.log',
+             'compact-playback.log', 'studio-export.log', 'offline-formats.log', 'ink.log', 'sizes.json']:
+    files[name] = out / name
 for name in ['Science.html', 'Connected.html', 'release-checks.log', 'suites-final.log', 'critical15.log', 'depth15.log', 'tube-order.log', 'edits.log', 'pixels.log', 'cache.log', 'restore.log', 'layout.json']:
     files[name] = out / name
 for name in ['DELIVERY-250.md', 'ILLUSTRATION-ROADMAP.md', 'COMPILER-EXCEPTIONS.md', 'SCIENTIFIC-PARITY-150.md']:

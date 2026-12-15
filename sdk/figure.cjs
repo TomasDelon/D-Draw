@@ -62,6 +62,8 @@ function strokeProfile(renderer,scale){
 function figureRenderer(drawing,design,poster,previous=false,previousCanvas=false,previousView=false,old=false,priorCues=false){
  const priorHandles=previousCanvas==='handles';
  let renderer=familyRenderer(drawing,design,poster,previous,priorHandles||previousCanvas,previousView,old,priorCues);
+ if(drawing.spec.kind==='model'&&!priorCues&&!old&&!previous&&!previousCanvas)
+  renderer=strokeProfile(renderer,design.geometry.strokeScale);
  if(!previous&&!previousCanvas&&['section','equation'].includes(drawing.spec.kind))
   renderer=require('./publication.cjs').projected(renderer,design);
  const {spec}=drawing;
@@ -72,6 +74,11 @@ function figureRenderer(drawing,design,poster,previous=false,previousCanvas=fals
  return {...renderer,render:(format,t)=>require('./navigation.cjs').attach(renderer.render(format,t),format,design.interaction.zoom,linked||spec.kind==='lab',previous,previousCanvas===true,old,flat)};
 }
 function familyRenderer(drawing,design,poster,previous,priorHandles,previousView,old,priorCues){
+ const priorStyle=!!priorCues||old||previous
+ if(priorCues==='notation'){
+  priorCues=false
+  design={...design,vectors:{arrowSize:10,arrowhead:'open'}}
+ }
  const colors=design.palette[design.theme],zoom=design.interaction.zoom;
  const {spec}=drawing;
  switch(spec.kind){
@@ -82,7 +89,7 @@ function familyRenderer(drawing,design,poster,previous,priorHandles,previousView
   case 'equation':return strokeProfile(require('./equation.cjs').renderer(spec,design.theme,zoom,previousView,old,priorCues==='science'),drawing.classic?1:design.geometry.strokeScale);
   case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom,previous);
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
-  case 'schematic':return require('./schematic.cjs').renderer(spec,design,!!priorCues);
+  case 'schematic':return require('./schematic.cjs').renderer(spec,design,!!priorCues,priorStyle);
   case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic,!!priorCues);
   case 'data':return require('./data-figure.cjs').dataRenderer(spec,colors,design);
   case 'panels':return panelsRenderer(spec,poster);

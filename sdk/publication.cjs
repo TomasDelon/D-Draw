@@ -1,6 +1,12 @@
 // Return ordinary partial profiles so illustrations can override a project
 // choice and old clients can still inspect the stored settings.
-function publicationProfile(mode){
+function publicationProfile(mode,width){
+ if(width!==undefined){
+  if(!Number.isFinite(width)||width<=0)throw RangeError('Expected positive placement width in CSS pixels')
+  const profile=publicationProfile(mode)
+  const target=(profile.geometry?.strokeScale??1)*640/width
+  return {...profile,geometry:{strokeScale:+Math.max(.65,Math.min(1.6,target)).toFixed(4)}}
+ }
  if(mode==='screen'||mode==='dark')return {theme:mode==='dark'?'dark':'light'};
  if(!['gray','print'].includes(mode))throw RangeError('Choose screen, dark, print or gray publication');
  const light=mode==='gray'?{

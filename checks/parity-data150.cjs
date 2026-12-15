@@ -37,7 +37,8 @@ module.exports = ({entry, near, vector}) => {
     const {A,B,L,T}=observe(0).points;
     near(B[0]-A[0],d);
     require('node:assert/strict').ok(d<2&&A[0]-1>L[0]&&B[0]+1<T[0]);
-    require('node:assert/strict').match(sdk.sampleDrawing(input,0).svg,/A∩B/);
+    const note=sdk.sampleDrawing(input,0).svg.split('data-math-note="2"')[1].match(/<text[^>]*>(.*?)<\/text>/)[1];
+    require('node:assert/strict').equal(note.replace(/<\/?tspan[^>]*>/g,''),'A∩B');
   },false);
   const pascal = rows => {
     const statements=['math(.5,.065,"C(n,k)=C(n−1,k−1)+C(n−1,k)")'];

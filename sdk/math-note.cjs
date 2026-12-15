@@ -5,7 +5,7 @@
 const MAX_LENGTH=512, MAX_DEPTH=12;
 const escapeXml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 
-function mathNote(text,x,y,color,size=16){
+function mathNote(text,x,y,color,size=16,legacy=false){
  if(typeof text!=='string')throw new TypeError('text must be a string');
  if(text.length>MAX_LENGTH)throw new RangeError('math note is too long');
  if(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(text))throw new TypeError('invalid XML text');
@@ -17,6 +17,15 @@ function mathNote(text,x,y,color,size=16){
   const nodes=[];
   while(i<text.length && !(end&&end.includes(text[i]))){
    let node=atom(depth);
+   // Keep element names and operators together when a script follows.
+   if(!legacy&&node.type==='text'&&/^\p{L}$/u.test(node.value)&&/[_^]/.test(text[i]||'')){
+    const prev=nodes.at(-1),letters=prev?.type==='text'&&prev.value.match(/\p{L}+$/u);
+    if(letters){
+     node.value=letters[0]+node.value;
+     prev.value=prev.value.slice(0,-letters[0].length);
+     if(!prev.value)nodes.pop();
+    }
+   }
    while(i<text.length && (text[i]==='_'||text[i]==='^')){
     const op=text[i++], value=operand(depth+1);
     node={type:'script',base:node,sub:op==='_'?value:null,sup:op==='^'?value:null};
@@ -38,6 +47,13 @@ function mathNote(text,x,y,color,size=16){
  }
  function atom(depth){
   if(depth>MAX_DEPTH)throw new RangeError('math note nesting is too deep');
+  const role=!legacy&&/^\\(chem|unit|roman)(?=\{)/.exec(text.slice(i));
+  if(role){
+   i+=role[0].length;expect('{');
+   const row=sequence('}',depth+1);expect('}');
+   if(!row.nodes.length)throw SyntaxError('missing notation');
+   return {type:'upright',row};
+  }
   const command=/^\\(sum|int|lim|vec|cases|det)(?=\{)/.exec(text.slice(i));
   if(command){
    i+=command[0].length; const kind=command[1];
@@ -69,9 +85,33 @@ function mathNote(text,x,y,color,size=16){
  function expect(c){if(text[i]!==c)throw new SyntaxError('expected '+c);i++;}
  const tree=sequence('',0);
  // Each box has width and extents relative to its baseline, plus positioned SVG.
+ // Single letters are variables unless the author supplies a notation role.
+ function runs(value){
+  const parts=[];
+  for(const token of value.match(/\p{L}+|[^\p{L}]+/gu)){
+   const italic=/^\p{L}$/u.test(token);
+   if(parts.at(-1)?.italic===italic)parts.at(-1).value+=token;
+   else parts.push({italic,value:token});
+  }
+  return parts;
+ }
+ let upright=false;
  function layout(n,s){
+  if(n.type==='upright'){
+   const saved=upright;upright=true;
+   const box=layout(n.row,s);
+   upright=saved;
+   return box;
+  }
   if(n.type==='text'){
    const w=s*Array.from(n.value).reduce((sum,c)=>sum+(/\s/.test(c)?.33:/[MW∩∈]/.test(c)?.98:/[A-Z]/.test(c)?.78:/[|il()]/.test(c)?.37:.61),0);
+   if(!legacy){
+    const parts=upright?[{value:n.value,italic:false}]:runs(n.value);
+    const open='<text x="0" y="0" font-size="'+s+'"';
+    const styled=(tag,p)=>tag+' font-style="'+(p.italic?'italic':'normal')+'">'+escapeXml(p.value);
+    const svg=parts.length===1?styled(open,parts[0]):open+'>'+parts.map(p=>styled('<tspan',p)+'</tspan>').join('');
+    return {w,up:s*.8,down:s*.2,svg:svg+'</text>'};
+   }
    return {w,up:s*.8,down:s*.2,svg:`<text x="0" y="0" font-size="${s}">${escapeXml(n.value)}</text>`};
   }
   const place=(b,x,y)=>`<g transform="translate(${x} ${y})">${b.svg}</g>`;
@@ -80,6 +120,11 @@ function mathNote(text,x,y,color,size=16){
   }
   if(n.type==='frac'){
    const a=layout(n.top,s*.8),b=layout(n.bottom,s*.8),w=Math.max(a.w,b.w)+s*.24, gap=s*.12, top=-gap-a.down, bottom=gap+b.up;
+   if(!legacy){
+    const axis=-s*.25;
+    const bar='<g transform="translate(0 '+axis+')"><path d="M 0 0 H '+w+'" fill="none" stroke="currentColor" stroke-width="'+s*.055+'"/></g>';
+    return {w,up:-top+a.up-axis,down:bottom+b.down+axis,svg:place(a,(w-a.w)/2,top+axis)+bar+place(b,(w-b.w)/2,bottom+axis)};
+   }
    return {w,up:-top+a.up,down:bottom+b.down,svg:place(a,(w-a.w)/2,top)+`<path d="M 0 0 H ${w}" fill="none" stroke="currentColor" stroke-width="${s*.055}"/>`+place(b,(w-b.w)/2,bottom)};
   }
   if(n.type==='script'){
@@ -116,6 +161,6 @@ function mathNote(text,x,y,color,size=16){
   return {w,up:height/2,down:height/2,svg};
  }
  const box=layout(tree,size), baseline=(box.up-box.down)/2;
- return `<g transform="translate(${x-box.w/2} ${y+baseline})" color="${escapeXml(color)}" fill="currentColor" font-family="serif">${box.svg}</g>`;
+ return `<g transform="translate(${x-box.w/2} ${y+baseline})" color="${escapeXml(color)}" fill="currentColor" font-family="serif"${legacy?'':' xml:space="preserve"'}>${box.svg}</g>`;
 }
 module.exports={mathNote};

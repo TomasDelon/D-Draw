@@ -91,13 +91,13 @@ function paint(source,colors){
   rules+=selector+'{'+entries.filter(s=>!s.startsWith('fill')).join(';')+'}';
   if(closed.length)rules+=selector+':is(polygon,circle,ellipse){'+closed.join(';')+'}';
  }
- function apply(svg){
+ function apply(svg,legacyNotation=false){
   if(notes.length){
    const box=svg.match(/^<svg[^>]* viewBox="([^"]+)"/);
    if(!box)throw TypeError('Math notes require an SVG viewBox');
    const [left,top,w,h]=box[1].split(/[ ,]+/).map(Number);
    const {mathNote}=require('./math-note.cjs');
-   const overlay=notes.map(({x,y,text},i)=>'<g data-math-note="'+i+'" pointer-events="none">'+mathNote(text,left+x*w,top+y*h,colors.ink,Math.min(w/24,h/20))+'</g>').join('');
+   const overlay=notes.map(({x,y,text},i)=>'<g data-math-note="'+i+'" pointer-events="none">'+mathNote(text,left+x*w,top+y*h,colors.ink,Math.min(w/24,h/20),legacyNotation)+'</g>').join('');
    svg=svg.replace(/<\/svg>\s*$/,()=>overlay+'</svg>');
   }
   if(!roles.size)return svg;
