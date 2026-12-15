@@ -13,7 +13,7 @@ Omit legends, explanatory captions and numerical readouts unless explicitly requ
 
 Keep labels continuous during motion. Use a fixed offset from the object or a continuously rotating local frame. If placement must change, interpolate the offset. Never switch sides abruptly to avoid a temporary overlap. Check both directions across symmetry axes and reversals.
 
-For mechanics, read [force and measurement conventions](references/force-diagrams.md) before drawing. After review, turn each correction into a reusable rule and a check. Keep unapproved drafts outside the selected gallery.
+For mechanics, use the planar drawing primitives in [force and measurement conventions](references/force-diagrams.md) before drawing. After review, turn each correction into a reusable rule and a check. Keep unapproved drafts outside the selected gallery.
 
 For definition drawings, place inputs on the horizontal axis and their images on the curve. Label the corresponding output on the vertical axis with f(x), f(y) or u_n. Use \ell for limits. Typeset these and both interval ends with MathJax. Omit quantifier prefixes. Keep endpoint labels close to their brackets on the same row as the center. Prevent overlap in the initial view and between fixed labels. Allow temporary overlap during dragging so labels stay anchored. Keep computed witnesses locked and drag cues hidden at rest.
 

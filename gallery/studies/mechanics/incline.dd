@@ -1,0 +1,26 @@
+u=drag(.55,0,1.36)
+O=dot(0,0)
+B=dot(1.7,0)
+P=polarAt(O,5,u)
+C=polarAt(O,2.7,u)
+M=polarAt(C,.45,u+pi/2)
+N=polarAt(C,1.68*cos(u),u+pi/2)
+Q=polarAt(O,1.28,u/2)
+swatch(body,ink,2,.1,solid)
+swatch(normal,blue,3.2,0,solid)
+swatch(mark,teal,1.7,0,solid)
+show(
+  segment(O,B).auxiliary,
+  support(O,P,.17).ink,
+  block(M,1.26,.9,u).body,
+  arcFrom(O,.95,0,u).mark,
+  push(C,-1.68*cos(u)*sin(u),1.68*cos(u)^2).normal,
+  push(M,0,-1.68).ink,
+  C.normal,
+  M.ink,
+  P.focus,
+  tag(M,mvec_g,.5,-1.43).ink,
+  tag(N,vec_N,-.22,.13).normal,
+  tag(Q,alpha,0,0,u).mark
+)
+handle(P)

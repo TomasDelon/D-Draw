@@ -4,6 +4,8 @@ module.exports=function lower(source,legacy=false){
  if(typeof source!=='string'||!/(?:^|[;\n])\s*show\(/.test(source))return source
  if(source.length>8192)throw RangeError('Drawing source must be at most 8192 characters')
  if(/^\s*(?:panels|graph|molecule|truss|circuit|space|data)\(\)/.test(source))return source
+ // A visual layer can span several lines without introducing a statement.
+ source=source.replace(/([,(])[ \t]*\r?\n\s*/g,'$1').replace(/\r?\n[ \t]*\)/g,')')
  source=require('./model-author.cjs')(source)
  const rows=source.split(/[;\n]/).map(s=>s.trim()).filter(Boolean)
  const {lower,explicit}=require('./drawing-family.cjs').modelSelection(source,rows,legacy)

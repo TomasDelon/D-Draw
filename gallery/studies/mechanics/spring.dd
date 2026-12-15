@@ -1,0 +1,37 @@
+u=drag(1.6,-1.92,1.92)
+O=dot(0,0)
+M=dot(u,0)
+A=dot(-4,0)
+B=shiftBy(M,-.5,0)
+C=shiftBy(M,0,-.5)
+L=dot(-4,-.5)
+R=dot(3.1,-.5)
+U=dot(-4,.85)
+D=dot(0,-1.98)
+E=dot(u,-1.98)
+swatch(ghost,ink,1,.04,dash)
+swatch(body,ink,2,.09,solid)
+swatch(load,blue,4,0,solid)
+swatch(dim,teal,1.7,0,solid)
+show(
+  support(L,R,.16).ink,
+  support(U,L,.16).ink,
+  block(O,1,1).ghost,
+  segment(O,D).ghost,
+  segment(C,E).ghost,
+  span(D,E).dim,
+  coil(A,B,9,.27).construction,
+  block(M,1,1).body,
+  push(C,0,1.35).load,
+  push(M,0,-1.35).ink,
+  push(B,-1.25*u,0).focus,
+  B.focus,
+  M.ink,
+  tag(M,m,.26,.27).ink,
+  tag(A,k,1.75+u/2,.62).construction,
+  tag(C,vec_N,.27,1.39).construction,
+  tag(M,mvec_g,.39,-1.21).ink,
+  tag(B,vec_F_s,-.625*u,.68,u).focus,
+  tag(D,x,u/2,.22,u).dim
+)
+handle(M)

@@ -1,0 +1,65 @@
+// Planar drafting primitives. Endpoints live in model coordinates, including
+// the head lengths, so a change of view cannot move a force off its anchor.
+module.exports=function marks(op,a,{get,number}){
+ const arity={coil:4,support:3,block:3,shiftBy:3,span:2,push:3,tag:4,arcFrom:4,polarAt:3}
+ if(!Object.hasOwn(arity,op))return
+ if(a.length!==arity[op]&&!(op==='tag'&&a.length===5)&&!(op==='block'&&a.length===4))throw TypeError(op+' expects '+arity[op]+' arguments')
+ function point(name){
+  const obj=get(name)
+  if(obj.points?.length!==1||obj.points[0][2]!==0)throw TypeError('Expected a planar point for '+op)
+  return obj.points[0]
+ }
+ const A=point(a[0]),at=(dx,dy)=>[A[0]+dx,A[1]+dy,0]
+ const shape=lines=>({flat:true,lines})
+ const polar=(r,u)=>at(r*Math.cos(u),r*Math.sin(u))
+ if(op==='polarAt')return {flat:true,dots:true,points:[polar(number(a[1]),number(a[2]))]}
+ if(op==='arcFrom'){
+  const r=number(a[1]),start=number(a[2]),sweep=number(a[3])
+  if(!(r>0)||Math.abs(sweep)>2*Math.PI+1e-10)throw RangeError('Choose a positive radius and at most one turn')
+  return shape([Array.from({length:65},(_,i)=>polar(r,start+sweep*i/64))])
+ }
+ if(op==='tag'){
+  if(!/^(?:[A-Za-z]?vec_[A-Za-z]|[A-Za-z][A-Za-z0-9]{0,9})(?:_[A-Za-z0-9]{1,3})?$/.test(a[1]))throw TypeError('Use a short symbol')
+  if(a.length===5&&Math.abs(number(a[4]))<1e-9)return {...shape([]),pinned:a[1]}
+  const anchor=at(number(a[2]),number(a[3]))
+  return {...shape([]),caption:{point:anchor,text:a[1]},pinned:a[1]}
+ }
+ if(op==='shiftBy')return {flat:true,dots:true,points:[at(number(a[1]),number(a[2]))]}
+ if(op==='block'){
+  const w=number(a[1])/2,h=number(a[2])/2
+  if(!(w>0&&h>0))throw RangeError('Choose positive dimensions')
+  const angle=a.length===4?number(a[3]):0,c=Math.cos(angle),s=Math.sin(angle)
+  const corner=(x,y)=>at(c*x-s*y,s*x+c*y)
+  const border=[corner(-w,-h),corner(w,-h),corner(w,h),corner(-w,h)]
+  return {...shape([[...border,border[0]]]),faces:[border],grip:{center:a[0],radius:Math.min(w,h)}}
+ }
+ const B=op==='push'?at(number(a[1]),number(a[2])):point(a[1])
+ const dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)
+ if(d<1e-10){
+  if(op==='push'||op==='span')return shape([])
+  throw RangeError('Separate the endpoints of '+op)
+ }
+ const local=(u,v)=>at((dx*u-dy*v)/d,(dy*u+dx*v)/d)
+ if(op==='coil'){
+  const turns=number(a[2]),r=number(a[3])
+  if(!Number.isInteger(turns)||turns<1||turns>32||!(r>0))throw RangeError('Use 1–32 turns and positive radius')
+  const lead=Math.min(.14*d,r),pitch=(d-2*lead)/turns
+  const path=[A]
+  for(let i=0;i<=turns*24;i++){
+   const angle=i*Math.PI/12
+   path.push(local(lead+pitch*i/24+Math.min(pitch*.31,r*.65)*Math.sin(angle),r*Math.sin(angle)))
+  }
+  path.push(B)
+  return shape([path])
+ }
+ if(op==='support'){
+  const pitch=number(a[2]),n=Math.floor(d/pitch)
+  if(!(pitch>0)||n>128)throw RangeError('Choose positive spacing with at most 128 hatches')
+  const lines=[[A,B]]
+  for(let i=1;i<=n;i++)lines.push([local(pitch*i,0),local(pitch*(i-.7),-.7*pitch)])
+  return shape(lines)
+ }
+ const length=Math.min(.16,d*.25)
+ const head=(u,h)=>[local(u+h,.42*length),local(u,0),local(u+h,-.42*length)]
+ return {...shape([[A,B],head(d,-length),...op==='span'?[head(0,length)]:[]]),end:B}
+}

@@ -37,3 +37,7 @@ The build also emits Review.html with nine drafts. See [the curriculum plan](CUR
 ## Spring displacement
 
 Matching dashed guides project the equilibrium and moving block centers onto a green double-headed dimension arrow. The label $x$ follows its midpoint. At equilibrium the arrow and label disappear. Drag the mass, use the arrow keys, or hold Shift for fine adjustment. Home or a double click on the mass returns it to equilibrium. The spring force acts at its attachment, the weight at the centroid and the normal reaction at the center of the contact surface. This is a manually positioned study of forces on a frictionless surface. The build also writes Spring.svg for standalone use.
+
+## Mechanics reference check
+
+Run `node gallery/publish.cjs --mechanics` for the four compiled reference studies in `output/gallery/Mechanics.html`. Run `node --test gallery/test-mechanics-language.cjs` for the physical checks and `node gallery/check-mechanics.cjs` for offline gestures and source controls. These are review drafts. Keep the approved historical designs separate until the replacement compositions are accepted.

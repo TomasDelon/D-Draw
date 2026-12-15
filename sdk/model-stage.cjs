@@ -234,7 +234,12 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const capture=state=>Object.fromEntries(state.layers.map(({name,lines,faces,dots,arrow,caption})=>[name,{lines:previous?lines:lines.map(require('./model-curves.cjs')[priorDepth||!currentDepth?'prior':'refine']),faces,dots,arrow,caption,...state.objects[name]?.fieldData?{fieldColors:state.objects[name].colors}:{}}]))
  // Spend extra samples on lightweight traces without multiplying dense mesh work.
  const simpleTrace=!previous&&spec.traces.length&&spec.layers.every(l=>!l.faces.length&&!l.lines.length)
- const state=capture(current),steps=spec.discrete?driver.hi-driver.lo:simpleTrace?288:spec.layers.length===1&&spec.objects[spec.layers[0].name]?.reading?192:48,states=prepared.states||[]
+ // Small drafting scenes need enough angular samples to follow a pointer.
+ // Keep the vertex budget bounded for dense drawings.
+ const pinned=spec.layers.some(l=>spec.objects[l.name]?.pinned)
+ const cost=spec.layers.reduce((n,l)=>n+l.lines.reduce((a,line)=>a+line.length,0)+l.dots.length+4*l.faces.length,0)
+ const draftSteps=live&&pinned&&cost<=128?240:live&&pinned&&cost<=512?120:48
+ const state=capture(current),steps=spec.discrete?driver.hi-driver.lo:simpleTrace?288:spec.layers.length===1&&spec.objects[spec.layers[0].name]?.reading?192:draftSteps,states=prepared.states||[]
  let weight=0
  if(driver&&!prepared.states)for(let i=0;i<=steps;i++){
   const sample=capture(frame(i/steps/(spec.cycle?1:2)))
@@ -249,6 +254,18 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   require('./model-plots.cjs').fit(spec,prepared,state,initialState,dynamic)
  const stack=spec.panels.length>1&&spec.objects[spec.panels[0][0]]?.beam&&require("./model-beam.cjs").stack(spec,prepared,state,initialState)
  const data=prepared.data??=prepare(spec,[initialState,...states],design)
+ for(const [i,view] of data.views.entries())for(const name of view.names)if(spec.objects[name]?.pinned){
+  data.offsets??={}
+  data.offsets[i+"-"+name]=[0,0]
+ }
+ if(pinned&&!data.pinned){
+  data.pinned=spec.layers.map(l=>l.name).filter(name=>spec.objects[name].pinned)
+  for(const name of data.pinned)data.defs+=require('./model-mark-type.cjs')(spec.objects[name].pinned,name)
+  for(const v of data.views)for(const name of v.names){
+   const grip=spec.objects[name].grip
+   if(grip&&grip.center===spec.handle)data.grip=Math.max(15,grip.radius*v.scale)
+  }
+ }
  if(stack)stack(data)
  const dual=spec.controls&&require('./model-independent.cjs')
  if(dual&&initialState)dual.fit(data,spec.controls)
@@ -286,7 +303,9 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const views=inset?inset(painted):painted
  const markers=Object.values(data.styles).some(s=>s.endpoints)&&require('./model-endpoints.cjs')
  const arranged=stepped?stepLayout(tracked,views):tracked?tracked(views):layout?arrange(views,layout):views
- const project=markers?markers(arranged):arranged
+ const marked=markers?markers(arranged):arranged
+ const pin=pinned&&require('./model-mark-project.cjs')
+ const project=pin?pin(marked):marked
  const meshDepth=optics||Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth-v2.cjs')):null
  const sphereDepth=!previous&&!frontier&&data.balls?require('./model-sphere-depth.cjs'):null
  const depth=sphereDepth?sphereDepth(meshDepth,data.balls):meshDepth
@@ -357,7 +376,8 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const painted=paintField?'('+paintField+')('+projected+')':projected
   const views=inset?'('+inset+')('+painted+')':painted
   const arranged=stepped?'('+stepLayout+')('+tracked+','+views+')':tracked?'('+tracked+')('+views+')':layout?'('+arrange+')('+views+','+layout+')':views
-  const projector=markers?'('+markers+')('+arranged+')':arranged
+  const marked=markers?'('+markers+')('+arranged+')':arranged
+  const projector=pin?'('+pin+')('+marked+')':marked
   const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]
   if(reuse.length)args[2]='((rows,original)=>{for(const r of rows)for(const k of '+json(reuse)+')if(r[k])r[k].lines=r[k].lines.map(l=>Number.isInteger(l)?original[k].lines[l]:l);return rows})('+args[2]+','+args[1]+')'
   const panels=data.views.filter(v=>v.flat).map(v=>v.cx)

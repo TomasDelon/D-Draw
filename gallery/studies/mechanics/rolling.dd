@@ -1,0 +1,24 @@
+u=drag(2.24,0,2*pi)
+C=dot(0,0)
+I=dot(0,-1.55)
+P=polarAt(C,1.55,-pi/2-u)
+A=dot(-3.2,-1.55)
+B=dot(3.2,-1.55)
+swatch(speed,teal,2.6,0,solid)
+swatch(rim,blue,2.6,0,solid)
+show(
+  support(A,B,.16).ink,
+  circle(C,1.55).ink,
+  segment(C,I).auxiliary,
+  segment(C,P).construction,
+  push(C,.88,0).speed,
+  push(P,.88*(1-cos(u)),.88*sin(u)).rim,
+  C.ink,
+  I.ink,
+  P.focus,
+  tag(C,C,-.22,-.23).ink,
+  tag(I,I,0,-.34).ink,
+  tag(C,vec_v_C,.65,.23).speed,
+  tag(P,vec_v_P,.88*(1-cos(u))+.25,.88*sin(u)+.14,1-cos(u)).rim
+)
+handle(P)
