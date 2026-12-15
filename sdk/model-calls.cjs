@@ -5,12 +5,45 @@ const actions=new Set('light show panel inset trace handle material use label re
 const stage=new Set([...actions,'choice','calc','list','root','ensure','advance','derive','screenTag','tag','cdf','pieces','layout','paintOrder','contourPath','stamp','place','cycle','parameter','steps','time','measure','angle','inFrame','tile','linkPorts','mapScale','dimension','leader','loopDiagram','loopGain','fieldArrows','ease'])
 const points=new Map(['measure','brace','angle','markEqual','markParallel','projectXY','vector','segment']
  .map(op=>[op,Array(op==='angle'?3:op==='projectXY'?1:2).fill('point')]))
-const parameters=new Map([...points,
- ['directed',['point','point','number']],
+// The drafting extensions and diagnostics use the same required arguments.
+const marks=new Map([
+ ['disk',['point','number']],['span',['point','point']],
+ ...['trimEnds','interval','directed','support'].map(op=>[op,['point','point','number']]),
+ ...['push','polarAt','shiftBy','block'].map(op=>[op,['point','number','number']]),
+ ...['tag','screenTag'].map(op=>[op,['point','symbol','number','number']]),
+ ...['integerTag','arcArrow','arcFrom'].map(op=>[op,['point','number','number','number']]),
+ ['coil',['point','point','number','number']]
+])
+const optional=new Map([['interval','convention'],['block','angle'],['tag','visibility'],['integerTag','visibility']])
+const conventions=['fr','us','closed']
+function acceptsCount(op,n){
+ const required=parameters.get(op)?.length
+ return n===required||optional.has(op)&&n===required+1
+}
+const parameters=new Map([...points,...marks,
  ['orbitCamera',['number','number','number']],['light',['number','number','number']],
  ['reveal',['object','number','number']],['fade',['object','number','number']],
  ['use',['object','material']],['label',['object','symbol']],['trace',['point']]
 ])
+// The portable two-control evaluator embeds the drafting function verbatim.
+// Enrich its errors here, keeping the runtime independent of the compiler.
+function draft(render,op,args,context){
+ try{return render(op,args,context)}
+ catch(error){
+  if(op==='interval'&&args.length===4&&!conventions.includes(args[3]))
+   throw TypeError('Expected interval convention: '+args[3])
+  if(error.message==='Expected a planar point for '+op){
+   const types=marks.get(op)
+   for(let i=0;i<types.length;i++){
+    if(types[i]!=='point')continue
+    const points=context.get(args[i]).points
+    if(points?.length!==1)throw TypeError('Expected a named single point: '+args[i])
+    if(op!=='screenTag'&&points[0][2]!==0)throw TypeError(error.message+': '+args[i])
+   }
+  }
+  throw error
+ }
+}
 function call(text,start=0){
  const head=/^\s*(?:(\w+)\s*=\s*)?([A-Za-z]\w*)\(/.exec(text)
  if(!head)return
@@ -46,7 +79,7 @@ function argumentsOf(node){
  }
  return out
 }
-module.exports={driver,call,actions,points,parameters,argumentsOf,stage}
+module.exports={marks,draft,driver,call,actions,points,parameters,argumentsOf,stage}
 
 // A correction is useful only when it compiles the entire drawing.
 function oneEdit(a,b){
@@ -60,10 +93,11 @@ module.exports.diagnose=function diagnose(source,result,validate){
  if(result.code!=='DRAWING_ERROR')return
  const message=result.message
  const unknown=/Unknown model operation (\w+)$/.exec(message)
- const point=/Expected a named single point: (\w+)$/.exec(message)
+ const convention=/Expected interval convention: (.*)$/.exec(message)
+ const point=/Expected (?:a named single point|a planar point for \w+): (\w+)$/.exec(message)
  const missing=/Expected an earlier object named ([\w.+-]+)$/.exec(message)
  const count=/^(?:Use (orbitCamera|light)\(|Model statement \d+: (\w+) expects \d+ arguments)/.exec(message)
- if(!unknown&&!point&&!missing&&!count)return
+ if(!unknown&&!point&&!missing&&!count&&!convention)return
  const name=count&&(count[1]||count[2])
  const joined=source.replace(/([,(])[ \t]*\r?\n\s*|\r?\n[ \t]*(?=\))/g,m=>m.replace(/[\r\n]/g,' '))
  const statements=require('./authored-statements.cjs')(joined)
@@ -76,7 +110,11 @@ module.exports.diagnose=function diagnose(source,result,validate){
    argumentsOf(outer).map(a=>call(a.text.replace(/\)\.\w+$/,')'),a.start)).filter(Boolean):[outer]
   for(const node of nodes){
    if(unknown&&node.op===unknown[1])matches.push({row,node})
-   if(count&&node.op===name&&parameters.has(name)&&argumentsOf(node).length!==parameters.get(name).length)matches.push({row,node})
+   if(count&&node.op===name&&parameters.has(name)&&!acceptsCount(name,argumentsOf(node).length))matches.push({row,node})
+   if(convention&&node.op==='interval'){
+    const arg=argumentsOf(node)[3]
+    if(arg&&arg.text===convention[1])matches.push({row,node,arg,expected:conventions.slice(),i:3})
+   }
    if(point||missing){
     const args=argumentsOf(node)
     for(const [i,arg] of args.entries()){
@@ -98,13 +136,14 @@ module.exports.diagnose=function diagnose(source,result,validate){
   result.span={start:arg.start,end:arg.end}
   result.argument=i+1
   result.expected=expected
-  result.code=point||Number.isFinite(Number(arg.text))?'WRONG_REFERENCE_TYPE':'MISSING_REFERENCE'
+  result.code=convention?'INVALID_CONVENTION':point||Number.isFinite(Number(arg.text))?'WRONG_REFERENCE_TYPE':'MISSING_REFERENCE'
   return
  }
  result.span=node.span
  if(count){
   result.code='ARGUMENT_COUNT'
-  result.expected=parameters.get(node.op)
+  result.expected=parameters.get(node.op).slice()
+  if(optional.has(node.op))result.optional=optional.get(node.op)
   result.actual=argumentsOf(node).length
   return
  }

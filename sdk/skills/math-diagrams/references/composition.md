@@ -221,3 +221,7 @@ When two diagrams have the same silhouette, hide their titles and identify what 
 Before extending a batch, check the opening position, every discrete alternative and an edited source. Pinch near the control before dragging. On a large viewport, a discrete change may require crossing half the span to the next position. A fixed pixel displacement is an unreliable test of a discrete control.
 
 For a reversible process, keep the tail and tip of each direction arrow on the same physical edge in both states. Check the signed quantity separately. Correct enclosed area did not catch a reversed arrow extending past a corner of the pressure–volume cycle.
+
+### Reading a drafting diagnostic
+
+For `show(coil(A,Missing,5,.1))`, resolve the second endpoint before changing the spring. For `show(interval(A,B,.1,bad))`, the fourth argument must be `fr`, `us` or `closed`. Choose it from the mathematical endpoint condition and the requested notation. A convention error is independent of the two anchor points. The same rules apply to named objects and inline calls. A block can take a fourth argument for rotation, while the fifth argument of `tag` or `integerTag` controls visibility.

@@ -448,7 +448,20 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const json=v=>JSON.stringify(v).replaceAll('<','\\u003c')
   // Quantize only portable playback coordinates, within 0.0001 SVG units.
   const digits=Math.max(0,Math.ceil(Math.log10(Math.max(...data.views.map(v=>v.scale))))+4)
-  const compact=value=>JSON.stringify(value,(_,v)=>typeof v==='number'?+v.toFixed(Math.min(100,digits)):v).replaceAll('<','\\u003c')
+  // Prepare plain playback data without a JSON replacer on every coordinate.
+  // Never quantize the shared samples in place. Integers already round exactly.
+  const precision=Math.min(100,digits)
+  function quantize(v){
+   if(typeof v==='number')return Number.isInteger(v)?v:+v.toFixed(precision)
+   if(Array.isArray(v))return v.map(quantize)
+   if(v&&typeof v==='object'){
+    const copy=Object.create(null)
+    for(const key of Object.keys(v))copy[key]=quantize(v[key])
+    return copy
+   }
+   return v
+  }
+  const compact=value=>json(quantize(value))
   const changes=states.map(row=>Object.fromEntries(Object.entries(row).filter(([k,v])=>dynamic.has(k))))
   // Network values may change while the projected symbols remain fixed.
   // Reference unchanged strokes in the initial layer, before serializing frames.
@@ -465,10 +478,10 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const reuse=[]
   for(const [name,value] of Object.entries(spec.objects)){
    if(!value.sites||!dynamic.has(name)||!state[name])continue
-   const baseLines=state[name].lines.map(line=>compact(line))
+   const baseLayer=compact(state[name]),baseLines=state[name].lines.map(compact)
    for(const row of changes){
     const layer=row[name]
-    if(compact(layer)===compact(state[name])){delete row[name];continue}
+    if(compact(layer)===baseLayer){delete row[name];continue}
     const lines=layer.lines.map((line,i)=>baseLines[i]===compact(line)?i:line)
     if(lines.some(Number.isInteger)){
      if(!reuse.includes(name))reuse.push(name)

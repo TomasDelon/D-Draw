@@ -15,19 +15,19 @@ async function run(){
    try{return await window.dd.compile(input,format,'dark')}
    catch(e){return {error:e.diagnostic}}
   },{input,format})
-  for(const src of [setup+'show(A,B,vector(A,B))',setup+'V=vector(A,B);show(A,B,V)','model();G=graph(x+y,-1,1);show(G);light(0,0,2)']){
+  for(const src of [setup+'show(interval(A,B,.1,us),block(A,.3,.2,.4))',setup+'show(A,B,vector(A,B))',setup+'V=vector(A,B);show(A,B,V)','model();G=graph(x+y,-1,1);show(G);light(0,0,2)']){
    for(const format of ['static-svg','interactive-svg']){
     const result=await compile(src,format)
     assert.equal(result.svg,sdk.createRevision(src,result.options).artifact)
    }
   }
-  for(const src of [setup+'show(A,vectr(A,B))',setup+'show(A,\n vector(A,Missing).ink)',setup+'V=vector(A,B);L=vector(A,V);show(L)',setup+'show(A);orbitCamera(0,1)',setup+'V=vector(A,-1);show(V)',setup+'show(A,vector(A,1.5))']){
+  for(const src of [setup+'show(interval(A,B,.1,bad))',setup+'show(block(A,2))',setup+'show(coil(A,Missing,5,.1))',setup+'show(A,vectr(A,B))',setup+'show(A,\n vector(A,Missing).ink)',setup+'V=vector(A,B);L=vector(A,V);show(L)',setup+'show(A);orbitCamera(0,1)',setup+'V=vector(A,-1);show(V)',setup+'show(A,vector(A,1.5))']){
    const {error}=await compile(src)
    assert(error)
    assert.deepEqual(error,sdk.diagnoseDrawing(src))
   }
   assert.deepEqual(errors,[])
-  console.log('Six Studio exports and six model diagnostics matched the SDK offline')
+  console.log('Eight Studio exports and nine model diagnostics matched the SDK offline')
  }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

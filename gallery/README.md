@@ -172,3 +172,11 @@ Use one record per version and kind. Preserve old records when the drawing chang
 Save the verified publication before rebuilding, for example with `cp output/gallery/D-Draw.html output/prior.html`. Keep its matching EVIDENCE.md. After publication run `node gallery/review-evidence.cjs --write --changed-from output/prior.html` and then `node gallery/review-evidence.cjs`. This option repeats browser checks for changed interactive drawings and rechecks the full source inventory and mathematics. It requires the same HTML host, shared resources, order, metadata and animation. Use the full run if any of these or the test criteria change.
 
 Run `node gallery/test-changed-cards.cjs` and `node gallery/test-navigation-evidence.cjs` to check the release filters. The independent boundary checks are `node gallery/test-spatial-boundaries.cjs`, `node gallery/test-applied-boundaries.cjs` and `node gallery/test-schedules.cjs`.
+
+### Measuring input and paint
+
+Run `node gallery/test-paint-trace.cjs` and then `node gallery/measure-interaction.cjs` on an otherwise idle machine. Open `output/gallery/performance.json` for the three repetitions per study. Keep the viewport, source hash, SVG hash, browser version and device fixed for comparisons.
+
+The continuous gesture collects 48 animation frame callbacks without tracing. A separate gesture starts after reset. It sends 24 mouse moves with the button held, waits for each pose to settle and records browser input, handle changes and main-thread paint events. The paint samples exclude moves that left every handle in place. Compare their count as well as the times. Losing samples can otherwise make a broken control look faster. Use the SVG byte comparison in `node gallery/check-collection.cjs` to check that an optimization has preserved the compiled artwork.
+
+The measured interval starts at the capturing pointer listener. It ends at the last same-thread paint completion after the changed pose in that isolated input window. The trace includes browser instrumentation overhead. It excludes device input latency before dispatch, GPU presentation and monitor scanout. Frame intervals come from a different gesture and should not be added to the paint timings.

@@ -35,4 +35,23 @@ for(const token of ['-1','1.5','-.05','2e-3']){
  assert.equal(error.argument,2)
  assert.equal(error.expected,'point')
 }
+
+
+// A drafting call uses the same point types and optional inputs in both forms.
+for(const [op,index] of [['coil(A,Missing,5,.1)',2],['push(Missing,1,0)',1],['interval(A,Missing,.1,fr)',2],['block(Missing,1,1,.2)',1],['tag(Missing,B,.2,.3,1)',1]]){
+ for(const expression of ['X='+op+';show(X)','show(A,'+op+'.ink)']){
+  const error=problem(setup+expression,'Missing','MISSING_REFERENCE')
+  assert.equal(error.expected,'point')
+  assert.equal(error.argument,index)
+ }
+}
+problem(setup+'V=vector(A,B);show(A,coil(A,V,5,.1))','V','WRONG_REFERENCE_TYPE')
+problem(setup+'show(block(A,2))','block','ARGUMENT_COUNT')
+const style=problem(setup+'show(interval(A,B,.1,bad))','bad','INVALID_CONVENTION')
+assert.deepEqual(style.expected,['fr','us','closed'])
+assert.equal(style.argument,4)
+style.expected.push('bad')
+problem(setup+'show(interval(A,B,.1,bad))','bad','INVALID_CONVENTION')
+for(const suffix of ['',',fr',',us',',closed'])objects(setup+'show(interval(A,B,.1'+suffix+'))')
+objects(setup+'show(block(A,2,1,.4),tag(B,A,.1,.2,1))')
 console.log('Parsed model dispatch, inline equivalence, argument locations and validated corrections passed')

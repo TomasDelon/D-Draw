@@ -231,3 +231,31 @@ Short fixed drags could not distinguish a stuck control from two widely spaced c
 The sole script-free animation passed the circular playback check in Chromium, Firefox and WebKit. Each engine covered the dark publication and two standalone themes at all three widths, for 27 configurations with 193 seeks over two cycles each. Seeking verifies sampled poses and loop agreement. It does not measure continuous playback latency.
 
 After the four schedule changes and the cycle fix, the [standalone comparison](check-standalone.cjs) matched 855 local marks across 206 SVGs against the gallery. The other 43 drawings are outside this glyph check. All 249 [local edits](check-local-edits.cjs) passed again, including recovery and undo. The fused-ring rename still preserved the artwork.
+
+## Drafting calls and compilation cost
+
+The [call registry](../sdk/model-calls.cjs) now supplies required parameter types for sixteen drafting operations, with optional arguments for four of them. The compiler uses the registry for dispatch and diagnostic locations. The standalone two-control evaluator retains its own validation for byte compatibility. Named and inline calls can locate a missing point, distinguish a vector from a point, and identify an invalid interval convention at the fourth argument. A returned list of suggested conventions is a copy. Editing a diagnostic cannot change the accepted language. Operations outside the registry can still fall back to a general drawing error.
+
+The [SDK checks](../sdk/test-model-calls.cjs) cover these examples. The [offline Studio comparison](../checks/model-calls.cjs) checks eight exports and nine invalid programs against the SDK. No lesson-specific operation was added.
+
+A CPU profile of five passes over the reference drawings identified module loading and repeated coordinate serialization among the costs. The compiler now routes registered marks and annotations directly. Other extensions load in the original order up to the first match. Only handlers persist across drawings. The compiler rounds a private copy of playback geometry, skips rounding integers, and serializes the starting network layer once for comparison across poses. The copy trades transient allocation for less work during serialization. Peak memory has not been measured.
+
+### Measuring paint independently of frame callbacks
+
+[Paired measurements](paint-measurements.json), [reproduction instructions](README.md#measuring-input-and-paint) and the [trace checks](test-paint-trace.cjs) document the two gestures. Tests reject missing input, overlapping windows, stationary runs and missing paint after movement. Earlier paints, nested durations and unrelated threads do not contribute additional latency. The end of paint is the end of recorded main-thread drawing work. Physical screen latency remains unmeasured.
+
+Three trials on linux arm64 with Node v24.24.0 and headless Chromium 149.0.7827.0 at 720 × 540. The first compilation column uses the pre-change compiler at 5f47993 with the same two gestures. Compile times include loading the SDK in a fresh process. Times are milliseconds. Each range covers three trials.
+
+| Study | SVG bytes | Cold before | Cold after | Frame median | Frame p95 | Changed moves per 24 | Paint median | Paint p95 |
+|---|---|---|---|---|---|---|---|---|
+| spring | 798083 | 230.30–234.95 | 198.56–199.43 | 16.70–16.70 | 16.90–16.90 | 17 | 1.63–1.70 | 15.90–16.01 |
+| F07-C | 272211 | 261.70–273.05 | 234.57–241.19 | 16.60–16.70 | 16.80–17.00 | 22 | 1.36–1.38 | 1.52–1.55 |
+| M12-A | 110086 | 131.57–134.67 | 125.83–129.97 | 16.60–16.70 | 17.70–18.50 | 24 | 4.50–4.76 | 16.91–16.97 |
+| M12-C | 160873 | 151.02–153.21 | 148.55–155.52 | 16.60–16.70 | 20.50–21.40 | 24 | 9.19–11.10 | 16.87–16.97 |
+| C01-A | 61411 | 167.70–175.73 | 155.88–164.82 | 16.70–16.70 | 16.90–17.00 | 8 | 1.10–1.17 | 1.26–1.30 |
+
+The median cold compilation time decreased by 14.4% for the spring, 11.8% for the double pendulum and 6.8% for binary search. The smaller changes on both spatial drawings fall within or near the observed timing spread. The compiler changes preserve the interactive SVG program, so these measurements do not imply faster rotation. The linked torus remained the slowest to paint. A development trial recorded its paint p95 as high as 32.55 ms. In binary search only eight of 24 pointer movements changed the chosen step. Its p95 therefore represents the maximum of a small sample.
+
+The first diagnostic refactor changed the standalone evaluator embedded in `uniform`. A compiler-only reference would have prevented the controls from updating offline. The final implementation enriches errors outside that evaluator. The [gallery check](check-atlas.cjs) now moves each input separately under both French and US interval conventions. It verifies the direction of change in the corresponding output, the other pair's fixed coordinates and exact reset at 375, 768 and 1120 px.
+
+The final build reproduced all 249 gallery SVGs byte for byte. All 168 collection probes and 16 gestures passed. The 26 computed studies matched offline Studio in both themes and three formats. The standalone touch check for `uniform` moved and reset both handles in both themes at all three widths. The twelve original and edited Terra and Luna submissions passed on replay.

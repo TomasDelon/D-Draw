@@ -2,6 +2,42 @@ const {args,expr}=require('./lab-api.cjs')('light')
 const matrices=require('./matrix.cjs')
 const planar=require('./planar-geometry.cjs')
 const iso=require('./isosurface.cjs')
+// Keep the order of overloaded operations. Only load an extension when
+// the earlier handlers have declined the call. Context stays local to parse.
+const calls=require('./model-calls.cjs')
+const marks=require('./model-marks.cjs')
+const annotations=require('./model-annotations.cjs')
+const extensions=[]
+const loaders=[
+ ()=>require('./model-cut.cjs'),
+ ()=>require('./model-ports.cjs'),
+ ()=>require('./model-drafting.cjs'),
+ ()=>require('./model-cell.cjs'),
+ ()=>require('./model-quantum.cjs'),
+ ()=>require('./model-light.cjs'),
+ ()=>require('./model-mechanics.cjs'),
+ ()=>require('./model-physical.cjs'),
+ ()=>require('./model-beam.cjs'),
+ ()=>require('./model-coordinates.cjs'),
+ ()=>require('./model-algebra.cjs'),
+ ()=>require('./model-outlines.cjs'),
+ ()=>require('./model-response.cjs'),
+ ()=>require('./model-complexes.cjs'),
+ ()=>require('./model-kinematics.cjs'),
+ ()=>require('./model-logic.cjs'),
+ ()=>require('./model-network.cjs'),
+ ()=>require('./model-constraints.cjs'),
+ ()=>require('./model-signals.cjs'),
+ ()=>require('./model-transport.cjs'),
+ ()=>require('./model-surface.cjs'),
+ ()=>require('./model-analysis.cjs'),
+ ()=>require('./model-methods.cjs'),
+ ()=>require('./model-statistics.cjs'),
+ ()=>require('./model-functions.cjs'),
+ ()=>require('./model-process.cjs'),
+ ()=>require('./model-spaces.cjs'),
+ ()=>require('./model-fields.cjs')
+]
 function number(s){
  const x=expr(s,[])()
  if(!Number.isFinite(x))throw RangeError('Expected finite number')
@@ -262,7 +298,11 @@ function parse(source,memo,sampled=false){
     if(op==='tangent'&&a.length===2&&['circle','point','empty'].includes(get(a[0]).type))
      return require('./model-solids.cjs').circleTangent(get(a[0]),get(a[1]),a[0])
     const context={number,get,resolution,bounds,mesh}
-    for(const extension of [require('./model-marks.cjs'),require('./model-cut.cjs'),require('./model-ports.cjs'),require('./model-drafting.cjs'),require('./model-cell.cjs'),require('./model-quantum.cjs'),require('./model-light.cjs'),require('./model-mechanics.cjs'),require('./model-physical.cjs'),require('./model-beam.cjs'),require('./model-coordinates.cjs'),require('./model-algebra.cjs'),require('./model-outlines.cjs'),require('./model-response.cjs'),require('./model-complexes.cjs'),require('./model-kinematics.cjs'),require('./model-logic.cjs'),require('./model-network.cjs'),require('./model-constraints.cjs'),require('./model-signals.cjs'),require('./model-transport.cjs'),require('./model-surface.cjs'),require('./model-analysis.cjs'),require('./model-methods.cjs'),require('./model-statistics.cjs'),require('./model-annotations.cjs'),require('./model-functions.cjs'),require('./model-process.cjs'),require('./model-spaces.cjs'),require('./model-fields.cjs')]){
+    if(calls.marks.has(op))return calls.draft(marks,op,a,context)
+    if(op==='pickPoint'||op==='meanPoint'||op==='symbolTag')return marks(op,a,context)
+    if(calls.points.has(op)||op==='tip'||op==='resultant'||op==='directionMarks')return annotations(op,a,context)
+    for(let i=0;i<loaders.length;i++){
+     const extension=extensions[i]??=loaders[i]()
      const result=extension(op,a,context)
      if(result)return result
     }

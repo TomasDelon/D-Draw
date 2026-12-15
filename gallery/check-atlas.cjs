@@ -43,10 +43,33 @@ async function run(){
      if(issues.length)errors.push([width,id,issues.slice(0,4)])
      if(id==='uniform'){
       const path=()=>frame.locator('path[data-object]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('d')).join(''))
+      // A correctly rendered poster can hide a broken embedded evaluator.
+      // Each independent input must move its corresponding function value.
+      const probe=async()=>{
+       const pose=()=>svg.evaluate(root=>{
+        const coord=(id,attr)=>Number(root.querySelector('circle[data-object="'+id+'"]').getAttribute(attr))
+        return [[coord('X','cx'),coord('U','cy')],[coord('Y','cx'),coord('W','cy')]]
+       })
+       const step=async key=>{
+        await svg.press(key)
+        await svg.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+       }
+       const initial=await pose()
+       for(const [i,key] of ['ArrowRight','ArrowUp'].entries()){
+        await step(key)
+        const now=await pose()
+        assert(now[i][0]>initial[i][0]&&now[i][1]<initial[i][1],key+' should increase input and output')
+        assert.deepEqual(now[1-i],initial[1-i])
+        await step('Home')
+        assert.deepEqual(await pose(),initial)
+       }
+      }
+      await probe()
       const french=await path()
       await page.selectOption('#interval','us')
       await svg.waitFor()
       assert.notEqual(await path(),french)
+      await probe()
       await card.getByLabel('Show source').click()
       assert.match(await card.locator('pre').textContent(),/interval\(L,R,.075,us\)/)
       await page.selectOption('#interval','fr')

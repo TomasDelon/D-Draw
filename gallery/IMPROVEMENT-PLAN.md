@@ -21,8 +21,9 @@ for (const name of ['waypoint','steps','tag','screenTag']) {
 - [x] For all 249 entries record a question, editable quantity, dependent observation, invariant, exceptional states, necessary symbols and source link. Keep this in review metadata outside the drawing. Reuse the brief in IDEAS.md where it fits.
 - [x] Record separate results for source reproduction, mathematics, interaction, visual reading and user approval. Allow unknown, partial and inapplicable results. Only explicit user decisions establish approval for a particular version.
 - [x] Preserve the spring, rolling disk, Gaussian product and interval studies as regression references. Capture at rest, near a degeneracy and after a gesture. Use the same input and camera to compare revisions.
-- [ ] Measure cold compile time, generated SVG bytes, pointer-to-paint latency and frame intervals on the same recorded machine. Include the double pendulum, a dense mesh, a small planar diagram and a linked view. Repeat three times at unchanged resolution.
-The [source review index](REVIEW.md) joins each brief to a prediction, invariant and boundary. [Evidence](EVIDENCE.md) distinguishes automated observations from [version-specific decisions](reading-decisions.json). The [capture baseline](reference-captures.json) pins twelve PNGs to the inputs and gestures used. The recorded dispatch-to-frame timings are a proxy. Actual screen presentation latency remains unmeasured.
+- [x] Measure cold compile time, generated SVG bytes, pointer-to-paint latency and frame intervals on the same recorded machine. Include the double pendulum, a dense mesh, a small planar diagram and a linked view. Repeat three times at unchanged resolution.
+
+The [source review index](REVIEW.md) joins each brief to a prediction, invariant and boundary. [Evidence](EVIDENCE.md) distinguishes automated observations from [version-specific decisions](reading-decisions.json). The [capture baseline](reference-captures.json) pins twelve PNGs to the inputs and gestures used. The [paint timings](IMPROVEMENT-RESULTS.md#measuring-paint-independently-of-frame-callbacks) measure through the end of browser paint on a separate gesture. Actual screen presentation latency remains unmeasured.
 
 
 ## 2. First four replacements
