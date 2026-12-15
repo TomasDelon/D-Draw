@@ -101,7 +101,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
     return {svg,id,title,format,theme,profileHash,themeResolution,status:'ready',mode:'compiled',
      profileCoverage:require('./profiles.cjs').changedPaths(c.profile).reduce((report,key)=>{
       const styling=['graph','data','panels'].includes(drawing.spec.kind)&&['typography.scale','typography.text','geometry.strokeScale'].includes(key);
-      const used=styling||key==='geometry.strokeScale'&&['lab','equation','section'].includes(drawing.spec.kind)||key==='typography.scale'&&drawing.spec.kind==='lab'&&svg.includes('<text ')||key==='theme'||key==='interaction.zoom'&&['space','equation','section','lab','gallery','model'].includes(drawing.spec.kind)&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
+      const used=styling||key==='geometry.strokeScale'&&['lab','equation','section','schematic'].includes(drawing.spec.kind)||key==='typography.scale'&&['lab','schematic'].includes(drawing.spec.kind)&&svg.includes('<text ')||key==='theme'||key==='interaction.zoom'&&['space','equation','section','lab','gallery','model','graph','schematic'].includes(drawing.spec.kind)&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);
       report[used?'applied':'notApplicable'].push(key);
       return report;
      },{applied:[],notApplicable:[],unsupported:[]}),metrics:{bytes:Buffer.byteLength(svg),sha256:hash(svg)}};

@@ -7,6 +7,7 @@ Omit legends, explanatory captions and numerical readouts unless explicitly requ
 
 From the SDK with Node 20+, run `node generate-cli.cjs help`, then `help <topic>` using that CLI. Read only the relevant guide section if needed. [Other routes](references/routes.md).
 
+Use `help networks` for [automata, routes, molecules, circuits, trusses and force vectors](references/networks.md).
 For moving tangents, constrained points, mesh intersections and one-way loops use [model examples](references/foundation.md). Run `audit-drawing source.dd` before delivery.
 For named functions, styles, constraints, scheduled motion and exterior squares see [composition](references/composition.md). Use the slider itself in every dependent shape.
 List the required relationships, motion and edits. Use equal scales and sparse symbols. Add numbers and grids on request.

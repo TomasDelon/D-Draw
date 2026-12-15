@@ -3,7 +3,12 @@ const topics = new Map([
     'Declare objects in order. Use graph for surfaces, plot for functions, warp for nonlinear maps. One parameter drives linked views. Use audit-drawing on source. For solvePoint, labels, swatch, animate and paintOrder see references/foundation.md.',
     "draw 'model();a=parameter(1,-1.5,1.5);F=plot(x^2,-2,2);P=at(F,a);T=tangent(F,P);handle(P);show(F,T,P);panel(dot(a,2*a))' linked.svg interactive",
     "draw 'S=sphere(2);P=plane(z=h);h=drag(-2,2);C=intersect(S,P);show(S.glass,P.faint,C.highlight)' intersection.svg interactive"]],
-  ['geometry', ['Planar points, lines and constructions', 'drawings',
+  ['networks', ['Graphs, automata, molecules, circuits and trusses','networks',
+    'Name sites with coordinates. Force resultants use model vectors. Graphs use layers and quoted transitions.',
+    'draw \'graph();layer(A);layer(B);A--B("3");shortest(A,B)\' path.svg animated',
+    "draw 'molecule();O1(-1,0);C(0,0);O2(1,0);bond(O1,C,2);bond(C,O2,2)' molecule.svg static",
+    "draw 'truss();A(0,0);B(6,0);C(3,4);pin(A);roller(B);bar(A,C);bar(B,C);bar(A,B);load(C,0,-8)' bridge.svg interactive"]],
+  ['geometry', ['Planar constructions', 'drawings',
     'square(A,B) lies right of A→B. Reverse for left. regular(O,P,7,2) draws a star. names().joint checks combined drags. Use segment(C,mid(A,B)) for an unmarked endpoint. M=median(C,A,B) and H=altitude(C,A,B) draw guides and name their endpoints.',
     "draw 'A=(0,0);B=(6,0);C=(2,4);triangle(A,B,C);H=altitude(C,A,B).dash;median(C,A,B);names()' geometry.svg static",
     "draw 'A=(-3,0);B=(3,0);C=(1,4);triangle(A,B,C);I=incenter(A,B,C);circle(I,foot(I,A,B))' incircle.svg static",
@@ -54,7 +59,7 @@ const topics = new Map([
     'local(A,B,x,y) uses AB and its left normal as axes. Test a known phase as well as a preserved quantity.',
     "draw 'A=(0,0);B=on(A,4,0);C=local(A,B,1,.5);triangle(A,B,C);spin(B)' turn.svg animated",
     `check turn.svg '[{"at":["C",0.25,[-2,4]]},{"signedArea":[["A","B","C"],4]}]'`]],
-  ['edits', ['Source recovery, edits and intent patches', 'intent',
+  ['edits', ['Recover and edit source', 'intent',
     'Use source to recover editable text, edit for text changes, and inspect and patch for named relationships.',
     "draw 'cut(sphere(5),3).linked' original.svg interactive",
     "edit original.svg revised.svg replace 'sphere(5)' 'sphere(6)'",
@@ -68,7 +73,7 @@ function topicHelp(args) {
   const [name] = args;
   if (!args.length) {
     return [
-      'Run node generate-cli.cjs help <topic> for syntax and a runnable example.',
+      'node generate-cli.cjs help <topic>',
       ...Array.from(topics, ([topic, [summary]]) => `  ${topic}  ${summary}`)
     ].join('\n');
   }

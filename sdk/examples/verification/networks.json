@@ -1,0 +1,10 @@
+{
+ "Parity":"graph();layout(compact);layer(E);layer(O);initial(E);final(E);E->E(\"0\");O->O(\"0\");E->O(\"1\");O->E(\"1\");run(\"10110\")",
+ "Route":"graph();layer(A);layer(B,C);layer(D);A--B(\"4\");A--C(\"1\");C->B(\"1\");B->D(\"2\");C->D(\"8\");shortest(A,D)",
+ "Forces":"t=drag(1,-2,2);O=dot(0,0);A=dot(3,0);B=dot(t,2);F=vector(O,A);G=vector(O,B);R=resultant(O,F,G);P=tip(R);H=segment(A,P);K=segment(B,P);handle(B);swatch(second,teal,2);show(H.auxiliary,K.auxiliary,F,G.second,R.focus,B)",
+ "Truss":"truss();A(0,0);B(6,0);C(3,4);pin(A);roller(B);bar(A,C);bar(B,C);bar(A,B);load(C,0,-8);values()",
+ "Divider":"circuit();A(0,2);B(3,2);C(3,1);D(3,0);E(0,0);source(A,E,9);wire(A,B);resistor(B,C,1000);resistor(C,D,2000);wire(D,E);values();probe(C)",
+ "Ring":"molecule();ring(N,C2,C3,C4,C5,C6);skeletal();bond(N,C2,2);bond(C3,C4,2);bond(C5,C6,2)",
+ "Carbonyl":"molecule();C(0,0);O(0,1);H1(-.866,-.5);H2(.866,-.5);bond(C,O,2);bond(C,H1);bond(C,H2)",
+ "Bridge":"truss();A(0,0);B(3,0);C(6,0);D(1.5,2);E(4.5,2);pin(A);roller(C);bar(A,D);bar(D,B);bar(B,E);bar(E,C);bar(A,B);bar(B,C);bar(D,E);load(D,0,-6);load(E,0,-3)"
+}

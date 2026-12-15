@@ -1,4 +1,27 @@
 module.exports=function(op,a,{get,resolution}){
+ if(op==='resultant'){
+  const origin=get(a[0])
+  if(a.length<2||origin.points?.length!==1)throw TypeError('Use resultant(origin,vector,...)')
+  const O=origin.points[0],sum=[0,0,0],moment=[0,0,0]
+  for(const name of a.slice(1)){
+   const F=get(name)
+   if(!F.arrow||F.lines.length!==1||F.lines[0].length!==2)throw TypeError('Expected a single force vector')
+   const [P,Q]=F.lines[0],r=P.map((x,i)=>x-O[i]),v=Q.map((x,i)=>x-P[i])
+   for(let i=0;i<3;i++){
+    const j=(i+1)%3,k=(i+2)%3
+    sum[i]+=v[i]
+    moment[i]+=r[j]*v[k]-r[k]*v[j]
+   }
+  }
+  const end=O.map((x,i)=>x+sum[i])
+  return {flat:O[2]===0&&end[2]===0,arrow:sum.some(Boolean),lines:sum.some(Boolean)?[[O,end]]:[],end,sum,moment}
+ }
+ if(op==='tip'){
+  if(a.length!==1)throw TypeError('Use tip(vector)')
+  const v=get(a[0]),point=v.end??v.lines?.[0]?.at(-1)
+  if((!v.arrow&&!v.sum)||!point||v.lines.length>1)throw TypeError('Expected one vector')
+  return {flat:v.flat,points:[point],dots:true}
+ }
  const arity={measure:2,brace:2,angle:3,markEqual:2,markParallel:2,projectXY:1,vector:2,segment:2}
  if(!Object.hasOwn(arity,op))return undefined
  if(a.length!==arity[op])throw TypeError(op+' expects '+arity[op]+' arguments')

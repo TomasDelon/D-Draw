@@ -19,7 +19,7 @@ test('general help points to the topic index', () => {
 });
 
 const topics = [
-  'model', 'geometry', 'constraints', 'style', 'sweep', 'space', 'surfaces', 'sections', 'functions',
+  'model', 'networks', 'geometry', 'constraints', 'style', 'sweep', 'space', 'surfaces', 'sections', 'functions',
   'regions', 'maps', 'physics', 'proofs', 'motion', 'verify', 'edits'
 ];
 

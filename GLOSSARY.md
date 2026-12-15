@@ -83,3 +83,11 @@ The public checks for models use sampleDrawing for coordinates, generateDiagram 
 **Contact** — A limiting intersection where a circle has collapsed to one point. The point survives, while a tangent to that circle has no unique direction at contact.
 
 **Seed point** — A preferred position used to select the closest solution among positions satisfying the constraints.
+
+**Walk** — An ordered list of vertices connected by specific edges. A vertex or edge can appear more than once.
+
+**Run** — A walk through an automaton starting at its initial state and consuming one input symbol per transition. The final state determines acceptance.
+
+**Junction** — A named site at which connections meet. Two crossing lines share a junction only when they explicitly share that site.
+
+**Member** — A straight bar of a pin-jointed truss. A positive axial force denotes tension and a negative one denotes compression.

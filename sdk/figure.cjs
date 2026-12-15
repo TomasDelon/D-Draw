@@ -12,7 +12,11 @@ function parseFigure(source,sampled=false,memo){
  if(family.section(source))return require('./section.cjs').parse(source);
  if(family.equation(source))return require('./equation.cjs').parse(source);
  if(source.startsWith('gallery('))return {spec:require('./originals.cjs').parseOriginal(source),seconds:0};
- if(source.startsWith('graph()'))return {spec:require('./graph.cjs').parseGraph(source),seconds:0};
+ if(source.startsWith('molecule()')||source.startsWith('circuit()')||source.startsWith('truss()'))return require('./schematic.cjs').parse(source);
+ if(source.startsWith('graph()')){
+  const spec=require('./graph.cjs').parseGraph(source)
+  return {spec,seconds:spec.walk ? spec.walk.vertices.length*.8 : 0}
+ }
  if(source.startsWith('data()'))return {spec:require('./data-figure.cjs').parseData(source),seconds:0};
  if(source.startsWith('panels()')){
   const panels=source.slice(8).trim().split(/^---[ \t]*\r?$/m).map(s=>s.trim());
@@ -61,7 +65,7 @@ function figureRenderer(drawing,design,poster,previous=false,previousCanvas=fals
  if(!previous&&!previousCanvas&&['section','equation'].includes(drawing.spec.kind))
   renderer=require('./publication.cjs').projected(renderer,design);
  const {spec}=drawing;
- if(!renderer||!['lab','section','space','equation','gallery','field3','model'].includes(spec.kind))return renderer;
+ if(!renderer||!['lab','section','space','equation','gallery','field3','model','graph','schematic'].includes(spec.kind))return renderer;
  const linked=spec.kind==='gallery'&&Object.keys(spec.state.params).length>0;
  const flat=(spec.kind==='model'&&!spec.scene&&spec.layers.every(l=>l.flat))||spec.kind==='gallery'&&!linked&&!spec.state.camera;
  if(flat&&old===true)return renderer;
@@ -78,6 +82,7 @@ function familyRenderer(drawing,design,poster,previous,priorHandles,previousView
   case 'equation':return strokeProfile(require('./equation.cjs').renderer(spec,design.theme,zoom,previousView,old,priorCues==='science'),drawing.classic?1:design.geometry.strokeScale);
   case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom,previous);
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
+  case 'schematic':return require('./schematic.cjs').renderer(spec,design);
   case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic);
   case 'data':return require('./data-figure.cjs').dataRenderer(spec,colors,design);
   case 'panels':return panelsRenderer(spec,poster);

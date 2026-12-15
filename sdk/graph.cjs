@@ -120,6 +120,14 @@ function parseGraph(source) {
         if (annotations.length > 8) throw RangeError('Graph supports at most 8 annotations');
         break;
       }
+      case 'shortest':
+        if(spec.query||args.length!==2)throw SyntaxError('Use one shortest(start,end)')
+        spec.query={route:args.map(checkId)}
+        break
+      case 'run':
+        if(spec.query||args.length!==1)throw SyntaxError('Use one run("word")')
+        spec.query={word:readLabel(args[0],64)}
+        break
       case 'initial': initial = checkId(args[0]); break;
       case 'final':
         if (!args.length) throw SyntaxError('Expected accepting states');
@@ -161,6 +169,7 @@ function parseGraph(source) {
     }
     if (spec.layers[0].length !== 1 || parents.size !== known.size-1) throw RangeError('Tree requires one root and one parent per other node');
   }
+  if(spec.query)spec.walk=spec.query.route?require('./graph-walk.cjs').shortest(spec,...spec.query.route):require('./graph-walk.cjs').run(spec,spec.query.word)
   return spec;
 }
 
@@ -423,7 +432,7 @@ function graphRenderer(spec, colors, design, classic=false) {
     const size = (classic?14:15)*scale;
     if(!classic){
       const half=measure(edge.label,size,mono)/2;
-      const at=nearEdge(geometry[i],half,size*.43,occupied,edgeSamples,width,height);
+      const at=nearEdge(geometry[i],half+(spec.walk?2:0),size*.43,occupied,edgeSamples,width,height);
       return text(edge.label,at,size,colors[edge.role],'id="'+spec.id+'-label-'+escape(edge.id)+'"');
     }
     const pad = Math.min(175,[...edge.label].length*size*.32+4);
@@ -439,7 +448,28 @@ function graphRenderer(spec, colors, design, classic=false) {
     edgeLabels.join('')+annotationBodies.join('')+'</g></svg>';
   const observations = {nodes:nodes.map(({r,w,h,...node}) => node),edges:spec.edges};
   if (spec.annotations) observations.annotations = spec.annotations;
+  const framed=svg.replace('<svg ','<svg style="background:'+colors.paper+';touch-action:none" ').replace('</title>',()=>'</title><rect width="'+width+'" height="'+height+'" fill="'+colors.paper+'"/>')
+  if(spec.walk){
+    const walk=spec.walk
+    const frames=walk.vertices.map((id,i)=>{
+      const node=nodes.find(n=>n.id===id),[x,y]=node.at
+      const color=i===walk.edges.length&&walk.accepted===false?colors.warning:colors.secondary
+      const marker=node.w?'<rect x="'+(x-node.w/2-3)+'" y="'+(y-node.h/2-3)+'" width="'+(node.w+6)+'" height="'+(node.h+6)+'" rx="8"':
+        '<circle cx="'+x+'" cy="'+y+'" r="'+node.r+'"'
+      const edges=walk.word===undefined?walk.edges.slice(0,i):walk.edges.slice(Math.max(0,i-1),i)
+      return edges.map(key=>stroke(geometry[spec.edges.findIndex(e=>e.id===key)],colors.tertiary,2.7,false)).join('')+
+        marker+' stroke="'+color+'" stroke-width="3" fill="'+color+'" fill-opacity=".16"/>'
+    })
+    function render(format,phase=format==='static-svg'?1:0){
+      if(!Number.isFinite(phase)||phase<0||phase>1)throw RangeError('Use phase 0 to 1')
+      const step=Math.min(frames.length-1,Math.floor(phase*frames.length))
+      return {svg:require('./steps.cjs')(framed,frames,format,step),
+        observations:structuredClone({...observations,walk,step,active:walk.vertices[step]}),id:spec.id,title:spec.title}
+    }
+    return {moving:frames.length>1,seconds:.8*frames.length,render,sample:t=>render('static-svg',t)}
+  }
   function render(format,phase = 0) {
+    if(format==='interactive-svg')return {svg:framed.replace('role="img"','role="group" tabindex="0"'),observations:structuredClone(observations),id:spec.id,title:spec.title}
     if (format !== 'static-svg') throw RangeError('Graph drawings require static-svg');
     if (!Number.isFinite(phase) || phase < 0 || phase > 1) throw RangeError('Use phase 0 to 1');
     return {svg,observations:JSON.parse(JSON.stringify(observations)),id:spec.id,title:spec.title};

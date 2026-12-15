@@ -1,6 +1,6 @@
-# Static graphs
+# Graphs and automata
 
-Start a `.dd` source with `graph()`. Write one statement per line or separate statements with semicolons. Select **Static SVG** when drawing the figure. Keep the `.dd` source for later edits.
+Start a `.dd` source with `graph()`. Write one statement per line or separate statements with semicolons. Use static or interactive SVG. Add `run("101")` or `shortest(A,B)` for [step playback](networks.md). Keep the `.dd` source for later edits.
 
 ```text
 graph()
@@ -26,7 +26,7 @@ Append `layer(S); E->S("X"); O->S("X"); S->S("0,1,X")` for a rejecting sink. Com
 - `selected(A,B)` fills selected nodes with their palette role. `annotation(top,"formula")` and `annotation(bottom,"formula",secondary)` add plain Unicode text above or below the graph; formulas are supplied as text, not evaluated.
 - `node(A,"Soil moisture",secondary)` sets the node label and its color. The ID stays `A`. Labels use plain Unicode text with JSON string escaping. Longer names in layered graphs are set as plain text at natural width. Short state symbols retain their circles.
 - `initial(A)` marks the initial state. `final(B,C)` marks any number of accepting states.
-- `A->B` draws a directed edge. `A--B` draws an undirected edge. A quoted label can carry a transition symbol, channel name, probability or weight. Graphs draw authored edges and labels as supplied. Apply any domain checks, such as determinism or probability sums, to the source topology.
+- `A->B` draws a directed edge. `A--B` draws an undirected edge. A quoted label can carry a transition symbol, channel name, probability or weight. Graphs draw authored edges and labels as supplied. A run checks deterministic transitions. Check probability sums separately.
 - Use `name:A->B("label",warning,dashed,36)` for a named edge with a custom appearance. The optional arguments in order are label, palette role, line style and route. Use an empty label `""` to skip label text. Available roles are `primary`, `secondary`, `tertiary`, `quaternary`, `warning`, `ink`, `muted` and `grid`. Strokes are `solid` by default or `dashed`.
 - For a connection, the route is a signed bend between −65 and 65 pixels. Positive bends go to the right of travel in screen coordinates. Reciprocal and parallel connections use separate curves by default. Some straight edges bend automatically around intervening nodes. For a self-loop, supply `top`, `right`, `bottom` or `left` as the route to choose its side explicitly.
 - Use distinct names for parallel edges so that each channel keeps its identity across edits. Edges without a name get an ID from their endpoints and direction. An optional `id(my-graph)` sets the SVG element namespace. Use distinct graph IDs for separately authored panels.
