@@ -39,7 +39,7 @@ function section({center,radius},{n,d,u,v},resolution){
  const distance=d-center.reduce((s,x,i)=>s+x*n[i],0),p=add(center,n,distance)
  const gap=radius-Math.abs(distance),eps=32*Number.EPSILON*Math.max(radius,Math.abs(d),...center.map(Math.abs))
  if(gap < -eps)return {lines:[],type:'empty'}
- if(gap<=eps)return {points:[p],dots:true,type:'point'}
+ if(gap<=eps)return {points:[p],dots:true,type:'point',contact:'tangent'}
  const r=Math.sqrt(gap*(radius+Math.abs(distance))),m=Math.max(96,8*resolution)
  const ring=Array.from({length:m},(_,i)=>{
   const a=2*Math.PI*i/m
@@ -168,7 +168,7 @@ function lineBall({p,u},{center,radius}){
  const foot=add(p,u,dot(sub(center,p),u))
  const h=Math.hypot(...sub(foot,center)),gap=radius-h,eps=64*Number.EPSILON*radius
  if(gap < -eps)return empty()
- if(gap<=eps)return point(foot)
+ if(gap<=eps)return {...point(foot),contact:'tangent'}
  const t=Math.sqrt(gap*(radius+h))
  return {points:[add(foot,u,-t),add(foot,u,t)],dots:true,type:'pair'}
 }

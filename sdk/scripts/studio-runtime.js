@@ -131,6 +131,7 @@ const dd=(()=>{
   const matches=svg=>artifact===svg||compressed&&matchesCompressed(artifact,svg);
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
+     !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'targets').svg))&&
      !((['model','circuit'].includes(result.id)||input.trimStart().startsWith('graph('))&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'spatial').svg))&&
      !(result.id==='model'&&/\bintersect\s*\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'sampled').svg))&&
      !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'frontier').svg))&&

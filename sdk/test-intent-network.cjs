@@ -72,3 +72,33 @@ test('regular expression states identify their source instead of suggesting a ve
  assert.ok(info.filter(o=>o.kind==='node').every(o=>o.generated&&!o.rename&&!o.editable))
  assert.equal(sdk.editDrawing(s,{op:'set-argument',target:'regex',index:0,value:'"ab?"'}),s.replace('ab+','ab?'))
 })
+test('the same selected atom pair survives bond reordering, in all three views and source edits',()=>{
+ const s=require('./examples/verification/connected.json').molecule
+ const swapped=s.replace('bond(N1,C1,2);bond(C2,C3,2)','bond(C2,C3,2);bond(N1,C1,2)')
+ assert.notEqual(s,swapped)
+ const target='bond:C1:N1'
+ for(const source of [s,swapped]){
+  const bond=sdk.inspectDrawing(source,{target}).object
+  assert.equal(bond.id,target)
+  assert.deepEqual(bond.parents,['N1','C1'])
+  assert.ok(sdk.inspectDrawing(source).objects.some(o=>o.id===target))
+  assert.equal((sdk.createRevision(source,{format:'interactive-svg'}).artifact.match(/data-key="bond:C1:N1"/g)||[]).length,3)
+  assert.equal(sdk.editDrawing(source,{op:'set-argument',target,index:2,value:1}),source.replace('bond(N1,C1,2)','bond(N1,C1,1)'))
+ }
+ assert.equal(sdk.inspectDrawing(s,{target:'bond1'}).object.id,target)
+})
+test('named handles and parallel routes remain identifiable across declaration reordering',()=>{
+ const s=require('./test-independent.cjs')
+ const graph='graph();layer(A);layer(B);x:A->B("x");y:A->B("y")'
+ for(const [initial,reordered,ids] of [
+  [s,s.replace('P=polarPoint(O,r,a);Q=polarPoint(O,4,a)','Q=polarPoint(O,4,a);P=polarPoint(O,r,a)'),['P','Q']],
+  [graph,graph.replace('x:A->B("x");y:A->B("y")','y:A->B("y");x:A->B("x")'),['x','y']]
+ ]){
+  assert.notEqual(initial,reordered)
+  for(const target of ids){
+   const object=source=>sdk.inspectDrawing(source,{target}).object
+   assert.deepEqual(object(initial),object(reordered))
+   if(initial===s)assert.equal(object(initial).editable,true)
+  }
+ }
+})

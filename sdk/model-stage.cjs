@@ -194,7 +194,20 @@ function arrange(project,layout){
  const offsets={}
  return (data,...args)=>layout(project(data,...args),data.width,offsets)
 }
+// Pointer navigation listens in capture phase. Only a declared handle can edit
+// a flat panel with handles. Background scrubbing remains available on timelines
+// without handles, and spatial panels keep their orbit gesture.
+function restrictEdits(panels,width){
+ const root=document.currentScript.ownerSVGElement
+ root.addEventListener('pointerdown',e=>{
+  if(e.target.hasAttribute('data-handle')||e.altKey||e.button!==0)return
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse())
+  if(panels.some(cx=>Math.abs(p.x-cx)<=width/2))e.stopImmediatePropagation()
+ })
+}
 module.exports=function stage(spec,design,format,phase,current,frame,prepared,dynamic,previous){
+ const priorDepth=previous==='targets'
+ if(priorDepth)previous=false
  const currentDepth=!previous
  if(previous==='spatial'||previous==='sampled')previous=false
  const frontier=previous==='frontier'
@@ -203,7 +216,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const base=previous?require('./model-stage-project-v1.cjs'):projectCurrent
  const live=format==='interactive-svg',motion=format==='animated-svg'
  const {driver,camera}=spec
- const capture=state=>Object.fromEntries(state.layers.map(({name,lines,faces,dots,arrow,caption})=>[name,{lines:previous?lines:lines.map(require('./model-curves.cjs').refine),faces,dots,arrow,caption}]))
+ const capture=state=>Object.fromEntries(state.layers.map(({name,lines,faces,dots,arrow,caption})=>[name,{lines:previous?lines:lines.map(require('./model-curves.cjs')[priorDepth||!currentDepth?'prior':'refine']),faces,dots,arrow,caption}]))
  // Spend extra samples on lightweight traces without multiplying dense mesh work.
  const simpleTrace=!previous&&spec.traces.length&&spec.layers.every(l=>!l.faces.length&&!l.lines.length)
  const state=capture(current),steps=spec.discrete?driver.hi-driver.lo:simpleTrace?288:spec.layers.length===1&&spec.objects[spec.layers[0].name]?.reading?192:48,states=prepared.states||[]
@@ -243,7 +256,8 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   v.names.some(n=>state[n].lines.length||state[n].dots.length||dynamic.has(n)))
  if(split)for(const [name,o] of Object.entries(spec.objects))if(o.parent&&spec.objects[o.parent]?.expression)
   (data.hosts??={})[name]=o.parent
- const wrap=split&&require('./model-stage-depth.cjs'),visibility=split&&require('./model-visibility.cjs')
+ const prior=split&&(priorDepth||!currentDepth)&&require('./prior-model-depth.cjs')
+ const wrap=split&&(prior.stage||require('./model-stage-depth.cjs')),visibility=split&&(prior.visibility||require('./model-visibility.cjs'))
  const queries=split&&require('./model-depth.cjs')
  const paint=planes&&require('./model-plane-paint.cjs')
  const mesh=spec.splitMesh&&require("./model-mesh-paint.cjs")
@@ -286,7 +300,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   }
  }else if(live&&dual){
   body=markup(dual.targets(shapes,spec.controls.names))
-  script=dual.script(spec.controls,data,base,markup)
+  script=dual.script(spec.controls,data,base,markup,currentDepth&&!priorDepth)
  }else if(live){
   if(!legacy)data.initialPhase=initial
   data.start=driver?Math.round(steps*initial):0
@@ -319,7 +333,9 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const projector=markers?'('+markers+')('+arranged+')':arranged
   const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]
   if(reuse.length)args[2]='((rows,original)=>{for(const r of rows)for(const k of '+json(reuse)+')if(r[k])r[k].lines=r[k].lines.map(l=>Number.isInteger(l)?original[k].lines[l]:l);return rows})('+args[2]+','+args[1]+')'
-  script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+ (legacy?require('./model-live-v1.cjs'):frontier||!optics?require('./model-live-v2.cjs'):require('./model-live.cjs')) +')('+args.join(',')+');]]></script>'
+  const panels=data.views.filter(v=>v.flat).map(v=>v.cx)
+  const guard=currentDepth&&!priorDepth&&data.handle&&panels.length?'('+restrictEdits+')('+json(panels)+','+data.width/data.views.length+');':''
+  script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;'+guard+'('+ (legacy?require('./model-live-v1.cjs'):frontier||!optics?require('./model-live-v2.cjs'):require('./model-live.cjs')) +')('+args.join(',')+');]]></script>'
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+data.width+' 380" tabindex="0" style="touch-action:none"><title>Mathematical model</title><defs>'+data.defs+'</defs><rect width="'+data.width+'" height="380" fill="'+data.bg+'"/>'+(prepared.plot||'')+'<g data-stage="" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>'+script+'</svg>'
 }

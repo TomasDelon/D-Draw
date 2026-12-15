@@ -29,7 +29,7 @@ function modelObjects(input,spec){
   if(!match)continue
   const [,id,kind,args]=match
   const parents=[...new Set((args.match(/[a-zA-Z_]\w*/g)||[]).filter(n=>declarations.has(n)))]
-  const object={id,role:kind,kind,parents,editable:kind==='parameter'||kind==='time'||id===spec.handle||!!spec.objects[id]?.graph,
+  const object={id,role:kind,kind,parents,editable:kind==='parameter'||kind==='time'||id===spec.handle||!!spec.controls?.names.includes(id)||!!spec.objects[id]?.graph,
    visible:spec.layers.some(l=>l.name===id),material:spec.paint?.[id],args:require('./lab-api.cjs')().args(args)}
   declarations.set(id,{part,object})
  }
@@ -112,7 +112,7 @@ function constructionObjects(spec,declarations){
  }))];
 }
 function select(objects,target){
- const exact=objects.find(object=>object.id===target);
+ const exact=objects.find(object=>object.id===target)||objects.find(object=>object.ordinal&&object.ordinal===target);
  if(exact)return exact;
  const matches=objects.filter(object=>object.role===target);
  if(matches.length!==1)fail(matches.length?'INTENT_AMBIGUOUS':'INTENT_UNKNOWN_TARGET',
@@ -240,7 +240,7 @@ function editConstruction(input,edit,spec,declarations){
  return splice(input,d.part,d.part.text.slice(0,start)+relationship+d.suffix);
 }
 function editNetwork(input,edit,spec){
- const objects=network.objects(input,spec), object=objects.find(o=>o.bondId&&'bond:'+o.bondId===edit.target)||select(objects,edit.target);
+ const objects=network.objects(input,spec), object=select(objects,edit.target);
  if(object.generated&&object.kind==='node')fail('INTENT_EDIT',spec.generator?'Edit '+spec.generator.name+' to change the generated vertices':'Edit the regular expression that generates this state')
  if(edit.op==='rename'){
   if(!['node','site'].includes(object.kind)||!name.test(edit.id??''))fail('INTENT_EDIT','Expected a node or site and a valid new ID');

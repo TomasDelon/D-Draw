@@ -8,6 +8,16 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 
 | IDs | Reproduction and scope |
 |---|---|
+| 014 | sdk/test-intent-network.cjs checks persistent named edge and explicit bond targets through reordering, edits and linked views. Legacy positional bond aliases still depend on source order. |
+| 015 | checks/apex-update.cjs counts DOM changes during one pointer move. Both incident members and both reactions update once, with the fixed member unchanged and reactions checked against equilibrium. |
+| 017 | sdk/test-audit-drawing.cjs checks validity records for empty, tangent, multiple, coincident and uncertain results. Only reported solver states can be classified. |
+| 025, 051 | sdk/test-depth-runs.cjs checks dense and foreshortened shafts and mixed force units. checks/vector-playback.cjs checks the entire arrow during script-free playback at two widths. |
+| 041, 043, 044 | checks/handle-contract.cjs checks the independent polar controls, hover isolation, derived point rejection, keyboard, reset and four touch limits after zoom in Chromium at 365 and 800 pixels. Device coverage is emulated. |
+| 046, 071, 073 | checks/mesh-orbit.cjs checks 6,145 curve points, 16 faces and a coincident vertex throughout rotation. sdk/test-projection-quality.cjs checks 48 turns and sag at fit scale. Refinement is bounded to depth 12 and 16,384 points. This test covers curve sampling and fixed mesh detail. |
+| 074 | checks/mesh-crossing.cjs compares visible colors on opposite sides of two intersecting curved graphs in split mode, with both camera directions, two themes and opacities 1 and 0.62. |
+| 075 | sdk/test-depth-runs.cjs checks dash offsets at five angles and groups matching phases. Contact went from 59 rear intersection paths to 18. Its interactive SVG measured 86,667 characters against 93,350 before grouping and 82,642 before the new visibility and control changes. checks/critical-geometry.cjs checks point visibility and opacity from both sides. |
+| 076, 077 | checks/critical-geometry.cjs checks caps, empty cuts, tangent and two-ring cuts at two scales and 50 rendered saddle levels across two themes. |
+| 078 | checks/critical-geometry.cjs checks 8,640 faces including closed sweep seams. checks/tube-depth100.cjs independently checks the nearest face in static and live SVG at three camera angles. Of 1,069 pixel comparisons including the original regression, two had a channel difference above 20 (maximum 27). The geometric order passed at all sampled crossings. |
 | 008 | [Compiler exceptions](COMPILER-EXCEPTIONS.md) inventories both named proofs, the specialized locus and 69 historical keys. checks/compiler-exceptions.cjs verifies the catalog and replacement source index. |
 | 001, 004, 011–013, 052, 203, 211 | sdk/test-connected.cjs checks separated component paths in both orientations, signed 9 mA, truss positions, reaction sums, singular recovery, ground and multiple sources. checks/connected.cjs exercises the moving joint and divider in Chromium. |
 | 002, 003, 006, 191–193 | sdk/test-graph-layouts.cjs checks circle clearance at 16 and 64 nodes. sdk/test-molecule.cjs and sdk/test-domain-extensions.cjs check symbols, placeholders, explicit charge, isotope tags, valence warnings, trees, a distant branch and the extreme spacing diagnostic. Science studies 29–35 expose the edited cases. Chemistry diagnostics are conservative. |
@@ -77,6 +87,15 @@ export DDRAW_SDK="$PWD/output/dd/release/package"
  node checks/automata-browser.cjs
  node checks/languages-browser.cjs
  node checks/branches-browser.cjs
+ mkdir -p output/dd/prior-paint
+ git archive 138d3bf sdk | tar xf - -C output/dd/prior-paint
+ node checks/previous-paint.cjs "$PWD/output/dd/prior-paint/sdk"
+ for name in handle-contract apex-update vector-playback mesh-orbit
+ do node "checks/$name.cjs"
+ done
+ node checks/critical-geometry.cjs >output/dd/critical15.log
+ (cd sdk && npm run test:depth && node test-tube-orbit.cjs) >output/dd/depth15.log 2>&1
+ (node checks/mesh-crossing.cjs && node checks/tube-depth100.cjs "$DDRAW_SDK") >output/dd/tube-order.log 2>&1
  node checks/independent-controls.cjs
  node checks/networks.cjs
  node checks/domain-coverage.cjs

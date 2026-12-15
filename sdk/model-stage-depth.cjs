@@ -39,10 +39,11 @@ module.exports=function stageDepth(render,visibility,meshDepth,paint){
      }
      if(tag==='path'&&layer.lines.length&&attrs.fill==='none'&&!attrs['data-depth']){
       const paths=visible.paths(layer.lines,data.hosts?.[name])
-      for(const side of ['rear','front'])if(paths[side]){
-       const style=side==='rear'?{'stroke-opacity':.36,'stroke-dasharray':'4 4'}:{}
-       result.push({tag,attrs:{'data-object':name,'data-depth':side,...attrs,d:paths[side],'pointer-events':'none',...style}})
+      for(const run of paths.runs){
+       result.push({tag,attrs:{'data-object':name,'data-depth':'rear',...attrs,d:run.d,'pointer-events':'none',
+        'stroke-opacity':.36,'stroke-dasharray':'4 4','stroke-dashoffset':run.offset}})
       }
+      if(paths.front)result.push({tag,attrs:{'data-object':name,'data-depth':'front',...attrs,d:paths.front,'pointer-events':'none'}})
       continue
      }
      let point

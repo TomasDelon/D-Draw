@@ -79,6 +79,10 @@ function reviseRevision(previous,operations,session){
 function reproduce(source,parent,id){
  const result=compile(source,parent);
  if(result.manifest.revisionId!==id&&(['model','circuit'].includes(result.manifest.artifact.id)||typeof source.input==='string'&&source.input.trimStart().startsWith('graph('))){
+  if(result.manifest.artifact.id==='model'){
+   const targets=compile(source,parent,{generateDiagram:require('./generation.cjs').previousTargets});
+   if(targets.manifest.revisionId===id)return targets;
+  }
   const spatial=compile(source,parent,{generateDiagram:require('./generation.cjs').previousSpatial});
   if(spatial.manifest.revisionId===id)return spatial;
   if(/\bintersect\s*\(/.test(source.input)){

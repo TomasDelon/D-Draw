@@ -9,7 +9,7 @@ function auditDrawing(input, options = {}) {
   if (options.loop !== undefined && typeof options.loop !== 'boolean') throw new TypeError('loop must be a boolean')
   let sampler
   const { compileSampler, auditModel } = require('./index.cjs')
-  const warnings = [], samples = [], seen = new Set()
+  const validity = [], warnings = [], samples = [], seen = new Set()
   const metrics = { requestedSamples: phases.length, sampled: 0, failedSamples: 0, maxSvgBytes: 0, holes: 0, maxMotion: 0 }
   function warn(code, suggestion, extra = {}) {
     const key = JSON.stringify([code, extra.phase, extra.ids, extra.path])
@@ -58,11 +58,23 @@ function auditDrawing(input, options = {}) {
     if (/<(?:image|script|use)\b[^>]*(?:href|src)\s*=\s*["']\s*(?:https?:|\/\/|file:)/i.test(sample.svg)) warn('external-resource', 'Embed or remove external resources for portable output.', { phase })
     for (const issue of auditModel(sample.svg)) warn(issue.code, issue.suggestion, { phase, ids: issue.ids })
     inspect(sample.observations, phase)
+    const o = sample.observations
+    if (o.topologyUncertain) {
+      validity.push({phase, state:'uncertain'})
+      warn('uncertain-topology', 'Refine the domain or check small and singular components independently.', {phase})
+    } else if (Number.isInteger(o.openComponents) && Number.isInteger(o.closedComponents)) {
+      const n = o.openComponents + o.closedComponents
+      validity.push({phase, state:n > 1 ? 'multiple' : n ? 'single trace' : 'no traces'})
+    } else if (o.type === 'point' && o.radius === 0) validity.push({phase, state:'tangent'})
+    else if (o.type === 'empty') validity.push({phase, state:'empty'})
     const holes = sample.observations.holes
     if (Array.isArray(holes) && holes.length) { metrics.holes += holes.length; warn('geometry-gaps', 'Inspect the reported holes and decide whether the gaps are intended.', { phase, count: holes.length }) }
     const points = pointMap(sample.observations.points)
     const objects = Object.entries(sample.observations.objects || {})
     for (const [id, object] of objects) {
+      const state = object?.contact === 'tangent' ? 'tangent' : object?.type === 'pair' ? 'multiple'
+        : ['empty','coincident'].includes(object?.type) ? object.type : null
+      if (state) validity.push({phase, id, state})
       if (object?.points?.length === 1 && Array.isArray(object.points[0]) && object.points[0].every(Number.isFinite))
         points.set('object.' + id, object.points[0])
     }
@@ -81,6 +93,6 @@ function auditDrawing(input, options = {}) {
       else { const delta = distance(start.points, end.points); metrics.seamDistance = delta; if (delta > (options.seamTolerance ?? 1e-3)) warn('animation-seam', 'Align the first and last animation frames.', { distance: delta }) }
     }
   }
-  return { ok: warnings.length === 0, warnings, metrics }
+  return { ok: warnings.length === 0, warnings, metrics, validity }
 }
 module.exports = { auditDrawing }

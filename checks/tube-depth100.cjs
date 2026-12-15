@@ -46,6 +46,8 @@ function crossings(a,b){
    assert.ok(probes.length>10);
    await load(a,b,'static-svg');
    const expected=await page.screenshot();
+   const still=await page.evaluate(()=>[...document.querySelectorAll('path[d]')].flatMap(p=>p.getAttribute('d').split('M').slice(1).map(d=>d.match(/-?[0-9.]+/g).map(x=>Math.round(x*1000)).join(' '))));
+   const staticRanks=new Map(still.map((key,i)=>[key,i]));
    await load(-40,58,'interactive-svg');
    await page.mouse.move(260,150);await page.mouse.down();await page.mouse.move(260+dx,150+dy);await page.mouse.up();
    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
@@ -53,6 +55,8 @@ function crossings(a,b){
    const order=await page.evaluate(()=>[...document.querySelectorAll('[data-original] path[d]')].flatMap(p=>p.getAttribute('d').split('M').slice(1).map(d=>d.match(/-?\d+/g).join(' '))));
    const ranks=new Map(order.map((key,i)=>[key,i]));
    for(const [,hits] of probes){
+    assert.ok(hits.every(key=>staticRanks.has(key)));
+    assert.ok(hits.slice(1).every(key=>staticRanks.get(key)<staticRanks.get(hits[0])),'closest overlapping quad must paint last in static SVG');
     assert.ok(hits.every(key=>ranks.has(key)));
     assert.ok(hits.slice(1).every(key=>ranks.get(key)<ranks.get(hits[0])),'closest overlapping quad must paint last');
    }

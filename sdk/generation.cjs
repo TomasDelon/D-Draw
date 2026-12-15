@@ -165,6 +165,7 @@ Object.defineProperty(module.exports,'previousCanvas',{value:(input,options)=>ge
 
 Object.defineProperty(module.exports,'previousPlayback',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'playback')});
 
+Object.defineProperty(module.exports,'previousTargets',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'targets')});
 Object.defineProperty(module.exports,'previousSpatial',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'spatial')});
 Object.defineProperty(module.exports,'previousSampled',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'sampled')});
 Object.defineProperty(module.exports,'previousFrontier',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'frontier')});

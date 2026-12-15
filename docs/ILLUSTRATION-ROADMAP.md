@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 125 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 125 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 141 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 109 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -67,10 +67,10 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-011** Share named points across families. A force originates at a truss joint without repeated coordinates.
 - [x] **DD-012** Expose scalar results as inputs. A voltage probe feeds a plot without copying a number.
 - [x] **DD-013** Share directed vectors. A reaction and a geometric arrow use the same endpoint.
-- [ ] **DD-014** Preserve source identity. Reordering declarations keeps surviving selectable objects identifiable.
-- [ ] **DD-015** Track dependencies. Moving an apex updates incident bars and reactions once.
+- [x] **DD-014** Preserve source identity. Reordering declarations keeps surviving selectable objects identifiable.
+- [x] **DD-015** Track dependencies. Moving an apex updates incident bars and reactions once.
 - [x] **DD-016** Separate physical objects from projected marks. Rerouting a wire leaves electrical nodes unchanged.
-- [ ] **DD-017** Represent validity explicitly. Empty, tangent, multiple and uncertain solutions remain distinguishable.
+- [x] **DD-017** Represent validity explicitly. Empty, tangent, multiple and uncertain solutions remain distinguishable.
 - [x] **DD-018** Check dimensions. Reject adding a length and a duration while accepting cm plus m.
 - [ ] **DD-019** Centralize family selection. Adding a plot cannot silently switch the surrounding parser.
 - [x] **DD-020** Retain old readers. Rebuild pinned legacy sources byte for byte or offer a named migration.
@@ -81,7 +81,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [ ] **DD-022** Normalize strokes by intended display size. Fine guides survive 365 px placement and print.
 - [ ] **DD-023** Unify mathematical typography. Match italic variables, upright units and upright chemical symbols.
 - [ ] **DD-024** Align scripts, fractions and operators. Check baseline consistency for x^2, H2O and a charged ion.
-- [ ] **DD-025** Standardize arrowheads. Preserve a visible shaft on short, dense and foreshortened vectors.
+- [x] **DD-025** Standardize arrowheads. Preserve a visible shaft on short, dense and foreshortened vectors.
 - [ ] **DD-026** Make marker meanings unambiguous. Active, selected, accepting and draggable states stay distinct.
 - [ ] **DD-027** Restore quiet defaults. No unsolicited legends, long labels, values, controls or decoration.
 - [ ] **DD-028** Select material by purpose. Compare a solid exterior with a transparent section of the same object.
@@ -103,12 +103,12 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 ## 041 · Interaction, motion and editing (P0)
 
-- [ ] **DD-041** Declare independent controls. Derived points stay fixed unless an inverse rule exists.
+- [x] **DD-041** Declare independent controls. Derived points stay fixed unless an inverse rule exists.
 - [x] **DD-042** Support multiple bounded drivers. Change angle and length independently without breaking dependencies.
-- [ ] **DD-043** Explain permitted motion visually. Hover reveals handles subtly and dragging isolates one active handle.
-- [ ] **DD-044** Use meaningful drag domains. Reach every valid extremum and reject forbidden positions.
+- [x] **DD-043** Explain permitted motion visually. Hover reveals handles subtly and dragging isolates one active handle.
+- [x] **DD-044** Use meaningful drag domains. Reach every valid extremum and reject forbidden positions.
 - [ ] **DD-045** Unify camera gestures. Check bounded zoom, pan and background double-click fit in every interactive family.
-- [ ] **DD-046** Preserve full detail while dragging. No tessellation or resolution change on press, movement or release.
+- [x] **DD-046** Preserve full detail while dragging. No tessellation or resolution change on press, movement or release.
 - [ ] **DD-047** Share one timeline. Compare direct samples, scrubbing and playback at the same declared times.
 - [ ] **DD-048** Choose an honest loop. Use a continuous cycle, reversible return or explicit hold for nonclosing motion.
 - [x] **DD-049** Expose structured inspection. All eight network studies list objects, dependencies and editable properties.
@@ -116,7 +116,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 ## 051 · Scientific and visual verification (P0)
 
-- [ ] **DD-051** Check the displayed result against the solver. Verify rendered arrow direction, endpoints and units.
+- [x] **DD-051** Check the displayed result against the solver. Verify rendered arrow direction, endpoints and units.
 - [x] **DD-052** Check topology from drawing geometry. Detect the superposed battery and resistor automatically.
 - [ ] **DD-053** Test physical invariants. Check balance, conservation and dimensional consistency across sampled states.
 - [ ] **DD-054** Test discontinuities. Never bridge known poles, cuts, missing samples or excluded boundaries.
@@ -142,14 +142,14 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 ## 071 · Spatial geometry and rendering (P1)
 
-- [ ] **DD-071** Unify camera coordinates. A model point and a mesh vertex coincide through a full rotation.
+- [x] **DD-071** Unify camera coordinates. A model point and a mesh vertex coincide through a full rotation.
 - [ ] **DD-072** Support orthographic and perspective views. Check parallel lines and near-plane clipping of traces.
-- [ ] **DD-073** Choose mesh density by projected error. Smooth a tight spiral without changing detail during drag.
-- [ ] **DD-074** Resolve intersecting surfaces. Compare opaque and translucent layers under viewpoint reversal.
-- [ ] **DD-075** Classify hidden paths and points. Split at silhouettes with continuous dash phase.
-- [ ] **DD-076** Compute geometric cuts. Distinguish caps, empty slices, tangencies and multiple components.
-- [ ] **DD-077** Handle topology changes. Reconnect contours at a saddle without drawing a false bridge.
-- [ ] **DD-078** Improve tubes and sweeps. Closed curves retain continuous frames and crossing order.
+- [x] **DD-073** Choose mesh density by projected error. Smooth a tight spiral without changing detail during drag.
+- [x] **DD-074** Resolve intersecting surfaces. Compare opaque and translucent layers under viewpoint reversal.
+- [x] **DD-075** Classify hidden paths and points. Split at silhouettes with continuous dash phase.
+- [x] **DD-076** Compute geometric cuts. Distinguish caps, empty slices, tangencies and multiple components.
+- [x] **DD-077** Handle topology changes. Reconnect contours at a saddle without drawing a false bridge.
+- [x] **DD-078** Improve tubes and sweeps. Closed curves retain continuous frames and crossing order.
 - [ ] **DD-079** Support exploded and sectional views. Preserve axes and alignment through separation.
 - [ ] **DD-080** Benchmark a heavier renderer only if necessary. Compare an identical scene, quality and offline fallback before adoption.
 

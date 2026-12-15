@@ -44,3 +44,17 @@ test('a tightly wound mathematical curve is refined without changing a polygon',
  }
  assert.equal(paths('model();A=dot(0,0);B=dot(1,1);L=segment(A,B);show(L);label(L,b)',0,'data-object="L"')[0].split('L').length,2)
 })
+test('two full turns per sampling interval cannot collapse to a radial line',()=>{
+ const source='model();box(-2,2,-2,2,-1,1,4);C=curve((1+t/2000)*cos(t),(1+t/2000)*sin(t),0,0,96*pi);show(C);orbitCamera(0,360,90)'
+ const [path]=paths(source,0,'data-object="C"')
+ const points=path.slice(1).split('L').map(coords)
+ let angle=0,maxSag=0
+ for(let i=1;i<points.length;i++){
+  const [x,y]=points[i-1],[u,v]=points[i]
+  const r=Math.hypot(x-320,y-190),s=Math.hypot(u-320,v-190)
+  angle+=Math.atan2((y-190)*(u-320)-(x-320)*(v-190),(x-320)*(u-320)+(y-190)*(v-190))
+  maxSag=Math.max(maxSag,(r+s)/2-Math.hypot((x+u)/2-320,(y+v)/2-190))
+ }
+ assert.ok(Math.abs(angle/Math.PI/2-48)<.01,'winding '+angle/(2*Math.PI))
+ assert.ok(maxSag<.35,'sag '+maxSag)
+})

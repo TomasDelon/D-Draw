@@ -131,8 +131,17 @@ function live(model,compile,expr,data,project,targets,markup){
   e.preventDefault()
  })
 }
-function script(model,data,project,markup){
+function focusCue(){
+ const root=document.currentScript.ownerSVGElement
+ root.addEventListener('pointerdown',e=>{
+  if(!root.hasAttribute('data-drag')||!e.target.hasAttribute('data-control'))return
+  root.querySelector('[data-active-control]')?.removeAttribute('data-active-control')
+  e.target.setAttribute('data-active-control','')
+ })
+}
+function script(model,data,project,markup,active){
  const json=v=>JSON.stringify(v).replaceAll('<','\\u003c')
- return '<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+live+')('+[json(model),compile,'('+require('./lab-api.cjs')+')().expr',json(data),project,targets,markup].join(',')+');]]></script>'
+ const cue=active?'svg[data-drag] [data-active-control]{fill-opacity:.18}':''
+ return '<style>'+cue+'svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+live+')('+[json(model),compile,'('+require('./lab-api.cjs')+')().expr',json(data),project,targets,markup].join(',')+');'+(active?'('+focusCue+')();':'')+']]></script>'
 }
 module.exports={plan,fit,targets,script}

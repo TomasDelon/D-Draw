@@ -35,7 +35,7 @@ function objects(source,spec){
  }
  for(const bond of spec.bonds||[]){
   const existing=out.find(o=>o.kind==='bond'&&o.parents.includes(bond.a)&&o.parents.includes(bond.b))
-  if(existing)existing.bondId=bond.id
+  if(existing){existing.ordinal=existing.id;existing.bondId=bond.id;existing.id='bond:'+bond.id}
   else out.push({id:'bond:'+bond.id,kind:'bond',role:'bond',parents:[bond.a,bond.b],generated:true,order:bond.order})
  }
  return out;

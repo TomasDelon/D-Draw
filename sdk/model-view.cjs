@@ -34,6 +34,11 @@ function projectCurrent({layers,center,scale,colors,motion,phase,tracks,hosts},{
    const back=points.reduce((v,[x,y],i)=>{const q=points[(i+1)%points.length];return v+x*q[1]-y*q[0]},0)<0
    faces.push({z,back,d:d(points)+'Z',color:paint?.[j]??color,opaque:!!paint,shade})
   }
+  // A vector is one mark. Reveal its shaft and head together, including
+  // any occluded stretches. Tracing the shaft alone leaves a floating tip.
+  const fadeVector=arrow&&!tracks&&(motion||phase!==undefined)
+  const amount=phase===undefined||tracks?1:Math.max(0,Math.min(1,phase/.7,(1-phase)/.15))
+  if(fadeVector)paths.push('<g opacity="'+amount+'">'+(motion?'<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.7;.85;1" dur="6s" repeatCount="indefinite"/>':''))
   if(lines.length){
    const path=lines.filter(l=>l.length>1).map(l=>d(l.map(pos))).join('')
    if(motion&&frames){
@@ -41,12 +46,12 @@ function projectCurrent({layers,center,scale,colors,motion,phase,tracks,hosts},{
     const values=keys.map(lines=>lines.map(l=>d(l.map(pos))).join('')).join(';')
     paths.push('<path fill="none" stroke="'+color+'" stroke-width="1.6" d="'+path+'"><animate attributeName="d" values="'+values+'" dur="6s" repeatCount="indefinite"/></path>')
    }else{
-    const reveal=motion&&!tracks,amount=phase===undefined||tracks?1:Math.max(0,Math.min(1,phase/.7,(1-phase)/.15))
-    const sample=amount===1?'':' pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="'+(1-amount)+'"'
+    const reveal=motion&&!tracks&&!arrow
+    const sample=arrow?' stroke-linecap="butt"':amount===1?'':' pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="'+(1-amount)+'"'
     const split=visible?.paths(lines,hosts?.[name])
     if(split?.rear){
      const fade=reveal?'<animate attributeName="stroke-opacity" values="0;.36;.36;0" keyTimes="0;.7;.85;1" dur="6s" repeatCount="indefinite"/>':''
-     paths.push('<path data-object="'+name+'" data-depth="rear" fill="none" stroke="'+color+'" stroke-width="'+(lines.length>6?1.35:2.1)+'" stroke-opacity="'+.36*amount+'" stroke-dasharray="4 4" d="'+split.rear+'">'+fade+'</path>')
+     for(const run of split.runs)paths.push('<path data-object="'+name+'" data-depth="rear" fill="none" stroke="'+color+'" stroke-width="'+(lines.length>6?1.35:2.1)+'" stroke-opacity="'+.36*(arrow?1:amount)+'" stroke-dasharray="4 4" stroke-dashoffset="'+run.offset+'" d="'+run.d+'">'+fade+'</path>')
     }
     if(!split||split.front)paths.push('<path '+(visible?'data-object="'+name+'" data-depth="front" ':'')+'fill="none" stroke="'+color+'" stroke-width="'+(lines.length>6?1.35:2.1)+'" d="'+(split?split.front:path)+'"'+sample+(reveal?' pathLength="1" stroke-dasharray="1 1"><animate attributeName="stroke-dashoffset" values="1;0;0;1" keyTimes="0;.7;.85;1" dur="6s" repeatCount="indefinite"/></path>':'/>'))
    }
@@ -59,6 +64,7 @@ function projectCurrent({layers,center,scale,colors,motion,phase,tracks,hosts},{
     paths.push('<path'+cue(name,line[1])+' fill="'+color+'" d="'+d([[u,v],[u-h*dx+.42*h*dy,v-h*dy-.42*h*dx],[u-h*dx-.42*h*dy,v-h*dy+.42*h*dx]])+'Z"/>')
    }
   }
+  if(fadeVector)paths.push('</g>')
   for(const p of dots){
    const [x,y]=pos(p)
    if(graph)paths.push('<circle data-point="'+name+'" cx="'+x+'" cy="'+y+'" r="13" fill="transparent" style="cursor:grab"/>')
@@ -75,11 +81,13 @@ function projectCurrent({layers,center,scale,colors,motion,phase,tracks,hosts},{
  return groups.map(g=>'<path stroke="'+g.color+'" stroke-width=".55" stroke-opacity="'+(g.shade ? .04 : .46)+'"  fill="'+g.color+'" fill-opacity="'+(g.opaque?1:g.shade ? .08+g.shade*.044 : .17)+'"  d="'+g.paths.join('')+'"/>').join('')+paths.join('')
 }
 module.exports=function renderer({layers,objects,short},design,previous){
+ const prior=previous==='targets'&&require('./prior-model-depth.cjs')
+ if(prior)previous=false
  const split=!previous&&layers.some(l=>!l.flat)&&layers.some(l=>l.faces.length)&&layers.some(l=>l.lines.length||l.dots.length)
- const visibility=split&&require('./model-visibility.cjs'),depth=split&&require('./model-depth.cjs')
- const multiArrow=!previous&&layers.some(l=>l.arrow&&l.lines.length>1)
- const project=previous===true?require('./model-view-project-v1.cjs'):(split||multiArrow)?projectCurrent:require('./model-view-project-v2.cjs')
- if(previous!==true)layers=layers.map(layer=>({...layer,lines:layer.lines.map(require('./model-curves.cjs').refine)}))
+ const visibility=split&&(prior.visibility||require('./model-visibility.cjs')),depth=split&&require('./model-depth.cjs')
+ const vectors=!previous&&layers.some(l=>l.arrow&&(!prior||l.lines.length>1))
+ const project=previous===true?require('./model-view-project-v1.cjs'):(split||vectors)?(prior.view||projectCurrent):require('./model-view-project-v2.cjs')
+ if(previous!==true)layers=layers.map(layer=>({...layer,lines:layer.lines.map(require('./model-curves.cjs')[prior||previous?'prior':'refine'])}))
  // Remove runtime-dependent low bits of sampled derivatives from the display
  // geometry before fitting the camera. Keep observations at full precision.
  if(short)layers=JSON.parse(JSON.stringify(layers,(_,v)=>typeof v==='number'&&Number.isFinite(v)?+v.toPrecision(9):v))

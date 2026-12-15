@@ -43,19 +43,35 @@ module.exports=function visibility(depth,meshes,balls,project){
   return intervals(q,q,true,host,p,p).length>0
  }
  function paths(lines,host){
-  const d={front:'',rear:''}
+  const d={front:'',rear:'',runs:[]}, phases=new Map()
   for(const line of lines){
-   let last,key,a,prior
+   let last,key,a,prior,run,distance=0
    for(const p of line){
     const b=project(p)
     if(a){
+     const length=Math.hypot(b[0]-a[0],b[1]-a[1])
      const spans=intervals(a,b,line.length>2,host,prior,p)
      const xy=t=>+(a[0]+t*(b[0]-a[0])).toFixed(2)+' '+(+(a[1]+t*(b[1]-a[1])).toFixed(2))
      function emit(side,l,r){
       if(r-l<1e-8)return
       const start=xy(l),end=xy(r)
       if(start===end)return
-      d[side]+=(key===side&&last===start?'':'M'+start)+'L'+end
+      const join=key===side&&last===start
+      const segment=(join?'':'M'+start)+'L'+end
+      d[side]+=segment
+      if(side==='rear'){
+       // SVG restarts dash phase at each subpath.
+       if(!join){
+        const offset=+((distance+l*length)%8).toFixed(3)
+        run=phases.get(offset)
+        if(!run){
+         run={offset,d:''}
+         phases.set(offset,run)
+         d.runs.push(run)
+        }
+       }
+       run.d+=segment
+      }
       last=end;key=side
      }
      let end=0
@@ -65,6 +81,7 @@ module.exports=function visibility(depth,meshes,balls,project){
       end=Math.max(end,r)
      }
      emit('front',end,1)
+     distance+=length
     }
     a=b;prior=p
    }

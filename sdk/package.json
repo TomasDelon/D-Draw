@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test:networks": "node --test test-methods.cjs test-statistics.cjs test-oriented-fields.cjs test-numerical-studies.cjs test-branches.cjs test-finite-relations.cjs test-languages.cjs test-discrete.cjs test-timeline.cjs test-automata.cjs test-graph-clearance.cjs test-physical-models.cjs test-beam.cjs test-coordinate-geometry.cjs test-model-algebra.cjs test-outlines.cjs test-inset.cjs test-response.cjs test-model-complexes.cjs test-model-logic.cjs test-kinematics.cjs test-domain-extensions.cjs test-graph-execution.cjs test-graph-layouts.cjs test-graph-table.cjs test-molecule.cjs test-intent-network.cjs test-networks.cjs test-connected.cjs",
+    "test:networks": "node --test test-depth-runs.cjs test-methods.cjs test-statistics.cjs test-oriented-fields.cjs test-numerical-studies.cjs test-branches.cjs test-finite-relations.cjs test-languages.cjs test-discrete.cjs test-timeline.cjs test-automata.cjs test-graph-clearance.cjs test-physical-models.cjs test-beam.cjs test-coordinate-geometry.cjs test-model-algebra.cjs test-outlines.cjs test-inset.cjs test-response.cjs test-model-complexes.cjs test-model-logic.cjs test-kinematics.cjs test-domain-extensions.cjs test-graph-execution.cjs test-graph-layouts.cjs test-graph-table.cjs test-molecule.cjs test-intent-network.cjs test-networks.cjs test-connected.cjs",
     "test": "npm run test:networks && node test-object-depth.cjs && node test-lab.cjs && node test-lab-local.cjs && node test-lab-level.cjs && node test-lab-map.cjs && node test-lab-physics.cjs && node test-section.cjs && node test-orbit.cjs && node test-constraints.cjs && node test-equation-objects.cjs && node test-equation-objects-patterns.cjs && node test-equations.cjs && node test-originals.cjs && node test-gallery-sphere.cjs && node test-cut.cjs && node test-short.cjs && node test-compiler.cjs",
     "test:diagnostics": "node test-diagnostics.cjs",
     "test:autonomy": "node benchmarks/ai-autonomy/test.cjs",
@@ -24,7 +24,7 @@
     "test:alpha17": "node test-alpha17.cjs && python3 test-alpha17-browser.py && python3 test-compatible-browser.py && node benchmarks/varignon/test.cjs",
     "build:index": "node scripts/build-index.cjs",
     "test:infrastructure": "node test-revision.cjs && node test-components.cjs && node test-hybrid.cjs && node test-incremental.cjs && node test-composition.cjs",
-    "test:depth": "node test-object-depth.cjs && node test-glass-depth.cjs && node ../checks/depth-equivalence.cjs && node ../checks/spatial-depth150.cjs && node ../checks/projection-quality.cjs && node ../checks/object-depth.cjs && node ../checks/mesh-crossing.cjs",
+    "test:depth": "node test-depth-runs.cjs && node ../checks/vector-playback.cjs && node ../checks/mesh-orbit.cjs && node test-object-depth.cjs && node test-glass-depth.cjs && node ../checks/depth-equivalence.cjs && node ../checks/spatial-depth150.cjs && node ../checks/projection-quality.cjs && node ../checks/object-depth.cjs && node ../checks/mesh-crossing.cjs",
     "test:composition-browser": "node test-components-browser.mjs && node test-hybrid-browser.mjs",
     "test:revision": "node test-revision.cjs",
     "test:core": "npm run test:drawings && node test-cut.cjs && node test-short.cjs && node test-compiler.cjs && node test-portable.cjs && node test-inline.cjs && node test-dual.cjs && node test-alpha17.cjs && node test-engine.cjs && npm run test:infrastructure && node test-package.cjs",
