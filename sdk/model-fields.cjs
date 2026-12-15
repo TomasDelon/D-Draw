@@ -3,6 +3,10 @@ module.exports=function(op,a,{number,get,resolution,bounds}){
  const count=n=>{if(a.length!==n)throw TypeError(op+' expects '+n+' arguments')}
  const finite=p=>{if(!p.every(Number.isFinite))throw RangeError('Undefined field or coordinate');return p}
  const compile=ss=>ss.map(s=>expr(s,['x','y','z']))
+ if(op==='lineIntegral'||op==='flux'){
+  count(5)
+  return integrate(compile(a.slice(1,4)),get(a[0]),op==='flux',number(a[4]))
+ }
  if(op==='divergence'||op==='curl'){
   count(6);const fs=compile(a.slice(0,3)),p=finite(a.slice(3).map(number)),h=1e-5*Math.max(1,...p.map(Math.abs))
   const d=fs.map(f=>p.map((_,j)=>{const u=p.slice(),v=p.slice();u[j]+=h;v[j]-=h;return (f(...u)-f(...v))/(2*h)}))
@@ -55,4 +59,45 @@ module.exports=function(op,a,{number,get,resolution,bounds}){
   lines.push([[x,y,z],[X,Y,Z]])
  }
  return {lines,arrow:true,parent:a[0]}
+}
+
+// Integrate along the same oriented edges or triangular facets that define
+// the displayed geometry. Sample only a few of their directions for arrows.
+function integrate(field,source,surface,orientation){
+ if(Math.abs(orientation)!==1)throw RangeError('Choose orientation 1 or -1')
+ const paths=surface?source.faces:source.lines
+ if(!paths?.length)throw TypeError(surface?'Expected a surface mesh':'Expected an ordered path')
+ const sub=(p,q)=>p.map((x,i)=>x-q[i])
+ const contributions=[],samples=[]
+ let span=0
+ function add(p,v){
+  const length=Math.hypot(...v)
+  if(!length)return
+  const value=orientation*v.reduce((s,x,i)=>s+x*field[i](...p),0)
+  if(!Number.isFinite(value))throw RangeError('Undefined field at quadrature point')
+  samples.push([p,v.map(x=>orientation*x/length)])
+  contributions.push(value)
+ }
+ for(const path of paths){
+  for(const p of path)span=Math.max(span,Math.hypot(...sub(p,path[0])))
+  if(surface){
+   for(let j=2;j<path.length;j++){
+    const [a,b,c]=[path[0],path[j-1],path[j]]
+    const [x,y,z]=sub(b,a),[u,v,w]=sub(c,a)
+    add(a.map((t,i)=>(t+b[i]+c[i])/3),[(y*w-z*v)/2,(z*u-x*w)/2,(x*v-y*u)/2])
+   }
+  }else for(let j=1;j<path.length;j++){
+   const a=path[j-1],b=path[j]
+   add(a.map((x,i)=>(x+b[i])/2),sub(b,a))
+  }
+ }
+ if(!samples.length)throw RangeError('Expected nondegenerate geometry')
+ const lines=[],count=Math.min(samples.length,surface?16:8)
+ for(let j=0;j<count;j++){
+  const [p,d]=samples[Math.floor(j*samples.length/count)]
+  lines.push([p,p.map((x,i)=>x+d[i]*span*(surface ? .85 : .1))])
+ }
+ const value=contributions.reduce((a,b)=>a+b,0)
+ if(!Number.isFinite(value))throw RangeError('Rescale the field')
+ return {flat:!!source.flat&&!surface,lines,arrow:true,value,orientation,contributions}
 }

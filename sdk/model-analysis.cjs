@@ -5,6 +5,27 @@ module.exports=function analysis(op,a,{number,get}){
  const val=s=>{const x=number(s);if(!Number.isFinite(x))throw RangeError('Expected finite number');return x}
  const integer=(s,min,max)=>{const n=val(s);if(!Number.isInteger(n)||n<min||n>max)throw RangeError('Expected integer from '+min+' to '+max);return n}
  const interval=(l,h)=>{l=val(l);h=val(h);if(!(h>l))throw RangeError('Expected increasing interval');return [l,h]}
+ if(op==='errorTrace'){
+  count(3)
+  const solution=get(a[0]),axis=['x','y','z'].indexOf(a[1]),reference=expr(a[2],['t'])
+  if(!solution.times||axis<0)throw TypeError('Use errorTrace(solution,x or y or z,reference)')
+  const line=solution.times.map((t,i)=>[t,solution.points[i][axis]-reference(t),0])
+  const maxAbs=Math.max(...line.map(p=>Math.abs(p[1])))
+  if(!Number.isFinite(maxAbs))throw RangeError('Undefined reference value')
+  return {flat:true,lines:[line],maxAbs}
+ }
+ if(op==='boundary'){
+  count(6)
+  const [lo,hi]=interval(a[1],a[2]),left=val(a[3]),right=val(a[4]),n=integer(a[5],2,2048)
+  const f=expr(a[0],['x']),h=(hi-lo)/n
+  // Solve the second difference with zero initial slope, then add a
+  // homogeneous linear solution to satisfy the right endpoint.
+  const v=[0,0]
+  for(let i=1;i<n;i++)v.push(2*v[i]-v[i-1]+h*h*f(lo+i*h))
+  const line=v.map((z,i)=>[i===n?hi:lo+i*h,i===n?right:left+z+(right-left-v[n])*i/n,0])
+  if(!Number.isFinite(v[n])||line.some(p=>!Number.isFinite(p[1])))throw RangeError('Undefined boundary forcing')
+  return {flat:true,lines:[line],step:h}
+ }
  if(op==='area'){
   if(a.length!==3&&a.length!==4)throw TypeError('Use area(plot,start,end[,side])')
   return require('./model-branches.cjs').area(get(a[0]),val(a[1]),val(a[2]),a[3]||'both')

@@ -1,7 +1,7 @@
 // Explicit finite differences with fixed initial boundary values.
 const api=require('./lab-api.cjs')('light');
 const LIMIT=1e12, MAX_STEPS=10000, MAX_WORK=5000000;
-function evolve(kind,expression,rate,time,radius,n){
+function evolve(kind,expression,rate,time,radius,n,requested){
  if(kind!=='heat'&&kind!=='wave')throw TypeError('Expected heat or wave');
  if(typeof expression!=='string'||!expression.trim()||expression.length>1024)throw TypeError('Expected an initial expression');
  if(typeof rate!=='number'||!Number.isFinite(rate)||rate<0||rate>LIMIT)throw RangeError('Expected a nonnegative finite rate within 1e12');
@@ -15,7 +15,12 @@ function evolve(kind,expression,rate,time,radius,n){
  let current=coords.map(x=>coords.map(y=>{const z=f(x,y);if(!Number.isFinite(z)||Math.abs(z)>LIMIT)throw RangeError('Initial value is non-finite or out of bounds');return z}));
  // Heat: rate*dt/dx² <= 1/4. Wave: rate*dt/dx <= 1/sqrt(2).
  const duration=kind==='heat'?4*rate*time/dx/dx:Math.SQRT2*rate*time/dx;
- const steps=rate===0||time===0?0:Math.max(1,Math.ceil(duration));
+ const minimum=rate===0||time===0?0:Math.max(1,Math.ceil(duration));
+ if(requested!==undefined&&(!Number.isInteger(requested)||requested<1))throw RangeError('Use a positive integer step count')
+ if(requested<minimum)throw RangeError('Unstable '+kind+' step. Use at least '+minimum+' steps')
+ const steps=minimum?(requested??minimum):0;
+ const limit=kind==='heat' ? .25 : Math.SQRT1_2
+ const stability={steps,minimum,limit,ratio:steps?duration/steps*limit:0,dx};
  if(!Number.isFinite(steps)||steps>MAX_STEPS||steps*n*n>MAX_WORK)throw RangeError('Evolution exceeds the stability or work limit');
  if(steps){
   const dt=time/steps;
@@ -34,6 +39,6 @@ function evolve(kind,expression,rate,time,radius,n){
    previous=current;current=next;
   }
  }
- return {points:coords.map((x,i)=>coords.map((y,j)=>[x,y,current[i][j]]))};
+ return {stability,points:coords.map((x,i)=>coords.map((y,j)=>[x,y,current[i][j]]))};
 }
 module.exports={evolve};

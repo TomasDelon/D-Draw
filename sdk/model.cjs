@@ -216,7 +216,11 @@ function parse(source,memo,sampled=false){
     const apply=p=>lift(A.map(row=>row.reduce((s,v,i)=>s+v*p[i],0)))
     return {flat:A.length===2,lines:o.lines?.map(l=>l.map(apply)),faces:o.faces?.map(l=>l.map(apply)),dots:o.dots,points:o.points?.map(apply)}
    }
-   case 'heat':case 'wave':count(5);return surface(require('./pde.cjs').evolve(op,a[0],...a.slice(1).map(number)).points)
+   case 'heat':case 'wave':{
+    if(a.length!==6)count(5)
+    const {points,stability}=require('./pde.cjs').evolve(op,a[0],...a.slice(1).map(number))
+    return {...surface(points),stability}
+   }
    case 'solid':count(1);return {field:expr(a[0],['x','y','z']),cost:1}
    case 'reflect':count(2);return require('./model-solids.cjs').reflect(get(a[0]),get(a[1]))
    case 'project':count(2);return require('./model-solids.cjs').projection(get(a[0]),get(a[1]))

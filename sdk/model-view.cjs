@@ -77,7 +77,8 @@ function projectCurrent({layers,center,scale,colors,motion,phase,tracks,hosts},{
 module.exports=function renderer({layers,objects,short},design,previous){
  const split=!previous&&layers.some(l=>!l.flat)&&layers.some(l=>l.faces.length)&&layers.some(l=>l.lines.length||l.dots.length)
  const visibility=split&&require('./model-visibility.cjs'),depth=split&&require('./model-depth.cjs')
- const project=previous===true?require('./model-view-project-v1.cjs'):split?projectCurrent:require('./model-view-project-v2.cjs')
+ const multiArrow=!previous&&layers.some(l=>l.arrow&&l.lines.length>1)
+ const project=previous===true?require('./model-view-project-v1.cjs'):(split||multiArrow)?projectCurrent:require('./model-view-project-v2.cjs')
  if(previous!==true)layers=layers.map(layer=>({...layer,lines:layer.lines.map(require('./model-curves.cjs').refine)}))
  // Remove runtime-dependent low bits of sampled derivatives from the display
  // geometry before fitting the camera. Keep observations at full precision.

@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 106 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 144 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 111 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 139 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -174,7 +174,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-094** Show integration and signed area. Split at roots and undefined intervals and retain orientation.
 - [x] **DD-095** Visualize convergence. Compare partial sums with a pointwise or uniform error measure.
 - [x] **DD-096** Link multivariable derivatives. Match gradient, tangent plane and directional section.
-- [ ] **DD-097** Support line and surface integrals. Reversing orientation changes the signed contribution.
+- [x] **DD-097** Support line and surface integrals. Reversing orientation changes the signed contribution.
 - [x] **DD-098** Map complex curves and grids. Preserve poles and principal branch cuts.
 - [x] **DD-099** Represent analytic continuation. A winding of square root exchanges sheets correctly.
 - [x] **DD-100** Draw residues and contours. Compare opposite contour orientations around a simple pole.
@@ -183,10 +183,10 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 - [ ] **DD-101** Link direction fields and solutions. A dragged seed changes only its own trajectory.
 - [x] **DD-102** Add equilibrium and stability marks. Verify classifications for a saddle, center and sink.
-- [ ] **DD-103** Show bifurcation diagrams. Separate attracting branches from transient samples.
-- [ ] **DD-104** Display numerical integration error. Compare step sizes with an analytic oscillator.
-- [ ] **DD-105** Support boundary-value studies. Check endpoint conditions and spatial convergence.
-- [ ] **DD-106** Visualize PDE evolution. Flag unstable discretization and show prescribed boundary conditions.
+- [x] **DD-103** Show bifurcation diagrams. Separate attracting branches from transient samples.
+- [x] **DD-104** Display numerical integration error. Compare step sizes with an analytic oscillator.
+- [x] **DD-105** Support boundary-value studies. Check endpoint conditions and spatial convergence.
+- [x] **DD-106** Visualize PDE evolution. Flag unstable discretization and show prescribed boundary conditions.
 - [ ] **DD-107** Show root-finding iterations. Handle zero derivative, divergence and bracket loss.
 - [ ] **DD-108** Expose interpolation and approximation. Compare spline and polynomial residuals at control sites.
 - [ ] **DD-109** Illustrate constrained optimization. Match feasible sets, active constraints and optima.
