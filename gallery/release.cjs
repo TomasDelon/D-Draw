@@ -1,4 +1,4 @@
-// Review draft. Point mass on a massless inextensible string, released from rest.
+// Point mass on a massless inextensible string, released from rest.
 const {renderMath}=require('../engine/src/mathjax.js')
 const glyphs=Object.entries({angle:'\\theta_0',pull:'\\vec T',weight:'m\\vec g'}).map(([id,tex])=>{
   const m=renderMath(tex)
@@ -39,9 +39,10 @@ function bind(svg,pose){
     if(next!==undefined){e.preventDefault();set(next)}
   }
 }
+function draw(glyphs,pose,bind){
 const initial=pose(37)
 const attrs=id=>'id="'+id+'" '+Object.entries(initial[id]).map(([k,v])=>k+'="'+v+'"').join(' ')
-const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none" stroke-linecap="round" stroke-linejoin="round" style="background:#101010">
+return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none" stroke-linecap="round" stroke-linejoin="round" style="background:#101010">
 <title>Pendulum at release</title>
 <desc>Drag the point mass along its circular path to choose the angle of release from rest. Weight and tension share a force scale.</desc>
 <defs>${glyphs}</defs>
@@ -63,7 +64,11 @@ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="n
 <use ${attrs('W')} href="#weight" y="58" color="#f3eee1"/>
 </g>
 <script><![CDATA[(${bind})(document.currentScript.ownerSVGElement,${pose})]]></script></svg>`
-module.exports={pose}
+}
+const svg=draw(glyphs,pose,bind)
+const source=`${pose}\n${bind}\n${draw}\nconst glyphs=${JSON.stringify(glyphs)}\nprocess.stdout.write(draw(glyphs,pose,bind))`
+module.exports=[{title:'Pendulum at release',source,svg}]
+module.exports.pose=pose
 if(require.main===module){
 const fs=require('node:fs')
 fs.writeFileSync('output/gallery/Release.svg',svg)

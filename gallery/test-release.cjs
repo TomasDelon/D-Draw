@@ -1,6 +1,6 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
-const {pose}=require('./release.prototype.cjs')
+const {pose}=require('./release.cjs')
 
 test('pendulum labels follow continuous anchors through vertical in either direction',()=>{
   for(const direction of [1,-1]){

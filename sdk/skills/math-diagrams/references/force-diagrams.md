@@ -12,3 +12,5 @@ Identify the body, instant and question. Keep assumptions in the editable source
 ## Approved example
 
 In the horizontal spring, the restoring force starts at the spring attachment, weight at the block center and the normal at the floor contact midpoint. The green dimension between the dashed equilibrium and current center projections measures separation. When the block crosses equilibrium the force reverses. At equilibrium the force and dimension disappear. The double arrow encodes magnitude alone.
+
+For the approved pendulum at release, the bob is a point mass. Tension and weight share its center. Only at release from rest does tension reduce to the radial component of weight. Keep the tension label on the same side in the string frame and the weight label fixed relative to gravity. Check the sweep through vertical in both directions.
