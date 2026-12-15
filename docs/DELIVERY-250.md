@@ -59,6 +59,10 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 207, 209, 210 | sdk/test-control-systems.cjs checks summing signs, singular feedback, signed aliases, discrete convolution with impulse and rectangular inputs, complex poles, a repeated real pole and separated decay rates. checks/control-browser.cjs compares visible labels and conjugate poles at two widths. State trajectories use a constant real two-by-two matrix. |
 | 215, 216 | checks/mechanism-motion.cjs checks the two slider branches at 193 positions each, gear clearance at sampled vertices, signed ratios and pulley tangency. It seeks 291 browser frames including between SMIL samples. The pitch circles impose ideal rolling. Sinusoidal teeth illustrate motion without modeling contact forces or machining tolerances. The mechanism sources are ordinary compositions in checks/fixtures/mechanisms. |
 | 047, 056 | checks/echo-profile.cjs compares projected positions to the public sampler at 97 backward seeks and live browser frames crossing six seconds. It checks both ray endpoints within 0.02 drawing units, the depth within 0.13 and the delay marker within 0.16. checks/vector-playback.cjs checks visibility through both seams. checks/label-motion.cjs bounds label offsets during camera motion and playback. |
+| 048 | checks/loop-default.cjs checks the visible frame index before and after the return for a derivative, a damped pendulum and a square-root continuation. Each returns through the same states by default. An explicit .once() holds the last frame. Reverse playback represents replay, not forward physical evolution. |
+| 054, 085 | checks/branch-geometry.cjs checks the printed paths on both sides of two removable holes and verifies each projected arm of two semicubical cusps in both themes. The lab, level, locus, map and data tests cover poles, missing observations, excluded intervals and branch cuts. Finite probes can miss other discontinuities. |
+| 058 | checks/offline-formats.cjs checks a radius against circular motion at the initial position in static and live SVG, then all 24 corresponding positions in script-free SVG and a decoded GIF. The tolerances at 320 pixels wide are 0.1 and 1.5 pixels respectively. |
+| 247 | checks/cost-limits.cjs rejects oversized expressions, patches and durations and compiles smaller replacements. For heat and wave systems the suggested minimum integration count succeeds, one fewer step fails and automatic stepping reproduces the repaired solution. |
 | 063, 066 | sdk/test-drafting.cjs and checks/drafting-browser.cjs cover shared points on the hinged parts and upright dimension text as local frames move. |
 | 065, 070, 229 | sdk/test-drafting.cjs checks bounded tiling, independent styling and rejection of unsupported local path commands. Artwork uses sampled absolute path coordinates. |
 | 067, 068, 217 | checks/drafting-browser.cjs compares section and projected edges with moving dimensions across 49 frames. Five raster comparisons check hatch coverage and spill with a one-unit tolerance. |
@@ -154,6 +158,10 @@ export DDRAW_SDK="$PWD/output/dd/release/package"
  node checks/drafting-browser.cjs
  node checks/engineering-browser.cjs
  node checks/echo-profile.cjs
+ node checks/loop-default.cjs
+ node checks/branch-geometry.cjs
+ node checks/cost-limits.cjs
+ node --test sdk/test-{lab,lab-locus,lab-map,lab-level,data-figure,finite-run}.cjs
  node checks/fields-light.cjs
  node checks/mechanics-browser.cjs
  node checks/label-motion.cjs

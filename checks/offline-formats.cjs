@@ -4,6 +4,27 @@ const {execFileSync}=require('node:child_process')
 const fs=require('node:fs'),path=require('node:path')
 const dir=path.resolve(process.env.DDRAW_SDK||'sdk'),sdk=require(dir)
 const source='O=(0,0);P=on(O,1,0);segment(O,P);spin(P);time(2)'
+function expected(i){
+ const a=2*Math.PI*i/24
+ return [160+310/7*Math.cos(a),91-310/7*Math.sin(a)]
+}
+function checkGif(output){
+ const data=execFileSync('ffmpeg',['-v','error','-i',output,'-pix_fmt','rgb24','-f','rawvideo','-'],{maxBuffer:6000000})
+ const pixels=320*180
+ assert.equal(data.length,pixels*24*3)
+ for(let i=0;i<24;i++){
+  const [x,y]=expected(i)
+  let n=0,sx=0,sy=0
+  for(let j=0;j<pixels;j++){
+   const k=3*(i*pixels+j)
+   if(data[k+2]-data[k]<70)continue
+   sx+=j%320+.5
+   sy+=Math.floor(j/320)+.5
+   n++
+  }
+  assert.ok(n>=3&&Math.hypot(sx/n-x,sy/n-y)<1.5,JSON.stringify({i,n,x,y,cx:sx/n,cy:sy/n}))
+ }
+}
 const out=fs.mkdtempSync(path.resolve('output/dd/formats-'))
 async function run(){
  const browser=await chromium.launch()
@@ -32,6 +53,18 @@ async function run(){
    }else{
     await page.goto('data:image/svg+xml;base64,'+Buffer.from(svg).toString('base64'))
     assert.ok(await page.locator('svg circle').count())
+    const centers=await page.evaluate(motion=>{
+     const root=document.documentElement,p=root.querySelectorAll('circle')[1]
+     if(motion)root.pauseAnimations()
+     return Array.from({length:motion?24:1},(_,i)=>{
+      if(motion)root.setCurrentTime(i/12)
+      return [p.cx.animVal.value/2,p.cy.animVal.value/2]
+     })
+    },format==='animated-svg')
+    centers.forEach(([x,y],i)=>{
+     const [a,b]=expected(i)
+     assert.ok(Math.hypot(x-a,y-b)<.1,JSON.stringify({format,i,x,y,a,b}))
+    })
     assert.equal(/<script\b/.test(svg),format==='interactive-svg')
     if(format==='animated-svg'){
      const changed=await page.evaluate(()=>{
@@ -59,6 +92,7 @@ async function run(){
   for(const format of ['gif','mp4']){
    const output=path.join(out,'spin.'+format)
    execFileSync(process.execPath,[path.join(dir,'generate-cli.cjs'),format,source,output,'320','12'])
+   if(format==='gif')checkGif(output)
    const frames=execFileSync('ffmpeg',['-v','error','-i',output,'-pix_fmt','rgb24','-f','framemd5','-'],{encoding:'utf8'}).split('\n').filter(l=>/^0,/.test(l))
    assert.equal(frames.length,24)
    const distinct=new Set(frames.map(l=>l.split(',').at(-1).trim())).size

@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 225 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 25 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 230 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 20 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -110,7 +110,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [ ] **DD-045** Unify camera gestures. Check bounded zoom, pan and background double-click fit in every interactive family.
 - [x] **DD-046** Preserve full detail while dragging. No tessellation or resolution change on press, movement or release.
 - [x] **DD-047** Share one timeline. Compare direct samples, scrubbing and playback at the same declared times.
-- [ ] **DD-048** Choose an honest loop. Use a continuous cycle, reversible return or explicit hold for nonclosing motion.
+- [x] **DD-048** Choose an honest loop. Use a continuous cycle, reversible return or explicit hold for nonclosing motion.
 - [x] **DD-049** Expose structured inspection. All eight network studies list objects, dependencies and editable properties.
 - [x] **DD-050** Make revisions local and reversible. Change one resistance, detect conflicts and recover the exact parent.
 
@@ -119,11 +119,11 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-051** Check the displayed result against the solver. Verify rendered arrow direction, endpoints and units.
 - [x] **DD-052** Check topology from drawing geometry. Detect the superposed battery and resistor automatically.
 - [x] **DD-053** Test physical invariants. Check balance, conservation and dimensional consistency across sampled states.
-- [ ] **DD-054** Test discontinuities. Never bridge known poles, cuts, missing samples or excluded boundaries.
+- [x] **DD-054** Test discontinuities. Never bridge known poles, cuts, missing samples or excluded boundaries.
 - [x] **DD-055** Check occlusion independently. Pixel-test crossings from front, back and grazing directions.
 - [x] **DD-056** Check animation seams. Detect a one-frame jump, hidden tail or detached label.
 - [ ] **DD-057** Test keyboard and touch. Reach, move and reset each supported control after zoom.
-- [ ] **DD-058** Compare output modes. Validate static SVG, live SVG, script-free SVG and decoded GIF where supported.
+- [x] **DD-058** Compare output modes. Validate static SVG, live SVG, script-free SVG and decoded GIF where supported.
 - [ ] **DD-059** Measure practical cost. Record cold compile, edit, drag p95, memory and compressed bytes per family.
 - [ ] **DD-060** Run an independent authoring trial. Terra Low and Luna Low solve unseen originals and edits with separate scoring.
 
@@ -159,7 +159,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-082** Support conic definitions. Recover the focus-directrix ratio at sampled points.
 - [x] **DD-083** Add inversion and projective constructions. Map a circle through the pole to a line with an explicit excluded point.
 - [x] **DD-084** Link polar, Cartesian and parametric views. A shared angle drives the unit circle and sine trace.
-- [ ] **DD-085** Generalize loci and envelopes. Show distinct branches at a cusp or tangent limit.
+- [x] **DD-085** Generalize loci and envelopes. Show distinct branches at a cusp or tangent limit.
 - [x] **DD-086** Expose basis and coordinate changes. Reconstruct the same vector in two oblique bases.
 - [x] **DD-087** Visualize linear maps and rank loss. A circle can collapse to a segment with inverse motion disabled.
 - [x] **DD-088** Link eigenvectors and eigenspaces. Handle repeated and complex eigenvalues without invented real axes.
@@ -369,7 +369,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [ ] **DD-244** Provide accessible descriptions. Expose state, relationships and controls without visible legends.
 - [ ] **DD-245** Respect reduced motion. Preserve a meaningful still and keyboard access when motion is suppressed.
 - [ ] **DD-246** Test assistive technology. Verify focus order and announcements on real host combinations.
-- [ ] **DD-247** Bound computational cost. Reject oversized expressions, meshes, timelines and unstable systems with remedies.
+- [x] **DD-247** Bound computational cost. Reject oversized expressions, meshes, timelines and unstable systems with remedies.
 - [x] **DD-248** Reuse unchanged work. Compare cold and incremental output byte for byte after edits.
 - [x] **DD-249** Keep compiled artifacts small. Measure duplicated scripts, paths and style declarations per figure.
 - [x] **DD-250** Make releases reproducible. Rebuild a clean package, recover older revisions and publish exact test evidence.
