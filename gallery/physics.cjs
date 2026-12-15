@@ -12,20 +12,33 @@ function renderPhysics(makeStudy) {
     const poly = (points) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${num(x)} ${num(y)}`).join('');
     const sample = (fn, start = 0, end = 1, count = 120) => poly(Array.from({ length: count + 1 }, (_, i) => fn(start + i * (end - start) / count)));
     const ticks = (start, end, step, fn) => Array.from({ length: Math.floor((end - start) / step) + 1 }, (_, i) => fn(start + step * i)).join('');
-    const mount = (x, y) => line(x - 24, y, x + 24, y, blue) + ticks(x - 24, x + 17, 7, (u) => line(u, y, u + 7, y - 8)) + circle(x, y, 4, blue, '#101010');
+    // A fixed surface has one contact edge and short strokes on the material side.
+    const support = (x, y, length, angle) => {
+      const count = Math.floor(length / 7);
+      const hatch = ticks(0, count - 1, 1, i => line(i*7+1, 0, i*7+6, -6, '#81909a', .9));
+      return '<g transform="translate('+x+' '+y+') rotate('+angle+')">'+hatch+line(0,0,length,0,white,1.65)+'</g>';
+    };
+    const mount = (x, y) => support(x-21,y-9,42,0) + line(x,y-9,x,y,white,1.6) + circle(x,y,2.8,white,'#101010');
     const axes = (x, y, rx, ry) => line(x - rx, y, x + rx, y) + line(x, y - ry, x, y + ry)
       + ticks(x - rx, x + rx, 16, (u) => line(u, y - 2, u, y + 2)) + ticks(y - ry, y + ry, 16, (v) => line(x - 2, v, x + 2, v));
-    const coil = (x, y, endX, endY, turns = 11, radius = 8) => {
+    const coil = (x, y, endX, endY, turns = 9, radius = 8) => {
       const length = Math.hypot(endX - x, endY - y);
       const ux = (endX - x) / length, uy = (endY - y) / length;
       const lead = Math.min(13, length * 0.18);
-      const wave = sample((u) => {
-        const phase = u * turns * 2 * Math.PI;
-        const axial = lead + u * (length - 2 * lead) + Math.min(1.7, length / (4 * turns)) * Math.sin(2 * phase);
-        const lateral = radius * Math.sin(phase);
-        return [x + axial * ux - lateral * uy, y + axial * uy + lateral * ux];
-      }, 0, 1, turns * 8);
-      return `M${num(x)} ${num(y)}L${wave.slice(1)}L${num(endX)} ${num(endY)}`;
+      // Project one helical turn as four tangent-continuous cubic arcs.
+      const pitch=(length-2*lead)/turns, depth=Math.min(radius*.68,pitch*.38);
+      const point=(s,r)=>num(x+s*ux-r*uy)+' '+num(y+s*uy+r*ux);
+      const turnsXY=[[1,0],[0,1],[-1,0],[0,-1]];
+      const k=4*(Math.sqrt(2)-1)/3;
+      let d='M'+point(0,0)+'L'+point(lead,0);
+      for(let i=0;i<4*turns;i++){
+        const [c,s]=turnsXY[i%4], [u,v]=turnsXY[(i+1)%4];
+        const start=lead+i*pitch/4, end=start+pitch/4;
+        d+='C'+point(start+pitch/12+depth*(1-c+k*s),radius*(s+k*c))+' '
+          +point(end-pitch/12+depth*(1-u-k*v),radius*(v-k*u))+' '
+          +point(end+depth*(1-u),radius*v);
+      }
+      return d+'L'+point(length,0);
     };
     const plotY = (y, h, value) => y + h * (0.5 - value / 2.2);
     const plot = (x, y, w, h, curves) => line(x, y + h / 2, x + w, y + h / 2)
@@ -36,7 +49,7 @@ function renderPhysics(makeStudy) {
       const a = f(state), b = f(offset(a, h / 2)), c = f(offset(b, h / 2)), d = f(offset(c, h));
       return state.map((v, i) => v + h * (a[i] + 2 * b[i] + 2 * c[i] + d[i]) / 6);
     };
-    return { blue, teal, gold, white, grid, num, shape, circle, path, line, poly, sample, ticks, mount, axes, coil, plot, plotY, rk4 };
+    return { blue, teal, gold, white, grid, num, shape, circle, path, line, poly, sample, ticks, mount, support, axes, coil, plot, plotY, rk4 };
   }
 
   function play(makeStudy, helpers) {
@@ -142,13 +155,11 @@ function doublePendulum({ blue, teal, gold, white, line, path, circle, mount, sa
   }).reverse();
   return {
     title: 'Double pendulum', description: 'Two freely hinged rods under gravity, with a trail from the outer mass.', initial, advance,
-    drawing: circle(x, y, scale * l1) + line(x, 87, x, 259)
-      + path(sample((u) => [x + scale * (l1 + l2) * Math.sin(u), y + scale * (l1 + l2) * Math.cos(u)], -1.6, 1.6))
-      + moving('trail', 'path', { stroke: teal, 'stroke-width': 1.2, opacity: 0.4 })
+    drawing: moving('trail', 'path', { stroke: teal, 'stroke-width': 1.2, opacity: 0.4 })
       + moving('upper-rod', 'line', { x1: x, y1: y, stroke: white, 'stroke-width': 1.4 })
       + moving('lower-rod', 'line', { stroke: blue, 'stroke-width': 1.4 }) + mount(x, y)
-      + moving('hinge', 'circle', { r: 6, fill: '#101010', stroke: blue, 'stroke-width': 1.5 })
-      + moving('outer-mass', 'circle', { r: 7, fill: gold }),
+      + moving('hinge', 'circle', { r: 6.4, fill: blue })
+      + moving('outer-mass', 'circle', { r: 5.54, fill: gold }),
     frame(t, state) {
       const [x1, y1, x2, y2] = positions(state);
       if (t - previous >= 1 / 60) {
@@ -190,17 +201,17 @@ function springMass({ blue, teal, gold, white, grid, line, mount, coil, plot, pl
 function harmonicOscillator({ blue, teal, gold, white, grid, circle, axes, plot, plotY }, moving) {
   const omega = 2.28, phase = 0.68, period = 2 * Math.PI / omega;
   const position = (t) => Math.cos(omega * t + phase), velocity = (t) => -Math.sin(omega * t + phase);
-  const x = 127, y = 153, r = 62;
+  const x = 127, y = 153, r = 72;
   const px = 240, py = 92, pw = 174, ph = 125;
   return {
     title: 'Harmonic oscillator', description: 'Position and scaled velocity on the phase circle and over time.',
-    drawing: axes(x, y, 80, 80) + circle(x, y, r, blue)
+    drawing: axes(x, y, 86, 86) + circle(x, y, r, blue)
       + plot(px, py, pw, ph, [[(u) => position(u * period * 2), teal], [(u) => velocity(u * period * 2), gold]])
       + moving('radius', 'line', { x1: x, y1: y, stroke: blue })
       + moving('components', 'path', { stroke: grid, 'stroke-dasharray': '3 4' })
-      + moving('phase', 'circle', { r: 5, fill: white })
-      + moving('position', 'circle', { cy: y, r: 3.2, fill: teal })
-      + moving('velocity', 'circle', { cx: x, r: 3.2, fill: gold })
+      + moving('phase', 'circle', { r: 3.6, fill: white })
+      + moving('position', 'circle', { cy: y, r: 2.65, fill: teal })
+      + moving('velocity', 'circle', { cx: x, r: 2.65, fill: gold })
       + moving('time', 'line', { y1: py, y2: py + ph, stroke: grid })
       + moving('position-marker', 'circle', { r: 3.4, fill: teal })
       + moving('velocity-marker', 'circle', { r: 3.4, fill: gold }),
@@ -216,7 +227,7 @@ function harmonicOscillator({ blue, teal, gold, white, grid, circle, axes, plot,
   };
 }
 
-function coupledSprings({ blue, teal, gold, grid, line, coil, plot, plotY, ticks, sample }, moving) {
+function coupledSprings({ support, blue, teal, gold, grid, line, coil, plot, plotY, ticks, sample }, moving) {
   const m = 1, outer = 5, coupling = 1.65;
   const symmetric = Math.sqrt(outer / m), antisymmetric = Math.sqrt((outer + 2 * coupling) / m);
   const a = 34, centerY = 103, x1 = 176, x2 = 304;
@@ -230,12 +241,11 @@ function coupledSprings({ blue, teal, gold, grid, line, coil, plot, plotY, ticks
     lastWindow = offset;
     return { 'left-trace': { d: traceGeometry(left, offset) }, 'right-trace': { d: traceGeometry(right, offset) } };
   }
-  const wall = (x, direction) => line(x, 82, x, 124, blue)
-    + ticks(82, 118, 7, (u) => line(x, u, x + direction * 7, u + 6));
+  const floor = centerY + 13;
   const box = (id, fill, stroke) => moving(id, 'rect', { y: centerY - 13, width: 26, height: 26, rx: 4, fill, stroke, 'stroke-width': 1.4 });
   return {
     title: 'Coupled springs', description: 'Two equal masses exchange oscillation amplitude as symmetric and antisymmetric modes drift out of phase.',
-    drawing: line(60, 127, 420, 127) + wall(59, -1) + wall(421, 1)
+    drawing: support(421,floor,362,180) + support(59,floor,42,-90) + support(421,floor-42,42,90)
       + plot(px, py, pw, ph, [])
       + moving('left-trace', 'path', { stroke: teal, 'stroke-width': 1.15 })
       + moving('right-trace', 'path', { stroke: gold, 'stroke-width': 1.15 })
@@ -252,8 +262,8 @@ function coupledSprings({ blue, teal, gold, grid, line, coil, plot, plotY, ticks
       // The window repeats on screen while the oscillators remain continuous.
       const offset = Math.floor(t / duration) * duration;
       return {
-        'left-spring': { d: coil(59, centerY, first - 13, centerY, 8) }, coupling: { d: coil(first + 13, centerY, second - 13, centerY, 9) },
-        'right-spring': { d: coil(second + 13, centerY, 421, centerY, 8) },
+        'left-spring': { d: coil(59, centerY, first - 13, centerY, 7) }, coupling: { d: coil(first + 13, centerY, second - 13, centerY, 7) },
+        'right-spring': { d: coil(second + 13, centerY, 421, centerY, 7) },
         left: { x: first - 13 }, right: { x: second - 13 },
         time: { x1: cursor, x2: cursor }, 'left-marker': { cx: cursor, cy: plotY(py, ph, left(t)) },
         'right-marker': { cx: cursor, cy: plotY(py, ph, right(t)) },
@@ -263,7 +273,7 @@ function coupledSprings({ blue, teal, gold, grid, line, coil, plot, plotY, ticks
   };
 }
 
-function projectile({ blue, teal, gold, white, grid, shape, line, circle, path, sample, ticks }, moving) {
+function projectile({ support, blue, teal, gold, white, grid, shape, line, circle, path, sample, ticks }, moving) {
   const g = 9.81, speedX = 12.5, speedY = 8.5, scale = 14.6;
   const launchX = 82, baseline = 220, period = 2 * speedY / g;
   const position = (t) => [launchX + scale * speedX * t, baseline - scale * (speedY * t - g * t ** 2 / 2)];
@@ -271,7 +281,7 @@ function projectile({ blue, teal, gold, white, grid, shape, line, circle, path, 
   const arc = sample(position, 0, period);
   return {
     title: 'Projectile motion', description: 'A projectile in uniform gravity. Equally timed markers show the constant horizontal velocity.',
-    drawing: line(53, baseline, 427, baseline, blue) + ticks(62, 417, 14, (x) => line(x, baseline, x, baseline + 4))
+    drawing: support(427,baseline,374,180)
       + path(arc, teal, 1.3) + ticks(0, 7, 1, (i) => {
         const [x, y] = position(period * i / 7);
         return shape('line', { x1: x, y1: y, x2: x, y2: baseline, stroke: grid, 'stroke-dasharray': '2 5' }) + circle(x, y, 2.4, teal, '#101010');

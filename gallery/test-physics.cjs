@@ -138,10 +138,14 @@ test('analytical studies solve the spring equations and preserve phase-circle ra
   const oscillator = study('Harmonic oscillator');
   for (let i = 0; i < 180; i++) {
     oscillator.tick();
-    near(Math.hypot(oscillator.get('phase', 'cx') - 127, oscillator.get('phase', 'cy') - 153), 62, 0.001);
+    near(Math.hypot(oscillator.get('phase', 'cx') - 127, oscillator.get('phase', 'cy') - 153), 72, 0.001);
   }
 
+  assert.equal(spring.value('spring','d').split('C').length-1,36)
   const coupled = study('Coupled springs');
+  const floor=Number(studies.find(s=>s.title==='Coupled springs').svg.match(/translate\(421 (\d+)\) rotate\(180/)[1])
+  for(const id of ['left','right'])near(coupled.get(id,'y')+coupled.get(id,'height'),floor,0)
+
   for (let i = 0; i < 660; i++) coupled.tick();
   const t = 660 * 0.016;
   const symmetric = Math.cos(Math.sqrt(5) * t + 0.5);

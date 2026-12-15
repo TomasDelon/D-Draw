@@ -129,6 +129,24 @@ async function test(){
   await page.selectOption('#section','')
   await page.fill('input','double pendulum')
   assert.ok(await page.locator('article').count())
+  await page.goto(pathToFileURL(dir+'Review.html').href)
+  assert.equal(await page.locator('article').count(),9)
+  for(const name of ['Stable merge','Fisher–Yates shuffle']){
+   const card=page.locator('article[aria-label="'+name+'"]')
+   await card.scrollIntoViewIfNeeded()
+   const frame=card.frameLocator('iframe')
+   const bars=frame.locator('rect[data-index]')
+   await bars.first().waitFor()
+   assert.equal(await bars.count(),8)
+   const order=await bars.evaluateAll(nodes=>{
+    const svg=nodes[0].ownerSVGElement
+    svg.pauseAnimations()
+    svg.setCurrentTime(nodes[0].firstElementChild.getSimpleDuration()-.7)
+    return nodes.sort((a,b)=>a.getCTM().e-b.getCTM().e).map(n=>Number(n.dataset.index))
+   })
+   if(name==='Stable merge')assert.deepEqual(order,[0,4,1,5,6,2,7,3])
+   else assert.notDeepEqual(order,[0,1,2,3,4,5,6,7])
+  }
   assert.deepEqual(errors,[])
  }finally{await browser.close()}
 }

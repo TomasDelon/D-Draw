@@ -18,6 +18,10 @@ article:hover{border-color:#50595f}.tools{position:absolute;top:6px;right:6px;ga
 figure,pre{margin:0;position:absolute;inset:6px}pre{padding-top:40px!important}iframe{display:block;width:100%;height:100%;border:0}pre{padding:8px 14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;color:#b8d7f0;font:13px/1.65 ui-monospace,monospace;tab-size:2}article.code figure,article:not(.code) pre{display:none}
 @media(max-width:850px){.palette{grid-template-columns:repeat(5,1fr)}nav{gap:4px}nav button{padding:7px}.style{gap:10px 20px}}
 @media(max-width:560px){h1 span{display:none}.palette{grid-template-columns:repeat(3,1fr)}header{padding:14px 0}nav{font-size:12px;padding:8px 0}nav select{max-width:55%}.style{padding:10px 0}h2{margin-top:20px}.tools button{padding:10px}}
+body.review{max-width:980px;padding:0 12px 12px}
+.review header,.review nav,.review details{display:none}
+.review h2{margin:12px 0;font-size:19px}
+.review .grid{grid-template-columns:repeat(auto-fit,minmax(min(252px,100%),1fr));gap:10px}
 </style>
 <header><h1>D Draw <span>Scientific atlas</span></h1><input type="search" placeholder="Search drawings" aria-label="Search drawings or code"></header>
 <details><summary>Visual settings <small>Dark theme</small></summary><div class="palette"></div>
@@ -31,6 +35,7 @@ figure,pre{margin:0;position:absolute;inset:6px}pre{padding-top:40px!important}i
 <script>
 /*MOUNT*/
 const {rows,palette,library}=/*DATA*/null
+if(rows.every(r=>r.group==='Drafts'))document.body.classList.add('review')
 const $=q=>document.querySelector(q)
 function el(tag,parent,text,cls){
  const e=document.createElement(tag);if(cls)e.className=cls
@@ -53,6 +58,7 @@ const topics={
  'Physics':['Physical systems','Physics','Mechanics','Light and waves','Acoustics'],
  'Engineering':['Engineering','Mechanisms','Drafting'],
  'Chemistry':['Chemistry'],
+ 'Computer science':['Algorithms'],
  'Graphs and automata':['Graphs','Automata']
 }
 topics.Mathematics=groups.filter(g=>!Object.values(topics).flat().includes(g))

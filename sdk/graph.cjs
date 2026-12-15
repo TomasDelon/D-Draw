@@ -425,11 +425,11 @@ function firstExit(node, at) {
 }
 
 // Root self-loop uses two cubic segments and a short apex for compact states.
-function self(node, side) {
+function self(node, side, short) {
   const d = sides[side];
   const n = normal(d);
   const radius = node.w ? (d[0] ? node.w : node.h)/2 : node.r;
-  const size = 31;
+  const size = short ? 24 : 31;
   const p = (forward,across) => add(add(node.at,d,forward),n,across);
   const base = node.w ? radius+1 : (radius+1)*.8;
   const spread = node.w ? ((d[0] ? node.h : node.w)*.22) : (radius+1)*.6;
@@ -501,13 +501,13 @@ function measure(value,size,mono){
 
 // Measure clearance from the actual route, including the text's projected
 // half-width along its normal. Try both banks before moving along the edge.
-function nearEdge(route,halfWidth,halfHeight,occupied,samples,width,height,onConflict){
+function nearEdge(route,halfWidth,halfHeight,occupied,samples,width,height,onConflict,outside=false){
   let best,score=Infinity;
   for(const t of [.5,.42,.58,.34,.66,.25,.75]){
     const anchor=route.at(t);
     const n=normal(unit(sub(route.at(t+.01),route.at(t-.01))));
     const extent=Math.abs(n[0])*halfWidth+Math.abs(n[1])*halfHeight;
-    for(const step of [3,6,9,12,16,20,24])for(const sign of [1,-1]){
+    for(const step of [3,6,9,12,16,20,24])for(const sign of outside?[-1,1]:[1,-1]){
       const [x,y]=add(anchor,n,sign*(extent+step));
       const box=[x,y,halfWidth,halfHeight];
       let gap=Math.min(x-halfWidth,width-x-halfWidth,y-halfHeight,height-y-halfHeight);
@@ -524,7 +524,7 @@ function nearEdge(route,halfWidth,halfHeight,occupied,samples,width,height,onCon
   return best.slice(0,2);
 }
 
-function graphRenderer(spec, colors, design, classic=false, previous=false, oldMarkers=false, priorStateColors=false) {
+function graphRenderer(spec, colors, design, classic=false, previous=false, oldMarkers=false, priorStateColors=false, wideStates=false) {
   const neutral = !priorStateColors && !classic && !previous && !oldMarkers &&
     spec.nodes.some(n => n.initial || n.final);
   const cursorInk = neutral ? colors.ink : colors.secondary;
@@ -560,7 +560,12 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
   const count = spec.nodes.length;
   const circleSize = spec.layout === 'circle' && count > 1
     ? Math.ceil((span+24)/Math.sin(Math.PI/count)+110) : 0;
-  const width = spec.operation?Math.max(300,circleSize):Math.max(520,circleSize,Math.max(174,span+24)+(columns-1)*(span+24));
+  // Reserve two state diameters for the transition, independent of canvas width.
+  const smallMachine=neutral&&!wideStates&&!spec.fixed&&count<=3&&span===44&&
+    (across||spec.layout==='compact')&&spec.layers.every(layer=>layer.length===1)
+  const fitPair=smallMachine&&across&&count===2&&!spec.walk&&!spec.annotations&&!spec.operation&&
+    spec.edges.every(e=>!e.pin&&(e.label||'').length<=3)
+  const width = spec.operation?Math.max(300,circleSize):Math.max(fitPair?330:520,circleSize,Math.max(174,span+24)+(columns-1)*(span+24));
   const cell=32*scale,extra=spec.operation?(count+2)*cell:0
   const height = Math.max(spec.walk?.algorithm==='logic'?180:300,extra,circleSize,(across ? 122 : 98)+(rows-1)*68);
   const inset=Math.max(0,(span+24-174)/2);
@@ -580,6 +585,10 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     positions = new Map(spec.layers.flatMap((layer,depth) => layer.map(id => [id,[leaf === 1 ? width/2 : 87+xs.get(id)*(width-174)/(leaf-1),49+depth*(height-98)/Math.max(1,spec.layers.length-1)]])));
   } else positions = layerPositions(spec.fixed?arrangement.layers:spec.layers,spec.layout,width-2*inset,height);
   if(inset && !['circle','tree'].includes(spec.layout))for(const p of positions.values())p[0]+=inset;
+  if(smallMachine&&count>1){
+    const origin=width/2-(spec.layout==='compact'?1:count-1)*63
+    spec.layers.forEach(([id],i)=>{positions.get(id)[0]=origin+126*i})
+  }
   const nodes = spec.nodes.map(node => {
     const at = positions.get(node.id);
     const length = [...node.label].length;
@@ -627,7 +636,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
         else side=free[0];
         used.push(side);
       }
-      return self(a,side);
+      return self(a,side,smallMachine);
     }
     if (edge.bend !== null) return connect(a,b,edge.bend);
     const parallel = groups.get(key(edge));
@@ -715,7 +724,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     if(!classic){
       const half=advance(edge.label,size)/2;
       const at=fixed.get(i)??nearEdge(geometry[i],half+(spec.walk?2:0),size*.43,occupied,edgeSamples,width,height,
-        ()=>layoutWarnings.push({edge:edge.id,reason:'no clear label position'}));
+        ()=>layoutWarnings.push({edge:edge.id,reason:'no clear label position'}),smallMachine&&edge.from===edge.to);
       return notation(edge.label,at,size,colors[edge.role],'id="'+spec.id+'-label-'+escape(edge.id)+'"');
     }
     const pad = Math.min(175,[...edge.label].length*size*.32+4);

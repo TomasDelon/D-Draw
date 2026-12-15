@@ -27,6 +27,8 @@ function add(group,title,source,mode){
   }
   throw Error(title+' '+error.message)
 }
+add('Geometry','Unit circle projections','O=(0,0);P=on(O,1,37);U=map(P,1,0,0,0).secondary;V=map(P,0,0,0,1).tertiary;axes();circle(O,1);segment(U,P).muted.dash;segment(V,P).muted.dash;segment(O,P);segment(O,U).secondary;segment(O,V).tertiary;view(-1.36,1.36,-1.36,1.36);spin(P)')
+add('Convex analysis','Projection onto a closed segment','A=(-1,0);B=(1,0);P=drag(1.6,1.2,-2.5,2.5,-1.8,1.8);Q=nearest(P,A,B);segment(A,B);segment(P,Q).secondary.dash;view(-2.8,2.8,-2,2)')
 const automata='Automata'
 add(automata,'Even parity',networks.Parity)
 add(automata,'Input trace',connected.dfa)
@@ -53,7 +55,10 @@ const categories={
 for(const t of studies){
   const archive=t.key.startsWith('gallery-')
   const id=t.key.slice(8)
-  const source=archive?historical[id][0]:readStudy(t.key)
+  let source=archive?historical[id][0]:readStudy(t.key)
+  if(archive&&['automaton','parity'].includes(id)){
+    source=source.slice(source.indexOf('graph()')).replaceAll(',secondary)',')')
+  }
   let group=t.group
   if(archive){
     group=t.group==='Original 3D'?'Surfaces and curves':'Further mathematics'

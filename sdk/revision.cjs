@@ -97,7 +97,7 @@ function reproduce(source,parent,id){
  if(result.manifest.revisionId!==id&&typeof source.input==='string'&&/(?:graph|data|molecule)\s*\(/.test(source.input)){
   if(/graph\s*\(/.test(source.input)){
    const generation=require('./generation.cjs');
-   for(const generateDiagram of source.options.format==='animated-svg'?[generation.previousStateColors,generation.previousStatePoster]:[generation.previousStateColors]){
+   for(const generateDiagram of source.options.format==='animated-svg'?[generation.wideStates,generation.widePoster,generation.previousStateColors,generation.previousStatePoster]:[generation.wideStates,generation.previousStateColors]){
     const prior=compile(source,parent,{generateDiagram});
     if(prior.manifest.revisionId===id)return prior;
    }

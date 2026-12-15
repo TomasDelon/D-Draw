@@ -171,3 +171,12 @@ test('large layers preserve visible connections and distinct centers', () => {
     assert.doesNotMatch(svg,/NaN|Infinity/);
   }
 });
+
+test('short state names use a compact span even without a layout directive',()=>{
+  for(const source of [parity,parity.replace('layout(compact);','')+';node(E,"q₀");node(O,"q₁")']){
+    const {nodes}=graphRenderer(parseGraph(source),resolveProfile().palette.dark).sample(0).observations
+    const [a,b]=nodes.map(n=>n.at[0])
+    assert.equal((a+b)/2,source.includes("layout(compact)")?260:165)
+    assert.ok(b-a>=110 && b-a<=132)
+  }
+})

@@ -23,3 +23,7 @@ The interval selector defaults to French brackets. US mode uses parentheses for 
 Run `node --test gallery/test-*.cjs sdk/test-neutral-automata.cjs` for motion, inequalities, regeneration and state styling. Run `node gallery/check.cjs` after building with the SDK's Playwright Chromium installed. It exercises a subset of the atlas offline, including narrow layouts, drag, keyboard, filters and source switching. It does not certify every illustration's composition.
 
 Run `node gallery/check-labels.cjs` to visit the complete atlas in batches and check legacy text slots against their MathJax outlines. This is an initial-frame test. It cannot certify every later value or pose.
+
+## Design review
+
+The build also emits Review.html with nine drafts. See [the curriculum plan](CURRICULUM.md) for what each one should communicate. The full atlas remains an inventory. The two sorting and permutation studies use editable JavaScript to emit looping SVG without runtime scripts. Run their source with Node. They are gallery experiments and add no compiler commands.

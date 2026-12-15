@@ -37,7 +37,7 @@ const dd=(()=>{
   const paint=__load('sdk/paint.cjs')(input,design.colors);
   if(paint){
    const result=render(paint.source,format,theme,authored?undefined:phase,legacyOutput,priorBranches,previousCanvas,previousView,old,priorCues,priorAxis);
-   return {...result,svg:paint.apply(result.svg,!!(old||priorCues&&priorCues!=='positions'&&priorCues!=='markers'&&priorCues!=='stateColors'))};
+   return {...result,svg:paint.apply(result.svg,!!(old||priorCues&&priorCues!=='positions'&&priorCues!=='markers'&&priorCues!=='stateColors'&&priorCues!=='wideStates'))};
   }
   if(family.compactCut(input)){
    const {cut,observations}=sectionAt(input,phase);
@@ -142,7 +142,7 @@ const dd=(()=>{
   const matches=svg=>artifact===svg||compressed&&matchesCompressed(artifact,svg);
   async function formerPresentation(colors=false){
    if(!colors&&!/\b(?:tangent|normal|secant)\s*\(/.test(input))return false;
-   const prior=f=>render(input,f,theme,undefined,false,false,false,false,false,colors?'stateColors':false,!colors).svg;
+   const prior=f=>render(input,f,theme,undefined,false,false,false,false,false,colors,!colors).svg;
    const svg=prior(format);
    return await matches(svg)||format==='animated-svg'&&matches(__load('sdk/motion-preference.cjs')(svg,prior('static-svg')));
   }
@@ -151,7 +151,7 @@ const dd=(()=>{
      !(format==='animated-svg'&&await matches(preferred(input,format,theme,result.svg)))&&
      !await formerPresentation()&&
      !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'positions').svg))&&
-     !(typeof input==='string'&&/(?:graph)\s*\(/.test(input)&&await formerPresentation(true))&&
+     !(typeof input==='string'&&/(?:graph)\s*\(/.test(input)&&(await formerPresentation('wideStates')||await formerPresentation('stateColors')))&&
      !(typeof input==='string'&&/(?:graph|data|molecule)\s*\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'markers').svg))&&
      !(format==='static-svg'&&['graph','circuit','truss','molecule'].includes(result.id)&&await matches(render(input,format,theme,0,false,false,false,false,false,'notation').svg))&&
      !(typeof input==='string'&&/\b(?:math|graph|circuit|truss)\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'notation').svg))&&
