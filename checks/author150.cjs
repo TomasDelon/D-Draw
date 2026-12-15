@@ -8,10 +8,10 @@ const path=require('node:path');
   const page=await browser.newPage({offline:true,viewport:{width:720,height:450}});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   const guard='O=(0,0);P=drag(3,1,-6,6,-6,6);outside(P,O,2);inside(P,O,5);halfplane(P,0,1,0);circle(O,2);segment(O,P);view(-6,6,-6,6)';
-  const tint='style(glass,fill=linear(blue,gold),opacity=.32,width=2,join=round);paint(primary,glass);A=(0,0);B=(3,0);C=drag(1,3);triangle(A,B,C);move(C,2,2)';
+  const tint='style(glass,fill=linear(blue,gold),opacity=.32,width=2,join=round);paint(primary,glass);A=(0,0);B=(3,0);C=drag(1,3);triangle(A,B,C).rounded;move(C,2,2)';
   const once='A=(0,0);B=(4,0);P=slide(A,B,0);segment(A,P);move(P,1);during(P,.25,.75,linear);once();time(4)';
   await page.goto(require('node:url').pathToFileURL(path.resolve('sdk/output/studio/index.html')).href);
-  for(const [input,format] of [[guard,'interactive-svg'],[tint,'interactive-svg'],[once,'animated-svg'],['f(x)=x^2;fn(f(x))','static-svg']]){
+  for(const [input,format] of [['sliceBox(2,2,2,1,1,1,3)','interactive-svg'],[guard,'interactive-svg'],[tint,'interactive-svg'],[once,'animated-svg'],['f(x)=x^2;fn(f(x))','static-svg']]){
    const result=await page.evaluate(a=>window.dd.compile(...a),[input,format,'dark']);
    assert.ok(result.svg===sdk.createRevision(input,result.options).artifact,input);
   }
@@ -19,6 +19,23 @@ const path=require('node:path');
    const r=sdk.createRevision(input,{format});
    await page.goto('data:image/svg+xml;base64,'+Buffer.from(r.artifact).toString('base64'));
   };
+  for(const src of ['sliceBox(2,2,2,1,1,1,3)','sliceCylinder(2,0,4,2)']){
+   await open(src);
+   const snapshot=()=>page.evaluate(()=>document.documentElement.mathDiagram.snapshot());
+   const drag=async(x,y,u,v)=>{
+    await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(u,v,{steps:5});await page.mouse.up();
+   };
+   const start=await snapshot(),layer=page.locator('[data-lab]'),first=await layer.innerHTML();
+   await drag(30,75,110,180);
+   assert.notEqual(await layer.innerHTML(),first);
+   assert.deepEqual((await snapshot()).observations,start.observations);
+   await page.keyboard.press('Home');
+   const [x,y]=await page.evaluate(()=>{const root=document.documentElement;const [x,y]=root.mathDiagram.snapshot().handles[0].at;const p=new DOMPoint(x,y).matrixTransform(root.getScreenCTM());return [p.x,p.y]});
+   await drag(x,y,x+135,y-100);
+   assert.notEqual((await snapshot()).observations.offset,start.observations.offset);
+   await page.keyboard.press('Home');
+   assert.deepEqual((await snapshot()).observations,start.observations);
+  }
   await open('field3(-y,x,0).grid(3).seed(1,0,0)');
   const field=()=>page.locator('[data-field]').innerHTML();
   const first=await field();

@@ -177,6 +177,7 @@ function sliderProgram(source,spec){
   .replace(/\/\*slider\*\/[\s\S]*?\/\*end slider\*\//g,'');
 }
 function legacyProgram(source,spec){
+ if(!spec.shapes.some(s=>s.rounded))source=source.replace(/^ +\/\/ BEGIN rounded outlines[\s\S]*? +\/\/ END rounded outlines\n/gm,'');
  if(!spec.points.some(p=>p.domain?.rules))source=source.replace('q=>move(n,q,g,p[n.id])','q=>move(n,q,g)').replace('M.constrain(p,domain,arguments[3]||n.initial,true)','M.constrain(p,domain,n.initial)');
  if(!spec.points.some(p=>p.type==='contact'))source=source.replace("n.type==='contact'||n.type==='line-circle-intersection'","n.type==='line-circle-intersection'");
  if(!spec.shapes.some(s=>s.through))source=source.replace(/^ +\/\/ BEGIN moving radius[\s\S]*? +\/\/ END moving radius\n/gm,'').replace('(n.radius??seg[2])*u','n.radius*u');

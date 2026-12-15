@@ -1,8 +1,8 @@
 """Bundle the outputs of checks/centers.cjs, then check a clean extraction."""
 from pathlib import Path
-import tempfile, hashlib, subprocess, zipfile
+import os, tempfile, hashlib, subprocess, zipfile
 
-out = Path("output/100")
+out = Path(os.environ.get("DDRAW_OUT", "output/100"))
 assets = {"SDK.tgz": next((out/"build").glob("*.tgz")).read_bytes(),
           "Studio.html": Path("sdk/output/studio/index.html").read_bytes(),
           "MIGRATION.md": Path("sdk/MIGRATION.md").read_bytes()}

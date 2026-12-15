@@ -11,3 +11,16 @@ for(const format of ['static-svg','interactive-svg','animated-svg']){
 }
 assert.throws(()=>sdk.generateDiagram(source.replace('.32','2')),/opacity/);
 assert.throws(()=>sdk.generateDiagram(source.replace('blue','url(bad)')),/color|fill/);
+const raw='A=(0,0);B=(3,0);C=drag(1,3);triangle(A,B,C).fill;move(C,2,2)';
+const soft=raw.replace('.fill','.fill.rounded');
+for(const t of [0,.25,.5,1]){
+ const frame=sdk.sampleDrawing(soft,t);
+ assert.deepEqual(frame.observations,sdk.sampleDrawing(raw,t).observations);
+ assert.equal(frame.svg.match(/<polygon points="([^"]+)"/)[1].split(' ').length,21);
+}
+for(const format of ['static-svg','interactive-svg','animated-svg']){
+ const r=sdk.createRevision(soft,{format});
+ sdk.rebuildRevision(r.manifest);
+ assert.ok(!r.artifact.includes('NaN'));
+}
+assert.throws(()=>sdk.expandDrawing('A=(0,0);B=(1,0);segment(A,B).rounded'),/polygon/i)

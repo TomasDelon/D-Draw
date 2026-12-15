@@ -53,3 +53,7 @@ segment(A,P);vector(A,Q)
 move(P,1);swing(Q,90)
 during(P,0,.5,linear);during(Q,.25,.75,smooth);once();time(4)
 ```
+
+Use `triangle(A,B,C).fill.rounded` or `polygon(A,B,C,D).rounded` for visibly trimmed corners. The outline uses six chords per quadratic bend and trims at most eight SVG units or one quarter of each adjacent edge. The vertex coordinates and handles stay exact. Use a round stroke join alone for a precise corner.
+
+For a slope display write `tangent([0,0,.5],1);domain(-2,2);axes();read(x,slope)`. Keep the letter x in the readout when changing the initial coordinate. Curve studies already include axes. To hide a marker use `hide(B)` or `B.hide`. A final semicolon is optional.

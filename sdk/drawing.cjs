@@ -75,6 +75,9 @@ function expandDefinitions(source){return require('./definitions.cjs')(source,pa
 function expandDrawing(source,classic=false){
  if(typeof source==='string'&&/^\s*(style|paint)\(/.test(source))source=require('./paint.cjs')(source).source;
  source=require('./formulas.cjs')(source);
+ if(typeof source==='string'){
+  source=source.replace(/;\s*$/,'').replace(/^(waves\([^,]+,\s*)staged(?=\s*,)/,(_,prefix)=>prefix+'1');
+ }
  const figure=require('./figure.cjs').parseFigure(source);
  if(figure)return classic?{...figure,classic}:figure;
  if(typeof source==='string'&&source.startsWith('space()'))return require('./space-model.cjs').spatialModel(source,{parseStatement,number,arity,style,identifier,reserved});
@@ -265,7 +268,11 @@ function expandDrawing(source,classic=false){
   }
  }
  function shape(c){
-  const {op,args,mods}=c,attrs=style(mods,false);
+  const {op,args,mods}=c,attrs=style(mods.filter(m=>m!=='rounded'),false);
+  if(mods.includes('rounded')){
+   check(op==='polygon'||op==='triangle','Only polygons support rounded outlines');
+   attrs.rounded=true;
+  }
   const type=op==='right'?'right-angle':op==='triangle'?'polygon':op;
   if(op==='triangle')arity(c,3);
   if(attrs.fill){check(['polygon','circle'].includes(type),'Only polygons and circles support fill');attrs.fill=attrs.color||'primary'}
@@ -470,7 +477,12 @@ function expandDrawing(source,classic=false){
    check(!id&&!mods.length,'No point declarations or styles on a study');
    if(op==='domain'&&spec.kind==='curve'){arity(c,2);spec.domain=args.map(number)}
    else if(op==='equation'&&spec.kind==='curve'){arity(c,0);spec.showFunction=true}
-   else if(op==='read'){arity(c,1,4);spec.readouts=args}
+   else if(op==='axes'&&spec.kind==='curve')arity(c,0);
+   else if(op==='read'){
+    arity(c,1,4);
+    if(spec.kind==='curve'&&args.some(v=>Number.isFinite(Number(v))))fail('Use quantity names in read(x,slope). Set the initial coordinate in tangent or secant.');
+    spec.readouts=args;
+   }
    else fail('Unsupported study option '+op);
    return;
   }
@@ -576,7 +588,7 @@ function expandDrawing(source,classic=false){
     check(++count<=128,'Too many statements');
     const lists=[points,shapes,tracks,traces,readouts],start=lists.map(list=>list.length);
     check(!raw.includes('inline-'),'Name intermediate points explicitly to reference them');
-    compose(parseStatement(raw.trim()));
+    compose(parseStatement(raw.trim().replace(/^([A-Za-z_]\w*)\.(hide|show)$/,'$2($1)')));
     lists.forEach((list,k)=>{for(let i=start[k];i<list.length;i++)mark(list[i],index+1)});
    }
    catch(e){throw TypeError('Drawing line '+(index+1)+': '+e.message)}

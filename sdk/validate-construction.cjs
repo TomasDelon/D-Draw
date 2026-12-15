@@ -158,7 +158,7 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
  // The renderer uses parameter keys derived from point IDs. Reject collisions.
  const parameters=points.filter(p=>p.type==='free').flatMap(p=>[p.id+'X',p.id+'Y']);check(new Set(parameters).size===parameters.length,'Duplicate state keys');
  const shapes=arr(s.shapes??[],0,64,'shapes').map(located(n=>{
-  record(n,['id','type','points','center','radius','through','color','fill','dashed','toggle','showWhen'],'shape');
+  record(n,['id','type','points','center','radius','through','color','fill','dashed','toggle','showWhen','rounded'],'shape');
   const o={id:claim(n.id),type:n.type,color:color(n.color,'ink'),dashed:n.dashed??false,fill:n.fill==null?null:color(n.fill)};check(typeof o.dashed==='boolean','Invalid dash flag');
   let dep;
   if(n.type==='circle'){check(!('points'in n),'Unexpected circle points');dep=[point(n.center)];o.center=n.center;
@@ -166,6 +166,10 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
    else{o.radius=num(n.radius,'circle radius');check(o.radius>0,'Invalid circle radius')}
   }
   else{check(!('center'in n)&&!('through'in n)&&!('radius'in n),'Unexpected radius/center');check(['segment','vector','line','polygon','right-angle'].includes(n.type),'Unknown shape');dep=refs(n.points,n.type==='polygon'?3:n.type==='right-angle'?3:2,n.type==='polygon'?12:n.type==='right-angle'?3:2);o.points=n.points.slice()}
+  if(n.rounded!==undefined){
+   check(n.type==='polygon'&&typeof n.rounded==='boolean','Invalid rounded polygon');
+   if(n.rounded)o.rounded=true;
+  }
   if(n.toggle!==undefined){check(['segment','vector','line'].includes(n.type),'Only line shapes can toggle');o.toggle=id(n.toggle);groups.add(o.toggle)}
   if(n.showWhen!==undefined)o.showWhen=id(n.showWhen);
   o.dependencies=[...new Set(dep.flatMap(p=>p.dependencies))];o.static=!o.dependencies.length&&!o.showWhen&&!o.toggle;return o;

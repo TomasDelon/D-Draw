@@ -54,6 +54,20 @@ function registerConstruction(s,ranges){
   const key=n.id,c=n.color,opts={key,w:2,dash:n.dashed?'4 3':undefined};
   if(n.type==='right-angle'){g.poly(seg,c,{...opts,w:1.2});return}
   if(n.type==='circle'||n.type==='polygon'){
+   // BEGIN rounded outlines
+   // Keep the vertex model and drag targets exact. Only trim the painted edges.
+   if(n.rounded)seg=seg.flatMap((v,i,vertices)=>{
+    const trim=p=>{
+     const dx=p[0]-v[0],dy=p[1]-v[1],t=Math.min(.25,8/(Math.hypot(dx,dy)||1));
+     return [v[0]+t*dx,v[1]+t*dy];
+    };
+    const a=trim(vertices[(i+vertices.length-1)%vertices.length]),b=trim(vertices[(i+1)%vertices.length]);
+    return Array.from({length:7},(_,k)=>{
+     const t=k/6,s=1-t;
+     return v.map((x,j)=>s*s*a[j]+2*s*t*x+t*t*b[j]);
+    });
+   });
+   // END rounded outlines
    const paint={...opts,fill:n.fill||'none',fillOpacity:n.fill ? .10 : undefined};
    if(n.type==='circle')g.circle(seg,(n.radius??seg[2])*u,c,paint);
    else g.poly(seg,c,{...paint,closed:true});

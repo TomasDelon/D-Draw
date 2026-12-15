@@ -1,6 +1,7 @@
 const tools=require('./lab-api.cjs');
 function factory(name){
  switch(name){
+  case 'sliceBox':case 'sliceCylinder':return require('./lab-solid.cjs');
   case 'polar':case 'oscillation':return require('./lab-signals.cjs');
   case 'gaussian':return require('./lab-gaussian.cjs');
   case 'derivative':return require('./lab-calculus.cjs');
@@ -184,7 +185,9 @@ function renderer({name,source,annotations,accessible},design,previous=false,pri
  const legacy=previous||priorHandles;
  const make=name==='fn'&&(priorScience||legacy||!hints)?require('./prior-plot.cjs'):factory(name),api=tools(...settings);
  if(legacy)api.legacy=true;
- const symbolic=name==='derivative'?require('./symbolic-engine.cjs'):null;
+ const symbolic=name==='sliceBox'?require('./solid-sections.cjs').boxPlaneSection:
+  name==='sliceCylinder'?require('./solid-sections.cjs').cylinderHorizontalSection:
+  name==='derivative'?require('./symbolic-engine.cjs'):null;
  const model=make(source,api,symbolic);
  function render(format,t=format==='static-svg'?model.poster??0:format==='interactive-svg'?model.initial??0:0){
   if(!(Number.isFinite(t)&&t>=0&&t<=1))throw RangeError('Expected phase in [0,1]');

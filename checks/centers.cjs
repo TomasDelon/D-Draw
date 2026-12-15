@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('../sdk/node_modules/playwright');
-const pack=path.resolve(process.argv[2]||'sdk'),sdk=require(pack),out='output/100';
+const pack=path.resolve(process.argv[2]||'sdk'),sdk=require(pack),out=process.env.DDRAW_OUT||'output/100';
 const read=n=>fs.readFileSync(path.join(pack,'examples/verification/'+n+'.dd'),'utf8').trim();
 const cases={Euler:read('euler'),Tangents:read('tangents'),Incircle:'A=(-3,0);B=(3,0);C=drag(1,4,-5,5,1,6);I=incenter(A,B,C);triangle(A,B,C);circle(I,foot(I,A,B));H=altitude(C,A,B).extend;move(C,-4,3)',Mirror:'optics(1.5,1,25,60,1,mirror)',Series:'waves(1,1,odd(7)).details()'};
 (async()=>{

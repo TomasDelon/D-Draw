@@ -1,0 +1,6 @@
+# Two congruent triangles assemble a parallelogram of base 4 and height 2.
+A=(0,0);B=(4,0);C=(1,2)
+U=(7,2).hide;V=(5,2).hide
+P=slide(U,V,0);Q=shift(P,-4,0);R=shift(P,-1,-2)
+triangle(A,B,C).primary.fill;triangle(P,Q,R).secondary.fill
+move(P,1);once();view(-1,8,-1,3)

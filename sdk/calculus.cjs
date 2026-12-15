@@ -96,6 +96,21 @@ function calculus(source, domain, options = {}) {
     const error = Math.abs(fine - coarse) / 15;
     return { value: sign * (fine + (fine - coarse) / 15), error, diagnostic: error > 1e-6 * (1 + Math.abs(fine)) ? 'Integral is numerically uncertain' : null };
   }
-  return { domain: [a, b], gaps, evaluate(x) { if (!Number.isFinite(x) || x < a || x > b) throw new RangeError('point must lie in the domain'); const y = f(x); return Number.isFinite(y) ? y : null; }, derivative, tangent, roots, extrema, integral };
+  function between(other, from = a, to = b) {
+    // Validate separately so an operand cannot close the surrounding expression.
+    api.expr(other, ['x'], []);
+    const delta = '(' + source + ')-(' + other + ')';
+    const difference = calculus(delta, [a, b], { samples });
+    const l = Math.min(from, to), r = Math.max(from, to);
+    const signed = difference.integral(from, to);
+    const magnitude = calculus('abs(' + delta + ')', [a, b], { samples }).integral(l, r);
+    const diagnostics = [...new Set([signed.diagnostic, magnitude.diagnostic].filter(Boolean))];
+    const status = signed.value === null || magnitude.value === null ? 'undefined'
+      : diagnostics.length ? 'unresolved' : l === r ? 'exact' : 'approximate';
+    return { status, signed: signed.value, area: magnitude.value,
+      gaps: difference.gaps.filter(g => g.x >= l && g.x <= r),
+      error: { signed: signed.error, area: magnitude.error }, diagnostics };
+  }
+  return { domain: [a, b], gaps, between, evaluate(x) { if (!Number.isFinite(x) || x < a || x > b) throw new RangeError('point must lie in the domain'); const y = f(x); return Number.isFinite(y) ? y : null; }, derivative, tangent, roots, extrema, integral };
 }
 module.exports = calculus;
