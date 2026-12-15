@@ -266,3 +266,22 @@ For `show(coil(A,Missing,5,.1))`, resolve the second endpoint before changing th
 Use `tag(P,S_n+1,0,-.2)` for a single-letter symbol with an indexed offset. The whole suffix after the underscore is typeset as a subscript. Its form is a letter followed by plus or minus and one or two digits. This is a fixed symbol, independent of any parameter named n. The same notation works in `screenTag`.
 
 For consecutive finite sums, keep the same scale as the steps shrink. Give the two indices distinct vertical positions and connect each label to its actual abscissa. Check the last step. A vanishingly small remainder still occupies positive area, so move the symbol outside the strip if it no longer fits. For an alternating series, indicate which partial sum precedes the other and keep the limiting value distinct.
+
+### Framing a moving label
+
+Add `fitMarks()` once to a planar model if a world-space label reaches beyond the geometry. The compiler includes sampled label anchors when fitting the view. It holds that view during motion. For a fixed distance in screen units, use `screenTag` instead. Check the actual glyphs at both extremes. The fit includes anchors and cannot guarantee clearance for long text, screen offsets or unsampled extrema.
+
+Two continuous parameters normally sweep in phase during playback. When this makes two independent quantities coincide for the entire animation, add `reverse(b)` using the second parameter's name. This changes timeline sampling only. The interactive drawing keeps both authored starting values and both handles.
+
+```
+model()
+a=parameter(1,0,4)
+b=parameter(3,0,4)
+P=dot(a,0)
+Q=dot(b,1)
+show(segment(P,Q).ink,P.focus,Q.construction,tag(Q,q,0,.25).construction)
+handle(P,a)
+handle(Q,b)
+reverse(b)
+fitMarks()
+```

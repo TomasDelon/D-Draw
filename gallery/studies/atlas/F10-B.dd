@@ -11,3 +11,4 @@ show(segment(A,B).ink,push(G,1.2,0).ink,vector(A,R).focus,vector(B,L).constructi
 label(A,+)
 label(B,-)
 handle(A)
+fitMarks()

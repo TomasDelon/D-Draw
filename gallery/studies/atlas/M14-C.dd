@@ -10,3 +10,4 @@ swatch(tail,teal,2,.26,solid)
 show(S.tail,H.ink,F.ink,G.construction,segment(X,Q).auxiliary,P.focus,
  tag(X,s,0,-.17).ink,tag(Q,S_s,.23,.08).construction,tag(P,S,-.38,-.13).focus)
 handle(P)
+fitMarks()

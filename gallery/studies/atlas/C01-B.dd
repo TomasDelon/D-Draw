@@ -17,3 +17,4 @@ show(Q.construction,T.tint,push(P,0,-.25).focus,push(Q,0,.25).construction,
  tag(P,r,0,.28).focus,tag(Q,l,0,-.28).construction,integerTag(T,target,0,.32).tint,U.focus,tag(U,s,-.25,0).ink,integerTag(U,sum,.3,0,right-left).focus,each(i,data,integerTag(Cell_i,v_i,0,0).ink),P.focus)
 handle(U,n)
 handle(T,target)
+fitMarks()

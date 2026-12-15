@@ -198,7 +198,9 @@ function prepare(spec,states,design){
    const l=state[name]
    if(seen.has(l))continue
    seen.add(l)
-   for(const line of [...l.faces,...l.lines,l.dots])for(const p of line)
+   // Fit the union once so changing a label position never pans the view.
+   const anchors=flat&&spec.fitMarks&&l.caption?.point?[l.caption.point]:[]
+   for(const line of [...l.faces,...l.lines,l.dots,anchors])for(const p of line)
     p.forEach((v,j)=>{if(!Number.isFinite(v))throw RangeError('Undefined view coordinate');min[j]=Math.min(min[j],v);max[j]=Math.max(max[j],v)})
   }
   if(!Number.isFinite(min[0]))throw RangeError('Empty view')
@@ -345,7 +347,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  }
  if(stack)stack(data)
  const dual=spec.controls&&require('./model-independent.cjs')
- if(dual&&initialState)dual.fit(data,spec.controls)
+ if(dual&&initialState)dual.fit(data,spec.controls,spec.fitMarks)
  if(prepared.responses){
   prepared.plot??=require('./model-plots.cjs').render(prepared,data,design)
   for(const name in prepared.responses)state[name].lines=[]

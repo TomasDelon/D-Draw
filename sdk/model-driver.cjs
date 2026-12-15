@@ -44,6 +44,16 @@ function parse(source,sampled=false,memo){
    continue
   }
   if(row==='layout()'){options.layout=true;continue}
+  if(/^reverse\(/.test(row)){
+   if(!other||row!=='reverse('+other.name+')'||options.reverseSecond)throw TypeError('Use reverse(name) once with the second continuous parameter')
+   options.reverseSecond=true
+   continue
+  }
+  if(row==='fitMarks()'){
+   if(options.fitMarks)throw TypeError('Use fitMarks() once')
+   options.fitMarks=true
+   continue
+  }
   const cycle=/^cycle\((.*)\)$/.exec(row)
   if(cycle){
    options.cycle=true
@@ -149,11 +159,11 @@ function parse(source,sampled=false,memo){
 function bind(template,name,value){
  return template.replace(/[A-Za-z_]\w*/g,(id,i)=>id===name&&template[i+id.length]!=='('&&!require('./model-values.cjs').isLabel(template,i)?'('+value+')':id)
 }
-function evaluate({driver,template,sampled,controls,grid},value,memo,phase,indices){
+function evaluate({driver,template,sampled,controls,grid,reverseSecond},value,memo,phase,indices){
  if(grid)for(const [i,d] of grid.axes.entries())if(i)template=bind(template,d.name,indices?indices[i]:d.start)
  if(controls){
   const d=controls.drivers[1]
-  const x=phase===undefined?d.start:d.lo+phase*(d.hi-d.lo)
+  const x=phase===undefined?d.start:d.lo+(reverseSecond?1-phase:phase)*(d.hi-d.lo)
   template=bind(template,d.name,x.toFixed(12))
  }
  const source=driver?bind(template,driver.name,value.toFixed(12)):template

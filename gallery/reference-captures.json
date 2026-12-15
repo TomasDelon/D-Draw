@@ -44,17 +44,17 @@
       "png": "582b5e0aed2d7767c879363011fc8d069a38630224992a34c55b0aa4d67fb06d"
     },
     "uniform-coincident": {
-      "source": "440b857ce5e87512c124a1e1c41adfbbc5a3ef3a5cbe451235190c3e5e3e802a",
+      "source": "68da802c3aed4d08d636e50ef4529e10932703651235449098106a7cbb751cb4",
       "gesture": null,
       "png": "89dd22c072c8c7c44b0278e9e2fd139396f7c2dd6329a73d294c4c2dc66559b4"
     },
     "uniform-rest": {
-      "source": "5d97a506620fef54ba14c9ac07ceb7ac59cb67bc6a744edbbfd70171ce79fa8d",
+      "source": "aaf75b3210887aada4bc5e674524f2b657e46b57008099f294c68b1b2be02211",
       "gesture": null,
       "png": "958a0c4350a34a7124258f90f118f59636c65789a72ba778ceb033e4059a72ee"
     },
     "uniform-drag": {
-      "source": "5d97a506620fef54ba14c9ac07ceb7ac59cb67bc6a744edbbfd70171ce79fa8d",
+      "source": "aaf75b3210887aada4bc5e674524f2b657e46b57008099f294c68b1b2be02211",
       "gesture": [
         -95,
         0

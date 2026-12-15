@@ -13,3 +13,4 @@ show(segment(A,B).auxiliary,segment(C,D).auxiliary,F.construction,G.tint,
  segment(P,Q).auxiliary,Q.tint,tag(A,V_i,.03,-.35).construction,tag(C,V_o,.03,-.35).tint,
  tag(P,D_1,.22,.33,(sin(u)+abs(sin(u)))),tag(P,D_3,.22,.33,sin(u)-abs(sin(u))).focus,tag(Q,D_2,.22,-.33,sin(u)+abs(sin(u))),tag(Q,D_4,.22,-.33,sin(u)-abs(sin(u))).tint,P.focus)
 handle(P)
+fitMarks()

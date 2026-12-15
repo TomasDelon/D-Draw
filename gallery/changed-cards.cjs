@@ -35,6 +35,15 @@ module.exports=function changedCards(previous,current,report,playbackIds=[]){
     'Changed animation needs a dedicated playback check')
    assert(/^[a-zA-Z0-9-]+$/.test(id))
    changed.push(id)
+   if(row.usSource!==prior.usSource){
+    const {usIntervals}=require('./language.cjs')
+    assert(row.us&&row.us===prior.us&&row.svg===prior.svg,'Recheck both interval payloads in full')
+    for(const entry of [prior,row]){
+     assert.notEqual(entry.source,entry.usSource)
+     assert.equal(entry.usSource,usIntervals(entry.source))
+    }
+    row.usSource=prior.usSource
+   }
    row.source=prior.source
    row.svg=prior.svg
   }else if(row.format==='interactive-svg'){

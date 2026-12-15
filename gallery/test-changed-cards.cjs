@@ -27,3 +27,11 @@ assert.throws(()=>changed(html(motion),html(motionNext),motionReport))
 assert.throws(()=>changed(html(motion),html(motionNext),motionReport,['B']))
 assert.throws(()=>changed(html(motion),html(next),motionReport,['A']))
 assert.deepEqual(changed(html(motion),html(motionNext),motionReport,['A']).changed,['A'])
+// A playback-only source edit can leave both interactive payloads unchanged.
+// The second source must still be exactly the derived US convention.
+const dual=(prefix='')=>({...rows[0],source:prefix+'interval(L,R,.1,fr)',usSource:prefix+'interval(L,R,.1,us)',us:svg('US')})
+const dualReport=report.replace(snap,sha(JSON.stringify([dual(),rows[1]].map(r=>[r.id,sha(r.source),sha(r.id),r.format])))).replace(sha('A').slice(0,12),sha(dual().source).slice(0,12))
+const scope=r=>changed(html([dual(),rows[1]]),html([r,rows[1]]),dualReport)
+assert.deepEqual(scope(dual('reverse(b);')).changed,['A'])
+assert.throws(()=>scope({...dual('another;'),usSource:'wrong'}))
+assert.throws(()=>scope({...dual('another;'),us:svg('edited')}))

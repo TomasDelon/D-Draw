@@ -200,3 +200,7 @@ After verifying the publication, run `node gallery/review-pages.cjs` and open [R
 Run `node gallery/check-review-pages.cjs` to exercise offline navigation, embedded SVGs, code toggles and narrow wrapping. A successful load never grants a reading decision or user approval.
 
 For cross-engine circular motion, run `MD_BROWSER=firefox node gallery/check-circular-playback.cjs` and repeat with `webkit` and `chromium`. The test checks the observed SVG clock within 0.501 ms of each request before computing the expected pose.
+
+### Checking label motion
+
+Run `node gallery/check-motion-labels.cjs` to seek 49 poses per animated model export in Chromium. Pass one or more drawing IDs for a focused run. Each visible local glyph is checked against the outer SVG. Intersecting bounding boxes for fixed labels and pairs that intersect throughout the entire sweep fail the test. The report lists transitory crossings separately. The interactive starting pose is checked independently by `check-atlas.cjs`. Camera-only drawings and independent inputs beyond the timed path require separate gestures.

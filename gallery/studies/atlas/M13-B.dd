@@ -10,3 +10,4 @@ show(circle(O,1).auxiliary,circle(C,1).auxiliary,
  tag(A,w_1,.26*cos(u/2),.26*sin(u/2)).construction,
  tag(B,w_2,-.26*cos(u/2),-.26*sin(u/2)).focus)
 handle(Z)
+fitMarks()

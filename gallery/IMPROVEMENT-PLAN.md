@@ -66,7 +66,9 @@ Avoid new compiler commands named after the four lessons. A general operation be
 ## 5. Release and authoring checks
 
 - [x] Rebuild and recover every published source with [the existing publisher](publish.cjs). Run the [documented checks](README.md#source-atlas-and-review-batches) at each batch boundary. Add a standalone SVG comparison before relying on gallery typesetting.
-- [ ] Exercise narrow, tablet and desktop views, both themes, keyboard and touch, zoom limits, background reset and drag after zoom. Test full motion and loop seams. Check fixed labels at rest separately from moving labels during gestures.
-- [ ] Review four at a time. Preserve image-only cards with the HTML code toggle. Require a reason for each slider, grid, annotation and extra panel. Use a double arrow for distance and place forces at their physical origins.
+- [x] Exercise narrow, tablet and desktop views, both themes, keyboard and touch, zoom limits, background reset and drag after zoom. Test full motion and loop seams. Check fixed labels at rest separately from moving labels during gestures.
+- [x] Review four at a time. Preserve image-only cards with the HTML code toggle. Require a reason for each slider, grid, annotation and extra panel. Use a double arrow for distance and place forces at their physical origins.
 - [x] Update the project authoring skill with accepted and rejected examples and the rule behind each correction. Run Terra Low and Luna Low independently on the same unseen tasks and one local edit per task. Record first-pass success, correction count, mathematical results, gestures, visual review and source length separately.
 - [x] Publish a local review build and a discrepancy list with source IDs, failing poses and measured timings. Keep any unverified capability visible in the report. Repeat the affected checks after edits.
+
+See [the opening review](GROUP-REVIEW.md) and [motion checks](IMPROVEMENT-RESULTS.md#label-framing-across-the-collection) for the scope of the completed release checks. Device tests use emulation. Human comprehension, per-version approval and generalization beyond the tested compiler paths remain separate.

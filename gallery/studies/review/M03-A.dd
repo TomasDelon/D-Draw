@@ -10,3 +10,4 @@ show(F,segment(A,B).pair,plot(0,-.52,.52).pair,C.pair,A.ink,B.focus,
  tag(C,C,0,-.11).pair
 )
 handle(B)
+fitMarks()

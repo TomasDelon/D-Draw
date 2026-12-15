@@ -26,3 +26,4 @@ show(segment(A,B).auxiliary,segment(A,C).auxiliary,segment(B,D).auxiliary,segmen
  tag(P,k,-.2,-.25).focus,integerTag(P,n,.16,-.25).focus,P.focus)
 handle(P,n)
 handle(S,start)
+fitMarks()

@@ -10,3 +10,4 @@ show(segment(O,B).ink,segment(B,Q).auxiliary,F.construction,
  Q.tint,push(B,0,.4).tint,vector(O,P).focus,tag(O,A,0,-.08).ink,
  tag(B,B,.09,-.08).ink,tag(P,vec_v,0,-.12).focus,tag(Q,C,.1,0).tint,P.focus)
 handle(P)
+fitMarks()

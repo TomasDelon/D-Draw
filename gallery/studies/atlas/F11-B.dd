@@ -13,3 +13,4 @@ show(segment(A,C).auxiliary,segment(P,B).auxiliary,segment(L,R).auxiliary,segmen
  B.tint,push(L,0,2.7).ink,push(R,0,2.7).ink,tag(R,vec_B,.02,3).ink,
  tag(O,vec_n,-sin(u)-.2,cos(u)+.14).construction,tag(B,A,0,-.24).tint)
 handle(P)
+fitMarks()

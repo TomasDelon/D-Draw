@@ -31,3 +31,4 @@ show(block(J,2,2.6).input,block(K,4,2).output,
  tag(B,f(x)-epsilon,-.76,0).range,tag(T,f(x)+epsilon,-.76,0).range)
 handle(X,a)
 handle(Y,b)
+reverse(b)

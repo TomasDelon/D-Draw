@@ -2,6 +2,7 @@
 const fs=require('node:fs')
 const {gzipSync}=require('node:zlib')
 const sdk=require('../sdk')
+const usIntervals=source=>source.replace(/(\binterval\([^()]*,)fr\)/g,'$1us)')
 function compile({group,title,source,format='interactive-svg',id}){
  if(typeof source!=='string'||/\bgallery\s*\(|<svg\b|<script\b/.test(source))throw Error('Expected D Draw source for '+title)
  const options={theme:'dark',format}
@@ -10,7 +11,7 @@ function compile({group,title,source,format='interactive-svg',id}){
  const restored=sdk.recoverRevision(portable)
  if(restored.manifest.source.input!==source||restored.artifact!==artifact||sdk.generateDiagram(source,options).svg!==artifact)throw Error('Source mismatch '+title)
  const row={group,title,id,source,format,svg:gzipSync(artifact).toString('base64')}
- const usSource=source.replace(/(\binterval\([^()]*,)fr\)/g,'$1us)')
+ const usSource=usIntervals(source)
  if(usSource!==source){
   row.usSource=usSource
   row.us=compile({group,title,id,source:usSource,format}).svg
@@ -27,4 +28,4 @@ function collection(){
   catch(e){throw Error(id+' '+e.message)}
  })
 }
-module.exports={collection,compile,read}
+module.exports={collection,compile,read,usIntervals}

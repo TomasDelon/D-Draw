@@ -13,3 +13,4 @@ show(segment(A,B).auxiliary,segment(A,C).auxiliary,segment(A,H).auxiliary,segmen
  tag(H,S,.23,0).ink,tag(L,a,0,-.22,n).tint,tag(R,b,0,-.22,n).tint,tag(P,k,0,.24).focus,
  P.focus)
 handle(P)
+fitMarks()

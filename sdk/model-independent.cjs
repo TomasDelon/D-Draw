@@ -85,14 +85,15 @@ function plan(rows,drivers,handles,selected){
  }
  return model
 }
-function fit(data,model){
+function fit(data,model,fitMarks){
  const run=evaluator(model)(model,require('./lab-api.cjs')().expr)
  const bounds=[Infinity,Infinity,-Infinity,-Infinity]
  for(let i=0;i<=24;i++)for(let j=0;j<=24;j++){
   const state=run(model.drivers.map((d,k)=>d.lo+(d.hi-d.lo)*(k?j:i)/24))
   for(const name of data.views[0].names){
    const layer=state[name]
-   for(const [x,y] of [...layer.dots,...layer.lines.flat(),...layer.faces.flat()]){
+   const anchors=fitMarks&&layer.caption?.point?[layer.caption.point]:[]
+   for(const [x,y] of [...layer.dots,...layer.lines.flat(),...layer.faces.flat(),...anchors]){
     bounds[0]=Math.min(bounds[0],x);bounds[1]=Math.min(bounds[1],y)
     bounds[2]=Math.max(bounds[2],x);bounds[3]=Math.max(bounds[3],y)
    }

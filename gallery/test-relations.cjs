@@ -90,3 +90,19 @@ for(const [input,n] of [[row.source,4],[row.usSource,13]]){
  assert.equal(marks.length,2)
  for(const mark of marks)assert.equal(mark.lines[1].length,n)
 }
+// The second independent input used to shadow the first for the entire sweep.
+for(const input of [row.source,row.usSource]){
+ for(let i=0;i<=24;i++){
+  const {X,Y,P,Q}=sdk.sampleDrawing(input,i/24).observations.objects
+  const x=4*(1-Math.abs(1-i/12)),y=4-x
+  near(X.points[0][0],x)
+  near(Y.points[0][0],y)
+  near(P.points[0][1],.4+x*x/8)
+  near(Q.points[0][1],.4+y*y/8)
+ }
+ const prior=input.replace(/\s*reverse\(b\)$/, '')
+ for(const theme of ['light','dark']){
+  const interactive=s=>sdk.generateDiagram(s,{theme,format:'interactive-svg'}).svg
+  assert.equal(interactive(input),interactive(prior))
+ }
+}
