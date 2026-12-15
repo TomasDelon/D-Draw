@@ -6,7 +6,8 @@ const area=ps=>ps.reduce((s,[x,y],i)=>{
 },0)/2
 
 module.exports=function outlines(op,a,{get,number}){
- if(!['contourPath','regionOf','place','stamp'].includes(op))return
+ if(op==='artwork')return require('./local-artwork.cjs')(a.join(' '))
+ if(!['contourPath','regionOf','place','stamp','inFrame','localFrame','tile'].includes(op))return
  function point(id){
   const ps=get(id).points
   if(ps?.length!==1||ps[0][2]!==0)throw TypeError('Expected one planar point '+id)
@@ -64,19 +65,49 @@ module.exports=function outlines(op,a,{get,number}){
   })
   return {flat:true,faces}
  }
+ if(op==='localFrame'){
+  const [angle,scale=1]=a.slice(1).map(number)
+  if(a.length<2||a.length>3||!(scale>0))throw TypeError('Use localFrame(origin,angle[,positiveScale])')
+  return {local:{origin:point(a[0]),angle,scale}}
+ }
  const shape=get(a[0])
  if(!shape.flat||!(shape.lines?.length||shape.faces?.length||shape.dots))throw TypeError('Expected planar artwork')
  if(op==='place'&&a.length!==5)throw TypeError('Use place(shape,origin,angle,sx,sy)')
- const origins=op==='place'?[point(a[1])]:a.slice(1).map(point)
- const [angle,sx,sy]=op==='place'?a.slice(2).map(number):[0,1,1]
+ function positions(){
+  if(op==='place')return [point(a[1])]
+  if(op==='inFrame'){
+   if(a.length!==2||!get(a[1]).local)throw TypeError('Use inFrame(shape,local frame)')
+   return [get(a[1]).local.origin]
+  }
+  if(op!=='tile')return a.slice(1).map(point)
+  if(a.length!==3)throw TypeError('Use tile(shape,point set,limit)')
+  const set=get(a[1]),limit=number(a[2])
+  const k=set.extent,n=k?(2*k+1)**2:set.points?.length
+  if(!Number.isInteger(limit)||limit<1||limit>128||!n||n>limit)throw RangeError('Set exceeds declared tile limit of 1 to 128 instances')
+  if(k&&set.basis){
+   const [[x,y],[u,v]]=set.basis,ps=[]
+   for(let i=-k;i<=k;i++)for(let j=-k;j<=k;j++)ps.push([i*x+j*u,i*y+j*v,0])
+   return ps
+  }
+  if(!set.dots||set.points.some(p=>p[2]!==0))throw TypeError('Use a planar point set or lattice')
+  return set.points
+ }
+ const origins=positions()
+ const f=op==='inFrame'&&get(a[1]).local
+ const [angle,sx,sy]=f?[f.angle,f.scale,f.scale]:op==='place'?a.slice(2).map(number):[0,1,1]
  if(!sx||!sy)throw RangeError('Use nonzero scales')
  const c=Math.cos(angle),s=Math.sin(angle)
  const rows=[...(shape.lines||[]),...(shape.faces||[]),shape.dots?shape.points:[]]
  if(!origins.length||origins.length>128||origins.length*rows.reduce((n,r)=>n+r.length,0)>50000)throw RangeError('Use 1 to 128 instances and at most 50000 vertices')
  const copy={flat:true,lines:[],faces:[],points:[],dots:!!shape.dots,arrow:shape.arrow}
+ if(shape.artwork)copy.artwork=shape.artwork
  for(const [x,y] of origins){
   const move=([u,v])=>[x+c*sx*u-s*sy*v,y+s*sx*u+c*sy*v,0]
   for(const field of ['lines','faces'])for(const line of shape[field]||[])copy[field].push(line.map(move))
+  if(f){
+   if(shape.caption)copy.caption={...shape.caption,point:move(shape.caption.point)}
+   for(const k of ['closed','value','unit','uncertainty','reading'])if(shape[k]!==undefined)copy[k]=shape[k]
+  }
   if(shape.dots)copy.points.push(...shape.points.map(move))
  }
  return copy

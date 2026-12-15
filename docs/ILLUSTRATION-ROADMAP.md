@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 204 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 46 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 225 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 25 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -109,7 +109,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-044** Use meaningful drag domains. Reach every valid extremum and reject forbidden positions.
 - [ ] **DD-045** Unify camera gestures. Check bounded zoom, pan and background double-click fit in every interactive family.
 - [x] **DD-046** Preserve full detail while dragging. No tessellation or resolution change on press, movement or release.
-- [ ] **DD-047** Share one timeline. Compare direct samples, scrubbing and playback at the same declared times.
+- [x] **DD-047** Share one timeline. Compare direct samples, scrubbing and playback at the same declared times.
 - [ ] **DD-048** Choose an honest loop. Use a continuous cycle, reversible return or explicit hold for nonclosing motion.
 - [x] **DD-049** Expose structured inspection. All eight network studies list objects, dependencies and editable properties.
 - [x] **DD-050** Make revisions local and reversible. Change one resistance, detect conflicts and recover the exact parent.
@@ -121,7 +121,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-053** Test physical invariants. Check balance, conservation and dimensional consistency across sampled states.
 - [ ] **DD-054** Test discontinuities. Never bridge known poles, cuts, missing samples or excluded boundaries.
 - [x] **DD-055** Check occlusion independently. Pixel-test crossings from front, back and grazing directions.
-- [ ] **DD-056** Check animation seams. Detect a one-frame jump, hidden tail or detached label.
+- [x] **DD-056** Check animation seams. Detect a one-frame jump, hidden tail or detached label.
 - [ ] **DD-057** Test keyboard and touch. Reach, move and reset each supported control after zoom.
 - [ ] **DD-058** Compare output modes. Validate static SVG, live SVG, script-free SVG and decoded GIF where supported.
 - [ ] **DD-059** Measure practical cost. Record cold compile, edit, drag p95, memory and compressed bytes per family.
@@ -131,14 +131,14 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 - [x] **DD-061** Compose open and closed paths. Join lines, arcs and Bézier segments with tangent continuity.
 - [x] **DD-062** Support compound regions. A hole remains empty after reflection and clipping.
-- [ ] **DD-063** Add local coordinate frames. Rotate a group without rotating upright symbols.
+- [x] **DD-063** Add local coordinate frames. Rotate a group without rotating upright symbols.
 - [x] **DD-064** Provide safe reusable symbols. Instances share geometry and retain independent parameters.
-- [ ] **DD-065** Support repetition over named sets. Generate a lattice with a declared expansion limit.
-- [ ] **DD-066** Resolve constraints across groups. Shared boundaries remain coincident during edits.
-- [ ] **DD-067** Offer masks and clipping. Cut a hatch at a moving boundary without visible spill.
-- [ ] **DD-068** Expose dimensions and leaders. Witness lines follow a revised length or angle.
+- [x] **DD-065** Support repetition over named sets. Generate a lattice with a declared expansion limit.
+- [x] **DD-066** Resolve constraints across groups. Shared boundaries remain coincident during edits.
+- [x] **DD-067** Offer masks and clipping. Cut a hatch at a moving boundary without visible spill.
+- [x] **DD-068** Expose dimensions and leaders. Witness lines follow a revised length or angle.
 - [x] **DD-069** Compose aligned panels. One scalar controls a trajectory, a plot and a numerical marker.
-- [ ] **DD-070** Provide a bounded custom illustration fallback. Import safe local vectors as clearly identified artwork.
+- [x] **DD-070** Provide a bounded custom illustration fallback. Import safe local vectors as clearly identified artwork.
 
 ## 071 · Spatial geometry and rendering (P1)
 
@@ -150,7 +150,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-076** Compute geometric cuts. Distinguish caps, empty slices, tangencies and multiple components.
 - [x] **DD-077** Handle topology changes. Reconnect contours at a saddle without drawing a false bridge.
 - [x] **DD-078** Improve tubes and sweeps. Closed curves retain continuous frames and crossing order.
-- [ ] **DD-079** Support exploded and sectional views. Preserve axes and alignment through separation.
+- [x] **DD-079** Support exploded and sectional views. Preserve axes and alignment through separation.
 - [ ] **DD-080** Benchmark a heavier renderer only if necessary. Compare an identical scene, quality and offline fallback before adoption.
 
 ## 081 · Geometry, trigonometry and linear algebra (P1)
@@ -330,23 +330,23 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-214** Illustrate stress and strain. Check principal directions and Mohr circle invariants.
 - [x] **DD-215** Represent mechanisms and linkages. Maintain rigid lengths and branch continuity at toggles.
 - [x] **DD-216** Draw gears, belts and pulleys. Preserve signed speed ratios and no-slip constraints.
-- [ ] **DD-217** Support orthographic and sectional drawings. Match projected edges, hatching and dimensions across views.
-- [ ] **DD-218** Display mesh-based analysis results. Preserve units, scale and provenance of supplied numerical fields.
-- [ ] **DD-219** Draw flow and instrumentation networks. Use typed ports and distinguish material from control connections.
-- [ ] **DD-220** Support energy and material balances. Reconcile source, sink and accumulation terms with stated assumptions.
+- [x] **DD-217** Support orthographic and sectional drawings. Match projected edges, hatching and dimensions across views.
+- [x] **DD-218** Display mesh-based analysis results. Preserve units, scale and provenance of supplied numerical fields.
+- [x] **DD-219** Draw flow and instrumentation networks. Use typed ports and distinguish material from control connections.
+- [x] **DD-220** Support energy and material balances. Reconcile source, sink and accumulation terms with stated assumptions.
 
 ## 221 · Interdisciplinary extensions and scientific explanation (P2)
 
-- [ ] **DD-221** Compose annotated measurement setups. A measurement arrow stays attached after equipment moves.
-- [ ] **DD-222** Show dimensions and uncertainty together. Preserve units and uncertainty when changing display scale.
-- [ ] **DD-223** Link spatial fields to selected slices. One plane drives a 3D cut, contour map and line profile.
-- [ ] **DD-224** Represent coordinate projections and maps. Mark distortion and handle projection seams.
-- [ ] **DD-225** Draw geological or material cross sections. Preserve ordered layers through an oblique cut.
-- [ ] **DD-226** Represent computational pipelines. Show data shape changes and distinguish data flow from execution order.
+- [x] **DD-221** Compose annotated measurement setups. A measurement arrow stays attached after equipment moves.
+- [x] **DD-222** Show dimensions and uncertainty together. Preserve units and uncertainty when changing display scale.
+- [x] **DD-223** Link spatial fields to selected slices. One plane drives a 3D cut, contour map and line profile.
+- [x] **DD-224** Represent coordinate projections and maps. Mark distortion and handle projection seams.
+- [x] **DD-225** Draw geological or material cross sections. Preserve ordered layers through an oblique cut.
+- [x] **DD-226** Represent computational pipelines. Show data shape changes and distinguish data flow from execution order.
 - [ ] **DD-227** Support reusable derivation stages. Rearrange an identity without a theorem-specific compiler branch.
 - [ ] **DD-228** Link equations to objects. Selecting a term identifies exactly the geometry it controls.
-- [ ] **DD-229** Allow author-supplied symbols and artwork. Style instances without editing original path data.
-- [ ] **DD-230** Test an unseen hybrid discipline. Build a new illustration by combining existing objects without compiler edits.
+- [x] **DD-229** Allow author-supplied symbols and artwork. Style instances without editing original path data.
+- [x] **DD-230** Test an unseen hybrid discipline. Build a new illustration by combining existing objects without compiler edits.
 
 ## 231 · AI authoring, pedagogy and diagnostics (P1)
 

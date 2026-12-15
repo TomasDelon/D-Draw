@@ -103,6 +103,10 @@ function parse(source,sampled=false,memo){
  const template='model();'+body.join(';')+';show('+selected.join(',')+')'
  const spec={...options,kind:'model',scene:true,...(sampled?{sampled}:{}),traces,smooth,template,panels,driver,handle,camera,light,paint,labels,stages}
  const initial=evaluate(spec,driver?.start,memo)
+ for(const name of selected){
+  const link=initial.objects[name]
+  if(link.terminals&&["control","execution"].includes(link.portType))paint[name]={color:"purple",...paint[name],fill:"dash"}
+ }
  if(handle&&initial.layers.find(l=>l.name===handle)?.dots.length!==1)throw TypeError('Handle requires one visible point')
  return {spec:{...spec,...initial,kind:'model'},seconds:driver?.seconds||6}
 }

@@ -1,5 +1,7 @@
 # Connected scientific drawings
 
+Open Drafting.html and Engineering.html for six drawings each. [The drafting reference](../sdk/skills/math-diagrams/references/drafting.md) covers local frames, dimensions, section geometry, fields and typed connections. Open Acoustics.html to see how echo delay changes with depth. Each sheet includes standalone SVG and source files in its companion directory.
+
 Open Molecular.html for nine illustrations including a linked three-view molecule. Select an atom in any view, drag the right panel to orbit and press Home to reset. Drag A on the concentration plot to inspect both species. Controls.html shows feedback, poles, aliasing, filtering and routed wires. Mechanisms.html contains three script-free animations. The molecular, controls and mechanisms folders include editable sources and individual portable SVGs.
 
 Open Topology.html for ten editable constructions. The last two animate the surviving length of a finite interval construction and the norm error of a Fourier approximation. The topology folder has each source and standalone SVG.
@@ -56,6 +58,16 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 201, 202 | sdk/test-routed-wire.cjs checks two bends and a crossing exactly at a corner without changing the solved nets. The long source plate stays on the positive side at 16 orientations. Routed wires reject third terminals and collinear overlaps. Authors still route around other component symbols. |
 | 207, 209, 210 | sdk/test-control-systems.cjs checks summing signs, singular feedback, signed aliases, discrete convolution with impulse and rectangular inputs, complex poles, a repeated real pole and separated decay rates. checks/control-browser.cjs compares visible labels and conjugate poles at two widths. State trajectories use a constant real two-by-two matrix. |
 | 215, 216 | checks/mechanism-motion.cjs checks the two slider branches at 193 positions each, gear clearance at sampled vertices, signed ratios and pulley tangency. It seeks 291 browser frames including between SMIL samples. The pitch circles impose ideal rolling. Sinusoidal teeth illustrate motion without modeling contact forces or machining tolerances. The mechanism sources are ordinary compositions in checks/fixtures/mechanisms. |
+| 047, 056 | checks/echo-profile.cjs compares projected positions to the public sampler at 97 backward seeks and live browser frames crossing six seconds. It checks both ray endpoints within 0.02 drawing units, the depth within 0.13 and the delay marker within 0.16. checks/vector-playback.cjs checks visibility through both seams. checks/label-motion.cjs bounds label offsets during camera motion and playback. |
+| 063, 066 | sdk/test-drafting.cjs and checks/drafting-browser.cjs cover shared points on the hinged parts and upright dimension text as local frames move. |
+| 065, 070, 229 | sdk/test-drafting.cjs checks bounded tiling, independent styling and rejection of unsupported local path commands. Artwork uses sampled absolute path coordinates. |
+| 067, 068, 217 | checks/drafting-browser.cjs compares section and projected edges with moving dimensions across 49 frames. Five raster comparisons check hatch coverage and spill with a one-unit tolerance. |
+| 079, 225 | sdk/test-cut-fields.cjs checks axial separation and layer order along two transects. Order is sampled at 129 stations. |
+| 218 | sdk/test-drafting.cjs checks the field range, units and provenance. checks/drafting-browser.cjs follows 12 face colors through camera motion. The supplied values are fixed per facet. |
+| 219, 220, 226 | sdk/test-port-balance.cjs checks typed connections, mass and power accounting, shape changes and execution order. These are supplied rates and algebraic balances. |
+| 221, 222 | checks/engineering-browser.cjs drags equipment at two viewport widths and checks the leader and link endpoints. sdk/test-drafting.cjs checks that display scaling preserves the measurement and uncertainty. |
+| 223, 224 | checks/engineering-browser.cjs seeks 25 frames of the shared plane, contours and profile. sdk/test-cut-fields.cjs checks Mercator seams and local scale on a unit sphere. |
+| 230 | checks/echo-profile.cjs combines a moving transducer, a sampled seabed and a linked delay plot using the existing package. For 49 phases at each of 1.50 and 1.48 metres per millisecond it checks that delay times sound speed equals twice the vertical depth. The idealized model assumes uniform speed and vertical backscatter. |
 | 151, 154, 155 | checks/topology-connected.cjs checks the paired directed edges of torus and Möbius fundamental domains, a cycle over F₂ before and after filling a hole, and the same tangent frame across overlapping charts at 25 states. |
 | 153 | sdk/test-spatial-parity.cjs compares projected tangent directions with the last painted tube face at trefoil crossings and both crossings of a Hopf link. The link reverses depth when viewed from below at both 0° and 37° azimuth. Coverage is limited to the tested projections. |
 | 156–158 | checks/topology-connected.cjs measures absolute quarter-circle path error falling from 0.0401 to 0.000631 between resolutions 4 and 32. It compares paraboloid curvature to its analytical value, checks π/2 holonomy and preserved length around an octant, and verifies boundary orthogonality in the disk model. |
@@ -139,6 +151,9 @@ export DDRAW_SDK="$PWD/output/dd/release/package"
  node checks/molecular-browser.cjs
  node checks/control-browser.cjs
  node checks/mechanism-motion.cjs >output/dd/mechanism.log
+ node checks/drafting-browser.cjs
+ node checks/engineering-browser.cjs
+ node checks/echo-profile.cjs
  node checks/fields-light.cjs
  node checks/mechanics-browser.cjs
  node checks/label-motion.cjs

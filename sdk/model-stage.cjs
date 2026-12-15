@@ -225,7 +225,13 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const base=previous?require('./model-stage-project-v1.cjs'):projectCurrent
  const live=format==='interactive-svg',motion=format==='animated-svg'
  const {driver,camera}=spec
- const capture=state=>Object.fromEntries(state.layers.map(({name,lines,faces,dots,arrow,caption})=>[name,{lines:previous?lines:lines.map(require('./model-curves.cjs')[priorDepth||!currentDepth?'prior':'refine']),faces,dots,arrow,caption}]))
+ const fields=spec.layers.filter(l=>spec.objects[l.name]?.fieldData)
+ const paintField=fields.length&&require('./model-facet-paint.cjs')
+ for(const {name} of fields){
+  if(dynamic.has(name)||spec.paint[name]||spec.labels[name]||spec.stages.some(s=>s.name===name))
+   throw TypeError('Keep calibrated field data and colors fixed. Move the camera instead')
+ }
+ const capture=state=>Object.fromEntries(state.layers.map(({name,lines,faces,dots,arrow,caption})=>[name,{lines:previous?lines:lines.map(require('./model-curves.cjs')[priorDepth||!currentDepth?'prior':'refine']),faces,dots,arrow,caption,...state.objects[name]?.fieldData?{fieldColors:state.objects[name].colors}:{}}]))
  // Spend extra samples on lightweight traces without multiplying dense mesh work.
  const simpleTrace=!previous&&spec.traces.length&&spec.layers.every(l=>!l.faces.length&&!l.lines.length)
  const state=capture(current),steps=spec.discrete?driver.hi-driver.lo:simpleTrace?288:spec.layers.length===1&&spec.objects[spec.layers[0].name]?.reading?192:48,states=prepared.states||[]
@@ -276,7 +282,8 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const stepped=tracked&&spec.discrete&&reading
  const layout=!tracked&&spec.layout&&require('./model-layout.cjs')
  const inset=spec.insets&&require('./model-inset.cjs')
- const views=inset?inset(geometry):geometry
+ const painted=paintField?paintField(geometry):geometry
+ const views=inset?inset(painted):painted
  const markers=Object.values(data.styles).some(s=>s.endpoints)&&require('./model-endpoints.cjs')
  const arranged=stepped?stepLayout(tracked,views):tracked?tracked(views):layout?arrange(views,layout):views
  const project=markers?markers(arranged):arranged
@@ -341,7 +348,8 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const source=optics?"("+optics+")("+base+")":raw
   const ordered=mesh?'('+mesh+')('+source+','+visibility+','+queries+')':source
   const projected=split?'('+wrap+')('+ordered+','+visibility+','+queries+','+paint+')':source
-  const views=inset?'('+inset+')('+projected+')':projected
+  const painted=paintField?'('+paintField+')('+projected+')':projected
+  const views=inset?'('+inset+')('+painted+')':painted
   const arranged=stepped?'('+stepLayout+')('+tracked+','+views+')':tracked?'('+tracked+')('+views+')':layout?'('+arrange+')('+views+','+layout+')':views
   const projector=markers?'('+markers+')('+arranged+')':arranged
   const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]

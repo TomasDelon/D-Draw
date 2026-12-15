@@ -7,6 +7,16 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 out = Path('output/dd')
 files = {'Studio.html': Path('sdk/output/studio/index.html'),
          'visual-roles.json': Path('sdk/examples/verification/visual-roles.json')}
+for sheet, studies in {
+    'Acoustics': ['echo'],
+    'Drafting': ['drawing','local','tiling','symbol','field','hinge'],
+    'Engineering': ['flow','pipeline','slice','layers','exploded','map']
+}.items():
+    files[sheet+'.html'] = out / (sheet+'.html')
+    for study in studies:
+        for suffix in ['.dd','.svg']:
+            name = sheet.lower()+'/'+study+suffix
+            files[name] = out / name
 files['Mechanisms.html'] = out / 'Mechanisms.html'
 files['mechanism.log'] = out / 'mechanism.log'
 for study in ['slider','gears','belt']:
