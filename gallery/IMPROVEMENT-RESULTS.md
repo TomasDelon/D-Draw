@@ -308,7 +308,7 @@ Use `node gallery/capture-reading.cjs before` for the older version. The origina
 
 The original [Terra and Luna trials](test-author-trial.cjs) stay frozen. At 420 px all four root drawings put P against the point or curve. All four running totals showed an isolated zero before the first step, with no summands. The four segment drawings showed distinct endpoints but did not show their allowed positions. These are compiler exercises, unsuitable as finished cards.
 
-The [authoring guide](../sdk/skills/math-diagrams/references/composition.md#derived-values-and-finite-states) now uses a screen offset and projections, an explicit prefix with its data, and two rows of legal positions. Run `node gallery/test-author-trial.cjs --capture` for the twelve originals and edits. Run `node gallery/test-reading-guide.cjs` for the three revised teaching examples, their five sampled states each and initial screenshots. These examples were inspected directly. A fresh independent authoring trial with the revised instructions remains open.
+The [authoring guide](../sdk/skills/math-diagrams/references/composition.md#derived-values-and-finite-states) now uses a screen offset and projections, an explicit prefix with its data, and two rows of legal positions. Run `node gallery/test-author-trial.cjs --capture` for the twelve originals and edits. Run `node gallery/test-reading-guide.cjs` for the three revised teaching examples, their five sampled states each and initial screenshots. These examples were inspected directly. See [the follow-up trial](#transfer-with-the-revised-guide) for results.
 
 ## Analysis and convolution
 
@@ -340,3 +340,17 @@ Dark SVG bytes for the same final sources with only the cycle argument changed. 
 | Circular motion | Animated | 22,737 / 7,443 | 51,882 / 17,725 |
 
 Uniform rotation permits one shared outline for a gear. Extra samples cost bytes for the crank and circular motion. The published crank uses interactive output. These measurements cover the three inputs only.
+
+## Transfer with the revised guide
+
+Terra Low and Luna Low independently received the same three new requests and one edit each. Both could read the composition guide. Neither ran the compiler before submission. These are near-transfer tasks similar to guide examples. The [frozen inputs](trials) include the failed submissions. Run `node gallery/test-guide-transfer.cjs` to reproduce compiler outcomes, numerical probes, recovery, pointer drags, Home resets and screenshots under `output/guide-transfer`.
+
+| Task and edit | Terra first / edit bytes | Luna first / edit bytes | Luna after one correction |
+|---|---:|---:|---:|
+| Invert the positive square at height 4 then 6 | 362 / 362 | 261 / 261 | unchanged |
+| Prefix of 3, 1, 2 then 3, 4, 2 | 369 / 369 | 241 / 241 | 334 / 334 |
+| Separate rows with second endpoint at 2 then 3 | 266 / 266 | 258 / 258 | 256 / 256 |
+
+Terra compiled 6 of 6 with zero corrections. Luna compiled 2 of 6. The prefix used a hidden handle, a fixed origin and the partial sum as its index. The rows used an undeclared list. A separate Luna Low session received the errors and hints about index and control syntax. It recovered the rows. Both prefix versions still failed on an undeclared style. The 10 distinct compiled versions passed four mathematical probes each, direct movement of every handle and reset. The tests sample the positive root, prefix totals and independence of the second endpoint.
+
+At 420 px both authors' inverse projections put letters too close to the axis points. Luna omitted the axes. Terra clipped the sum and endpoint letters. Luna's corrected rows clipped a letter and used n and k instead of the requested P and Q. These images remain outside the collection. The separately authored repairs retain Terra's mathematical construction, draw cells for the summands and anchor letters in screen units. All six repairs passed the same checks with no clipped marks at rest or after the tested drags. This result measures the repairs only. It does not establish a general first-pass success rate for the amended guide.

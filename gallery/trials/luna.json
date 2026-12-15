@@ -1,0 +1,14 @@
+[
+  {
+    "first": "model()\nh=parameter(4,1,9)\na=root(x^2-h,0,3)\nF=plot(x^2,0,3)\nP=dot(a,h)\nA=dot(0,h)\nB=dot(a,0)\nshow(F.ink,segment(P,A).construction,segment(P,B).construction,A.construction,B.construction,P.focus,screenTag(P,P,18,-18).ink,tag(A,h,-.2,0),tag(B,a,0,-.2))\nhandle(P)",
+    "edit": "model()\nh=parameter(6,1,9)\na=root(x^2-h,0,3)\nF=plot(x^2,0,3)\nP=dot(a,h)\nA=dot(0,h)\nB=dot(a,0)\nshow(F.ink,segment(P,A).construction,segment(P,B).construction,A.construction,B.construction,P.focus,screenTag(P,P,18,-18).ink,tag(A,h,-.2,0),tag(B,a,0,-.2))\nhandle(P)"
+  },
+  {
+    "first": "model()\nn=steps(1,0,3)\ndata=list(3,1,2)\ns=calc(0)\nadvance(n,let(next,s+item(data,s)),set(s,next))\nT=dot(0,0)\neach(i,data,v_i=calc(item(data,i)),C_i=dot(i+1,v_i))\nshow(each(i,data,C_i,integerTag(C_i,v_i,0,.2)),integerTag(T,s,0,-.3))\nhandle(T)",
+    "edit": "model()\nn=steps(1,0,3)\ndata=list(3,4,2)\ns=calc(0)\nadvance(n,let(next,s+item(data,s)),set(s,next))\nT=dot(0,0)\neach(i,data,v_i=calc(item(data,i)),C_i=dot(i+1,v_i))\nshow(each(i,data,C_i,integerTag(C_i,v_i,0,.2)),integerTag(T,s,0,-.3))\nhandle(T)"
+  },
+  {
+    "first": "model()\np=steps(0,0,3)\nq=steps(2,0,3)\nP=dot(p,1)\nQ=dot(q,0)\nshow(each(i,list(0,1,2,3),K_i=dot(i,1),integerTag(K_i,i,0,.2)),each(i,list(0,1,2,3),L_i=dot(i,0),integerTag(L_i,i,0,-.2)),segment(P,Q),P.focus,Q.focus,tag(P,P,-.2,.25),tag(Q,Q,-.2,-.25))\nhandle(P,Q)",
+    "edit": "model()\np=steps(0,0,3)\nq=steps(3,0,3)\nP=dot(p,1)\nQ=dot(q,0)\nshow(each(i,list(0,1,2,3),K_i=dot(i,1),integerTag(K_i,i,0,.2)),each(i,list(0,1,2,3),L_i=dot(i,0),integerTag(L_i,i,0,-.2)),segment(P,Q),P.focus,Q.focus,tag(P,P,-.2,.25),tag(Q,Q,-.2,-.25))\nhandle(P,Q)"
+  }
+]

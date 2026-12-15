@@ -1,0 +1,14 @@
+[
+  {
+    "first": "model()\nh=parameter(4,1,9)\na=root(x^2-h,0,3)\nP=dot(a,h)\nF=plot(x^2,0,3)\nA=dot(0,h)\nB=dot(a,0)\nO=dot(0,0)\nX=dot(3.3,0)\nY=dot(0,9.5)\nName=screenTag(P,P,20,-16)\nshow(segment(O,X).ink,segment(O,Y).ink,F.ink,segment(A,P).auxiliary,segment(B,P).auxiliary,A.construction,B.construction,P.focus,Name.ink,tag(A,h,-.2,0).construction,tag(B,a,0,-.2).construction)\nhandle(P)",
+    "edit": "model()\nh=parameter(6,1,9)\na=root(x^2-h,0,3)\nP=dot(a,h)\nF=plot(x^2,0,3)\nA=dot(0,h)\nB=dot(a,0)\nO=dot(0,0)\nX=dot(3.3,0)\nY=dot(0,9.5)\nName=screenTag(P,P,20,-16)\nshow(segment(O,X).ink,segment(O,Y).ink,F.ink,segment(A,P).auxiliary,segment(B,P).auxiliary,A.construction,B.construction,P.focus,Name.ink,tag(A,h,-.2,0).construction,tag(B,a,0,-.2).construction)\nhandle(P)"
+  },
+  {
+    "first": "model()\nn=steps(0,0,3)\ndata=list(3,1,2)\ns=calc(0)\nidx=calc(0)\nadvance(n,set(s,s+item(data,idx)),set(idx,idx+1))\neach(i,data,v_i=calc(item(data,i)),Cell_i=dot(i+.5,0))\nMid=dot(n/2,0)\nP=dot(n,-.8)\nswatch(tint,teal,1.6,.15,solid)\nshow(block(Mid,n,.7).tint,each(i,data,integerTag(Cell_i,v_i,0,0).ink),P.focus,tag(P,S,-.21,-.37).focus,integerTag(P,s,.21,-.37).ink)\nhandle(P)",
+    "edit": "model()\nn=steps(0,0,3)\ndata=list(3,4,2)\ns=calc(0)\nidx=calc(0)\nadvance(n,set(s,s+item(data,idx)),set(idx,idx+1))\neach(i,data,v_i=calc(item(data,i)),Cell_i=dot(i+.5,0))\nMid=dot(n/2,0)\nP=dot(n,-.8)\nswatch(tint,teal,1.6,.15,solid)\nshow(block(Mid,n,.7).tint,each(i,data,integerTag(Cell_i,v_i,0,0).ink),P.focus,tag(P,S,-.21,-.37).focus,integerTag(P,s,.21,-.37).ink)\nhandle(P)"
+  },
+  {
+    "first": "model()\nn=steps(0,0,3)\nk=choice(2,0,3)\nP=dot(n,0)\nQ=dot(k,2)\nRow=sites(0,0,1,0,2,0,3,0)\nOther=sites(0,2,1,2,2,2,3,2)\nshow(Row.auxiliary,Other.auxiliary,segment(P,Q).ink,P.focus,Q.construction,tag(P,P,0,-.19).focus,tag(Q,Q,0,.19).construction)\nhandle(P,n)\nhandle(Q,k)",
+    "edit": "model()\nn=steps(0,0,3)\nk=choice(3,0,3)\nP=dot(n,0)\nQ=dot(k,2)\nRow=sites(0,0,1,0,2,0,3,0)\nOther=sites(0,2,1,2,2,2,3,2)\nshow(Row.auxiliary,Other.auxiliary,segment(P,Q).ink,P.focus,Q.construction,tag(P,P,0,-.19).focus,tag(Q,Q,0,.19).construction)\nhandle(P,n)\nhandle(Q,k)"
+  }
+]

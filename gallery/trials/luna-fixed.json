@@ -1,0 +1,14 @@
+[
+  {
+    "first": "model()\nh=parameter(4,1,9)\na=root(x^2-h,0,3)\nF=plot(x^2,0,3)\nP=dot(a,h)\nA=dot(0,h)\nB=dot(a,0)\nshow(F.ink,segment(P,A).construction,segment(P,B).construction,A.construction,B.construction,P.focus,screenTag(P,P,18,-18).ink,tag(A,h,-.2,0),tag(B,a,0,-.2))\nhandle(P)",
+    "edit": "model()\nh=parameter(6,1,9)\na=root(x^2-h,0,3)\nF=plot(x^2,0,3)\nP=dot(a,h)\nA=dot(0,h)\nB=dot(a,0)\nshow(F.ink,segment(P,A).construction,segment(P,B).construction,A.construction,B.construction,P.focus,screenTag(P,P,18,-18).ink,tag(A,h,-.2,0),tag(B,a,0,-.2))\nhandle(P)"
+  },
+  {
+    "first": "model()\nn=steps(0,0,3)\ndata=list(3,1,2)\ns=calc(0)\nidx=calc(0)\nadvance(n,let(next,s+item(data,idx)),set(s,next),set(idx,idx+1))\neach(i,data,v_i=calc(item(data,i)),Cell_i=dot(i+.5,0))\nT=dot(n,-.6)\nshow(each(i,data,integerTag(Cell_i,v_i,0,.2).ink),each(i,data,block(dot(i+.5,0),n,.35).tint),T.focus,integerTag(T,s,0,-.3).ink)\nhandle(T,n)",
+    "edit": "model()\nn=steps(0,0,3)\ndata=list(3,4,2)\ns=calc(0)\nidx=calc(0)\nadvance(n,let(next,s+item(data,idx)),set(s,next),set(idx,idx+1))\neach(i,data,v_i=calc(item(data,i)),Cell_i=dot(i+.5,0))\nT=dot(n,-.6)\nshow(each(i,data,integerTag(Cell_i,v_i,0,.2).ink),each(i,data,block(dot(i+.5,0),n,.35).tint),T.focus,integerTag(T,s,0,-.3).ink)\nhandle(T,n)"
+  },
+  {
+    "first": "model()\nn=steps(0,0,3)\nk=choice(2,0,3)\nP=dot(n,1)\nQ=dot(k,0)\nRow=sites(0,1,1,1,2,1,3,1)\nOther=sites(0,0,1,0,2,0,3,0)\nshow(Row.auxiliary,Other.auxiliary,segment(P,Q).ink,P.focus,Q.focus,tag(P,n,-.2,.25).focus,tag(Q,k,-.2,-.25).focus)\nhandle(P,n)\nhandle(Q,k)",
+    "edit": "model()\nn=steps(0,0,3)\nk=choice(3,0,3)\nP=dot(n,1)\nQ=dot(k,0)\nRow=sites(0,1,1,1,2,1,3,1)\nOther=sites(0,0,1,0,2,0,3,0)\nshow(Row.auxiliary,Other.auxiliary,segment(P,Q).ink,P.focus,Q.focus,tag(P,n,-.2,.25).focus,tag(Q,k,-.2,-.25).focus)\nhandle(P,n)\nhandle(Q,k)"
+  }
+]

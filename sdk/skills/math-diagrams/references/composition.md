@@ -136,10 +136,10 @@ idx=calc(0)
 advance(n,set(s,s+item(data,idx)),set(idx,idx+1))
 each(i,data,v_i=calc(item(data,i)),Cell_i=dot(i+.5,0))
 Mid=dot(n/2,0)
-P=dot(n,-.8)
+P=dot(n,-.38)
 swatch(tint,teal,1.6,.15,solid)
-show(block(Mid,n,.7).tint,each(i,data,integerTag(Cell_i,v_i,0,0).ink),
- P.focus,tag(P,S,-.21,-.37).focus,integerTag(P,s,.21,-.37).ink)
+show(each(i,data,block(Cell_i,1,.48).auxiliary),block(Mid,n,.48).tint,each(i,data,integerTag(Cell_i,v_i,0,0).ink),
+ P.focus,screenTag(P,S,-13,22).focus,integerTag(P,s,.09,-.13).ink)
 handle(P)
 ```
 
@@ -155,7 +155,7 @@ A=dot(0,u)
 B=dot(a,0)
 Name=screenTag(P,P,20,0)
 show(F.ink,segment(A,P).auxiliary,segment(B,P).auxiliary,
- A.construction,B.focus,P.focus,Name.ink,tag(A,u,-.2,0).construction,tag(B,a,0,-.2).focus)
+ A.construction,B.focus,P.focus,Name.ink,screenTag(A,u,-20,0).construction,screenTag(B,a,0,20).focus)
 handle(P)
 ```
 
@@ -175,12 +175,16 @@ Q=dot(k,2)
 Row=sites(0,0,1,0,2,0,3,0,4,0)
 Other=sites(0,2,1,2,2,2,3,2,4,2)
 show(Row.auxiliary,Other.auxiliary,segment(P,Q).ink,
- P.focus,Q.construction,tag(P,n,0,-.19).focus,tag(Q,k,0,.19).construction)
+ P.focus,Q.construction,screenTag(P,n,0,20).focus,screenTag(Q,k,0,-20).construction)
 handle(P,n)
 handle(Q,k)
 ```
 
 ### Check the first reading
+
+- Keep the selected count, list index and accumulated value separate. Never use a partial sum as an index. Start an empty prefix at zero. Show its movable boundary even when the highlighted block has zero width. A custom style such as `.tint` needs its own `swatch` declaration.
+- Declare lists and generated points before `show`. Inside `show`, repeat references to the declared points. Use a separate handle per control. Bind each to a point that actually moves with it.
+- When changing a domain or shortening a list, check the rendered glyph bounds at both ends. A world offset of 0.2 can disappear on a tall graph or push a letter outside a short row. Use screen offsets for endpoint letters and keep enough space for the glyph itself.
 
 - A lone running total hides the summands. In the first example the tinted prefix contains exactly the terms included in S. At zero steps the tint disappears and the list stays visible.
 - A small model offset can put a letter on top of a point on a steep curve. The second example uses a fixed screen offset for P. Check the first and last positions as well as the initial view.
