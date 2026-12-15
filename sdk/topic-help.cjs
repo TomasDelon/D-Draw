@@ -1,11 +1,11 @@
 const topics = new Map([
   ['geometry', ['Planar points, lines and constructions', 'drawings',
-    'regular(O,P,7,2) draws a star. names().joint checks combined drags. Use segment(C,mid(A,B)) for an unmarked endpoint. M=median(C,A,B) and H=altitude(C,A,B) draw guides and name their endpoints.',
+    'square(A,B) lies right of A→B. Reverse for left. regular(O,P,7,2) draws a star. names().joint checks combined drags. Use segment(C,mid(A,B)) for an unmarked endpoint. M=median(C,A,B) and H=altitude(C,A,B) draw guides and name their endpoints.',
     "draw 'A=(0,0);B=(6,0);C=(2,4);triangle(A,B,C);H=altitude(C,A,B).dash;median(C,A,B);names()' geometry.svg static",
     "draw 'A=(-3,0);B=(3,0);C=(1,4);triangle(A,B,C);I=incenter(A,B,C);circle(I,foot(I,A,B))' incircle.svg static",
     "draw 'O=(0,0);P=drag(5,1,-6,6,-6,6);circle(O,2);T=contact(P,O,2,1);U=contact(P,O,2,-1);segment(P,T);segment(P,U)' tangents.svg interactive"]],
   ['constraints', ['Segment sliders, arcs and intersections', 'constraints',
-    'slide(A,B,start,min,max) follows moving endpoints. move(P,.7) targets 70% of AB. Use onSegment to check bounds.',
+    'nearest(P,A,B) clamps to segment AB. foot(P,A,B) uses its infinite line. slide(A,B,start,min,max) follows moving endpoints. move(P,.7) targets 70% of AB. Use onSegment to check bounds.',
     "draw 'A=(0,0);B=drag(4,0);P=slide(A,B,.4,.2,.8);segment(A,B);move(B,3,1);move(P,.7)' slider.svg interactive"]],
   ['space', ['Spatial constructions and projections', 'space',
     'Start with space(). The plane(a,b,c,d) equation is ax+by+cz=d.',

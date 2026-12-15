@@ -47,7 +47,7 @@ function expression(source,variables='',resolve){
  return f;
 }
 const identifier=/^[A-Za-z]\w*$/;
-const spatial=/^(surface|curve3|torus|sphere)\s*\(/;
+const spatial=/^(surface|curve3|torus|sphere|ruled)\s*\(/;
 const defaultCamera={azimuth:-.92,elevation:.42};
 
 function fieldsOf(source){
@@ -71,7 +71,7 @@ function checkedNumber(n){
  if(!Number.isFinite(n)||Math.abs(n)>1000)throw RangeError('Expected a finite value within ±1000');
  return n;
 }
-function parseSpatial(source,resolve){
+function parseSpatial(source,resolve,resolveObject){
  const head=spatial.exec(source);
  if(!head||source.length>1024)throw TypeError('Expected a spatial expression up to 1024 characters');
  const kind=head[1],lines=[];
@@ -91,7 +91,13 @@ function parseSpatial(source,resolve){
  const [a,b,c,d,e,f,g]=fields;
  const n=fields.length;
  const full=[0,2*Math.PI];
- if(kind==='surface'&&(n===1||n===3||n===5)){
+ if(kind==='ruled'){
+  if(n!==2||!resolveObject||!fields.every(s=>identifier.test(s)))throw TypeError('Use ruled(curveA,curveB) with two named curves');
+  const curves=fields.map(resolveObject);
+  if(curves.some(curve=>curve?.kind!=='curve3'))throw TypeError('Ruled surface requires two named curve3 curves');
+  if(curves[0].u.some((bound,i)=>bound!==curves[1].u[i]))throw RangeError('Ruled curves must have matching parameter domains');
+  model={curves,u:curves[0].u,v:[0,1]};
+ }else if(kind==='surface'&&(n===1||n===3||n===5)){
   const u=n===1?[-2,2]:range(b,c);
   model={coords:['x','y',a],vars:'xy',u,v:n===5?range(d,e):u};
  }else if(kind==='surface'&&n===7)model={coords:[a,b,c],vars:'uv',u:range(d,e),v:range(f,g)};
@@ -141,6 +147,10 @@ function parseSpatial(source,resolve){
 }
 export function parameterization(model){
  if(model.radii)return (model.kind==='sphere'?sphere:torus)(...model.radii);
+ if(model.curves){
+  const [first,second]=model.curves.map(parameterization);
+  return (u,v)=>{const a=first(u),b=second(u);return a.map((x,i)=>(1-v)*x+v*b[i])};
+ }
  const functions=model.coords.map(s=>expression(s,model.vars,model.constants&& (name=>model.constants[name])));
  return (a,b)=>functions.map(f=>{
   const value=f(a,b);
@@ -223,7 +233,7 @@ function parseObjects(source){
  }
  const point=source=>object(source,value=>value.kind==='point','Expected a point; use point(...)');
  function evaluate(source){
-  if(spatial.test(source))return parseSpatial(source,name=>scalar(name)).geometry;
+  if(spatial.test(source))return parseSpatial(source,name=>scalar(name),resolve).geometry;
   if(identifier.test(source)&&source!=='pi')return resolve(source);
   const [name,args]=call(source)||[];
   if(name==='point'){

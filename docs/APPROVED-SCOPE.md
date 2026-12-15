@@ -6,7 +6,7 @@ The [original 001–100](NEXT-100.md) remain in scope. This continuation separat
 - [ ] 101. Standardize ASCII x^2 in source. Test precedence, negative exponents and typeset output.
 - [ ] 102. Define named functions of one and two variables. Reuse them in plots, surfaces and derived expressions.
 - [ ] 103. Compose intersections, projections and loci as inputs to subsequent constructions. Check dependency updates.
-- [ ] 104. Construct an exterior square on any directed segment. Verify the three-square example after reversal and drag.
+- [x] 104. Construct an exterior square on any directed segment. Verify the three-square example after reversal and drag.
 - [ ] 105. Support named parameters shared between multiple objects, views and animation tracks.
 - [ ] 106. Expose derivatives, tangent lines, roots and extrema with explicit domains and singularities.
 - [ ] 107. Expose integrals and area between curves. Separate signed values, magnitude and gaps.
@@ -37,7 +37,7 @@ The [original 001–100](NEXT-100.md) remain in scope. This continuation separat
 - [ ] 126. Unify explicit, implicit and parametric surface inputs with editable parameter domains.
 - [ ] 127. Build parametric spatial curves, tubes and swept surfaces with stable frames.
 - [ ] 128. Generate structured, triangulated and adaptive meshes with shared boundaries and seam checks.
-- [ ] 129. Bridge compatible curves with ruled surfaces and verify boundary correspondence.
+- [x] 129. Bridge compatible curves with ruled surfaces and verify boundary correspondence.
 - [ ] 130. Intersect surfaces and planes with multiple components, tangencies and empty states.
 - [ ] 131. Support orthographic and perspective cameras including near-plane clipping.
 - [ ] 132. Check depth ordering for opaque surfaces, transparent layers, hidden lines and arbitrary tube crossings.
@@ -67,3 +67,11 @@ The [original 001–100](NEXT-100.md) remain in scope. This continuation separat
 ## Completion rule
 
 For each item link the implementation, a reproducible check, observed results and limitations. Keep partially verified requirements open. Recheck affected evidence after changes. Use Matt Pocock’s research, prototype, test-driven development and review skills. Keep the offline compiler independent of AI services. Live editing, MCP, a custom orchestrator and non-scientific expansion remain deferred. TypeScript migration and acceleration are engineering options subject to evidence.
+
+## Evidence for directed sides and ruled surfaces
+
+- 104. Run `node sdk/test-squares.cjs` for reversal, orientation and 25 samples of the area identity. Run `node checks/side-geometry.cjs` for real Chromium drags at 365 and 720 pixels. The directed edge chooses the side. The compiler does not infer a polygon interior.
+- 115, partial. `node sdk/test-nearest.cjs` checks finite projection at both ends and in the interior, plus recovery in three formats. This addresses the GC04 operation. The remaining retired examples still need replacement and review.
+- 129. `node sdk/test-ruled.cjs` checks interpolated coordinates and rejects mismatched domains. The browser check above verifies rotation. Both boundary curves must have matching parameter intervals. There is no automatic reparameterization.
+- Both the directed-square example and ruled surface recovered from static, interactive and animated exports of the extracted package. Four previous interactive revisions rebuilt exactly, including a tube whose emitter is retained for compatibility.
+- The Luna Low follow-up placed all three squares correctly but attached the slider to an unused point. The revision changed a fixed vertex. This is a behavioral failure and remains open under 146–147.

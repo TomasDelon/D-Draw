@@ -1,0 +1,8 @@
+A=(0,0);B=(3,0)
+L=(0,1).hide;H=(0,6).hide
+C=slide(L,H,.6)
+square(A,B).fill
+square(B,C).secondary.fill
+square(C,A).tertiary.fill
+triangle(A,B,C);right(B,A,C)
+move(C,1);time(5);view(-7,10,-4,10)

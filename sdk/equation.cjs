@@ -27,7 +27,8 @@ function renderer({state},theme,zoom,previousOrbit,old){
   if(format==='interactive-svg'){
    const objects=state.geometry.objects;
    const factory=!objects?require('./equation-v1.cjs'):
-    objects.some(o=>o.tubeRadius!==undefined)?spatial:require('./equation-v2.cjs');
+    objects.some(o=>o.curves)?spatial:
+    objects.some(o=>o.tubeRadius!==undefined)?require('./equation-v3.cjs'):require('./equation-v2.cjs');
    svg=require('./original-controls.cjs')(svg,{spatial:factory},{id,type:'spatial',labels:[]},state,theme,zoom,stable);
    if(!old&&!objects&&state.geometry.v)svg=require('./tube-orbit.cjs')(svg,require('./surface-orbit.cjs'));
    if(!previousOrbit&&objects?.length&&objects.every(o=>o.tubeRadius!==undefined))

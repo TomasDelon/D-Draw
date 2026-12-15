@@ -39,8 +39,13 @@ R=2; S=torus(R,.7); P=point(S,0,0); Q=point(0,0,0); C=chord(P,Q); show(S,P,Q,C)
 ```
 
 - `point(S,u,v)` evaluates the surface at parameters within its declared domain. Editing the surface or the parameters recomputes the point and objects derived from it.
+- `ruled(A,B)` makes a surface between two named `curve3` curves with identical parameter bounds. Its `u` follows the curves' parameter and its `v` runs from 0 on A to 1 on B, along straight segments. Surface modifiers and `point(S,u,v)` work as usual.
 - `point(x,y)` lies in the xy plane. `point(x,y,z)` takes world coordinates. `chord(P,Q)` draws a segment between two points.
 - `show(...)` takes up to eight drawable objects or patterns. The first shown spatial object with an explicit view sets the scene camera. The first with an explicit material sets the scene material. Parameter lines belong to their own surface.
+
+```text
+A=curve3(cos(t),sin(t),0); B=curve3(cos(t),sin(t),2); S=ruled(A,B).v(.5); show(S)
+```
 
 ## Repeated rotations
 

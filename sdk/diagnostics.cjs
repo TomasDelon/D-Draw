@@ -118,7 +118,7 @@ function diagnoseDrawing(source) {
         offset += rawLine.length + (source.slice(offset + rawLine.length, offset + rawLine.length + 2) === '\r\n' ? 2 : 1);
       }
       const declaration = declarations.get(name);
-      const shapeOps = new Set(['segment','line','vector','circle','polygon','triangle','path','vectors','bisector','bezier','regular','right']);
+      const shapeOps = new Set(['segment','line','vector','circle','polygon','triangle','path','vectors','bisector','bezier','regular','square','right']);
       if (declaration && shapeOps.has(declaration.node.op)) {
         result.code = 'WRONG_REFERENCE_TYPE'; result.actual = 'shape';
       } else if (declaration && statement) {

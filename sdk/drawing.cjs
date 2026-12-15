@@ -216,6 +216,7 @@ function expandDrawing(source,classic=false){
     return {type:'free',initial,domain:circle?{type:'circle',center,radius:r}:{type:'annulus',center,min:number(args[3]),max:number(args[4])}};
    }
    case 'mid':arity(c,2);return {type:'midpoint',points:args.map(ref)};
+   case 'nearest':arity(c,3);return {type:'nearest',points:args.map(ref)};
    case 'foot':arity(c,3);return {type:'projection',point:ref(a),line:[ref(b),ref(d)]};
    case 'inverse':arity(c,3);return {type:'inversion',point:ref(a),center:ref(b),radius:number(d),draggable:by.get(a).type==='free'};
    case 'mix':arity(c,3);return combine(ref(a),ref(b),1-number(d),number(d));
@@ -286,7 +287,7 @@ function expandDrawing(source,classic=false){
   if(typeof node==='string')return node;
   const {id,op,args,mods}=node;
   check(!id&&!mods.length,'Name a point separately to style it');
-  check(['point','mid','foot','meet','incenter','circum','contact','intersect','intersectLine','ortho','mix','sum','diff',
+  check(['point','mid','foot','nearest','meet','incenter','circum','contact','intersect','intersectLine','ortho','mix','sum','diff',
    'centroid','reflect','local','vertex','rotate','scale','translate','shift','map'].includes(op),
    'Expected a point expression, got '+op+' (name draggable points separately)');
   const inputs=args.map(lower);
@@ -319,6 +320,15 @@ function expandDrawing(source,classic=false){
     {op:'mid',args:[a,b],mods:[]},
     {op:'local',args:[a,b,'.5','.5'],mods:[]}
    ],mods:c.mods});
+  }
+  if(c.op==='square'){
+   arity(c,2);
+   check(!c.id&&c.args.every(v=>typeof v==='string'),'Use square(A,B) with named points');
+   const [a,b]=c.args.map(ref);
+   check(a!==b,'Use distinct segment endpoints');
+   // The right side of a directed edge is exterior on a counterclockwise boundary.
+   const corner=x=>({op:'local',args:[a,b,x,'-1'],mods:[]});
+   return compose({op:'polygon',args:[a,b,corner('1'),corner('0')],mods:c.mods});
   }
   if(c.op==='regular'){
    arity(c,3,4);
