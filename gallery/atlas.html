@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;--ink:#e3e9e7;--mute:#a2b3b4;--line:#303435;--blue:#82b7e5;background:#0b0c0d;color:var(--ink);font:14px/1.45 Arial,"Liberation Sans",sans-serif}
 body{max-width:1640px;margin:auto;padding:0 clamp(12px,4vw,70px) 5rem}
-header,.row,nav,footer,summary,.tools{display:flex;align-items:center;gap:12px}
+header,nav,summary,.tools{display:flex;align-items:center;gap:12px}
 header{padding:25px 0 19px;justify-content:space-between}h1,h2,h3,p{margin:0}h1{font-size:22px;letter-spacing:-.7px;font-weight:600}h1 span{font-weight:400;color:var(--mute);margin-left:10px;font-size:16px;letter-spacing:0}
 svg{display:block}button,select,input{font:inherit;color:inherit;background:transparent;border:none}button,select,summary{cursor:pointer}button,select,input{padding:8px 11px;border-radius:7px}input,select{background:#151718;min-width:0;border:1px solid var(--line)}input{width:230px;max-width:45vw}button:hover,summary:hover{color:white;background:#202325}button:focus-visible,summary:focus-visible{outline:2px solid var(--blue)}.small,small{font-size:12px;color:var(--mute)}
 details{border-block:1px solid var(--line)}summary{padding:12px 0;font-weight:550;list-style:none}summary::-webkit-details-marker{display:none}summary:after{content:'+';margin-left:auto;color:var(--mute)}details[open] summary:after{content:'−'}
@@ -15,24 +15,22 @@ h2{font:400 25px/1.2 Georgia,serif;margin:30px 0 14px}h2 small{margin-left:12px;
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(345px,100%),1fr));gap:14px}
 article{aspect-ratio:1;min-width:0;position:relative;background:#101010;border:1px solid #2b2e30;overflow:hidden;border-radius:9px}
 article:hover{border-color:#50595f}.tools{position:absolute;top:6px;right:6px;gap:1px;z-index:2;background:#101010ef;border-radius:6px;color:var(--mute)}.tools button{padding:8px}
-footer{position:absolute;bottom:0;left:0;right:0;padding:8px 13px 12px;justify-content:space-between}h3{font-size:13px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}footer small{font-size:11px;white-space:nowrap}
-figure,pre{margin:0;position:absolute;inset:38px 4px 38px}iframe{display:block;width:100%;height:100%;border:0}pre{padding:8px 14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;color:#b8d7f0;font:13px/1.65 ui-monospace,monospace;tab-size:2}article.code figure,article:not(.code) pre,article:not(.code) .copy{display:none}
-article.large{position:fixed;inset:3% 3%;z-index:9;aspect-ratio:auto;box-shadow:0 0 0 5000px #000c}body:has(.large){overflow:hidden}.large pre{font-size:16px}.large footer{padding-inline:20px}
+figure,pre{margin:0;position:absolute;inset:6px}pre{padding-top:40px!important}iframe{display:block;width:100%;height:100%;border:0}pre{padding:8px 14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;color:#b8d7f0;font:13px/1.65 ui-monospace,monospace;tab-size:2}article.code figure,article:not(.code) pre{display:none}
 @media(max-width:850px){.palette{grid-template-columns:repeat(5,1fr)}nav{gap:4px}nav button{padding:7px}.style{gap:10px 20px}}
-@media(max-width:560px){h1 span{display:none}.palette{grid-template-columns:repeat(3,1fr)}header{padding:14px 0}nav{font-size:12px;padding:8px 0}nav select{max-width:55%}.style{padding:10px 0}h2{margin-top:20px}article.large{inset:2% 0}.tools button{padding:10px}}
+@media(max-width:560px){h1 span{display:none}.palette{grid-template-columns:repeat(3,1fr)}header{padding:14px 0}nav{font-size:12px;padding:8px 0}nav select{max-width:55%}.style{padding:10px 0}h2{margin-top:20px}.tools button{padding:10px}}
 </style>
 <header><h1>D Draw <span>Scientific atlas</span></h1><input type="search" placeholder="Search drawings" aria-label="Search drawings or code"></header>
-<details open><summary>Visual settings <small>Dark theme</small></summary><div class="palette"></div>
+<details><summary>Visual settings <small>Dark theme</small></summary><div class="palette"></div>
 <div class="style">
 <span><svg width="48" height="16"><path d="M1 8H47M40 4L47 8L40 12" fill="none" stroke="#e3e9e7" stroke-width="1.5"/></svg>Open arrows</span>
 <span><svg width="48" height="16"><path d="M1 8H47" stroke="#a2b3b4" stroke-dasharray="4 3"/></svg>Auxiliary lines</span>
 <span><svg width="36" height="20"><circle cx="10" cy="10" r="8" stroke="#e3e9e7" fill="none"/><circle cx="10" cy="10" r="5" stroke="#e3e9e7" fill="none"/></svg>Accepting state</span>
-<span><i style="font:italic 18px Georgia;color:#e3e9e7">f(x)</i> Serif math</span>
-<span>1× strokes</span><span>1× points</span><span>1× text</span></div></details>
-<nav><select aria-label="Section"><option value="">All sections</option></select><div id="modes"></div><small id="count" aria-live="polite"></small></nav>
+</div></details>
+<nav><select id="interval" aria-label="Interval notation"><option value="fr">French</option><option value="us">US</option></select><select id="section" aria-label="Section"><option value="">All sections</option></select><div id="modes"></div><small id="count" aria-live="polite"></small></nav>
 <main></main>
 <script>
-const {rows,palette}=/*DATA*/null
+/*MOUNT*/
+const {rows,palette,library}=/*DATA*/null
 const $=q=>document.querySelector(q)
 function el(tag,parent,text,cls){
  const e=document.createElement(tag);if(cls)e.className=cls
@@ -44,7 +42,7 @@ for(const [role,label] of Object.entries(labels)){
  const c=el('div',$('.palette'),null,'chip');c.title=role
  el('i',c).style.background=palette[role];c.append(label);el('small',c,palette[role])
 }
-const icons={code:'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',picture:'M3 3h18v18H3z M3 17l6-6 4 4 3-3 5 5 M16 7h1v1h-1z',expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',close:'M5 5l14 14M19 5L5 19',copy:'M8 8h13v13H8z M4 16H3V3h13v1',ok:'M3 12l6 6L21 5'}
+const icons={code:'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',picture:'M3 3h18v18H3z M3 17l6-6 4 4 3-3 5 5 M16 7h1v1h-1z'}
 function icon(b,key,label){
  b.title=label;b.setAttribute('aria-label',label)
  b.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[key]+'"/></svg>'
@@ -58,11 +56,11 @@ const topics={
  'Graphs and automata':['Graphs','Automata']
 }
 topics.Mathematics=groups.filter(g=>!Object.values(topics).flat().includes(g))
-const topicsMenu=el('optgroup',$('select'));topicsMenu.label='Disciplines'
+const topicsMenu=el('optgroup',$('#section'));topicsMenu.label='Disciplines'
 for(const name of Object.keys(topics))el('option',topicsMenu,name).value='@'+name
-const sectionMenu=el('optgroup',$('select'));sectionMenu.label='Sections'
+const sectionMenu=el('optgroup',$('#section'));sectionMenu.label='Sections'
 for(const g of [...groups].sort())el('option',sectionMenu,g).value=g
-let mode='',large
+let mode=''
 for(const [id,title] of Object.entries(modes)){
  const b=el('button',$('#modes'),title);b.dataset.mode=id
  b.onclick=()=>{mode=id;filter()}
@@ -72,14 +70,20 @@ async function load(card){
  if(fig.childElementCount||card.busy||card.classList.contains('code'))return
  card.busy=true
  try{
- const raw=Uint8Array.from(atob(r.svg),c=>c.charCodeAt(0))
+ const raw=Uint8Array.from(atob(r.us&&$('#interval').value==='us'?r.us:r.svg),c=>c.charCodeAt(0))
  const content=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
  if(!card.visible||card.classList.contains('code'))return
  const svg=content.replace(/^<svg\b[^>]*>/,s=>s.replace(/ (width|height)="[^"]*"/g,'').replace('<svg ','<svg width="100%" height="100%" '))
- const framed=svg.replace(/<svg\b[^>]*>/,s=>s+'<style>svg:root{background:#101010!important;width:100%!important;height:100%!important}</style>')
+ let framed=svg.replace(/<svg\b[^>]*>/,s=>s+'<style>svg:root{background:#101010!important;width:100%!important;height:100%!important}</style>')
+ if(!r.language && (svg.includes('<text')||svg.includes('<script'))){
+  const dict=Object.fromEntries(Object.entries(library).filter(([key])=>key.length===1||svg.includes(key)))
+  const script='('+mount+')(document.documentElement,'+JSON.stringify(dict)+')'
+  framed=framed.replace(/<\/svg>\s*$/,()=>'<style>text{fill-opacity:0!important;stroke-opacity:0!important}</style><script><![CDATA['+script+']]><\/script></svg>')
+ }
  const frame=el('iframe',fig);frame.title=r.title
  frame.setAttribute('sandbox','allow-scripts')
  card.url=URL.createObjectURL(new Blob([framed],{type:'image/svg+xml'}))
+ if(r.us)frame.onload=()=>frame.contentWindow?.postMessage({interval:$('#interval').value},'*')
  frame.src=card.url
  }catch(e){fig.textContent='Unable to display this drawing. '+e.message}finally{card.busy=false}
 }
@@ -90,7 +94,7 @@ function unload(card){
 }
 const observer=new IntersectionObserver(entries=>{
  for(const {target:c,isIntersecting:v} of entries){
-  c.visible=v||c===large
+  c.visible=v
   clearTimeout(c.timer)
   if(c.visible)load(c)
   else c.timer=setTimeout(()=>unload(c),700)
@@ -98,33 +102,21 @@ const observer=new IntersectionObserver(entries=>{
 },{rootMargin:rows.length<10?'2400px':'160px'})
 function tile(r,grid){
  const c=el('article',grid);c.row=r
- const tools=el('div',c,null,'tools'),copy=el('button',tools,null,'copy'),expand=el('button',tools),toggle=el('button',tools)
- icon(toggle,'code','Show source');icon(expand,'expand','Enlarge');icon(copy,'copy','Copy source')
+ c.setAttribute('aria-label',r.title)
+ const tools=el('div',c,null,'tools'),toggle=el('button',tools)
+ icon(toggle,'code','Show source')
  el('figure',c)
  const pre=el('pre',c);pre.tabIndex=0
- const foot=el('footer',c);el('h3',foot,r.title).title=r.title
- const detail=el('small',foot,modes[r.format])
  toggle.onclick=()=>{
   const code=c.classList.toggle('code')
-  pre.textContent=code?r.source:''
-  detail.textContent=code?(r.language||'D Draw'):modes[r.format]
+  pre.textContent=code?(r.us&&$('#interval').value==='us'?r.source.replace('convention="fr"','convention="us"'):r.source):''
   icon(toggle,code?'picture':'code',code?'Show figure':'Show source')
   if(!code)load(c)
  }
- copy.onclick=async()=>{
-  try{await navigator.clipboard.writeText(r.source);icon(copy,'ok','Copied');setTimeout(()=>icon(copy,'copy','Copy source'),1200)}
-  catch{const range=document.createRange();range.selectNodeContents(pre);const selection=getSelection();selection.removeAllRanges();selection.addRange(range)}
- }
- expand.onclick=()=>{
-  const open=c.classList.toggle('large')
-  large=open?c:null
-  icon(expand,open?'close':'expand',open?'Close':'Enlarge')
- }
  if(rows.length<10){c.visible=true;load(c)}else observer.observe(c)
 }
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&large)large.querySelector('.tools button:nth-child(2)').click()})
 function filter(){
- const q=$('input').value.trim().toLowerCase(),group=$('select').value
+ const q=$('input').value.trim().toLowerCase(),group=$('#section').value
  for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
  for(const c of document.querySelectorAll('article')){c.visible=false;observer.unobserve(c);clearTimeout(c.timer);unload(c)}
  $('main').replaceChildren()
@@ -141,7 +133,15 @@ function filter(){
  $('#count').textContent=n+(n===1?' drawing':' drawings')
  if(!n)el('p',$('main'),'No matches. Try another section or search term.')
 }
-$('select').onchange=filter;$('input').oninput=filter
-if(rows.length<10)$('select').value=groups[0]
+$('#interval').onchange=()=>{
+ const interval=$('#interval').value
+ for(const tile of document.querySelectorAll('article')){
+  if(!tile.row.us)continue
+  tile.querySelector('iframe')?.contentWindow?.postMessage({interval},'*')
+  if(tile.classList.contains('code'))tile.querySelector('pre').textContent=tile.row.source.replace('convention="fr"','convention="'+interval+'"')
+ }
+}
+$('#section').onchange=filter;$('input').oninput=filter
+if(rows.length<10)$('#section').value=groups[0]
 filter()
 </script></html>

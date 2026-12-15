@@ -15,7 +15,8 @@ test('each definition exposes a standalone source and matching interactive SVG',
     assert.equal(vm.runInNewContext(source), svg, title);
     assert.match(svg, /<script><!\[CDATA\[/);
     assert.match(svg, /role="slider"/);
-    assert.match(svg, /∃ [NδK]/);
+    assert.match(svg, /data-mml-node="math"/);
+    assert.doesNotMatch(svg, /<text\b|@font-face|<tspan/);
     assert.doesNotMatch(svg, /aria-label="∃/);
   }
 });
@@ -70,3 +71,28 @@ test('the Lipschitz witness is pair-independent and permits equality', () => {
   }
   assert.ok(Math.abs((d.f(2) - d.f(1)) - k * (2 - 1)) < 1e-12);
 });
+
+test('both conventions preserve the same witness and puncture at the limit', () => {
+  const versions=['fr','us'].map(key=>definitions.definitions(key)[1])
+  const [fr,us]=versions.map(r=>r.svg.split('<script')[0].split('<g data-interval=')[1].split('</g>')[0])
+  assert.match(fr,/#mj-rb.*#mj-lb/)
+  assert.match(us,/#mj-lp.*#mj-rp/)
+  for(const sample of [fr,us]){
+    assert.match(sample,/data-witness="0.2833333333333333"/)
+    assert.match(sample,/<circle [^>]+fill="#101010"/)
+  }
+  assert.throws(()=>definitions.definitions('other'),RangeError)
+})
+
+test('the tolerance span is symmetric and the input interval sits on the horizontal axis', () => {
+  for(const {svg} of definitions.slice(0,4)){
+    const drawing=svg.split('<g data-definition-content="">')[1].split('<script')[0]
+    const positions=[...drawing.matchAll(/href="#mj-(?:L|fx|fc)(?:plus|minus)?" color="[^"]+" transform="translate\([^ ]+ ([^)]+)\)/g)].map(m=>Number(m[1]))
+    assert.equal(positions.length,3)
+    const [upper,middle,lower]=positions
+    assert.ok(upper<middle&&middle<lower)
+    assert.ok(Math.abs((upper+lower)/2-middle)<1e-8)
+    const axis=drawing.match(/M82 ([^L]+)L355 /)[1]
+    assert.equal(drawing.match(/data-interval="fr"[^>]*><path d="M[^ ]+ ([^L]+)L/)[1],axis)
+  }
+})
