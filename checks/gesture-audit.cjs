@@ -4,13 +4,14 @@ const path = require('node:path');
 const { chromium } = require('../sdk/node_modules/playwright');
 const sdk = require(path.resolve(process.argv[2]||'sdk'));
 
+const frozen = process.argv[3] ? null : require('./gesture-fixtures.json');
 const figures = path.resolve(process.argv[3]||'output/orbit','figures');
 const close = (actual, expected, tolerance = 0.1) =>
   assert.ok(Math.abs(actual - expected) < tolerance, `${actual} vs ${expected}`);
 const lab = '[data-lab]';
 const mapPoint = `${lab} svg circle[r="4"][fill]:not([fill="none"])`;
 
-function gestures(page) {
+function gestures(page, cdp) {
   const root = key => page.evaluate(key => document.documentElement.getAttribute(key), key);
   const screen = ([x, y]) => page.evaluate(([x, y]) => {
     const p = new DOMPoint(x, y).matrixTransform(document.documentElement.getScreenCTM());
@@ -31,14 +32,20 @@ function gestures(page) {
     const box = await root('viewBox');
     assert.ok(a.every((v, i) => v > 0 && v < Object.values(page.viewportSize())[i]),
       `Pointer origin offscreen: ${from} → ${a}`);
-    await page.mouse.move(...a);
+    const touch = cdp && !key;
+    const send = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {
+      type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 0 }]
+    });
+    if (!touch) await page.mouse.move(...a);
     if (key) await page.keyboard.down(key);
-    await page.mouse.down();
+    if (touch) await send('touchStart', ...a); else await page.mouse.down();
     const picked = await root('data-gesture');
     try {
-      await page.mouse.move(...b, { steps });
+      if (touch) {
+        for (let i=1;i<=steps;i++) await send('touchMove', ...a.map((v,k)=>v+(b[k]-v)*i/steps));
+      } else await page.mouse.move(...b, { steps });
     } finally {
-      await page.mouse.up();
+      if (touch) await send('touchEnd'); else await page.mouse.up();
       if (key) await page.keyboard.up(key);
     }
     await settle();
@@ -294,7 +301,10 @@ async function audit(id, page, g) {
       const r = p.getBoundingClientRect();
       for (let y = Math.max(1, r.top); y < Math.min(innerHeight, r.bottom); y += 2) {
         for (let x = Math.max(1, r.left); x < Math.min(innerWidth, r.right); x += 2) {
-          if (!document.elementFromPoint(x, y)?.closest('[data-plane]')) continue;
+          // Avoid a half-pixel sliver at the polygon border. Touch digitizers
+          // can round either coordinate before dispatching pointerdown.
+          if (![[0,0],[2,2],[2,-2],[-2,2],[-2,-2]].every(([dx,dy])=>
+            document.elementFromPoint(x+dx, y+dy)?.closest('[data-plane]'))) continue;
           const root = document.documentElement;
           const q = new DOMPoint(x, y).matrixTransform(root.getScreenCTM().inverse());
           return [q.x, q.y];
@@ -376,15 +386,17 @@ async function zoom(page, { root, screen, settle }) {
 }
 
 async function main() {
-  const ids = fs.readdirSync(figures, { withFileTypes: true })
+  const ids = frozen ? Object.keys(frozen) : fs.readdirSync(figures, { withFileTypes: true })
     .filter(entry => entry.isDirectory() && fs.existsSync(path.join(figures, entry.name, entry.name + '.dd')))
     .map(entry => entry.name).sort();
   assert.equal(ids.length, 32);
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   const results = [];
   try {
-    const context = await browser.newContext({ offline: true });
+    const hasTouch = process.env.DDRAW_TOUCH === '1';
+    const context = await browser.newContext({ offline: true, hasTouch });
     const page = await context.newPage();
+    const cdp = hasTouch ? await context.newCDPSession(page) : null;
     const errors = [];
     const network = [];
     page.on('pageerror', err => errors.push(err.message));
@@ -398,11 +410,11 @@ async function main() {
         const label = `${width} ${theme} ${id}`;
         errors.length = network.length = 0;
         try {
-          const source = fs.readFileSync(path.join(figures, id, id + '.dd'), 'utf8').trim();
+          const source = frozen ? frozen[id] : fs.readFileSync(path.join(figures, id, id + '.dd'), 'utf8').trim();
           const { svg } = sdk.generateDiagram(source, { format: 'interactive-svg', theme });
           await page.goto('data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'));
           assert.equal(await page.locator('parsererror').count(), 0);
-          const g = gestures(page);
+          const g = gestures(page, cdp);
           const content = `${lab},[data-body],[data-views]`;
           const initial = await g.parts(content);
           assert.ok(initial.length);
@@ -419,6 +431,16 @@ async function main() {
           await g.settle();
           assert.equal(await g.root('viewBox'), originalBox, 'Home restores camera');
           assert.deepEqual(await g.parts(content), initial, 'Home restores construction');
+          if (hasTouch) {
+            await zoom(page, g);
+            await page.locator('svg').first().focus();
+            await page.keyboard.press('ArrowRight');
+            await g.settle();
+            assert.notDeepEqual(await g.parts(content), initial, 'keyboard movement after zoom');
+            await page.keyboard.press('Home');
+            await g.settle();
+            assert.deepEqual(await g.parts(content), initial, 'keyboard reset after zoom');
+          }
           console.log('PASS', label);
           results.push(true);
         } catch (error) {

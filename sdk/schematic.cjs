@@ -27,7 +27,7 @@ function parse(source){
   if(m[1]==='ring'&&family==='molecule'){
    if(ring||a.length<3||a.length>12||a.some(id=>!/^[A-Z][a-z]?\d{0,3}$/.test(id)))throw TypeError('Use one ring with 3 to 12 named atoms')
    ring=a;rings.push(a)
-   a.forEach((id,i)=>add(id,Math.cos(2*Math.PI*i/a.length),Math.sin(2*Math.PI*i/a.length)))
+   require('./ring-sites.cjs')(a.length).forEach(([x,y],i)=>add(a[i],x,y))
   }else if(m[1]==='fuse'&&family==='molecule'){
    require('./molecular-layout.cjs').fuse(rings,a,names,add)
   }else if(m[1]==='bridge'&&family==='molecule'){
@@ -60,7 +60,7 @@ function parse(source){
 }
 const molecule=require('./molecule.cjs')
 function renderer(spec,design,legacyWires=false,legacyStyle=legacyWires){
- if(spec.family==='molecule'&&spec.views)return require('./molecule-views.cjs')(spec,design)
+ if(spec.family==='molecule'&&spec.views)return require('./molecule-views.cjs')(spec,design,legacyStyle)
  const {family,sites,parts,kind,...info}=spec
  const api=require('./lab-api.cjs')(design.theme,design.palette[design.theme],design.geometry.strokeScale,design.typography.scale)
  if(!legacyStyle&&family!=='molecule'){

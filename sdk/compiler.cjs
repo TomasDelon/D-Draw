@@ -113,9 +113,10 @@ function browserSource(file){
  const s=read(file);
  return file==='construction-model.js'?s.replace(/^if\(typeof module!==.*module.exports=constructionMath;$/m,''):s;
 }
-function specSource(entry){
+function specSource(entry,options){
  return specFiles[entry.specKind].map(file=>{
   let src=browserSource(file);
+  if(file==='declarative.js'&&(options.classic||options.previousView||options.priorAxis))src=require('./layout-drawing.cjs').priorAxis(src);
   if(file==='construction-model.js')src=require('./layout-drawing.cjs').modelProgram(src,entry.spec);
   if(file==='construction.js')src=require('./layout-drawing.cjs').legacyProgram(src,entry.spec);
   if(file==='coordinates.js'&&entry.specKind!=='construction'){
@@ -150,8 +151,8 @@ const {buildPortable}=require('./portable.cjs');
 const {makeInlineModule,makeInlinePage}=require('./inline-page.cjs');
 function portableSVG(entry,options,sampler=false){return buildPortable(entry,options,{sampler,read,nativeIndex,factory,getFamily,pruneFamily,presentationSource,runtimeSource,quantitySource,stripFunction,specSource,specRegister})}
 // Use exactly the same validated, compiler-owned study as the poster and document.
-function captureFrames(input,profile,theme,classic=false,previousView=false){
- const options={format:'static-svg',drawing:true,classic,previousView,profile:resolveProfile(profile),theme};
+function captureFrames(input,profile,theme,classic=false,previousView=false,priorAxis=false){
+ const options={format:'static-svg',drawing:true,classic,previousView,priorAxis,profile:resolveProfile(profile),theme};
  const entry=normalize(input,options);
  if(entry.kind!=='spec')throw TypeError('Expected a data study');
  const coverage=assertCapabilities(entry,options.profile);

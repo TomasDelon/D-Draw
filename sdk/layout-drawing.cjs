@@ -223,3 +223,7 @@ const canvasHit="svgEl('rect',{width:640,height:360,fill:'transparent','pointer-
 module.exports.canvasBackground=(program,enabled)=>enabled
  ?program.replace('svg.append(staticArt,art,fx,focus)', 'svg.append('+canvasHit+'staticArt,art,fx,focus)')
  :program.replace(canvasHit,'');
+
+// Reproduce the former normal offset for archived interactive curve studies.
+module.exports.priorAxis=program=>program.replace('registerCurveStudy(s,ranges,priorAxis)','registerCurveStudy(s,ranges)')
+ .replace(/     const normalAngle=[^\n]+\n     const diagonal=[^\n]+\n     const angle=normalAngle[^\n]+/,'     const angle=Math.atan(m)-(normal?Math.PI/4:.65*nearAxis);')

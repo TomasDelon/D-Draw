@@ -46,7 +46,7 @@ function buildPortable(entry,options,toolkit){
  const design=options.profile&&(!native||changedPaths(options.profile).some(k=>k!=='theme'&&k!=='rendering.posterQuality'))?runtimeProfile(options.profile,theme,custom&&!options.classic):null;
  if(native&&design)design.original=originalDesign(entry,options.profile,theme);
  const designCode='const designProfile='+json(design)+';\n';
- const core=read('study-core.js'),register=custom?specSource(entry)+'\nconst customRanges={};\n'+specRegister(entry):recipeSource;
+ const core=read('study-core.js'),register=custom?specSource(entry,options)+'\nconst customRanges={};\n'+specRegister(entry):recipeSource;
  const n=native?nativeIndex[entry.id]:null,original=native?read('native/'+entry.id+'-poster.svg'):null;
  const styleCode=design?.original?.style?read('original-style.js')+'\n':'';
  const originalFrame=native&&theme==='light'&&entry.preset==null&&quality==='full';

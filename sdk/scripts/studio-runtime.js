@@ -15,12 +15,12 @@ const dd=(()=>{
   projection:__load('sdk/validate-projection.cjs').validateProjection,
   curve:__load('sdk/validate.cjs').validateCurveStudy
  };
- function camera(spec,kind,designProfile,theme){
+ function camera(spec,kind,designProfile,theme,priorAxis){
   const cases=[],add=demo=>cases.push(demo);
   /*STUDY*/
   Object.assign(colors,theme==='dark'?darkColors:lightColors);
   const register={construction:spec.symbols?.length?registerSymbols:registerConstruction,projection:registerProjectionStudy,curve:registerCurveStudy};
-  register[kind](spec,{});
+  register[kind](spec,{},kind==='curve'&&priorAxis);
   const demo=cases[0];
   if(spec.traces)installTraces(demo,coordinateFrame);
   return phaseParams=>{
@@ -29,14 +29,14 @@ const dd=(()=>{
    return {...captureStudy(demo,params),observations:demo.observe(params)};
   };
  }
- function render(input,format,theme,phase=undefined,legacyOutput=false,priorBranches=false,previousCanvas=false,previousView=false,old=!!(previousView||previousCanvas||legacyOutput||priorBranches),priorCues=false){
+ function render(input,format,theme,phase=undefined,legacyOutput=false,priorBranches=false,previousCanvas=false,previousView=false,old=!!(previousView||previousCanvas||legacyOutput||priorBranches),priorCues=false,priorAxis=old||priorCues){
   const authored=phase===undefined;phase??=0;
   if(!['static-svg','animated-svg','interactive-svg'].includes(format)||!['light','dark'].includes(theme))throw Error('Unknown output settings');
   const {design:current,priorFonts,programs}=data.themes[theme];
   const design=legacyOutput?{...current,fonts:priorFonts}:current;
   const paint=__load('sdk/paint.cjs')(input,design.colors);
   if(paint){
-   const result=render(paint.source,format,theme,authored?undefined:phase,legacyOutput,priorBranches,previousCanvas,previousView,old,priorCues);
+   const result=render(paint.source,format,theme,authored?undefined:phase,legacyOutput,priorBranches,previousCanvas,previousView,old,priorCues,priorAxis);
    return {...result,svg:paint.apply(result.svg,!!(old||priorCues&&priorCues!=='positions'&&priorCues!=='markers'))};
   }
   if(family.compactCut(input)){
@@ -52,7 +52,7 @@ const dd=(()=>{
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format!=='interactive-svg',true);
   stabilizeSamples(spec);
-  const capture=camera(spec,kind,design,theme);
+  const capture=camera(spec,kind,design,theme,priorAxis);
   const frame=followLabels(drawing,t=>capture(initial=>parameters(drawing,initial,t)));
   const {nodes,rows,observations}=frame(phase);
   const total=360+(rows.length?15+26*rows.length:0);
@@ -64,6 +64,7 @@ const dd=(()=>{
    const poster=nodes.map(node).join('')+formulaPoster(rows,640,360,design.colors,17,design);
    const [start,end]=programs[spec.traces?.some(p=>p.closed)?'copies':spec.traces?'trace':kind];
    let program=kind==='construction'?__load('sdk/layout-drawing.cjs').legacyProgram(start,spec):start;
+   if(kind==='curve'&&priorAxis)program=__load('sdk/layout-drawing.cjs').priorAxis(program);
    if(kind==='construction')program=__load('sdk/layout-drawing.cjs').modelProgram(program,spec);
    if(previousCanvas||legacyOutput||priorBranches)program=__load('sdk/layout-drawing.cjs').canvasBackground(program,false);
    if(priorBranches)program=__load('sdk/layout-drawing.cjs').priorBranches(program);
@@ -139,11 +140,18 @@ const dd=(()=>{
   if(options.compress&&format==='animated-svg'&&result.id==='model')result.svg=__load('sdk/compact-motion.cjs')(result.svg);
   const compressed=format==='interactive-svg'&&!__load('sdk/lab.cjs').parse(input)&&!family.section(input)&&!family.equation(input)&&!input.startsWith('gallery(')&&!input.startsWith('space()')&&!family.compactCut(input)&&options.compress!==false;
   const matches=svg=>artifact===svg||compressed&&matchesCompressed(artifact,svg);
+  async function formerAxis(){
+   if(!/\b(?:tangent|normal|secant)\s*\(/.test(input))return false;
+   const prior=f=>render(input,f,theme,undefined,false,false,false,false,false,false,true).svg;
+   const svg=prior(format);
+   return await matches(svg)||format==='animated-svg'&&matches(__load('sdk/motion-preference.cjs')(svg,prior('static-svg')));
+  }
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
      !(format==='animated-svg'&&await matches(preferred(input,format,theme,result.svg)))&&
+     !await formerAxis()&&
      !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'positions').svg))&&
-     !(typeof input==='string'&&/(?:graph|data)\s*\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'markers').svg))&&
+     !(typeof input==='string'&&/(?:graph|data|molecule)\s*\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'markers').svg))&&
      !(format==='static-svg'&&['graph','circuit','truss','molecule'].includes(result.id)&&await matches(render(input,format,theme,0,false,false,false,false,false,'notation').svg))&&
      !(typeof input==='string'&&/\b(?:math|graph|circuit|truss)\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'notation').svg))&&
      !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'targets').svg))&&

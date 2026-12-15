@@ -5,8 +5,8 @@ const {sha}=require('./json-data.cjs');
 
 const {parameters}=require('./trajectory.cjs');
 
-function prepare(drawing,context,classic,previousView){
- const study=require('./compiler.cjs').captureFrames(drawing.spec,context.profile,context.theme,classic,previousView);
+function prepare(drawing,context,classic,previousView,priorAxis){
+ const study=require('./compiler.cjs').captureFrames(drawing.spec,context.profile,context.theme,classic,previousView,priorAxis);
  const frame=require('./motion-svg.cjs').followLabels(drawing,phase=>study.frame(parameters(drawing,study.initial,phase)));
  const svg=({nodes,footer})=>study.header+nodes.map(study.node).join('')+footer+'</g></svg>';
  return {...study,frame,svg};
@@ -40,8 +40,8 @@ function compileSampler(input,options){
 }
 function sampleDrawing(input,phase,options){return drawingSampler(input,options).sample(phase)}
 
-function animateDrawing(drawing,context,classic,previousView){
- const study=prepare(drawing,context,classic,previousView);
+function animateDrawing(drawing,context,classic,previousView,priorAxis){
+ const study=prepare(drawing,context,classic,previousView,priorAxis);
  const svg=require('./motion-svg.cjs').motionSVG(drawing,study);
  const {theme,profileHash,themeResolution}=context;
  return {status:'ready',mode:'compiled',format:'animated-svg',theme,profileHash,themeResolution,

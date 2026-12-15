@@ -28,7 +28,7 @@ Adopt the current build as the regression baseline for these twelve examples.
 A blind Terra review preferred the upright divider labels at every width.
 All other pairs tied. Ten sources gave byte-identical SVGs across versions,
 so these ties establish continuity and provide little evidence for improvement.
-The tangent label needs additional axis clearance. The small-scale concerns
+The review identified a tangent label crossing the vertical axis. The current placement interpolates the offset near the axis. checks/tangent-clearance.cjs covers 605 poses across five slopes, including the live view and historical rebuilds. The small-scale concerns
 above remain useful checks when changing weights, strokes or placement.
 
 Run checks/visual-baseline.cjs with an extracted c200d1c SDK directory and

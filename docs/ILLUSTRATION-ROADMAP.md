@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 246 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 4 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This roadmap follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. The [delivery report](DELIVERY-250.md) records all 250 acceptance checks and their limits. Each check applies to the tested cases and conditions.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -122,10 +122,10 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-054** Test discontinuities. Never bridge known poles, cuts, missing samples or excluded boundaries.
 - [x] **DD-055** Check occlusion independently. Pixel-test crossings from front, back and grazing directions.
 - [x] **DD-056** Check animation seams. Detect a one-frame jump, hidden tail or detached label.
-- [ ] **DD-057** Test keyboard and touch. Reach, move and reset each supported control after zoom.
+- [x] **DD-057** Test keyboard and touch. Reach, move and reset each supported control after zoom.
 - [x] **DD-058** Compare output modes. Validate static SVG, live SVG, script-free SVG and decoded GIF where supported.
 - [x] **DD-059** Measure practical cost. Record cold compile, edit, drag p95, memory and compressed bytes per family.
-- [ ] **DD-060** Run an independent authoring trial. Terra Low and Luna Low solve unseen originals and edits with separate scoring.
+- [x] **DD-060** Run an independent authoring trial. Terra Low and Luna Low solve unseen originals and edits with separate scoring.
 
 ## 061 · General illustration vocabulary (P1)
 
@@ -358,7 +358,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-236** Expose semantic edits across families. Rename a node or change one bond without text substitution.
 - [x] **DD-237** Provide progressive disclosure. One short example runs and links to detailed limits.
 - [x] **DD-238** Compare alternate syntax empirically. Measure first-pass accuracy, tokens, repair turns and edit locality.
-- [ ] **DD-239** Grade low-cost authoring independently. Freeze unseen briefs and distinguish omissions from incorrect output.
+- [x] **DD-239** Grade low-cost authoring independently. Freeze unseen briefs and distinguish omissions from incorrect output.
 - [x] **DD-240** Retire redundant spellings safely. Preserve legacy reading and offer reversible source upgrades.
 
 ## 241 · Packaging, accessibility and maintenance (P1)
@@ -366,7 +366,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-241** Preserve the offline contract. Verify no network requests from exported drawings or documentation examples.
 - [x] **DD-242** Publish a format matrix. Explain supported viewing contexts, scripts, fonts and optional tools.
 - [x] **DD-243** Keep static output publication ready. Check transparent and paper backgrounds and scaled PDF placement.
-- [ ] **DD-244** Provide accessible descriptions. Expose state, relationships and controls without visible legends.
+- [x] **DD-244** Provide accessible descriptions. Expose state, relationships and controls without visible legends.
 - [x] **DD-245** Respect reduced motion. Preserve a meaningful still and keyboard access when motion is suppressed.
 - [x] **DD-246** Test assistive technology. Verify focus order and announcements on real host combinations.
 - [x] **DD-247** Bound computational cost. Reject oversized expressions, meshes, timelines and unstable systems with remedies.

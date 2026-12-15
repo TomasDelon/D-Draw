@@ -93,3 +93,22 @@ const html = motionPicture('O=(0,0);P=on(O,3,0);segment(O,P);spin(P)', {
 This returns a standalone HTML `<picture>` fragment with embedded SVG
 sources. The still is the fallback. The host must allow data images.
 For interactive keyboard controls, open an interactive SVG as a document.
+
+### Accessible descriptions
+
+Prefix a drawing with `describe("Title","Relationship","Controls");`.
+Only the title is required. Each string accepts up to 512 characters.
+Keep the relationship meaningful when printed and put gesture instructions
+in the third string. Controls are omitted from still and animated exports.
+
+```text
+describe("Parity","E accepts an even number of ones.","Use left and right arrows to step through the word.");
+graph();layer(E);layer(O);initial(E);final(E);
+E->E("0");E->O("1");O->O("0");O->E("1");run("101");table()
+```
+
+With a described DFA or NFA, the interactive SVG announces the current
+step, active states, next symbol and final acceptance. The compiler takes
+these from execution. The author supplies the explanatory text. Other
+families retain their own live semantics. For an HTML image, supply alt
+text separately because the host can hide the SVG accessibility tree.

@@ -31,3 +31,9 @@ molecule();C1(0,0);O(1,0);isotope(C1,13);bond(C1,O,2);skeletal()
 Mass numbers are authored integers from 1 to 350. Nuclide existence or stability is unchecked. Hydrogen counts contribute to neutral valence diagnostics. Charge and unsupported elements yield explicit uncertainty.
 
 See [Molecular geometry](molecular-geometry.md) for ring bridges, stereochemistry, Lewis and spatial panels, balance checks, periodic cells and kinetics.
+
+In interactive `views()`, click or tap an atom or bond to select it in
+all panels. Focus the SVG and use the square bracket keys to visit each
+linked site in order. Escape clears the selection. For a spatial panel,
+drag or use the arrows to rotate, adding Shift for small keyboard steps.
+Home restores the camera while retaining the selected site.

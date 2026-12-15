@@ -74,7 +74,7 @@ function study(command){
 function expandDefinitions(source,origins){return require('./definitions.cjs')(source,parseStatement,origins)}
 function expandDrawing(source,classic=false,sampled=false,legacySelection=false){
  const authored=source;
- if(typeof source==='string'&&/^\s*(style|paint|math)\(/.test(source))source=require('./paint.cjs')(source).source;
+ if(typeof source==='string'&&/^\s*(style|paint|math|describe)\(/.test(source))source=require('./paint.cjs')(source).source;
  const original=source;
  source=require('./model-short.cjs')(source,legacySelection);
  const shortened=source!==original;

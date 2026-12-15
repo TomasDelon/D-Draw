@@ -83,11 +83,18 @@ function reproduce(source,parent,id){
   if(error.code!=='DD_FAMILY_CONFLICT')throw error;
   result=compile(source,parent,{generateDiagram:require('./generation.cjs').previousNotation});
  }
+ if(result.manifest.revisionId!==id&&(typeof source.input==='string'?/\b(?:normal|tangent|secant)\s*\(/.test(source.input):!source.input.kind||source.input.kind==='curve')){
+  const generation=require('./generation.cjs');
+  for(const generateDiagram of source.options.format==='animated-svg'?[generation.priorAxis,generation.priorAxisPoster]:[generation.priorAxis]){
+   const prior=compile(source,parent,{generateDiagram});
+   if(prior.manifest.revisionId===id)return prior;
+  }
+ }
  if(result.manifest.revisionId!==id&&source.options.format==='animated-svg'){
   const prior=compile(source,parent,{generateDiagram:require('./generation.cjs').originalMotion});
   if(prior.manifest.revisionId===id)return prior;
  }
- if(result.manifest.revisionId!==id&&typeof source.input==='string'&&/(?:graph|data)\s*\(/.test(source.input)){
+ if(result.manifest.revisionId!==id&&typeof source.input==='string'&&/(?:graph|data|molecule)\s*\(/.test(source.input)){
   const markers=compile(source,parent,{generateDiagram:require('./generation.cjs').previousMarkers});
   if(markers.manifest.revisionId===id)return markers;
  }

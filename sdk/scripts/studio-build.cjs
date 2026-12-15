@@ -21,7 +21,7 @@ function interactiveTemplate(source,profile){
  const {kind,...data}=input;
  const normalized=({projection:validateProjection,curve:validateCurveStudy,construction:validateConstruction})[kind](data,profile);
  stabilizeSamples(normalized);
- const {svg}=renderDiagram(input,{profile,format:'interactive-svg',compress:false,drawing:true,old:true});
+ const {svg}=renderDiagram(input,{profile,format:'interactive-svg',compress:false,drawing:true,old:true,priorAxis:false});
  const parts=svg.slice(svg.indexOf('<style>'),-6).split(json(normalized));
  if(parts.length!==2)throw Error('Missing unique compiled study data slot for '+source);
  return parts;
@@ -37,6 +37,10 @@ for(const theme of ['light','dark']){
 const modules=collect(['motion-preference.cjs','compact-motion.cjs','paint.cjs','space-svg.cjs','path-lock.cjs','drawing-document.cjs','cut-svg.cjs','drawing.cjs','motion-svg.cjs','validate-construction.cjs','validate-projection.cjs','validate.cjs','svg-markup.cjs','trace-layer.cjs'].map(x=>'sdk/'+x),true);
 // Preserve whitespace of emitted functions because it contributes to revision digests.
 for(const [id,module] of modules)module.out=fs.readFileSync(path.join(root,id),'utf8');
+// Browser trig may differ by one ULP. Use the build host's unit polygons
+// to reproduce historical molecular coordinates exactly.
+const rings=Array.from({length:10},(_,i)=>require('../ring-sites.cjs')(i+3));
+modules.get('sdk/ring-sites.cjs').out='const rings='+JSON.stringify(rings)+';module.exports=n=>rings[n-3]';
 const data={version:require('../package.json').version,themes,studies};
 const studyCode=['study-core','coordinates','construction','projection','declarative'].map(file=>{
  const code=read('source/'+file+'.js');

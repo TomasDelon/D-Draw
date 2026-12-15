@@ -65,6 +65,9 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 030 | [Blind visual baseline](VISUAL-BASELINE.md) covers 12 drawings at 365, 640 and 1024 px. It records weaknesses including the tangent label at the vertical axis. |
 | 238 | checks/author-comparison.cjs replays two independent responses to [six frozen briefs](../checks/author-briefs.md) and checks the rendered endpoints of each dependency. |
 | 245 | sdk/test-motion-preference.cjs and checks/motion-preference.cjs verify reduced-motion stills, HTML media selection, live keys and earlier revision recovery. |
+| 057 | checks/connected-access.cjs exercises touch and keyboard after zoom in the truss, divider, automaton and molecule at 365 and 720 pixels. It includes a spatial molecule with orbit and reset. checks/gesture-audit.cjs covers 32 further fixtures at both widths with mouse and emulated touch. Zoom uses the wheel. Physical devices remain untested. |
+| 244 | sdk/test-description.cjs and checks/description-browser.cjs verify opt-in relationship and control descriptions, identical visible pixels and changing automaton state. checks/orca-state.cjs captured the parity sequence O, O, E and reset to E through Orca 46.1 in Firefox 151. Polite announcements sometimes lagged by about five seconds. This checks logged speech, without measuring physical audio. |
+| 060, 239 | [Held-out authoring results](AUTHOR-TRIAL.md) separate omissions, compiler errors, mathematical checks, gestures, visual review and revision recovery. |
 | 080 | checks/paint-comparison.cjs compares SVG and Canvas at three mesh densities in three offline browsers. See [the rendering decision](ENGINE-TRADEOFFS.md) for timings and pixel checks. |
 | 246 | checks/orca-equation.cjs verifies real focus and Orca speech output in Firefox for standalone SVG and inline HTML. See the host notes below. |
 | 045, 059 | checks/family-cost.cjs measures 24 representative drawings across standalone families. All 22 interactive cases reached 0.5× and 4×, panned and returned to their original center and scale on a background double click. Data and panel posters were measured as static. See family-cost.json for the raw trials. |
@@ -238,9 +241,9 @@ In headless Chromium at 720 by 420 CSS pixels, a 48-move camera pan at maximum z
 
 ## Remaining scope
 
-The open rows remain the work queue. Some have partial implementations, including fused rings, visual homology, signal processing and camera access. The graph and molecule front ends still have separate object models. Two independent parameters currently cover a single planar view of Cartesian points, polar points, vectors and segments. Other model scenes have one independent driver. A 2D charge drawing cannot establish a spatial conformation. The beam model assumes simple supports and a linear load envelope. A general multi-driver solver, full chemical semantics, arbitrary mesh occlusion, and all-domain accessibility have not been verified.
+The graph and molecule front ends still have separate object models. Two independent parameters currently cover a single planar view of Cartesian points, polar points, vectors and segments. Other model scenes have one independent driver. A 2D charge drawing cannot establish a spatial conformation. The beam model assumes simple supports and a linear load envelope. A general multi-driver solver, full chemical semantics, arbitrary mesh occlusion, and all-domain accessibility have not been verified.
 
-Terra Low supplied three connected originals and revisions. The recorded trial does not substitute for a fresh Luna Low run, a blind aesthetic decision or a screen reader on physical hardware. The package is a development build. No publication is implied.
+The [authoring trial](AUTHOR-TRIAL.md) covers six bounded tasks. The package is a development build. No publication is implied. Open accessible-automaton.svg, linked-molecule.svg or tangent-clearance.svg as standalone documents for interaction. Open motion.html for an offline example that follows the host motion preference.
 
 
 ### Screen-reader host check

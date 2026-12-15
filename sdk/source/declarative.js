@@ -1,6 +1,6 @@
 // The only executable authoring path for a data-only curve study. The source
 // compiler validates and normalizes every field before embedding the spec.
-function registerCurveStudy(s,ranges){
+function registerCurveStudy(s,ranges,priorAxis){
  const [xmin,xmax]=s.viewport.x,[ymin,ymax]=s.viewport.y,frame=coordinateFrame(s.viewport),box=frame.bounds,project=frame.P;
  const unproject=p=>frame.inverse(p)[0];
  const fn=s.curve;
@@ -68,7 +68,9 @@ function registerCurveStudy(s,ranges){
     if(labelOrder.length===1){
      const m=slope(a[0]),normal=s.constructions.some(c=>c.type==='normal');
      const nearAxis=visible('axes',true)&&xmin<=0&&xmax>=0?Math.exp(-(((P[0]-origin[0])/32)**2)):0;
-     const angle=Math.atan(m)-(normal?Math.PI/4:.65*nearAxis);
+     const normalAngle=Math.atan(m);
+     const diagonal=slope(0)>0?Math.PI/4:-Math.PI/4;
+     const angle=normalAngle-(normal?Math.PI/4:priorAxis ? .65*nearAxis:(normalAngle-diagonal)*nearAxis);
      const radius=Math.max(24,half+12);
      pos=[P[0]-radius*Math.sin(angle),P[1]-radius*Math.cos(angle)];
     }else{

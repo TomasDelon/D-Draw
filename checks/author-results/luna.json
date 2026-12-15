@@ -1,0 +1,26 @@
+[
+  {
+    "first": "graph();layout(compact);layer(A);layer(B);initial(A);final(A);A->B(\"x\");A->A(\"y\");B->A(\"x\");B->B(\"y\");run(\"yxxy\");table()",
+    "edit": "graph();layout(compact);layer(A);layer(B);initial(A);final(A);A->B(\"x\");A->A(\"y\");B->A(\"x\");B->B(\"y\");run(\"yyxy\");table()"
+  },
+  {
+    "first": "molecule();O(0,0);H1(-1,-1);H2(1,-1);bond(O,H1);bond(O,H2);hydrogens(O,0);pairs(O,2);depth(O,.4);views()",
+    "edit": "molecule();O(0,0);H1(-1,-1);H2(1,-1);bond(O,H1);bond(O,H2);hydrogens(O,0);pairs(O,2);depth(O,.7);views()"
+  },
+  {
+    "first": "A=(0,0);B=(10,0);P=slide(A,B,.6,.3,.8);Q=rotate(P,90,A);segment(A,B);segment(A,P);segment(A,Q)",
+    "edit": "A=(0,0);B=(10,0);P=slide(A,B,.4,.3,.8);Q=rotate(P,90,A);segment(A,B);segment(A,P);segment(A,Q)"
+  },
+  {
+    "first": "cut(sphere(13),-5).linked",
+    "edit": "cut(sphere(13),12).linked"
+  },
+  {
+    "first": "optics(1,1,20,55,1,mirror).details()",
+    "edit": "optics(1,1,35,55,1,mirror).details()"
+  },
+  {
+    "first": "model();A=convolution(exp(-x^2),exp(-x^2),-5,5,-2,2,80,256);show(A)",
+    "edit": "model();A=convolution(exp(-x^2),exp(-2*x^2),-5,5,-2,2,80,256);show(A)"
+  }
+]

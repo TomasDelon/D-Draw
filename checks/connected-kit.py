@@ -59,7 +59,13 @@ for name in ['Roles.html', 'roles-dark.png', 'roles-light.png', 'notation-studio
     files[name] = out / name
 for name in ['Science.html', 'Connected.html', 'release-checks.log', 'suites-final.log', 'critical15.log', 'depth15.log', 'tube-order.log', 'edits.log', 'pixels.log', 'cache.log', 'restore.log', 'layout.json']:
     files[name] = out / name
-for name in ['DELIVERY-250.md', 'ILLUSTRATION-ROADMAP.md', 'COMPILER-EXCEPTIONS.md', 'SCIENTIFIC-PARITY-150.md']:
+for name in ['accessible-automaton.svg', 'linked-molecule.svg', 'tangent-clearance.svg', 'motion.html', 'access38.log']:
+    files[name] = out / name
+for name in ['transfer.md', 'criteria.md', 'transfer.json', 'luna.json']:
+    files['checks/author-results/' + name] = Path('checks/author-results') / name
+for name in ['transfer38', 'luna38']:
+    files[name + '/grade.json'] = out / name / 'grade.json'
+for name in ['AUTHOR-TRIAL.md', 'VISUAL-BASELINE.md', 'ENGINE-TRADEOFFS.md', 'DELIVERY-250.md', 'ILLUSTRATION-ROADMAP.md', 'COMPILER-EXCEPTIONS.md', 'SCIENTIFIC-PARITY-150.md']:
     files['docs/' + name] = Path('docs') / name
 archive, = (out / 'release').glob('*.tgz')
 files[archive.name] = archive

@@ -7,7 +7,28 @@ function controls(){
   root.querySelectorAll('[data-key]').forEach(node=>node.setAttribute('data-selected',String(node.getAttribute('data-key')===key)))
  })
 }
-module.exports=function(spec,design){
+function navigateSites(){
+ const root=document.currentScript.ownerSVGElement
+ const status=root.querySelector('[data-site-status]')
+ const marks=Array.from(root.querySelectorAll('[data-key]'))
+ const keys=Array.from(new Set(marks.map(mark=>mark.dataset.key)))
+ const announce=key=>{status.textContent=key?key.replace(':',' '):'Selection cleared'}
+ root.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||!['[',']','Escape'].includes(e.key))return
+  const i=keys.indexOf(marks.find(mark=>mark.dataset.selected==='true')?.dataset.key)
+  const direction=e.key==='['?-1:1
+  const start=i<0&&direction<0?0:i
+  const key=e.key==='Escape'?null:keys[(start+direction+keys.length)%keys.length]
+  for(const mark of marks)mark.dataset.selected=String(mark.dataset.key===key)
+  announce(key)
+  e.preventDefault()
+ })
+ root.addEventListener('click',e=>{
+  const mark=e.target.closest('[data-key]')
+  if(mark)announce(mark.dataset.key)
+ })
+}
+module.exports=function(spec,design,legacy){
  const api=require('./lab-api.cjs')(design.theme,design.palette[design.theme],design.geometry.strokeScale,design.typography.scale)
  const {ink,bg,teal}=api,sites=spec.sites,bonds=spec.bonds
  const xs=sites.map(p=>p.x),ys=sites.map(p=>p.y),l=Math.min(...xs),r=Math.max(...xs),b=Math.min(...ys),t=Math.max(...ys)
@@ -19,7 +40,7 @@ module.exports=function(spec,design){
  const text=(x,y,str,size=15)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" fill="'+ink+'" font-family="Georgia,serif" font-size="'+size+'">'+str+'</text>'
  const line=(x,y,X,Y,attrs='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" '+attrs+'/>'
  const hydrogenIds=[]
- const spatial=sites.some(p=>p.z!==undefined)&&require('./molecular-orbit.cjs')(sites,bonds,ink,bg,api.red,api.blue)
+ const spatial=sites.some(p=>p.z!==undefined)&&require('./molecular-orbit.cjs')(sites,bonds,ink,bg,api.red,api.blue,legacy)
  const lewis=spatial||sites.some(p=>p.pairs!==undefined)
  const middle=new Map(sites.map(p=>[p.id,pos(p,1)]))
  let body=''
@@ -70,6 +91,11 @@ module.exports=function(spec,design){
   body+='</g>'
  }
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" role="img"><title>Three molecular views</title><style>[data-selected="true"] line:not(.hit){stroke:'+teal+'}[data-selected="true"] circle{stroke:'+teal+';stroke-width:3}</style><rect width="600" height="240" fill="'+bg+'"/>'+body
- function render(format){return {svg:svg+(format==='interactive-svg'?'<script><![CDATA[;('+controls+')()'+(spatial?spatial.script:'')+']]></script>':'')+'</svg>',id:'molecule',title:'molecule',observations:structuredClone({sites,bonds,hydrogenIds,totalCharge:spec.totalCharge,diagnostics:spec.diagnostics})}}
+ const hint='Use brackets to select an atom or bond. Escape clears selection.'+(spatial?' Arrows rotate. Home restores orientation.':'')
+ const info=legacy?'':'<desc>'+hint+'</desc><text data-site-status="" role="status" aria-live="polite" x="-10000" y="-10000"></text>'
+ const keys=legacy?'':';('+navigateSites+')()'
+ function render(format){
+  const root=format==='interactive-svg'&&!legacy?svg.replace('role="img"','role="group" tabindex="0"'):svg
+  return {svg:root+(format==='interactive-svg'?info+'<script><![CDATA[;('+controls+')()'+keys+(spatial?spatial.script:'')+']]></script>':'')+'</svg>',id:'molecule',title:'molecule',observations:structuredClone({sites,bonds,hydrogenIds,totalCharge:spec.totalCharge,diagnostics:spec.diagnostics})}}
  return {seconds:0,moving:false,render,sample:()=>render('static-svg')}
 }

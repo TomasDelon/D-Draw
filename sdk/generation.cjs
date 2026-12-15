@@ -57,10 +57,11 @@ function acceptDirect(input,options={}){
  const validation=validateDirectSVG(input.svg,{format:c.format});
  return {status:'ready',mode:'direct',id:input.id,title:validation.title,format:c.format,theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution,svg:input.svg,validation,metrics:{bytes:Buffer.byteLength(input.svg),sha256:hash(input.svg)}};
 }
-function generateDiagram(input,options={}){
- const result=originalMotion(input,options);
+function generateDiagram(input,options={}){return withPoster(input,options,originalMotion)}
+function withPoster(input,options,generate){
+ const result=generate(input,options);
  if(result.format==='animated-svg'&&result.svg&&result.mode==='compiled'&&typeof input==='string'){
-  const still=originalMotion(input,{...options,compress:undefined,format:'static-svg'});
+  const still=generate(input,{...options,compress:undefined,format:'static-svg'});
   const svg=require('./motion-preference.cjs')(result.svg,still.svg);
   return {...result,svg,metrics:{...result.metrics,bytes:Buffer.byteLength(svg),sha256:hash(svg)}};
  }
@@ -81,10 +82,10 @@ function animationMeaning(spec){
  if(spec.kind==='gallery')return 'unspecified';
  return 'construction';
 }
-function generateWith(input,options,generatePart,legacyOutput=false,priorBranches=false,previousCanvas=false,previousView=false,old=!!(legacyOutput||priorBranches||previousCanvas||previousView),priorCues=false){
+function generateWith(input,options,generatePart,legacyOutput=false,priorBranches=false,previousCanvas=false,previousView=false,old=!!(legacyOutput||priorBranches||previousCanvas||previousView),priorCues=false,priorAxis=false){
  const cut=isCut(input);
  const c=context(options,isDrawing(input));
- if(typeof input==='string'&&/^\s*(style|paint|math)\(/.test(input)&&c.mode!=='direct'){
+ if(typeof input==='string'&&/^\s*(style|paint|math|describe)\(/.test(input)&&c.mode!=='direct'){
   const paint=require('./paint.cjs')(input,require('./profiles.cjs').runtimeProfile(c.profile,c.theme).colors);
   const result=generatePart(paint.source,options);
   if(!result.svg)throw TypeError('Paint requires SVG output');
@@ -131,13 +132,13 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
       return report;
      },{applied:[],notApplicable:[],unsupported:[]}),metrics:{bytes:Buffer.byteLength(svg),sha256:hash(svg)}};
    }
-   if(c.format==='animated-svg')return require('./motion.cjs').animateDrawing(drawing,c,!!legacyOutput,previousView);
+   if(c.format==='animated-svg')return require('./motion.cjs').animateDrawing(drawing,c,!!legacyOutput,previousView,old||priorCues||priorAxis);
    if(drawing.locked)lockedTracks=drawing.tracks;
    input=drawing.spec;
   }
   const {renderDiagram}=compiler();
   if(typeof input==='string'&&!registeredIds().has(input))throw RangeError('Unknown registered diagram: '+input);
-  const artifact=renderDiagram(input,{lockedTracks,priorBranches,previousCanvas,previousView,old,priorCues,classic:!!legacyOutput,legacyOutput:legacyOutput===true,drawing:compact,profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
+  const artifact=renderDiagram(input,{lockedTracks,priorBranches,previousCanvas,previousView,old,priorCues,priorAxis:priorAxis||old||priorCues,classic:!!legacyOutput,legacyOutput:legacyOutput===true,drawing:compact,profile:c.profile,hostTheme:c.theme,format:c.format,preset:options.preset,compress:options.compress,variant:options.variant});
   return {...artifact,status:'ready',mode:'compiled',theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution};
  }catch(error){
   if(c.mode!=='auto'||!(error instanceof UnsupportedCapabilityError))throw error;
@@ -202,3 +203,11 @@ module.exports.motionPicture=function motionPicture(input,{alt,...options}={}){
  const text=alt.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
  return '<picture><source media="(prefers-reduced-motion: no-preference)" srcset="'+url(animated.svg)+'"><img style="max-width:100%;height:auto" width="100%" alt="'+text+'" src="'+url(still.svg)+'"></picture>'
 }
+
+function priorAxis(input,options){
+ return generateWith(input,options,priorAxis,false,false,false,false,false,false,true);
+}
+Object.defineProperties(module.exports,{
+ priorAxis:{value:priorAxis},
+ priorAxisPoster:{value:(input,options)=>withPoster(input,options,priorAxis)}
+});

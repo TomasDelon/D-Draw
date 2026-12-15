@@ -44,9 +44,18 @@ function orbit(points,project){
   update()
  })
  for(const type of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(type,e=>{if(e.pointerId===drag?.id)drag=null})
+ root.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return
+  const step=Math.PI/(e.shiftKey?90:12)
+  yaw+=step*((e.key==='ArrowLeft')-(e.key==='ArrowRight'))
+  pitch+=step*((e.key==='ArrowDown')-(e.key==='ArrowUp'))
+  e.preventDefault()
+  update()
+ })
  root.addEventListener('keydown',e=>{if(e.key==='Home'){yaw=pitch=0;update()}})
 }
-module.exports=function spatial(sites,bonds,ink,bg,red,blue){
+module.exports=function spatial(sites,bonds,ink,bg,red,blue,legacy){
+ const program=legacy?String(orbit).replace(/ root.addEventListener\('keydown',e=>\{\n[\s\S]*?\n \}\)\n/,''):orbit
  const raw=sites.map(p=>[p.x,p.y,p.z||0])
  const center=[0,1,2].map(i=>{const values=raw.map(p=>p[i]);return (Math.max(...values)+Math.min(...values))/2})
  const shifted=raw.map(p=>p.map((x,i)=>x-center[i]))
@@ -63,5 +72,5 @@ module.exports=function spatial(sites,bonds,ink,bg,red,blue){
   const [x,y,z]=view[a],[X,Y,Z]=view[j]
   layers.push({z:Math.min(z,Z)-.01,svg:'<g data-edge="'+a+','+j+'" data-key="bond:'+b.id+'"><line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" stroke="'+ink+'" stroke-width="4"/></g>'})
  }
- return {svg:'<g data-view="spatial" style="cursor:grab"><rect x="400" width="200" height="240" fill="transparent"/>'+layers.sort((a,b)=>a.z-b.z).map(l=>l.svg).join('')+'</g>',script:';('+orbit+')('+JSON.stringify(points)+','+project+')'}
+ return {svg:'<g data-view="spatial" style="cursor:grab"><rect x="400" width="200" height="240" fill="transparent"/>'+layers.sort((a,b)=>a.z-b.z).map(l=>l.svg).join('')+'</g>',script:';('+program+')('+JSON.stringify(points)+','+project+')'}
 }
