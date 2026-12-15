@@ -320,3 +320,23 @@ Nine revised sources use the same public compiler as the rest of the atlas. The 
 - Rectangular convolution identifies the integration variable, translated factor and output. At both touching positions the overlap polygon disappears. The Gaussian fill follows the product. Across 81 shifts its shoelace area differed from the analytic integral over the full real line by at most 3.70 × 10⁻⁸. This compares polygon coordinates in model units. Pixel antialiasing and the infinite tails outside the window are separate issues.
 
 Run `node gallery/test-analysis-reading.cjs` for the geometry and `node gallery/check-analysis-reading.cjs` for the 375 px symbol checks. Run `node gallery/check-computed.cjs M01-A M01-B M01-C M02-A M02-B M02-C M03-A M03-B M03-C convolution product uniform I13-B` after rebuilding Studio. The extended tag syntax keeps the two earlier two-control artifacts byte-identical.
+
+## Cycles between poses
+
+The first playback sweep exposed chord interpolation in `meshing-gears`, `slider-crank` and `velocity-and-acceleration-in-circular-motion`. The gear discrepancy reached about 0.63 SVG units. The sources now request 288, 192 and 192 samples respectively. The two mechanisms expose a point on the part making one revolution. The earlier published inputs still generate their recorded SVG bytes.
+
+[Offline playback](check-model-playback.cjs) checked 148,963 point and glyph positions across 206 timed model sources against direct samples, with a tolerance of 0.04 SVG units. The other six model sources passed a camera drag and release. This comparison checks interpolation against the compiler. It cannot certify the underlying equations or every path between samples.
+
+[Gear playback](check-rotation.cjs) checked 577 poses in both themes with a maximum sampled outline error below 0.00275 SVG units. [Direct manipulation](check-live-rotation.cjs) checks the gear vertices, crank linkage, release, keyboard and reset. The circular-motion check seeks 769 positions over two turns. See [reproduction commands](README.md#checking-motion-between-poses).
+
+Dark SVG bytes for the same final sources with only the cycle argument changed. Each pair gives raw and gzip sizes.
+
+| Source | Format | Default | Explicit sampling |
+|---|---|---:|---:|
+| Gears | Interactive | 1,141,449 / 294,785 | 228,824 / 39,254 |
+| Gears | Animated | 684,254 / 33,512 | 75,429 / 22,507 |
+| Crank | Interactive | 193,468 / 23,523 | 193,468 / 23,523 |
+| Crank | Animated | 24,630 / 5,950 | 57,838 / 11,615 |
+| Circular motion | Animated | 22,737 / 7,443 | 51,882 / 17,725 |
+
+Uniform rotation permits one shared outline for a gear. Extra samples cost bytes for the crank and circular motion. The published crank uses interactive output. These measurements cover the three inputs only.

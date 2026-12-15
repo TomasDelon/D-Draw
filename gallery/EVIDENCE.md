@@ -1,12 +1,12 @@
 # Publication evidence
 
-Snapshot `51de35580e8c240803b8ff208178a00e83ccaedb9d2e8291a97c4e17af528396`
+Snapshot `a9f7c6ab001f0dec1a61595786fbc88cda6ac28b79270f2cdfa4e9a98f308f62`
 
 Rebuild with `node gallery/review-evidence.cjs --write` after publication. Run without the flag to check the snapshot. See the [reading tasks and controls](REVIEW.md). Each fingerprint is the first 12 hexadecimal digits of SHA-256. A changed SVG requires a new review.
 
 Source means the compiler matched the published source and SVG bytes. A linked math check covers selected invariants. Zoom covers wheel enlargement, both scale limits and background reset at two widths. Drag adds a first-handle move after enlargement with zoom preserved. Standalone pinch and keyboard zoom cover both themes at three widths. For cards with model handles each handle also moves by touch and keyboard and resets. Playback checks position and vector directions across two cycles. Layout checks SVG presence, selected local mark bounds and the code toggle at 375, 768 and 1120 pixels. Neither proves readability. Unknown means this run assigns no grade. A static export has no drag task. No user approval is inferred.
 
-Browser checks repeated for M01-A, M01-B, M03-A, M03-B, convolution, M01-C, M03-C, M02-A, M02-C. Other interactive rows matched snapshot `abb5e86b4d68f6838518fccaaa7e3135112899f07a86c4f7d0a467e4ed3a5525` byte for byte. The host, shared assets and card order matched. Mathematical suites and the source comparison ran on the entire collection.
+Browser checks repeated for meshing-gears, slider-crank. Other interactive rows matched snapshot `60f2a2f96eb587b81e0a7a384a896a4a07c09c71f97749147eeeb00060c27fd8` byte for byte. The host, shared assets and card order matched. Mathematical suites and the source comparison ran on the entire collection.
 
 | Drawing | Source SHA | SVG SHA | Reproduction | Mathematics | Interaction | Layout | Title-hidden reading | User approval |
 |---|---|---|---|---|---|---|---|---|
@@ -49,14 +49,14 @@ Browser checks repeated for M01-A, M01-B, M03-A, M03-B, convolution, M01-C, M03-
 | [rolling-contact](studies/review/rolling-contact.dd) | 434289e0cf83 | 2bd517b37b32 | matched | [test-reference-applied](test-reference-applied.cjs) | zoom | sampled | unknown | unknown |
 | [pendulum-and-phase-portrait](studies/review/pendulum-and-phase-portrait.dd) | c1091e43c26a | 3b9f63613ae9 | matched | [test-reference-applied](test-reference-applied.cjs) | zoom | sampled | unknown | unknown |
 | [damped-pendulum](studies/review/damped-pendulum.dd) | 4efbeeb5956f | 61c46c58c8ab | matched | [test-reference-applied](test-reference-applied.cjs) | zoom | sampled | unknown | unknown |
-| [velocity-and-acceleration-in-circular-motion](studies/review/velocity-and-acceleration-in-circular-motion.dd) | ded1c382f0d0 | cf982476e736 | matched | [test-reference-applied](test-reference-applied.cjs) | playback | sampled | unknown | unknown |
+| [velocity-and-acceleration-in-circular-motion](studies/review/velocity-and-acceleration-in-circular-motion.dd) | 5be10252b6c2 | ba75eaf4fdab | matched | [test-reference-applied](test-reference-applied.cjs) | playback | sampled | unknown | unknown |
 | [reflection-at-a-mirror](studies/review/reflection-at-a-mirror.dd) | 2ed48d67fd8c | 67cba3827e32 | matched | [test-reference-applied](test-reference-applied.cjs) | zoom + drag | sampled | unknown | unknown |
 | [critical-angle](studies/review/critical-angle.dd) | 8ab24acc3773 | 703784953871 | matched | [test-local-symbols](test-local-symbols.cjs) | zoom | sampled | unknown | unknown |
 | [refraction-into-the-denser-medium](studies/review/refraction-into-the-denser-medium.dd) | 69ba09de52d8 | 36a3e7ae5d7e | matched | [test-local-symbols](test-local-symbols.cjs) | zoom | sampled | unknown | unknown |
 | [moving-load](studies/review/moving-load.dd) | 47e6ff793321 | 9575837def56 | matched | [test-local-symbols](test-local-symbols.cjs) | zoom + drag | sampled | unknown | unknown |
 | [voltage-divider](studies/review/voltage-divider.dd) | 0862135906ae | 459a985d2502 | matched | [test-local-symbols](test-local-symbols.cjs) | zoom + drag | sampled | unknown | unknown |
-| [meshing-gears](studies/review/meshing-gears.dd) | b9cccf3d8fc0 | 3553e6d286e7 | matched | [test-reference-applied](test-reference-applied.cjs) | zoom | sampled | unknown | unknown |
-| [slider-crank](studies/review/slider-crank.dd) | 27bcd3520f4d | 3b085df99099 | matched | [test-reference-applied](test-reference-applied.cjs) | zoom | sampled | unknown | unknown |
+| [meshing-gears](studies/review/meshing-gears.dd) | ae37f61f1236 | 66600b1fc695 | matched | [test-reference-applied](test-reference-applied.cjs) | zoom + drag | sampled | unknown | unknown |
+| [slider-crank](studies/review/slider-crank.dd) | 41066090ae93 | cdcebc929a5a | matched | [test-reference-applied](test-reference-applied.cjs) | zoom + drag | sampled | unknown | unknown |
 | [even-parity](studies/review/even-parity.dd) | 8184913e8bc7 | 5fe7bb954c1c | matched | [test-reference-applied](test-reference-applied.cjs) | zoom | sampled | unknown | unknown |
 | [epsilon-closure](studies/review/epsilon-closure.dd) | e2a6a290261e | 5d4a8c5df211 | matched | [test-reference-applied](test-reference-applied.cjs) | zoom | sampled | unknown | unknown |
 | [binary-suffix](studies/review/binary-suffix.dd) | 214ca1070252 | b20d8b540caf | matched | [test-reference-applied](test-reference-applied.cjs) | zoom | sampled | unknown | unknown |

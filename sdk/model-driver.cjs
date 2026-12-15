@@ -44,7 +44,16 @@ function parse(source,sampled=false,memo){
    continue
   }
   if(row==='layout()'){options.layout=true;continue}
-  if(row==='cycle()'){options.cycle=true;continue}
+  const cycle=/^cycle\((.*)\)$/.exec(row)
+  if(cycle){
+   options.cycle=true
+   if(cycle[1].trim()){
+    const n=Number(cycle[1])
+    if(!/^\d+$/.test(cycle[1].trim())||n<48||n>288)throw RangeError('Use cycle() or cycle(samples) with an integer from 48 to 288')
+    options.cycleSamples=n
+   }
+   continue
+  }
   if(row==='paintOrder(split)'){options.splitMesh=true;continue}
   if(row==='ease(smooth)'){smooth=true;continue}
   const action=calls.call(row)

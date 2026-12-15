@@ -298,7 +298,9 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const pinned=spec.layers.some(l=>spec.objects[l.name]?.pinned)
  const cost=spec.layers.reduce((n,l)=>n+l.lines.reduce((a,line)=>a+line.length,0)+l.dots.length+4*l.faces.length,0)
  const draftSteps=live&&pinned&&cost<=128?240:live&&pinned&&cost<=512?120:48
- const state=capture(current),steps=spec.discrete?driver.hi-driver.lo:simpleTrace?288:spec.layers.length===1&&spec.objects[spec.layers[0].name]?.reading?192:draftSteps,states=prepared.states||[]
+ const defaultSteps=spec.discrete?driver.hi-driver.lo:simpleTrace?288:spec.layers.length===1&&spec.objects[spec.layers[0].name]?.reading?192:draftSteps
+ const steps=spec.cycleSamples?Math.max(defaultSteps,spec.cycleSamples):defaultSteps
+ const state=capture(current),states=prepared.states||[]
  let weight=0
  if(driver&&!prepared.states)for(let i=0;i<=steps;i++){
   const sample=capture(frame(i/steps/(spec.cycle?1:2)))
@@ -432,6 +434,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
     const u=1-Math.abs(1-2*(i/(steps*2)))
     return project(data,driver?states[Math.min(i,steps*2-i)]:state,angle(u),u,depth)
    }):spec.cycle?keys:keys.concat(keys.slice(0,-1).reverse())
+   if(spec.cycleSamples)require('./model-rotation.cjs')(frames,seconds)
    body=markup(frames[0],frames,seconds)
   }
  }else if(live&&spec.grid){
@@ -512,7 +515,9 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   // the exact mesh for both the initial orbit and subsequent driver poses.
   const spatial=mesh&&!priorMesh&&new Set(data.views.flatMap(v=>v.flat?[]:v.names))
   const geometryJSON=spatial?value=>packGeometry(value,json,compact,spatial):compact
+  const pack=spec.cycleSamples&&data.views.every(v=>v.flat)&&!fans.length&&!reuse.length&&require('./model-rotation.cjs').pack(changes,Math.max(...data.views.map(v=>v.scale)))
   const args=[json(data),geometryJSON(state),geometryJSON(changes),json(angle(0)),projector,markup,shared?'null':sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':meshDepth||"null"]
+  if(pack)args[2]=pack(args[2])
   if(fans.length)args[2]='((rows,links,initial)=>{for(const r of rows)for(const [id,path] of links)if(r[id])r[id].faces[0].push(...(r[path]||initial[path]).lines[0]);return rows})('+args[2]+','+json(fans)+','+compact(Object.fromEntries(fans.filter(([,id])=>!dynamic.has(id)).map(([,id])=>[id,state[id]])))+')'
   if(reuse.length)args[2]='((rows,original)=>{for(const r of rows)for(const k of '+json(reuse)+')if(r[k])r[k].lines=r[k].lines.map(l=>Number.isInteger(l)?original[k].lines[l]:l);return rows})('+args[2]+','+args[1]+')'
   const panels=data.views.filter(v=>v.flat).map(v=>v.cx)

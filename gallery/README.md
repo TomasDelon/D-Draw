@@ -188,3 +188,7 @@ Run `node gallery/publish.cjs --glass` to build the four-control review page in 
 Run `node sdk/test-shared-depth.cjs` for direct geometric checks. Rebuild Studio with `node sdk/scripts/studio-build.cjs` before `node checks/glass-orbit.cjs`. The latter compares the complete ordered SVG stage before and after the optimization in both themes. It checks old revision recovery in the SDK and Studio. The previous renderer is an equivalence reference. Analytical torus probes and `node checks/depth-pixels.cjs` provide separate checks.
 
 Run `node gallery/measure-glass.cjs` without concurrent suites. The two versions alternate order over three rounds. Each gesture starts from a newly loaded figure and includes the first movements. The raw paint samples are in `output/gallery/glass.json`. These isolated movements serve a different purpose from continuous animation-frame measurements.
+
+### Checking motion between poses
+
+Run `node gallery/check-model-playback.cjs --models` in the offline Chromium environment to compare animated points and glyphs with the compiler sampler and exercise camera-only drawings. Without arguments the check runs eleven analysis studies. Pass individual source IDs to narrow the run. Use `node gallery/check-rotation.cjs` for script-free gear outlines, `node gallery/check-live-rotation.cjs` for direct manipulation and `node gallery/check-circular-playback.cjs` for the published circular velocity and acceleration drawing.

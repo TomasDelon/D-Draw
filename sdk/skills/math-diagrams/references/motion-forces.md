@@ -83,3 +83,9 @@ show(A,B)
 ```
 
 Select a current circle and its center with `disc(D,index)`. Each exposes the instantaneous velocity. Show D directly to compare both initial and current outlines. See [Transport](model-transport.md) for the elastic contact assumptions.
+
+## Fast circular motion
+
+Start with `cycle()` for a closed model. Check the last pose against the first and inspect the midpoint between two sampled poses. A tip can follow a chord inside the intended arc even when both sampled poses are exact. Try `cycle(192)` for one revolution or `cycle(288)` for a faster coupled part. The optional integer from 48 through 288 sets a minimum sample count within the model work budget. It does not close an open trajectory. More samples can increase export size.
+
+Place `handle(B)` on a visible point that goes around once per cycle. A point on a faster part can reach the same position twice with the rest of the mechanism in different states. For explicitly sampled cycles the exporter can share a rigid outline when its vertices agree with uniform rotation across the samples. Keep the actual geometry in the source.

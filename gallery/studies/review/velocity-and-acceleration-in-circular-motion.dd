@@ -10,4 +10,4 @@ show(circle(O,2).auxiliary,segment(O,P).auxiliary,
  tag(V,vec_v,-.32*sin(u),.32*cos(u)).construction,
  tag(A,vec_a,.29*sin(u),-.29*cos(u)).inward,
  tag(O,O,0,-.25).ink)
-cycle()
+cycle(192)

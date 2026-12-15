@@ -20,3 +20,10 @@ for(const text of [report.replace(snap,'stale'),report.replace('Standalone','Mis
  assert.throws(()=>changed(html(rows),html(next),text))
 }
 console.log('Scoped browser evidence rejects changed host, metadata, order, missing results and stale snapshots')
+const motion=rows.map((r,i)=>i?r:{...r,format:'animated-svg'})
+const motionNext=next.map((r,i)=>i?r:{...r,format:'animated-svg'})
+const motionReport=report.replace(snap,sha(JSON.stringify(motion.map(r=>[r.id,sha(r.id),sha(r.id),r.format]))))
+assert.throws(()=>changed(html(motion),html(motionNext),motionReport))
+assert.throws(()=>changed(html(motion),html(motionNext),motionReport,['B']))
+assert.throws(()=>changed(html(motion),html(next),motionReport,['A']))
+assert.deepEqual(changed(html(motion),html(motionNext),motionReport,['A']).changed,['A'])

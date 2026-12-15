@@ -33,8 +33,8 @@ async function main(){
      const get=name=>root.querySelector('[data-object="'+name+'"]')
      const center=name=>[get(name).cx.animVal.value,get(name).cy.animVal.value]
      const path=(name,d)=>{const p=get(name).getPointAtLength(d);return [p.x,p.y]}
-     return Array.from({length:193},(_,i)=>{
-      root.setCurrentTime(i/32)
+     return Array.from({length:769},(_,i)=>{
+      root.setCurrentTime(i/128)
       return [center('O'),center('P'),path('Inline3',0),path('Inline3',10),path('Inline4',0),path('Inline4',10)]
      })
     })
@@ -42,16 +42,16 @@ async function main(){
     assert(radius>10)
     const close=(a,b,tol)=>assert(Math.hypot(a[0]-b[0],a[1]-b[1])<tol,JSON.stringify({a,b,tol}))
     for(const [i,[o,p,v,w,a,b]] of poses.entries()){
-     const phi=2*Math.PI*i/96,c=Math.cos(phi),s=Math.sin(phi)
+     const phi=2*Math.PI*i/384,c=Math.cos(phi),s=Math.sin(phi)
      // Between adjacent keys the circular arc is a chord.
-     close(p,[o[0]+radius*c,o[1]-radius*s],radius*(1-Math.cos(Math.PI/48))+.03)
+     close(p,[o[0]+radius*c,o[1]-radius*s],radius*(1-Math.cos(Math.PI/192))+.03)
      close(v,p,.02)
      close(a,p,.02)
      close(w,[p[0]-10*s,p[1]-10*c],.03)
      close(b,[p[0]-10*c,p[1]+10*s],.03)
-     if(i>=96)close(p,poses[i-96][1],.01)
+     if(i>=384)close(p,poses[i-384][1],.01)
     }
-    console.log(theme,width,id,'193 poses across two cycles passed')
+    console.log(theme,width,id,'769 poses across two cycles passed')
     await page.close()
    }
   }

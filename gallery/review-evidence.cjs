@@ -57,9 +57,10 @@ if(!process.argv.includes('--write')){
  process.exit(0)
 }
 checkPublication()
+const circular='velocity-and-acceleration-in-circular-motion'
 const from=process.argv.indexOf('--changed-from')
 const scope=from<0?null:require('./changed-cards.cjs')(
- fs.readFileSync(process.argv[from+1],'utf8'),publication,fs.readFileSync(out,'utf8'))
+ fs.readFileSync(process.argv[from+1],'utf8'),publication,fs.readFileSync(out,'utf8'),[circular])
 const selection=scope?'^('+scope.changed.join('|')+')$':null
 const tested=scope?rows.filter(r=>scope.changed.includes(r.id)):rows
 if(scope)console.log('Retesting changed cards',scope.changed)
@@ -77,6 +78,8 @@ for(const [folder,test] of [['relations','test-relations.cjs'],['mechanics','tes
 run('test-reading.cjs')
 run('test-analysis-reading.cjs')
 run('check-analysis-reading.cjs')
+run('check-rotation.cjs')
+run('check-live-rotation.cjs')
 run('test-list-layout.cjs')
 run('test-reading-guide.cjs')
 run('test-schedules.cjs')
@@ -94,8 +97,7 @@ delete env.ATLAS_ONLY
 for(const width of [1120,768,375])assert(visual.includes(width+' '+(selection||'full')+' '+tested.length+' cards checked'))
 run('check-space-orbit.cjs')
 const playback=run('check-circular-playback.cjs')
-const circular='velocity-and-acceleration-in-circular-motion'
-for(const theme of ['published','light','dark'])for(const width of [375,768,1120])assert(playback.includes(theme+' '+width+' '+circular+' 193 poses across two cycles passed'))
+for(const theme of ['published','light','dark'])for(const width of [375,768,1120])assert(playback.includes(theme+' '+width+' '+circular+' 769 poses across two cycles passed'))
 if(selection)env.ZOOM_ONLY=env.TOUCH_ONLY=selection
 const gestures=require('./navigation-evidence.cjs')(tested,run('check-zoom.cjs','--report'))
 require('./touch-evidence.cjs')(gestures,run('check-touch-matrix.cjs','--report'))

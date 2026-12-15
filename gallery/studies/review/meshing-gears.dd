@@ -14,4 +14,5 @@ show(X,Y,L,R,O,P,A,B,
  tag(A,A,.24*cos(2*u),.24*sin(2*u)).ink,
  tag(B,B,.24*cos(u),-.24*sin(u)).ink
 )
-cycle()
+handle(B)
+cycle(288)

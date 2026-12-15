@@ -14,7 +14,7 @@ function inventory(html){
 }
 // Carry forward browser checks only when the old publication is linked to
 // its evidence and removing changed source/SVG pairs yields identical HTML.
-module.exports=function changedCards(previous,current,report){
+module.exports=function changedCards(previous,current,report,playbackIds=[]){
  const old=inventory(previous),now=inventory(current)
  assert(report.includes('Snapshot `'+old.snapshot+'`'),'Previous snapshot mismatch')
  assert(report.includes('Standalone pinch and keyboard zoom cover both themes'),'Prior touch results missing')
@@ -30,7 +30,9 @@ module.exports=function changedCards(previous,current,report){
   assert.deepEqual(cells.slice(1,4),[sha(prior.source).slice(0,12),sha(svg(prior)).slice(0,12),'matched'])
   assert.equal(cells[6],'sampled')
   if(row.source!==prior.source||row.svg!==prior.svg){
-   assert.equal(row.format,'interactive-svg','Use full refresh for a changed animation')
+   assert.equal(row.format,prior.format,'Use full refresh for a changed format')
+   assert(row.format==='interactive-svg'||row.format==='animated-svg'&&playbackIds.includes(id),
+    'Changed animation needs a dedicated playback check')
    assert(/^[a-zA-Z0-9-]+$/.test(id))
    changed.push(id)
    row.source=prior.source
