@@ -170,6 +170,7 @@ function diagnoseDrawing(source) {
         result.code=/Ambiguous bracket/.test(detail)?'ROOT_AMBIGUOUS':/bracket|residual/.test(detail)?'ROOT_BRACKET':/index/.test(detail)?'LIST_INDEX':'MODEL_VALUE'
       }
     }
+    require('./model-calls.cjs').diagnose(source,result,corrected=>require('./generation.cjs').generateDiagram(corrected,{format:'static-svg'}))
     return result;
   }
 }

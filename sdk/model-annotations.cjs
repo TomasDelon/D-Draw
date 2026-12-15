@@ -36,9 +36,9 @@ module.exports=function(op,a,{get,resolution}){
   if((!v.arrow&&!v.sum)||!point||v.lines.length>1)throw TypeError('Expected one vector')
   return {flat:v.flat,points:[point],dots:true}
  }
- const arity={measure:2,brace:2,angle:3,markEqual:2,markParallel:2,projectXY:1,vector:2,segment:2}
- if(!Object.hasOwn(arity,op))return undefined
- if(a.length!==arity[op])throw TypeError(op+' expects '+arity[op]+' arguments')
+ const signature=require('./model-calls.cjs').points.get(op)
+ if(!signature)return undefined
+ if(a.length!==signature.length)throw TypeError(op+' expects '+signature.length+' arguments')
  const p=a.map(name=>{
   const object=get(name),point=object?.points?.[0]
   if(!Array.isArray(point)||point.length!==3||!point.every(Number.isFinite)||object.points.length!==1)throw TypeError('Expected a named single point: '+name)

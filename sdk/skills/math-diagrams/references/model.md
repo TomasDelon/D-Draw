@@ -211,3 +211,16 @@ Static SVG shows the conclusion. Animated SVG steps forward and back on the figu
 ## Static placement
 
 Call `sdk.publicationSVG(source,{width:320,paper:'transparent',mode:'print'})` for SVG sized in CSS pixels. Use `paper:'white'` for opaque stock and `mode:'gray'` for the grayscale profile. The adapter sizes a freshly compiled poster using its viewBox. It removes the outer paper rectangle and keeps intentional opaque fills inside the diagram. Use a light backing for transparent print artwork. Keep the source or the original editable revision alongside this presentation copy.
+
+### Choose a range that tests the claim
+
+For a transformation that changes a vector's direction, show both signs and
+include zero in the reachable range. Check the identity, the collapse and
+the reversal. Omit a zero vector's arrowhead. Keep its origin and the
+surviving direction visible. A point used to drive the parameter must remain
+reachable through collapse. For a distance, use a dimension between extension
+lines. Reserve arrow vectors for directed quantities.
+
+Use `show(A,B,vector(A,B))` for a single vector between two named points.
+Bind `V=vector(A,B)` if later operations need that vector. A point argument
+takes a named point, so `segment(A,V)` cannot reuse the vector as an endpoint.

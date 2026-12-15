@@ -14,3 +14,27 @@ Run `node generate-cli.cjs diagnose-drawing source.dd` or call `diagnoseDrawing(
 For example, `A=mid(B,C);B=(0,0);C=(1,0)` reports a forward reference. Replacing the second declaration with `B=mid(A,C)` produces a cycle. Missing references and shapes used as points have distinct codes.
 
 Named model errors can point back to a unique binding, a formula declaration or a single inline view. Ambiguous generated names, multiple views, later validation failures and other grammars may lack an exact location. The compiler bounds statement count, expansion length, nesting and generated points. Successful compilation alone cannot verify the mathematical intent.
+
+## Model calls
+
+A named vector and an inline vector share the same point arguments.
+
+```text
+model()
+A=dot(0,0)
+B=dot(1,2)
+show(A,B,vector(A,B))
+```
+
+Name a result with `V=vector(A,B)` when another operation needs to reference it.
+The compiler reads the outer call of each statement and checks inline drawing
+operations inside `show`. A symbol used as a label cannot select a renderer.
+The operation table in [model-calls.cjs](model-calls.cjs) covers presentation
+actions and point annotations. Other operations retain their own validators.
+
+For `model();A=dot(0,0);B=dot(1,2);V=vector(A,B);W=segment(A,V);show(W)`,
+`diagnoseDrawing` reports `WRONG_REFERENCE_TYPE` on argument 2 of `segment`.
+It expects a point and receives a vector. The argument number starts at one.
+Source ranges count UTF-16 code units from zero and exclude the end.
+Ambiguous calls may return only the original diagnostic. A one-edit spelling
+suggestion requires exactly one candidate that compiles the full static drawing.

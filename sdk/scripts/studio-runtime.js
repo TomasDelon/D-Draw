@@ -98,7 +98,17 @@ const dd=(()=>{
   return format==='animated-svg'?__load('sdk/motion-preference.cjs')(svg,render(input,'static-svg',theme).svg):svg;
  }
  async function compile(input,format,theme,parentRevisionId=null){
-  const {svg:original,id,locked=false,warnings=[]}=render(input,format,theme);
+  let result;
+  try{result=render(input,format,theme)}
+  catch(error){
+   if(typeof input==='string'&&input.length<=8192){
+    const detail={code:'DRAWING_ERROR',message:error.message,line:null,span:null};
+    __load('sdk/model-calls.cjs').diagnose(input,detail,source=>render(source,'static-svg',theme));
+    if(detail.code!=='DRAWING_ERROR')error.diagnostic=detail;
+   }
+   throw error;
+  }
+  const {svg:original,id,locked=false,warnings=[]}=result;
   const svg=preferred(input,format,theme,original);
   const options={format,theme,mode:'compiled'};
   if(!family.compactCut(input)&&format==='interactive-svg')options.compress=false;

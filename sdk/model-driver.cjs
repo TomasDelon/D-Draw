@@ -1,3 +1,4 @@
+const calls=require('./model-calls.cjs')
 const {args,expr}=require('./lab-api.cjs')()
 const numeric=s=>{
  const x=/\b(?:floor|ceil|least|greatest)\(/.test(s)?require('./model-values.cjs')('bound=calc('+s+')').values.bound:expr(s,[])()
@@ -46,9 +47,9 @@ function parse(source,sampled=false,memo){
   if(row==='cycle()'){options.cycle=true;continue}
   if(row==='paintOrder(split)'){options.splitMesh=true;continue}
   if(row==='ease(smooth)'){smooth=true;continue}
-  const action=/^(light|show|panel|inset|trace|handle|material|use|label|reveal|fade|orbitCamera)\((.*)\)$/.exec(row)
-  if(!action){body.push(row);continue}
-  const [,op,s]=action,a=args(s),[name,...rest]=a
+  const action=calls.call(row)
+  if(!action||action.binding||!calls.actions.has(action.op)||!row.endsWith(')')){body.push(row);continue}
+  const {op,body:s}=action,a=args(s),[name,...rest]=a
   if(op==='light'){
    const v=a.map(numeric),length=Math.hypot(...v)
    if(v.length!==3||!length)throw RangeError('Use light(x,y,z) with a nonzero direction')
