@@ -15,8 +15,13 @@ require('./definitions.cjs').definitions('us').forEach(({svg,source},i)=>{
  if(source!==definitions[i].source.replace('convention="fr"','convention="us"'))throw Error('Convention mismatch')
 })
 const rows=[...definitions,...segment('physics','Physical systems'),...segment('displacement','Physical systems'),...segment('release','Physical systems'),...segment('incline','Physical systems'),...segment('flight','Physical systems'),...segment('rolling','Physical systems'),...segment('crank','Physical systems'),...segment('fourbar','Physical systems'),...segment('square-map','Complex analysis'),...segment('algorithms','Algorithms','animated-svg'),...JSON.parse(fs.readFileSync(out+'compiled.json'))]
-rows.push(...require('./quartet.cjs').map(({title,source,svg},i)=>({title,source,svg:pack(svg),group:['Optics','Euclidean geometry','Probability','Algorithms'][i],format:'interactive-svg',language:'JavaScript'})))
-rows.push(...require('./quartet2.cjs').map(({title,source,svg},i)=>({title,source,svg:pack(svg),group:['Linear algebra','Calculus','Chemistry','Automata'][i],format:'interactive-svg',language:'JavaScript'})))
+function addBatch(studies,groups){
+ if(studies.length!==groups.length)throw Error('Missing study group')
+ rows.push(...studies.map(({title,source,svg},i)=>({title,source,svg:pack(svg),group:groups[i],format:'interactive-svg',language:'JavaScript'})))
+}
+addBatch(require('./quartet.cjs'),['Optics','Euclidean geometry','Probability','Algorithms'])
+addBatch(require('./quartet2.cjs'),['Linear algebra','Calculus','Chemistry','Automata'])
+addBatch(require('./quartet4.cjs'),['Euclidean geometry','Waves','Spatial geometry','Curves'])
 rows.push(...require('./polarization/build.cjs').map(study=>({...study,group:'Chemistry',format:'interactive-html',language:'HTML'})))
 function write(name,items,title='Scientific atlas'){
  const data=JSON.stringify({rows:items,palette,library:glyphs(items.filter(r=>r.svg))}).replaceAll('<','\\u003c')

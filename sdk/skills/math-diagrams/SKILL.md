@@ -45,3 +45,5 @@ At a physical threshold, keep each branch attached to its own geometry. Check bo
 For molecular views, preserve the 3D bond geometry. Project atom silhouettes and bond junctions with the same camera. Draw near bonds over the central atom and far bonds behind it. Keep opaque surfaces opaque. Inspect foreshortening, eclipses and depth changes over a full orbit.
 
 Default to continuous, softly fading mist for electron clouds. Avoid visible particles, additive glow and hard boundaries. Offer isosurfaces with a documented threshold for precise lobe shapes. Check each style separately from the solid geometry at normal scale and under zoom. Preserve depth order across signs and distinguish a density change from total density.
+
+For linked views, compute both from the same state and preserve their comparison scale. A constant sum can appear as two changing lengths on a fixed bar. For a changing cross-section, keep the cut independent of the camera and test each change in vertex count.

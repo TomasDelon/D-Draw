@@ -21,6 +21,7 @@
   "Photon emission": "How does a downward transition set the energy of the emitted photon?",
   "Reflection and transmission at a glass interface": "What happens to each ray at the critical angle?",
   "Angles on a common arc": "How do angles subtending the same arc compare?",
+  "Focal distances": "What stays constant as a point moves around an ellipse?",
   "Probability between movable bounds": "How does the interval determine the shaded probability?",
   "Stable merging of two runs": "How do equal elements retain their order during merging?",
   "Area under shear": "What stays fixed when the upper edge slides horizontally?",
@@ -29,5 +30,8 @@
   "Formic acid dimer polarization": "How does electron density shift when the field reverses?",
   "Caffeine polarization": "How does electron density shift when the field reverses?",
   "Dimethylamino-nitrostilbene polarization": "How does electron density shift when the field reverses?",
-  "Lithium and 12-crown-4 polarization": "How does electron density shift when the field reverses?"
+  "Lithium and 12-crown-4 polarization": "How does electron density shift when the field reverses?",
+  "Two coherent sources": "How does source spacing affect the intensity maxima?",
+  "Sections normal to a cube diagonal": "Which sections change from triangles to hexagons?",
+  "Cubic Bézier construction": "How do repeated interpolations locate a point on the curve?"
 }
