@@ -18,3 +18,5 @@ For the approved pendulum at release, the bob is a point mass. Tension and weigh
 For the approved frictionless incline, the weight remains vertical at the centroid. The reaction starts at the contact midpoint and stays perpendicular to the plane. For this uniform block with no normal acceleration, check that the reaction balances the normal component of weight. At vertical it vanishes.
 
 For the approved projectile, draw instantaneous velocity tangent to the path at the particle. Derive it from position with respect to time. Use one scale for velocities and an independent scale for acceleration. At the apex the vertical velocity vanishes while the horizontal component remains and gravity still points down.
+
+For the approved rolling wheel, both velocities use the ground frame and the same scale even when the camera tracks the wheel. Check the derivative of the rim position relative to the ground. The rim speed is zero at contact and twice the center speed at the top. Hide the arrowhead at zero.
