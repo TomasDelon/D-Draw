@@ -3,6 +3,8 @@ name: math-diagrams
 description: Create, edit or verify scientific SVGs, interactive geometry, animations and GIFs with D Draw.
 ---
 
+Omit legends, explanatory captions and numerical readouts unless explicitly requested. Prefer bare geometry or short mathematical symbols next to their objects.
+
 From the SDK with Node 20+, run `node generate-cli.cjs help`, then `help <topic>` using that CLI. Read only the relevant guide section if needed. [Other routes](references/routes.md).
 
 For named functions, styles, constraints, scheduled motion and exterior squares see [composition](references/composition.md). Use the slider itself in every dependent shape.
