@@ -78,7 +78,9 @@ test('both conventions preserve the same witness and puncture at the limit', () 
   assert.match(fr,/#mj-rb.*#mj-lb/)
   assert.match(us,/#mj-lp.*#mj-rp/)
   for(const sample of [fr,us]){
-    assert.match(sample,/data-witness="0.2833333333333333"/)
+    const delta=Number(sample.match(/data-witness="([^"]+)"/)[1])
+    assert.ok(Math.abs((1+delta)**2-1.85)<1e-12)
+    assert.ok(1-(1-delta)**2<.85)
     assert.match(sample,/<circle [^>]+fill="#101010"/)
   }
   assert.throws(()=>definitions.definitions('other'),RangeError)
@@ -94,5 +96,20 @@ test('the tolerance span is symmetric and the input interval sits on the horizon
     assert.ok(Math.abs((upper+lower)/2-middle)<1e-8)
     const axis=drawing.match(/M82 ([^L]+)L355 /)[1]
     assert.equal(drawing.match(/data-interval="fr"[^>]*><path d="M[^ ]+ ([^L]+)L/)[1],axis)
+  }
+})
+
+test('only draggable points have rings and the tolerance has two resize targets', () => {
+  for(const entry of definitions){
+    const poster=entry.svg.split('<script>')[0]
+    assert.doesNotMatch(poster,/>0<|data-tex="[^"]*>0"/)
+    const points=poster.match(/<g class="point-grip"[^>]+>.*?<\/g>/g)
+    assert.ok(points?.length)
+    for(const point of points)assert.match(point,/data-ring=/)
+    if(entry.title==='Lipschitz continuity')continue
+    const tolerance=poster.match(/<g class="interval-grip"[^>]+>(.*?)<\/g>/s)[1]
+    assert.doesNotMatch(tolerance,/<circle/)
+    assert.match(tolerance,/data-edge="upper"/)
+    assert.match(tolerance,/data-edge="lower"/)
   }
 })

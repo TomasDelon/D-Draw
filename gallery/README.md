@@ -10,7 +10,7 @@ For a compact drawing add a group, title and D Draw source to disciplines.json. 
 
 Physical systems and Definitions are executable JavaScript experiments. Physics source runs in Node and prints the SVG. Definition source evaluates to the SVG string. These twelve studies explore reusable motion and quantifier behavior before deciding what belongs in the language. The compiler has no dependency on this atlas. It does not interpret prose.
 
-For the definitions, move the handles marked ∀ with the pointer or arrow keys. The locked quantity is one valid witness for the displayed function. An existential quantifier alone does not imply uniqueness. In uniform continuity δ depends on ε alone and both x and y remain independently movable. The segment shows bounded examples of the definitions. Sampling the drawing cannot prove a universal claim.
+In Definitions, a small ring around a dot marks a draggable point. Drag either dotted blue boundary or the blue axis segment to adjust the tolerance. Hovering the interval reveals a resize cursor and a subtle edge highlight. The green interval follows the blue one. Use the arrow keys on a focused control for fine adjustments. The locked quantity is one valid witness for the displayed function. An existential quantifier alone does not imply uniqueness. In uniform continuity δ depends on ε alone and both x and y remain independently movable. The segment shows bounded examples of the definitions. Sampling the drawing cannot prove a universal claim.
 
 ## Mathematical type and intervals
 
