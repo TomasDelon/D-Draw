@@ -10,13 +10,14 @@ const entries=require('./sources.json')
 const {read}=require('./language.cjs')
 const out=__dirname+'/EVIDENCE.md'
 const link=name=>'['+name.replace(/\.cjs$/,'')+']('+name+')'
-const math=new Map(),gestures=new Map()
+const math=new Map()
 const env={...process.env}
 delete env.ATLAS_ONLY
 delete env.ATLAS_WIDTH
-const run=name=>{
+delete env.ZOOM_ONLY
+const run=(name,...args)=>{
  console.log('Checking '+name)
- return execFileSync(process.execPath,[__dirname+'/'+name],{env,encoding:'utf8',maxBuffer:2**21})
+ return execFileSync(process.execPath,[__dirname+'/'+name,...args],{env,encoding:'utf8',maxBuffer:2**21})
 }
 function mark(ids,name){
  for(const id of ids){
@@ -67,17 +68,22 @@ mark(linked,'check-collection.cjs')
 mark(['critical-angle','refraction-into-the-denser-medium','F08-A','voltage-divider','moving-load'],'test-local-symbols.cjs')
 assert.equal(math.size,entries.length,entries.filter(r=>!math.has(r.id)).map(r=>r.id).join())
 const visual=run('check-atlas.cjs')
-for(const width of [1120,375])assert(visual.includes(width+' full '+entries.length+' cards checked'))
-for(const row of entries)if(row.folder==='atlas'||linked.includes(row.id))gestures.set(row.id,'drag')
+for(const width of [1120,768,375])assert(visual.includes(width+' full '+entries.length+' cards checked'))
+run('check-space-orbit.cjs')
+const playback=run('check-circular-playback.cjs')
+const circular='velocity-and-acceleration-in-circular-motion'
+for(const width of [375,1120])assert(playback.includes(width+' '+circular+' 193 poses across two cycles passed'))
+const gestures=require('./navigation-evidence.cjs')(rows,run('check-zoom.cjs','--report'))
+for(const row of entries)if(row.folder==='atlas'||linked.includes(row.id))assert.equal(gestures.get(row.id),'zoom + drag',row.id)
 const lines=['# Publication evidence','','Snapshot `'+version()+'`','',
  'Rebuild with `node gallery/review-evidence.cjs --write` after publication. Run without the flag to check the snapshot. See the [reading tasks and controls](REVIEW.md). Each fingerprint is the first 12 hexadecimal digits of SHA-256. A changed SVG requires a new review.','',
- 'Source means the compiler matched the published source and SVG bytes. A linked math check covers selected invariants. Drag means a pointer moved a handle at two widths. Layout checks SVG presence, selected local mark bounds and the code toggle at 375 and 1120 pixels. Neither proves readability. Unknown means this run assigns no grade. A static export has no drag task. No user approval is inferred.','',
+ 'Source means the compiler matched the published source and SVG bytes. A linked math check covers selected invariants. Zoom covers wheel enlargement, both scale limits and background reset at two widths. Drag adds a first-handle move after enlargement with zoom preserved. Playback checks position and vector directions across two cycles. Layout checks SVG presence, selected local mark bounds and the code toggle at 375, 768 and 1120 pixels. Neither proves readability. Unknown means this run assigns no grade. A static export has no drag task. No user approval is inferred.','',
  '| Drawing | Source SHA | SVG SHA | Reproduction | Mathematics | Interaction | Layout | Title-hidden reading | User approval |',
  '|---|---|---|---|---|---|---|---|---|']
 for(const [r,s,a] of checkPublication()){
  const folder=entries.find(e=>e.id===r.id).folder||'review'
- const gesture=r.format==='static-svg'?'N/A':gestures.get(r.id)||'unknown'
+ const gesture=r.format==='static-svg'?'N/A':r.id===circular?'playback':gestures.get(r.id)||'unknown'
  lines.push('| ['+r.id+'](studies/'+folder+'/'+r.id+'.dd) | '+s.slice(0,12)+' | '+a.slice(0,12)+' | matched | '+(math.get(r.id)||'unknown')+' | '+gesture+' | sampled | unknown | unknown |')
 }
 fs.writeFileSync(out,lines.join('\n')+'\n')
-console.log(rows.length+' sources, '+math.size+' mathematical checks, '+gestures.size+' drag checks')
+console.log(rows.length+' sources, '+math.size+' mathematical checks, '+gestures.size+' zoom checks, '+[...gestures.values()].filter(x=>x==='zoom + drag').length+' drag checks')

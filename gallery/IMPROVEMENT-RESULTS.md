@@ -62,7 +62,7 @@ node gallery/measure-interaction.cjs
 
 ## Remaining scope
 
-The compiler routes model statements by anchored calls and protects literal tag symbols during driver substitution. A unified typed parser, complete public dependency inspection, certified isolation of arbitrary roots and a single visibility implementation across all renderers are still open. Root finding assumes continuity and checks 32 subintervals for competing roots before bisection. The diagnostic suite includes endpoint-plus-interior roots and multiple sign changes. Nearby roots and unsampled tangencies can escape detection. Discrete interaction is bounded to three axes and 512 poses in a single planar panel. Playback sweeps the primary axis.
+The compiler routes model statements by the outer operation and inline display calls and protects literal tag symbols during driver substitution. A unified typed parser, complete public dependency inspection, certified isolation of arbitrary roots and a single visibility implementation across all renderers are still open. Root finding assumes continuity and checks 32 subintervals for competing roots before bisection. The diagnostic suite includes endpoint-plus-interior roots and multiple sign changes. Nearby roots and unsampled tangencies can escape detection. Discrete interaction is bounded to three axes and 512 poses in a single planar panel. Playback sweeps the primary axis.
 
 A full title-hidden human review, per-version user approval, manual classification of every exceptional pose and a full device, theme and animation matrix remain open. The browser checks test visible marks at rest separately from moving labels. They cannot establish that an unfamiliar reader understands a drawing.
 
@@ -123,7 +123,11 @@ In `pythagorean-squares`, each directed side generates its own exterior square. 
 
 The reference suites cover planar constructions, projected spatial geometry, applied studies and additional model examples. Spatial coordinate checks do not test occlusion. A finite number of motion samples cannot establish global continuity.
 
-[Wheel zoom](check-zoom.cjs) passed on all 243 interactive cards at 375 and 1120 CSS pixels in offline Chromium. The check measures the active canvas transform because 13 drawings keep the outer viewBox fixed. It excludes the five static cards and one animated card. At both widths all 243 cards enlarged under a browser wheel gesture, reached 4× and 0.5× and returned to 1×. Saturation uses scripted wheel events. Reset dispatches a double click on a hit-tested background at minimum scale. On all 174 atlas proposals a real browser mouse drag moved the first handle after enlargement and preserved zoom. The check does not exercise every handle, every background position or physical touch. The interaction column of the evidence table counts handle drags separately, with 182 checked at two widths.
+[Wheel zoom](check-zoom.cjs) passed on all 248 interactive cards at 375 and 1120 CSS pixels in offline Chromium. The check measures the active canvas transform because the outer viewBox can remain fixed. At both widths every interactive card enlarged under a wheel gesture, reached 4× and 0.5× and returned to 1×. Saturation uses scripted wheel events. Reset dispatches a double click on a hit-tested background at minimum scale. On the 202 cards exposing a model handle, a mouse drag moved the first handle after enlargement and preserved zoom. The check does not exercise every handle, every background position or physical touch.
+
+Five previously static cards now use the compiler's interactive output with unchanged drawing sources. The [orbit check](check-space-orbit.cjs) first failed on the oblique sphere section. It now verifies rotation and a stable released pose in all four space() drawings, including the cube diagonal, spatial projection and sliding plane. The [animation check](check-circular-playback.cjs) seeks to 193 positions spanning two cycles at each width. It checks the circular position within a chord error bound, both arrows' origins, tangent velocity, inward acceleration and repeat agreement.
+
+The publication checks covered 249 cards at 375, 768 and 1120 CSS pixels. For the format change, the checks were rerun on the five changed cards at all three widths and the five navigation cases at both widths. The other 244 published rows matched the previous run exactly. The evidence table merges results by drawing ID and distinguishes zoom, handle motion and playback. The full refresh runs these checks on the collection from scratch.
 
 The full standalone comparison again matched 848 marks in 206 SVGs. Run `node gallery/check-standalone.cjs --all` after rebuilding the atlas.
 
@@ -148,4 +152,22 @@ node sdk/test-split-visibility.cjs
 (cd sdk && npm run test:depth)
 node gallery/publish.cjs --relations
 node gallery/check-relations.cjs
+```
+
+## Four linked constructions and compiler diagnostics
+
+The [reading sheet](RELATIONS-REVIEW.md) records the free variable, consequence and boundary case for each of the four drawings. The eigenvector example used to stop at u=0.85, where both eigenvalues are positive. The control now reaches u=1.75. The browser check drags through reversal and steps back by keyboard to the collapsed image at u=1. At that pose the grid is a line and the zero image has no arrowhead. The next step restores the upward arrow. Reset restores the initial pose. Only the eigenvector SVG changed in this publication.
+
+The relation checks also compare the Gaussian product peak, the footprint of the solid and pairs of arguments across the uniform continuity interval. The review questions now distinguish a sliding section from a change of orientation, and a radius control from its dependent height.
+
+The compiler shares operation metadata for driver routing, presentation actions and point annotations. The [offline check](../checks/model-calls.cjs) compares six exported SVGs and six structured errors between Node and Studio. A missing point and an argument of the wrong type have distinct diagnoses. A spelling correction is proposed only when one candidate compiles the entire static source. The check covers named and inline vectors and lighting on a surface. A shared table does not yet cover the signatures of every numerical operation.
+
+```sh
+node gallery/test-eigen-boundary.cjs
+node gallery/test-relations.cjs
+node gallery/check-eigen-browser.cjs
+node gallery/check-relations.cjs
+node sdk/test-model-calls.cjs
+node sdk/scripts/studio-build.cjs
+node checks/model-calls.cjs
 ```

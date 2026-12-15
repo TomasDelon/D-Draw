@@ -5,7 +5,7 @@ angle-in-a-semicircle	Does the inscribed angle stay right away from the endpoint
 bisecting-a-chord	Does the normal through the center bisect a nonzero chord?
 area-preserving-shear	Does a shear preserve the base and perpendicular height?
 incircle-contacts	Do all three contact radii meet their sides at right angles?
-constant-area	Does the area stay fixed as the aspect ratio changes?
+constant-area	Does the area stay fixed as the apex slides parallel to the base?
 pythagorean-squares	Are all three squares external and attached to their own sides?
 from-a-chord-to-tangency	Do the two intersections coalesce into one tangent point?
 orthogonal-decomposition	Do the two perpendicular components add to the original vector?
@@ -23,7 +23,7 @@ great-circle-geodesic	Does the geodesic lie in a plane through the center?
 oblique-sphere-section	Is the circle centered at the perpendicular foot on the cutting plane?
 cube-diagonal	Does the diagonal join opposite vertices through the interior?
 spatial-projection	Does the residual meet the projection plane normally?
-tilted-cutting-plane	Do the plane and section move together as the tilt changes?
+tilted-cutting-plane	How does the section radius change as the tilted plane slides parallel to itself?
 two-circles-in-a-torus	Do both circles share a center before the tangent height?
 horizontal-section-of-a-helicoid	Does the horizontal line rotate with the cutting height?
 rolling-contact	Is the contact velocity zero under rolling without slip?
@@ -33,7 +33,7 @@ velocity-and-acceleration-in-circular-motion	Is acceleration radial while veloci
 reflection-at-a-mirror	Are both angles measured from the normal at the same incidence point?
 critical-angle	Does the transmitted ray become tangent at critical incidence?
 refraction-into-the-denser-medium	Does the ray bend toward the normal when entering the denser medium?
-moving-load	Do the support reactions sum to the applied load at both ends?
+moving-load	How do both reactions change as the loaded joint moves between its two bounds?
 voltage-divider	Does the output equal the drop across the selected resistor?
 meshing-gears	Are the pitch velocities equal and rotations opposite?
 slider-crank	Does the piston remain on its rail through both dead centers?
@@ -53,5 +53,5 @@ incline	Are the normal and tangential force components perpendicular?
 rolling	Does the material point velocity vanish at contact?
 eigen	Does the image stay collinear with an eigenvector even for a negative eigenvalue?
 uniform	Does the same tolerance work when both inputs move independently?
-volume	Does each cross section correspond to the same height in both views?
+volume	As the disk grows, does the solid share its radius while the rim height decreases?
 product	Does the product fill meet the curve while the convolution marker moves?

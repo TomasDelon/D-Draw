@@ -3,6 +3,7 @@ const assert=require('node:assert/strict')
 const sdk=require('../sdk')
 const {read}=require('./language.cjs')
 const near=(x,y,tol=1e-8)=>assert(Math.abs(x-y)<tol,x+' != '+y)
+require('./test-eigen-boundary.cjs')
 const sample=(id,t)=>sdk.sampleDrawing(read(id,'relations'),t).observations.objects
 let maxError=0,maxVolumeError=0
 for(let i=0;i<=20;i++){
@@ -10,10 +11,11 @@ for(let i=0;i<=20;i++){
  const eigen=sample('eigen',phase)
  const {P,Q,H,W,A,B,O}=eigen
  const arrows=Object.values(eigen).filter(obj=>obj.arrow)
- assert.equal(arrows.length,4)
- for(const point of [A,B,P,Q])assert(arrows.some(obj=>
+ assert.equal(arrows.length,3)
+ for(const point of [A,B,P])assert(arrows.some(obj=>
   obj.lines[0][0].every((x,j)=>x===O.points[0][j])&&obj.lines[0][1].every((x,j)=>x===point.points[0][j])))
- const k=1-.25+1.1*i/20
+ assert.deepEqual(eigen.Vertical.lines[0],[O.points[0],Q.points[0]])
+ const k=1-.25+2*i/20
  near(P.points[0][0],2.5*k)
  near(Q.points[0][1],2.5*(2-k))
  for(const [j,line] of W.lines.entries())for(const [l,[x,y]] of line.entries()){
@@ -21,6 +23,9 @@ for(let i=0;i<=20;i++){
   near(y,(2-k)*H.lines[j][l][1])
  }
  const disk=sample('volume',phase),r=disk.P.points[0][0]
+ near(disk.T.points[0][2],2.5-.32*r*r)
+ near(disk.D.points[0][0],r)
+ near(disk.T.points[0][0],r)
  const boundary=disk.U.faces[0]
  const twiceArea=boundary.reduce((sum,[x,y],j)=>{
   const [a,b]=boundary[(j+1)%boundary.length]
@@ -50,6 +55,8 @@ for(let i=0;i<=20;i++){
   assert(z>=0&&z<=2.5-.32*r*r+1e-8)
  }
  const product=sample('product',phase),[u,h]=product.Q.points[0]
+ near(product.L.points[0][0],2*u/3)
+ near(product.L.points[0][1],Math.exp(-2*u*u/3))
  near(h+1.65,Math.sqrt(Math.PI/3)*Math.exp(-2*u*u/3))
  near(product.S.area,h+1.65,1e-7)
  maxError=Math.max(maxError,Math.abs(product.S.area-h-1.65))
@@ -60,7 +67,7 @@ for(let i=0;i<=20;i++){
 }
 // Check the two parameters independently. Playback alone traverses the diagonal.
 const source=read('uniform','relations')
-for(const x of [0,.5,2.55,3,4])for(const y of [0,.999,1,2.8,3.35,4]){
+for(const x of [0,.5,2.55,3,4])for(const y of [0,.999,1,1.001,2.8,3.35,4]){
  const s=source.replace('2.55,0,4',x+',0,4').replace('3.35,0,4',y+',0,4')
  const {X,Y,P,Q,L,R,B,T}=require('../sdk/model-driver.cjs').parse(require('../sdk/model-short.cjs')(s)).spec.objects
  near(X.points[0][0],x);near(Y.points[0][0],y)
@@ -72,7 +79,7 @@ for(const x of [0,.5,2.55,3,4])for(const y of [0,.999,1,2.8,3.35,4]){
  if(Math.abs(x-y)<1)assert(Math.abs(f-g)<1)
 }
 console.log("Maximum mesh relative volume error",maxVolumeError)
-console.log('21 phases per single control and 30 independent pairs passed. Maximum Gaussian area error',maxError)
+console.log('21 phases per single control and 35 independent pairs passed. Maximum Gaussian area error',maxError)
 const {compile}=require('./language.cjs')
 const row=compile({source,title:'Continuidad'})
 const unpack=payload=>require('node:zlib').gunzipSync(Buffer.from(payload,'base64')).toString()

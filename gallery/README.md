@@ -71,11 +71,11 @@ node gallery/check-zoom.cjs
 
 The last four commands require the SDK's Playwright Chromium installation.
 The first browser check compares the embedded SVG bytes against a fresh
-compilation. The second visits every card offline in two viewport sizes,
+compilation. The second visits every card offline at 375, 768 and 1120 CSS pixels,
 opens the source, returns to the drawing, checks interval variants and
 drags a handle in each new atlas study. It fails on detected initial label intersections or clipping.
 The third checks the movement of projected MathJax labels during orbit. It cannot certify legibility at every
-pose or distinguish every intentional contact. The fourth checks wheel zoom, drag after zoom on atlas proposals, the 0.5× and 4× limits, and background reset on every interactive drawing. Nested canvases can magnify the drawing while the outer viewport stays fixed.
+pose or distinguish every intentional contact. The fourth checks wheel zoom, drag after zoom on cards with a model handle, the 0.5× and 4× limits, and background reset on every interactive drawing. Nested canvases can magnify the drawing while the outer viewport stays fixed.
 
 Use `--M`, `--F`, `--I`, or `--C` on the publisher for a batch of four
 studies in mathematics, physics, engineering or computing. Append a batch
@@ -115,7 +115,7 @@ for six seconds. Its test checks energy drift for both launches.
 
 ### Publication evidence and planar review
 
-Run these commands from the repository root with the browser test environment enabled. The full evidence refresh runs the mathematical suites, checks the published source and SVG bytes, then opens the atlas offline at both widths. The quick check compares the publication fingerprints and source records with the saved report. It does not rerun the suites.
+Run these commands from the repository root with the browser test environment enabled. The full evidence refresh runs the mathematical suites, checks the published source and SVG bytes, then opens the atlas offline at three widths and checks navigation and animation at two widths. The quick check compares the publication fingerprints and source records with the saved report. It does not rerun the suites.
 
 ```sh
 node gallery/publish.cjs
@@ -127,3 +127,16 @@ node gallery/check-plane-browser.cjs
 ```
 
 Open `output/gallery/Plane.html` to review four constructions. [Reading tasks](REVIEW.md) and [test evidence](EVIDENCE.md) stay outside the cards.
+
+### Four linked constructions
+
+The [reading sheet](RELATIONS-REVIEW.md) keeps questions outside the artwork.
+Run these commands from the repository root with the browser environment enabled.
+
+```sh
+node gallery/publish.cjs --relations
+node gallery/test-relations.cjs
+node gallery/test-eigen-boundary.cjs
+node gallery/check-eigen-browser.cjs
+node gallery/check-relations.cjs
+```

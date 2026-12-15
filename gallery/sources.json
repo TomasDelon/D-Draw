@@ -79,7 +79,7 @@
     "group": "Geometría plana",
     "title": "Incircle contacts",
     "id": "incircle-contacts",
-    "format": "static-svg"
+    "format": "interactive-svg"
   },
   {
     "group": "Geometría plana",
@@ -91,7 +91,7 @@
     "group": "Geometría plana",
     "title": "Pythagorean squares",
     "id": "pythagorean-squares",
-    "format": "static-svg"
+    "format": "interactive-svg"
   },
   {
     "group": "Geometría plana",
@@ -175,19 +175,19 @@
     "group": "Secciones y proyecciones",
     "title": "Oblique sphere section",
     "id": "oblique-sphere-section",
-    "format": "static-svg"
+    "format": "interactive-svg"
   },
   {
     "group": "Secciones y proyecciones",
     "title": "Cube diagonal",
     "id": "cube-diagonal",
-    "format": "static-svg"
+    "format": "interactive-svg"
   },
   {
     "group": "Secciones y proyecciones",
     "title": "Spatial projection",
     "id": "spatial-projection",
-    "format": "static-svg"
+    "format": "interactive-svg"
   },
   {
     "group": "Secciones y proyecciones",

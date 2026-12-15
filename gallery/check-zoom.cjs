@@ -58,7 +58,7 @@ async function run(){
    const cards=page.locator('article')
    const rows=await cards.evaluateAll(els=>els.map(e=>[e.row.id,e.row.format]))
    assert.deepEqual(rows.map(([id])=>id).sort(),entries.map(r=>r.id).sort())
-   let passed=0,drags=0
+   const passed=[],drags=[]
    for(const [i,[id,format]] of rows.entries()){
     if(format!=='interactive-svg'||process.env.ZOOM_ONLY&&!new RegExp(process.env.ZOOM_ONLY).test(id))continue
     try{
@@ -72,7 +72,8 @@ async function run(){
      })
      const initial=await view(),b=await svg.boundingBox()
      const handle=card.frameLocator('iframe').locator('[data-handle]').first()
-     const movable=entries.find(e=>e.id===id).folder==='atlas'
+     const movable=await handle.count()>0
+     if(entries.find(e=>e.id===id).folder==='atlas')assert(movable,'Missing handle')
      const anchor=movable?await handle.boundingBox():b
      await page.mouse.move(anchor.x+anchor.width*.5,anchor.y+anchor.height*.5)
      await page.mouse.wheel(0,-240)
@@ -82,16 +83,17 @@ async function run(){
      if(movable){
       await drag(page,handle)
       assert(Math.abs(await view()-zoom)<.001,'Zoom changed during drag')
-      drags++
+      drags.push(id)
      }
      const scales=await svg.evaluate(limits,initial)
      assert(scales.every((v,i)=>Math.abs(v-[4,.5,1][i])<.001),'max, min, reset = '+scales)
-     passed++
+     passed.push(id)
     }catch(e){errors.push([width,id,e.message.slice(0,110)]);console.error(errors.at(-1))}
    }
-   if(!process.env.ZOOM_ONLY)assert.equal(passed,rows.filter(r=>r[1]==='interactive-svg').length)
-   assert(passed>0)
-   console.log(width,passed,'zoom ranges and resets',drags,'drags after zoom')
+   if(!process.env.ZOOM_ONLY)assert.equal(passed.length,rows.filter(r=>r[1]==='interactive-svg').length)
+   assert(passed.length>0)
+   console.log(width,passed.length,'zoom ranges and resets',drags.length,'drags after zoom')
+   if(process.argv.includes('--report'))console.log(JSON.stringify({width,passed,drags}))
    await page.close()
   }
   assert.deepEqual(errors,[])
