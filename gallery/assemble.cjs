@@ -22,6 +22,7 @@ function addBatch(studies,groups){
 addBatch(require('./quartet.cjs'),['Optics','Euclidean geometry','Probability','Algorithms'])
 addBatch(require('./quartet2.cjs'),['Linear algebra','Calculus','Chemistry','Automata'])
 addBatch(require('./quartet4.cjs'),['Euclidean geometry','Waves','Spatial geometry','Curves'])
+addBatch(require('./quartet5.cjs'),['Waves','Optics','Spatial geometry','Probability'])
 rows.push(...require('./polarization/build.cjs').map(study=>({...study,group:'Chemistry',format:'interactive-html',language:'HTML'})))
 function write(name,items,title='Scientific atlas'){
  const data=JSON.stringify({rows:items,palette,library:glyphs(items.filter(r=>r.svg))}).replaceAll('<','\\u003c')

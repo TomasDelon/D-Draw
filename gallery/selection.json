@@ -20,9 +20,11 @@
   "Squaring on the complex unit disk": "Which pairs of points and lines have the same image under squaring?",
   "Photon emission": "How does a downward transition set the energy of the emitted photon?",
   "Reflection and transmission at a glass interface": "What happens to each ray at the critical angle?",
+  "Converging thin lens": "What happens to the image as the object crosses the focal point?",
   "Angles on a common arc": "How do angles subtending the same arc compare?",
   "Focal distances": "What stays constant as a point moves around an ellipse?",
   "Probability between movable bounds": "How does the interval determine the shaded probability?",
+  "Binomial mass and mean": "How does changing the success probability move the mean and redistribute the mass?",
   "Stable merging of two runs": "How do equal elements retain their order during merging?",
   "Area under shear": "What stays fixed when the upper edge slides horizontally?",
   "From secant to tangent": "Which line remains when the points coincide?",
@@ -32,6 +34,8 @@
   "Dimethylamino-nitrostilbene polarization": "How does electron density shift when the field reverses?",
   "Lithium and 12-crown-4 polarization": "How does electron density shift when the field reverses?",
   "Two coherent sources": "How does source spacing affect the intensity maxima?",
+  "Fourier epicycles": "How does the height of the last rotating point trace the sum of five harmonics?",
   "Sections normal to a cube diagonal": "Which sections change from triangles to hexagons?",
+  "Two rulings of a saddle": "Which two straight lines on the surface cross at the moving point?",
   "Cubic Bézier construction": "How do repeated interpolations locate a point on the curve?"
 }
