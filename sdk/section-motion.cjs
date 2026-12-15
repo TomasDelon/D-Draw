@@ -66,7 +66,7 @@ function sphere(){
 }
 // Keep the surface when only the cut changes. Each frame is independent,
 // including topology changes at contact. A one-shot sequence holds its end.
-function animated(spec,frame){
+function animated(spec,frame,priorPlayback){
  const {seconds,loop,steps}=spec.motion||{seconds:6,loop:true,steps:[{kind:'clock',args:[6]}]};
  const budget=1900000;
  const error=()=>new RangeError('Camera animation exceeds the portable budget. Shorten the turn or export static-svg.');
@@ -91,6 +91,20 @@ function animated(spec,frame){
  return groups.map(list=>list.map(({t,svg},i)=>{
   if(list.length===1)return svg;
   const end=list[i+1]?.t??1;
+  if(!loop&&!spec.motion.once&&!priorPlayback){
+   // Mirror each display interval, reusing the original SVG layer.
+   const times=[0],values=[i?'none':'inline'];
+   const change=(x,v)=>{times.push(x);values.push(v)};
+   const start=t===1?.5-.25/(24*seconds):t/2;
+   if(i)change(start,'inline');
+   if(i<list.length-1){
+    const edge=end===1?.5-.25/(24*seconds):end/2;
+    change(edge,'none');change(1-edge,'inline');
+   }
+   if(i)change(1-start,'none');
+   change(1,i?'none':'inline');
+   return '<g display="'+values[0]+'">'+svg+'<animate attributeName="display" calcMode="discrete" dur="'+2*seconds+'s" repeatCount="indefinite" keyTimes="'+times.join(';')+'" values="'+values.join(';')+'"/></g>';
+  }
   const timing=t===1?'<set attributeName="display" to="inline" begin="'+seconds+'s" fill="freeze"/>':
    '<animate attributeName="display" calcMode="discrete" dur="'+seconds+'s" '+(loop?'repeatCount="indefinite"':'fill="freeze"')+
    ' keyTimes="'+[0,...t?[t]:[],...end<1?[end]:[],1].join(';')+'" values="'+[...t?['none']:[],'inline',...end<1?['none']:[],(loop?!t:i===list.length-1)?'inline':'none'].join(';')+'"/>';

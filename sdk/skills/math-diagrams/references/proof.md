@@ -3,7 +3,7 @@
 - `proof(pythagorean).details()` starts with four congruent 3–4–5 triangles in a square of side 7. Their hypotenuses enclose a square of area 25. Translate the same triangles into a second square of side 7. The remaining squares have areas 9 and 16. The equal outer areas and congruent triangles account for the equality of the remaining areas.
 - `proof(triangleArea).details()` shows an oblique triangle with base 5 and perpendicular height 3. Rotate a copy by a half-turn and translate it to the shared edge. The two triangles fill a parallelogram of area 15, so each has area 7.5.
 
-Append `.details()` to show the labels and conclusion. Static export defaults to the final arrangement. Animated export plays once over six seconds and holds the last frame. In an interactive SVG, Space plays or pauses, the arrow keys step, and Home returns to the setup.
+Append `.details()` to show the labels and conclusion. Static export defaults to the final arrangement. Animated SVG plays forward over six seconds and returns over six seconds by default. Append `.once()` to hold the conclusion. In an interactive SVG, Space plays or pauses, the arrow keys step, and Home returns to the setup.
 
 | Phase | Stage | Geometry |
 | --- | --- | --- |

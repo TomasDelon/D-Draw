@@ -18,12 +18,12 @@ assert.ok(Math.abs(at(turn,.25).camera.azimuth-at(turn,0).camera.azimuth-90)<1e-
 assert.throws(()=>at(source+'.orbit(-40,0,2).loop',0),/close/);
 assert.throws(()=>at(source+'.sweep(6,1)',0),/range/);
 assert.throws(()=>at(source+'.orbit(1,0,0)',0),/duration/);
-for(const input of [path,turn,'cut(torus(2,.7),.38).linked.sweep(-.7,2)']){
+for(const input of [path,path+".once",turn,'cut(torus(2,.7),.38).linked.sweep(-.7,2)']){
  for(const format of ['static-svg','animated-svg','interactive-svg']){
   const {manifest,artifact}=createRevision(input,{format,theme:'dark'});
   if(format==='animated-svg'){
    assert.doesNotMatch(artifact,/<script/);
-   assert.equal(artifact.includes('repeatCount="indefinite"'),input===turn);
+   assert.equal(artifact.includes('repeatCount="indefinite"'),!input.endsWith(".once"));
    assert.ok(artifact.length<2000000);
    console.log(input,artifact.length);
   }

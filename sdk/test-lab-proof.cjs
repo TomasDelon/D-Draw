@@ -42,7 +42,7 @@ for (const [kind, conclusion] of cases) {
   });
 
   test(`${kind} direct stage seeks match sequential SVG frames and the final poster`, () => {
-    const animated = generateDiagram(source, { format: 'animated-svg' }).svg;
+    const animated = generateDiagram(source+'.once()', { format: 'animated-svg' }).svg;
     assert.doesNotMatch(animated, /repeatCount="indefinite"/);
     const playback = [...animated.matchAll(/<g visibility="(?:visible|hidden)">(<g pointer-events="none">.*?<\/g>)(<(?:animate|set) [^>]+\/>)<\/g>/g)];
     assert.equal(playback.length, 145);

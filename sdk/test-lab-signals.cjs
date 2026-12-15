@@ -46,7 +46,7 @@ for(const input of [beat,damp,rose,bell,cubic,extrema]){
   const r=createRevision(input,{format}),svg=shareRevision(r.manifest,r.artifact);
   assert.equal(recoverRevision(svg).manifest.source.input,input);
   if(format!=='interactive-svg')assert.doesNotMatch(svg,/<script/);
-  if(format==='animated-svg')assert.doesNotMatch(svg,/repeatCount="indefinite"/);
+  if(format==='animated-svg')assert.match(svg,/repeatCount="indefinite"/);
  }
 }
 for(const bad of ['polar(1/(t-.17))','oscillation(1,100*t,20)','oscillation(1,2,-1)','gaussian(0,1,6)']){

@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path')
 const root=path.resolve('output/150/release')
-const sdk=require(root+'/build/package')
+const sdk=require('../sdk')
 const cases=require(root+'/build/package/examples/verification/scientific150.json')
 const figures=[
  ['Latitude','cut(sphere(1),.42).linked.marker(32)',716],

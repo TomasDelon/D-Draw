@@ -7,7 +7,8 @@ for(const damping of [0,.4]){
  assert.equal(release.observations.loopCloses,false);
  assert.doesNotMatch(release.svg,/M566 243L566 243/);
  assert.match(release.svg,/stroke-linecap="butt"/);
- const svg=generateDiagram(source,{format:'animated-svg'}).svg;
+ assert.match(generateDiagram(source,{format:'animated-svg'}).svg,/repeatCount="indefinite"/);
+ const svg=generateDiagram(source+'.once()',{format:'animated-svg'}).svg;
  assert.doesNotMatch(svg,/repeatCount="indefinite"/);
  assert.match(svg,/begin="6s" fill="freeze"/);
 }

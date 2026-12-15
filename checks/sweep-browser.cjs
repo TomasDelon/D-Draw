@@ -75,7 +75,7 @@ const read=id=>require('fs').readFileSync(id==='rotation'?'sdk/examples/verifica
      s.pauseAnimations();s.setCurrentTime(t)
      return [...s.querySelectorAll('[data-fps]>g')].filter(g=>getComputedStyle(g).visibility==='visible').map(g=>g.textContent+g.innerHTML.slice(0,100))
     },t)
-    const first=await at(0),last=await at(duration+.1)
+    const first=await at(0),last=await at(duration+.01)
     if(id==='rotation'){
      assert.doesNotMatch(first.join(''),/h =/)
      const held=await at(2.7)
@@ -83,9 +83,9 @@ const read=id=>require('fs').readFileSync(id==='rotation'?'sdk/examples/verifica
      assert.deepEqual(held,await at(3.3))
      assert.match(last.join(''),/h = sin.+ = 1/)
     }
-    assert.ok(last.length);assert.notDeepEqual(first,last);assert.deepEqual(last,await at(duration+3))
+    assert.ok(last.length);assert.notDeepEqual(first,last);assert.deepEqual(first,await at(2*duration+.01))
    }
-   assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'orbit, parameter drag and held playback passed')
+   assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'orbit, parameter drag and looping playback passed')
   }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

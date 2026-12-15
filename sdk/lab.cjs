@@ -19,12 +19,14 @@ function parse(source){
  const name=source.slice(0,source.indexOf('('));
  if(!factory(name))return;
  if(source.length>1024||/[<>&\[\]{}"'\\]/.test(source))throw TypeError('Expected a mathematical expression within 1024 characters');
+ const once=source.endsWith('.once()');
+ if(once)source=source.slice(0,-7);
  const accessible=(name==='frenet'||name==='tangentPlane')&&source.endsWith('.accessible()');
  if(accessible)source=source.slice(0,-'.accessible()'.length);
  const suffix=name==='fn'?null:source.match(/\.(symbols|details)\(\)$/);
  const annotations=name==='fn'?'symbols':suffix?.[1]||'quiet';
  if(suffix)source=source.slice(0,-suffix[0].length);
- return {spec:{kind:'lab',source,name,annotations,...(accessible?{accessible}:{})},seconds:6};
+ return {spec:{kind:'lab',source,name,annotations,...(once?{once}:{}),...(accessible?{accessible}:{})},seconds:6};
 }
 function interact(source,settings,make,tools){
  const root=document.currentScript.ownerSVGElement,view=root.querySelector('[data-lab]');
@@ -131,7 +133,7 @@ function interact(source,settings,make,tools){
 }
 // Share identical leading and trailing primitives. Keep each changing frame
 // atomic so a discontinuous branch never morphs into an unrelated one.
-function playback(model,initial,repeat){
+function playback(model,initial,repeat,reverse){
  const seconds=model.seconds??6,frames=[initial],n=seconds*24;
  // The fragments contain only compiler-generated SVG primitives and groups.
  // Compare whole siblings to avoid pulling an unmatched group out of a frame.
@@ -169,6 +171,19 @@ function playback(model,initial,repeat){
    if(i%step)return '';
    const body=s.slice(prefix.length,s.length-suffix.length);
    if(!body)return '';
+   if(reverse){
+    // Reuse every frame on the return trip, including one interval at each endpoint.
+    const times=[0],values=[i?'hidden':'visible'];
+    const change=(at,value)=>{times.push(time(at/2));values.push(value)};
+    if(i)change(i,'visible');
+    change(i+step,'hidden');
+    if(i&&i<n){
+     change(2*n-i,'visible');
+     if(i>step)change(2*n-i+step,'hidden');
+    }
+    change(2*n,i?'hidden':'visible');
+    return '<g visibility="'+values[0]+'">'+body+'<animate attributeName="visibility" dur="'+(seconds*2)+'s" repeatCount="indefinite" calcMode="discrete" keyTimes="'+times.join(';')+'" values="'+values.join(';')+'"/></g>';
+   }
    if(i===n)return '<g visibility="hidden">'+body+'<set attributeName="visibility" to="visible" begin="'+seconds+'s" fill="freeze"/></g>';
    const first=i===0,last=i+step===n;
    const times=[0,...first?[]:[time(i)],...last?[]:[time(i+step)],1];
@@ -182,7 +197,7 @@ function playback(model,initial,repeat){
  }
  throw RangeError('Animation exceeds portable size budget. Reduce detail.');
 }
-function renderer({name,source,annotations,accessible},design,previous=false,priorHandles=false,hints=true,priorScience=false){
+function renderer({name,source,annotations,accessible,once},design,previous=false,priorHandles=false,hints=true,priorScience=false,priorPlayback=false){
  const settings=[design.theme,design.palette[design.theme],design.geometry.strokeScale,design.typography.scale,annotations];
  const legacy=previous||priorHandles;
  const make=name==='sweep3'&&priorScience?require('./prior-sweep.cjs'):name==='fn'&&(priorScience||legacy||!hints)?require('./prior-plot.cjs'):factory(name),api=tools(...settings);
@@ -198,7 +213,8 @@ function renderer({name,source,annotations,accessible},design,previous=false,pri
   const live=format==='interactive-svg',motion=format==='animated-svg';
   const title=name.replace(/[A-Z]/g,c=>' '+c.toLowerCase());
   if(motion&&model.moving===false)throw TypeError('Add a moving construction to animate this figure');
-  const body=motion?playback(model,model.frame(0,{}).svg,(legacy&&name==='pendulum')||frame.observations.loopCloses!==false):frame.svg;
+  const repeat=!once&&((legacy&&name==='pendulum')||frame.observations.loopCloses!==false);
+  const body=motion?playback(model,model.frame(0,{}).svg,repeat,!repeat&&!once&&!priorPlayback):frame.svg;
   function finish(result){
    if(live&&(priorScience||legacy||!hints||!['sweep3','fn','flow','pendulum','optics','waves','implicit','region','level3'].includes(name))){
     result.svg=result.svg.replace(/<script><!\[CDATA\[([\s\S]*?)\]\]><\/script>/,(_,program)=>'<script><![CDATA['+require('./prior-science.cjs')(program)+']]></script>');

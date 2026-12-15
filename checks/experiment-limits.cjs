@@ -24,7 +24,7 @@ test('contact in an implicit sphere yields one isolated point in both views',()=
  assert.equal(o.isolatedPoints.length,1);assert.ok(Math.hypot(...o.isolatedPoints[0])<1e-8);
 });
 test('an open continuation holds its last sheet',()=>{
- const svg=generateDiagram('complexMap(sqrt,1,0,1,pi,continuation)',{format:'animated-svg'}).svg;
+ const svg=generateDiagram('complexMap(sqrt,1,0,1,pi,continuation).once()',{format:'animated-svg'}).svg;
  assert.doesNotMatch(svg,/indefinite/);assert.match(svg,/fill="freeze"/);
 });
 test('staged series retains an informative still and a fundamental-only start',()=>{

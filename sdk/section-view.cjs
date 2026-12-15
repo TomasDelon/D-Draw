@@ -151,7 +151,7 @@ function timeline(spec,solve){
  const pairs=[...keys].sort(([a],[b])=>a-b);
  return {times:pairs.map(([t])=>t).join(';'),states:pairs.map(([,x])=>solve(spec,x))};
 }
-module.exports=function renderer(spec,theme,allowZoom,solve){
+module.exports=function renderer(spec,theme,allowZoom,solve,priorPlayback){
  const sequence=require('./section-motion.cjs');
  const factory=spec.motion&&spec.solid.kind==='sphere'?sequence.sphere:spatial;
  const extra=spec.detail||spec.measure||spec.units;
@@ -185,7 +185,7 @@ module.exports=function renderer(spec,theme,allowZoom,solve){
    (motion&&(spec.motion||extra)?sequence.animated(spec,t=>{
     const state=spec.motion?sequence.at(spec,t):{...initial,h:clock(spec,t)};
     return layers(state,solve(spec,state.h));
-   }):layers(initial,observations,motion?timeline(spec,solve):null).join(''))+script+'</svg>';
+   },priorPlayback):layers(initial,observations,motion?timeline(spec,solve):null).join(''))+script+'</svg>';
   return {svg,observations,title,id:'section-'+spec.solid.kind};
  }
  return {loop:spec.motion?.loop??true,seconds:spec.motion?.seconds??6,moving:true,sample:t=>render('static-svg',t),render};

@@ -149,3 +149,5 @@ Object.defineProperty(module.exports,'previousGestures',{value:(input,options)=>
 Object.defineProperty(module.exports,'previousView',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,true)});
 Object.defineProperty(module.exports,'previousHandles',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,'handles')});
 Object.defineProperty(module.exports,'previousCanvas',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,true)});
+
+Object.defineProperty(module.exports,'previousPlayback',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'playback')});

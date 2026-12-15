@@ -17,7 +17,7 @@ for(const id of [12,14,16,17,19,20]){
   const format=[16,20].includes(id)?'animated-svg':'interactive-svg'
   const r=sdk.createRevision(src,{format})
   sdk.rebuildRevision(r.manifest)
-  if(format==='animated-svg')assert.ok(r.artifact.includes('begin="'+(id===16?4:3)+'s"'))
+  if(format==='animated-svg')assert.ok(r.artifact.includes('dur="'+(id===16?8:6)+'s"'))
  }
 }
 const ruler=require('fs').readFileSync(__dirname+'/examples/verification/retired/GC06-heading.dd','utf8').trim()
@@ -29,7 +29,7 @@ for(const last of [150,210]){
   near(observations.heading,30+(last-30)*i/96)
   assert.ok(svg.includes('°'))
  }
- assert.ok(sdk.createRevision(s,{format:'animated-svg'}).artifact.includes('begin="4s"'))
+ assert.ok(sdk.createRevision(s,{format:'animated-svg'}).artifact.includes('dur="8s"'))
 }
 const lesson=require('fs').readFileSync(__dirname+'/examples/verification/lessons150/rotation.dd','utf8').trim()
 const study=sdk.compileSampler(lesson)

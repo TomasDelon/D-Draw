@@ -46,7 +46,7 @@ function parse(source){
  const rawAxis=Math.abs(normal[2])>.99?[normal[2],0,-normal[0]]:[-normal[1],normal[0],0];
  const axis=rawAxis.map(x=>x/Math.hypot(...rawAxis));
  const spec={axis,kind:'section',solid,normal,h,lo:-limit,hi:limit,az:-.92,el:.42,linked:false,inverse:false};
- const steps=[],flags=new Set(),suffix=/\.(linked|marker|inverse|radius|range|view|detail|measure|orbit|sweep|hold|loop)(?:\(([^()]*)\))?/y;
+ const steps=[],flags=new Set(),suffix=/\.(linked|marker|inverse|radius|range|view|detail|measure|orbit|sweep|hold|once|loop)(?:\(([^()]*)\))?/y;
  for(let pos=0;pos<match[3].length;){
   suffix.lastIndex=pos;
   const option=suffix.exec(match[3]);
@@ -81,7 +81,7 @@ function parse(source){
    }
    continue;
   }
-  if(key==='loop'){
+  if(key==='loop'||key==='once'){
    if(raw!==undefined||pos!==match[3].length)fail('End the motion with .loop');
    continue;
   }
@@ -112,7 +112,9 @@ function parse(source){
   if(!spec.linked)fail('Add .linked to show the true section beside the sphere');
   if(!spec.radius&&!flags.has('view'))require('./section-detail.cjs').choose(spec);
  }
+ if(flags.has('once')&&!steps.length)fail('Use .once after a motion step');
  if(steps.length||flags.has('loop'))spec.motion=require('./section-motion.cjs').plan(spec,steps,flags.has('loop'),fail);
+ if(flags.has('once'))spec.motion.once=true;
  return {spec,seconds:spec.motion?.seconds??6};
 }
 
@@ -131,7 +133,7 @@ function solve(spec,h){
  if(kind==='sphere')return {...result,type:r?'circle':'point',radius:r,radii:[r],area:Math.PI*r*r,rim:center.map((x,i)=>x+r*spec.axis[i])};
  return {...result,type:r?'annulus':'circle',radii:r?[R-r,R+r]:[R],area:4*Math.PI*R*r};
 }
-function renderer(spec,theme,zoom){
- return require('./section-view.cjs')(spec,theme,zoom,solve);
+function renderer(spec,theme,zoom,priorPlayback){
+ return require('./section-view.cjs')(spec,theme,zoom,solve,priorPlayback);
 }
 module.exports={parse,renderer,solve};

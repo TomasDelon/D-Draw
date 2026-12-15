@@ -16,3 +16,5 @@ Choose static, interactive or animated. Keep source and JSON. Verify each pair w
 Use `help verify` to test a known position and an invariant. Check moving geometry independently of the camera. Inspect labels, narrow views and drag limits. Repeat after edits. Report omissions and unverified claims. For errors use `review source.dd`. For GIF use `gif source.dd out.gif`.
 
 For a moving spatial point, face, arm, finite section or angle inset see [solid sections and parameter sweeps](references/solid-sections.md). For source-based explanations see [lessons](references/lessons.md).
+
+Default to looping animated SVG. Open lab trajectories play forward and back. Use `.once()` after the lab expression or `.once` after a section motion only when a final hold is requested.
