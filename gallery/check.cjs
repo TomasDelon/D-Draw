@@ -19,7 +19,10 @@ async function test(){
   await mass.waitFor()
   const stable=async()=>{
     assert.equal(await drawing.locator('#equilibrium').getAttribute('x'),'181')
-    assert.deepEqual(await drawing.locator('#reference circle').evaluateAll(nodes=>nodes.map(n=>n.cx.baseVal.value)),[205,205,205])
+    assert.equal(await drawing.locator('#reference').getAttribute('x'),'205')
+    assert.equal(await drawing.locator('#reference').getAttribute('href'),'#projection')
+    assert.equal(await drawing.locator('#current use[href="#projection"]').count(),1)
+    assert.equal(await drawing.locator('#projection').getAttribute('stroke-dasharray'),'3 4')
     assert.equal(await drawing.locator('use[href="#zero"]').getAttribute('x'),'205')
   }
   await stable()

@@ -69,19 +69,19 @@ function spring(glyphs,initial=76){
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 75 390 300" fill="none" stroke-linecap="round" stroke-linejoin="round" color="#e3e9e7" style="background:#101010">
 <title>Spring displacement</title>
 <desc>Drag the mass or use the arrow keys. The dashed block marks equilibrium. Home or a double click on the mass returns it to zero.</desc>
-<defs>${glyphs}</defs>
+<defs>${glyphs}<path id="projection" d="M0 271V291" stroke="#84909b" stroke-dasharray="3 4"/></defs>
 <style>#mass{cursor:grab;touch-action:none;outline:none}#mass:active{cursor:grabbing}#mass:is(:hover,:focus-visible) rect{stroke-width:2.4}</style>
 <path d="${hatches}" stroke="#89949a"/>
 <path d="M40 155V214H355" stroke="currentColor" stroke-width="2"/>
 <rect id="equilibrium" x="${origin-24}" y="166" width="48" height="48" fill="#8099aa" fill-opacity=".08" stroke="#92a0a9" stroke-dasharray="4 4"/>
-<g id="reference" fill="#a8b2b9">${[240,256,272].map(y=>'<circle cx="'+origin+'" cy="'+y+'" r="1.45"/>').join('')}</g>
+<use id="reference" href="#projection" x="${origin}"/>
 <path ${attrs('spring')} stroke="#89bce6" stroke-width="1.6" opacity=".58"/>
 <use ${attrs('stiffness')} href="#k" y="155" color="#89bce6"/>
 <path d="${arrow(58,292,350,292)}M${origin} 286v12" stroke="#a8b2b9" stroke-width="1.25"/>
 <use href="#zero" x="${origin}" y="314"/>
 <line ${attrs('span')} y1="292" y2="292" stroke="#74c8b0" stroke-width="2"/>
 <g ${attrs('current')} color="#74c8b0">
-  <path d="M0 271V291" stroke="#84909b" stroke-dasharray="3 4"/>
+  <use href="#projection"/>
   <circle cy="292" r="3" fill="currentColor"/>
   <use ${attrs('positionLabel')} href="#position" y="314"/>
 </g>
