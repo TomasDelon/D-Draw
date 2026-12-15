@@ -1,6 +1,6 @@
 import {add,cross,dot,linspace,mul,norm,sub,unit} from './geometry3d.js';
 
-export function addEquationTube(mesh,curve,domain,radius){
+export function addEquationTube(mesh,curve,domain,radius,minor){
  const count=240, radial=16;
  const centers=linspace(...domain,count).map(curve);
  const scale=Math.max(...centers.map(p=>norm(sub(p,centers[0]))));
@@ -29,6 +29,12 @@ export function addEquationTube(mesh,curve,domain,radius){
   const i=Math.round(sample);
   const offset=angle+twist*i/count;
   const normal=normals[i],binormal=cross(tangents[i],normal);
+  if(minor!==undefined){
+   // Correct twist in the frame, leaving the ellipse axes orthogonal.
+   const phase=twist*i/count,c=Math.cos(phase),s=Math.sin(phase);
+   const x=radius*Math.cos(angle),y=minor*Math.sin(angle);
+   return add(centers[i],add(mul(normal,c*x-s*y),mul(binormal,s*x+c*y)));
+  }
   return add(centers[i],mul(add(mul(normal,Math.cos(offset)),mul(binormal,Math.sin(offset))),radius));
  };
  const faceCount=mesh.faces.length;

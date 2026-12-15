@@ -185,7 +185,7 @@ function playback(model,initial,repeat){
 function renderer({name,source,annotations,accessible},design,previous=false,priorHandles=false,hints=true,priorScience=false){
  const settings=[design.theme,design.palette[design.theme],design.geometry.strokeScale,design.typography.scale,annotations];
  const legacy=previous||priorHandles;
- const make=name==='fn'&&(priorScience||legacy||!hints)?require('./prior-plot.cjs'):factory(name),api=tools(...settings);
+ const make=name==='sweep3'&&priorScience?require('./prior-sweep.cjs'):name==='fn'&&(priorScience||legacy||!hints)?require('./prior-plot.cjs'):factory(name),api=tools(...settings);
  if(legacy)api.legacy=true;
  const symbolic=name==='sliceBox'?require('./solid-sections.cjs').boxPlaneSection:
   name==='sliceCylinder'?require('./solid-sections.cjs').cylinderHorizontalSection:
@@ -199,7 +199,7 @@ function renderer({name,source,annotations,accessible},design,previous=false,pri
   if(motion&&model.moving===false)throw TypeError('Add a moving construction to animate this figure');
   const body=motion?playback(model,model.frame(0,{}).svg,(legacy&&name==='pendulum')||frame.observations.loopCloses!==false):frame.svg;
   function finish(result){
-   if(live&&(priorScience||legacy||!hints||!['fn','flow','pendulum','optics','waves','implicit','region','level3'].includes(name))){
+   if(live&&(priorScience||legacy||!hints||!['sweep3','fn','flow','pendulum','optics','waves','implicit','region','level3'].includes(name))){
     result.svg=result.svg.replace(/<script><!\[CDATA\[([\s\S]*?)\]\]><\/script>/,(_,program)=>'<script><![CDATA['+require('./prior-science.cjs')(program)+']]></script>');
    }
    if(!live||legacy||!hints||design.interaction.hover===false||!frame.handles?.some(h=>h.at))return result;

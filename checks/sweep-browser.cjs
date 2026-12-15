@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict')
 const sdk=require(process.env.DDRAW_SDK||'../sdk')
 const {chromium}=require('../sdk/node_modules/playwright')
-const read=id=>require('fs').readFileSync('sdk/examples/verification/retired/GC'+id+'.dd','utf8').trim()
+const read=id=>require('fs').readFileSync(id==='rotation'?'sdk/examples/verification/lessons150/rotation.dd':'sdk/examples/verification/retired/GC'+id+'.dd','utf8').trim()
 ;(async()=>{
  const browser=await chromium.launch()
  try{
@@ -48,13 +48,20 @@ const read=id=>require('fs').readFileSync('sdk/examples/verification/retired/GC'
     await page.keyboard.press('Home')
     assert.deepEqual((await snapshot()).observations,s.observations)
    }
-   for(const [id,duration] of [['06-heading',4],[16,4],[20,3]]){
+   for(const [id,duration] of [['rotation',6],['06-heading',4],[16,4],[20,3]]){
     await open(id,'animated-svg')
     const at=async t=>root.evaluate((s,t)=>{
      s.pauseAnimations();s.setCurrentTime(t)
      return [...s.querySelectorAll('[data-fps]>g')].filter(g=>getComputedStyle(g).visibility==='visible').map(g=>g.textContent+g.innerHTML.slice(0,100))
     },t)
     const first=await at(0),last=await at(duration+.1)
+    if(id==='rotation'){
+     assert.doesNotMatch(first.join(''),/h =/)
+     const held=await at(2.7)
+     assert.match(held.join(''),/h = sin.+0.707/)
+     assert.deepEqual(held,await at(3.3))
+     assert.match(last.join(''),/h = sin.+ = 1/)
+    }
     assert.ok(last.length);assert.notDeepEqual(first,last);assert.deepEqual(last,await at(duration+3))
    }
    assert.deepEqual(errors,[]);await page.close();console.log(width,theme,'orbit, parameter drag and held playback passed')

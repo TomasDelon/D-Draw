@@ -1,0 +1,111 @@
+// One bounded scalar drives all coordinates, traces and angle measurements.
+module.exports=function sweep(source,api){
+ const statements=source.split(/[;\n]/).map(s=>s.trim()).filter(Boolean);
+ const header=/^sweep3\((.*)\)$/.exec(statements.shift());
+ if(!header)throw TypeError('Expected sweep3(start,end,seconds)');
+ const bounds=api.args(header[1]).map(s=>api.expr(s,[])());
+ const [lo,hi,seconds]=bounds;
+ if(bounds.length!==3||!bounds.every(Number.isFinite)||lo===hi||!Number.isInteger(seconds)||seconds<1||seconds>30)
+  throw RangeError('Use distinct finite bounds and 1 to 30 whole seconds');
+ const functions=new Map(),shapes=[];
+ for(const raw of statements){
+  const point=/^([A-Z]\w*)\s*=\s*\((.*)\)$/.exec(raw);
+  if(point){
+   const coords=api.args(point[2]);
+   if(coords.length!==3||functions.has(point[1]))throw TypeError('Expected a unique named point with three coordinates');
+   functions.set(point[1],coords.map(s=>api.expr(s,['t'])));
+   continue;
+  }
+  const op=/^(segment|vector|mark|face|trace|angle|heading)\((.*)\)$/.exec(raw);
+  if(!op)throw TypeError('Unknown sweep statement '+raw);
+  const names=api.args(op[2]),kind=op[1];
+  if(names.some(k=>!functions.has(k))||(kind==='face'?names.length<3||names.length>8:names.length!==({heading:2,vector:2,segment:2,angle:3,trace:1,mark:1})[kind]))
+   throw TypeError('Check point references in '+raw);
+  shapes.push({kind,names});
+ }
+ if(!shapes.length||functions.size>24||shapes.length>24)throw RangeError('Use 1 to 24 shapes and at most 24 points');
+ const values=(f,t)=>f.map(fn=>{
+  const x=fn(t);
+  if(!Number.isFinite(x)||Math.abs(x)>1e6)throw RangeError('Undefined sweep coordinate at '+t);
+  return x;
+ });
+ const at=q=>lo+(hi-lo)*q;
+ const samples=Array.from({length:145},(_,i)=>Object.fromEntries([...functions].map(([k,f])=>[k,values(f,at(i/144))])));
+ const all=samples.flatMap(Object.values);
+ const center=[0,1,2].map(i=>{const xs=all.map(p=>p[i]);return (Math.min(...xs)+Math.max(...xs))/2});
+ const sub=(p,q)=>p.map((x,i)=>x-q[i]);
+ const radius=Math.max(...all.map(p=>Math.hypot(...sub(p,center))));
+ if(!radius)throw TypeError('Sweep has no spatial extent');
+ const planar=all.every(p=>p[2]===all[0][2]);
+ const az0=planar?-Math.PI/2:-.95,el0=planar?Math.PI/2:.42;
+ const inset=shapes.some(s=>s.kind==='angle'),scale=148/radius;
+ function frame(phase,state){
+  const q=phase,t=at(q),az=state.az??az0,el=state.el??el0;
+  const points=Object.fromEntries([...functions].map(([k,f])=>[k,values(f,t)]));
+  const project=p=>{
+   const [x,y,z]=sub(p,center);
+   return [(inset?205:360)+scale*(y*Math.cos(az)-x*Math.sin(az)),180-scale*(z*Math.cos(el)-(x*Math.cos(az)+y*Math.sin(az))*Math.sin(el))];
+  };
+  let svg='',angle,heading,faces=0;
+  const handles=[];
+  for(const {kind,names} of shapes){
+   const xyz=names.map(k=>points[k]),p=xyz.map(project);
+   if(kind==='vector')svg+=api.arrow(...p[0],...p[1],api.teal,1.8);
+   if(kind==='segment')svg+=api.path(p,api.blue,2);
+   if(kind==='face'){
+    const c=faces++?api.teal:api.blue;
+    svg+='<g fill-opacity=".16">'+api.path([...p,p[0]],c,1.4,c)+'</g>';
+   }
+   if(kind==='trace')svg+=api.path([...samples.slice(0,Math.ceil(q*144)).map(s=>project(s[names[0]])),p[0]],api.teal,1.8);
+   if(kind==='mark'){
+    svg+=api.dot(...p[0],api.gold,4);
+    if(samples.some(s=>s[names[0]].some((x,i)=>x!==xyz[0][i])))
+     handles.push({at:p[0],action:'sweep-'+names[0],hit:18,writes:['q'],domain:[0,1]});
+   }
+   if(kind==='heading'){
+    const [dx,dy]=sub(xyz[1],xyz[0]);
+    if(!dx&&!dy)throw RangeError('Heading needs distinct projected points');
+    heading=(Math.atan2(dy,dx)*180/Math.PI+360)%360;
+    svg+=api.label(575,310,(+heading.toFixed(2))+'°',api.gold);
+   }
+   if(kind==='angle'){
+    const a=sub(xyz[0],xyz[1]),b=sub(xyz[2],xyz[1]),u=Math.hypot(...a),v=Math.hypot(...b);
+    if(!u||!v)throw RangeError('Angle requires two nonzero arms');
+    const r=Math.acos(Math.max(-1,Math.min(1,a.reduce((s,x,i)=>s+x*b[i],0)/(u*v))));
+    angle=r*180/Math.PI;
+    const polar=(d,h)=>[536+d*Math.cos(h),225-d*Math.sin(h)];
+    const k=108/Math.max(u,v);
+    svg+=api.path([polar(k*u,0),polar(0,0),polar(k*v,r)],api.blue,2);
+    svg+=api.path(Array.from({length:33},(_,i)=>polar(29,i*r/32)),api.gold,1.5);
+    svg+=api.label(545,266,(+angle.toFixed(2))+'°',api.gold);
+   }
+  }
+  return {svg,handles,observations:{points,t,angle,heading,loopCloses:false}};
+ }
+ function drag(x,y,state,t,start){
+  const s=start.state,dx=x-start.x,dy=y-start.y;
+  if(start.action.startsWith('sweep-')&&!start.shift){
+   const f=functions.get(start.action.slice(6)),az=s.az??az0,el=s.el??el0;
+   const origin=values(f,at(start.t));
+   const distance=q=>{
+    const [u,v,w]=sub(values(f,at(q)),origin);
+    return Math.hypot(scale*(v*Math.cos(az)-u*Math.sin(az))-dx,
+     -scale*(w*Math.cos(el)-(u*Math.cos(az)+v*Math.sin(az))*Math.sin(el))-dy);
+   };
+   let q=t,best=distance(q);
+   for(let i=0;i<=144;i++){
+    const d=distance(i/144);
+    if(d<best-1e-8){q=i/144;best=d}
+   }
+   let left=Math.max(0,q-1/144),right=Math.min(1,q+1/144);
+   for(let i=0;i<24;i++){
+    const u=(2*left+right)/3,v=(left+2*right)/3;
+    if(distance(u)<distance(v))right=v;else left=u;
+   }
+   const next=(left+right)/2;
+   return {...s,seekPhase:distance(next)<best?next:q};
+  }
+  return {...s,az:(s.az??az0)-dx/110,el:(s.el??el0)+dy/110};
+ }
+ return {seconds,frame,drag,seekOnDrag:true};
+}

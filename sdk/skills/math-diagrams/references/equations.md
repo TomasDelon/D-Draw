@@ -93,3 +93,9 @@ Use `.mesh(16,8)` to specify the number of cells in each parameter direction. Ad
 sphere(1).mesh(16,8).triangles.wireframe
 surface(x^2+y^2).mesh(4,4).adaptive(.02).shaded
 ```
+
+## Swept profiles and normals
+
+`curve3(cos(t),sin(t),.1*sin(3*t)).tube(.12,.05)` sweeps an elliptical profile with two positive semiaxes. Both axes use the transported normal frame. Closed loops distribute the residual frame rotation over the full curve. Use a smooth centerline without reversals and keep the profile small relative to the curvature radius.
+
+`surface(x*y,-2,2).normal(1,.5,1.5).wireframe` draws a normal segment from (1,0.5,0.5) to (0.5,−0.5,1.5). The order of the surface parameters determines orientation. Negate the length to reverse it. Up to 16 segments share the surface parameterization. Derivatives use finite differences clipped to the domain. Singular parameter positions can lack normals. Directional lighting remains independent.

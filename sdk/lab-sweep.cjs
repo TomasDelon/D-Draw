@@ -7,13 +7,48 @@ module.exports=function sweep(source,api){
  const [lo,hi,seconds]=bounds;
  if(bounds.length!==3||!bounds.every(Number.isFinite)||lo===hi||!Number.isInteger(seconds)||seconds<1||seconds>30)
   throw RangeError('Use distinct finite bounds and 1 to 30 whole seconds');
- const functions=new Map(),shapes=[];
+ const functions=new Map(),shapes=[],watch=[],pauses=[];
+ let reveal=0,readout;
+ // Expand named components once. The arithmetic parser still owns validation,
+ // the operation budget, precedence and denominator checks.
+ const triples=new Map();
+ function coordinate(text){
+  let remaining=1024;
+  return text.replace(/\b([A-Z]\w*)\.([xyz])\b/g,(_,key,axis)=>{
+   const xyz=triples.get(key);
+   if(!xyz)throw TypeError('Expected an earlier point for '+key+'.'+axis);
+   const term='('+xyz['xyz'.indexOf(axis)]+')';
+   if((remaining-=term.length)<0)throw RangeError('Coordinate expansion limit at '+key);
+   return term;
+  });
+ }
+
  for(const raw of statements){
+  const stage=/^(pause|reveal|read)\((.*)\)$/.exec(raw);
+  if(stage){
+   const fields=api.args(stage[2]);
+   if(stage[1]==='read'){
+    if(readout||fields.length!==2||!/^[A-Za-z]$/.test(fields[0])||fields[1].length>20)throw TypeError('Expected one read(letter,expression)');
+    readout={reveal,name:fields[0],source:fields[1],fn:api.expr(fields[1],['t'],watch)};
+   }else{
+    const [a,b]=fields.map(Number);
+    if(!fields.every(x=>x.trim()&&+x>=0&&+x<=1))throw RangeError('Stage times must be between zero and one');
+    if(stage[1]==='reveal'){
+     if(fields.length!==1||a<reveal)throw RangeError('Use increasing reveal times');
+     reveal=a;
+    }else{
+     if(fields.length!==2||a>=b||a<(pauses.at(-1)?.[1]??0))throw RangeError('Use ordered disjoint pauses');
+     pauses.push([a,b]);
+    }
+   }
+   continue;
+  }
   const point=/^([A-Z]\w*)\s*=\s*\((.*)\)$/.exec(raw);
   if(point){
-   const coords=api.args(point[2]);
+   const coords=api.args(point[2]).map(coordinate);
    if(coords.length!==3||functions.has(point[1]))throw TypeError('Expected a unique named point with three coordinates');
-   functions.set(point[1],coords.map(s=>api.expr(s,['t'])));
+   triples.set(point[1],coords);
+   functions.set(point[1],coords.map(s=>api.expr(s,['t'],watch)));
    continue;
   }
   const op=/^(segment|vector|mark|face|trace|angle|heading)\((.*)\)$/.exec(raw);
@@ -21,7 +56,7 @@ module.exports=function sweep(source,api){
   const names=api.args(op[2]),kind=op[1];
   if(names.some(k=>!functions.has(k))||(kind==='face'?names.length<3||names.length>8:names.length!==({heading:2,vector:2,segment:2,angle:3,trace:1,mark:1})[kind]))
    throw TypeError('Check point references in '+raw);
-  shapes.push({kind,names});
+  shapes.push({kind,names,reveal});
  }
  if(!shapes.length||functions.size>24||shapes.length>24)throw RangeError('Use 1 to 24 shapes and at most 24 points');
  const values=(f,t)=>f.map(fn=>{
@@ -29,7 +64,14 @@ module.exports=function sweep(source,api){
   if(!Number.isFinite(x)||Math.abs(x)>1e6)throw RangeError('Undefined sweep coordinate at '+t);
   return x;
  });
- const at=q=>lo+(hi-lo)*q;
+ const active=1-pauses.reduce((sum,[a,b])=>sum+b-a,0);
+ if(active<.01)throw RangeError('Leave at least one percent of the timeline moving');
+ const at=q=>lo+(hi-lo)*(q-pauses.reduce((sum,[a,b])=>sum+Math.max(0,Math.min(q,b)-a),0))/active;
+ for(const f of watch)for(let i=0;i<144;i++){
+  const a=at(i/144),b=at((i+1)/144);
+  if(api.zeroBetween(f,Math.min(a,b),Math.max(a,b))!==null)
+   throw RangeError('Detected discontinuity along sweep. Split the parameter interval.');
+ }
  const samples=Array.from({length:145},(_,i)=>Object.fromEntries([...functions].map(([k,f])=>[k,values(f,at(i/144))])));
  const all=samples.flatMap(Object.values);
  const center=[0,1,2].map(i=>{const xs=all.map(p=>p[i]);return (Math.min(...xs)+Math.max(...xs))/2});
@@ -48,7 +90,8 @@ module.exports=function sweep(source,api){
   };
   let svg='',angle,heading,faces=0;
   const handles=[];
-  for(const {kind,names} of shapes){
+  for(const {kind,names,reveal} of shapes){
+   if(q<reveal)continue;
    const xyz=names.map(k=>points[k]),p=xyz.map(project);
    if(kind==='vector')svg+=api.arrow(...p[0],...p[1],api.teal,1.8);
    if(kind==='segment')svg+=api.path(p,api.blue,2);
@@ -80,7 +123,12 @@ module.exports=function sweep(source,api){
     svg+=api.label(545,266,(+angle.toFixed(2))+'°',api.gold);
    }
   }
-  return {svg,handles,observations:{points,t,angle,heading,loopCloses:false}};
+  const value=readout&&q>=readout.reveal?readout.fn(t):undefined;
+  if(value!==undefined){
+   if(!Number.isFinite(value))throw RangeError('Undefined sweep readout');
+   svg+=api.label(inset?545:560,315,readout.name+' = '+readout.source+' = '+(+value.toFixed(3)),api.teal);
+  }
+  return {svg,handles,observations:{points,t,angle,heading,readout:value,loopCloses:false}};
  }
  function drag(x,y,state,t,start){
   const s=start.state,dx=x-start.x,dy=y-start.y;

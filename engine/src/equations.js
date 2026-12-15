@@ -138,9 +138,16 @@ function parseSpatial(source,resolve,resolveObject){
    if(Math.hypot(x,y,z)<1e-12||ambient<0||diffuse<0||ambient>1||diffuse>1)throw RangeError('Expected nonzero light direction and ambient and diffuse in [0,1]');
    camera.lighting={direction:[x,y,z],ambient,diffuse};lit=true;
   }else if(kind==='curve3'&&name==='tube'&&raw&&model.tubeRadius===undefined){
-   const radius=number(raw);
-   if(radius<=0)throw RangeError('Expected positive tube radius');
+   const radii=fieldsOf(raw).map(number),[radius,minor]=radii;
+   if(radii.length>2||radii.some(r=>!(r>0)))throw RangeError('Expected positive tube radius');
+   if(minor!==undefined)model.minorRadius=minor;
    model.tubeRadius=radius;
+  }else if(model.v&&name==='normal'&&raw){
+   const fields=fieldsOf(raw).map(number);
+   if(fields.length!==3||fields[2]===0||fields.slice(0,2).some((t,i)=>t<[model.u,model.v][i][0]||t>[model.u,model.v][i][1]))
+    throw RangeError('Expected normal(u,v,nonzeroLength) on the surface domain');
+   if((model.normals??=[]).length>=16)throw RangeError('At most 16 surface normals');
+   model.normals.push(fields);
   }else if(model.v&&['u','v'].includes(name)&&raw&&lines.length<8){
    const at=number(raw),[lo,hi]=model[name];
    if(at<lo||at>hi)throw RangeError('Parameter line outside domain');
@@ -158,6 +165,22 @@ function parseSpatial(source,resolve,resolveObject){
   if(entries.size)model.constants=Object.fromEntries(entries);
  }
  const state={geometry:{kind,...model,lines},camera,zoom:1,material:material||(lines.length||model.radii?'translucent':'shaded')};
+ if(model.normals){
+  const evaluate=parameterization(state.geometry);
+  state.geometry.normals=model.normals.map(([u,v,length])=>{
+   const origin=evaluate(u,v);
+   const derivative=(t,[lo,hi],fn)=>{
+    const h=(hi-lo)*1e-5,a=Math.max(lo,t-h),b=Math.min(hi,t+h);
+    const start=fn(a),end=fn(b);
+    return end.map((x,i)=>(x-start[i])/(b-a));
+   };
+   const [x,y,z]=derivative(u,model.u,t=>evaluate(t,v));
+   const [a,b,c]=derivative(v,model.v,t=>evaluate(u,t));
+   const normal=[y*c-z*b,z*a-x*c,x*b-y*a],size=Math.hypot(...normal);
+   if(!(size>1e-12&&size>1e-9*Math.hypot(x,y,z)*Math.hypot(a,b,c)))throw RangeError('Undefined normal at singular parameter');
+   return {origin,end:origin.map((value,i)=>value+normal[i]*length/size)};
+  });
+ }
  if(resolve)Object.defineProperties(state.geometry,{
   preferredCamera:{value:view||projection||lit?camera:undefined},
   preferredMaterial:{value:material}

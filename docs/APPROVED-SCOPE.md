@@ -8,7 +8,7 @@ The [original 001–100](NEXT-100.md) remain in scope. This continuation separat
 ## Language and mathematical composition
 - [x] 101. Standardize ASCII x^2 in source. Test precedence, negative exponents and typeset output.
 - [x] 102. Define named functions of one and two variables. Reuse them in plots, surfaces and derived expressions.
-- [ ] 103. Compose intersections, projections and loci as inputs to subsequent constructions. Check dependency updates.
+- [x] 103. Compose intersections, projections and loci as inputs to subsequent constructions. Check dependency updates.
 - [x] 104. Construct an exterior square on any directed segment. Verify the three-square example after reversal and drag.
 - [x] 105. Support named parameters shared between multiple objects, views and animation tracks.
 - [x] 106. Expose derivatives, tangent lines, roots and extrema with explicit domains and singularities.
@@ -38,13 +38,13 @@ The [original 001–100](NEXT-100.md) remain in scope. This continuation separat
 
 ## Spatial mathematics and rendering
 - [ ] 126. Unify explicit, implicit and parametric surface inputs with editable parameter domains.
-- [ ] 127. Build parametric spatial curves, tubes and swept surfaces with stable frames.
+- [x] 127. Build parametric spatial curves, tubes and swept surfaces with stable frames.
 - [x] 128. Generate structured, triangulated and adaptive meshes with shared boundaries and seam checks.
 - [x] 129. Bridge compatible curves with ruled surfaces and verify boundary correspondence.
 - [x] 130. Intersect surfaces and planes with multiple components, tangencies and empty states.
 - [x] 131. Support orthographic and perspective cameras including near-plane clipping.
 - [ ] 132. Check depth ordering for opaque surfaces, transparent layers, hidden lines and arbitrary tube crossings.
-- [ ] 133. Add configurable lighting and normals while keeping wire and technical modes legible.
+- [x] 133. Add configurable lighting and normals while keeping wire and technical modes legible.
 - [x] 134. Construct gradients, curvature and tangent frames from shared expressions.
 - [x] 135. Render spatial vector fields and streamlines with domain and singularity safeguards.
 - [x] 136. Synchronize multiple projections, cross-sections and moving dependencies from one scene.
@@ -52,10 +52,10 @@ The [original 001–100](NEXT-100.md) remain in scope. This continuation separat
 - [x] 138. Benchmark accelerated rendering against SVG at equal detail. Adopt only with measured benefit and portable fallback.
 
 ## Motion and teaching
-- [ ] 139. Compose reveal, pause, trace, rigid motion and parameter transitions on a shared timeline.
+- [x] 139. Compose reveal, pause, trace, rigid motion and parameter transitions on a shared timeline.
 - [x] 140. Support parallel tracks, easing, seeking, one-way motion, looping and final holds.
 - [ ] 141. Animate mathematical parameters while preserving constraints and discontinuities at every sample.
-- [ ] 142. Synchronize a geometric construction, equation and linked representation through staged explanations.
+- [x] 142. Synchronize a geometric construction, equation and linked representation through staged explanations.
 - [x] 143. Keep lesson selection in AI skills and editable sources. Preserve previous proof artifacts through compatibility handling.
 - [x] 144. Demonstrate the same general operations in an area proof and a secant limit with defined endpoint behavior.
 

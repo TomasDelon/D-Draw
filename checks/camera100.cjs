@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const {chromium}=require('../sdk/node_modules/playwright');
 const sdk=require(process.env.DDRAW_SDK||'../output/100/build/package');
 const cases=['sphere(1)','torus(2,.7).u(0)','surface(x*y)','curve3(cos(t),sin(t),t).tube(.05)','gallery(trefoil)','cut(sphere(5),plane(2,1,2,9)).linked','cut(torus(2,.7),.38).linked','space();A=(1,2,3);B=(0,0,0);segment(A,B);names()','frenet(2*cos(t),2*sin(t),t,0,2*pi,0)'];
-cases.push('field3(-y,x,0).grid(3)','sliceBox(2,2,2,1,1,1,3)','sliceCylinder(2,0,4,2)','sweep3(0,1,4);O=(0,0,0);P=(1,t,t);segment(O,P);mark(P)','sphere(1).perspective(4,.2)');
+cases.push('surface(x*y).normal(1,.5,1).wireframe','curve3(cos(t),sin(t),.1*sin(3*t)).tube(.12,.05)','field3(-y,x,0).grid(3)','sliceBox(2,2,2,1,1,1,3)','sliceCylinder(2,0,4,2)','sweep3(0,1,4);O=(0,0,0);P=(1,t,t);segment(O,P);mark(P)','sphere(1).perspective(4,.2)');
 (async()=>{
  const browser=await chromium.launch();
  try{

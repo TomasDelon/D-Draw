@@ -26,13 +26,13 @@ function renderer({state},theme,zoom,previousOrbit,old){
   }else svg=paint(stable(draw(id,state)),theme);
   if(format==='interactive-svg'){
    const objects=state.geometry.objects;
-   const customMesh=(objects||[state.geometry]).some(o=>o.mesh||o.triangles||o.adaptive);
+   const customMesh=(objects||[state.geometry]).some(o=>o.mesh||o.triangles||o.adaptive||o.normals||o.minorRadius);
    const factory=customMesh||state.camera.projection||state.camera.lighting?spatial:!objects?require('./equation-v1.cjs'):
     objects.some(o=>o.curves)?require('./equation-v4.cjs'):
     objects.some(o=>o.tubeRadius!==undefined)?require('./equation-v3.cjs'):require('./equation-v2.cjs');
    svg=require('./original-controls.cjs')(svg,{spatial:factory},{id,type:'spatial',labels:[]},state,theme,zoom,stable);
    if(!old&&!objects&&state.geometry.v&&!customMesh&&!state.camera.projection&&!state.camera.lighting)svg=require('./tube-orbit.cjs')(svg,require('./surface-orbit.cjs'));
-   if(!previousOrbit&&objects?.length&&objects.every(o=>o.tubeRadius!==undefined))
+   if(!previousOrbit&&!state.camera.projection&&!state.camera.lighting&&objects?.length&&objects.every(o=>o.tubeRadius!==undefined))
     svg=(old===true?require('./tube-orbit-v1.cjs'):old||objects.length>1?require('./tube-orbit-v2.cjs'):require('./tube-orbit.cjs'))(svg);
   }
   return {svg,title:id,id,observations};

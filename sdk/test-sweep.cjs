@@ -31,3 +31,27 @@ for(const last of [150,210]){
  }
  assert.ok(sdk.createRevision(s,{format:'animated-svg'}).artifact.includes('begin="4s"'))
 }
+const lesson=require('fs').readFileSync(__dirname+'/examples/verification/lessons150/rotation.dd','utf8').trim()
+const study=sdk.compileSampler(lesson)
+for(const q of [.1,.4,.5,.6,.75,1,0]){
+ const {svg,observations:o}=study(q)
+ const t=(q<.4?q:q<.6?.4:q-.2)/.8*Math.PI/2
+ near(o.t,t)
+ near(Math.hypot(...o.points.P),1)
+ if(q>=.4){
+  near(o.angle,t*180/Math.PI)
+  near(o.readout,Math.sin(t))
+  assert.ok(svg.includes('sin(t)'))
+ }else assert.equal(o.angle,undefined)
+}
+for(const bad of ['1/(t-.123)','tan(2*t)'])assert.throws(()=>studyError(bad),/discontinuity|Undefined/)
+function studyError(expr){sdk.sampleDrawing('sweep3(0,1,4);A=(t,'+expr+',0);mark(A);trace(A)',0)}
+for(const format of ['interactive-svg','animated-svg'])sdk.rebuildRevision(sdk.createRevision(lesson,{format}).manifest)
+const linked='sweep3(-2,2,4);P=(t,t^2,0);H=(P.x,0,0);L=(0,P.y,0);M=((H.x+L.x)/2,L.y/2,0);trace(P);mark(P);segment(P,H);segment(P,L);segment(H,L);mark(M)'
+const linkedAt=sdk.compileSampler(linked)
+for(let i=0;i<=48;i++){
+ const {P,H,L,M}=linkedAt(i/48).observations.points
+ near(P[1],P[0]**2);near(H[0],P[0]);near(H[1],0);near(L[1],P[1]);near(L[0],0)
+ near(M[0],P[0]/2);near(M[1],P[1]/2)
+}
+assert.throws(()=>sdk.sampleDrawing(linked.replace('P.x','Z.x'),0),/earlier point/)

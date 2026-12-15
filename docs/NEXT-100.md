@@ -120,7 +120,7 @@ The goal is a short mathematical description that produces a correct, attractive
 - [x] 083. Balance Terra and Luna assignments across geometry, analysis, physics and all three SVG modes.
 - [ ] 084. Run blind first attempts using only the packaged interface and retain every omission and error.
 - [x] 085. Permit one documented correction and measure recovery separately from first-pass success.
-- [ ] 086. Request a local edit for each figure and check that unrelated geometry and styling stay unchanged.
+- [x] 086. Request a local edit for each figure and check that unrelated geometry and styling stay unchanged.
 - [x] 087. Grade mathematical correctness with independent numerical or symbolic checks.
 - [x] 088. Grade actual drag behavior and playback separately from successful compilation.
 - [x] 089. Review anonymous renders for clarity, hierarchy, clipping and label placement at both widths.

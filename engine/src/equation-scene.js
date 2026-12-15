@@ -32,13 +32,17 @@ export function renderer(){
     mesh.addSurface(fn,{u,v,nu,nv,meshU:dense?1:5,meshV:dense?1:4,palette:'blue',
      triangles:object.triangles,adaptive:object.adaptive});
     if(mesh.faces.length===faceCount)throw RangeError('Degenerate surface');
+    for(const {origin,end} of object.normals||[]){
+     mesh.addPolyline([origin,end],{stroke:'#ce934e','stroke-width':1.8},.002);
+     mesh.addPoint(end,2.4,{fill:'#ce934e',stroke:'none'});
+    }
     for(const [axis,value] of lines){
      if(axis==='u')track(t=>fn(value,t),v,'#ce934e',true);
      else track(t=>fn(t,value),u,'#459d94',true);
     }
     if(!lines.length)track(t=>fn(t,(v[0]+v[1])/2),u,'#ce934e',false);
    }else if(object.tubeRadius!==undefined){
-    addEquationTube(mesh,fn,u,object.tubeRadius);
+    addEquationTube(mesh,fn,u,object.tubeRadius,object.minorRadius);
     track(fn,u,'#528ebc',false);
    }else track(fn,u,'#528ebc',true);
   }

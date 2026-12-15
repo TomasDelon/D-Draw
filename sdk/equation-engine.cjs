@@ -607,7 +607,7 @@ exports.klein = klein;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.addEquationTube = addEquationTube;
 const geometry3d_js_1 = loadLocal("./geometry3d.js");
-function addEquationTube(mesh, curve, domain, radius) {
+function addEquationTube(mesh, curve, domain, radius, minor) {
 const count = 240, radial = 16;
 const centers = (0, geometry3d_js_1.linspace)(...domain, count).map(curve);
 const scale = Math.max(...centers.map(p => (0, geometry3d_js_1.norm)((0, geometry3d_js_1.sub)(p, centers[0]))));
@@ -636,6 +636,11 @@ const surface = (sample, angle) => {
 const i = Math.round(sample);
 const offset = angle + twist * i / count;
 const normal = normals[i], binormal = (0, geometry3d_js_1.cross)(tangents[i], normal);
+if (minor !== undefined) {
+const phase = twist * i / count, c = Math.cos(phase), s = Math.sin(phase);
+const x = radius * Math.cos(angle), y = minor * Math.sin(angle);
+return (0, geometry3d_js_1.add)(centers[i], (0, geometry3d_js_1.add)((0, geometry3d_js_1.mul)(normal, c * x - s * y), (0, geometry3d_js_1.mul)(binormal, s * x + c * y)));
+}
 return (0, geometry3d_js_1.add)(centers[i], (0, geometry3d_js_1.mul)((0, geometry3d_js_1.add)((0, geometry3d_js_1.mul)(normal, Math.cos(offset)), (0, geometry3d_js_1.mul)(binormal, Math.sin(offset))), radius));
 };
 const faceCount = mesh.faces.length;
@@ -841,10 +846,20 @@ camera.lighting = { direction: [x, y, z], ambient, diffuse };
 lit = true;
 }
 else if (kind === 'curve3' && name === 'tube' && raw && model.tubeRadius === undefined) {
-const radius = number(raw);
-if (radius <= 0)
+const radii = fieldsOf(raw).map(number), [radius, minor] = radii;
+if (radii.length > 2 || radii.some(r => !(r > 0)))
 throw RangeError('Expected positive tube radius');
+if (minor !== undefined)
+model.minorRadius = minor;
 model.tubeRadius = radius;
+}
+else if (model.v && name === 'normal' && raw) {
+const fields = fieldsOf(raw).map(number);
+if (fields.length !== 3 || fields[2] === 0 || fields.slice(0, 2).some((t, i) => t < [model.u, model.v][i][0] || t > [model.u, model.v][i][1]))
+throw RangeError('Expected normal(u,v,nonzeroLength) on the surface domain');
+if ((model.normals ??= []).length >= 16)
+throw RangeError('At most 16 surface normals');
+model.normals.push(fields);
 }
 else if (model.v && ['u', 'v'].includes(name) && raw && lines.length < 8) {
 const at = number(raw), [lo, hi] = model[name];
@@ -869,6 +884,23 @@ if (entries.size)
 model.constants = Object.fromEntries(entries);
 }
 const state = { geometry: { kind, ...model, lines }, camera, zoom: 1, material: material || (lines.length || model.radii ? 'translucent' : 'shaded') };
+if (model.normals) {
+const evaluate = parameterization(state.geometry);
+state.geometry.normals = model.normals.map(([u, v, length]) => {
+const origin = evaluate(u, v);
+const derivative = (t, [lo, hi], fn) => {
+const h = (hi - lo) * 1e-5, a = Math.max(lo, t - h), b = Math.min(hi, t + h);
+const start = fn(a), end = fn(b);
+return end.map((x, i) => (x - start[i]) / (b - a));
+};
+const [x, y, z] = derivative(u, model.u, t => evaluate(t, v));
+const [a, b, c] = derivative(v, model.v, t => evaluate(u, t));
+const normal = [y * c - z * b, z * a - x * c, x * b - y * a], size = Math.hypot(...normal);
+if (!(size > 1e-12 && size > 1e-9 * Math.hypot(x, y, z) * Math.hypot(a, b, c)))
+throw RangeError('Undefined normal at singular parameter');
+return { origin, end: origin.map((value, i) => value + normal[i] * length / size) };
+});
+}
 if (resolve)
 Object.defineProperties(state.geometry, {
 preferredCamera: { value: view || projection || lit ? camera : undefined },
@@ -1133,6 +1165,10 @@ mesh.addSurface(fn, { u, v, nu, nv, meshU: dense ? 1 : 5, meshV: dense ? 1 : 4, 
 triangles: object.triangles, adaptive: object.adaptive });
 if (mesh.faces.length === faceCount)
 throw RangeError('Degenerate surface');
+for (const { origin, end } of object.normals || []) {
+mesh.addPolyline([origin, end], { stroke: '#ce934e', 'stroke-width': 1.8 }, .002);
+mesh.addPoint(end, 2.4, { fill: '#ce934e', stroke: 'none' });
+}
 for (const [axis, value] of lines) {
 if (axis === 'u')
 track(t => fn(value, t), v, '#ce934e', true);
@@ -1143,7 +1179,7 @@ if (!lines.length)
 track(t => fn(t, (v[0] + v[1]) / 2), u, '#ce934e', false);
 }
 else if (object.tubeRadius !== undefined) {
-(0, equation_tube_js_1.addEquationTube)(mesh, fn, u, object.tubeRadius);
+(0, equation_tube_js_1.addEquationTube)(mesh, fn, u, object.tubeRadius, object.minorRadius);
 track(fn, u, '#528ebc', false);
 }
 else

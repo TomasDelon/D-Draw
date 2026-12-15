@@ -9,3 +9,7 @@ The direct sources in `sdk/examples/verification/lessons150/` use general drawin
 Both sources can be edited directly and compiled with `node sdk/generate-cli.cjs draw <source.dd> <output.svg> interactive`. Keep the `.dd` source. Interactive motion requires opening the SVG as a document.
 
 For historical `proof(...)` revisions, keep the old source and use the [compatibility guide](proof.md). For new lessons, assemble the geometry directly so the reader or another author can change the dimensions.
+
+## Unit circle
+
+`examples/verification/lessons150/rotation.dd` rotates a unit radius through a quarter turn in six seconds. At 2.4 seconds the radius reaches 45 degrees. The projected height, angle inset and equation appear together and hold for 1.2 seconds. They then advance to 90 degrees and h = 1. Use `node checks/sweep-browser.cjs` from the repository root to verify the pause and final state in script-free SVG.
