@@ -1,0 +1,7 @@
+# Projected model label layout
+
+`require('./model-layout.cjs')(shapes, width, previous)` returns a new shape array with adjusted positions for visible text labels. Pass the projected stage shapes and total SVG width; the stage coordinate system is assumed to be 380 units high. Other shapes and text attributes, including `data-object`, are preserved. The input shapes are not modified.
+
+Pass a caller-owned plain object as `previous` to retain label offsets across successive frames. The function updates that object in place. Keep a separate object per diagram, and clear it when the label order or scene changes. Keys distinguish repeated labels with the same `data-object` by their occurrence order. Omitting the object gives a fresh layout on each call.
+
+The layout finds the closest projected circle or line segment belonging to each label's object, and uses that geometry as its anchor. When no geometry is available, the existing text position is the anchor. It scores nearby candidate positions for proximity, canvas edges, points, line segments, earlier labels, and changes from the previous offset. This is a greedy heuristic; dense diagrams may still overlap. It estimates text bounds from character count and font size, and assumes centered text with a central baseline, as emitted by the model stage. It recognizes circles and absolute `M`, `L`, and `Z` path geometry, not curves, arbitrary SVG transforms, painted areas, or actual font metrics. Canvas edges are considered, but panel boundaries are not. No halos or legends are generated.

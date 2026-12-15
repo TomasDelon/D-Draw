@@ -1,0 +1,15 @@
+'use strict'
+const assert=require('node:assert/strict')
+const p=require('./polynomial.cjs'), sdk=require('./index.cjs')
+assert.equal(p.simplify('(x+1/2)^2-x'), 'x^2+1/4')
+assert.equal(p.derivative('(x+1)^3'),'3*x^2+6*x+3')
+assert.deepEqual(p.roots('x^2-2*x+1'),[{value:1,exact:'1'}])
+assert.deepEqual(p.roots('x^2+1'),[])
+assert.throws(()=>p.roots('0'),/infinitely many/)
+assert.throws(()=>p.simplify('1/x'),/divisor/)
+const objects=sdk.sampleDrawing('model();F=plot((x+1)^2-2,-3,3);S=simplify(F);R=exactRoots(F);show(S,R)',0).observations.objects
+assert.equal(objects.S.expression,'x^2+2*x-1')
+assert.equal(objects.R.points.length,2)
+assert.ok(Math.abs(objects.R.points[0][0]-(-1-Math.sqrt(2)))<1e-12)
+assert.equal(objects.R.exact.length,2)
+console.log('PASS polynomial and model interface')

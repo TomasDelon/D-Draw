@@ -183,6 +183,10 @@ function prepare(spec,states,design){
  })
  return {views,styles,defs,width:width*views.length,bg:palette.bg,labels:spec.labels,stages:spec.stages,handle:spec.handle}
 }
+function arrange(project,layout){
+ const offsets={}
+ return (data,...args)=>layout(project(data,...args),data.width,offsets)
+}
 module.exports=function stage(spec,design,format,phase,current,frame,prepared,dynamic,previous){
  const currentDepth=!previous
  if(previous==='spatial'||previous==='sampled')previous=false
@@ -198,7 +202,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const state=capture(current),steps=simpleTrace?288:48,states=prepared.states||[]
  let weight=0
  if(driver&&!prepared.states)for(let i=0;i<=steps;i++){
-  const sample=capture(frame(i/steps/2))
+  const sample=capture(frame(i/steps/(spec.cycle?1:2)))
   for(const [name,l] of Object.entries(sample))if(dynamic.has(name)||!i)weight+=l.faces.length*4+l.dots.length+l.lines.reduce((a,b)=>a+b.length,0)
   if(weight>350000)throw RangeError('Driver sampling exceeds 350000 vertices')
   for(const name in sample)if(!dynamic.has(name))sample[name]=state[name]
@@ -216,22 +220,26 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   (data.balls??={})[name]=o.ball
  const optics=Object.values(data.styles).some(s=>s.fill==='glass'||s.fill==='shaded')?require('./model-optics.cjs'):null
  const raw=optics?optics(base):base
- const planes=currentDepth&&data.views.some(v=>!v.flat&&v.names.filter(n=>state[n].faces.length===1).length>1)
- const split=planes||currentDepth&&data.views.some(v=>!v.flat&&v.names.some(n=>state[n].faces.length)&&
+ const planes=!spec.splitMesh&&currentDepth&&data.views.some(v=>!v.flat&&v.names.filter(n=>state[n].faces.length===1).length>1)
+ const split=spec.splitMesh||planes||currentDepth&&data.views.some(v=>!v.flat&&v.names.some(n=>state[n].faces.length)&&
   v.names.some(n=>state[n].lines.length||state[n].dots.length||dynamic.has(n)))
  if(split)for(const [name,o] of Object.entries(spec.objects))if(o.parent&&spec.objects[o.parent]?.expression)
   (data.hosts??={})[name]=o.parent
  const wrap=split&&require('./model-stage-depth.cjs'),visibility=split&&require('./model-visibility.cjs')
  const queries=split&&require('./model-depth.cjs')
  const paint=planes&&require('./model-plane-paint.cjs')
- const project=split?wrap(raw,visibility,queries,paint):raw
+ const mesh=spec.splitMesh&&require("./model-mesh-paint.cjs")
+ const geometry=split?wrap(mesh?mesh(raw,visibility,queries):raw,visibility,queries,paint):raw
+ const layout=spec.layout&&require('./model-layout.cjs')
+ const project=layout?arrange(geometry,layout):geometry
  const meshDepth=optics||Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth-v2.cjs')):null
  const sphereDepth=!previous&&!frontier&&data.balls?require('./model-sphere-depth.cjs'):null
  const depth=sphereDepth?sphereDepth(meshDepth,data.balls):meshDepth
  const fraction=driver?(driver.start-driver.lo)/(driver.hi-driver.lo):1
  // Invert smoothstep so the first gesture starts at the authored value.
  const initial=live&&!legacy&&spec.smooth&&fraction>0&&fraction<1 ? .5-Math.sin(Math.asin(1-2*fraction)/3) : fraction
- const shapes=project(data,state,angle(phase===undefined?0:1-Math.abs(1-2*phase)),phase===undefined?initial:1-Math.abs(1-2*phase),depth)
+ const u=spec.cycle?phase:1-Math.abs(1-2*phase)
+ const shapes=project(data,state,angle(phase===undefined?0:u),phase===undefined?initial:u,depth)
  const seconds=driver?.seconds||6
  let body=markup(shapes),script=''
  if(motion){
@@ -245,13 +253,13 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
    tag,attrs['data-object'],text,attrs.d?.match(/[MLZ]/g)?.join('')]))
   const first=signature(keys[0])
   if(!legacy&&(split||depth||keys.some(row=>signature(row)!==first))){
-   body=require('./model-frames.cjs')(keys,seconds,markup,!previous&&!frontier&&!!optics)
+   body=require('./model-frames.cjs')(keys,seconds,markup,!previous&&!frontier&&!!optics,spec.cycle)
   }else{
    // Historical trace lengths depended on the rounded reverse phase.
    const frames=legacy?Array.from({length:steps*2+1},(_,i)=>{
     const u=1-Math.abs(1-2*(i/(steps*2)))
     return project(data,driver?states[Math.min(i,steps*2-i)]:state,angle(u),u,depth)
-   }):keys.concat(keys.slice(0,-1).reverse())
+   }):spec.cycle?keys:keys.concat(keys.slice(0,-1).reverse())
    body=markup(frames[0],frames,seconds)
   }
  }else if(live){
@@ -263,7 +271,9 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const compact=value=>JSON.stringify(value,(_,v)=>typeof v==='number'?+v.toFixed(Math.min(100,digits)):v).replaceAll('<','\\u003c')
   const changes=states.map(row=>Object.fromEntries(Object.entries(row).filter(([k,v])=>dynamic.has(k))))
   const source=optics?"("+optics+")("+base+")":raw
-  const projector=split?'('+wrap+')('+source+','+visibility+','+queries+','+paint+')':source
+  const ordered=mesh?'('+mesh+')('+source+','+visibility+','+queries+')':source
+  const projected=split?'('+wrap+')('+ordered+','+visibility+','+queries+','+paint+')':source
+  const projector=layout?'('+arrange+')('+projected+','+layout+')':projected
   const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]
   script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+ (legacy?require('./model-live-v1.cjs'):frontier||!optics?require('./model-live-v2.cjs'):require('./model-live.cjs')) +')('+args.join(',')+');]]></script>'
  }

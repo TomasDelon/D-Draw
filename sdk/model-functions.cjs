@@ -24,8 +24,8 @@ module.exports=function functions(op,a,{number,get}){
   return {flat:true,expression,domain,lines,gaps:analysis.gaps}
  }
  if(op==='plot'){count(3);return plot(a[0],number(a[1]),number(a[2]))}
- if(!['at','tangent','perpendicular','roots','extrema','derivative','integral'].includes(op))return
- count(['roots','extrema','derivative'].includes(op)?1:2)
+ if(!['at','tangent','perpendicular','roots','extrema','derivative','integral','simplify','exactRoots'].includes(op))return
+ count(['roots','extrema','derivative','simplify','exactRoots'].includes(op)?1:2)
  const F=get(a[0])
  if(!F.domain||!F.expression)throw TypeError('Expected a plot')
  const [lo,hi]=F.domain,f=calculus(F.expression,F.domain,{samples:128})
@@ -34,6 +34,8 @@ module.exports=function functions(op,a,{number,get}){
   if(y===null)throw RangeError('Point undefined')
   return {...dots([[x,y,0]]),parent:a[0]}
  }
+ if(op==='simplify')return plot(require('./polynomial.cjs').simplify(F.expression),lo,hi)
+ if(op==='exactRoots'){const roots=require('./polynomial.cjs').roots(F.expression).filter(r=>r.value>=lo&&r.value<=hi);return {...dots(roots.map(r=>[r.value,0,0])),exact:roots.map(r=>r.exact)}}
  if(op==='roots')return dots(f.roots().values.map(x=>[x,0,0]))
  if(op==='extrema')return dots(f.extrema().map(({x,y})=>[x,y,0]))
  if(op==='derivative')return plot(require('./algebra.cjs').differentiate(F.expression),lo,hi)

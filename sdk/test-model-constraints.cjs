@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict')
+const solve=require('./model-constraints.cjs')
+const points={P:[1,2,0],O:[0,0,0],A:[-1,0,0],B:[1,0,0],C:[0,1,0],Z:[0,0,1]}
+const ctx={get:n=>({points:[points[n]]}),number:s=>Number(s),resolution:12}
+const run=(seed,...c)=>solve('solvePoint',[seed,...c],ctx)
+const near=(p,x,y)=>{assert.ok(Math.abs(p.points[0][0]-x)<1e-7);assert.ok(Math.abs(p.points[0][1]-y)<1e-7);assert.equal(p.dots,true);assert.equal(p.flat,true)}
+assert.equal(solve('other',[],ctx),undefined)
+near(run('P','on(A,B)'),1,0)
+near(run('P','distance(O,3)','perpendicular(A,B,O)','inside(C,4)'),0,3)
+near(run('O','distance(O,1)'),-1,0)
+near(run('P','left(A,B)'),1,2)
+near(run('P','right(A,B)'),1,0)
+near(run('P','inside(O,0)'),0,0)
+near(run('P','distance(O,1)','distance(B,1)'),.5,Math.sqrt(3)/2)
+near(run('P','on(A,B)','on(A,B)'),1,0)
+assert.throws(()=>run('P','distance(O,1)','distance(O,2)'),/infeasible/)
+assert.throws(()=>run('P','on(O,O)'),/distinct/)
+assert.throws(()=>run('P','distance(O,-1)'),/Radius/)
+assert.throws(()=>run('Z','on(A,B)'),/XY point/)
+assert.throws(()=>run('P','bogus(A,B)'),/Invalid/)
+assert.throws(()=>run('P',...Array(33).fill('on(A,B)')),/32/)
+console.log('model constraints tests passed')

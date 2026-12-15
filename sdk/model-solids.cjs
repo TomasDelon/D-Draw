@@ -45,7 +45,7 @@ function section({center,radius},{n,d,u,v},resolution){
   const a=2*Math.PI*i/m
   return add(add(p,u,r*Math.cos(a)),v,r*Math.sin(a))
  })
- return {lines:[[...ring,ring[0]]],type:'circle',center:p,radius:r}
+ return {lines:[[...ring,ring[0]]],type:'circle',center:p,radius:r,basis:[u,v]}
 }
 module.exports={globe,plane,section}
 
@@ -204,7 +204,7 @@ function cylinderPlane({x,y,r,lo,hi},{n:[a,b,c],d},resolution){
   if(z<lo||z>hi)return empty()
   const ring=arc(0,tau,t=>[...xy(t),z])
   ring[m]=ring[0]
-  return {type:'circle',lines:[ring],center:[x,y,z],radius:r}
+  return {type:'circle',basis:[[1,0,0],[0,1,0]],lines:[ring],center:[x,y,z],radius:r}
  }
  const q=(k-c*lo)/R,s=(k-c*hi)/R
  const lower=Math.min(q,s),upper=Math.max(q,s)
@@ -232,4 +232,21 @@ function cylinderPlane({x,y,r,lo,hi},{n:[a,b,c],d},resolution){
  }
  const lines=!l?[arc(-h,h,at)]:h===Math.PI?[arc(l,tau-l,at)]:[arc(l,h,at),arc(-h,-l,at)]
  return {lines,type:'arcs'}
+}
+
+// A section has an oriented basis, independent of how finely it is drawn.
+module.exports.member=(obj,name,t)=>{
+ if(obj.domain&&obj.expression)return require('./model-functions.cjs')('at',[name,t],{get:()=>obj,number:Number})
+ if(obj.line)return {...point(add(obj.line.p,obj.line.u,t)),parent:name}
+ if(obj.type==='empty')return {points:[],dots:true,parent:name}
+ if(obj.type==='point')return {...point(single(obj)),parent:name}
+ if(obj.type!=='circle')throw TypeError('Expected a circle, line or plot')
+ const [u,v]=obj.basis
+ const p=add(add(obj.center,u,obj.radius*Math.cos(t)),v,obj.radius*Math.sin(t))
+ return {...point(p),parent:name,direction:add(u.map(x=>-x*Math.sin(t)),v,Math.cos(t)),flat:obj.flat}
+}
+module.exports.circleTangent=(C,P,name)=>{
+ if(P.parent!==name)throw TypeError('Use a point on the same circle')
+ if(C.type!=='circle')return {lines:[]}
+ return {...straight(single(P),P.direction,C.radius*.85),flat:C.flat}
 }

@@ -1,6 +1,6 @@
 const topics = new Map([
   ['model', ['Named math objects', 'model',
-    'Declare objects in order. Use graph for surfaces, plot for functions, warp for nonlinear maps. One parameter drives linked views. Use audit-model on SVG. For spatial styles see examples/verification/frontier.json.',
+    'Declare objects in order. Use graph for surfaces, plot for functions, warp for nonlinear maps. One parameter drives linked views. Use audit-drawing on source. For solvePoint, labels, swatch, animate and paintOrder see references/foundation.md.',
     "draw 'model();a=parameter(1,-1.5,1.5);F=plot(x^2,-2,2);P=at(F,a);T=tangent(F,P);handle(P);show(F,T,P);panel(dot(a,2*a))' linked.svg interactive",
     "draw 'S=sphere(2);P=plane(z=h);h=drag(-2,2);C=intersect(S,P);show(S.glass,P.faint,C.highlight)' intersection.svg interactive"]],
   ['geometry', ['Planar points, lines and constructions', 'drawings',

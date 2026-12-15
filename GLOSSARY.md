@@ -77,3 +77,9 @@ The public checks for models use sampleDrawing for coordinates, generateDiagram 
 **Linked view** — A projection of selected objects that shares the same driver with the other views of a drawing.
 
 **Warp** — A pointwise map applied to the coordinates of a path or surface. The original object remains available for comparison.
+
+**Support** — The full mathematical object on which a point or curve is defined, independent of the portion drawn.
+
+**Contact** — A limiting intersection where a circle has collapsed to one point. The point survives, while a tangent to that circle has no unique direction at contact.
+
+**Seed point** — A preferred position used to select the closest solution among positions satisfying the constraints.

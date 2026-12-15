@@ -5,11 +5,11 @@ const numeric=s=>{
  return x
 }
 const named=/^[A-Z]\w*$/
-function parse(source,sampled=false){
+function parse(source,sampled=false,memo){
  const rows=source.split(/[;\n]/).slice(1).map(s=>s.trim()).filter(Boolean)
  const body=[],panels=[],styles={},paint={},labels={},stages=[]
  let driver,handle,camera,light,smooth=false
- const traces=[]
+ const options={},traces=[]
  for(const row of rows){
   const m=/^([a-z]\w*)\s*=\s*(parameter|time)\((.*)\)$/.exec(row)
   if(m){
@@ -20,6 +20,9 @@ function parse(source,sampled=false){
    driver={name:m[1],clock,start,lo,hi,seconds}
    continue
   }
+  if(row==='layout()'){options.layout=true;continue}
+  if(row==='cycle()'){options.cycle=true;continue}
+  if(row==='paintOrder(split)'){options.splitMesh=true;continue}
   if(row==='ease(smooth)'){smooth=true;continue}
   const action=/^(light|show|panel|trace|handle|material|use|label|reveal|fade|orbitCamera)\((.*)\)$/.exec(row)
   if(!action){body.push(row);continue}
@@ -72,8 +75,8 @@ function parse(source,sampled=false){
  for(const key of [...traces,...Object.keys(labels),...Object.keys(paint),...stages.map(s=>s.name),...handle?[handle]:[]])
   if(!selected.includes(key))throw TypeError('Show the target '+key)
  const template='model();'+body.join(';')+';show('+selected.join(',')+')'
- const spec={kind:'model',scene:true,...(sampled?{sampled}:{}),traces,smooth,template,panels,driver,handle,camera,light,paint,labels,stages}
- const initial=evaluate(spec,driver?.start)
+ const spec={...options,kind:'model',scene:true,...(sampled?{sampled}:{}),traces,smooth,template,panels,driver,handle,camera,light,paint,labels,stages}
+ const initial=evaluate(spec,driver?.start,memo)
  if(handle&&initial.layers.find(l=>l.name===handle)?.dots.length!==1)throw TypeError('Handle requires one visible point')
  return {spec:{...spec,...initial,kind:'model'},seconds:driver?.seconds||6}
 }
@@ -96,7 +99,7 @@ function renderer(spec,design,legacy){
   }
  }
  const frame=t=>{
-  const phase=1-Math.abs(1-2*t)
+  const phase=spec.cycle?t:1-Math.abs(1-2*t)
   const u=spec.smooth?phase*phase*(3-2*phase):phase
   if(!driver)return spec
   if(cache.has(u))return cache.get(u)

@@ -3,16 +3,17 @@ const {args}=require('./lab-api.cjs')()
 module.exports=function lower(source){
  if(typeof source!=='string'||!/(?:^|[;\n])\s*show\(/.test(source))return source
  if(source.length>8192)throw RangeError('Drawing source must be at most 8192 characters')
+ source=require('./model-author.cjs')(source)
  const rows=source.split(/[;\n]/).map(s=>s.trim()).filter(Boolean)
  const styled=rows.some(row=>/^show\(.*\b[A-Z]\w*\.\w+/.test(row))
- const concise=(source.includes("sphere(")&&source.includes("tangentPlane(")&&source.includes("dot("))||rows.some(row=>/^(?:[A-Z]\w*\s*=\s*(?:on|plane|cylinder|line|reflect|project)\(|[a-z]\w*\s*=\s*drag\()/.test(row))
+ const concise=rows.some(row=>/^(?:labels|sequence|paintOrder|swatch)\(|^[a-z]\w*\s*=\s*animate\(/.test(row))||(source.includes("sphere(")&&source.includes("tangentPlane(")&&source.includes("dot("))||rows.some(row=>/^(?:[A-Z]\w*\s*=\s*(?:on|plane|cylinder|line|reflect|project)\(|[a-z]\w*\s*=\s*drag\()/.test(row))
  const explicit=rows.indexOf('model()')
  if(explicit>=0){
   if(!styled&&!concise)return source
   rows.splice(explicit,1)
- }else if(!styled&&!concise&&!rows.some(row=>/^[A-Z]\w*\s*=\s*(?:line|graph|patch|solid|fieldArrows|sheets|frame|sectionMesh|torusKnot|sweep)\(/.test(row)))return source
+ }else if(!styled&&!concise&&!rows.some(row=>/^[A-Z]\w*\s*=\s*(?:line|plot|graph|patch|solid|fieldArrows|sheets|frame|sectionMesh|torusKnot|sweep)\(/.test(row)))return source
  const declarations=[],body=[],functions=new Set()
- const styles={shaded:'purple,1,1,shaded',glass:'blue,1.1,.18,glass',faint:'teal,1,.10,solid',highlight:'gold,2.4,1,highlight',wire:'blue,1.2,0,wire'}
+ const styles={construction:'blue,1.5,.15,solid',auxiliary:'ink,1,.1,dash',focus:'gold,2.4,1,highlight',shaded:'purple,1,1,shaded',glass:'blue,1.1,.18,glass',faint:'teal,1,.10,solid',highlight:'gold,2.4,1,highlight',wire:'blue,1.2,0,wire'}
  const driver=[],paint=new Map(),planes=[],shown=new Set()
  let id=0
  function unique(){
@@ -21,6 +22,29 @@ module.exports=function lower(source){
   return key
  }
  for(const row of rows){
+  const sugar=/^(swatch|labels|sequence)\((.*)\)$/.exec(row)
+  if(sugar){
+   const a=args(sugar[2])
+   if(sugar[1]==='swatch'){
+    const [key,...values]=a
+    if(!/^[a-z]\w*$/.test(key)||Object.hasOwn(styles,key)||!values.length)throw TypeError('Choose a new style name and color')
+    styles[key]=values.join(',')
+   }else if(sugar[1]==='labels'){
+    body.push('layout()',...a.map(k=>'label('+k+','+k+')'))
+   }else{
+    a.forEach((action,i)=>{
+     const step=/^(draw|fade)\(([A-Z]\w*)\)$/.exec(action)
+     if(!step)throw TypeError('Use sequence(draw(A),fade(B))')
+     body.push((step[1]==='draw'?'reveal':'fade')+'('+step[2]+','+i/a.length+','+(i+1)/a.length+')')
+    })
+   }
+   continue
+  }
+  const animation=/^([a-z]\w*)\s*=\s*animate\((.*)\)$/.exec(row)
+  if(animation){
+   driver.push(animation[1]+'=time('+animation[2].replace(/(\d)s$/,'$1')+')','cycle()')
+   continue
+  }
   const fn=/^([a-z]\w*)\s*\(\s*x\s*,\s*y\s*\)\s*=/.exec(row)
   if(fn){functions.add(fn[1]);declarations.push(row);continue}
   const clock=/^([a-z]\w*)\s*=\s*time\((.*)\)$/.exec(row)

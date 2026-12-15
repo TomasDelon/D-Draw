@@ -1,0 +1,8 @@
+{
+  "Crossing":"box(-2,2,-2,2,-2,2,7);G=graph(.38*(x^2-y^2));H=graph(.22*x);show(G.glass,H.faint);orbitCamera(-50,60,28);paintOrder(split)",
+  "Section":"h=drag(.8,-2.5,2.5);S=sphere(2);P=plane(z=h);C=intersect(S,P);A=on(C,.7);L=tangent(C,A);show(S.glass,P.faint,C.highlight,A,L)",
+  "Rotation":"t=animate(0,2*pi,6s);O=dot(0,0);C=circle(O,1);P=on(C,t);V=vector(O,P);swatch(accent,teal,2,.2,solid);show(C.auxiliary,P.focus,V.accent);labels(P)",
+  "Constraint":"t=drag(-2,2);O=dot(0,0);B=dot(1,0);Q=dot(t,1);C=circle(O,1);R=solvePoint(Q,on(O,B),inside(O,1));L=segment(Q,R);show(C.construction,L.auxiliary,R.focus,Q);handle(R);labels(Q,R)",
+  "Tangent":"t=drag(-1.6,1.6);f(x)=x^3-3*x;P=on(f,t);T=tangent(f,P);show(f,T.highlight,P);mark(extrema(f));handle(P);labels(P)",
+  "Sequence":"O=dot(0,0);A=dot(1,0);B=dot(1,1);X=segment(O,A);Y=segment(A,B);Z=segment(O,B);show(X.construction,Y.construction,Z.focus);sequence(draw(X),draw(Y),draw(Z))"
+}

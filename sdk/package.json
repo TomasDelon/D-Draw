@@ -23,7 +23,7 @@
     "test:alpha17": "node test-alpha17.cjs && python3 test-alpha17-browser.py && python3 test-compatible-browser.py && node benchmarks/varignon/test.cjs",
     "build:index": "node scripts/build-index.cjs",
     "test:infrastructure": "node test-revision.cjs && node test-components.cjs && node test-hybrid.cjs && node test-incremental.cjs && node test-composition.cjs",
-    "test:depth": "node test-object-depth.cjs && node test-glass-depth.cjs && node ../checks/depth-equivalence.cjs && node ../checks/spatial-depth150.cjs && node ../checks/projection-quality.cjs && node ../checks/object-depth.cjs",
+    "test:depth": "node test-object-depth.cjs && node test-glass-depth.cjs && node ../checks/depth-equivalence.cjs && node ../checks/spatial-depth150.cjs && node ../checks/projection-quality.cjs && node ../checks/object-depth.cjs && node ../checks/mesh-crossing.cjs",
     "test:composition-browser": "node test-components-browser.mjs && node test-hybrid-browser.mjs",
     "test:revision": "node test-revision.cjs",
     "test:core": "npm run test:drawings && node test-cut.cjs && node test-short.cjs && node test-compiler.cjs && node test-portable.cjs && node test-inline.cjs && node test-dual.cjs && node test-alpha17.cjs && node test-engine.cjs && npm run test:infrastructure && node test-package.cjs",
@@ -37,7 +37,8 @@
     "test:media": "node test-drawing-media.cjs",
     "test:studio": "npm run build:studio && node test-studio.cjs && node test-studio-playback.cjs && node test-lock-browser.cjs && node test-problems.cjs && node test-spatial-browser.cjs",
     "test:models": "node test-ode.cjs && node test-matrix.cjs && node test-complex-grid.cjs && node test-complex-surface.cjs && node test-planar-geometry.cjs && node test-isosurface.cjs && node test-pde.cjs && node test-path-surface.cjs && node test-mesh-analysis.cjs && node test-math-note.cjs && node test-math-note-extended.cjs && node test-model.cjs && npm run test:composition",
-    "test:composition": "node test-spatial-tools.cjs && node test-glass-depth.cjs && node test-portable-budget.cjs && node test-frontier.cjs && node test-projection-quality.cjs && node test-changing-scenes.cjs && node test-algebra.cjs && node test-driver.cjs && node test-model-analysis.cjs && node test-model-annotations.cjs && node test-model-audit.cjs && node test-model-composition.cjs && node test-model-fields.cjs && node test-model-guides.cjs && node test-model-process.cjs && node test-model-signals.cjs && node test-model-spaces.cjs && node test-model-surface.cjs && node test-model-transport.cjs"
+    "test:foundation": "node test-foundation.cjs && node test-polynomial.cjs && node test-model-layout.cjs && node test-model-constraints.cjs && node test-audit-drawing.cjs",
+    "test:composition": "npm run test:foundation && node test-spatial-tools.cjs && node test-glass-depth.cjs && node test-portable-budget.cjs && node test-frontier.cjs && node test-projection-quality.cjs && node test-changing-scenes.cjs && node test-algebra.cjs && node test-driver.cjs && node test-model-analysis.cjs && node test-model-annotations.cjs && node test-model-audit.cjs && node test-model-composition.cjs && node test-model-fields.cjs && node test-model-guides.cjs && node test-model-process.cjs && node test-model-signals.cjs && node test-model-spaces.cjs && node test-model-surface.cjs && node test-model-transport.cjs"
   },
   "exports": {
     ".": "./index.cjs",

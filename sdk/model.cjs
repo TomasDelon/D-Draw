@@ -107,7 +107,15 @@ function parse(source,memo,sampled=false){
     if(!A.field||axis<0)throw TypeError('Expected slice(solid,axis,value)')
     return {lines:iso.intersect(A.field,(...p)=>p[axis]-k,bounds,resolution)}
    }
+   case 'circle':{
+    count(2)
+    const O=get(a[0]),r=number(a[1])
+    if(O.points?.length!==1||!O.flat||r<=0)throw TypeError('Use circle(center,radius) on a planar point')
+    const solids=require('./model-solids.cjs')
+    return {...solids.section({center:O.points[0],radius:r},solids.plane([0,0,1,0]).plane,resolution),flat:true}
+   }
    case 'point':{
+    if(a.length===2)return require('./model-solids.cjs').member(get(a[0]),a[0],number(a[1]))
     count(3)
     const G=get(a[0]),x=number(a[1]),y=number(a[2])
     if(!G.f||Math.min(x,y)<G.lo||Math.max(x,y)>G.hi)throw RangeError('Expected a point on the graph domain')
@@ -242,8 +250,10 @@ function parse(source,memo,sampled=false){
     return {cost,field:(x,y,z)=>combine(A.field(x,y,z),(op==='difference'?-1:1)*B.field(x,y,z))}
    }
    default:{
+    if(op==='tangent'&&a.length===2&&['circle','point','empty'].includes(get(a[0]).type))
+     return require('./model-solids.cjs').circleTangent(get(a[0]),get(a[1]),a[0])
     const context={number,get,resolution,bounds,mesh}
-    for(const extension of [require('./model-signals.cjs'),require('./model-transport.cjs'),require('./model-surface.cjs'),require('./model-analysis.cjs'),require('./model-annotations.cjs'),require('./model-functions.cjs'),require('./model-process.cjs'),require('./model-spaces.cjs'),require('./model-fields.cjs')]){
+    for(const extension of [require('./model-constraints.cjs'),require('./model-signals.cjs'),require('./model-transport.cjs'),require('./model-surface.cjs'),require('./model-analysis.cjs'),require('./model-annotations.cjs'),require('./model-functions.cjs'),require('./model-process.cjs'),require('./model-spaces.cjs'),require('./model-fields.cjs')]){
      const result=extension(op,a,context)
      if(result)return result
     }
@@ -268,6 +278,7 @@ function parse(source,memo,sampled=false){
    }
    const name=lhs.split('=')[0].trim()
    if(objects.has(name)||objects.size>=32)throw TypeError('Use unique names and at most 32 objects')
+   if(memo?.consider)memo.consider(name,line.trim(),bounds,resolution)
    const stable=memo&&!memo.dynamic.has(name)
    const o=stable&&memo.fixed.has(name)?memo.fixed.get(name):build(op,a)
    if(stable)memo.fixed.set(name,o)
