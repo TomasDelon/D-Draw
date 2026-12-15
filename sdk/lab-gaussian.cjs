@@ -1,5 +1,9 @@
 module.exports=function gaussian(source,api){
  const {expr,args,path,line,arrow,label,dot,blue,gold,teal,muted}=api;
+ // BEGIN ticks
+ const ticks=source.endsWith('.ticks()');
+ if(ticks){source=source.slice(0,-8);if(api.annotations!=='details')throw TypeError('Use .ticks().details() for numbered ticks')}
+ // END ticks
  const fields=args(source.slice(9,-1));
  if(!source.endsWith(')')||![2,3].includes(fields.length))throw TypeError('Expected gaussian(mean,deviation[,halfWidthInDeviations])');
  const [mean,sigma,k]=fields.map(s=>expr(s,[])());
@@ -28,6 +32,12 @@ module.exports=function gaussian(source,api){
   const observations={mean,sigma,peak,x:mean+sigma*z,density:peak*density(z),loopCloses:false};
   const handles=[];
   let svg=fixed;
+  // BEGIN ticks
+  if(ticks){
+   for(let j=-3;j<=3;j++)svg+=line(X(j),285,X(j),293,muted,1)+label(X(j),318,fmt(mean+sigma*j));
+   svg+=line(52,65,360,65,muted,1,'4 4');
+  }
+  // END ticks
   if(area){
    observations.interval=[mean-sigma*z,mean+sigma*z];
    observations.probability=mass(z);
@@ -38,6 +48,9 @@ module.exports=function gaussian(source,api){
    const at=[X(a),Y(a)];
    handles.push({at,hit:20,action:'edit',domain:area?[0,k]:[-4,4]});
    svg+=line(X(a),289,...at,gold,1.3,'4 3')+dot(...at,teal,4);
+   // BEGIN ticks
+   if(ticks)continue;
+   // END ticks
    if(api.annotations==='details'&&(!area||z>.42))svg+=label(X(a),308,fmt(mean+sigma*a),gold);
   }
   return {svg,observations,handles};

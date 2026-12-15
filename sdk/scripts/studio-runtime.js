@@ -62,7 +62,7 @@ const dd=(()=>{
   if(format==='animated-svg')svg=motionSVG(drawing,{header,frame,node,attrs,escape});
   else{
    const poster=nodes.map(node).join('')+formulaPoster(rows,640,360,design.colors,17,design);
-   const [start,end]=programs[spec.traces?'trace':kind];
+   const [start,end]=programs[spec.traces?.some(p=>p.closed)?'copies':spec.traces?'trace':kind];
    let program=kind==='construction'?__load('sdk/layout-drawing.cjs').legacyProgram(start,spec):start;
    if(kind==='construction')program=__load('sdk/layout-drawing.cjs').modelProgram(program,spec);
    if(previousCanvas||legacyOutput||priorBranches)program=__load('sdk/layout-drawing.cjs').canvasBackground(program,false);
@@ -131,7 +131,7 @@ const dd=(()=>{
   const matches=svg=>compressed?matchesCompressed(artifact,svg):svg===artifact;
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
-     !(__load('sdk/lab.cjs').parse(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'science').svg))&&
+     !((__load('sdk/lab.cjs').parse(input)||family.equation(input))&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'science').svg))&&
      !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,false,false,false,false,true).svg))&&
      !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,false,false,false,'detail').svg))&&
      !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,false,false,false,true).svg))&&

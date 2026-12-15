@@ -3,7 +3,7 @@
 const limit = 512;
 const magnitude = 1e12;
 const chartNames = ['histogram', 'paired', 'scatter', 'box', 'dots', 'cdf'];
-const fieldNames = ['title', 'x', 'y', 'bins', 'values', 'row', 'fit', 'sweep'];
+const fieldNames = ['title', 'x', 'y', 'bins', 'values', 'row', 'fit', 'sweep', 'density', 'normal', 'equation'];
 const escapeXml = value => String(value).replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
 const number = value => Number.isFinite(value) && Math.abs(value) <= magnitude;
@@ -71,9 +71,9 @@ function parseData(source) {
     spec.title = fields.title[0];
   }
   const allowed = {
-    histogram: ['x', 'bins', 'values'],
+    histogram: ['x', 'bins', 'values', 'density', 'normal'],
     paired: ['y', 'row'],
-    scatter: ['x', 'y', 'row', 'fit'],
+    scatter: ['x', 'y', 'row', 'fit', 'equation'],
     box: ['x', 'row'],
     dots: ['x', 'values'],
     cdf: ['x', 'values', 'sweep']
@@ -95,6 +95,20 @@ function parseData(source) {
       edges.every((value, index) => number(value) && (!index || value > edges[index - 1])),
     'bins requires 2 to 41 increasing edges spanning x');
     spec.edges = edges;
+    if (fields.density) {
+      requireData(fields.density.length === 0, 'density takes no arguments');
+      requireData(spec.values.some(value => value !== null), 'density requires a numeric observation');
+      requireData(edges.slice(1).every((edge, i) => Number.isFinite(1 / (edge - edges[i]))),
+        'bin width exceeds numeric precision');
+      spec.density = true;
+    }
+    if (fields.normal) {
+      const [mean, deviation] = fields.normal;
+      requireData(spec.density && fields.normal.length === 2 && number(mean) && number(deviation) &&
+        deviation > 0 && Number.isFinite(1 / deviation),
+      'normal requires density mode, a numeric mean and positive standard deviation');
+      spec.normal = { mean, deviation };
+    }
   }
   validateChart(spec, rows, fields);
   return spec;
@@ -115,6 +129,10 @@ function validateChart(spec, rows, fields) {
     for (const [x, y] of rows) {
       checkValues([x], spec.x);
       checkValues([y], spec.y);
+    }
+    if (fields.equation) {
+      requireData(fields.equation.length === 0 && fields.fit, 'equation requires a least-squares fit and no arguments');
+      spec.equation = true;
     }
     if (fields.fit) {
       requireData(fields.fit.length === 1 && fields.fit[0] === 'least-squares',
@@ -227,16 +245,39 @@ function histogram(spec, colors) {
     counts[edge < 0 ? counts.length - 1 : edge - 1]++;
   }
   const missing = values.filter(value => value === null).length;
-  return svgPlot(spec, colors, { counts, missing, total: values.length - missing }, plot => {
+  const total = values.length - missing;
+  const heights = spec.density ? counts.map((count, i) => count / total / (edges[i + 1] - edges[i])) : null;
+  const normal = spec.normal && ((x) => Math.exp(-0.5 * ((x - spec.normal.mean) / spec.normal.deviation) ** 2) /
+    Math.sqrt(2 * Math.PI) / spec.normal.deviation);
+  const peak = normal ? normal(Math.max(spec.x.min, Math.min(spec.x.max, spec.normal.mean))) : 0;
+  requireData(!spec.density || ([...heights, peak].every(Number.isFinite) &&
+    Number.isFinite(Math.max(...heights, peak) * 1.05)), 'density exceeds numeric precision');
+  const observations = { counts, missing, total };
+  if (spec.density) observations.densities = heights;
+  if (normal) observations.normal = { ...spec.normal };
+  return svgPlot(spec, colors, observations, plot => {
     const { emit, text, horizontal, vertical, right, top, bottom, primary, ink } = plot;
     const x = horizontal(spec.x, edges.length <= 9 ? edges : undefined);
-    const y = vertical(...countAxis(Math.max(...counts)));
+    const maxDensity = spec.density ? Math.max(...heights, peak) : 0;
+    const y = spec.density ? vertical({ label: 'Density', unit: '', min: 0, max: maxDensity * 1.05 }) :
+      vertical(...countAxis(Math.max(...counts)));
     counts.forEach((count, i) => {
+      const height = spec.density ? heights[i] : count;
       emit('rect', {
-        x: x(edges[i]), y: y(count), width: x(edges[i + 1]) - x(edges[i]),
-        height: bottom - y(count), fill: primary, 'fill-opacity': 0.64, stroke: ink
+        x: x(edges[i]), y: y(height), width: x(edges[i + 1]) - x(edges[i]),
+        height: bottom - y(height), fill: primary, 'fill-opacity': 0.64, stroke: ink
       });
     });
+    if (normal) {
+      const points = Array.from({ length: 201 }, (_, i) => spec.x.min + (spec.x.max - spec.x.min) * i / 200);
+      for (let k = -4; k <= 4; k++) {
+        const value = spec.normal.mean + k * spec.normal.deviation;
+        if (value > spec.x.min && value < spec.x.max) points.push(value);
+      }
+      points.sort((a, b) => a - b);
+      emit('polyline', { points: points.map(value => `${formatNumber(x(value))},${formatNumber(y(normal(value)))}`).join(' '),
+        fill: 'none', stroke: plot.secondary, 'stroke-width': 2, 'aria-label': 'Normal density' });
+    }
     if (missing) text(right, top - 8, `${missing} missing`, { 'text-anchor': 'end' });
   });
 }
@@ -330,6 +371,10 @@ function scatter(spec, colors) {
         line(x(a), y(b), x(a), y(fitY(fit.predict(a))), ink, { 'stroke-dasharray': '3 3' });
       }
       text(plot.left, top - 8, 'Solid: least-squares fit · dashed: residuals', { 'text-anchor': 'start' });
+      if (spec.equation) {
+        const fixed = value => (Math.abs(value) < 0.005 ? 0 : value).toFixed(2);
+        text(right, top + 18, `ŷ = ${fixed(fit.intercept)} ${fit.slope < -0.005 ? '−' : '+'} ${fixed(Math.abs(fit.slope))}x`, { 'text-anchor': 'end' });
+      }
     }
     for (const [a, b] of complete) point(plot, x(a), y(b));
     if (missing) text(right, top - 8, `${missing} incomplete`, { 'text-anchor': 'end' });

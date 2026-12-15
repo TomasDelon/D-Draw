@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('../sdk/node_modules/playwright');
-const sdk=require('../sdk');
+const sdk=require(process.env.DDRAW_SDK||'../sdk');
 const path=require('node:path');
 (async()=>{
  const browser=await chromium.launch();
@@ -11,7 +11,7 @@ const path=require('node:path');
   const tint='style(glass,fill=linear(blue,gold),opacity=.32,width=2,join=round);paint(primary,glass);A=(0,0);B=(3,0);C=drag(1,3);triangle(A,B,C).rounded;move(C,2,2)';
   const once='A=(0,0);B=(4,0);P=slide(A,B,0);segment(A,P);move(P,1);during(P,.25,.75,linear);once();time(4)';
   await page.goto(require('node:url').pathToFileURL(path.resolve('sdk/output/studio/index.html')).href);
-  for(const [input,format] of [['sliceBox(2,2,2,1,1,1,3)','interactive-svg'],[guard,'interactive-svg'],[tint,'interactive-svg'],[once,'animated-svg'],['f(x)=x^2;fn(f(x))','static-svg']]){
+  for(const [input,format] of [['cut(sphere(1),.6).linked.marker(25)','interactive-svg'],['math(.5,.12,"A=[[2,0],[0,1/2]]");plot(x^2,-1,1)','interactive-svg'],['sweep3(.5,2,3);P=(0,1/sqrt(t),0);mark(P);path(cos(u),sin(u)/sqrt(t),0,0,2*pi);field(2*x,2*t*y,-1,1,-1,1,7,7)','animated-svg'],['P=(.45,1.75).hide;note(P,x=a,right);plot(x^2,-1,1)','interactive-svg'],['surface(implicit,x^2+y^2+z^2,1,1.5,0,1)','interactive-svg'],['fn(sinc(x)^2).tangent(0)','interactive-svg'],['sliceBox(2,2,2,1,1,1,3)','interactive-svg'],[guard,'interactive-svg'],[tint,'interactive-svg'],[once,'animated-svg'],['f(x)=x^2;fn(f(x))','static-svg']]){
    const result=await page.evaluate(a=>window.dd.compile(...a),[input,format,'dark']);
    assert.ok(result.svg===sdk.createRevision(input,result.options).artifact,input);
   }

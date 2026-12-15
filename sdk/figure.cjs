@@ -72,7 +72,7 @@ function familyRenderer(drawing,design,poster,previous,priorHandles,previousView
   case 'field3':return require('./field3.cjs').renderer(spec,design.theme,zoom);
   case 'lab':return require('./lab.cjs').renderer(spec,design,previous,priorHandles,!old&&priorCues!==true,priorCues==='science');
   case 'section':return strokeProfile(require('./section.cjs').renderer(spec,design.theme,zoom),drawing.classic?1:design.geometry.strokeScale);
-  case 'equation':return strokeProfile(require('./equation.cjs').renderer(spec,design.theme,zoom,previousView,old),drawing.classic?1:design.geometry.strokeScale);
+  case 'equation':return strokeProfile(require('./equation.cjs').renderer(spec,design.theme,zoom,previousView,old,priorCues==='science'),drawing.classic?1:design.geometry.strokeScale);
   case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom,previous);
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
   case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic);

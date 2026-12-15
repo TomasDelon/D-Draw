@@ -1,0 +1,279 @@
+{
+  "trefoil": [
+    "R=2; r=1; C=curve3((R+r*cos(3*t))*cos(2*t),(R+r*cos(3*t))*sin(2*t),r*sin(3*t),0,2*pi).tube(0.2).view(0,90); show(C)",
+    "R=2; r=0.6; C=curve3((R+r*cos(3*t))*cos(2*t),(R+r*cos(3*t))*sin(2*t),r*sin(3*t),0,2*pi).tube(0.12).view(0,90); show(C)"
+  ],
+  "mobius": [
+    "R=2; w=1; S=surface((R+v*cos(u/2))*cos(u),(R+v*cos(u/2))*sin(u),v*sin(u/2),0,2*pi,-w,w).translucent; E=curve3((R+w*cos(t/2))*cos(t),(R+w*cos(t/2))*sin(t),w*sin(t/2),0,4*pi); show(S,E)",
+    "R=2; w=.65; S=surface((R+v*cos(u/2))*cos(u),(R+v*cos(u/2))*sin(u),v*sin(u/2),0,2*pi,-w,w).translucent; E=curve3((R+w*cos(t/2))*cos(t),(R+w*cos(t/2))*sin(t),w*sin(t/2),0,4*pi); show(S,E)"
+  ],
+  "torus-cycles": [
+    "torus(2,.7).u(.85).v(0)",
+    "torus(3,.45).u(.4).v(0)"
+  ],
+  "torus-knot": [
+    "r=0.7; S=torus(2,r); K=curve3((2+r*cos(3*t))*cos(2*t),(2+r*cos(3*t))*sin(2*t),r*sin(3*t)); show(S,K)",
+    "r=0.45; S=torus(2,r); K=curve3((2+r*cos(3*t))*cos(2*t),(2+r*cos(3*t))*sin(2*t),r*sin(3*t)); show(S,K)"
+  ],
+  "klein": [
+    "surface(1*(2.2+cos(u/2)*sin(v)-sin(u/2)*sin(2*v))*cos(u),1*(2.2+cos(u/2)*sin(v)-sin(u/2)*sin(2*v))*sin(u),1*(sin(u/2)*sin(v)+cos(u/2)*sin(2*v)),0,2*pi,0,2*pi).translucent",
+    "surface(1.3*(2.2+cos(u/2)*sin(v)-sin(u/2)*sin(2*v))*cos(u),1.3*(2.2+cos(u/2)*sin(v)-sin(u/2)*sin(2*v))*sin(u),1.3*(sin(u/2)*sin(v)+cos(u/2)*sin(2*v)),0,2*pi,0,2*pi).translucent"
+  ],
+  "triangulated-sphere": [
+    "r=1; S=sphere(r).mesh(16,8).triangles.wireframe; show(S)",
+    "r=1.4; S=sphere(r).mesh(16,8).triangles.wireframe; show(S)"
+  ],
+  "torus-slice": [
+    "cut(torus(1,.36),.1).linked",
+    "cut(torus(1,.36),-.22).linked"
+  ],
+  "paraboloid": [
+    "k=0.5; L=.38; S=surface(k*(x^2+y^2),-1.6,1.6); f=.7; g=.8; A=point(S,f,0); B=point(S,0,g); C=point(S,-f,-g); N=chord(A,point(f-2*k*f*L,0,k*f^2+L)); M=chord(B,point(0,g-2*k*g*L,k*g^2+L)); O=chord(C,point(-f+2*k*f*L,-g+2*k*g*L,k*(f^2+g^2)+L)); show(S,N,M,O)",
+    "k=1; L=.38; S=surface(k*(x^2+y^2),-1.6,1.6); f=.7; g=.8; A=point(S,f,0); B=point(S,0,g); C=point(S,-f,-g); N=chord(A,point(f-2*k*f*L,0,k*f^2+L)); M=chord(B,point(0,g-2*k*g*L,k*g^2+L)); O=chord(C,point(-f+2*k*f*L,-g+2*k*g*L,k*(f^2+g^2)+L)); show(S,N,M,O)"
+  ],
+  "saddle": [
+    "surface((x^2-y^2)/2,-1.7,1.7)",
+    "surface(x^2-y^2,-1.7,1.7)"
+  ],
+  "sphere-grid": [
+    "sphere(1).u(pi/4).v(.4)",
+    "sphere(1.7).u(pi/4).v(.4)"
+  ],
+  "cone": [
+    "surface(v*cos(u),v*sin(u),v,0,2*pi,0,2)",
+    "surface(.7*v*cos(u),.7*v*sin(u),v,0,2*pi,0,2)"
+  ],
+  "helix": [
+    "p=1; a=-1.25; b=a+5*p/2; C=curve3(cos(t),sin(t),a+p*t/(2*pi),0,5*pi); Z=chord(point(0,0,a-.2),point(0,0,b+.2)); show(C,Z)",
+    "p=2; a=-1.25; b=a+5*p/2; C=curve3(cos(t),sin(t),a+p*t/(2*pi),0,5*pi); Z=chord(point(0,0,a-.2),point(0,0,b+.2)); show(C,Z)"
+  ],
+  "cylindrical-helix": [
+    "r=1; S=surface(r*cos(u),r*sin(u),v,0,2*pi,-1.25,1.25).translucent; C=curve3(r*cos(t),r*sin(t),t/(2*pi)-1.25,0,5*pi); show(S,C)",
+    "r=1.4; S=surface(r*cos(u),r*sin(u),v,0,2*pi,-1.25,1.25).translucent; C=curve3(r*cos(t),r*sin(t),t/(2*pi)-1.25,0,5*pi); show(S,C)"
+  ],
+  "lissajous": [
+    "curve3(sin(3*t+0.4),sin(4*t),sin(5*t+.9)).tube(0.035).view(0,90)",
+    "curve3(sin(3*t+0.8),sin(4*t),sin(5*t+.9)).tube(0.025).view(0,90)"
+  ],
+  "sphere-geodesic": [
+    "r=1; k=0.65; S=sphere(r); G=curve3(r*cos(t),r*sin(t)/sqrt(1+k^2),r*k*sin(t)/sqrt(1+k^2)); P=point(G,2*pi-.6);Q=point(G,.85);show(S,G,P,Q)",
+    "r=2; k=1.3; S=sphere(r); G=curve3(r*cos(t),r*sin(t)/sqrt(1+k^2),r*k*sin(t)/sqrt(1+k^2)); P=point(G,2*pi-.6);Q=point(G,.85);show(S,G,P,Q)"
+  ],
+  "frenet": [
+    "frenet(cos(t),sin(t),.28*t,-pi,pi,.38)",
+    "frenet(cos(t),sin(t),.55*t,-pi,pi,.8)"
+  ],
+  "helicoid": [
+    "cut(helicoid(2,2,1),.28).linked",
+    "cut(helicoid(2,2,1),-.42).linked"
+  ],
+  "tangent-plane": [
+    "tangentPlane((x^2+y^2)/2,-2,2,-2,2,.7,-.3,45,2)",
+    "tangentPlane((x^2+y^2)/2,-2,2,-2,2,-.4,1.1,45,2)"
+  ],
+  "sphere-section": [
+    "cut(sphere(1),.38).radius",
+    "cut(sphere(1),-.6).radius"
+  ],
+  "orthogonal-projection": [
+    "space();H=plane(2,1,2,0);O=(0,0,0);A=(1,-2,0);B=(2,0,-2);P=(1,3,-2);F=foot(P,H);segment(O,A);segment(O,B);segment(P,F);names(A,B,P,F)",
+    "space();H=plane(1,-2,2,0);O=(0,0,0);A=(-2,-1,0);B=(2,0,-1);P=(1,3,-2);F=foot(P,H);segment(O,A);segment(O,B);segment(P,F);names(A,B,P,F)"
+  ],
+  "eigenvectors": [
+    "math(.5,.105,\"A=[[2,0],[0,1/2]]\");linearMap(2,0,0,0.5,.5,-.4).details()",
+    "math(.5,.105,\"A=[[2.3,0],[0,0.4]]\");linearMap(2.3,0,0,0.4,.5,-.4).details()"
+  ],
+  "projection-line": [
+    "A=(0,0)\nB=drag(2,0,1.99,2.01,-1.5,1.5)\nP=(1,3)\nH=foot(P,A,B)\nline(A,B)\nsegment(P,H)\nright(A,H,P)\nnames(A,B,P,H)\ndistance(P,H)\nmove(B,2,1.4)",
+    "A=(0,0)\nB=drag(2,0,1.99,2.01,-1.5,1.5)\nP=(1,3)\nH=foot(P,A,B)\nline(A,B)\nsegment(P,H)\nright(A,H,P)\nnames(A,B,P,H)\ndistance(P,H)\nmove(B,2,-.4)"
+  ],
+  "tangent": [
+    "fn(x^2,-4,4).tangent(1).symbols()",
+    "fn(x^2,-4,4).tangent(0.6).symbols()"
+  ],
+  "taylor": [
+    "param(k,1);plot(k*sin(x),-3.25,3.25);plot(k*(x-x^3/6),-2.9,2.9).dash.tertiary;plot(k*(x-x^3/6+x^5/120),-3.15,3.15).secondary;S=(-2,1.55).hide.primary;C=(-.5,1.55).hide.tertiary;Q=(1,1.55).hide.secondary;note(S,sin,above);note(C,T_3,above);note(Q,T_5,above);axes()",
+    "param(k,0.75);plot(k*sin(x),-3.25,3.25);plot(k*(x-x^3/6),-2.9,2.9).dash.tertiary;plot(k*(x-x^3/6+x^5/120),-3.15,3.15).secondary;S=(-2,1.55).hide.primary;C=(-.5,1.55).hide.tertiary;Q=(1,1.55).hide.secondary;note(S,sin,above);note(C,T_3,above);note(Q,T_5,above);axes()"
+  ],
+  "critical-points": [
+    "derivative(x^3-3*x,-2.08,2.08).extrema().details()",
+    "derivative(x^3-1.9200000000000004*x,-2.08,2.08).extrema().details()"
+  ],
+  "fourier": [
+    "plot(4/pi*(sin(1*x)/1+sin(3*x)/3+sin(5*x)/5),-3.4,3.4);L0=(-3.4,1).hide;R0=(-pi,1).hide;segment(L0,R0).dash.tertiary;L1=(-pi,-1).hide;R1=(0,-1).hide;segment(L1,R1).dash.tertiary;L2=(0,1).hide;R2=(pi,1).hide;segment(L2,R2).dash.tertiary;L3=(pi,-1).hide;R3=(3.4,-1).hide;segment(L3,R3).dash.tertiary;S=(2.7,1).hide;note(S,S_5,above);axes()",
+    "plot(4/pi*(sin(1*x)/1+sin(3*x)/3+sin(5*x)/5+sin(7*x)/7+sin(9*x)/9),-3.4,3.4);L0=(-3.4,1).hide;R0=(-pi,1).hide;segment(L0,R0).dash.tertiary;L1=(-pi,-1).hide;R1=(0,-1).hide;segment(L1,R1).dash.tertiary;L2=(0,1).hide;R2=(pi,1).hide;segment(L2,R2).dash.tertiary;L3=(pi,-1).hide;R3=(3.4,-1).hide;segment(L3,R3).dash.tertiary;S=(2.7,1).hide;note(S,S_9,above);axes()"
+  ],
+  "complex-plane": [
+    "param(u,2);param(v,1.5);O=(0,0).hide;Z=(u,v);A=(u,0).hide;B=(0,v).hide;R=vector(O,Z);segment(A,Z).dash;segment(B,Z).dash;plot(.55*cos(t),.55*sin(t),0,atan(v/u)).tertiary;T=(.65,.12).hide;note(T,θ,right);symbol(R,r,above);symbol(Z,z,right);note(A,a,below);note(B,b,left);axes()",
+    "param(u,1);param(v,2);O=(0,0).hide;Z=(u,v);A=(u,0).hide;B=(0,v).hide;R=vector(O,Z);segment(A,Z).dash;segment(B,Z).dash;plot(.55*cos(t),.55*sin(t),0,atan(v/u)).tertiary;T=(.65,.12).hide;note(T,θ,right);symbol(R,r,above);symbol(Z,z,right);note(A,a,below);note(B,b,left);axes()"
+  ],
+  "complex-square": [
+    "complexMap(square,1,.45,1,pi,principal).details()",
+    "complexMap(square,1.3,.8,1,pi,principal).details()"
+  ],
+  "roots-unity": [
+    "O=(0,0).hide;Z0=(1,0);Z1=vertex(O,Z0,6,1);Z2=vertex(O,Z0,6,2);Z3=vertex(O,Z0,6,3);Z4=vertex(O,Z0,6,4);Z5=vertex(O,Z0,6,5);circle(O,1).muted;polygon(Z0,Z1,Z2,Z3,Z4,Z5);symbol(Z0,z_0);symbol(Z1,z_1);symbol(Z2,z_2);symbol(Z3,z_3);symbol(Z4,z_4);symbol(Z5,z_5);axes()",
+    "O=(0,0).hide;Z0=(1,0);Z1=vertex(O,Z0,9,1);Z2=vertex(O,Z0,9,2);Z3=vertex(O,Z0,9,3);Z4=vertex(O,Z0,9,4);Z5=vertex(O,Z0,9,5);Z6=vertex(O,Z0,9,6);Z7=vertex(O,Z0,9,7);Z8=vertex(O,Z0,9,8);circle(O,1).muted;polygon(Z0,Z1,Z2,Z3,Z4,Z5,Z6,Z7,Z8);symbol(Z0,z_0);symbol(Z1,z_1);symbol(Z2,z_2);symbol(Z3,z_3);symbol(Z4,z_4);symbol(Z5,z_5);symbol(Z6,z_6);symbol(Z7,z_7);symbol(Z8,z_8);axes()"
+  ],
+  "slope-field": [
+    "slopes(x-y,-3,3,-2.4,2.4,13,9);plot(x-1+0.25*exp(-x),-2.9999999999999893,3).primary;plot(x-1+1*exp(-x),-1.671814274201651,3).tertiary;plot(x-1+2*exp(-x),-0.7996864531751413,3).secondary;axes()",
+    "slopes(x-y,-3,3,-2.4,2.4,13,9);plot(x-1+0.5*exp(-x),-2.511461125711257,3).primary;plot(x-1+1.2*exp(-x),-1.4461671639012472,3).tertiary;plot(x-1+2.1*exp(-x),-0.736622142580508,3).secondary;axes()"
+  ],
+  "phase-portrait": [
+    "field(y,-x,-4,4,-2,2,9,5);O=(0,0);circle(O,0.9);circle(O,1.6);circle(O,2.3);E=(2.5,1.5).hide;note(E,E);axes()",
+    "field(y,-x,-4,4,-2,2,9,5);O=(0,0);circle(O,0.7200000000000001);circle(O,1.2800000000000002);circle(O,1.8399999999999999);E=(2.5,1.5).hide;note(E,E);axes()"
+  ],
+  "newton": [
+    "param(k,2);f(x)=x^2-2;plot(f(x),0,2.58);plot(f(k)+2*k*(x-k),1.05,2.65).tertiary;P=(k,f(k));A=(k,0).hide;B=(k-f(k)/(2*k),0).tertiary;C=(sqrt(2),0).hide;segment(P,A).dash;note(A,x_0,below);symbol(B,x_1,below);note(C,√2,left);axes()",
+    "param(k,1.8);f(x)=x^2-2;plot(f(x),0,2.58);plot(f(k)+2*k*(x-k),1.05,2.65).tertiary;P=(k,f(k));A=(k,0).hide;B=(k-f(k)/(2*k),0).tertiary;C=(sqrt(2),0).hide;segment(P,A).dash;note(A,x_0,below);symbol(B,x_1,below);note(C,√2,left);axes()"
+  ],
+  "normal-area": [
+    "gaussian(0,1,1).details()",
+    "gaussian(0,1,2).details()"
+  ],
+  "probability-tree": [
+    "math(0.5,0.05,\"P(A∩B)=P(A)P(B|A)\");graph();layer(R);layer(A,C);layer(B,D,E,F);node(R,\"start\");node(A,\"A\");node(C,\"Aᶜ\");node(B,\"B  0.42\",secondary);node(D,\"Bᶜ  0.18\");node(E,\"B  0.08\");node(F,\"Bᶜ  0.32\");R--A(\"0.6\",secondary);R--C(\"0.4\");A--B(\"0.7\",secondary);A--D(\"0.3\");C--E(\"0.2\");C--F(\"0.8\")",
+    "math(0.5,0.05,\"P(A∩B)=P(A)P(B|A)\");graph();layer(R);layer(A,C);layer(B,D,E,F);node(R,\"start\");node(A,\"A\");node(C,\"Aᶜ\");node(B,\"B  0.35\",secondary);node(D,\"Bᶜ  0.15\");node(E,\"B  0.10\");node(F,\"Bᶜ  0.40\");R--A(\"0.5\",secondary);R--C(\"0.5\");A--B(\"0.7\",secondary);A--D(\"0.3\");C--E(\"0.2\");C--F(\"0.8\")"
+  ],
+  "regression": [
+    "data();scatter();x(\"x\",\"\",0,6);y(\"y\",\"\",0,6);fit(\"least-squares\");equation();row(0.3,1.1);row(0.8,1.6);row(1.3,1.4);row(1.8,2.4);row(2.3,2);row(2.8,3.1);row(3.3,2.9);row(3.8,3.8);row(4.3,3.4);row(4.8,4.3);row(5.3,4)",
+    "data();scatter();x(\"x\",\"\",0,6);y(\"y\",\"\",0,6);fit(\"least-squares\");equation();row(0.3,1.6);row(0.8,2.1);row(1.3,1.9);row(1.8,2.9);row(2.3,2.5);row(2.8,3.6);row(3.3,3.4);row(3.8,4.3);row(4.3,3.9);row(4.8,4.8);row(5.3,4.5)"
+  ],
+  "histogram": [
+    "data();histogram();x(\"x\",\"\",-3,3);bins(-3,-2.4,-1.8,-1.2,-0.6,0,0.6,1.2,1.8,2.4,3);density();normal(0,1);values(-2.6,-2.1,-1.8,-1.5,-1.4,-1.2,-1.1,-0.9,-0.9,-0.8,-0.7,-0.6,-0.5,-0.4,-0.3,-0.25,-0.2,-0.12,0,0.05,0.1,0.15,0.22,0.3,0.38,0.45,0.5,0.56,0.64,0.78,0.85,0.98,1.1,1.25,1.4,1.62,1.9,2.3,2.55)",
+    "data();histogram();x(\"x\",\"\",-3,3);bins(-3,-2.4,-1.8,-1.2,-0.6,0,0.6,1.2,1.8,2.4,3);density();normal(0,1);values(-2.5,-2,-1.7,-1.4,-1.2999999999999998,-1.0999999999999999,-1,-0.8,-0.8,-0.7000000000000001,-0.6,-0.5,-0.4,-0.30000000000000004,-0.19999999999999998,-0.15,-0.1,-0.01999999999999999,0.1,0.15000000000000002,0.2,0.25,0.32,0.4,0.48,0.55,0.6,0.66,0.74,0.88,0.95,1.08,1.2000000000000002,1.35,1.5,1.7200000000000002,2,2.4,2.65)"
+  ],
+  "shortest-path": [
+    "math(0.5,0.05,\"d(A,D) = min_{p:A→D} Σ_{e∈p}w(e) = 5\");graph();layer(A);layer(B,C);layer(D);node(A,\"A\");node(B,\"B\");node(C,\"C\");node(D,\"D\");A--B(\"2\",secondary);A--C(\"4\");B--D(\"3\",secondary);C--D(\"2\");B--C(\"3\")",
+    "math(0.5,0.05,\"d(A,D) = min_{p:A→D} Σ_{e∈p}w(e) = 4\");graph();layer(A);layer(B,C);layer(D);node(A,\"A\");node(B,\"B\");node(C,\"C\");node(D,\"D\");A--B(\"1\",secondary);A--C(\"4\");B--D(\"3\",secondary);C--D(\"2\");B--C(\"3\")"
+  ],
+  "euler": [
+    "graph();layer(A,D,B,E,C,F);node(A,\"a\");node(D,\"1\");node(B,\"b\");node(E,\"2\");node(C,\"c\");node(F,\"3\");layout(circle)\nselected(A,B,C);A--D;A--E;A--F;B--D;B--E;B--F;C--D;C--E;C--F",
+    "graph();layer(A,D,B,E,C,F);node(A,\"u1\");node(D,\"v1\");node(B,\"u2\");node(E,\"v2\");node(C,\"u3\");node(F,\"v3\");layout(circle)\nselected(A,B,C);A--D;A--E;A--F;B--D;B--E;B--F;C--D;C--E;C--F"
+  ],
+  "automaton": [
+    "math(0.5,0.045,\"L={w∈{0,1}*:|w|_1≡0 (mod 2)}\");graph();layer(E);layer(O);node(E,\"q₀\");node(O,\"q₁\");initial(E)\nfinal(E);E->E(\"0\");O->O(\"0\");E->O(\"1\",secondary);O->E(\"1\",secondary)",
+    "math(0.5,0.045,\"L={w∈{0,1}*:|w|_1≡0 (mod 2)}\");graph();layer(E);layer(O);node(E,\"even\");node(O,\"odd\");initial(E)\nfinal(E);E->E(\"0\");O->O(\"0\");E->O(\"1\",secondary);O->E(\"1\",secondary)"
+  ],
+  "pascal": [
+    "math(.5,.065,\"C(n,k)=C(n−1,k−1)+C(n−1,k)\");P0_0=(0,0);symbol(P0_0,1,above);P1_0=(-0.5,-1);symbol(P1_0,1,above);segment(P0_0,P1_0).muted;P1_1=(0.5,-1);symbol(P1_1,1,above);segment(P0_0,P1_1).muted;P2_0=(-1,-2);symbol(P2_0,1,above);segment(P1_0,P2_0).muted;P2_1=(0,-2);symbol(P2_1,2,above);segment(P1_0,P2_1).muted;segment(P1_1,P2_1).muted;P2_2=(1,-2);symbol(P2_2,1,above);segment(P1_1,P2_2).muted;P3_0=(-1.5,-3);symbol(P3_0,1,above);segment(P2_0,P3_0).muted;P3_1=(-0.5,-3);symbol(P3_1,3,above);segment(P2_0,P3_1).muted;segment(P2_1,P3_1).muted;P3_2=(0.5,-3);symbol(P3_2,3,above);segment(P2_1,P3_2).muted;segment(P2_2,P3_2).muted;P3_3=(1.5,-3);symbol(P3_3,1,above);segment(P2_2,P3_3).muted;P4_0=(-2,-4);symbol(P4_0,1,above);segment(P3_0,P4_0).muted;P4_1=(-1,-4);symbol(P4_1,4,above);segment(P3_0,P4_1).muted;segment(P3_1,P4_1).muted;P4_2=(0,-4);symbol(P4_2,6,above);segment(P3_1,P4_2).muted;segment(P3_2,P4_2).muted;P4_3=(1,-4);symbol(P4_3,4,above);segment(P3_2,P4_3).muted;segment(P3_3,P4_3).muted;P4_4=(2,-4);symbol(P4_4,1,above);segment(P3_3,P4_4).muted;P5_0=(-2.5,-5);symbol(P5_0,1,above);segment(P4_0,P5_0).muted;P5_1=(-1.5,-5);symbol(P5_1,5,above);segment(P4_0,P5_1).muted;segment(P4_1,P5_1).muted;P5_2=(-0.5,-5);symbol(P5_2,10,above);segment(P4_1,P5_2).muted;segment(P4_2,P5_2).muted;P5_3=(0.5,-5);symbol(P5_3,10,above);segment(P4_2,P5_3).muted;segment(P4_3,P5_3).muted;P5_4=(1.5,-5);symbol(P5_4,5,above);segment(P4_3,P5_4).muted;segment(P4_4,P5_4).muted;P5_5=(2.5,-5);symbol(P5_5,1,above);segment(P4_4,P5_5).muted",
+    "math(.5,.065,\"C(n,k)=C(n−1,k−1)+C(n−1,k)\");P0_0=(0,0);symbol(P0_0,1,above);P1_0=(-0.5,-1);symbol(P1_0,1,above);segment(P0_0,P1_0).muted;P1_1=(0.5,-1);symbol(P1_1,1,above);segment(P0_0,P1_1).muted;P2_0=(-1,-2);symbol(P2_0,1,above);segment(P1_0,P2_0).muted;P2_1=(0,-2);symbol(P2_1,2,above);segment(P1_0,P2_1).muted;segment(P1_1,P2_1).muted;P2_2=(1,-2);symbol(P2_2,1,above);segment(P1_1,P2_2).muted;P3_0=(-1.5,-3);symbol(P3_0,1,above);segment(P2_0,P3_0).muted;P3_1=(-0.5,-3);symbol(P3_1,3,above);segment(P2_0,P3_1).muted;segment(P2_1,P3_1).muted;P3_2=(0.5,-3);symbol(P3_2,3,above);segment(P2_1,P3_2).muted;segment(P2_2,P3_2).muted;P3_3=(1.5,-3);symbol(P3_3,1,above);segment(P2_2,P3_3).muted;P4_0=(-2,-4);symbol(P4_0,1,above);segment(P3_0,P4_0).muted;P4_1=(-1,-4);symbol(P4_1,4,above);segment(P3_0,P4_1).muted;segment(P3_1,P4_1).muted;P4_2=(0,-4);symbol(P4_2,6,above);segment(P3_1,P4_2).muted;segment(P3_2,P4_2).muted;P4_3=(1,-4);symbol(P4_3,4,above);segment(P3_2,P4_3).muted;segment(P3_3,P4_3).muted;P4_4=(2,-4);symbol(P4_4,1,above);segment(P3_3,P4_4).muted"
+  ],
+  "sierpinski": [
+    "math(.5,.07,\"dim_H S={log 3}/{log 2}\");A=(0,2).hide;B=(-1,0).hide;C=(1,0).hide;copies(5,.5,A,B,C).fill.secondary",
+    "math(.5,.07,\"dim_H S={log 3}/{log 2}\");A=(0,2).hide;B=(-1,0).hide;C=(1,0).hide;copies(4,.5,A,B,C).fill.secondary"
+  ],
+  "normal": [
+    "math(.77,.12,\"φ(x)={1}/{√(2π)}e^{−{x^2}/{2}}\");gaussian(0,1).ticks().details()",
+    "math(.77,.12,\"φ(x)={1}/{2√(2π)}e^{−{x^2}/{8}}\");gaussian(0,2).ticks().details()"
+  ],
+  "ball": [
+    "math(.5,.065,\"B(x,r)=⦃y ∈ ℝ^2 ∣ ‖y−x‖_2 < r⦄\");math(.5,.94,\"‖y−x‖_2 < r < ‖z−x‖_2\");O=(0,0);Y=(0.4,0.45);Z=(1.4,0);R=(1,0);circle(O,1).dash.fill;D=segment(O,R);segment(O,Y).dash;symbol(D,r);symbol(O,x);symbol(Y,y);symbol(Z,z)",
+    "math(.5,.065,\"B(x,r)=⦃y ∈ ℝ^2 ∣ ‖y−x‖_2 < r⦄\");math(.5,.94,\"‖y−x‖_2 < r < ‖z−x‖_2\");O=(0,0);Y=(0.5599999999999999,0.63);Z=(1.9599999999999997,0);R=(1.4,0);circle(O,1.4).dash.fill;D=segment(O,R);segment(O,Y).dash;symbol(D,r);symbol(O,x);symbol(Y,y);symbol(Z,z)"
+  ],
+  "integral": [
+    "math(.25,.095,\"∫_0^b x^2 dx = {b^3}/3\");region(between,x^2,0,0,1,0,1.5,2,1.25).details()",
+    "math(.25,.095,\"∫_0^b x^2 dx = {b^3}/3\");region(between,x^2,0,0,0.7,0,1.5,2,1.25).details()"
+  ],
+  "matrix": [
+    "math(.5,.105,\"A=[[1,1],[0,1]]\");linearMap(1,1,0,1,.5,-.4).details()",
+    "math(.5,.105,\"A=[[1.3,1],[0,0.9]]\");linearMap(1.3,1,0,0.9,.5,-.4).details()"
+  ],
+  "probability": [
+    "math(.5,.075,\"P(A|B)={P(A∩B)}/{P(B)}\");math(.5,.935,\"P(B)>0\");math(.5,.62,\"A∩B\");L=(-2.65,-1.2).hide;R=(2.65,-1.2).hide;T=(2.65,1.2).hide;U=(-2.65,1.2).hide;polygon(L,R,T,U).muted;W=(2.35,.9).hide;note(W,Ω,left);A=(-0.7857142857142857,0).hide;B=(0.7857142857142857,0).hide;circle(A,1).fill;circle(B,1).fill.secondary;note(A,A,left);note(B,B,right)",
+    "math(.5,.075,\"P(A|B)={P(A∩B)}/{P(B)}\");math(.5,.935,\"P(B)>0\");math(.5,.62,\"A∩B\");L=(-2.65,-1.2).hide;R=(2.65,-1.2).hide;T=(2.65,1.2).hide;U=(-2.65,1.2).hide;polygon(L,R,T,U).muted;W=(2.35,.9).hide;note(W,Ω,left);A=(-0.5,0).hide;B=(0.5,0).hide;circle(A,1).fill;circle(B,1).fill.secondary;note(A,A,left);note(B,B,right)"
+  ],
+  "recursion": [
+    "math(0.5,0.045,\"s(T)=1+s(T_1)+s(T_2)\");math(0.34,0.165,\"T\");math(0.085,0.5,\"T_1\");math(0.75,0.5,\"T_2\");math(0.5,0.955,\"1+1+3=5\");graph();layer(R);layer(L,S);layer(X,Y);node(R,\"5\");node(L,\"1\");node(S,\"3\");node(X,\"1\");node(Y,\"1\");layout(tree);R--L;R--S;S--X;S--Y",
+    "math(0.5,0.045,\"s(T)=1+s(T_1)+s(T_2)\");math(0.34,0.165,\"T\");math(0.085,0.5,\"T_1\");math(0.75,0.5,\"T_2\");math(0.5,0.955,\"1+1+3=5\");graph();layer(R);layer(L,S);layer(X,Y);node(R,\"5\");node(L,\"1\");node(S,\"3\");node(X,\"leaf\");node(Y,\"1\");layout(tree);R--L;R--S;S--X;S--Y"
+  ],
+  "cassini": [
+    "implicit(((x-1)^2+y^2)*((x+1)^2+y^2),.75,2,1.25,pin(-1,0,F₁),pin(1,0,F₂)).details()",
+    "implicit(((x-1)^2+y^2)*((x+1)^2+y^2),1.25,2,.75,pin(-1,0,F₁),pin(1,0,F₂)).details()",
+    "plot(sqrt(2)*cos(t)/(1+sin(t)^2),sqrt(2)*cos(t)*sin(t)/(1+sin(t)^2),0,2*pi);A=(-1,0);B=(1,0);symbol(A,F_1);symbol(B,F_2)"
+  ],
+  "gradient": [
+    "sweep3(2,3,4);P=(0,1/sqrt(t),0);mark(P);field(2*x,2*t*y,-2,2,-1.3,1.3,13,9);path(sqrt(0.35)*cos(u),sqrt(0.35/t)*sin(u),0,0,2*pi);path(sqrt(1)*cos(u),sqrt(1/t)*sin(u),0,0,2*pi);path(sqrt(2)*cos(u),sqrt(2/t)*sin(u),0,0,2*pi);path(sqrt(3.5)*cos(u),sqrt(3.5/t)*sin(u),0,0,2*pi)",
+    "sweep3(1,3,4);P=(0,1/sqrt(t),0);mark(P);field(2*x,2*t*y,-2,2,-1.3,1.3,13,9);path(sqrt(0.35)*cos(u),sqrt(0.35/t)*sin(u),0,0,2*pi);path(sqrt(1)*cos(u),sqrt(1/t)*sin(u),0,0,2*pi);path(sqrt(2)*cos(u),sqrt(2/t)*sin(u),0,0,2*pi);path(sqrt(3.5)*cos(u),sqrt(3.5/t)*sin(u),0,0,2*pi)"
+  ],
+  "damped-flow": [
+    "sweep3(0.18,.65,4);A=(1.45,0,0);B=(-.65,.75,0);mark(A);mark(B);field(y,-x-2*t*y,-2,2,-1.4,1.4,14,10);path(exp(-t*u)*(1.45*cos(sqrt(1-t^2)*u)+(0+t*1.45)*sin(sqrt(1-t^2)*u)/sqrt(1-t^2)),exp(-t*u)*(0*cos(sqrt(1-t^2)*u)-(1.45+t*0)*sin(sqrt(1-t^2)*u)/sqrt(1-t^2)),0,0,13);path(exp(-t*u)*(-0.65*cos(sqrt(1-t^2)*u)+(0.75+t*-0.65)*sin(sqrt(1-t^2)*u)/sqrt(1-t^2)),exp(-t*u)*(0.75*cos(sqrt(1-t^2)*u)-(-0.65+t*0.75)*sin(sqrt(1-t^2)*u)/sqrt(1-t^2)),0,0,13)",
+    "sweep3(0.27,.65,4);A=(1.45,0,0);B=(-.65,.75,0);mark(A);mark(B);field(y,-x-2*t*y,-2,2,-1.4,1.4,14,10);path(exp(-t*u)*(1.45*cos(sqrt(1-t^2)*u)+(0+t*1.45)*sin(sqrt(1-t^2)*u)/sqrt(1-t^2)),exp(-t*u)*(0*cos(sqrt(1-t^2)*u)-(1.45+t*0)*sin(sqrt(1-t^2)*u)/sqrt(1-t^2)),0,0,13);path(exp(-t*u)*(-0.65*cos(sqrt(1-t^2)*u)+(0.75+t*-0.65)*sin(sqrt(1-t^2)*u)/sqrt(1-t^2)),exp(-t*u)*(0.75*cos(sqrt(1-t^2)*u)-(-0.65+t*0.75)*sin(sqrt(1-t^2)*u)/sqrt(1-t^2)),0,0,13)"
+  ],
+  "inequality-region": [
+    "sweep3(0.38,.6,4);B=(sqrt((2*t-1+sqrt(5-4*t))/2),0,0);P=(0,-t,0);mark(P);band(u^2-t,sqrt(1-u^2),-B.x,B.x);path(cos(u),sin(u),0,0,2*pi);path(u,u^2-t,0,-1.35,1.35)",
+    "sweep3(0.8,.6,4);B=(sqrt((2*t-1+sqrt(5-4*t))/2),0,0);P=(0,-t,0);mark(P);band(u^2-t,sqrt(1-u^2),-B.x,B.x);path(cos(u),sin(u),0,0,2*pi);path(u,u^2-t,0,-1.35,1.35)"
+  ],
+  "rose": [
+    "polar(cos(3*t)).symbols()",
+    "polar(cos(4*t)).symbols()"
+  ],
+  "sphere-slice": [
+    "cut(sphere(1),0.4356824462767121).linked.marker(45.83662361046586)",
+    "cut(sphere(1),-0.5048461045998576).linked.marker(80.21409131831524)"
+  ],
+  "studio-lens": [
+    "region(lens,1,0,2.5,intersections)",
+    "region(lens,1.2,0,3,intersections)"
+  ],
+  "derivative": [
+    "derivative((x^3-3*x)/2,-2.2,2.2).details()",
+    "derivative((x^3-3*x)/3,-2.2,2.2).details()"
+  ],
+  "asymptote": [
+    "sweep3(0.45,-1.25,4);A=(t,-2.3,0);B=(t,2.3,0);P=(t,1.75,0);guide(A,B);mark(P);tag(P,x=a);path(u,1/(u-t),0,-3.2,t-1/2.3);path(u,1/(u-t),0,t+1/2.3,3.2).details()",
+    "sweep3(-0.5,-1.25,4);A=(t,-2.3,0);B=(t,2.3,0);P=(t,1.75,0);guide(A,B);mark(P);tag(P,x=a);path(u,1/(u-t),0,-3.2,t-1/2.3);path(u,1/(u-t),0,t+1/2.3,3.2).details()"
+  ],
+  "triangle": [
+    "A=(0,0)\nX=(1,0).hide\nY=(0,1).hide\nBase=drag(3.4,0,2,5,-.05,.05)\nHeight=drag(0,2.15,-.05,.05,1,3)\nB=foot(Base,A,X)\nV=foot(Height,A,Y).hide\nC=sum(B,V)\ntriangle(A,B,C)\nright(A,B,C)\nnames(A,B,C)\ndistance(A,B)\ndistance(B,C)\ndistance(A,C)\nangle(A,B,C)\narea(A,B,C)\nmove(Base,4.6,0)\nmove(Height,0,1.3)\nlock()\n\nD=shift(A,0,-.55).hide\nE=shift(B,0,-.55).hide\nF=mid(D,E).hide\nvector(F,D).muted\nvector(F,E).muted\nsegment(shift(A,0,-.42),shift(A,0,-.68)).muted\nsegment(shift(B,0,-.42),shift(B,0,-.68)).muted\nJ=shift(B,.34,0).hide\nK=shift(C,.34,0).hide\nL=mid(J,K).hide\nM=shift(L,.14,0).hide\nN=shift(J,-.1,0).hide\nQ=shift(K,-.1,0).hide\nS=shift(J,0,.1).hide\nT=shift(K,0,-.1).hide\nU=shift(L,0,-.1).hide\nW=shift(L,0,.1).hide\npath(N,S,U,M,W,T,Q).muted",
+    "A=(0,0)\nX=(1,0).hide\nY=(0,1).hide\nBase=drag(3.4,0,2,5,-.05,.05)\nHeight=drag(0,2.15,-.05,.05,1,3)\nB=foot(Base,A,X)\nV=foot(Height,A,Y).hide\nC=sum(B,V)\ntriangle(A,B,C)\nright(A,B,C)\nnames(A,B,C)\ndistance(A,B)\ndistance(B,C)\ndistance(A,C)\nangle(A,B,C)\narea(A,B,C)\nmove(Base,2.2,0)\nmove(Height,0,2.8)\nlock()\n\nD=shift(A,0,-.55).hide\nE=shift(B,0,-.55).hide\nF=mid(D,E).hide\nvector(F,D).muted\nvector(F,E).muted\nsegment(shift(A,0,-.42),shift(A,0,-.68)).muted\nsegment(shift(B,0,-.42),shift(B,0,-.68)).muted\nJ=shift(B,.34,0).hide\nK=shift(C,.34,0).hide\nL=mid(J,K).hide\nM=shift(L,.14,0).hide\nN=shift(J,-.1,0).hide\nQ=shift(K,-.1,0).hide\nS=shift(J,0,.1).hide\nT=shift(K,0,-.1).hide\nU=shift(L,0,-.1).hide\nW=shift(L,0,.1).hide\npath(N,S,U,M,W,T,Q).muted"
+  ],
+  "parity": [
+    "graph();layer(E);layer(O);node(E,\"E\");node(O,\"O\");initial(E)\nfinal(E)\nselected(E);E->E(\"0\");O->O(\"0\");E->O(\"1\",secondary);O->E(\"1\",secondary)",
+    "graph();layer(E);layer(O);node(E,\"even\");node(O,\"odd\");initial(E)\nfinal(E)\nselected(E);E->E(\"0\");O->O(\"0\");E->O(\"1\",secondary);O->E(\"1\",secondary)"
+  ],
+  "parse-tree": [
+    "graph();layer(R);layer(S,Z);layer(X,Y);node(R,\"×\");node(S,\"+\");node(Z,\"z\");node(X,\"x\");node(Y,\"y\");layout(tree);R--S;R--Z;S--X;S--Y",
+    "graph();layer(R);layer(S,Z);layer(X,Y);node(R,\"×\");node(S,\"+\");node(Z,\"w\");node(X,\"x\");node(Y,\"y\");layout(tree);R--S;R--Z;S--X;S--Y"
+  ],
+  "catenoid": [
+    "surface(cosh(v)*cos(u),cosh(v)*sin(u),v,0,2*pi,-1.2,1.2).v(0)",
+    "surface(1.3*cosh(v/1.3)*cos(u),1.3*cosh(v/1.3)*sin(u),v,0,2*pi,-1.2,1.2).v(0)"
+  ],
+  "hyperboloid": [
+    "r=1; S=surface(r*cosh(v)*cos(u),r*cosh(v)*sin(u),r*sinh(v),0,2*pi,-1.1,1.1).translucent; A=curve3(r,r*t,r*t,-1.3,1.3); B=curve3(r,-r*t,r*t,-1.3,1.3); show(S,A,B)",
+    "r=1.4; S=surface(r*cosh(v)*cos(u),r*cosh(v)*sin(u),r*sinh(v),0,2*pi,-1.1,1.1).translucent; A=curve3(r,r*t,r*t,-1.3,1.3); B=curve3(r,-r*t,r*t,-1.3,1.3); show(S,A,B)"
+  ],
+  "monkey-saddle": [
+    "surface(1*(x^3-3*x*y^2),-1.6,1.6)",
+    "surface(0.6*(x^3-3*x*y^2),-1.6,1.6)"
+  ],
+  "viviani": [
+    "curve3(1*(1+cos(t))/2,1*sin(t)/2,1*sin(t/2),0,4*pi)",
+    "curve3(1.4*(1+cos(t))/2,1.4*sin(t)/2,1.4*sin(t/2),0,4*pi)"
+  ],
+  "spherical-spiral": [
+    "curve3(sin(t)*cos(10*t),sin(t)*sin(10*t),cos(t),0,pi)",
+    "curve3(sin(t)*cos(6*t),sin(t)*sin(6*t),cos(t),0,pi)"
+  ],
+  "cone-spiral": [
+    "curve3(t*cos(8*pi*t),t*sin(8*pi*t),t,0,1)",
+    "curve3(t*cos(6*pi*t),t*sin(6*pi*t),t,0,1)"
+  ],
+  "diffraction": [
+    "fn(sinc(x)^2,-10,10).tangent(3.141592653589793)",
+    "fn(sinc(x)^2,-10,10).tangent(6.283185307179586)"
+  ],
+  "cycloid": [
+    "locus(cycloid,1,2)",
+    "locus(cycloid,0.7,2)"
+  ],
+  "beats": [
+    "oscillation(cos(1*t/2),7*t/2,15)",
+    "oscillation(cos(2*t/2),8*t/2,15)"
+  ],
+  "damped-wave": [
+    "oscillation(exp(-t/6),3*t,15)",
+    "oscillation(exp(-t/4),3*t,15)"
+  ]
+}

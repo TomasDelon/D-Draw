@@ -25,6 +25,7 @@ module.exports=function tools(theme,palette={},scale=1,font=1,annotations="detai
    else if(index>=0)a=v=>v[index];
    else if(t==='pi'||t==='e')a=()=>t==='pi'?Math.PI:Math.E;
    else if(Number.isFinite(Number(t))){a=()=>+t;a.constant=+t}
+   else if(t==='sinc'){if(ts[i++]!=='(')throw TypeError('Expected ( after sinc');const inner=read();if(ts[i++]!==')')throw TypeError('Missing )');a=v=>{const x=inner(v);return x===0?1:Math.sin(x)/x}}
    else if(t==='('||['sin','cos','tan','asin','acos','atan','sinh','cosh','exp','log','sqrt','abs'].includes(t)){
     if(t!=='('&&ts[i++]!=='(')throw TypeError('Expected ( after '+t);
     const inner=read();

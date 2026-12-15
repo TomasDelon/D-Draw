@@ -94,7 +94,8 @@ function install({spec,theme,initial,allowZoom},sectionView,spatial,stable,solve
 module.exports=(options,...fns)=>{
  const hint='Drag the plane or use Up and Down. Shift-drag to orbit. Home resets.'+
   (options.spec.inverse?' Drag the planar rim to change radius. Choose a side of the equator first.':'');
- const runtime=options.spec.detail?String(install).replace(' const state={...initial};',s=>s+'('+require('./section-detail.cjs').controls+')(root,state,initial,schedule,allowZoom);'):install;
+ let runtime=options.spec.detail?String(install).replace(' const state={...initial};',s=>s+'('+require('./section-detail.cjs').controls+')(root,state,initial,schedule,allowZoom);'):install;
+ if(options.spec.bearing!==undefined)runtime=String(runtime).replace(' function paint(){',s=>' ('+require('./section-marker.cjs').controls+')(root,state,initial,schedule,view,point);'+s);
  const program=';('+runtime+')('+JSON.stringify(options)+','+fns.join(',')+');';
  return '<desc>'+hint+'</desc><script><![CDATA['+program.replaceAll(']]>',']]]]><![CDATA[>')+']]></script>';
 };

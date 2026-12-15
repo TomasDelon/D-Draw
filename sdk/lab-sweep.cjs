@@ -1,5 +1,5 @@
 // One bounded scalar drives all coordinates, traces and angle measurements.
-module.exports=function sweep(source,api){
+module.exports=function sweep(source,api,layer){
  const statements=source.split(/[;\n]/).map(s=>s.trim()).filter(Boolean);
  const header=/^sweep3\((.*)\)$/.exec(statements.shift());
  if(!header)throw TypeError('Expected sweep3(start,end,seconds)');
@@ -7,6 +7,7 @@ module.exports=function sweep(source,api){
  const [lo,hi,seconds]=bounds;
  if(bounds.length!==3||!bounds.every(Number.isFinite)||lo===hi||!Number.isInteger(seconds)||seconds<1||seconds>30)
   throw RangeError('Use distinct finite bounds and 1 to 30 whole seconds');
+ const layers=[];
  const functions=new Map(),shapes=[],watch=[],pauses=[];
  let reveal=0,readout;
  // Expand named components once. The arithmetic parser still owns validation,
@@ -24,6 +25,12 @@ module.exports=function sweep(source,api){
  }
 
  for(const raw of statements){
+  const family=/^(field|path|band)\((.*)\)$/.exec(raw);
+  if(family){
+   if(layers.length>=6)throw RangeError('Use at most six sweep layers');
+   layers.push({kind:family[1],sample:layer(family[1],api.args(family[2]).map(coordinate),api),reveal});
+   continue;
+  }
   const stage=/^(pause|reveal|read)\((.*)\)$/.exec(raw);
   if(stage){
    const fields=api.args(stage[2]);
@@ -51,14 +58,20 @@ module.exports=function sweep(source,api){
    functions.set(point[1],coords.map(s=>api.expr(s,['t'],watch)));
    continue;
   }
-  const op=/^(segment|vector|mark|face|trace|angle|heading)\((.*)\)$/.exec(raw);
+  const tag=/^tag\(([A-Z]\w*),([A-Za-z](?:=[A-Za-z])?)\)$/.exec(raw);
+  if(tag){
+   if(!functions.has(tag[1]))throw TypeError('Expected an earlier point for a tag');
+   shapes.push({kind:'tag',names:[tag[1]],reveal,text:tag[2]});
+   continue;
+  }
+  const op=/^(segment|guide|vector|mark|face|trace|angle|heading)\((.*)\)$/.exec(raw);
   if(!op)throw TypeError('Unknown sweep statement '+raw);
   const names=api.args(op[2]),kind=op[1];
-  if(names.some(k=>!functions.has(k))||(kind==='face'?names.length<3||names.length>8:names.length!==({heading:2,vector:2,segment:2,angle:3,trace:1,mark:1})[kind]))
+  if(names.some(k=>!functions.has(k))||(kind==='face'?names.length<3||names.length>8:names.length!==({heading:2,vector:2,guide:2,segment:2,angle:3,trace:1,mark:1})[kind]))
    throw TypeError('Check point references in '+raw);
   shapes.push({kind,names,reveal});
  }
- if(!shapes.length||functions.size>24||shapes.length>24)throw RangeError('Use 1 to 24 shapes and at most 24 points');
+ if(!shapes.length&&!layers.length||functions.size>24||shapes.length>24)throw RangeError('Use 1 to 24 shapes and at most 24 points');
  const values=(f,t)=>f.map(fn=>{
   const x=fn(t);
   if(!Number.isFinite(x)||Math.abs(x)>1e6)throw RangeError('Undefined sweep coordinate at '+t);
@@ -74,12 +87,45 @@ module.exports=function sweep(source,api){
  }
  const samples=Array.from({length:145},(_,i)=>Object.fromEntries([...functions].map(([k,f])=>[k,values(f,at(i/144))])));
  const all=samples.flatMap(Object.values);
+ for(const {kind,sample} of layers)for(let i=0;i<=16;i++){
+  const path=sample(at(i/16));
+  all.push(...(kind==='field'?path.flat():path));
+ }
+ if(!all.length)throw TypeError('Sweep has no visible points');
  const center=[0,1,2].map(i=>{const xs=all.map(p=>p[i]);return (Math.min(...xs)+Math.max(...xs))/2});
  const sub=(p,q)=>p.map((x,i)=>x-q[i]);
  const radius=Math.max(...all.map(p=>Math.hypot(...sub(p,center))));
  if(!radius)throw TypeError('Sweep has no spatial extent');
  const planar=all.every(p=>p[2]===all[0][2]);
- const az0=planar?-Math.PI/2:-.95,el0=planar?Math.PI/2:.42;
+ let az0=planar?-Math.PI/2:-.95,el0=planar?Math.PI/2:.42;
+ // Inspect only once per construction. Keep the familiar view unless it
+ // collapses a long segment or the displacement of a control.
+ if(!planar){
+  const directions=[];
+  function include(p,q){
+   const d=sub(p,q),length=Math.hypot(...d);
+   if(length>radius*.15)directions.push(d.map(x=>x/length));
+  }
+  for(let i=0;i<samples.length;i+=12){
+   const row=samples[i];
+   for(const {kind,names,reveal} of shapes){
+    if(i/144<reveal)continue;
+    if(kind==='segment'||kind==='vector')include(row[names[0]],row[names[1]]);
+    if(kind==='mark')include(row[names[0]],samples[0][names[0]]);
+   }
+  }
+  function loss(a,b){
+   const x=Math.cos(a)*Math.cos(b),y=Math.sin(a)*Math.cos(b),z=Math.sin(b);
+   let worst=0;
+   for(const d of directions)worst=Math.max(worst,Math.abs(d[0]*x+d[1]*y+d[2]*z));
+   return worst;
+  }
+  let best=loss(az0,el0);
+  if(best>.98)for(const a of [-.95,.62,2.19,3.76])for(const b of [.42,-.42,1.1]){
+   const score=loss(a,b);
+   if(score<best){best=score;az0=a;el0=b}
+  }
+ }
  const inset=shapes.some(s=>s.kind==='angle'),scale=148/radius;
  function frame(phase,state){
   const q=phase,t=at(q),az=state.az??az0,el=state.el??el0;
@@ -90,10 +136,22 @@ module.exports=function sweep(source,api){
   };
   let svg='',angle,heading,faces=0;
   const handles=[];
-  for(const {kind,names,reveal} of shapes){
+  const paths=layers.map(({sample})=>sample(t));
+  for(let i=0;i<layers.length;i++){
+   const {kind,reveal}=layers[i];
+   if(q<reveal)continue;
+   if(kind==='field'){
+    svg+='<g opacity=".55">'+layers[i].sample.paint(paths[i],project)+'</g>';
+   }else if(kind==='band'){
+    svg+='<g fill-opacity=".17">'+api.path(paths[i].map(project),api.teal,0,api.teal)+'</g>';
+   }else svg+=api.path(paths[i].map(project),[api.blue,api.teal,api.gold][i%3],1.9);
+  }
+  for(const {kind,names,reveal,text} of shapes){
    if(q<reveal)continue;
    const xyz=names.map(k=>points[k]),p=xyz.map(project);
    if(kind==='vector')svg+=api.arrow(...p[0],...p[1],api.teal,1.8);
+   if(kind==='guide')svg+=api.path(p,api.muted,1.3,'none','5 4');
+   if(kind==='tag')svg+=api.label(p[0][0]+24,p[0][1]-10,text,api.ink);
    if(kind==='segment')svg+=api.path(p,api.blue,2);
    if(kind==='face'){
     const c=faces++?api.teal:api.blue;
@@ -128,7 +186,7 @@ module.exports=function sweep(source,api){
    if(!Number.isFinite(value))throw RangeError('Undefined sweep readout');
    svg+=api.label(inset?545:560,315,readout.name+' = '+readout.source+' = '+(+value.toFixed(3)),api.teal);
   }
-  return {svg,handles,observations:{points,t,angle,heading,readout:value,loopCloses:false}};
+  return {svg,handles,observations:{points,...(layers.length?{layers:paths}:{}),t,angle,heading,readout:value,loopCloses:false}};
  }
  function drag(x,y,state,t,start){
   const s=start.state,dx=x-start.x,dy=y-start.y;

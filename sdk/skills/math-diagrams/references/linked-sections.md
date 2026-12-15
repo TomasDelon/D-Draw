@@ -28,3 +28,5 @@ node generate-cli.cjs source editable.svg
 ```
 
 Animation sweeps the offset over six seconds. The SVG uses sampled interpolation with extra keys near contact. Query sample for analytical geometry at a phase. A closed-form value and the interpolated pixels may differ between keys.
+
+Use `cut(sphere(1),.6).linked.marker(25)` to select a point on the rim. Its initial angle is 25 degrees in the section basis. Drag the point on the flat view or use Shift with Left and Right. Up and Down change height. Home restores both. At tangency all angles locate the same point. The flat panel shows the true section size.

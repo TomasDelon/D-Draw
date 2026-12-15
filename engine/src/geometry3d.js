@@ -229,7 +229,9 @@ class Scene3D {
       }
       draw.push({ z: depth(mean(f.points)), nodes });
     }
-    for (const l of this.segments) { const edge = clipSegment(l.a, l.b); if (edge) draw.push({ z: depth(mean(edge)) + l.bias, nodes: [line(...project(edge[0]), ...project(edge[1]), l.attrs)] }); }
+    const lineDepth = !perspective && this.faces.length && this.segments.length && options.curveDepth
+      ? options.curveDepth(this.faces,cam,s,cx,cy) : (point,bias) => depth(point)+bias;
+    for (const l of this.segments) { const edge = clipSegment(l.a, l.b); if (edge) draw.push({ z: lineDepth(mean(edge),l.bias), nodes: [line(...project(edge[0]), ...project(edge[1]), l.attrs)] }); }
     for (const p of this.dots) if (!perspective || cameraDepth(p.p) >= near) draw.push({ z: depth(p.p) + 5e-3, nodes: [circle(...project(p.p), p.r, p.attrs)] });
     draw.sort((a, b) => a.z - b.z);
     return { nodes: draw.flatMap((item) => item.nodes), project, scale: s, camera: cam, clearance: perspective ? p => cameraDepth(p) - near : null };

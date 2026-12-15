@@ -39,7 +39,7 @@ function parseStatement(text,depth=0){
  check(!bracket,'Missing ]');
  if(values.trim())args.push(values.slice(start).trim());
  check(args.every(a=>a.length>0),'Empty argument');
- if(values.includes('('))for(let i=0;i<args.length;i++){
+ if(!['point','plot','field','slopes'].includes(op)&&values.includes('('))for(let i=0;i<args.length;i++){
   if(args[i].includes('('))args[i]=parseStatement(args[i],depth+1);
  }
  const mods=suffix.split('.').slice(1);
@@ -73,7 +73,7 @@ function study(command){
 
 function expandDefinitions(source){return require('./definitions.cjs')(source,parseStatement)}
 function expandDrawing(source,classic=false){
- if(typeof source==='string'&&/^\s*(style|paint)\(/.test(source))source=require('./paint.cjs')(source).source;
+ if(typeof source==='string'&&/^\s*(style|paint|math)\(/.test(source))source=require('./paint.cjs')(source).source;
  source=require('./formulas.cjs')(source);
  if(typeof source==='string'){
   source=source.replace(/;\s*$/,'').replace(/^(waves\([^,]+,\s*)staged(?=\s*,)/,(_,prefix)=>prefix+'1');
@@ -137,7 +137,12 @@ function expandDrawing(source,classic=false){
   const {op,args}=c;
   const [a,b,d]=args;
   switch(op){
-   case 'point':arity(c,2);return {type:'fixed',at:args.map(number)};
+   case 'point':arity(c,2);return {type:'fixed',at:args.map(raw=>{
+    if(numeric.test(raw)||/^(?:NaN|[-+]?Infinity)$/.test(raw))return number(raw);
+    const v=require('./lab-api.cjs')('light').expr(raw,[])();
+    check(Number.isFinite(v),'Expected a finite coordinate');
+    return v;
+   })};
    case 'meetSegments':arity(c,4);return {type:'meet',points:args.map(ref),finite:true};
    case 'meet':{
     arity(c,4);const ids=args.map(ref),moving=movingPoints();
@@ -519,12 +524,59 @@ function expandDrawing(source,classic=false){
    }
    add(id,data,attrs);return;
   }
-  if(op==='plot'||op==='bezier'){
-   arity(c,3);
+  if(op==='copies'){
+   arity(c,5,10);
+   const depth=number(a),ratio=number(b),vertices=args.slice(2).map(fixed),attrs=style(mods,false);
+   check(Number.isInteger(depth)&&depth>=0&&ratio>0&&ratio<1,'Use a nonnegative depth and a contraction in (0,1)');
+   const count=vertices.length**depth;
+   check(count+plots.length<=256&&count*vertices.length<=1280,'Copy expansion exceeds the path budget');
+   function visit(poly,n){
+    if(n===0){
+     plots.push({samples:poly,color:attrs.color||'primary',dashed:!!attrs.dashed,closed:true,filled:!!attrs.fill});
+     return;
+    }
+    for(const p of poly)visit(poly.map(q=>q.map((v,i)=>p[i]+ratio*(v-p[i]))),n-1);
+   }
+   visit(vertices,depth);
+   return;
+  }
+  if(op==='field'||op==='slopes'){
+   const slopes=op==='slopes',api=require('./lab-api.cjs')('light');
+   arity(c,slopes?7:8);
    const attrs=style(mods,false);
-   check(!attrs.fill&&plots.length<4,'Use up to four unfilled paths');
+   check(!attrs.fill&&!attrs.dashed,'Use a color for field elements');
+   const [x0,x1,y0,y1,n,m]=args.slice(-6).map(number);
+   check(x0<x1&&y0<y1&&[n,m].every(i=>Number.isInteger(i)&&i>=2)&&n*m<=256,'Use increasing bounds and a grid with 2–256 samples per axis and at most 256 total');
+   const U=slopes?()=>1:api.expr(a,['x','y']),V=api.expr(slopes?a:b,['x','y']);
+   const dx=(x1-x0)/(n-1),dy=(y1-y0)/(m-1),r=Math.min(dx,dy)*.23;
+   for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+    const x=x0+i*dx,y=y0+j*dy,u=U(x,y),v=V(x,y),length=Math.hypot(u,v);
+    if(!length||!Number.isFinite(length))continue;
+    const at=(along,side=0)=>[x+r*(along*u-side*v)/length,y+r*(along*v+side*u)/length].map(trig);
+    const samples=[at(-1),at(1)];
+    if(!slopes)samples.push(at(.32,.33),at(1),at(.32,-.33));
+    plots.push({samples,color:attrs.color||'muted',dashed:false});
+   }
+   check(plots.length<=260,'Field expansion exceeds the path budget');
+   return;
+  }
+  if(op==='plot'||op==='bezier'){
+   arity(c,3,op==='plot'?4:3);
+   const attrs=style(mods,false);
+   check(!attrs.fill&&plots.filter(p=>!p.closed&&p.samples.length>5).length<4,'Use up to four unfilled paths');
    let sample;
-   if(op==='plot'){
+   if(op==='plot'&&(args.length===4||!['sin','cos','decay'].includes(a))){
+    const api=require('./lab-api.cjs')('light'),watch=[];
+    const curve=args.length===4,variable=curve?'t':'x';
+    const lo=api.expr(args.at(-2),[])(),hi=api.expr(args.at(-1),[])();
+    check(Number.isFinite(hi-lo)&&hi>lo,'Use increasing finite plot bounds');
+    const X=curve?api.expr(a,[variable],watch):x=>x,Y=api.expr(curve?b:a,[variable],watch);
+    for(let i=0;i<256;i++)for(const f of watch){
+     const x=lo+(hi-lo)*i/256,y=lo+(hi-lo)*(i+1)/256;
+     check(api.zeroBetween(f,x,y)===null,'Detected plot discontinuity. Split the interval.');
+    }
+    sample=t=>{const x=lo+t*(hi-lo);return [X(x),Y(x)]};
+   }else if(op==='plot'){
     const lo=number(b),hi=number(args[2]);
     check(['sin','cos','decay'].includes(a)&&hi>lo,'Use plot(sin|cos|decay,min,max)');
     sample=t=>{
@@ -562,14 +614,15 @@ function expandDrawing(source,classic=false){
     check(object&&roles.includes(b),'Choose a named object and a semantic color');
     object.color=b;if(object.fill)object.fill=b;break;
    }
-   case 'symbol':{
+   case 'note':case 'symbol':{
     arity(c,2,3);
     const target=by.get(a)||objects.get(a);
     check(target&&(by.has(a)||['line','segment','vector','circle'].includes(target.type)),'Expected a named point, line, segment, vector or circle');
     const side=args[2]||(sides.includes(target.labelSide)?target.labelSide:undefined);
     check(!side||sides.includes(side),'Expected above, below, left or right');
     check(!symbols.some(label=>label.target===target.id),'Use one symbol per object');
-    symbols.push({id:a,target:target.id,text:require('./smart-labels.cjs').readSymbol(b),...(side?{side}:{})});
+    if(op==='note')check(by.has(a),'Use a named point for a note');
+    symbols.push({id:a,target:target.id,...(op==='note'?{note:true}:{}),text:require('./smart-labels.cjs').readSymbol(b),...(side?{side}:{})});
     break;
    }
    case 'label':{
@@ -636,7 +689,7 @@ function expandDrawing(source,classic=false){
  const drawing={spec,tracks,seconds,...(once?{once:true}:{}),...(locked?{locked:true}:{})};
  prepareTracks(drawing,traces,arcStarts);
  if(plots.length){
-  check(plots.length+traces.length<=4,'At most four plots and traces');
+  check(plots.filter(p=>!p.closed&&p.samples.length>5).length+traces.length<=4,'At most four plots and traces');
   spec.traces=[...plots,...(spec.traces||[])];
  }
  if(fit||names.size)require('./layout-drawing.cjs').layout(drawing,names,fit,(p,s,c)=>autoView(p,s,c,plots),classic,guides||!!expressions,rangeLabels);

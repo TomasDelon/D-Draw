@@ -1,3 +1,4 @@
+import {curveDepth} from './curve-depth.js';
 import {Scene3D,linspace} from './geometry3d.js';
 import {addEquationTube} from './equation-tube.js';
 import {renderDiagram} from './core.js';
@@ -62,7 +63,7 @@ export function renderer(){
   if(key!==previous){scene=build(state.geometry);previous=key}
   const {mesh,frame,tracks}=scene;
   const size=264*state.zoom;
-  const result=mesh.render(state.camera,[260-size/2,150-size/2,size,size],{material:state.material,frame});
+  const result=mesh.render(state.camera,[260-size/2,150-size/2,size,size],{material:state.material,frame,curveDepth:state.geometry.objects?curveDepth:null});
   if(state.tracks)for(const {points,color} of tracks)state.tracks.push({points:points.map(result.project),color,clearance:result.clearance&&points.map(result.clearance)});
   return renderDiagram({viewBox:[0,0,520,300],title:id,attrs:{fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},children:result.nodes});
  }

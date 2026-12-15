@@ -1,7 +1,7 @@
 // Named paint declarations are resolved at compile time. Only validated CSS
 // properties enter the SVG. Scoped selectors survive interactive redraws.
 function paint(source,colors){
- if(typeof source!=='string'||!/^\s*(?:style|paint)\(/.test(source))return;
+ if(typeof source!=='string'||!/^\s*(?:style|paint|math)\(/.test(source))return;
  if(source.length>8192)throw TypeError('Drawing source must be at most 8192 characters');
  colors??=Object.fromEntries('primary secondary tertiary quaternary ink muted warning blue green gold purple red light grid paper'.split(' ').map(k=>[k,'#000000']));
  const styles=new Map(),roles=new Map();
@@ -42,7 +42,18 @@ function paint(source,colors){
   throw TypeError('Invalid paint property '+key);
  }
  let rest=source.trim();
- while(/^(style|paint)\(/.test(rest)){
+ const notes=[];
+ while(/^(style|paint|math)\(/.test(rest)){
+  if(rest.startsWith('math(')){
+   const line=/^math\(\s*([.\d]+)\s*,\s*([.\d]+)\s*,\s*("(?:[^"\\\n]|\\.)*")\s*\)[ \t]*[;\n]/.exec(rest);
+   if(!line)throw TypeError('Use math(x,y,"formula") before the drawing');
+   const x=+line[1],y=+line[2],text=JSON.parse(line[3]);
+   if(!(x>=0&&x<=1&&y>=0&&y<=1))throw RangeError('Use relative coordinates between zero and one');
+   if(notes.length>=24||!text.trim())throw RangeError('Use at most 24 nonempty math notes');
+   notes.push({x,y,text});
+   rest=rest.slice(line[0].length).trimStart();
+   continue;
+  }
   const line=/^(style|paint)\(([^;\n]+)\)[ \t]*[;\n]/.exec(rest);
   if(!line)throw TypeError('Place a drawing after the paint declarations');
   const [name,...args]=line[2].replace(/\s/g,'').split(/,(?![^()]*\))/);
@@ -60,7 +71,7 @@ function paint(source,colors){
   target.set(name,values);
   rest=rest.slice(line[0].length).trimStart();
  }
- if(!roles.size)throw TypeError('Apply a style with paint(primary,name)');
+ if(!roles.size&&!notes.length)throw TypeError('Apply a style with paint(primary,name)');
  const properties={width:'stroke-width',opacity:'fill-opacity',join:'stroke-linejoin',cap:'stroke-linecap',dash:'stroke-dasharray'};
  let defs='',rules='',hash=0;
  for(const c of JSON.stringify([...roles])+JSON.stringify(colors))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
@@ -80,6 +91,18 @@ function paint(source,colors){
   rules+=selector+'{'+entries.filter(s=>!s.startsWith('fill')).join(';')+'}';
   if(closed.length)rules+=selector+':is(polygon,circle,ellipse){'+closed.join(';')+'}';
  }
- return {source:rest,apply:svg=>svg.replace(/^<svg\b([^>]*)>/,(_,attrs)=>'<svg data-paint="'+scope+'"'+attrs+'><defs>'+defs+'</defs><style>'+rules+'</style>')};
+ function apply(svg){
+  if(notes.length){
+   const box=svg.match(/^<svg[^>]* viewBox="([^"]+)"/);
+   if(!box)throw TypeError('Math notes require an SVG viewBox');
+   const [left,top,w,h]=box[1].split(/[ ,]+/).map(Number);
+   const {mathNote}=require('./math-note.cjs');
+   const overlay=notes.map(({x,y,text},i)=>'<g data-math-note="'+i+'" pointer-events="none">'+mathNote(text,left+x*w,top+y*h,colors.ink,Math.min(w/24,h/20))+'</g>').join('');
+   svg=svg.replace(/<\/svg>\s*$/,()=>overlay+'</svg>');
+  }
+  if(!roles.size)return svg;
+  return svg.replace(/^<svg\b([^>]*)>/,(_,attrs)=>'<svg data-paint="'+scope+'"'+attrs+'><defs>'+defs+'</defs><style>'+rules+'</style>');
+ }
+ return {source:rest,apply};
 }
 module.exports=paint;

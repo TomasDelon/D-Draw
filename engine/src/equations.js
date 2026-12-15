@@ -279,7 +279,13 @@ function parseObjects(source){
   if(identifier.test(source)&&source!=='pi')return resolve(source);
   const [name,args]=call(source)||[];
   if(name==='point'){
-   if(args.length===2)return {kind:'point',position:[...args.map(scalar),0]};
+   if(args.length===2){
+    const first=evaluate(args[0]),t=scalar(args[1]);
+    if(typeof first==='number')return {kind:'point',position:[first,t,0]};
+    if(first.kind!=='curve3')throw TypeError('Expected point(x,y) or point(curve,t)');
+    if(t<first.u[0]||t>first.u[1])throw RangeError('Point parameter outside the curve domain');
+    return {kind:'point',position:parameterization(first)(t)};
+   }
    if(args.length===3){
     const first=evaluate(args[0]);
     const uv=args.slice(1).map(scalar);

@@ -61,3 +61,42 @@ For a slope display write `tangent([0,0,.5],1);domain(-2,2);axes();read(x,slope)
 Use `paint(primary,fill=scale(50,0,100,blue,gold),opacity=.6)` for a measured value on a fixed domain. It produces one solid color by interpolating the two sRGB endpoints channel by channel. Out-of-range values are rejected. The mapping is computed when compiling. Supply a legend separately when readers need the numeric scale. Linear and radial gradients vary across the shape for illustration.
 
 Use `symbol(P,x_1^2/y^-3,above)` to stack a fraction with an index and signed powers. This small label grammar supports one index and one power per term. The expression parser evaluates `-2^2` as −4, `(-2)^2` as 4 and `2^-2` as 0.25.
+
+## Overlay curves and fields
+
+```text
+slopes(x-y,-3,3,-2.4,2.4,13,9)
+plot(x-1+exp(-x),-1,3)
+plot(x-1+2*exp(-x),-.5,3).secondary
+axes()
+```
+
+Use `plot(f(x),lo,hi)` or `plot(X(t),Y(t),lo,hi)`. For example, `plot(cos(t),sin(t)/2,0,2*pi)` traces an ellipse. Write `sinc(x)` for the continuous function sin(x)/x extended to 1 at zero. A literal quotient still has a hole. Each plot uses 257 samples. Split paths at singularities. The sampler rejects detected poles and undefined coordinates and can miss fine structure.
+
+`field(y,-x,-4,4,-2,2,9,5)` draws normalized arrows. `slopes(x-y,-3,3,-2,2,13,9)` draws unoriented slope elements. Bounds come first, followed by the two sample counts. Use up to 256 grid positions and four longer paths per drawing. Zero vectors and undefined samples are omitted.
+
+Fixed coordinates accept arithmetic. Use `P=(sqrt(2),0).hide;note(P,√2,left)` for an annotation without a dot. A note remains visible on a hidden anchor. Use `symbol(P,x_0)` when hiding P should also hide its symbol. Short equations such as `x=a` and individual Greek letters are supported.
+
+## Style precedence
+
+`style(base,fill=blue,opacity=.25,width=2);style(accent,base,fill=gold,width=3);paint(primary,base);paint(secondary,accent,width=4)` defines two roles. With `T=triangle(A,B,C);circle(A,1);style(T,secondary)`, only the triangle takes the secondary paint. It inherits opacity, replaces the fill and uses the final width of four. Roles select by palette stroke, so give the two roles distinct colors.
+
+## Mathematical annotations
+
+Prefix a drawing with `math(.5,.08,"A=[[2,0],[0,1/2]]")`. The two coordinates are fractions of the viewport. This caption stays fixed. Use `symbol(P,x_1)` to follow a point. Use `^` for powers and braces for compound operands as in `{x^2+1}/{x+1}`. The renderer handles 2 by 2 matrices, fractions, and scripts. It does not evaluate formulas or check them against the drawing.
+
+For a normal density with numbered horizontal ticks use `gaussian(0,1).ticks().details()`. The horizontal spacing is one standard deviation.
+
+## Motion with shared parameters
+
+```text
+sweep3(.5,2,3)
+P=(0,1/sqrt(t),0)
+mark(P)
+path(cos(u),sin(u)/sqrt(t),0,0,2*pi)
+field(2*x,2*t*y,-1,1,-1,1,7,7)
+```
+
+Here t changes with time or dragging. Each path uses u as its own parameter. The ellipse and vector field use the same coefficient. Use `band(u^2,t,0,1)` to shade between functions, `guide(A,B)` for a dashed segment and `tag(P,x=a)` with a final `.details()` for an equation label. Use up to six layers. Each curve uses 128 segments. Split at poles and keep each branch in its domain. The checks are numerical and may miss a singularity between samples.
+
+For editable sources see `examples/verification/scientific150.json`. Every entry contains a first source and at least one change. The compiler does not need the file to draw a figure.

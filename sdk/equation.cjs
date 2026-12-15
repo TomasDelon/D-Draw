@@ -1,11 +1,13 @@
 const spatial=require('./equation-engine.cjs');
 const {paint,stable}=require('./scene-paint.cjs');
 const {trace}=require('./original-motion.cjs');
-const draw=spatial();
+const current=spatial();
 function parse(source){
- return {spec:{kind:'equation',state:draw.parse(source)},seconds:6};
+ return {spec:{kind:'equation',state:current.parse(source)},seconds:6};
 }
-function renderer({state},theme,zoom,previousOrbit,old){
+function renderer({state},theme,zoom,previousOrbit,old,priorDepth=false){
+ const factoryV5=priorDepth?require('./equation-v5.cjs'):spatial;
+ const draw=priorDepth?factoryV5():current;
  const id=state.geometry.kind;
  const moving=!state.geometry.objects||state.geometry.objects.some(o=>o.kind!=='point');
  let motion;
@@ -27,7 +29,8 @@ function renderer({state},theme,zoom,previousOrbit,old){
   if(format==='interactive-svg'){
    const objects=state.geometry.objects;
    const customMesh=(objects||[state.geometry]).some(o=>o.mesh||o.triangles||o.adaptive||o.normals||o.minorRadius);
-   const factory=customMesh||state.camera.projection||state.camera.lighting?spatial:!objects?require('./equation-v1.cjs'):
+   const layered=!priorDepth&&objects?.some(o=>o.v)&&objects.some(o=>o.kind==='curve3'&&!o.tubeRadius);
+   const factory=layered||customMesh||state.camera.projection||state.camera.lighting?factoryV5:!objects?require('./equation-v1.cjs'):
     objects.some(o=>o.curves)?require('./equation-v4.cjs'):
     objects.some(o=>o.tubeRadius!==undefined)?require('./equation-v3.cjs'):require('./equation-v2.cjs');
    svg=require('./original-controls.cjs')(svg,{spatial:factory},{id,type:'spatial',labels:[]},state,theme,zoom,stable);

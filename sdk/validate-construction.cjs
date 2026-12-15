@@ -166,8 +166,11 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
   if(n.type==='slider')o.dependencies.push(key);
   check(o.bounds.flat().every(v=>Number.isFinite(v)&&Math.abs(v)<1e5),'Unbounded point '+key);by.set(key,o);return o;
  }));
- check(allowFixed||points.some(p=>p.type==='free'||p.type==='slider'),'At least one free point is required for interactive construction');
- if(tight&&!allowFixed)check(points.some(p=>p.visible&&(p.type==='free'||p.type==='slider'||p.draggable)),'Interactive drawing needs a visible drag handle');
+ // A fixed source drawing still supports viewport navigation. A hidden
+ // free input must never pass as a usable interactive control.
+ const navigationOnly=tight&&!points.some(p=>p.type==='free'||p.type==='slider');
+ check(allowFixed||navigationOnly||points.some(p=>p.type==='free'||p.type==='slider'),'At least one free point is required for interactive construction');
+ if(tight&&!allowFixed&&!navigationOnly)check(points.some(p=>p.visible&&(p.type==='free'||p.type==='slider'||p.draggable)),'Interactive drawing needs a visible drag handle');
  // The renderer uses parameter keys derived from point IDs. Reject collisions.
  const parameters=points.filter(p=>p.type==='free').flatMap(p=>[p.id+'X',p.id+'Y']);check(new Set(parameters).size===parameters.length,'Duplicate state keys');
  const shapes=arr(s.shapes??[],0,64,'shapes').map(located(n=>{
@@ -215,7 +218,7 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
  if(s.symbols!==undefined){
   const {readSymbol}=require('./smart-labels.cjs'),seen=new Set(),symbolNames=new Set();
   spec.symbols=arr(s.symbols,1,24,'symbols').map(item=>{
-   record(item,['id','target','text','side'],'symbol');
+   record(item,['id','target','text','side','note'],'symbol');
    const name=id(item.id),target=by.get(item.target)||shapes.find(shape=>shape.id===item.target);
    check(target&&(by.has(item.target)||['line','segment','vector','circle'].includes(target.type)),'Invalid symbol target');
    check(!seen.has(item.target)&&!symbolNames.has(name),'Expected unique symbol names and targets');
@@ -223,17 +226,23 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
    symbolNames.add(name);
    const fallback=target.type==='line-circle-intersection'?(target.side===1?'right':'left'):target.type==='circle-intersection'?(target.side===1?'above':'below'):undefined;
    check(item.side===undefined||['above','below','left','right'].includes(item.side),'Invalid symbol side');
-   return {id:name,target:item.target,text:readSymbol(item.text),side:item.side??fallback};
+   check(item.note===undefined||item.note===true&&by.has(item.target),'Invalid note anchor');
+   return {id:name,target:item.target,...(item.note?{note:true}:{}),text:readSymbol(item.text),side:item.side??fallback};
   });
  }
  const warnings=[];for(const p of points)if(p.visible&&p.bounds.some((r,i)=>r[0]<viewport[i?'y':'x'][0]||r[1]>viewport[i?'y':'x'][1]))warnings.push('Conservative bounds for '+p.id+' extend outside viewport');
  if(s.traces){
-  spec.traces=arr(s.traces,1,4,'traces').map(item=>{
-   record(item,['color','dashed','samples'],'trace');
+  let vertices=0;
+  spec.traces=arr(s.traces,1,260,'traces').map(item=>{
+   record(item,['color','dashed','samples','closed','filled'],'trace');
    check(typeof item.dashed==='boolean','Invalid trace style');
    const samples=arr(item.samples,2,257,'trace samples').map(p=>pair(p));
+   vertices+=samples.length;
+   check(vertices<=4*257+256*5,'Trace vertex budget exceeded');
    for(const [x,y] of samples)check(x>=viewport.x[0]&&x<=viewport.x[1]&&y>=viewport.y[0]&&y<=viewport.y[1],'Trace leaves the viewport. Widen view().');
-   return {samples,color:color(item.color,'muted'),dashed:item.dashed};
+   if(item.closed!==undefined||item.filled!==undefined)
+    check(item.closed===true&&typeof item.filled==='boolean'&&samples.length>=3,'Invalid closed trace');
+   return {samples,color:color(item.color,'muted'),dashed:item.dashed,...(item.closed?{closed:true,filled:item.filled}:{})};
   });
  }
  spec.warnings=warnings;

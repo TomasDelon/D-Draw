@@ -78,7 +78,7 @@ function reviseRevision(previous,operations,session){
 }
 function reproduce(source,parent,id){
  const result=compile(source,parent);
- if(result.manifest.revisionId!==id&&typeof source.input==='string'&&require('./lab.cjs').parse(source.input)){
+ if(result.manifest.revisionId!==id&&typeof source.input==='string'&&(require('./lab.cjs').parse(source.input)||require('./drawing-family.cjs').equation(source.input))){
    const science=compile(source,parent,{generateDiagram:require('./generation.cjs').previousScience});
    if(science.manifest.revisionId===id)return science;
   }

@@ -91,7 +91,7 @@ function labelLayout(labels,frames,bounds,scale=1){
 }
 
 function readSymbol(value){
- if(typeof value!=='string'||value.length>24||!/^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)?(?:\^-?[A-Za-z0-9]+)?(?:\/[A-Za-z0-9]+(?:_[A-Za-z0-9]+)?(?:\^-?[A-Za-z0-9]+)?)?$/.test(value))
+ if(typeof value!=='string'||value.length>24||!/^(?:[α-ωΑ-Ω]|√[0-9]+)$/.test(value)&&!/^[a-zA-Z]+=[a-zA-Z0-9]+$/.test(value)&&!/^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)?(?:\^-?[A-Za-z0-9]+)?(?:\/[A-Za-z0-9]+(?:_[A-Za-z0-9]+)?(?:\^-?[A-Za-z0-9]+)?)?$/.test(value))
   throw TypeError('Expected a symbol such as x_1, x^2 or a_1/b');
  return value;
 }

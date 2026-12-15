@@ -130,7 +130,9 @@ function specSource(entry){
 const installTraces=require('./trace-layer.cjs');
 function specRegister(entry){
  const register=registerNames[entry.specKind]+'('+json(entry.spec)+',customRanges);';
- return entry.spec.traces?register+'('+installTraces+')(cases.at(-1));':register;
+ if(!entry.spec.traces)return register;
+ const layer=entry.spec.traces.some(p=>p.closed)?installTraces:installTraces.toString().replace(/if\(path.closed\).*\n  else /,'');
+ return register+'('+layer+')(cases.at(-1));';
 }
 function normalize(input,options={}){
  if(typeof input==='string'){const d=catalogMap.get(input);if(!d)throw RangeError('Unknown diagram '+input);if(options.preset!=null&&!d.presets.includes(options.preset))throw RangeError('Unknown preset '+options.preset+' for '+input);return {...d,kind:'registered',preset:options.preset};}

@@ -20,3 +20,5 @@ assert.deepEqual(draw('S=torus(2,.7).view(0,90).wireframe; P=point(S,0,0); show(
  {azimuth:0,elevation:Math.PI/2});
 assert.match(draw('S=torus(2,.7).wireframe; show(S)').svg,/data-mesh="true"/);
 assert.deepEqual(models('R=cos(0)+sqrt(4); S=sphere(R); P=point(S,0,0); show(P)')[0].position,[3,0,0]);
+assert.deepEqual(models('G=curve3(t,t^2,1,-1,2);P=point(G,2);show(G,P)')[1].position,[2,4,1]);
+assert.throws(()=>models('G=curve3(t,t^2,1,-1,2);P=point(G,3);show(G,P)'),/outside the curve domain/);

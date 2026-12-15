@@ -44,3 +44,19 @@ values(12, 16, 20, 21, 28, 32, 40, null)
 All charts support static SVG. A CDF with a sweep also supports animated SVG.
 The compact module accepts up to 512 observations, 40 bins, or 12 named rows,
 depending on the chart. The overall source limit is 8,192 characters. See the editable `cycle-data-*.dd` studies for complete examples.
+
+For normalized histograms, add `density()`. Each bar has height `count / (n *
+bin width)`, where `n` excludes missing observations; its total area is one,
+including for unequal widths. At least one numeric observation is required.
+Add `normal(mean, standardDeviation)` in density mode to overlay a normal
+probability density with the supplied parameters (it is a reference, not a
+fit). The standard deviation must be positive. For example:
+
+```text
+data(); histogram(); x("x", "", -3, 3); bins(-3, -1, 0, 1, 3)
+values(-2, -0.5, 0, 0.4, 2, null); density(); normal(0, 1)
+```
+
+For a scatter plot with `fit("least-squares")`, add `equation()` to display
+its fitted intercept and slope rounded to two decimal places. The underlying
+fit and residuals retain full precision.

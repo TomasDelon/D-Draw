@@ -103,3 +103,5 @@ surface(x^2+y^2).mesh(4,4).adaptive(.02).shaded
 ## Choose a surface representation
 
 Use `surface(x^2-y^2,-2,2)` for a height and `surface(u,v,u^2-v^2,-2,2,-2,2)` for the same patch with independently bounded parameters. For a level set with a moving horizontal section, write `surface(implicit,x^2+y^2+z^2,1,1.5,0,1).details()`. This uses the [level-set solver](lab-level.md) with level 1, symmetric domain bound 1.5 and heights from 0 to 1. It accepts the annotations and sampling limits of `level3`. Parametric mesh and material suffixes apply only to the first two representations.
+
+`G=curve3(cos(t),sin(t),t/4,0,4*pi);P=point(G,pi);show(G,P)` marks the point of a named curve at a parameter inside its domain. Reusing the curve keeps the marker attached when you edit the expression.

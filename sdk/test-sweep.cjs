@@ -55,3 +55,26 @@ for(let i=0;i<=48;i++){
  near(M[0],P[0]/2);near(M[1],P[1]/2)
 }
 assert.throws(()=>sdk.sampleDrawing(linked.replace('P.x','Z.x'),0),/earlier point/)
+
+// A segment aimed down the usual camera axis must still be legible.
+const ray=[Math.cos(-.95)*Math.cos(.42),Math.sin(-.95)*Math.cos(.42),Math.sin(.42)]
+const aimed='sweep3(0,1,3);A=(0,0,0);B=('+ray.map(x=>x+'*(1+t)').join(',')+');segment(A,B);mark(B)'
+const movie=sdk.compileSampler(aimed)
+for(let i=0;i<=48;i++){
+ const [,x,y,u,v]=movie(i/48).svg.match(/<path d="M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)"/).map(Number)
+ assert.ok(Math.hypot(u-x,v-y)>110)
+ assert.ok([x,u].every(n=>n>10&&n<710)&&[y,v].every(n=>n>10&&n<350))
+}
+
+// A single bounded coordinate drives the six constrained loci.
+const coupled='sweep3(0,1,6);A=(t,0,0);B=(A.x,2*A.x-1,0);C=(2*t,2*t,0);D=(1-t,t,0);E=(cos(t*pi/2),sin(t*pi/2),0);F=(E.x,E.y^2,0);mark(A);mark(B);mark(C);mark(D);mark(E);mark(F);trace(F)'
+const coupledAt=sdk.compileSampler(coupled)
+for(let i=0;i<=144;i++){
+ const {A,B,C,D,E,F}=coupledAt(i/144).observations.points
+ near(A[1],0);near(B[1],2*A[0]-1)
+ near(C[0],C[1]);assert.ok(C[0]>=0)
+ near(D[0]+D[1],1);assert.ok(D.every(x=>x>=0&&x<=1))
+ near(Math.hypot(...E),1);assert.ok(E.every(x=>x>=0))
+ near(F[0],E[0]);near(F[1],1-F[0]**2)
+}
+sdk.rebuildRevision(sdk.createRevision(coupled,{format:'animated-svg'}).manifest)

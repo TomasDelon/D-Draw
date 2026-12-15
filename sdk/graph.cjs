@@ -47,6 +47,8 @@ function parseGraph(source) {
   const edgeIds = new Set();
   const singletons = new Set();
   const accepting = new Set();
+  const selected = new Set();
+  const annotations = [];
   let initial = null;
   const checkId = id => {
     if (!identifier.test(id ?? '')) throw SyntaxError('Expected a graph identifier');
@@ -94,7 +96,7 @@ function parseGraph(source) {
         break;
       case 'title': spec.title = readLabel(args[0],100); break;
       case 'layout':
-        if (!['right','up','down','compact'].includes(args[0])) throw RangeError('Graph layout must be right, up, down or compact');
+        if (!['right','up','down','compact','tree','circle'].includes(args[0])) throw RangeError('Graph layout must be right, up, down, compact, tree or circle');
         spec.layout = args[0];
         break;
       case 'layer':
@@ -107,6 +109,17 @@ function parseGraph(source) {
         if (known.size > 64) throw RangeError('Graph supports at most 64 nodes');
         spec.layers.push(args);
         break;
+      case 'selected':
+        if (!args.length) throw SyntaxError('Expected selected nodes');
+        for (const id of args) { checkId(id); if (selected.has(id)) throw RangeError('Duplicate selected node: ' + id); selected.add(id); }
+        break;
+      case 'annotation': {
+        const [where,label,role = 'ink',...extra] = args;
+        if (extra.length || !['top','bottom'].includes(where)) throw SyntaxError('Expected annotation(top|bottom, label, role)');
+        annotations.push({where,label:readLabel(label,100),role:checkRole(role)});
+        if (annotations.length > 8) throw RangeError('Graph supports at most 8 annotations');
+        break;
+      }
       case 'initial': initial = checkId(args[0]); break;
       case 'final':
         if (!args.length) throw SyntaxError('Expected accepting states');
@@ -131,12 +144,23 @@ function parseGraph(source) {
   if (spec.layout === 'compact' && (spec.layers.length > 3 || spec.layers.some(layer => layer.length !== 1))) {
     throw RangeError('Compact layout accepts up to three single-state layers');
   }
-  const references = [...styled.keys(),...accepting,...spec.edges.flatMap(edge => [edge.from,edge.to])];
+  const references = [...styled.keys(),...accepting,...selected,...spec.edges.flatMap(edge => [edge.from,edge.to])];
   if (initial !== null) references.push(initial);
   for (const id of references) if (!known.has(id)) throw RangeError('Unknown graph node: ' + id);
   spec.nodes = [...known].map(id => ({
     id, label:id, role:'primary', ...styled.get(id), initial:id === initial, final:accepting.has(id)
   }));
+  if (selected.size) spec.nodes.forEach(node => { if (selected.has(node.id)) node.selected = true; });
+  if (annotations.length) spec.annotations = annotations;
+  if (spec.layout === 'tree') {
+    const depth = new Map(spec.layers.flatMap((layer,i) => layer.map(id => [id,i])));
+    const parents = new Set();
+    for (const edge of spec.edges) {
+      if (depth.get(edge.to) !== depth.get(edge.from)+1 || parents.has(edge.to)) throw RangeError('Tree edges must connect adjacent layers with one parent');
+      parents.add(edge.to);
+    }
+    if (spec.layers[0].length !== 1 || parents.size !== known.size-1) throw RangeError('Tree requires one root and one parent per other node');
+  }
   return spec;
 }
 
@@ -304,8 +328,20 @@ function graphRenderer(spec, colors, design, classic=false) {
   const width = Math.max(520,Math.max(174,span+24)+(columns-1)*(span+24));
   const height = Math.max(300,(across ? 122 : 98)+(rows-1)*68);
   const inset=Math.max(0,(span+24-174)/2);
-  const positions = layerPositions(spec.layers,spec.layout,width-2*inset,height);
-  if(inset)for(const p of positions.values())p[0]+=inset;
+  let positions;
+  if (spec.layout === 'circle') {
+    const ids = spec.layers.flat();
+    const radius = Math.min(width,height)/2-55;
+    positions = new Map(ids.map((id,i) => { const angle = -Math.PI/2+2*Math.PI*i/ids.length; return [id,[width/2+radius*Math.cos(angle),height/2+radius*Math.sin(angle)]]; }));
+  } else if (spec.layout === 'tree') {
+    const children = new Map(spec.nodes.map(n => [n.id,[]]));
+    for (const edge of spec.edges) children.get(edge.from).push(edge.to);
+    let leaf = 0; const xs = new Map();
+    const visit = id => { const kids = children.get(id); const x = kids.length ? kids.map(visit).reduce((a,b)=>a+b,0)/kids.length : leaf++; xs.set(id,x); return x; };
+    visit(spec.layers[0][0]);
+    positions = new Map(spec.layers.flatMap((layer,depth) => layer.map(id => [id,[leaf === 1 ? width/2 : 87+xs.get(id)*(width-174)/(leaf-1),49+depth*(height-98)/Math.max(1,spec.layers.length-1)]])));
+  } else positions = layerPositions(spec.layers,spec.layout,width-2*inset,height);
+  if(inset && !['circle','tree'].includes(spec.layout))for(const p of positions.values())p[0]+=inset;
   const nodes = spec.nodes.map(node => {
     const at = positions.get(node.id);
     const length = [...node.label].length;
@@ -359,8 +395,8 @@ function graphRenderer(spec, colors, design, classic=false) {
   const nodeBodies = nodes.map(node => {
     const [x,y] = node.at;
     const color = colors[node.role];
-    const fill = ' fill="'+colors.paper+'" stroke="'+color+'" stroke-width="'+(classic?2:1.5)*strokeScale+'"';
-    const shape = node.w&&!classic?'':node.w
+    const fill = ' fill="'+(node.selected ? color : colors.paper)+'" stroke="'+color+'" stroke-width="'+(classic?2:1.5)*strokeScale+'"';
+    const shape = node.w&&!classic&&!node.selected?'':node.w
       ? '<rect x="'+(x-node.w/2)+'" y="'+(y-node.h/2)+'" width="'+node.w+'" height="'+node.h+'" rx="7"'+fill+'/>'
       : '<circle cx="'+x+'" cy="'+y+'" r="'+node.r+'"'+fill+'/>';
     const ring = node.final ? '<circle cx="'+x+'" cy="'+y+'" r="17" fill="none" stroke="'+color+'" stroke-width="'+1.5*strokeScale+'"/>' : '';
@@ -377,7 +413,7 @@ function graphRenderer(spec, colors, design, classic=false) {
     const fit = [...node.label].length*size*.61 > maxLength;
     const state = (node.initial ? ', initial' : '')+(node.final ? ', accepting' : '');
     return '<g id="'+spec.id+'-node-'+node.id+'" aria-label="'+escape(node.label)+state+'">'+start+shape+ring+
-      text(node.label,node.at,size,!classic&&node.w?color:colors.ink,classic&&fit?'textLength="'+maxLength+'" lengthAdjust="spacingAndGlyphs"':!classic&&/^[A-Za-z]$/.test(node.label)?'font-style="italic"':'')+'</g>';
+      text(node.label,node.at,size,node.selected?colors.paper:!classic&&node.w?color:colors.ink,classic&&fit?'textLength="'+maxLength+'" lengthAdjust="spacingAndGlyphs"':!classic&&/^[A-Za-z]$/.test(node.label)?'font-style="italic"':'')+'</g>';
   });
   const occupied = nodes.map(bounds);
   const edgeSamples = geometry.flatMap(route => Array.from({length:25},(_,i) => [...route.at(i/24),1.5,1.5]));
@@ -397,10 +433,12 @@ function graphRenderer(spec, colors, design, classic=false) {
       '" stroke-width="4" stroke-linejoin="round"');
     return halo+text(edge.label,at,size,colors[edge.role],'id="'+spec.id+'-label-'+escape(edge.id)+'"'+fit);
   });
+  const annotationBodies = (spec.annotations ?? []).map((a,i) => text(a.label,[width/2,a.where === 'top' ? 16+i*20 : height-16-i*20],15*scale,colors[a.role], 'id="'+spec.id+'-annotation-'+i+'"'));
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img"><title>'+
     escape(spec.title)+'</title><g font-family="'+escape(font)+'">'+edgeBodies.join('')+nodeBodies.join('')+
-    edgeLabels.join('')+'</g></svg>';
+    edgeLabels.join('')+annotationBodies.join('')+'</g></svg>';
   const observations = {nodes:nodes.map(({r,w,h,...node}) => node),edges:spec.edges};
+  if (spec.annotations) observations.annotations = spec.annotations;
   function render(format,phase = 0) {
     if (format !== 'static-svg') throw RangeError('Graph drawings require static-svg');
     if (!Number.isFinite(phase) || phase < 0 || phase > 1) throw RangeError('Use phase 0 to 1');

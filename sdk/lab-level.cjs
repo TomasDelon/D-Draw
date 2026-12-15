@@ -30,6 +30,10 @@ module.exports = function level(source, api) {
   });
 
   if (family === 'region' && parts[0] === 'lens') {
+    // BEGIN overlays
+    const crossings = parts.at(-1) === 'intersections';
+    if (crossings) parts.pop();
+    // END overlays
     if (parts.length < 3 || parts.length > 4) throw Error('Use region(lens,radius,separation[,target])');
     const r = positive(parts[1]);
     const d0 = number(parts[2]);
@@ -54,6 +58,14 @@ module.exports = function level(source, api) {
           + (contact === 'tangent' ? dot(360, 170, teal, 4) : '')
           + handle(360 + offset, 170)
           + label(360, 326, `Separation ${fmt(d)}   ·   Overlap area ${fmt(area)}`, ink);
+        // BEGIN overlays
+        if (crossings) {
+          const y = r * Math.sqrt(1 - ratio * ratio);
+          const intersections = d === 0 || contact === 'disjoint' ? [] : y === 0 ? [[0, 0]] : [[0, y], [0, -y]];
+          const markers = y === 0 ? '' : intersections.map(p => dot(...project(p), teal, 4)).join('');
+          return { svg: svg + markers, observations: { separation: d, area, contact, intersections } };
+        }
+        // END overlays
         return { svg, observations: { separation: d, area, contact } };
       },
       drag(x, y, state) {
@@ -451,6 +463,14 @@ module.exports = function level(source, api) {
     dot(...project(p), gold, 1.8)).join(''));
 
   if (family === 'implicit') {
+    // BEGIN overlays
+    const pins = [];
+    while (parts.at(-1)?.startsWith('pin(')) {
+      const match = /^pin\(([^,]+),([^,]+),([A-Za-z][₀-₉0-9]?)\)$/.exec(parts.pop());
+      if (!match || pins.length >= 8) throw TypeError('Use up to eight pin(x,y,label) annotations');
+      pins.unshift([number(match[1]), number(match[2]), match[3]]);
+    }
+    // END overlays
     if (parts.length < 3 || parts.length > 4) throw Error('Use implicit(f,level,bound[,target])');
     const f = expr(parts[0], ['x', 'y']);
     const initial = number(parts[1]);
@@ -470,6 +490,16 @@ module.exports = function level(source, api) {
           + paths(drawing, project, teal, 2.3) + marks(drawing, project)
           + label(146, 132, counts, ink) + label(570, 132, `Level ${fmt(k)}`, ink)
           + label(360, 318, cellStatus, observations.topologyUncertain ? gold : muted);
+        // BEGIN overlays
+        if (pins.length) {
+          const symbols = pins.map(([x, y, text]) => {
+            if (Math.max(Math.abs(x), Math.abs(y)) > radius) throw RangeError('Pin outside contour domain');
+            const [u, v] = project([x, y]);
+            return dot(u, v, gold, 3) + label(u, v - 14, text, ink);
+          }).join('');
+          return { svg: svg + symbols, observations: { level: k, ...observations, pins } };
+        }
+        // END overlays
         return { svg, observations: { level: k, ...observations } };
       },
       drag(x, y, state) {

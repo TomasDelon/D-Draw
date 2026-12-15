@@ -6,7 +6,7 @@ const read=id=>require('fs').readFileSync(id==='rotation'?'sdk/examples/verifica
  const browser=await chromium.launch()
  try{
   for(const [width,theme] of [[365,'light'],[720,'dark']]){
-   const page=await browser.newPage({offline:true,viewport:{width,height:420}})
+   const page=await browser.newPage({hasTouch:true,offline:true,viewport:{width,height:420}})
    const errors=[]
    page.on('pageerror',e=>errors.push(e.message))
    const root=page.locator('svg')
@@ -48,6 +48,27 @@ const read=id=>require('fs').readFileSync(id==='rotation'?'sdk/examples/verifica
     await page.keyboard.press('Home')
     assert.deepEqual((await snapshot()).observations,s.observations)
    }
+   await open('rotation','interactive-svg')
+   const lesson=await snapshot(),[px,py]=lesson.handles[0].at
+   const cdp=await page.context().newCDPSession(page)
+   const touch=async(type,x,y)=>{
+    const point=await root.evaluate((s,[x,y])=>{
+     const p=new DOMPoint(x,y).matrixTransform(s.getScreenCTM().translate(0,0))
+     return {x:p.x,y:p.y}
+    },[x,y])
+    await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[point]})
+   }
+   await touch('touchStart',px,py)
+   for(let i=1;i<=5;i++)await touch('touchMove',px-14*i,py-32*i)
+   await touch('touchEnd',px,py)
+   const touched=(await snapshot()).observations
+   assert.ok(touched.t>.6&&touched.t<1.4)
+   assert.ok(Math.abs(Math.hypot(...touched.points.P)-1)<1e-8)
+   await page.keyboard.press('ArrowRight')
+   assert.ok((await snapshot()).observations.t>touched.t)
+   await page.keyboard.press('Home')
+   assert.deepEqual((await snapshot()).observations,lesson.observations)
+   await cdp.detach()
    for(const [id,duration] of [['rotation',6],['06-heading',4],[16,4],[20,3]]){
     await open(id,'animated-svg')
     const at=async t=>root.evaluate((s,t)=>{

@@ -121,3 +121,19 @@ for (const [d, area] of [[0, Math.PI], [1, 2 * Math.PI / 3 - Math.sqrt(3) / 2], 
   assert.equal(shifted.closedComponents, 0);
   assert.equal(shifted.openComponents, 4);
 }
+
+{
+ const sdk=require('./index.cjs')
+ const lens='region(lens,1,0,2.5,intersections)'
+ const at=sdk.compileSampler(lens)
+ for(let i=0;i<=144;i++){
+  const {observations:{separation:d,intersections:p}}=at(i/144)
+  assert.equal(p.length,d>0&&d<2?2:0)
+  for(const [x,y] of p)for(const sign of [-1,1])assert.ok(Math.abs(Math.hypot(x+sign*d/2,y)-1)<1e-8)
+ }
+ const tangent=sdk.sampleDrawing('region(lens,1,2,intersections)',0)
+ assert.deepEqual(tangent.observations.intersections,[[0,0]])
+ const contour='implicit(x^2+y^2,1,2,2,pin(-1,0,F₁),pin(1,0,F₂)).details()'
+ assert.match(sdk.sampleDrawing(contour,0).svg,/F₁/)
+ for(const src of [lens,contour])sdk.rebuildRevision(sdk.createRevision(src,{format:'interactive-svg'}).manifest)
+}

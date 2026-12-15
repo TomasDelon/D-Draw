@@ -163,6 +163,7 @@ module.exports=function renderer(spec,theme,allowZoom,solve){
  }
  if(spec.detail||spec.measure)wrap(decorate);
  if(spec.units)wrap(measured);
+ if(spec.bearing!==undefined)wrap(require('./section-marker.cjs').decorate);
  const view=create(spec,theme,factory(),stable);
  function layers(state,observations,frames){
   return ['<svg width="412" height="360" overflow="hidden"><g transform="translate(206 180)" data-body="">'+view.surface(state)+'</g></svg>',
@@ -172,6 +173,7 @@ module.exports=function renderer(spec,theme,allowZoom,solve){
   if(!Number.isFinite(phase)||phase<0||phase>1)throw RangeError('Expected phase in [0,1]');
   const initial=spec.motion?sequence.at(spec,phase):{az:spec.az,el:spec.el,h:spec.h,zoom:1};
   const observations=solve(spec,spec.motion?initial.h:clock(spec,phase));
+  if(spec.bearing!==undefined)initial.bearing=spec.bearing;
   if(spec.detail)initial.detailZoom=spec.detail;
   if(spec.motion||extra)observations.camera={azimuth:initial.az*180/Math.PI,elevation:initial.el*180/Math.PI};
   const live=format==='interactive-svg',motion=format==='animated-svg';

@@ -189,6 +189,7 @@ function renderer({name,source,annotations,accessible},design,previous=false,pri
  if(legacy)api.legacy=true;
  const symbolic=name==='sliceBox'?require('./solid-sections.cjs').boxPlaneSection:
   name==='sliceCylinder'?require('./solid-sections.cjs').cylinderHorizontalSection:
+  name==='sweep3'&&/\b(?:path|band|field)\(/.test(source)?require('./sweep-paths.cjs'):
   name==='derivative'?require('./symbolic-engine.cjs'):null;
  const model=make(source,api,symbolic);
  function render(format,t=format==='static-svg'?model.poster??0:format==='interactive-svg'?model.initial??0:0){
@@ -206,8 +207,10 @@ function renderer({name,source,annotations,accessible},design,previous=false,pri
    const program=';('+pointHints+')('+JSON.stringify(settings[1].ink)+');';
    return {...result,svg:result.svg.replace('</svg>',()=>'<script><![CDATA['+program+']]></script></svg>')};
   }
+  // Unchanged expressions retain their historical standalone program bytes.
+  const arithmetic=live&&!/\bsinc\s*\(/.test(source)?tools.toString().replace(/^   else if\(t==='sinc'\).*\n/m,''):tools;
   if(live&&accessible&&!legacy){
-   return finish(require('./lab-access.cjs').render({name,title,body,frame,t,source,settings,make,tools,api}));
+   return finish(require('./lab-access.cjs').render({name,title,body,frame,t,source,settings,make,tools:arithmetic,api}));
   }
   const controls=previous?require('./prior-lab.cjs'):priorHandles?require('./prior-handles.cjs'):interact;
   const factorySource=!live?null:symbolic?'(s,a)=>('+make+')(s,a,'+symbolic+')':legacy?require('./prior-handles.cjs').factory(make):make;
@@ -215,7 +218,10 @@ function renderer({name,source,annotations,accessible},design,previous=false,pri
   const runtime=model.seek?require('./lab-seek.cjs'):model.seekOnDrag?
    controls.toString().replace('/6000','/'+(1000*(model.seconds??6))).replace("const local=name===", "const local=model.seekOnDrag||name==="):
    controls.toString().replace(/^  if\(state.seekPhase!==undefined\).*\n/m,'');
-  const program=live?';('+runtime+')('+JSON.stringify(source)+','+JSON.stringify(settings)+','+factorySource+','+tools+');':'';
+  const emitter=live&&name==='gaussian'&&!source.endsWith('.ticks()')?
+   factorySource.toString().replace(/^ +\/\/ BEGIN ticks[\s\S]*? +\/\/ END ticks\n/gm,''):live&&['region','implicit','level3'].includes(name)&&!/intersections|pin\(/.test(source)?
+   factorySource.toString().replace(/^ +\/\/ BEGIN overlays[\s\S]*? +\/\/ END overlays\n/gm,''):factorySource;
+  const program=live?';('+runtime+')('+JSON.stringify(source)+','+JSON.stringify(settings)+','+emitter+','+arithmetic+');':'';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="'+(live?'group':'img')+'"'+
    (live?' tabindex="0" style="touch-action:none;cursor:grab;user-select:none"':'')+'><title>'+title+'</title>'+
    '<rect width="720" height="360" fill="'+api.bg+'"/><g stroke-linecap="round" stroke-linejoin="round" data-lab="'+name+'">'+body+'</g>'+
