@@ -37,7 +37,7 @@ Start each row with a failing test against the public SDK or the rendered figure
 | [Binary search C01-A](studies/atlas/C01-A.dd) | The three steps always end at index 4. | Let the reader move the search key. Derive comparisons and the surviving interval from the sorted values. Show the compared element and the final empty interval on a miss. | Exhaust all keys present, one absent key in each gap and both outside cases. Compare with linear search. Change the data length and verify termination and strict shrinkage on each unsuccessful comparison. |
 | [Heap C02-C](studies/atlas/C02-C.dd) | The array view is absent. The old maximum stays visible during the exchange. | Link tree and array by stable item identity. Move the removed maximum outside the active range and show the replacement descending. | Check identity, multiplicities and parent indices at each step. After removal check the maximum and final heap order. Include equal keys, one child and a singleton. |
 
-Review the four without titles. Ask a reader to identify what moves, predict the consequence and explain one boundary case. Record misunderstandings before expanding the pattern.
+The [title-hidden review](IMPROVEMENT-RESULTS.md#title-hidden-pilot-review) records predictions, boundary cases and misunderstandings before and after revision. Two independent AI readers participated. Human review remains open.
 
 ## 3. Compiler work in dependency order
 

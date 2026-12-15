@@ -74,6 +74,9 @@ for(const [folder,test] of [['relations','test-relations.cjs'],['mechanics','tes
  assert.equal(ids.length,4)
  mark(ids,test)
 }
+run('test-reading.cjs')
+run('test-list-layout.cjs')
+run('test-reading-guide.cjs')
 run('test-schedules.cjs')
 run('test-applied-boundaries.cjs')
 run('test-spatial-boundaries.cjs')

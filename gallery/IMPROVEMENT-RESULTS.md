@@ -278,3 +278,34 @@ The [geometric comparison](../sdk/test-shared-depth.cjs) exercises 98 camera and
 The first two torus moves remained slow on fresh loads. Orbit p95 reached 33.55 ms before and 33.57 ms after, slightly above 33.3 ms. This measurement includes first-use work excluded by a warm gesture. It does not show a reduction in the worst delays. The seven uncompressed SVGs each lost 7,611 bytes of executable code while retaining the same initial artwork. Identical paths do not establish mathematical correctness for arbitrary scenes.
 
 All 249 sources compiled and recovered. The publisher identified exactly seven changed interactive programs. The scoped release check repeated layout, zoom and touch for those seven, verified the other payloads against the prior snapshot, and repeated source and mathematics checks on the full collection. Five spatial label orbits and all 249 private edits, portable recoveries and undos passed.
+
+## Title-hidden pilot review
+
+Two independent AI readers each saw only four unnamed initial captures, recorded predictions and then saw four alternate poses. One read the original version at 5e1c08b and a different reader saw the revision. The readers differed, so this comparison cannot isolate the effect of the edits. Neither review counts as human approval.
+
+| Drawing | First reading | Revision and second reading | Remaining ambiguity |
+|---|---|---|---|
+| C02-C | A pending 9 might be inserted into a min-heap. Seeing 2 and 7 swap did not explain why. | Start with the intact max-heap. Gold follows the maximum and blue follows its replacement in both representations. The second reader predicted removal, exchange and sift, including the singleton exception. | The detached item represents extraction. One removal alone does not demonstrate a complete sort. |
+| F06-A | Both sectors suggested equal times. The movable quantity was unclear. | Put the same τ inside both swept sectors. The second reader recognized equal durations and the circular limit. | Changing the duration was apparent only in the second pose. τ is small on a narrow card. |
+| C01-A | The missing 8 was understood but the crossed endpoints were hard to distinguish. | Separate the endpoint labels on an empty range. Both readers identified the unsuccessful search. | The pointer into the gap also suggests the insertion position, which is correct for this sorted list. |
+| M02-B | N looked selectable. Coincident indices obscured the subscripts. | Keep N in ink, place both tags beyond the extrema and separate equal selections. The second reader correctly predicted that reducing ε moves N right. | The dashed axis can suggest a known limit. The limit is zero here, but it does not enter the threshold calculation. |
+
+The old span from −ε/2 to ε/2 contained all five displayed tails. At ε = 1, 2 and 4 its upper tip coincided with the maximum. A test requiring strict clearance there failed, even though the diameter test was correct. A change of tolerance reveals the distinction. At ε = 1.1 the first valid threshold is 7. Its minimum −4/7 lies below −0.55 even though 4/7 + 4/8 is less than 1.1. The revised span starts at the actual minimum and reaches the minimum plus ε. The two horizontal lines still represent the actual minimum and maximum. The strict comparison uses their difference.
+
+Run the capture script in the revised checkout. Pass before to render the original sources from local Git history. The captures use a 420 px wide offline Chromium viewport. Each record contains hashes of the source, interactive SVG and PNG. Alternate captures change the initial values in source, independently of gesture verification.
+
+```sh
+node gallery/capture-reading.cjs after
+node gallery/test-reading.cjs
+node gallery/test-list-layout.cjs
+node gallery/test-computed.cjs
+node gallery/check-computed.cjs F06-A M02-B C01-A C02-C
+```
+
+Use `node gallery/capture-reading.cjs before` for the older version. The original heap moves from exchange to sift. The revision moves from the initial heap to exchange.
+
+### Authoring examples
+
+The original [Terra and Luna trials](test-author-trial.cjs) stay frozen. At 420 px all four root drawings put P against the point or curve. All four running totals showed an isolated zero before the first step, with no summands. The four segment drawings showed distinct endpoints but did not show their allowed positions. These are compiler exercises, unsuitable as finished cards.
+
+The [authoring guide](../sdk/skills/math-diagrams/references/composition.md#derived-values-and-finite-states) now uses a screen offset and projections, an explicit prefix with its data, and two rows of legal positions. Run `node gallery/test-author-trial.cjs --capture` for the twelve originals and edits. Run `node gallery/test-reading-guide.cjs` for the three revised teaching examples, their five sampled states each and initial screenshots. These examples were inspected directly. A fresh independent authoring trial with the revised instructions remains open.

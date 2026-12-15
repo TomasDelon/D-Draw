@@ -134,9 +134,12 @@ data=list(2,4,1,3)
 s=calc(0)
 idx=calc(0)
 advance(n,set(s,s+item(data,idx)),set(idx,idx+1))
-P=dot(n,s)
-O=dot(0,0)
-show(segment(O,P).construction,P.focus,integerTag(P,s,0,.4).ink)
+each(i,data,v_i=calc(item(data,i)),Cell_i=dot(i+.5,0))
+Mid=dot(n/2,0)
+P=dot(n,-.8)
+swatch(tint,teal,1.6,.15,solid)
+show(block(Mid,n,.7).tint,each(i,data,integerTag(Cell_i,v_i,0,0).ink),
+ P.focus,tag(P,S,-.21,-.37).focus,integerTag(P,s,.21,-.37).ink)
 handle(P)
 ```
 
@@ -148,7 +151,11 @@ u=parameter(2,1,4)
 a=root(x^2-u,0,3)
 P=dot(a,u)
 F=plot(x^2,0,2.1)
-show(F.ink,P.focus,tag(P,P,.15,.1).ink)
+A=dot(0,u)
+B=dot(a,0)
+Name=screenTag(P,P,20,0)
+show(F.ink,segment(A,P).auxiliary,segment(B,P).auxiliary,
+ A.construction,B.focus,P.focus,Name.ink,tag(A,u,-.2,0).construction,tag(B,a,0,-.2).focus)
 handle(P)
 ```
 
@@ -156,6 +163,30 @@ Use a continuous function with one sign change. The compiler samples 32 subinter
 
 For independent discrete inputs, start with steps or choice and follow it with up to two choice(start,lo,hi) declarations. Use handle(P,n) and handle(Q,k) for distinct visible points. Keep the product of the axis sizes within 512. Playback sweeps the first axis with others at their starting values. Left and right change the first, up and down the second, Shift and arrows the third. Home restores the start.
 
+
+For two independent discrete points, mark each row of legal positions. Label the points directly and leave the guides fixed while the segment moves.
+
+```
+model()
+n=steps(1,0,4)
+k=choice(3,0,4)
+P=dot(n,0)
+Q=dot(k,2)
+Row=sites(0,0,1,0,2,0,3,0,4,0)
+Other=sites(0,2,1,2,2,2,3,2,4,2)
+show(Row.auxiliary,Other.auxiliary,segment(P,Q).ink,
+ P.focus,Q.construction,tag(P,n,0,-.19).focus,tag(Q,k,0,.19).construction)
+handle(P,n)
+handle(Q,k)
+```
+
+### Check the first reading
+
+- A lone running total hides the summands. In the first example the tinted prefix contains exactly the terms included in S. At zero steps the tint disappears and the list stays visible.
+- A small model offset can put a letter on top of a point on a steep curve. The second example uses a fixed screen offset for P. Check the first and last positions as well as the initial view.
+- Start an exchange before the first swap. In linked views, follow each item by identity. Color fixed to a slot can make extraction look like insertion. Test equal values.
+- When the tolerance controls a threshold, keep the derived threshold in ordinary ink. Compare the displayed envelope with both extrema. An interval centered at zero can miss a valid asymmetric tail. Give coincident selections separate offsets without moving their mathematical points.
+- Use the same time symbol at both arcs for equal durations. Sharing a color alone can mean either a common quantity or a common object type.
 
 ## Local marks and boundaries
 

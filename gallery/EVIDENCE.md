@@ -1,12 +1,12 @@
 # Publication evidence
 
-Snapshot `fdede6de32d679b04c980c644e9102d91ede8faf692ed368730e68e06326fd8e`
+Snapshot `abb5e86b4d68f6838518fccaaa7e3135112899f07a86c4f7d0a467e4ed3a5525`
 
 Rebuild with `node gallery/review-evidence.cjs --write` after publication. Run without the flag to check the snapshot. See the [reading tasks and controls](REVIEW.md). Each fingerprint is the first 12 hexadecimal digits of SHA-256. A changed SVG requires a new review.
 
 Source means the compiler matched the published source and SVG bytes. A linked math check covers selected invariants. Zoom covers wheel enlargement, both scale limits and background reset at two widths. Drag adds a first-handle move after enlargement with zoom preserved. Standalone pinch and keyboard zoom cover both themes at three widths. For cards with model handles each handle also moves by touch and keyboard and resets. Playback checks position and vector directions across two cycles. Layout checks SVG presence, selected local mark bounds and the code toggle at 375, 768 and 1120 pixels. Neither proves readability. Unknown means this run assigns no grade. A static export has no drag task. No user approval is inferred.
 
-Browser checks repeated for saddle, catenoid, torus-and-fundamental-cycles, M11-C, M12-A, M12-C, C10-C. Other interactive rows matched snapshot `e0750c2f2702e13035215f19c251e1cde26f9b9ae1458c2c4a67535c3bda43cf` byte for byte. The host, shared assets and card order matched. Mathematical suites and the source comparison ran on the entire collection.
+Browser checks repeated for M02-B, F06-A, C01-A, C02-C. Other interactive rows matched snapshot `fdede6de32d679b04c980c644e9102d91ede8faf692ed368730e68e06326fd8e` byte for byte. The host, shared assets and card order matched. Mathematical suites and the source comparison ran on the entire collection.
 
 | Drawing | Source SHA | SVG SHA | Reproduction | Mathematics | Interaction | Layout | Title-hidden reading | User approval |
 |---|---|---|---|---|---|---|---|---|
@@ -118,7 +118,7 @@ Browser checks repeated for saddle, catenoid, torus-and-fundamental-cycles, M11-
 | [C15-B](studies/atlas/C15-B.dd) | 9df60a48e6a6 | 9983ce2612d5 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C16-C](studies/atlas/C16-C.dd) | db916501af29 | 9726c0b072be | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M01-C](studies/atlas/M01-C.dd) | 6864383685b3 | c1f03653a50a | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [M02-B](studies/atlas/M02-B.dd) | cb22a46fddf1 | 13cbfd045d1e | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [M02-B](studies/atlas/M02-B.dd) | e91b151d87fe | 3dff4c54f9fd | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M03-C](studies/atlas/M03-C.dd) | 192d4c414126 | d294fb744529 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M04-A](studies/atlas/M04-A.dd) | eecde06b44b3 | 41684458f05e | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M04-B](studies/atlas/M04-B.dd) | c8cde091d210 | 5ed2fb4d80b5 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
@@ -156,7 +156,7 @@ Browser checks repeated for saddle, catenoid, torus-and-fundamental-cycles, M11-
 | [F04-A](studies/atlas/F04-A.dd) | 72569e41cca0 | 4b8c273b6eda | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [F04-B](studies/atlas/F04-B.dd) | 3fb97208113e | 97f1219efc7d | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [F05-B](studies/atlas/F05-B.dd) | 429a4cc44869 | fda8ccb0b5f7 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [F06-A](studies/atlas/F06-A.dd) | 97f561128190 | 677ba5ae0f4e | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [F06-A](studies/atlas/F06-A.dd) | c325c0647e6c | 101a9d7d9991 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [F06-C](studies/atlas/F06-C.dd) | b1a911c60818 | a395b1683b78 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [F07-C](studies/atlas/F07-C.dd) | 6316b47ee408 | 62543b4bb8fe | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [F09-B](studies/atlas/F09-B.dd) | 583aafed29c1 | 0f41f2754a9b | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
@@ -220,12 +220,12 @@ Browser checks repeated for saddle, catenoid, torus-and-fundamental-cycles, M11-
 | [M20-A](studies/atlas/M20-A.dd) | 52d9f5fb3a8b | 8219c1a781ac | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M20-B](studies/atlas/M20-B.dd) | 9135a687c844 | b456e19e9d25 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M20-C](studies/atlas/M20-C.dd) | 6b8574cc031c | 55f7c4721149 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [C01-A](studies/atlas/C01-A.dd) | b36bfc8ec82e | 4d8083450a27 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [C01-A](studies/atlas/C01-A.dd) | 3ed967e6ea24 | a7f991981fee | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C01-B](studies/atlas/C01-B.dd) | 38502fe770b7 | a87375a96444 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C01-C](studies/atlas/C01-C.dd) | 86d7fe24573b | 882edc0b658c | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C02-A](studies/atlas/C02-A.dd) | b3153ec08397 | e8852aa518f3 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C02-B](studies/atlas/C02-B.dd) | 870059574d68 | b12cf3a7dce2 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [C02-C](studies/atlas/C02-C.dd) | 3aae796bfdf0 | 3ed9bed11ffe | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [C02-C](studies/atlas/C02-C.dd) | 430eb56238ce | 3ac2020b7725 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C03-A](studies/atlas/C03-A.dd) | aeed13fad613 | e9c5ded7c5e0 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C03-B](studies/atlas/C03-B.dd) | 384701385ca4 | 474f8f6958a6 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C03-C](studies/atlas/C03-C.dd) | b45dfac7b71a | c1b45315fc8e | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |

@@ -15,6 +15,6 @@ S=position(V,-far)
 swatch(area,teal,1.8,.26,solid)
 show(fan(O,U).area,fan(O,V).area,F.ink,U.area,V.area,
  segment(O,P).area,segment(O,R).area,segment(O,Q).area,segment(O,S).area,
- P.focus,R.area,Q.area,S.area,O.ink,tag(O,F,0,-.26).ink,tag(P,P,.12,.19).focus,
- tag(Q,Q,-.16,.16).area)
+ P.focus,R.area,Q.area,S.area,O.ink,tag(O,F,-.16,-.26).ink,tag(P,P,.12,.19).focus,
+ tag(Q,Q,-.16,.16).area,tag(O,tau,1.36*(1-ecc),0).area,tag(O,tau,-1.74*(1+ecc),0).area)
 handle(P)

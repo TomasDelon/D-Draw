@@ -30,6 +30,12 @@ for(const data of [[8],[9,7],[9,7,2],[9,7,5,2],[9,8,8,7],[9,9,7,9],[9,8,7,6,5],[
   assert.deepEqual(v.order.slice().sort(),data.map((_,i)=>i))
   assert.deepEqual(v.order.map(i=>data[i]),v.data)
   if(n)assert.equal(v.order.at(-1),0)
+  for(const [item,mark] of [[0,'Peak'],[data.length-1,'Moving']]){
+   if(mark==='Moving'&&data.length===1){assert.equal(v.activeSize,0);continue}
+   const i=v.order.indexOf(item)
+   assert.deepEqual(objects[mark].points,objects['Node_'+i].points)
+   assert.deepEqual(objects[mark+'Slot'].points,objects['Slot_'+i].points)
+  }
   for(const [i,x] of v.data.entries()){
    assert.equal(objects['Label_'+i].caption.text,String(x))
    assert.equal(objects['Value_'+i].caption.text,String(x))

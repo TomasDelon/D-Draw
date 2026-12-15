@@ -5,7 +5,7 @@ const {read}=require('./language.cjs')
 async function run(){
  const browser=await chromium.launch()
  try{
-  const page=await browser.newPage({offline:true})
+  const page=await browser.newPage({offline:true,...(process.argv.includes('--capture')?{viewport:{width:420,height:420}}:{})})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   for(const terra of [true,false])for(const edited of [false,true]){
@@ -24,6 +24,12 @@ async function run(){
     if(j===1)assert.equal(o.P.points[0][1],a+6)
     if(j===2)assert.equal(o.Q.points[0][0],k)
     await page.setContent(artifact)
+    if(process.argv.includes('--capture')){
+     const folder=__dirname+'/../output/pilot-check/trial'
+     require('node:fs').mkdirSync(folder,{recursive:true})
+     const name=[terra?'terra':'luna',edited?'edit':'first',j+1].join('-')
+     await page.locator('svg').first().screenshot({path:folder+'/'+name+'.png'})
+    }
     const handle=page.locator('[data-handle]').first()
     const pos=()=>handle.getAttribute('cx')
     const initial=await pos()

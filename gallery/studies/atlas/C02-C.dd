@@ -1,5 +1,5 @@
 model()
-n=steps(1,0,1+floor(log(greatest(1,size(data)-1))/log(2)))
+n=steps(0,0,1+floor(log(greatest(1,size(data)-1))/log(2)))
 data=list(9,7,5,2)
 order=indices(data)
 last=calc(size(data)-1)
@@ -23,13 +23,20 @@ each(i,data,
  Parent_i=shiftBy(Node_i,side_i*scale_i,1.12*abs(side_i)),
  Slot_i=dot(i-last/2,0),
  Label_i=integerTag(Node_i,value_i,0,0),Value_i=integerTag(Slot_i,value_i,0,0))
-P=dot((1-removed)*last+pos-last/2,-.68-.14*n)
-Max=dot(last/2+1,top)
-End=dot(last/2,0)
+moving=calc((1-removed)*last+pos)
+depth=calc(floor(log(moving+1)/log(2)))
+activeSize=calc(less(0,last))
+Moving=dot((2*moving+3-3*2^depth)*.58*2^(height-depth),top-1.12*depth)
+MovingSlot=dot(moving-last/2,0)
+Peak=dot(removed*(last/2+1),top)
+PeakSlot=dot(removed*last-last/2,0)
+P=dot(moving-last/2,-.68-.14*n)
+swatch(active,blue,1.8,.29,solid)
 swatch(tint,teal,1.7,.1,solid)
 swatch(out,gold,1.8,.23,solid)
 show(each(i,data,trimEnds(Node_i,Parent_i,.35).auxiliary),
  each(i,data,circle(Node_i,.35).tint,block(Slot_i,1,.65).tint),
- disk(Max,.35*removed).out,block(End,removed,.65).out,
- each(i,data,Label_i.ink,Value_i.ink),P.focus)
+ disk(Peak,.35).out,block(PeakSlot,1,.65).out,
+ disk(Moving,.35*activeSize).active,block(MovingSlot,activeSize,.65).active,
+ each(i,data,Label_i.ink,Value_i.ink),P.active)
 handle(P)
