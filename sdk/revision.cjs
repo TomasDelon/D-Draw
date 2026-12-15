@@ -106,6 +106,8 @@ function reproduce(source,parent,id){
   if(markers.manifest.revisionId===id)return markers;
  }
  if(result.manifest.revisionId!==id&&result.manifest.artifact.id==='model'){
+  const panels=compile(source,parent,{generateDiagram:require('./generation.cjs').previousPanelOffsets});
+  if(panels.manifest.revisionId===id)return panels;
   const positions=compile(source,parent,{generateDiagram:require('./generation.cjs').previousPositions});
   if(positions.manifest.revisionId===id)return positions;
  }

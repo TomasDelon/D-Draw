@@ -18,8 +18,10 @@ function surface(rows){
 function parse(source,memo,sampled=false){
  const objects=new Map(),shown=[]
  let bounds=[-2,2,-2,2,-2,2],resolution=12,weight=0,complexObjects=0
+ let building
  const get=name=>{
   if(!objects.has(name))throw TypeError('Expected an earlier object named '+name)
+  if(building&&memo?.read)memo.read(building,name)
   return objects.get(name)
  }
  function mesh(o){
@@ -109,7 +111,7 @@ function parse(source,memo,sampled=false){
    }
    case 'circle':{
     count(2)
-    const O=get(a[0]),edge=objects.get(a[1])
+    const O=get(a[0]),edge=objects.has(a[1])?get(a[1]):undefined
     if(edge&&(!edge.flat||edge.points?.length!==1||!O.flat||O.points?.length!==1))throw TypeError("Expected a center and planar rim point")
     const r=edge?Math.hypot(...edge.points[0].map((x,i)=>x-O.points[0][i])):number(a[1])
     if(O.points?.length!==1||!O.flat||r<=0)throw TypeError('Use circle(center,radius) on a planar point')
@@ -288,7 +290,9 @@ function parse(source,memo,sampled=false){
    if(objects.has(name)||objects.size>=96||(!mark&&++complexObjects>32))throw TypeError('Use unique names and at most 96 objects including at most 32 non-mark objects')
    if(memo?.consider)memo.consider(name,line.trim(),bounds,resolution)
    const stable=memo&&!memo.dynamic.has(name)
+   building=name
    const o=stable&&memo.fixed.has(name)?memo.fixed.get(name):build(op,a)
+   building=undefined
    if(stable)memo.fixed.set(name,o)
    weight+=(o.points?.length||0)+(o.faces?.length||0)*4+(o.lines||[]).reduce((s,l)=>s+l.length,0)
    if(weight>100000)throw RangeError('Model exceeds 100000 vertices')

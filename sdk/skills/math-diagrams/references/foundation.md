@@ -46,3 +46,5 @@ handle(B)
 ```
 
 A styled call inside show creates a private object. Use a named object for dependencies or handles. Here the right endpoint controls the left one. Their chord remains parallel to the tangent at the minimum.
+
+Repeated seeks on exactly the same source reuse its fitted camera and sampled scene. Keep the session while scrubbing. A source change recomputes the presentation and reuses initial objects only if their declaration, sampling bounds, resolution and referenced objects still match. For example, changing a rim point invalidates a circle that uses it. Changing a point named P leaves a label that only uses the letter P on another point intact. The returned reused list describes initial declarations. A changing point still moves when sampling a different phase. A session retains a single successful scene. Discard it when closing the drawing.

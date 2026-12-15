@@ -332,6 +332,10 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   v.names.some(n=>state[n].lines.length||state[n].dots.length||dynamic.has(n)))
  if(split)for(const [name,o] of Object.entries(spec.objects))if(o.parent&&spec.objects[o.parent]?.expression)
   (data.hosts??={})[name]=o.parent
+ // The depth wrapper projects one view at a time. Its sole view has index
+ // zero even when its pinned glyph belongs to a later panel in the scene.
+ if(split&&pinned&&!design.priorPanelOffsets&&!design.priorPlacement)
+  for(const name of data.pinned)data.offsets['0-'+name]=[0,0]
  const prior=split&&(priorDepth||!currentDepth)&&require('./prior-model-depth.cjs')
  const wrap=split&&(prior.stage||require('./model-stage-depth.cjs')),visibility=split&&(prior.visibility||require('./model-visibility.cjs'))
  const queries=split&&require('./model-depth.cjs')
@@ -356,7 +360,12 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const project=integers?integerLabels(shifted):shifted
  const meshDepth=optics||Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth-v2.cjs')):null
  const sphereDepth=!previous&&!frontier&&data.balls?require('./model-sphere-depth.cjs'):null
- const depth=sphereDepth?sphereDepth(meshDepth,data.balls):meshDepth
+ const uncached=sphereDepth?sphereDepth(meshDepth,data.balls):meshDepth
+ // Never share projected paths between views or moving cameras. Interactive
+ // SVG still serializes the camera-aware projector, not this compiler cache.
+ const depth=uncached&&!camera&&!inset&&data.views.filter(v=>!v.flat).length===1&&
+  !data.views.some(v=>v.flat&&v.names.some(n=>data.styles[n].fill==='hidden'))?
+  (prepared.depth??=require('./model-depth-cache.cjs')(uncached)):uncached
  const fraction=driver?(driver.start-driver.lo)/(driver.hi-driver.lo):1
  // Invert smoothstep so the first gesture starts at the authored value.
  const initial=live&&!legacy&&spec.smooth&&fraction>0&&fraction<1 ? .5-Math.sin(Math.asin(1-2*fraction)/3) : fraction
@@ -444,7 +453,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const outlined=pin?'('+pin+')('+marked+')':marked
   const shifted=screen?'('+screenLabels+')('+outlined+')':outlined
   const projector=integers?'('+integerLabels+')('+shifted+')':shifted
-  const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]
+  const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':meshDepth||"null"]
   if(fans.length)args[2]='((rows,links,initial)=>{for(const r of rows)for(const [id,path] of links)if(r[id])r[id].faces[0].push(...(r[path]||initial[path]).lines[0]);return rows})('+args[2]+','+json(fans)+','+compact(Object.fromEntries(fans.filter(([,id])=>!dynamic.has(id)).map(([,id])=>[id,state[id]])))+')'
   if(reuse.length)args[2]='((rows,original)=>{for(const r of rows)for(const k of '+json(reuse)+')if(r[k])r[k].lines=r[k].lines.map(l=>Number.isInteger(l)?original[k].lines[l]:l);return rows})('+args[2]+','+args[1]+')'
   const panels=data.views.filter(v=>v.flat).map(v=>v.cx)

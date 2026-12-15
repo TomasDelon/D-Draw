@@ -81,3 +81,34 @@ The final measurement used linux arm64 and headless Chromium 149.0.7827.0 after 
 | C01-A | 61411 | 160.4–168.9 | 16.7–16.7 | 16.9–17.0 | 16.9–17.0 |
 
 The reference targets are a 16.7 ms median and 33.3 ms p95. Earlier concurrent measurements of the linked torus M12-C reached 121 ms p95 in one trial and 25–46 ms in a different three-run set. Timing is sensitive to competing work. The isolated run cannot establish the same performance under load or on a physical phone.
+
+## Incremental rendering and linked panels
+
+The session reuses the fitted renderer for phase changes. For source edits, initial object reuse follows actual object lookups including a named circle rim. An unrelated symbol spelling no longer counts as a reference. A changed source still rebuilds the frame schedule and fitting. A one-entry depth cache reuses fixed camera mesh paths only for one spatial viewport, with no inset or orbit. Changing any occluder invalidates that group. The compiler cache is not serialized into the interactive SVG.
+
+At M12-C phases 0.13 and 0.37 the second panel previously used a different offset depending on seek history. The depth wrapper projects one panel at a time and numbered the sole local viewport zero. Both pinned labels now retain the authored offset of (17, −16). This was the only SVG payload change across the 249 cards relative to 1d15387. The interactive, animated and static historical revisions recovered in Node and offline Studio. A burst of 100 pointer moves followed by release in the same frame reached the same final pose as a single move. Both labels retained their offsets after reset.
+
+The session check compares seven seeks including a repeated seek for each of 212 model drawings against fresh public SDK samples. It passed all 1,484 comparisons. The five browser orbit checks, two viewport checks for M12-C, default SDK tests, depth tests, revision and foundation suites passed. These checks cover selected poses, not all continuous inputs.
+
+### Time to sample an existing model
+
+Each cell gives the range of median milliseconds across three paired Node runs on Linux arm64. The second pair reversed run order. Each run excludes the initial pose and measures six subsequent samples. Both paths use the same SDK and sources. All seven SVG hashes agreed in every pair. This measures SDK generation time, not browser frame time, fresh process startup or arbitrary source edits.
+
+| Source | New session per position | Retained session |
+|---|---:|---:|
+| spring | 28.08–29.47 | 0.85–0.89 |
+| moving-load | 20.99–22.54 | 0.68–0.73 |
+| F06-A | 38.01–39.98 | 1.17–1.23 |
+| M02-B | 6.76–7.09 | 0.29–0.31 |
+| C05-C | 11.56–12.17 | 0.23–0.24 |
+| C08-C | 8.13–8.23 | 0.12–0.13 |
+| M12-C | 24.73–25.45 | 7.04–8.86 |
+
+```sh
+node gallery/check-session.cjs
+node gallery/check-panel-offsets.cjs
+node sdk/scripts/studio-build.cjs
+node gallery/check-panel-browser.cjs
+node gallery/measure-session.cjs --fresh
+node gallery/measure-session.cjs
+```
