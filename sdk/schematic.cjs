@@ -30,6 +30,8 @@ function parse(source){
    a.forEach((id,i)=>add(id,Math.cos(2*Math.PI*i/a.length),Math.sin(2*Math.PI*i/a.length)))
   }else if(m[1]==='fuse'&&family==='molecule'){
    require('./molecular-layout.cjs').fuse(rings,a,names,add)
+  }else if(m[1]==='bridge'&&family==='molecule'){
+   require('./molecular-layout.cjs').bridge(rings,a,names,add,commands)
   }else if(/^[A-Z]/.test(m[1])){
    if(a.length!==2)throw SyntaxError('Expected '+m[1]+'(x,y)')
    add(m[1],...a.map(number))
@@ -68,7 +70,8 @@ function renderer(spec,design,legacyWires=false,legacyStyle=legacyWires){
   api.label=(...args)=>value(...args).replace('font-style="italic"','font-style="normal"')
  }
  const {ink,bg,teal}=api
- const {xy,edge,width,height}=require('./port-layout.cjs')(sites,spec.bonds,design.typography.scale)
+ const positions=family==='circuit'?sites.concat(parts.flatMap(p=>p.bends||[])):sites
+ const {xy,edge,width,height}=require('./port-layout.cjs')(positions,spec.bonds,design.typography.scale)
  const context={legacyWires,spec:{...spec,font:design.typography.scale},api,xy,edge}
  const {base,draw}=family==='molecule'?atoms(context):require('./schematic-symbols.cjs')[family](context)
  const frames=parts.map(p=>draw(p,teal)).concat('')
@@ -86,13 +89,14 @@ function atoms({api,xy,edge,spec}){
  const {sites,font,skeletal,ring}=spec
  const {ink,red,blue,teal,line}=api
  let base=''
- const draw=({a,b,order},color)=>{
+ const draw=({a,b,order,stereo},color)=>{
   const {at,d}=edge({a,b})
   const pad=id=>{
    const p=sites.find(s=>s.id===id)
-   return skeletal&&p.symbol==='C'&&!p.charge&&!p.massNumber&&!p.placeholder?0:((p.symbol.length===2?18:13)+(p.massNumber?12:0))*font
+   return skeletal&&p.symbol==='C'&&!p.charge&&!p.massNumber&&!p.placeholder&&!p.pairs?0:((p.symbol.length===2?18:13)+(p.massNumber?12:0))*font
   }
   if(d<pad(a)+pad(b)+8)throw RangeError('Increase bond spacing for '+a+' and '+b)
+  if(stereo)return require('./molecular-marks.cjs').stereo(stereo,at,pad(a),d-pad(b),color,line)
   const loop=spec.rings?.find(r=>r.includes(a)&&r.includes(b))||ring
   if(skeletal&&order===2&&loop?.includes(a)&&loop.includes(b)){
    const ring=loop
@@ -110,9 +114,10 @@ function atoms({api,xy,edge,spec}){
   }).join('')
  }
  for(const p of sites){
-  if(skeletal&&p.symbol==='C'&&!p.charge&&!p.massNumber&&!p.placeholder)continue
+  if(skeletal&&p.symbol==='C'&&!p.charge&&!p.massNumber&&!p.placeholder&&!p.pairs)continue
   const [x,y]=xy.get(p.id)
   const color=p.symbol==='O'?red:p.symbol==='N'?blue:p.symbol==='Cl'?teal:ink
+  if(p.pairs)base+=require('./molecular-marks.cjs').pairs(p,spec.bonds,xy,ink,18*font)
   base+='<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" fill="'+color+'" font-family="Georgia,serif" font-size="'+22*font+'">'+(p.massNumber?'<tspan baseline-shift="super" font-size="70%">'+p.massNumber+'</tspan>':'')+p.symbol+(p.charge?'<tspan baseline-shift="super" font-size="70%">'+(Math.abs(p.charge)===1?'':Math.abs(p.charge))+(p.charge>0?'+':'−')+'</tspan>':'')+'</text>'
  }
  return {base,draw}

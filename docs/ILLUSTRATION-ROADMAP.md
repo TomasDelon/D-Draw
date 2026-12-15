@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 190 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 60 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 204 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 46 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -301,26 +301,26 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-191** Validate atom identity and charge. Differentiate elements, isotopes, placeholders and formal charges.
 - [x] **DD-192** Check common valence rules. Flag unsupported cases and preserve explicit hydrogen counts.
 - [x] **DD-193** Generate 2D coordinates from connectivity. Draw an unseen branched molecule without authored coordinates.
-- [ ] **DD-194** Support fused and bridged rings. Shared atoms retain one identity and readable angles.
-- [ ] **DD-195** Add stereochemical marks. Wedge and dash orientation survives reflection with declared semantics.
-- [ ] **DD-196** Represent resonance and electron bookkeeping. Track lone pairs and total formal charge.
-- [ ] **DD-197** Map reactants to products. Check atom and charge balance for an authored educational equation.
-- [ ] **DD-198** Link molecular geometry views. A selected atom stays selected in skeletal, Lewis and spatial views.
-- [ ] **DD-199** Visualize energy, kinetics and equilibrium. Link a parameter change to a labeled energy or concentration curve.
-- [ ] **DD-200** Represent unit cells and defects. Repeated boundary atoms count once per lattice convention.
+- [x] **DD-194** Support fused and bridged rings. Shared atoms retain one identity and readable angles.
+- [x] **DD-195** Add stereochemical marks. Wedge and dash orientation survives reflection with declared semantics.
+- [x] **DD-196** Represent resonance and electron bookkeeping. Track lone pairs and total formal charge.
+- [x] **DD-197** Map reactants to products. Check atom and charge balance for an authored educational equation.
+- [x] **DD-198** Link molecular geometry views. A selected atom stays selected in skeletal, Lewis and spatial views.
+- [x] **DD-199** Visualize energy, kinetics and equilibrium. Link a parameter change to a labeled energy or concentration curve.
+- [x] **DD-200** Represent unit cells and defects. Repeated boundary atoms count once per lattice convention.
 
 ## 201 · Electrical engineering, signals and control (P1)
 
-- [ ] **DD-201** Separate electrical nets and wire routes. Corners and crossings cannot silently merge terminals.
-- [ ] **DD-202** Add reusable oriented component symbols. Rotating a source preserves terminal polarity.
+- [x] **DD-201** Separate electrical nets and wire routes. Corners and crossings cannot silently merge terminals.
+- [x] **DD-202** Add reusable oriented component symbols. Rotating a source preserves terminal polarity.
 - [x] **DD-203** Extend DC analysis. Verify multiple sources, current sources and reference nodes.
 - [x] **DD-204** Support transient RC and RL circuits. Match analytic charging and decay time constants.
 - [x] **DD-205** Link sinusoidal steady state and phasors. Compare magnitude and phase to an impedance calculation.
 - [x] **DD-206** Draw digital logic and timing. Match truth tables and declared propagation delays.
-- [ ] **DD-207** Compose feedback block diagrams. Check summing signs and closed-loop transfer conditions.
+- [x] **DD-207** Compose feedback block diagrams. Check summing signs and closed-loop transfer conditions.
 - [x] **DD-208** Show frequency response. Link a selected frequency across Bode and complex-plane views.
-- [ ] **DD-209** Illustrate sampling, convolution and filtering. Verify alias frequencies and impulse responses.
-- [ ] **DD-210** Represent state space and stability. Match eigenvalues, trajectories and pole locations.
+- [x] **DD-209** Illustrate sampling, convolution and filtering. Verify alias frequencies and impulse responses.
+- [x] **DD-210** Represent state space and stability. Match eigenvalues, trajectories and pole locations.
 
 ## 211 · Mechanical, civil and process engineering (P1)
 
@@ -328,8 +328,8 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-212** Add distributed loading. Match equivalent force and centroid.
 - [x] **DD-213** Generate shear and bending diagrams. Verify jumps, boundary values and derivative relationships.
 - [x] **DD-214** Illustrate stress and strain. Check principal directions and Mohr circle invariants.
-- [ ] **DD-215** Represent mechanisms and linkages. Maintain rigid lengths and branch continuity at toggles.
-- [ ] **DD-216** Draw gears, belts and pulleys. Preserve signed speed ratios and no-slip constraints.
+- [x] **DD-215** Represent mechanisms and linkages. Maintain rigid lengths and branch continuity at toggles.
+- [x] **DD-216** Draw gears, belts and pulleys. Preserve signed speed ratios and no-slip constraints.
 - [ ] **DD-217** Support orthographic and sectional drawings. Match projected edges, hatching and dimensions across views.
 - [ ] **DD-218** Display mesh-based analysis results. Preserve units, scale and provenance of supplied numerical fields.
 - [ ] **DD-219** Draw flow and instrumentation networks. Use typed ports and distinguish material from control connections.

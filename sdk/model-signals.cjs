@@ -1,10 +1,36 @@
 'use strict'
 const {expr}=require('./lab-api.cjs')('light')
-module.exports=function signals(op,a,{number}) {
+module.exports=function signals(op,a,{number,get}) {
  const count=n=>{if(a.length!==n)throw TypeError(op+' expects '+n+' arguments')}
  const val=s=>{const x=number(s);if(!Number.isFinite(x))throw RangeError('Expected finite number');return x}
  const integer=(s,min,max)=>{const x=val(s);if(!Number.isInteger(x)||x<min||x>max)throw RangeError('Expected integer from '+min+' to '+max);return x}
  const interval=(l,h)=>{l=val(l);h=val(h);if(!(h>l))throw RangeError('Expected increasing interval');return [l,h]}
+ if(op==='sampleTone'){
+  count(3)
+  const f=val(a[0]),rate=val(a[1]),last=integer(a[2],1,512)
+  if(!(rate>0&&Math.abs(f/rate)<1e6))throw RangeError('Choose a positive sample rate within six orders of the tone')
+  const alias=f-rate*Math.floor(f/rate+.5)
+  const points=Array.from({length:last+1},(_,i)=>[i/rate,Math.cos(2*Math.PI*alias*i/rate),0])
+  return {flat:true,dots:true,points,alias}
+ }
+ if(op==='samples'||op==='fir'){
+  let values
+  if(op==='samples'){
+   if(!a.length||a.length>256)throw RangeError('Use 1 to 256 discrete samples')
+   values=a.map(val)
+  }else{
+   count(2)
+   const [x,h]=a.map(id=>get(id).discreteSignal&&get(id).values)
+   if(!x||!h)throw TypeError('Expected two discrete sequences')
+   if(x.length+h.length>513)throw RangeError('Limit filtered output to 512 samples')
+   values=Array(x.length+h.length-1).fill(0)
+   for(let i=0;i<x.length;i++)for(let j=0;j<h.length;j++)values[i+j]+=x[i]*h[j]
+   if(!values.every(Number.isFinite))throw RangeError('Rescale filter coefficients')
+  }
+  const points=values.map((y,x)=>[x,y,0])
+  const lines=points.filter(p=>p[1]).map(p=>[[p[0],0,0],p])
+  return {flat:true,dots:true,points,lines,values,discreteSignal:true}
+ }
  if(op==='contour'){
   if(a.length!==6)count(5)
   const orientation=a.length===6?val(a[5]):1

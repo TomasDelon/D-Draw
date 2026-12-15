@@ -19,16 +19,23 @@ module.exports=function(spec,design){
  const text=(x,y,str,size=15)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" fill="'+ink+'" font-family="Georgia,serif" font-size="'+size+'">'+str+'</text>'
  const line=(x,y,X,Y,attrs='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+X+'" y2="'+Y+'" '+attrs+'/>'
  const hydrogenIds=[]
+ const spatial=sites.some(p=>p.z!==undefined)&&require('./molecular-orbit.cjs')(sites,bonds,ink,bg,api.red,api.blue)
+ const lewis=spatial||sites.some(p=>p.pairs!==undefined)
+ const middle=new Map(sites.map(p=>[p.id,pos(p,1)]))
  let body=''
  for(let i=0;i<3;i++){
-  body+='<g data-view="'+['skeletal','hydrogens','connectivity'][i]+'">'
+  if(i===2&&spatial){body+=spatial.svg;continue}
+  body+='<g data-view="'+['skeletal',lewis?'lewis':'hydrogens','connectivity'][i]+'">'
   for(const bond of bonds){
    const a=sites.find(p=>p.id===bond.a),z=sites.find(p=>p.id===bond.b)
    const [x,y]=pos(a,i),[X,Y]=pos(z,i),d=Math.hypot(X-x,Y-y),u=(X-x)/d,v=(Y-y)/d
    if(d<pad(a,i)+pad(z,i)+6)throw RangeError('Separate '+a.id+' and '+z.id+' or isolate a smaller substructure for views()')
    body+='<g data-key="bond:'+bond.id+'" stroke="'+ink+'" stroke-width="1.7" stroke-linecap="round" style="cursor:pointer">'
    const ring=i===0&&bond.order===2&&spec.ring?.includes(a.id)&&spec.ring.includes(z.id)
-   for(let j=0;j<bond.order;j++){
+   if(bond.stereo&&i<2){
+    const at=(l,h=0)=>[x+u*l-v*h,y+v*l+u*h]
+    body+=require('./molecular-marks.cjs').stereo(bond.stereo,at,pad(a,i),d-pad(z,i),ink,(x,y,X,Y)=>line(x,y,X,Y))
+   }else for(let j=0;j<bond.order;j++){
     const h=ring?j*6*Math.sign(u*(120-y)-v*(100-x)):(j-(bond.order-1)/2)*4
     const l=pad(a,i)+(ring&&j?5:0),r=pad(z,i)+(ring&&j?5:0)
     body+=line(x+u*l-v*h,y+v*l+u*h,X-u*r-v*h,Y-v*r+u*h)
@@ -41,6 +48,7 @@ module.exports=function(spec,design){
    if(!hidden(p,i))body+=text(x,y,i===2?p.id:label(p),i===2?12:16)
    if(p.massNumber)body+=text(x-13,y-12,p.massNumber,10)
    if(i===2&&p.charge)body+=text(x+14,y-12,label(p).slice(p.symbol.length),12)
+   if(i===1&&p.pairs)body+=require('./molecular-marks.cjs').pairs(p,bonds,middle,ink,16)
    if(i===1&&p.hydrogens){
     // Put the authored H atoms into the largest open sector between bonds.
     const angles=bonds.filter(b=>b.a===p.id||b.b===p.id).map(b=>{
@@ -62,6 +70,6 @@ module.exports=function(spec,design){
   body+='</g>'
  }
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" role="img"><title>Three molecular views</title><style>[data-selected="true"] line:not(.hit){stroke:'+teal+'}[data-selected="true"] circle{stroke:'+teal+';stroke-width:3}</style><rect width="600" height="240" fill="'+bg+'"/>'+body
- function render(format){return {svg:svg+(format==='interactive-svg'?'<script><![CDATA[;('+controls+')()]]></script>':'')+'</svg>',id:'molecule',title:'molecule',observations:structuredClone({sites,bonds,hydrogenIds,totalCharge:spec.totalCharge,diagnostics:spec.diagnostics})}}
+ function render(format){return {svg:svg+(format==='interactive-svg'?'<script><![CDATA[;('+controls+')()'+(spatial?spatial.script:'')+']]></script>':'')+'</svg>',id:'molecule',title:'molecule',observations:structuredClone({sites,bonds,hydrogenIds,totalCharge:spec.totalCharge,diagnostics:spec.diagnostics})}}
  return {seconds:0,moving:false,render,sample:()=>render('static-svg')}
 }

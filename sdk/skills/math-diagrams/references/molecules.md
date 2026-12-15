@@ -10,7 +10,7 @@ molecule();ring(C1,C2,C3,C4,C5,C6);skeletal();O1(2,0);bond(C1,O1)
 
 Site names contain an element symbol and optional numeric index. Use `generic(site)` to declare a generic placeholder explicitly. `charge(site,integer)` records formal charge; the resulting spec includes `totalCharge` and `diagnostics`. Explicit hydrogen sites and their bonds are retained. Diagnostics flag bond orders exceeding a small set of common neutral valences and identify elements or charges whose valence is not checked. They are not a complete chemical validity test and do not infer hydrogens.
 
-`ring(...)` places one ring, adding missing single bonds; explicitly authored ring bonds can specify higher order. `skeletal()` suppresses neutral carbon labels. Coordinates are authored in a shared plane; large differences in bond lengths can make labels overlap. Automatic layout, fused-ring construction, isotopes, stereochemistry, resonance and linked spatial views are not supported by this grammar.
+`ring(...)` places one ring, adding missing single bonds; explicitly authored ring bonds can specify higher order. `skeletal()` suppresses neutral carbon labels. Coordinates are authored in a shared plane; large differences in bond lengths can make labels overlap. Use the optional layout and annotation commands below to extend the same named graph.
 
 `views()` opts into three side-by-side representations of the same graph. Declare `hydrogens(site,count)` for every non-hydrogen atom, including zero; counts are authored, not inferred. For example:
 
@@ -29,3 +29,5 @@ molecule();C1(0,0);O(1,0);isotope(C1,13);bond(C1,O,2);skeletal()
 ```
 
 Mass numbers are authored integers from 1 to 350. Nuclide existence or stability is unchecked. Hydrogen counts contribute to neutral valence diagnostics. Charge and unsupported elements yield explicit uncertainty.
+
+See [Molecular geometry](molecular-geometry.md) for ring bridges, stereochemistry, Lewis and spatial panels, balance checks, periodic cells and kinetics.

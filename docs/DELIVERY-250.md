@@ -1,5 +1,7 @@
 # Connected scientific drawings
 
+Open Molecular.html for nine illustrations including a linked three-view molecule. Select an atom in any view, drag the right panel to orbit and press Home to reset. Drag A on the concentration plot to inspect both species. Controls.html shows feedback, poles, aliasing, filtering and routed wires. Mechanisms.html contains three script-free animations. The molecular, controls and mechanisms folders include editable sources and individual portable SVGs.
+
 Open Topology.html for ten editable constructions. The last two animate the surviving length of a finite interval construction and the norm error of a Fourier approximation. The topology folder has each source and standalone SVG.
 
 Open Light.html for 13 offline drawings of fields, ray optics, relativity, quantum states, reciprocal lattices and orbital transits. Drag the phase curve, Bloch sphere or signed orbital to rotate. The light folder contains editable source and SVG files.
@@ -47,6 +49,13 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 185–187 | Tests check transition signs and frequencies against three measured SVG line positions. Isovalue samples of x exp(−x²−y²−z²) preserve signs and the nodal plane within the tested box, with residual below 0.04. A skew lattice satisfies the reciprocal dot products and the illustrated one-dimensional band has the predicted midpoint and endpoint energies. |
 | 189, 190 | The sky projection check recovers the orbital coordinates at three inclination and node pairs. Uniform-disk overlap distinguishes foreground, background, partial, central and tangent cases, including samples on either side of ingress and egress. Offline Chromium checks the planet position, projected width and flux marker at 97 synchronized poses. No limb darkening or stellar variability is modeled. |
 | 072 | sdk/test-equation-camera.cjs checks constant orthographic separation and perspective convergence at four bounding radii, near-plane clipping of sites and trace markers, and animated visibility. The comparison uses the projected endpoint separation and the independently calculated bounding radius √3. |
+| 194, 195 | sdk/test-molecular-geometry.cjs checks two bridge lengths and a fused ring for unique atoms, edge counts and angles over 30°. It compares a signed orientation under both reflection conventions and verifies rendered wedge and dash marks. The layout uses bounded interior arcs and can reject crowded inputs. |
+| 196, 197 | The same test compares two resonance contributors with 18 valence electrons, and a mapped H₂ + Cl₂ → 2 HCl equation. Negative tests reject changed isotopes, misplaced charge totals, invalid electron counts and changed resonance connectivity. The SDK checks authored identities and closed-shell bookkeeping for a limited element set. It does not infer a reaction. |
+| 198 | checks/molecular-browser.cjs selects two atoms from each panel at 365 and 940 pixels. It verifies selection and position through rotation, zoom and reset. Positions use explicit depths and bond depth order is approximate. |
+| 199, 200 | sdk/test-crystal.cjs checks conserved total concentration and net rate at 65 times. The browser check drags the concentration marker and verifies both labeled readings move together. The skew cell has three distinct sites and eleven visible images. Removing the center or a periodic corner removes one representative and the corresponding images. |
+| 201, 202 | sdk/test-routed-wire.cjs checks two bends and a crossing exactly at a corner without changing the solved nets. The long source plate stays on the positive side at 16 orientations. Routed wires reject third terminals and collinear overlaps. Authors still route around other component symbols. |
+| 207, 209, 210 | sdk/test-control-systems.cjs checks summing signs, singular feedback, signed aliases, discrete convolution with impulse and rectangular inputs, complex poles, a repeated real pole and separated decay rates. checks/control-browser.cjs compares visible labels and conjugate poles at two widths. State trajectories use a constant real two-by-two matrix. |
+| 215, 216 | checks/mechanism-motion.cjs checks the two slider branches at 193 positions each, gear clearance at sampled vertices, signed ratios and pulley tangency. It seeks 291 browser frames including between SMIL samples. The pitch circles impose ideal rolling. Sinusoidal teeth illustrate motion without modeling contact forces or machining tolerances. The mechanism sources are ordinary compositions in checks/fixtures/mechanisms. |
 | 151, 154, 155 | checks/topology-connected.cjs checks the paired directed edges of torus and Möbius fundamental domains, a cycle over F₂ before and after filling a hole, and the same tangent frame across overlapping charts at 25 states. |
 | 153 | sdk/test-spatial-parity.cjs compares projected tangent directions with the last painted tube face at trefoil crossings and both crossings of a Hopf link. The link reverses depth when viewed from below at both 0° and 37° azimuth. Coverage is limited to the tested projections. |
 | 156–158 | checks/topology-connected.cjs measures absolute quarter-circle path error falling from 0.0401 to 0.000631 between resolutions 4 and 32. It compares paraboloid curvature to its analytical value, checks π/2 holonomy and preserved length around an octant, and verifies boundary orthogonality in the disk model. |
@@ -127,6 +136,9 @@ export DDRAW_SDK="$PWD/output/dd/release/package"
  node checks/topology-connected.cjs output/dd/prior-world/sdk
  node sdk/test-spatial-parity.cjs
  node sdk/test-equation-camera.cjs
+ node checks/molecular-browser.cjs
+ node checks/control-browser.cjs
+ node checks/mechanism-motion.cjs >output/dd/mechanism.log
  node checks/fields-light.cjs
  node checks/mechanics-browser.cjs
  node checks/label-motion.cjs
@@ -172,7 +184,7 @@ python3 checks/connected-kit.py
 
 The accumulation in partials now evaluates each term once per sample. For x^n with n from 0 to 64 and 513 sample positions in [0,.95], this cuts expression evaluations from 1,100,385 to 33,345. All coordinates matched the previous implementation. Five warm local trials gave median kernel times of 85.9 ms before and 6.4 ms after. This measurement excludes SVG serialization and browser painting.
 
-checks/connected-legacy.cjs rebuilds 24 earlier network revisions and five additional pinned artifacts for wire crossings and self loops. The guide checks loaded 110 frames, including 42 with animated exports, tested static text boxes at 365 and 800 pixels, and reproduced 262 changed artifacts. checks/connected-motion.cjs compared 32 phases in Chromium. Text boxes cannot detect every line collision, occlusion, aesthetic issue or transient artifact. The test scripts use DDRAW_SDK where supported. Unit tests run against the checkout. The archive includes checksums, the output logs and the compiled package.
+checks/connected-legacy.cjs rebuilds 24 earlier network revisions and five additional pinned artifacts for wire crossings and self loops. The guide checks loaded 115 frames, including 44 with animated exports, tested static text boxes at 365 and 800 pixels, and reproduced 274 changed artifacts. checks/connected-motion.cjs compared 32 phases in Chromium. Text boxes cannot detect every line collision, occlusion, aesthetic issue or transient artifact. The test scripts use DDRAW_SDK where supported. Unit tests run against the checkout. The archive includes checksums, the output logs and the compiled package.
 
 ## Remaining scope
 

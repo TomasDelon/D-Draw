@@ -56,3 +56,9 @@ For runs and routes the static SVG shows the conclusion. For circuits, molecules
 Inspect calculations with `sdk.sampleDrawing(source,1).observations`. Use the source and domain checks alongside a visual inspection. Both linear solvers reject singular or poorly conditioned systems. These educational examples do not validate real designs.
 
 Two straight wires crossing between their terminals keep separate electrical nodes. The earlier wire has a small gap at the crossing. For a junction, split both wires at one shared named site. The gap calculation covers interior intersections of straight wire runs. Avoid overlapping collinear segments and crossings through component symbols.
+
+## Routed schematic wires
+
+`circuit();A(-2,0);B(2,0);C(0,-2);D(0,2);wire(A,B,via(-2,1),via(2,1));wire(C,D);source(A,C,9);resistor(B,D,1000)`
+
+In the standalone circuit language, place up to twelve bends between two named terminals. A bend is a drawing coordinate. Only A and B join the same net. At crossings, the earlier wire has a gap. Split a wire at a named terminal to make a connection. With explicit bends, passing through a third terminal and overlapping collinear wires are rejected. Keep routes clear of component symbols. Source polarity follows endpoint order at any orientation. The long plate is toward the first terminal.

@@ -9,12 +9,12 @@ module.exports=async function sheet(browser,name,examples,titles,mode){
   await studio.goto(url('sdk/output/studio/index.html'))
   const frames=[]
   for(const [id,title] of Object.entries(titles)){
-   const s=examples[id]
+   const s=/^(molecule|circuit)\(\)/.test(examples[id])?examples[id]:'model();'+examples[id]
    const format=mode(id,s)
-   const r=sdk.createRevision('model();'+s,{format,theme:'dark'})
+   const r=sdk.createRevision(s,{format,theme:'dark'})
    const svg=sdk.shareRevision(r.manifest,r.artifact)
-   const result=await studio.evaluate(([source,mode])=>window.dd.compile(source,mode,'dark'),['model();'+s,format])
-   const expected=sdk.createRevision('model();'+s,result.options).artifact
+   const result=await studio.evaluate(([source,mode])=>window.dd.compile(source,mode,'dark'),[s,format])
+   const expected=sdk.createRevision(s,result.options).artifact
    if(result.svg!==expected){
     let i=0
     while(result.svg[i]===expected[i])i++
@@ -24,7 +24,7 @@ module.exports=async function sheet(browser,name,examples,titles,mode){
    const size=svg.match(/viewBox="0 0 (\d+) (\d+)"/)
    const src='data:image/svg+xml;base64,'+Buffer.from(svg).toString('base64')
    frames.push('<figure'+(+size[1]>=1100?' class="wide"':'')+'><iframe title="'+title+'" style="aspect-ratio:'+size[1]+'/'+size[2]+'" src="'+src+'"></iframe><figcaption>'+title+'</figcaption></figure>')
-   fs.writeFileSync(path.join(out,id+'.dd'),'model();'+s+'\n')
+   fs.writeFileSync(path.join(out,id+'.dd'),s+'\n')
   }
   const sheet=path.join(out,'..',name+'.html')
   fs.writeFileSync(sheet,`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D Draw · ${name}</title>

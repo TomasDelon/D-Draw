@@ -48,7 +48,8 @@ function circuit({spec,api,xy,edge,legacyWires}){
  for(const [id,n] of degree)if(n>2&&!spec.probes.includes(id))base+=dot(...xy.get(id),ink,3.8)
  // Intersections are page geometry only. The solver receives authored terminals.
  const gaps=new Map()
- if(!legacyWires){
+ const routed=spec.components.some(p=>p.bends)&&require('./wire-route.cjs').render(spec,xy,line)
+ if(!legacyWires&&!routed){
   const wires=spec.components.filter(p=>p.kind==='wire')
   for(let i=0;i<wires.length;i++){
    const p=wires[i],{at,d}=route(p),[x,y]=at(0),[X,Y]=at(d)
@@ -67,6 +68,7 @@ function circuit({spec,api,xy,edge,legacyWires}){
   }
  }
  function draw(p,color){
+  if(routed&&p.kind==='wire')return routed(p,color)
   const {at,d,legs}=route(p)
   if(gaps.has(p)){
    let start=0,strokes=''

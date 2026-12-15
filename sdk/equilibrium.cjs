@@ -31,11 +31,12 @@ function circuit({sites,commands,pair,number,get}){
    probes.push(a)
    continue
   }
-  if(!['source','current','resistor','wire'].includes(kind)||extra.length||(kind==='wire')!==(v===undefined))
+  if(!['source','current','resistor','wire'].includes(kind)||kind!=='wire'&&(extra.length||v===undefined))
    throw SyntaxError('Use current(A,B,amps), wire(A,B), resistor(A,B,ohms) or source(plus,minus,volts)')
   pair(a,b)
   const part={kind,a,b}
   if(kind==='wire'){
+   if(v!==undefined)part.bends=require('./wire-route.cjs').bends([v,...extra],number,components.length)
    const from=bus.get(b)
    for(const [key,value] of bus)if(value===from)bus.set(key,bus.get(a))
   }else{
