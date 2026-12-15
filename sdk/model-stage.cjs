@@ -489,10 +489,17 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
     }
    }
   }
+  // Only share indexes when both passes see exactly the same polygonal
+  // occluders. Analytic spheres, staged faces and explicit partitions use
+  // their own visibility contracts. Check all poses, including the poster.
+  const shared=split&&optics&&!priorMesh&&!priorDepth&&!mesh&&!data.balls&&!data.stages.length&&
+   !Object.values(data.styles).some(s=>s.fill==='hidden'||s.fill==='shaded')&&
+   data.views.some(v=>!v.flat&&v.names.some(n=>data.styles[n].fill==='glass'&&state[n].faces.length))&&
+   data.views.every(v=>v.flat||v.names.every(n=>data.styles[n].fill==='glass'||!state[n].faces.length&&states.every(row=>!row[n].faces.length)))
   const source=optics?"("+optics+")("+base+")":raw
   const ordered=mesh?'('+mesh+')('+source+','+visibility+','+queries+')':source
   const sightSource=facets?'('+splitVisibility+')('+visibility+')':visibility
-  const projected=split?'('+wrap+')('+ordered+','+sightSource+','+queries+','+paint+')':source
+  const projected=shared?'('+require('./model-glass-stage.cjs')+')('+wrap+','+base+','+visibility+','+require('./model-shared-depth.cjs')+','+paint+')':split?'('+wrap+')('+ordered+','+sightSource+','+queries+','+paint+')':source
   const painted=paintField?'('+paintField+')('+projected+')':projected
   const views=inset?'('+inset+')('+painted+')':painted
   const tracker=tracked&&!pinned?String(tracked).replace('   if(data.pinned?.includes(id))continue\n',''):tracked
@@ -505,7 +512,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   // the exact mesh for both the initial orbit and subsequent driver poses.
   const spatial=mesh&&!priorMesh&&new Set(data.views.flatMap(v=>v.flat?[]:v.names))
   const geometryJSON=spatial?value=>packGeometry(value,json,compact,spatial):compact
-  const args=[json(data),geometryJSON(state),geometryJSON(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':meshDepth||"null"]
+  const args=[json(data),geometryJSON(state),geometryJSON(changes),json(angle(0)),projector,markup,shared?'null':sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':meshDepth||"null"]
   if(fans.length)args[2]='((rows,links,initial)=>{for(const r of rows)for(const [id,path] of links)if(r[id])r[id].faces[0].push(...(r[path]||initial[path]).lines[0]);return rows})('+args[2]+','+json(fans)+','+compact(Object.fromEntries(fans.filter(([,id])=>!dynamic.has(id)).map(([,id])=>[id,state[id]])))+')'
   if(reuse.length)args[2]='((rows,original)=>{for(const r of rows)for(const k of '+json(reuse)+')if(r[k])r[k].lines=r[k].lines.map(l=>Number.isInteger(l)?original[k].lines[l]:l);return rows})('+args[2]+','+args[1]+')'
   const panels=data.views.filter(v=>v.flat).map(v=>v.cx)

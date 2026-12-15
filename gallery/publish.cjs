@@ -12,6 +12,7 @@ for(const code of ['M','F','I','C']){
  for(let i=0;i<group.length;i+=4)batches[code+(i?i/4+1:'')]=group.slice(i,i+4)
 }
 batches.schedules=['C11-B','C11-C','C14-B','C14-C'].map(id=>entries.find(r=>r.id===id))
+batches.glass=['M11-C','M12-A','M12-C','C10-C'].map(id=>entries.find(r=>r.id===id))
 batches.plane=['triangle-altitude','pythagorean-squares','area-preserving-shear','varignon-s-parallelogram'].map(id=>entries.find(r=>r.id===id))
 batches.trees=['C04-A','C04-B','C04-C','C07-A'].map(id=>entries.find(r=>r.id===id))
 batches.paths=['C05-C','C07-C','C08-C','I06-C'].map(id=>entries.find(r=>r.id===id))

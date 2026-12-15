@@ -1,12 +1,12 @@
 # Publication evidence
 
-Snapshot `e0750c2f2702e13035215f19c251e1cde26f9b9ae1458c2c4a67535c3bda43cf`
+Snapshot `fdede6de32d679b04c980c644e9102d91ede8faf692ed368730e68e06326fd8e`
 
 Rebuild with `node gallery/review-evidence.cjs --write` after publication. Run without the flag to check the snapshot. See the [reading tasks and controls](REVIEW.md). Each fingerprint is the first 12 hexadecimal digits of SHA-256. A changed SVG requires a new review.
 
 Source means the compiler matched the published source and SVG bytes. A linked math check covers selected invariants. Zoom covers wheel enlargement, both scale limits and background reset at two widths. Drag adds a first-handle move after enlargement with zoom preserved. Standalone pinch and keyboard zoom cover both themes at three widths. For cards with model handles each handle also moves by touch and keyboard and resets. Playback checks position and vector directions across two cycles. Layout checks SVG presence, selected local mark bounds and the code toggle at 375, 768 and 1120 pixels. Neither proves readability. Unknown means this run assigns no grade. A static export has no drag task. No user approval is inferred.
 
-Browser checks repeated for F13-B. Other interactive rows matched snapshot `6732e89974e5e35397f253707281a8a12d10e3274ad6ccb20ed19aa6e1e76bc8` byte for byte. The host, shared assets and card order matched. Mathematical suites and the source comparison ran on the entire collection.
+Browser checks repeated for saddle, catenoid, torus-and-fundamental-cycles, M11-C, M12-A, M12-C, C10-C. Other interactive rows matched snapshot `e0750c2f2702e13035215f19c251e1cde26f9b9ae1458c2c4a67535c3bda43cf` byte for byte. The host, shared assets and card order matched. Mathematical suites and the source comparison ran on the entire collection.
 
 | Drawing | Source SHA | SVG SHA | Reproduction | Mathematics | Interaction | Layout | Title-hidden reading | User approval |
 |---|---|---|---|---|---|---|---|---|
@@ -32,12 +32,12 @@ Browser checks repeated for F13-B. Other interactive rows matched snapshot `6732
 | [rank-one-map](studies/review/rank-one-map.dd) | dc55cf9c2fe4 | 2d8f5c334bbe | matched | [test-reference-plane](test-reference-plane.cjs) | zoom | sampled | unknown | unknown |
 | [roots-of-unity](studies/review/roots-of-unity.dd) | d9013b594b2f | 017cb6e1c25a | matched | [test-reference-plane](test-reference-plane.cjs) | zoom | sampled | unknown | unknown |
 | [mo-bius-band](studies/review/mo-bius-band.dd) | d69c31b081ea | 047a5750f6c9 | matched | [test-reference-space](test-reference-space.cjs) | zoom | sampled | unknown | unknown |
-| [saddle](studies/review/saddle.dd) | 179467b07a37 | 929cb60518dc | matched | [test-reference-space](test-reference-space.cjs) | zoom | sampled | unknown | unknown |
-| [catenoid](studies/review/catenoid.dd) | 6dcb9525c9a5 | 8f8a5dfcfef4 | matched | [test-reference-space](test-reference-space.cjs) | zoom | sampled | unknown | unknown |
+| [saddle](studies/review/saddle.dd) | 179467b07a37 | c169015894aa | matched | [test-reference-space](test-reference-space.cjs) | zoom | sampled | unknown | unknown |
+| [catenoid](studies/review/catenoid.dd) | 6dcb9525c9a5 | 2f1c3c36dcd9 | matched | [test-reference-space](test-reference-space.cjs) | zoom | sampled | unknown | unknown |
 | [circular-helix](studies/review/circular-helix.dd) | 72b1d55df794 | 3cdae1e0abf0 | matched | [test-reference-space](test-reference-space.cjs) | zoom | sampled | unknown | unknown |
 | [viviani-s-curve](studies/review/viviani-s-curve.dd) | f1eb570c7cb4 | c478e4a151a3 | matched | [test-reference-space](test-reference-space.cjs) | zoom | sampled | unknown | unknown |
 | [trefoil-knot](studies/review/trefoil-knot.dd) | 5a31b5721ae7 | 96681f70a8a4 | matched | [test-reference-space](test-reference-space.cjs) | zoom | sampled | unknown | unknown |
-| [torus-and-fundamental-cycles](studies/review/torus-and-fundamental-cycles.dd) | 67f486151062 | 9b23a49af22e | matched | [test-reference-space](test-reference-space.cjs) | zoom | sampled | unknown | unknown |
+| [torus-and-fundamental-cycles](studies/review/torus-and-fundamental-cycles.dd) | 67f486151062 | 9cc76032e6e9 | matched | [test-reference-space](test-reference-space.cjs) | zoom | sampled | unknown | unknown |
 | [klein-bottle](studies/review/klein-bottle.dd) | 702a0c3d95ee | 8bfce7a11b1b | matched | [test-reference-space](test-reference-space.cjs) | zoom | sampled | unknown | unknown |
 | [great-circle-geodesic](studies/review/great-circle-geodesic.dd) | 58e628b2839c | c8d51a8162cc | matched | [test-reference-space](test-reference-space.cjs) | zoom | sampled | unknown | unknown |
 | [oblique-sphere-section](studies/review/oblique-sphere-section.dd) | 0d62c71c8235 | 29b1786729ba | matched | [test-reference-space](test-reference-space.cjs) | zoom | sampled | unknown | unknown |
@@ -205,10 +205,10 @@ Browser checks repeated for F13-B. Other interactive rows matched snapshot `6732
 | [M08-C](studies/atlas/M08-C.dd) | 76c3d250d0a2 | 0a6604d64f34 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M09-C](studies/atlas/M09-C.dd) | c1359d03d1f8 | bf9974b83e64 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M10-C](studies/atlas/M10-C.dd) | e035982fa526 | 763cdf4e1b90 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [M11-C](studies/atlas/M11-C.dd) | 7dec27c08c14 | bcb12562de6a | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [M12-A](studies/atlas/M12-A.dd) | bf86f96f3aa3 | 1ea1ec4b28e7 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [M11-C](studies/atlas/M11-C.dd) | 7dec27c08c14 | 8e493f71bb62 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [M12-A](studies/atlas/M12-A.dd) | bf86f96f3aa3 | d0da033f8936 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M12-B](studies/atlas/M12-B.dd) | c1cbe958748f | 44b33d3ee644 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [M12-C](studies/atlas/M12-C.dd) | 2c55a31f1b0c | 5ed2e9527aa2 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [M12-C](studies/atlas/M12-C.dd) | 2c55a31f1b0c | 0ee49cb4e9ef | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M14-B](studies/atlas/M14-B.dd) | c158d6bde2f7 | 225cc40efe5f | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M15-C](studies/atlas/M15-C.dd) | 94b29e1d7912 | 13692c22c983 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M16-A](studies/atlas/M16-A.dd) | d17d3d963d77 | f9970e8f7d8e | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
@@ -243,7 +243,7 @@ Browser checks repeated for F13-B. Other interactive rows matched snapshot `6732
 | [C08-A](studies/atlas/C08-A.dd) | b56ecd558de4 | f53024f027ca | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C08-B](studies/atlas/C08-B.dd) | 53cd31bc8f9d | 39429360c734 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C08-C](studies/atlas/C08-C.dd) | a18c5539c7ac | 5631a78a9aff | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [C10-C](studies/atlas/C10-C.dd) | 0ea42813647d | 15c368ee20eb | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [C10-C](studies/atlas/C10-C.dd) | 0ea42813647d | 45be03fbe7e3 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C11-A](studies/atlas/C11-A.dd) | d5fb4017a6ee | 9d5a03181f32 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C11-B](studies/atlas/C11-B.dd) | 8e65b2efa0a2 | 35246a1d3f6a | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C11-C](studies/atlas/C11-C.dd) | 5fe4521988ba | 0ef03adad9ee | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |

@@ -259,3 +259,22 @@ The median cold compilation time decreased by 14.4% for the spring, 11.8% for th
 The first diagnostic refactor changed the standalone evaluator embedded in `uniform`. A compiler-only reference would have prevented the controls from updating offline. The final implementation enriches errors outside that evaluator. The [gallery check](check-atlas.cjs) now moves each input separately under both French and US interval conventions. It verifies the direction of change in the corresponding output, the other pair's fixed coordinates and exact reset at 375, 768 and 1120 px.
 
 The final build reproduced all 249 gallery SVGs byte for byte. All 168 collection probes and 16 gestures passed. The 26 computed studies matched offline Studio in both themes and three formats. The standalone touch check for `uniform` moved and reset both handles in both themes at all three widths. The twelve original and edited Terra and Luna submissions passed on replay.
+
+## Sharing projected glass geometry
+
+The [interactive glass stage](../sdk/model-glass-stage.cjs) uses a [single projection index](../sdk/model-shared-depth.cjs) for surface winding, edges, points and overlaid curves. Fill winding keeps the raw projected positions. Edge joins use canonical seam vertices and a depth tolerance of 0.000001. Point and curve tests keep the original perpendicular tolerance of 0.0004 SVG units. Keeping these conventions distinct prevents a superficially harmless rounding change from moving an intersection across a silhouette.
+
+A single spatial panel can reuse its projection while an independent point moves. A camera change, a new viewport array, a different mesh name or new face data invalidates the cached result. Multiple spatial panels rebuild independently. The optimization requires the same polygonal occluders throughout both passes. Analytic spheres, mixed materials, explicit partitions and staged surfaces keep the existing renderer. Static and animated output also keep their existing paths.
+
+The [geometric comparison](../sdk/test-shared-depth.cjs) exercises 98 camera and mesh combinations. It checks the number of projected vertices, winding, both edge paths, dash runs and hidden points. Independent axial probes view a torus from four directions and distinguish the hole from the two occluded intervals. The [browser comparison](../checks/glass-orbit.cjs) matched the full ordered stage in 328 sampled frames across seven cards and two themes. It covered a full orbit, release and Home on all seven, plus control drags on the four with handles. Studio and the SDK recovered all 14 earlier interactive revisions. The depth suite, 64 pixel checks and split visibility tests passed separately.
+
+[Three alternating trials](glass-measurements.json) used offline Chromium at 720 × 540. Times below are the median of the three per-run medians from pointer dispatch to paint completion in milliseconds. Each orbit changed all 24 poses. Handle motion changed 18 poses on the torus and 22 on the twisted strip per run, in both versions.
+
+| Drawing | Orbit before | Orbit after | Handle before | Handle after | SVG bytes before | SVG bytes after |
+|---|---:|---:|---:|---:|---:|---:|
+| M12-C linked torus | 11.513 | 10.381 | 7.051 | 2.205 | 160873 | 153262 |
+| M12-A twisted strip | 5.151 | 3.704 | 7.468 | 1.684 | 110086 | 102475 |
+
+The first two torus moves remained slow on fresh loads. Orbit p95 reached 33.55 ms before and 33.57 ms after, slightly above 33.3 ms. This measurement includes first-use work excluded by a warm gesture. It does not show a reduction in the worst delays. The seven uncompressed SVGs each lost 7,611 bytes of executable code while retaining the same initial artwork. Identical paths do not establish mathematical correctness for arbitrary scenes.
+
+All 249 sources compiled and recovered. The publisher identified exactly seven changed interactive programs. The scoped release check repeated layout, zoom and touch for those seven, verified the other payloads against the prior snapshot, and repeated source and mathematics checks on the full collection. Five spatial label orbits and all 249 private edits, portable recoveries and undos passed.

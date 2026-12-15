@@ -106,7 +106,7 @@ function reproduce(source,parent,id){
   if(markers.manifest.revisionId===id)return markers;
  }
  if(result.manifest.revisionId!==id&&result.manifest.artifact.id==='model'){
-  if(/paintOrder\s*\(\s*split/.test(source.input)){
+  if(source.options.format==='interactive-svg'||/paintOrder\s*\(\s*split/.test(source.input)){
    const facets=compile(source,parent,{generateDiagram:require('./generation.cjs').previousFacetVisibility});
    if(facets.manifest.revisionId===id)return facets;
   }

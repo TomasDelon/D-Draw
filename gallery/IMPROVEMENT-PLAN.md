@@ -51,6 +51,8 @@ Review the four without titles. Ask a reader to identify what moves, predict the
 | 6 | Use one visibility rule for curves, points and faces per camera. Bound splitting and cache unchanged projection inputs. | Check a line through a sphere, a tangent, a tube crossing and two translucent surfaces against independent depth samples from both sides. Match still and released frames. |
 | 7 | Recompute affected dependencies only. Coalesce pointer events without losing the last position. | Compare full and incremental renders on identical inputs. Target median frame time at most 16.7 ms and p95 at most 33.3 ms on the recorded reference device. Report misses. Keep mesh and curve resolution fixed. |
 
+[The glass projection pass](IMPROVEMENT-RESULTS.md#sharing-projected-glass-geometry) covers items 6 and 7 for interactive polygonal glass. It shares visibility work within each camera pose and caches fixed meshes during point edits. Mixed materials, analytic spheres and explicit partitions still have separate paths. First-use orbit delays remain visible in the paired measurements.
+
 Avoid new compiler commands named after the four lessons. A general operation belongs in the language when it also supports an unrelated drawing through the same interface. Keep earlier APIs available for revision recovery.
 
 ## 4. Remaining passes through the collection

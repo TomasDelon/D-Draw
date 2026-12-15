@@ -180,3 +180,11 @@ Run `node gallery/test-paint-trace.cjs` and then `node gallery/measure-interacti
 The continuous gesture collects 48 animation frame callbacks without tracing. A separate gesture starts after reset. It sends 24 mouse moves with the button held, waits for each pose to settle and records browser input, handle changes and main-thread paint events. The paint samples exclude moves that left every handle in place. Compare their count as well as the times. Losing samples can otherwise make a broken control look faster. Use the SVG byte comparison in `node gallery/check-collection.cjs` to check that an optimization has preserved the compiled artwork.
 
 The measured interval starts at the capturing pointer listener. It ends at the last same-thread paint completion after the changed pose in that isolated input window. The trace includes browser instrumentation overhead. It excludes device input latency before dispatch, GPU presentation and monitor scanout. Frame intervals come from a different gesture and should not be added to the paint timings.
+
+### Glass surfaces during motion
+
+Run `node gallery/publish.cjs --glass` to build the four-control review page in `output/gallery/Glass.html`. The seven affected gallery studies also include three camera-only examples.
+
+Run `node sdk/test-shared-depth.cjs` for direct geometric checks. Rebuild Studio with `node sdk/scripts/studio-build.cjs` before `node checks/glass-orbit.cjs`. The latter compares the complete ordered SVG stage before and after the optimization in both themes. It checks old revision recovery in the SDK and Studio. The previous renderer is an equivalence reference. Analytical torus probes and `node checks/depth-pixels.cjs` provide separate checks.
+
+Run `node gallery/measure-glass.cjs` without concurrent suites. The two versions alternate order over three rounds. Each gesture starts from a newly loaded figure and includes the first movements. The raw paint samples are in `output/gallery/glass.json`. These isolated movements serve a different purpose from continuous animation-frame measurements.
