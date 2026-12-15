@@ -112,6 +112,7 @@ module.exports=function motion(spec,family,objects,declarations,drawing){
   variables.push({name:'step',initial:0,bounds:[0,states.length-1],handle:null,discrete:true})
   constraints.step={wrap:true,states}
   dependents.step=[...new Set(states.flatMap(s=>[...s.states,...s.edges]))]
+  if(typeof walk.word==='string')return {variables,constraints,dependents,word:walk.word}
  }else if(family==='schematic'){
   if(spec.family==='molecule'&&spec.views){
    const keys=[...spec.sites.map(p=>'atom:'+p.id),...spec.bonds.map(b=>'bond:'+b.id)]

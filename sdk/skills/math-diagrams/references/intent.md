@@ -138,4 +138,23 @@ replaced by this spatial numeric edit.
 - Equation inspection lists rendered objects in order. The generated IDs describe that rendering and should not be used as authoring names.
 - Lab reports describe initial observations. A region's two integral bounds depend on one another. Bounds in the report apply at that pose. A handle may write both surface coordinates. An unclassified lab control means the inspector lacks a complete mapping.
 - A graph walk exposes a discrete step, including step zero. Check all active states in an epsilon closure. A molecular selection shares atom and bond keys across the three views and leaves the coordinates fixed.
-- The curve, projection, equation, lab and nonspherical section adapters provide read-only inspection. Change those source statements directly. Inspection does not imply support for every patch operation.
+
+## Editing literal inputs
+
+Run `inspect original.svg --details` or call `inspectDrawing(source,{details:true})`. Copy the target, occurrence and path from an entry in `inputs`. Include the report's `sourceHash` at the top level of the edit to reject a stale source. Offsets in each span count UTF-16 code units and exclude the end. Paths count from zero, including omitted arguments. Repeated commands may require a zero-based occurrence.
+
+For `cut(torus(2,.7),.38).range(-.88,.88).linked.symbols()`, change only the minor radius with
+
+```json
+{"op":"set-input","target":"cut","path":[0,1],"value":0.6}
+```
+
+The section height has path `[1]`. In `tangent([0,0,.5],-1.6)` the quadratic coefficient has path `[0,2]`. A named scalar literal uses `[]`. Only complete numeric inputs listed by inspection can be changed this way. Formula fragments, quoted statements and chained modifier arguments are excluded. Values must be finite and within ±1000. Each family also validates its own domain.
+
+To move `u=parameter(1,0,2)` into a disjoint interval, change the three values together. The compiler resolves up to 64 distinct inputs against the original source and validates the resulting drawing as a unit.
+
+```json
+{"op":"set-inputs","changes":[{"target":"u","path":[0],"value":4},{"target":"u","path":[1],"value":3},{"target":"u","path":[2],"value":5}]}
+```
+
+For graph walks read `motion.word` and use `{"op":"set-word","value":"0111"}`. This replaces the input of `run` or `nfa` while preserving transition labels. Check the resulting trace and acceptance. A syntactically valid word can lead to rejection by the automaton.

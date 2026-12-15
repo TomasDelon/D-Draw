@@ -186,3 +186,13 @@ node gallery/check-intent-browser.cjs
 node gallery/check-dependencies.cjs
 node gallery/check-dependency-edits.cjs
 ```
+
+## Editing published source copies
+
+The [local edit check](check-local-edits.cjs) creates a private dark revision of each published source in its assigned format. It edits one or more related arguments, an automaton word, or an authored identifier. It verifies ancestry, the edited source, portable recovery and byte-exact undo. Run with `--references` for the 46 explicit cases, or without arguments to include 203 changes of the first control to an endpoint.
+
+The first run passed 247 of 249. C02-B derives its step from the data length, so the test now changes the independent pivot. The compiler also missed a numeric scale inside a styled vector expression. The input index now follows nested styled calls and preserves empty argument positions. In particular, changing the incident angle in `optics(1.5,,37,60,1)` preserves the default second medium and the maximum angle.
+
+The test checks selected mathematical consequences including a projected coordinate, torus radii, a slope, a cube diagonal, total internal reflection and automaton acceptance. The remaining cases verify the requested source or initial state and recovery. Byte differences do not measure visual quality. The published sources and SVGs remain unchanged. The SDK package check also runs inspection, patching and undo through the offline CLI.
+
+The final run passed all 249 across ten families. Of these, 248 produced different SVG bytes. Renaming C10 to C11 in the skeletal fused-rings study changed the source while preserving its drawing, as expected for a hidden identifier. The SDK default suite, 40 focused tests and all 249 publication evidence comparisons passed.

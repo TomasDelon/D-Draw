@@ -6,6 +6,7 @@ const {clone,sha}=require('./json-data.cjs');
 const {recoverRevision,verifyRevision,reviseRevision,rebuildRevision}=require('./revision.cjs');
 
 const network=require('./intent-network.cjs');
+const numeric=require('./intent-inputs.cjs');
 const name=/^[A-Za-z][A-Za-z0-9_]{0,29}$/;
 const relations={foot:3,mid:2,median:3,altitude:3};
 const span=(text,start)=>({text:text.trim(),start:start+text.length-text.trimStart().length,end:start+text.trimEnd().length});
@@ -145,7 +146,11 @@ function inspectDrawing(input,{target,details=false}={}){
  const result={family,sourceHash:sha(input),warnings};
  if(details||drawing?.locked){
   const controls=motion??(family==='sphere-section'?require('./intent-space.cjs').section(spec,objects):require('./intent-motion.cjs')(spec,family,objects,declarations,drawing))
-  if(details)result.motion=controls
+  if(details){
+   result.motion=controls
+   const inputs=numeric.inputs(input,family,argumentSpans)
+   if(inputs)result.inputs=inputs
+  }
  }
  if(target===undefined)return {...result,objects:details?objects:objects.map(({id,role,kind})=>({id,role,kind}))};
  const object=select(objects,target);
@@ -155,7 +160,7 @@ function splice(source,part,replacement){
  return source.slice(0,part.start)+replacement+source.slice(part.end);
 }
 function decimal(value){
- if(!Number.isFinite(value)||Math.abs(value)>1000)fail('INTENT_EDIT','Plane coefficients must be finite numbers within ±1000');
+ if(!Number.isFinite(value)||Math.abs(value)>1000)fail('INTENT_EDIT','Expected a finite number within ±1000');
  const [digits,exponent]=String(Math.abs(value)).split('e-');
  return (value<0?'-':'')+(exponent?'0.'+'0'.repeat(+exponent-1)+digits.replace('.',''):digits);
 }
@@ -175,13 +180,13 @@ function editSphere(input,edit){
  const [,prefix,,suffix]=cut;
  return splice(input,part,prefix+'plane('+edit.coefficients.map(decimal).join(',')+')'+suffix);
 }
-function argumentSpans(text,start,end){
+function argumentSpans(text,start,end,keepEmpty=false){
  const spans=[]; let depth=0,bracket=0,begin=start;
  for(let i=start;i<=end;i++){
   const c=text[i];
   if(i===end||(c===','&&!depth&&!bracket)){
    let a=begin,b=i; while(/\s/.test(text[a]??''))a++; while(b>a&&/\s/.test(text[b-1]))b--;
-   if(a<b)spans.push([a,b]); begin=i+1;
+   if(a<b||keepEmpty)spans.push([a,b]); begin=i+1;
   }else if(c==='(')depth++; else if(c===')')depth--; else if(c==='[')bracket++; else if(c===']')bracket--;
  }
  return spans;
@@ -298,6 +303,30 @@ function editDrawing(input,edit){
  if(family==='construction'&&['replace-relationship','set-fraction','replace-nested'].includes(edit.op)&&expandDefinitions(input)!==input)
   fail('INTENT_EDIT','Edit the definition or its use arguments directly to preserve instance bindings');
  if(edit.sourceHash!==undefined&&edit.sourceHash!==sha(input))fail('INTENT_STALE','Source changed since inspection');
+ if(edit.op==='set-word'){
+  if(family!=='graph'||typeof spec.walk?.word!=='string'||typeof edit.value!=='string'||edit.value.length>128)
+   fail('INTENT_EDIT','Choose a graph with a run or nfa input and supply a word')
+  const next=network.replaceWord(input,edit.value)
+  if(next===input)fail('INTENT_NO_CHANGE','No input word changed')
+  if(model(next).spec.walk?.word!==edit.value)fail('INTENT_CONFLICT','Input word did not round-trip')
+  return next
+ }
+ if(edit.op==='set-input'||edit.op==='set-inputs'){
+  const fields=numeric.inputs(input,family,argumentSpans)
+  if(!fields)fail('INTENT_UNSUPPORTED','Use the family-specific edit for this drawing')
+  const changes=edit.op==='set-input'?[edit]:edit.changes
+  if(!Array.isArray(changes)||!changes.length||changes.length>64)fail('INTENT_EDIT','Choose between one and 64 numeric inputs')
+  const patches=changes.map(change=>({pos:numeric.locate(fields,change,fail),value:decimal(change.value)}))
+  patches.sort((a,b)=>b.pos.start-a.pos.start)
+  let next=input,end=input.length
+  for(const {pos,value} of patches){
+   if(pos.end>end)fail('INTENT_CONFLICT','Each input can only change once')
+   next=splice(next,pos,value)
+   end=pos.start
+  }
+  if(model(next).family!==family)fail('INTENT_CONFLICT','Input edit changed the drawing family')
+  return next
+ }
  if(edit.op==='upgrade'){
   if(family!=='construction')fail('INTENT_UNSUPPORTED','Use upgrade for planar point declarations');
   let upgraded=input;
@@ -323,7 +352,7 @@ function editDrawing(input,edit){
   model(next)
   return next
  }
- if(['section','curve','projection','lab','equation'].includes(family))fail('INTENT_UNSUPPORTED','Edit this '+family+' directly in the drawing source')
+ if(['section','curve','projection','lab','equation'].includes(family))fail('INTENT_UNSUPPORTED','Use set-input with a path from detailed inspection')
  const next=(family==='graph'||family==='schematic')?editNetwork(input,edit,spec):family==='model'?editModel(input,edit,declarations):family==='sphere-section'?editSphere(input,edit):editConstruction(input,edit,spec,declarations);
  if(next===input)fail('INTENT_NO_CHANGE','Edit leaves the source unchanged');
  model(next);

@@ -3,6 +3,8 @@ name: math-diagrams
 description: Create, edit or verify scientific SVGs, interactive geometry, animations and GIFs with D Draw.
 ---
 
+For revisions, [inspect authored inputs](references/intent.md#editing-literal-inputs) before patching. Change coupled bounds together. Check the resulting geometry or trace and verify undo.
+
 For computed sequences and inverse problems, see [derived values and finite states](references/composition.md#derived-values-and-finite-states). When a reader changes the input, derive the result from that input. A waypoint trace is appropriate only for a fixed sequence. Test an edited dataset and a missing result. A boundary alone does not communicate area. Fill the exact region with the same samples as its outline.
 
 For D Draw gallery work, deliver editable D Draw source first. Never substitute JavaScript, raw SVG, HTML, or a gallery lookup for a construction. Keep host controls outside the figure. If the language cannot express a relationship, write a failing example and extend a reusable operation before publishing it.

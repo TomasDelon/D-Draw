@@ -72,9 +72,10 @@ const topics = new Map([
     "draw 'A=(0,0);B=on(A,4,0);C=local(A,B,1,.5);triangle(A,B,C);spin(B)' turn.svg animated",
     `check turn.svg '[{"at":["C",0.25,[-2,4]]},{"signedArea":[["A","B","C"],4]}]'`]],
   ['edits', ['Recover and edit source', 'intent',
-    'Use source to recover editable text, edit for text changes, and inspect and patch for named relationships.',
+    'Use inspect --details to find numeric paths. Patch one argument with set-input or coupled values with set-inputs.',
     "draw 'cut(sphere(5),3).linked' original.svg interactive",
-    "edit original.svg revised.svg replace 'sphere(5)' 'sphere(6)'",
+    'inspect original.svg --details',
+    "patch original.svg revised.svg '{\"op\":\"set-input\",\"target\":\"cut\",\"path\":[0,0],\"value\":6}'",
     'source revised.svg',
     'inspect revised.svg cutting-plane',
     "patch revised.svg moved.svg '{\"op\":\"replace-plane\",\"target\":\"cutting-plane\",\"coefficients\":[2,1,2,-9]}'"]]

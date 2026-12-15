@@ -35,6 +35,13 @@ try{
  assert.equal(cli('source','restored.svg').trim(),spatial)
  fs.writeFileSync(path.join(dir,'curve.dd'),'tangent(sin,1)')
  assert.equal(JSON.parse(cli('inspect','curve.dd','--details')).motion.variables[0].handle,'P')
+ cli('draw','tangent(sin,1)','first-curve.svg','interactive')
+ const details=JSON.parse(cli('inspect','first-curve.svg','--details'))
+ const field=details.inputs.find(x=>x.target==='tangent')
+ cli('patch','first-curve.svg','next-curve.svg',JSON.stringify({op:'set-input',sourceHash:details.sourceHash,target:field.target,path:field.path,value:-1}))
+ assert.equal(cli('source','next-curve.svg').trim(),'tangent(sin,-1)')
+ cli('undo','next-curve.svg','first-curve.svg','undo-curve.svg')
+ assert.equal(cli('source','undo-curve.svg').trim(),'tangent(sin,1)')
  const schema=JSON.parse(cli('schema'));
  assert.deepEqual(schema,require('./profile.schema.json'));
  const installed='node_modules/'+pkg.name+'/';

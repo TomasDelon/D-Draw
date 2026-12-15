@@ -57,4 +57,9 @@ function renameVertex(input,from,to){
   return part.replace(/([(,]\s*)(\w+)/g,(_,prefix,value)=>prefix+id(value))
  })
 }
-module.exports={objects,clean,renameVertex};
+function replaceWord(input,word){
+ // Keep transition labels and quoted punctuation out of the query match.
+ return input.replace(/(?:"(?:\\.|[^"\\])*"|[^;"\r\n])+/g,part=>
+  part.replace(/^(\s*(?:run|nfa)\s*\(\s*)"(?:\\.|[^"\\])*"(\s*\)\s*)$/,(_,start,end)=>start+JSON.stringify(word)+end))
+}
+module.exports={objects,clean,renameVertex,replaceWord};
