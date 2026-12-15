@@ -8,12 +8,13 @@ The [plan](IMPROVEMENT-PLAN.md) is the baseline. The [review index](REVIEW.md) l
 |---|---|---|
 | F06-A | Change the near arc. The opposite arc uses a bracketed solve for equal time. The focus closes both fills. | Two shoelace areas checked against the ellipse integral, convergence from 64 to 128 segments and a solve at three eccentricities. The highlights encode a shared elapsed time. |
 | M02-B | Change ε, then pick two indices in the alternating tail. N is derived. | For each integer tolerance 1 through 5, the first valid threshold is at most 8. The extrema occur at N and N+1 because the magnitudes decrease and signs alternate. The diameter is 4/N + 4/(N+1). Equality requires advancing again. Seven equality tests include distant indices. The drawing shows only 13 terms. Coincident handles can be separated with the keyboard. |
-| C01-A | Change the key or step. Discarded halves follow the current comparison. | All 15 keys on the displayed row, including exterior misses. The same recurrence without the fixed seven-slot layout was checked at lengths 1, 2, 4, 6, 8 and 17 for termination and shrinkage. |
-| C02-C | Move through extraction, exchange and sift. Tree and array share one list. | Four input heaps include tied children and repeated maxima. Only the four-slot layout and a single descent are implemented. Values alone cannot distinguish equal-key identities. Singleton and one-child layouts remain open. |
+| C01-A | Change the key or step. Discarded halves follow the current comparison. | All 15 keys on the displayed row, including exterior misses. The public drawing was also checked at lengths 1, 2, 4, 6, 8 and 17 for termination, shrinkage and rendered cell count. The author must supply sorted values and set the key range to match them. |
+| C02-C | Move through extraction, exchange and sift. Tree and array share one list. | Seven heaps cover a singleton, one remaining child, tied children, repeated maxima and two descents. The order list tracks identities through each exchange. Both sets of captions are compared with the list. The visible numerals alone cannot distinguish equal keys. The input must be a max heap. The tested layout spans one through seven entries under the model expansion budgets. |
+| C02-A | Lift the final item, exchange it with larger neighbors, then lower it. | Six lists include a singleton, equal keys, a new minimum and an already sorted row. Identity follows the inserted item and ties retain their order. |
 | C01-B, C02-B, I10-A, I08-C | Change a target, pivot or discrete input independently of the other control. | 19 targets and nine pivots include misses, duplicate values and empty partitions. See the SDK and touch checks for control behavior. |
 | C05-A, C05-B, C05-C, C06-B | Inspect distance layers, competing routes, edge choices and transitions. | Four origins checked on a connected graph. C05-B compares two route costs. C05-C still uses an authored order. This batch does not certify arbitrary disconnected graphs or arbitrary automata. |
 
-Twenty of the baseline 37 waypoint sources no longer use that primitive. The review index records reasons to inspect each of the 17 remaining uses. A lookup can still be appropriate for a fixed path or vertex position. A formula tied to one small graph does not establish a general graph algorithm.
+Twenty-one of the baseline 37 waypoint sources no longer use that primitive. The review index records reasons to inspect each of the 16 remaining uses. A lookup can still be appropriate for a fixed path or vertex position. A formula tied to one small graph does not establish a general graph algorithm.
 
 ## Reproduction
 
@@ -21,6 +22,8 @@ Run from the repository root with the local browser environment and SDK developm
 
 ```sh
 node sdk/test-model-values.cjs
+node sdk/test-model-each.cjs
+node gallery/test-list-layout.cjs
 node gallery/test-computed.cjs
 node gallery/test-atlas.cjs
 node gallery/test-relations.cjs
@@ -41,7 +44,7 @@ node gallery/measure-interaction.cjs
 ```
 
 - **Recovery.** All 249 published sources rebuilt and recovered through the compiler. The collection check matched the published bytes and ran 168 numerical checks and 16 gestures. The atlas suite sampled 174 studies at 21 phases per study. These are selected invariants.
-- **Interaction.** The offline Studio comparison covers ten sources in both themes and three SVG modes, with simulated tablet touch and reset on interactive output. The spatial label test uses pointer capture and 72 local movement events for each of five complete orbits. It checks visibility, stability relative to the projected anchor and return to the start.
+- **Interaction.** The offline Studio comparison covers eleven sources in both themes and three SVG modes, with simulated tablet touch and reset on interactive output. The spatial label test uses pointer capture and 72 local movement events for each of five complete orbits. It checks visibility, stability relative to the projected anchor and return to the start.
 - **Reference images.** The reference script records 12 standalone renders in output/gallery/references. Inspect the zero spring extension, rolling contact, coincident inputs and aligned Gaussian centers. At rolling contact the rim velocity must vanish. At equilibrium the spring should have neither a force arrow nor a nonzero dimension.
 - **Authoring.** Terra Low used 123, 175 and 123 bytes on the three originals. Luna Low used 121, 165 and 124. Each edit retained its original byte count. Terra compiled all three. Luna used choice for the first axis, which originally failed on the third brief and its edit. Accepting that spelling fixed both without changing the submissions. All 12 now pass source recovery, sampled numerical checks, keyboard movement and reset. This is a replay after one compiler correction. The authors did not independently grade visual quality.
 

@@ -7,9 +7,10 @@ module.exports=function lower(source,legacy=false){
  // A visual layer can span several lines without introducing a statement.
  source=source.replace(/([,(])[ \t]*\r?\n\s*/g,'$1').replace(/\r?\n[ \t]*\)/g,')')
  source=require('./model-author.cjs')(source)
- const rows=source.split(/[;\n]/).map(s=>s.trim()).filter(Boolean)
+ let rows=source.split(/[;\n]/).map(s=>s.trim()).filter(Boolean)
  const {lower,explicit}=require('./drawing-family.cjs').modelSelection(source,rows,legacy)
- if(!lower)return source
+ if(explicit>=0&&/\b(?:each|size)\(/.test(source))rows=require('./model-each.cjs')(rows)
+ else if(!lower)return source
  if(explicit>=0)rows.splice(explicit,1)
  const declarations=[],body=[],functions=new Set()
  const styles={construction:'blue,1.5,.15,solid',auxiliary:'ink,1,.1,dash',focus:'gold,2.4,1,highlight',shaded:'purple,1,1,shaded',glass:'blue,1.1,.18,glass',faint:'teal,1,.10,solid',highlight:'gold,2.4,1,highlight',wire:'blue,1.2,0,wire'}

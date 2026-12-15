@@ -1,31 +1,35 @@
 model()
-n=steps(1,0,2)
+n=steps(1,0,1+floor(log(greatest(1,size(data)-1))/log(2)))
 data=list(9,7,5,2)
-advance(least(n,1),swap(data,0,size(data)-1))
-child=calc(choose(less(item(data,1),item(data,2)),2,1))
-next=calc(choose(less(item(data,0),item(data,child)),child,0))
-advance(greatest(n-1,0),swap(data,0,next))
-a=calc(item(data,0))
-b=calc(item(data,1))
-c=calc(item(data,2))
-d=calc(item(data,3))
+order=indices(data)
+last=calc(size(data)-1)
 removed=calc(least(n,1))
-A=dot(0,2)
-B=dot(-1.3,1)
-C=dot(1.3,1)
-D=dot(-2+4.4*removed,0+2*removed)
-E=dot(-1.5,-1)
-F=dot(-.5,-1)
-G=dot(.5,-1)
-H=dot(1.5,-1)
-J=dot(-2+removed*.7,removed)
-slot=calc(-1.5+(1-removed)*3+greatest(n-1,0)*next)
-P=dot(slot,-1.6)
+advance(removed,swap(data,0,last),swap(order,0,last))
+pos=calc(0)
+advance(greatest(n-1,0),
+ let(l,2*pos+1),let(r,l+1),
+ let(best,choose(less(l,last),choose(less(item(data,pos),item(data,l)),l,pos),pos)),
+ let(next,choose(less(r,last),choose(less(item(data,best),item(data,r)),r,best),best)),
+ swap(data,pos,next),swap(order,pos,next),set(pos,next))
+height=calc(floor(log(size(data))/log(2)))
+top=calc(1+1.12*height)
+each(i,data,
+ depth_i=calc(floor(log(i+1)/log(2))),
+ scale_i=calc(.58*2^(height-depth_i)),
+ out_i=calc(removed*equal(i,last)),
+ value_i=calc(item(data,i)),
+ Node_i=dot((1-out_i)*(2*i+3-3*2^depth_i)*scale_i+out_i*(last/2+1),top-(1-out_i)*1.12*depth_i),
+ side_i=calc((1-out_i)*(2*(i-2*floor(i/2))-1)*(1-equal(i,0))),
+ Parent_i=shiftBy(Node_i,side_i*scale_i,1.12*abs(side_i)),
+ Slot_i=dot(i-last/2,0),
+ Label_i=integerTag(Node_i,value_i,0,0),Value_i=integerTag(Slot_i,value_i,0,0))
+P=dot((1-removed)*last+pos-last/2,-.68-.14*n)
+Max=dot(last/2+1,top)
+End=dot(last/2,0)
 swatch(tint,teal,1.7,.1,solid)
-swatch(out,gold,1.8,.12,solid)
-show(trimEnds(A,B,.32).auxiliary,trimEnds(A,C,.32).auxiliary,trimEnds(B,J,.32).auxiliary,
- circle(A,.32).tint,circle(B,.32).tint,circle(C,.32).tint,circle(D,.32).out,
- integerTag(A,a,0,0).ink,integerTag(B,b,0,0).ink,integerTag(C,c,0,0).ink,integerTag(D,d,0,0).ink,
- block(E,1,.65).tint,block(F,1,.65).tint,block(G,1,.65).tint,block(H,1,.65).out,
- integerTag(E,a,0,0).ink,integerTag(F,b,0,0).ink,integerTag(G,c,0,0).ink,integerTag(H,d,0,0).ink,P.focus)
+swatch(out,gold,1.8,.23,solid)
+show(each(i,data,trimEnds(Node_i,Parent_i,.35).auxiliary),
+ each(i,data,circle(Node_i,.35).tint,block(Slot_i,1,.65).tint),
+ disk(Max,.35*removed).out,block(End,removed,.65).out,
+ each(i,data,Label_i.ink,Value_i.ink),P.focus)
 handle(P)

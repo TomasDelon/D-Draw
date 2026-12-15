@@ -12,7 +12,6 @@ const traces={
  'M08-A':'Fixed 8 by 5 dissection. Recomputing for arbitrary integer sides remains open.',
  'M16-B':'Prespecified sample centers. Check the coverage of the mean, including endpoints.',
  'M19-B':'Compare the supporting line with the computed optimum. Multiple maximizers can tie.',
- 'C02-A':'One fixed insertion. Audit identity during the lifted step.',
  'C03-B':'Fixed nested pairs. This does not parse arbitrary words.',
  'C03-C':'One example of linked list reversal. Check the unprocessed suffix.',
  'C04-A':'Two valid AVL layouts. Check inorder keys and the change of root.',
@@ -31,7 +30,7 @@ for(const {id,idea,folder='review',title} of entries){
  const s=read(id,folder),sum=crypto.createHash('sha256').update(s).digest('hex').slice(0,12)
  const line=coverage.findIndex(l=>l.startsWith('- '+(idea||id)+' ·'))
  const test=tests.findIndex(l=>l.includes("case '"+id+"'")||l.includes('case "'+id+'"'))
- const inputs=[...s.matchAll(/\b(\w+)\s*=\s*(drag|steps|parameter|choice|time)\(([^)]*)\)/g)].map(m=>m[1]+' '+m[2]+'('+m[3]+')')
+ const inputs=[...s.matchAll(/(?:^|[;\n])\s*(\w+)\s*=\s*(drag|steps|parameter|choice|time)\(([^;\n]*)\)\s*(?=;|\n|$)/g)].map(m=>m[1]+' '+m[2]+'('+m[3]+')')
  const symbols=[...s.matchAll(/\b(?:tag|integerTag|screenTag)\(\w+,([^,]+)/g)].map(m=>m[1])
  if(s.includes('waypoint(')){assert(traces[id],id);found.add(id)}
  const topic=line>=0?'['+title+'](COVERAGE.md#L'+(line+1)+')':title

@@ -70,7 +70,7 @@ module.exports=function lower(source){
  const literal=n=>Number.isInteger(n)?String(n):n.toFixed(15).replace(/0+$/,'').replace(/\.$/,'')
  for(const [i,row] of source.split(';').entries()){
   try{
-   const match=/^(?:([a-z]\w*)\s*=\s*(calc|list|root)|(advance))\((.*)\)$/.exec(row)
+   const match=/^(?:([a-z]\w*)\s*=\s*(calc|list|indices|root)|(advance))\((.*)\)$/.exec(row)
    if(!match){
     output.push(row.replace(/[A-Za-z_]\w*/g,(id,j)=>Object.hasOwn(env,id)&&typeof env[id]==='number'&&row[j+id.length]!=='('&&!/(?:tag|screenTag)\([^,]+,\s*$/.test(row.slice(0,j))? '('+literal(env[id])+')':id))
     continue
@@ -79,7 +79,15 @@ module.exports=function lower(source){
    if(!name){
     const count=integer(parse(a.shift())(),0,256,'Iteration count')
     if(!a.length||a.length>16||(work+=count*body.length)>262144)throw RangeError('Use 1–16 updates within the recurrence budget')
-    const seen=new Set()
+    const seen=new Set(),locals=[]
+    while(a[0]?.startsWith('let(')){
+     const [key,value,...rest]=args(a.shift().slice(4,-1))
+     if(!/^[a-z]\w*$/.test(key)||['pi','e','x','y','z'].includes(key)||Object.hasOwn(env,key)||!value||rest.length)throw TypeError('Use let(freshName,expression) before updates')
+     locals.push([key,parse(value)])
+     env[key]=0
+     seen.add(key)
+    }
+    if(!a.length)throw TypeError('Expected an update after let')
     const updates=a.map(s=>{
      const action=/^(set|swap)\((.*)\)$/.exec(s)
      if(!action)throw TypeError('Use set(name,value) or swap(list,i,j)')
@@ -92,10 +100,17 @@ module.exports=function lower(source){
       ;[copy[i],copy[j]]=[copy[j],copy[i]]
       return [key,copy]}
     })
-    for(let k=0;k<count;k++)Object.assign(env,Object.fromEntries(updates.map(f=>f())))
+    for(let k=0;k<count;k++){
+     for(const [key,read] of locals)env[key]=read()
+     Object.assign(env,Object.fromEntries(updates.map(f=>f())))
+    }
+    for(const [key] of locals)delete env[key]
    }else{
     if(Object.hasOwn(env,name)||['pi','e','x','y','z'].includes(name)||Object.keys(env).length>=48)throw TypeError('Use up to 48 unique nonreserved values')
-    if(op==='list'){
+    if(op==='indices'){
+     if(a.length!==1||!Array.isArray(env[a[0]]))throw TypeError('Use indices(listName)')
+     env[name]=Array.from(env[a[0]].keys())
+    }else if(op==='list'){
      if(a.length>128)throw RangeError('List exceeds 128 values')
      env[name]=a.map(s=>parse(s)())
     }else if(op==='root'&&a.length===3){

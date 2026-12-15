@@ -1,26 +1,14 @@
 model()
-n=steps(1,0,3)
+n=steps(1,0,floor(log(size(data))/log(2))+1)
 key=choice(9,0,14)
 data=list(1,3,5,7,9,11,13)
 lo=calc(0)
 hi=calc(size(data)-1)
-advance(n,set(lo,choose(less(hi,lo),lo,choose(less(item(data,floor((lo+hi)/2)),key),floor((lo+hi)/2)+1,lo))),set(hi,choose(less(hi,lo),hi,choose(less(key,item(data,floor((lo+hi)/2))),floor((lo+hi)/2)-1,hi))))
+advance(n,let(m,floor((lo+hi)/2)),let(v,choose(less(hi,lo),key,item(data,m))),
+ set(lo,choose(less(v,key),m+1,lo)),set(hi,choose(less(key,v),m-1,hi)))
 mid=calc(floor((lo+hi)/2))
 gap=calc(less(hi,lo))
-v0=calc(item(data,0))
-A=dot(0,0)
-v1=calc(item(data,1))
-B=dot(1,0)
-v2=calc(item(data,2))
-C=dot(2,0)
-v3=calc(item(data,3))
-D=dot(3,0)
-v4=calc(item(data,4))
-E=dot(4,0)
-v5=calc(item(data,5))
-F=dot(5,0)
-v6=calc(item(data,6))
-G=dot(6,0)
+each(i,data,v_i=calc(item(data,i)),Cell_i=dot(i,0))
 K=dot((key-1)/2,1.42)
 P=dot(mid+.5*gap,.49+n*.16)
 L=dot(lo-.33,-.48)
@@ -28,8 +16,7 @@ R=dot(hi+.33,-.48)
 I=dot((lo+hi)/2,0)
 swatch(tint,teal,1.6,.16,solid)
 show(block(I,hi-lo+.86+.14*gap,.65).tint,
- integerTag(A,v0,0,0).ink,integerTag(B,v1,0,0).ink,integerTag(C,v2,0,0).ink,integerTag(D,v3,0,0).ink,
- integerTag(E,v4,0,0).ink,integerTag(F,v5,0,0).ink,integerTag(G,v6,0,0).ink,
+ each(i,data,integerTag(Cell_i,v_i,0,0).ink),
  segment(L,R).tint,tag(L,l,0,-.24).tint,tag(R,r,0,-.24).tint,
  tag(K,k,-.16,.25).construction,integerTag(K,key,.18,.25).construction,
  push(P,0,-.24-.16*n).focus,tag(P,m,-.24,0,1-gap).focus,P.focus,K.construction)

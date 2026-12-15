@@ -1,6 +1,6 @@
 const {args,expr}=require('./lab-api.cjs')()
 const numeric=s=>{
- const x=expr(s,[])()
+ const x=/\b(?:floor|ceil|least|greatest)\(/.test(s)?require('./model-values.cjs')('bound=calc('+s+')').values.bound:expr(s,[])()
  if(!Number.isFinite(x)||Math.abs(x)>1e8)throw RangeError('Expected finite bounded value')
  return x
 }

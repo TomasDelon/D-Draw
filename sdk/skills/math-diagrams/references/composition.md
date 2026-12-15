@@ -162,3 +162,27 @@ For independent discrete inputs, start with steps or choice and follow it with u
 Use `fan(O,U)` to close one planar path U to a point O. Draw U again for an outline that follows the exact same samples. Keep the path ordered and avoid self-intersections. Use `disk(O,r)` for a filled circular region and `trimEnds(A,B,r)` to stop a segment at two equal circular boundaries. The trimmed segment disappears when the disks touch or overlap.
 
 Use `arcArrow(O,r,start,sweep)` for a directed turn in radians. A negative sweep runs clockwise. A zero sweep has no head. Use `integerTag(P,value,dx,dy,visible)` to omit a changing integer when the underlying index is undefined. The final argument is optional and zero hides the mark. Use short symbols beside the geometry. Keep derived thresholds locked and let the reader choose the tolerance.
+
+## Repeating marks for an editable list
+
+Use an explicit `model()` for list-driven layouts. Keep the list as the single source of positions and values. The length is known during compilation, even when elements exchange places.
+
+```text
+model()
+n=steps(1,0,size(data)-1)
+data=list(8,5,3,2)
+order=indices(data)
+pos=calc(0)
+advance(n,let(next,pos+1),swap(data,pos,next),swap(order,pos,next),set(pos,next))
+each(i,data,v_i=calc(item(data,i)),Cell_i=dot(i,0))
+P=dot(pos,-.45)
+show(each(i,data,integerTag(Cell_i,v_i,0,0).ink),P.focus)
+handle(P)
+```
+
+The example moves the first item across its neighbors. `indices(data)` gives each original item a stable zero-based identity. Exchange identities with the same indices as values. Check the identity order with equal keys before claiming that a sort is stable.
+
+- `each(i,data,...)` repeats declarations once per entry. Inside `show`, it repeats marks. `Cell_i` becomes `Cell_0`, `Cell_1` and so on. The index must be fresh. A literal symbol in `tag` stays literal.
+- The expansion is flat and bounded to 192 repeated terms. The model accepts 96 objects, including at most 32 operations outside the lightweight mark set. The 8192-character expanded source, 48 value bindings and vertex limits can bind earlier.
+- `size(data)` in a step or choice bound can refer to a list declared below it. Use `floor`, `ceil`, `least` and `greatest` for integer bounds. For a singleton, make sure the control still has distinct bounds or omit it.
+- `let(name,expression)` at the start of an `advance` round reads the prior state and earlier local names. Its binding expires after the round. One round allows up to 16 local bindings and updates combined. Guard an absent child with `choose` before using `item`. Multiplying an invalid access by zero still evaluates it.

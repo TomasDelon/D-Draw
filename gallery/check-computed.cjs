@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 const {read}=require('./language.cjs')
 const sdk=require('../sdk')
 const file=require('node:url').pathToFileURL(__dirname+'/../sdk/output/studio/index.html').href
-const ids=['C01-A','C01-B','C02-B','C02-C','C05-A','C06-B','M02-B','F06-A','I10-A','I08-C']
+const ids=['C01-A','C01-B','C02-A','C02-B','C02-C','C05-A','C06-B','M02-B','F06-A','I10-A','I08-C']
 async function run(){
  const browser=await chromium.launch()
  try{

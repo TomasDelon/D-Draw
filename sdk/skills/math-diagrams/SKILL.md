@@ -55,3 +55,5 @@ For molecular views, preserve the 3D bond geometry. Project atom silhouettes and
 Default to continuous, softly fading mist for electron clouds. Avoid visible particles, additive glow and hard boundaries. Offer isosurfaces with a documented threshold for precise lobe shapes. Check each style separately from the solid geometry at normal scale and under zoom. Preserve depth order across signs and distinguish a density change from total density.
 
 For linked views, compute both from the same state and preserve their comparison scale. A constant sum can appear as two changing lengths on a fixed bar. For a changing cross-section, keep the cut independent of the camera and test each change in vertex count.
+
+For arrays and trees, [derive the marks from the list](references/composition.md#repeating-marks-for-an-editable-list). Change its length in a public rendering test. Include repeated keys and preserve item identities when they matter. Check singleton, missing-child and unsuccessful-search cases before reusing a layout.

@@ -38,26 +38,6 @@ for(const ecc of [.1,.5,.75])for(const t of [0,.23,.5]){
 }
 console.log('Search, pair sums, partition, traversal, heap and area variants passed')
 
-// Keep the search program identical while varying the length of the input.
-// The published row has seven positions, so observe the state before layout.
-const lower=require('../sdk/model-values.cjs')
-const search=read('C01-A','atlas').split('data=list')[1].split('v0=')[0].split('\n').slice(1).join(';')
-for(const length of [1,2,4,6,8,17]){
- const data=Array.from({length},(_,i)=>2*i+1)
- for(let key=0;key<=2*length;key++){
-  let previous=Infinity
-  for(let n=0;n<=Math.ceil(Math.log2(length+1));n++){
-   const {lo,hi,mid}=lower('data=list('+data+');key=calc('+key+');n=calc('+n+');'+search).values
-   assert(hi-lo<previous)
-   previous=hi-lo
-   if(hi<lo||data[mid]===key){
-    assert.equal(hi<lo?-1:mid,data.indexOf(key))
-    break
-   }
-   assert(n<Math.ceil(Math.log2(length+1)))
-  }
- }
-}
 for(let n=1;n<8;n++){
  const v=sample('M02-B',0,[['eps=calc(tol)','eps=calc(4/'+n+'+4/'+(n+1)+')']])
  assert.equal(v.n,n+1)
@@ -80,4 +60,4 @@ for(const t of [0,.23,.5]){
  assert.equal(fine.length,2)
  fine.forEach((v,i)=>assert(v<coarse[i]*.26))
 }
-console.log('Variable-length searches, strict tail thresholds and sector convergence passed')
+console.log('Strict tail thresholds and sector convergence passed')

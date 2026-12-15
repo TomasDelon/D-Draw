@@ -90,14 +90,13 @@ for the scope of the checks. Regenerate the focused batches with these commands.
 
 ```sh
 node gallery/publish.cjs --pilot
+node gallery/publish.cjs --lists
 node gallery/publish.cjs --discrete
 node gallery/publish.cjs --trace
 ```
 
 Binary search, pair sums, three-way partition and breadth-first distances
-now recompute from a movable key, target, pivot or origin. Their layouts
-still use small fixed input sizes. The heap links a four-element array
-and tree through one extraction. Some traces illustrate a specific order
+now recompute from a movable key, target, pivot or origin. The list drawings use each to lay out an edited dataset. The heap links a tree and array through extraction and sifting. The heap and insertion examples retain item identities across swaps. Some traces illustrate a specific order
 of events. See the trace column before changing their inputs.
 
 The Kepler example solves for the second eccentric anomaly by bisection

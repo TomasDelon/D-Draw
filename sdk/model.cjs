@@ -17,7 +17,7 @@ function surface(rows){
 }
 function parse(source,memo,sampled=false){
  const objects=new Map(),shown=[]
- let bounds=[-2,2,-2,2,-2,2],resolution=12,weight=0
+ let bounds=[-2,2,-2,2,-2,2],resolution=12,weight=0,complexObjects=0
  const get=name=>{
   if(!objects.has(name))throw TypeError('Expected an earlier object named '+name)
   return objects.get(name)
@@ -284,7 +284,8 @@ function parse(source,memo,sampled=false){
     throw TypeError('Name the object before showing it')
    }
    const name=lhs.split('=')[0].trim()
-   if(objects.has(name)||objects.size>=32)throw TypeError('Use unique names and at most 32 objects')
+   const mark=/^(dot|tag|integerTag|screenTag|block|disk|circle|segment|trimEnds|push)$/.test(op)
+   if(objects.has(name)||objects.size>=96||(!mark&&++complexObjects>32))throw TypeError('Use unique names and at most 96 objects including at most 32 non-mark objects')
    if(memo?.consider)memo.consider(name,line.trim(),bounds,resolution)
    const stable=memo&&!memo.dynamic.has(name)
    const o=stable&&memo.fixed.has(name)?memo.fixed.get(name):build(op,a)

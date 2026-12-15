@@ -28,7 +28,8 @@ for(const {id,folder} of entries){
    }
    case 'C02-A': {
     near(d("D","P"),.36)
-    assert(x("A")<x("B")&&x("B")<x("C"))
+    assert.deepEqual(v.order.filter(k=>k!==3),[0,1,2])
+    near(x("D"),v.order.indexOf(3))
     break
    }
    case 'C02-B': {
@@ -39,7 +40,7 @@ for(const {id,folder} of entries){
    }
    case 'C02-C': {
     assert.deepEqual(v.data,[[9,7,5,2],[2,7,5,9],[7,2,5,9]][Math.floor(i/10)])
-    near(x('P'),x(['H','E','F'][Math.floor(i/10)]))
+    near(x('P'),x(['Slot_3','Slot_0','Slot_1'][Math.floor(i/10)]))
     break
    }
    case 'C03-A': {
