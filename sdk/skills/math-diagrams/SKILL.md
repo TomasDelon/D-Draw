@@ -37,3 +37,5 @@ See [mechanics](references/mechanics.md) for aligned distributed load, shear and
 See [fields and spacetime](references/physical.md) for wire fields, induction, polarization, thermal models and Lorentz boosts.
 For Taylor approximation, convergence and contour orientation see [series](references/series.md).
 Use [two independent controls](references/independent.md) for a planar arm with separately draggable angle and length.
+
+For paired transformations, carry the same highlight from inputs to their images. Use a grid when its deformation is the subject. Check many-to-one behavior, singularities and domain boundaries. In complex squaring both opposite points and their horizontal chords share an image.
