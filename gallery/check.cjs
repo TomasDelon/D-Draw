@@ -19,10 +19,19 @@ async function test(){
   await mass.waitFor()
   const stable=async()=>{
     assert.equal(await drawing.locator('#equilibrium').getAttribute('x'),'181')
-    assert.equal(await drawing.locator('#reference').getAttribute('x'),'205')
-    assert.equal(await drawing.locator('#reference').getAttribute('href'),'#projection')
-    assert.equal(await drawing.locator('#current use[href="#projection"]').count(),1)
-    assert.equal(await drawing.locator('#projection').getAttribute('stroke-dasharray'),'3 4')
+    await drawing.locator('#reference').evaluate(guide=>{
+      const svg=guide.ownerSVGElement
+      const box=svg.querySelector('#equilibrium').getBBox()
+      const axis=svg.querySelector('#span')
+      const at=(node,attr)=>node[attr].baseVal.value
+      if(at(guide,'x1')!==box.x+box.width/2 || at(guide,'y1')!==box.y+box.height/2 ||
+         at(guide,'x2')!==at(axis,'x1') || at(guide,'y2')!==at(axis,'y1'))
+        throw Error('The zero guide must join the equilibrium center to the axis origin')
+      const moving=svg.querySelector('#current .projection')
+      for(const key of ['stroke','strokeWidth','strokeDasharray']){
+        if(getComputedStyle(guide)[key]!==getComputedStyle(moving)[key])throw Error('Mismatched guide '+key)
+      }
+    })
     assert.equal(await drawing.locator('use[href="#zero"]').getAttribute('x'),'205')
   }
   await stable()
