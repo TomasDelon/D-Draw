@@ -59,3 +59,5 @@ Use `triangle(A,B,C).fill.rounded` or `polygon(A,B,C,D).rounded` for visibly tri
 For a slope display write `tangent([0,0,.5],1);domain(-2,2);axes();read(x,slope)`. Keep the letter x in the readout when changing the initial coordinate. Curve studies already include axes. To hide a marker use `hide(B)` or `B.hide`. A final semicolon is optional.
 
 Use `paint(primary,fill=scale(50,0,100,blue,gold),opacity=.6)` for a measured value on a fixed domain. It produces one solid color by interpolating the two sRGB endpoints channel by channel. Out-of-range values are rejected. The mapping is computed when compiling. Supply a legend separately when readers need the numeric scale. Linear and radial gradients vary across the shape for illustration.
+
+Use `symbol(P,x_1^2/y^-3,above)` to stack a fraction with an index and signed powers. This small label grammar supports one index and one power per term. The expression parser evaluates `-2^2` as −4, `(-2)^2` as 4 and `2^-2` as 0.25.

@@ -1,5 +1,22 @@
 // Both renderers serialize these functions into their standalone SVGs.
 function labelGlyphs(symbol){
+ // BEGIN exponents
+ if(symbol.includes('^')){
+  const glyphs=[],parts=symbol.split('/'),size=parts.length===1?16:12;
+  let width=0;
+  parts.forEach((value,i)=>{
+   const [body,power]=value.split('^'),[base,index]=body.split('_');
+   const main=base.length*size*.8,tail=Math.max(index?.length||0,power?.length||0)*size*.56;
+   const y=parts.length===1?0:i?14:-13;
+   glyphs.push({text:base,x:-tail/2,y,size});
+   if(index)glyphs.push({text:index,x:main/2,y:y+size*.33,size:size*.7});
+   if(power)glyphs.push({text:power.replace('-','−'),x:main/2,y:y-size*.53,size:size*.7});
+   width=Math.max(width,main+tail);
+  });
+  if(parts.length===2)glyphs.push({rule:true,x:0,y:0,width:width+4});
+  return {glyphs,width:width+4,height:parts.length===2?54:34};
+ }
+ // END exponents
  const glyphs=[];
  function term(text,y,size){
   const [base,sub]=text.split('_');
@@ -74,8 +91,8 @@ function labelLayout(labels,frames,bounds,scale=1){
 }
 
 function readSymbol(value){
- if(typeof value!=='string'||value.length>24||!/^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)?(?:\/[A-Za-z0-9]+(?:_[A-Za-z0-9]+)?)?$/.test(value))
-  throw TypeError('Expected a symbol such as x_1 or a_1/b');
+ if(typeof value!=='string'||value.length>24||!/^[A-Za-z0-9]+(?:_[A-Za-z0-9]+)?(?:\^-?[A-Za-z0-9]+)?(?:\/[A-Za-z0-9]+(?:_[A-Za-z0-9]+)?(?:\^-?[A-Za-z0-9]+)?)?$/.test(value))
+  throw TypeError('Expected a symbol such as x_1, x^2 or a_1/b');
  return value;
 }
 module.exports={labelGlyphs,labelLayout,readSymbol};
