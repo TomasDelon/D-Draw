@@ -60,6 +60,10 @@ function strokeProfile(renderer,scale){
  return {...renderer,render:(...a)=>style(renderer.render(...a)),sample:t=>style(renderer.sample(t))};
 }
 function figureRenderer(drawing,design,poster,previous=false,previousCanvas=false,previousView=false,old=false,priorCues=false){
+ if(drawing.spec.kind==='model'&&(priorCues||previous||old)){
+  design={...design,priorPlacement:true}
+  if(priorCues==='positions')priorCues=false
+ }
  const priorHandles=previousCanvas==='handles';
  let renderer=familyRenderer(drawing,design,poster,previous,priorHandles||previousCanvas,previousView,old,priorCues);
  if(drawing.spec.kind==='model'&&!priorCues&&!old&&!previous&&!previousCanvas)

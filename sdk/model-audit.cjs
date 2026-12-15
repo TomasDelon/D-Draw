@@ -41,6 +41,10 @@ function auditModel(svg) {
       warn('costly-geometry', [id], 'Reduce path commands or sample fewer geometry points.')
     }
     if (tag !== 'text' || match[3] === undefined || texts.length >= 500) continue
+    if(attrs['data-deferred']==='collision'){
+      warn('deferred-label',[id],'Shorten the label, separate nearby objects or move a secondary label to another view.')
+      continue
+    }
     const x = Number(attrs.x || 0), y = Number(attrs.y || 0), size = Number(attrs['font-size'] || 16)
     const width = match[3].length * size * 0.6
     if (![x, y, size, width].every(Number.isFinite) || size <= 0) continue

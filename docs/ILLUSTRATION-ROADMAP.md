@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 151 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 99 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 156 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 94 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -91,13 +91,13 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 ## 031 · Layout and annotation (P0)
 
 - [x] **DD-031** Measure actual glyph bounds. Catch overlaps missed by estimated widths in both themes.
-- [ ] **DD-032** Anchor labels to geometry. A symbol stays closest to its intended point, curve or edge.
-- [ ] **DD-033** Avoid covering critical marks. Labels leave arrow tips, bond multiplicity and intersections legible.
-- [ ] **DD-034** Smooth moving labels. Measure offset speed through a full orbit and a crossing.
-- [ ] **DD-035** Resolve impossible label layouts. Defer optional labels or return diagnostics instead of clipping.
+- [x] **DD-032** Anchor labels to geometry. A symbol stays closest to its intended point, curve or edge.
+- [x] **DD-033** Avoid covering critical marks. Labels leave arrow tips, bond multiplicity and intersections legible.
+- [x] **DD-034** Smooth moving labels. Measure offset speed through a full orbit and a crossing.
+- [x] **DD-035** Resolve impossible label layouts. Defer optional labels or return diagnostics instead of clipping.
 - [x] **DD-036** Route multiple connections. Reciprocal, parallel and self edges have distinct paths.
 - [x] **DD-037** Distinguish crossings from junctions. Moving a wire across another cannot create a connection.
-- [ ] **DD-038** Fit diagrams responsively. Preserve aspect ratio and minimum readable glyph size without stretching.
+- [x] **DD-038** Fit diagrams responsively. Preserve aspect ratio and minimum readable glyph size without stretching.
 - [x] **DD-039** Provide local layout hints. Pin one label or bend and leave other decisions automatic.
 - [x] **DD-040** Support magnified detail views. An inset follows a selected region without duplicating its model.
 

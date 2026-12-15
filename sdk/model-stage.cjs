@@ -262,11 +262,12 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const paint=planes&&require('./model-plane-paint.cjs')
  const mesh=spec.splitMesh&&require("./model-mesh-paint.cjs")
  const geometry=split?wrap(mesh?mesh(raw,visibility,queries):raw,visibility,queries,paint):raw
- const layout=spec.layout&&require('./model-layout.cjs')
+ const tracked=!design.priorPlacement&&Object.keys(spec.labels).length>0&&require('./model-tracked.cjs')
+ const layout=!tracked&&spec.layout&&require('./model-layout.cjs')
  const inset=spec.insets&&require('./model-inset.cjs')
  const views=inset?inset(geometry):geometry
  const markers=Object.values(data.styles).some(s=>s.endpoints)&&require('./model-endpoints.cjs')
- const arranged=layout?arrange(views,layout):views
+ const arranged=tracked?tracked(views):layout?arrange(views,layout):views
  const project=markers?markers(arranged):arranged
  const meshDepth=optics||Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth-v2.cjs')):null
  const sphereDepth=!previous&&!frontier&&data.balls?require('./model-sphere-depth.cjs'):null
@@ -275,7 +276,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  // Invert smoothstep so the first gesture starts at the authored value.
  const initial=live&&!legacy&&spec.smooth&&fraction>0&&fraction<1 ? .5-Math.sin(Math.asin(1-2*fraction)/3) : fraction
  const u=spec.cycle?phase:1-Math.abs(1-2*phase)
- const shapes=project(data,state,angle(phase===undefined?0:u),phase===undefined?initial:u,depth)
+ const shapes=(motion&&tracked?views:project)(data,state,angle(phase===undefined?0:u),phase===undefined?initial:u,depth)
  const seconds=driver?.seconds||6
  let body=markup(shapes),script=''
  if(motion){
@@ -285,6 +286,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
    const u=i/steps
    return project(data,driver?states[i]:state,angle(u),u,depth)
   })
+  if(tracked)for(const row of keys)for(const shape of row)delete shape.attrs['data-deferred']
   const signature=shapes=>JSON.stringify(shapes.map(({tag,attrs,text})=>[
    tag,attrs['data-object'],text,attrs.d?.match(/[MLZ]/g)?.join('')]))
   const first=signature(keys[0])
@@ -329,7 +331,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const ordered=mesh?'('+mesh+')('+source+','+visibility+','+queries+')':source
   const projected=split?'('+wrap+')('+ordered+','+visibility+','+queries+','+paint+')':source
   const views=inset?'('+inset+')('+projected+')':projected
-  const arranged=layout?'('+arrange+')('+views+','+layout+')':views
+  const arranged=tracked?'('+tracked+')('+views+')':layout?'('+arrange+')('+views+','+layout+')':views
   const projector=markers?'('+markers+')('+arranged+')':arranged
   const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]
   if(reuse.length)args[2]='((rows,original)=>{for(const r of rows)for(const k of '+json(reuse)+')if(r[k])r[k].lines=r[k].lines.map(l=>Number.isInteger(l)?original[k].lines[l]:l);return rows})('+args[2]+','+args[1]+')'

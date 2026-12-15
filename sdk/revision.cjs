@@ -83,6 +83,10 @@ function reproduce(source,parent,id){
   if(error.code!=='DD_FAMILY_CONFLICT')throw error;
   result=compile(source,parent,{generateDiagram:require('./generation.cjs').previousNotation});
  }
+ if(result.manifest.revisionId!==id&&result.manifest.artifact.id==='model'){
+  const positions=compile(source,parent,{generateDiagram:require('./generation.cjs').previousPositions});
+  if(positions.manifest.revisionId===id)return positions;
+ }
  if(result.manifest.revisionId!==id&&typeof source.input==='string'&&(result.manifest.artifact.id==='model'||/\b(?:math|graph|circuit|truss)\(/.test(source.input))){
   const prior=compile(source,parent,{generateDiagram:require('./generation.cjs').previousNotation});
   if(prior.manifest.revisionId===id)return prior;

@@ -25,6 +25,9 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 075 | sdk/test-depth-runs.cjs checks dash offsets at five angles and groups matching phases. Contact went from 59 rear intersection paths to 18. Its interactive SVG measured 86,667 characters against 93,350 before grouping and 82,642 before the new visibility and control changes. checks/critical-geometry.cjs checks point visibility and opacity from both sides. |
 | 076, 077 | checks/critical-geometry.cjs checks caps, empty cuts, tangent and two-ring cuts at two scales and 50 rendered saddle levels across two themes. |
 | 078 | checks/critical-geometry.cjs checks 8,640 faces including closed sweep seams. checks/tube-depth100.cjs independently checks the nearest face in static and live SVG at three camera angles. Of 1,069 pixel comparisons including the original regression, two had a channel difference above 20 (maximum 27). The geometric order passed at all sampled crossings. |
+| 032, 034 | checks/label-motion.cjs measures offsets from the projected points and segment midpoint through a complete pointer orbit and through script-free rotation and crossing playback. It checks visibility, proximity to the intended point and changes below 4.08 SVG units per sample including the seam. The largest measured change was 2.275 units across 129 live and 1,544 playback poses. A circle caption follows its half-length anchor. Smoothing is per update and a moving label may cross an unrelated stroke. |
+| 033, 038 | The same Chromium check uses rasterized ink boxes against projected paths and markers for a vector, crossing segments, double and triple bonds, repeated panels and other fixtures. 32 still checks at 365 and 800 CSS pixels in light and dark verify uniform scaling and at least 11 CSS pixels of nominal type at the standard profile. Smaller embeds, custom typography and arbitrary zoom can fall below this target. |
+| 035 | sdk/test-tracked-labels.cjs verifies deferral and a deferred-label diagnostic for an oversized two-panel label. The browser check confirms no stray ink. The greedy search can defer labels where another arrangement would fit. checks/previous-labels.cjs verifies 28 pre-change artifacts in Studio and the SDK, plus current export agreement. |
 | 008 | [Compiler exceptions](COMPILER-EXCEPTIONS.md) inventories both named proofs, the specialized locus and 69 historical keys. checks/compiler-exceptions.cjs verifies the catalog and replacement source index. |
 | 001, 004, 011–013, 052, 203, 211 | sdk/test-connected.cjs checks separated component paths in both orientations, signed 9 mA, truss positions, reaction sums, singular recovery, ground and multiple sources. checks/connected.cjs exercises the moving joint and divider in Chromium. |
 | 002, 003, 006, 191–193 | sdk/test-graph-layouts.cjs checks circle clearance at 16 and 64 nodes. sdk/test-molecule.cjs and sdk/test-domain-extensions.cjs check symbols, placeholders, explicit charge, isotope tags, valence warnings, trees, a distant branch and the extreme spacing diagnostic. Science studies 29–35 expose the edited cases. Chemistry diagnostics are conservative. |
@@ -93,6 +96,10 @@ export DDRAW_SDK="$PWD/output/dd/release/package"
  for name in connected-guides connected-visual connected connected-motion connected-trial
  do node "checks/$name.cjs"
  done
+ mkdir -p output/dd/prior-labels
+ git archive 0205634 sdk | tar xf - -C output/dd/prior-labels
+ node checks/previous-labels.cjs output/dd/prior-labels/sdk
+ node checks/label-motion.cjs
  mkdir -p output/dd/prior-notation
  git archive d813010 sdk | tar xf - -C output/dd/prior-notation
  node checks/previous-notation.cjs output/dd/prior-notation/sdk
