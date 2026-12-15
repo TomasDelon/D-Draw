@@ -1,6 +1,6 @@
 const old=require(process.env.DDRAW_REFERENCE)
 const sdk=require(process.env.DDRAW_SDK||'../sdk')
-const examples=require('../sdk/examples/verification/composition.json')
+const examples=require(process.env.DDRAW_REFERENCE+'/examples/verification/composition.json')
 let count=0
 for(const [name,input] of Object.entries(examples))for(const format of ['interactive-svg','animated-svg','static-svg']){
  let r

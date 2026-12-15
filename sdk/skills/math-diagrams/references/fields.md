@@ -12,7 +12,7 @@ model();B=bloch(pi/3,pi/4);show(B)
 model();O=kepler(2,.5);show(O)
 ```
 
-`fieldArrows(graph,dx,dy)` samples directions on a regular grid, normalizing arrow lengths to make direction visible. `streamline(graph,dx,dy,x0,y0,duration,steps)` integrates those components with RK4 until the duration ends or the path leaves the graph domain; steps must be an integer from 1 to 2000. Both reject non-finite samples.
+`fieldArrows(graph,dx,dy)` samples directions on a regular grid, normalizing arrow lengths to make direction visible. The optional fourth argument is the fraction of a grid step in the xy-plane, greater than zero and at most one. The default is .35. Try `fieldArrows(G,-y,x,.63)` on an eight-cell grid for longer shafts. Arrowheads scale with projected length as the camera moves. `streamline(graph,dx,dy,x0,y0,duration,steps)` integrates those components with RK4 until the duration ends or the path leaves the graph domain; steps must be an integer from 1 to 2000. Both reject non-finite samples.
 
 `curl(Fx,Fy,Fz,x0,y0,z0)` and `divergence(Fx,Fy,Fz,x0,y0,z0)` estimate derivatives at a point using centered finite differences. Their `value` is available in model observations. Curl draws its vector; divergence draws the signed scalar along the z axis. These are numerical approximations and require a smooth field near the point.
 

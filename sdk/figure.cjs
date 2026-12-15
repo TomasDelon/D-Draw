@@ -71,7 +71,7 @@ function familyRenderer(drawing,design,poster,previous,priorHandles,previousView
  const colors=design.palette[design.theme],zoom=design.interaction.zoom;
  const {spec}=drawing;
  switch(spec.kind){
-  case 'model':return spec.scene?require('./model-driver.cjs').renderer(spec,design,priorCues==='stage'):require('./model-view.cjs')(spec,design);
+  case 'model':return spec.scene?require('./model-driver.cjs').renderer(spec,design,priorCues==='stage'||priorCues==='orbit'&&'orbit'):require('./model-view.cjs')(spec,design,priorCues==='orbit');
   case 'field3':return require('./field3.cjs').renderer(spec,design.theme,zoom);
   case 'lab':return require('./lab.cjs').renderer(spec,design,previous,priorHandles,!old&&priorCues!==true,priorCues==='science',!!priorCues);
   case 'section':return strokeProfile(require('./section.cjs').renderer(spec,design.theme,zoom,!!priorCues),drawing.classic?1:design.geometry.strokeScale);

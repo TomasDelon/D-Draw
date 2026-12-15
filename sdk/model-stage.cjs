@@ -1,5 +1,5 @@
 // The compiler samples each driver once. Every panel projects the same state.
-function project(data,state,camera,phase,depth){
+function projectCurrent(data,state,camera,phase,depth){
  const shapes=[]
  const round=v=>+v.toFixed(2)
  const path=ps=>'M'+ps.map(p=>p.join(' ')).join('L')
@@ -11,15 +11,28 @@ function project(data,state,camera,phase,depth){
    return [round(view.cx+scale*(flat?x:c*y-s*x)),round(190+scale*(flat?-y:S*(c*x+s*y)-C*z))]
   }
   for(const [name,track] of Object.entries(data.tracks||{}))if(names.includes(name)){
-   const last=Math.floor(phase*(track.length-1))
-   const points=track.map((p,i)=>pos(i<=last?p:state[name].dots[0]))
-   shapes.push({tag:'path',attrs:{'data-trace':name,d:path(points),fill:'none',stroke:data.styles[name].color,'stroke-width':1.5}})
+   const last=Math.floor(phase*(track.length-1)+1e-9)
+   const points=track.map((p,i)=>pos(data.revealTrack||i<=last?p:state[name].dots[0]))
+   // Reveal by projected arc length. The point and stroke use the same samples.
+   let reveal={}
+   if(data.revealTrack){
+    let total=0,drawn=0
+    for(let i=1;i<points.length;i++){
+     total+=Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1])
+     if(i<=last)drawn=total
+    }
+    reveal={pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':+(1-drawn/(total||1)).toFixed(7)}
+   }
+   shapes.push({tag:'path',attrs:{'data-trace':name,...reveal,d:path(points),fill:'none',stroke:data.styles[name].color,'stroke-width':1.5}})
   }
   const hidden=names.filter(name=>data.styles[name].fill==='hidden')
   const visible=hidden.length&&depth(hidden.map(name=>[name,state[name].faces]),p=>{
    const x=p[0]-center[0],y=p[1]-center[1],z=p[2]-center[2],u=c*x+s*y
    return [view.cx+scale*(c*y-s*x),190+scale*(S*u-C*z),scale*(C*u+S*z)]
   })
+  // Paint translucent facets back to front, leaving vectors and labels on top.
+  const surfaces=names.filter(name=>state[name].faces.length&&data.styles[name].fill!=='hidden')
+  const facets=[],insert=shapes.length
   for(const name of names){
    const layer=state[name],style=data.styles[name]
    const {color,width,fill,opacity}=style
@@ -34,21 +47,33 @@ function project(data,state,camera,phase,depth){
     const paths=visible(name)
     for(const key of ['rear','front'])if(paths[key])add('path',{'data-depth':key,d:paths[key],fill:'none',stroke:color,'stroke-width':width,...key==='rear'?{'stroke-dasharray':'3 4','stroke-opacity':.27}:{},opacity:alpha*progress})
    }else if(layer.faces.length){
-    const d=layer.faces.map(face=>path(face.map(pos))+'Z').join('')
     const paint=['linear','radial','hatch'].includes(fill)?'url(#paint-'+name+')':color
-    add('path',{d,fill:fill==='wire'?'none':paint,'fill-opacity':opacity,stroke:color,'stroke-width':width*.36,'stroke-opacity':.58,opacity:alpha*progress})
+    const attrs={fill:fill==='wire'?'none':paint,'fill-opacity':opacity,stroke:color,'stroke-width':width*.36,'stroke-opacity':.58,opacity:alpha*progress}
+    if(flat||fill==='wire'||paint!==color){
+     add('path',{d:layer.faces.map(face=>path(face.map(pos))+'Z').join(''),...attrs})
+    }else{
+     for(const face of layer.faces){
+      const ps=face.map(pos)
+      const z=face.reduce((v,p)=>v+C*(c*p[0]+s*p[1])+S*p[2],0)/face.length
+      // Adjacent faces with opposite winding must not cancel in a compound fill.
+      const back=ps.reduce((v,[x,y],i)=>{const q=ps[(i+1)%ps.length];return v+x*q[1]-y*q[0]},0)<0
+      facets.push({name,z,back,d:path(ps)+'Z',attrs})
+     }
+    }
    }
    if(layer.lines.length){
     const d=layer.lines.map(line=>path(line.map(pos))).join('')
-    const attrs={d,stroke:color,'stroke-width':width,opacity:alpha,fill:'none'}
+    const attrs={d,stroke:color,'stroke-width':layer.arrow&&layer.lines.length>6?width*.68:width,opacity:alpha,fill:'none'}
+    if(layer.arrow)attrs['stroke-linecap']='butt'
     if(fill==='dash')attrs['stroke-dasharray']='6 5'
     if(data.stages.some(st=>st.name===name&&st.op==='reveal'))
      Object.assign(attrs,{pathLength:1,'stroke-dasharray':'1 1','stroke-dashoffset':round(1-progress)})
     add('path',attrs)
     if(layer.arrow)for(const line of layer.lines){
      const [[x,y],[u,v]]=line.map(pos)
-     const length=Math.hypot(u-x,v-y)||1,dx=(u-x)/length,dy=(v-y)/length
-     add('path',{d:path([[u,v],[round(u-9*dx+4*dy),round(v-9*dy-4*dx)],[round(u-9*dx-4*dy),round(v-9*dy+4*dx)]])+'Z',fill:color,opacity:progress===1?alpha:0})
+     const length=Math.hypot(u-x,v-y),dx=(u-x)/(length||1),dy=(v-y)/(length||1)
+     const h=Math.min(9,length*.30),w=h*.45
+     add('path',{d:path([[u,v],[round(u-h*dx+w*dy),round(v-h*dy-w*dx)],[round(u-h*dx-w*dy),round(v-h*dy+w*dx)]])+'Z',fill:color,opacity:progress===1?alpha:0})
     }
    }
    for(const p of layer.dots){
@@ -88,6 +113,18 @@ function project(data,state,camera,phase,depth){
     add('text',{x:x+dx,y:y+dy,'text-anchor':'middle','dominant-baseline':'central',fill:color,'font-size':17,'font-family':'Georgia,serif','font-style':'italic',opacity:alpha*progress},label)
 
    }
+  }
+  if(facets.length){
+   // A single shell needs only two passes. Interleaved materials need depth runs.
+   facets.sort(surfaces.length===1?(a,b)=>a.back-b.back:(a,b)=>a.z-b.z)
+   const runs=[]
+   for(const face of facets){
+    const prev=runs.at(-1)
+    if(prev&&prev.name===face.name&&prev.back===face.back)prev.d+=face.d
+    else runs.push(face)
+   }
+   const layers=runs.map(({name,d,attrs})=>({tag:'path',attrs:{'data-object':name,d,...attrs}}))
+   shapes.splice(insert,0,...layers)
   }
  }
  return shapes
@@ -139,11 +176,15 @@ function prepare(spec,states,design){
  })
  return {views,styles,defs,width:width*views.length,bg:palette.bg,labels:spec.labels,stages:spec.stages,handle:spec.handle}
 }
-module.exports=function stage(spec,design,format,phase,current,frame,prepared,dynamic,legacy){
+module.exports=function stage(spec,design,format,phase,current,frame,prepared,dynamic,previous){
+ const legacy=previous===true
+ const project=previous?require('./model-stage-project-v1.cjs'):projectCurrent
  const live=format==='interactive-svg',motion=format==='animated-svg'
  const {driver,camera}=spec
- const capture=state=>Object.fromEntries(state.layers.map(({name,lines,faces,dots,arrow,caption})=>[name,{lines,faces,dots,arrow,caption}]))
- const state=capture(current),steps=48,states=prepared.states||[]
+ const capture=state=>Object.fromEntries(state.layers.map(({name,lines,faces,dots,arrow,caption})=>[name,{lines:previous?lines:lines.map(require('./model-curves.cjs').refine),faces,dots,arrow,caption}]))
+ // Spend extra samples on lightweight traces without multiplying dense mesh work.
+ const simpleTrace=!previous&&spec.traces.length&&spec.layers.every(l=>!l.faces.length&&!l.lines.length)
+ const state=capture(current),steps=simpleTrace?288:48,states=prepared.states||[]
  let weight=0
  if(driver&&!prepared.states)for(let i=0;i<=steps;i++){
   const sample=capture(frame(i/steps/2))
@@ -168,6 +209,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  let body=markup(shapes),script=''
  if(motion){
   if(!driver&&!camera&&!data.stages.length)throw TypeError('Add a driver, camera path or stage to animate')
+  if(simpleTrace&&!camera)data.revealTrack=true
   const keys=Array.from({length:steps+1},(_,i)=>{
    const u=i/steps
    return project(data,driver?states[i]:state,angle(u),u,depth)

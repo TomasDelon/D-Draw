@@ -1,10 +1,11 @@
 {
+ "Glass": "model();A=graph(.4*(x^2-y^2),-2,2);B=graph(.32,-2,2);material(Surface,blue,1.3,.24,solid);material(Plane,gold,.9,.16,solid);use(A,Surface);use(B,Plane);show(A,B);orbitCamera(-64,116,29)",
  "Linked": "model();a=parameter(1,-1.5,1.5);F=plot(x^2,-2,2);P=at(F,a);T=tangent(F,P);Q=dot(a,2*a);D=derivative(F);handle(P);show(F,T,P);panel(D,Q)",
  "Contact": "model();G=graph(x^2-y^2,-2,2);P=point(G,1,.5);T=tangentPlane(G,P);N=normal(G,P);C=intersect(G,T);show(G,P,T,N,C)",
  "Warp": "model();G=grid(4);W=warp(G,x^2-y^2,2*x*y);show(G);panel(W)",
  "Projection": "model();a=time(0,2*pi,6);O=dot(0,0);P=dot(cos(a),sin(a));H=dot(cos(a),0);A=vector(O,P);L=segment(P,H);C=plot(cos(x),0,2*pi);Q=dot(a,cos(a));material(Guide,teal,1,.12,dash);use(L,Guide);show(A,L,P,H);panel(C,Q)",
  "Metric": "model();A=dot(-2,0);B=dot(2,0);C=dot(1,3);D=measure(A,B);E=angle(B,A,C);F=segment(A,B);G=segment(A,C);I=segment(C,B);show(F,G,I,D,E);label(F,b)",
- "Field": "model();G=graph(.25*(x^2+y^2),-2,2);A=fieldArrows(G,-y,x);S=streamline(G,-y,x,1.4,0,6,240);show(G,A,S)",
+ "Field": "model();box(-2,2,-2,2,-2,2,8);G=graph(.25*(x^2+y^2),-2,2);A=fieldArrows(G,-y,x,.63);S=streamline(G,-y,x,1.4,0,6,240);show(G,A,S);orbitCamera(-53,127,58)",
  "Material": "model();box(-3,3,-3,3,-2,2,12);G=graph(sin(x)*cos(y),-3,3);material(Glass,teal,1.5,.4,radial);use(G,Glass);show(G);orbitCamera(-50,100,24)",
  "Descent": "model();A=descent(x^2+2*y^2,1,1,.1,20);show(A);reveal(A,0,.8)",
  "Hyperbolic": "model();A=hyperbolicArc(.8,0,0,.8);B=hyperbolicArc(0,.8,-.8,0);C=hyperbolicArc(-.8,0,.8,0);show(A,B,C)",

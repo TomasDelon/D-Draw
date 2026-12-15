@@ -19,7 +19,7 @@ The timing check discards three warmups and measures eleven compilations per dra
 
 ## Remaining scope
 
-A scene currently accepts one bounded driver and up to three projections. Interaction chooses among 49 samples, with independent orbit and viewport controls. The dedicated graph picker uses a continuous local inverse. Combining arbitrary constraints into a general inverse solver remains open. Time follows a reversible schedule with optional smoothstep easing. Changing topology, changing numerical captions and hidden mesh edges do not support general smooth SVG interpolation.
+A scene currently accepts one bounded driver and up to three projections. Interaction chooses among 49 samples (289 for point-only traces), with independent orbit and viewport controls. The dedicated graph picker uses a continuous local inverse. Combining arbitrary constraints into a general inverse solver remains open. Time follows a reversible schedule with optional smoothstep easing. Changing topology, changing numerical captions and hidden mesh edges do not support general smooth SVG interpolation.
 
 Hidden edges are tested against the triangles of participating meshes. Curved surfaces are discretized. A hidden material does not automatically occlude other kinds of objects. Positions for annotations are chosen from a small set of offsets and can conflict during dense motion. The static audit is heuristic. Full-scene automatic collision avoidance and visual verification across all viewpoints remain open.
 
@@ -34,3 +34,7 @@ In a paired headless Chromium run of 60 callbacks per configuration, the standar
 Run `node checks/branch-drag.cjs` for folded parameter tracks and the first keyboard step with easing. At an exact tie the picker favors the sample closest to the previous driver index. Ambiguous near-crossings and motion between the samples remain limitations.
 
 Run `node checks/changing-scenes.cjs` after building Studio. Use `STUDIO_BROWSER=firefox` or `STUDIO_BROWSER=webkit` to change engines. The check seeks a changing measurement, a section appearing from an empty state and an orbiting mesh, then verifies each loop and recovers its source in Studio. These scenes use discrete playback. The compiler shares constant outer layers and reuses the forward states on the return trip. A four-second loop has 96 intervals at 24 intervals per second. A six-second loop has 16 intervals per second. A large changing mesh can exceed the editable artifact budget.
+
+## Projection quality
+
+Run `node sdk/test-projection-quality.cjs` for head proportions, spiral midpoint error, opposing surface order and curve refinement. Run `node checks/projection-quality.cjs` with STUDIO_BROWSER set to chromium, firefox or webkit to check the animated endpoint at 101 times and the vector proportions at four orientations. The transparency test checks depth runs. It cannot certify every pixel at surface intersections.

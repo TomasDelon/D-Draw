@@ -41,14 +41,16 @@ module.exports=function(op,a,{number,get,resolution,bounds}){
   return {lines:[line]}
  }
  if(op!=='fieldArrows')return undefined
- if(a.length!==3)throw TypeError('Use fieldArrows(graph,dx,dy)')
+ if(a.length!==3&&a.length!==4)throw TypeError('Use fieldArrows(graph,dx,dy[,size])')
+ const size=a.length===4?number(a[3]):.35
+ if(!(size>0&&size<=1))throw RangeError('Field arrow size must be in (0,1]')
  const G=get(a[0]);if(!G||!G.f)throw TypeError('Expected a graph')
- const fs=a.slice(1).map(s=>expr(s,['x','y','z'])),lines=[],n=Math.min(resolution,12),step=(G.hi-G.lo)/n
+ const fs=a.slice(1,3).map(s=>expr(s,['x','y','z'])),lines=[],n=Math.min(resolution,12),step=(G.hi-G.lo)/n
  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
   const x=G.lo+(i+.5)*step,y=G.lo+(j+.5)*step,z=G.f(x,y),v=fs.map(f=>f(x,y,z)),mag=Math.hypot(...v)
   if(![z,...v].every(Number.isFinite))throw RangeError('Undefined field')
   if(!mag)continue
-  const X=x+v[0]/mag*step*.35,Y=y+v[1]/mag*step*.35,Z=G.f(X,Y)
+  const X=x+v[0]/mag*step*size,Y=y+v[1]/mag*step*size,Z=G.f(X,Y)
   if(!Number.isFinite(Z))throw RangeError('Undefined surface')
   lines.push([[x,y,z],[X,Y,Z]])
  }

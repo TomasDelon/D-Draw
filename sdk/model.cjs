@@ -136,6 +136,7 @@ function parse(source,memo){
       points.push(p.map(x=>x*distance/(distance-w)))
      }else points.push(p)
     }
+    if(!four)require('./model-curves.cjs').register(points,u=>functions.map(f=>f(lo+(hi-lo)*u)))
     return {points,lines:[points]}
    }
    case 'revolve':case 'extrude':case 'sweep':{

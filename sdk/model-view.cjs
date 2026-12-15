@@ -1,5 +1,5 @@
 // Orbit projects cached geometry. Only draggable graph points need live expressions.
-function project({layers,center,scale,colors,motion,phase,tracks},{azimuth:a,elevation:b}){
+function projectCurrent({layers,center,scale,colors,motion,phase,tracks},{azimuth:a,elevation:b}){
  const c=Math.cos(a),s=Math.sin(a),C=Math.cos(b),S=Math.sin(b)
  const pos=([x,y,z])=>{
   x-=center[0];y-=center[1];z-=center[2]
@@ -23,7 +23,8 @@ function project({layers,center,scale,colors,motion,phase,tracks},{azimuth:a,ele
     if(!magnitude)continue
     shade=1+Math.round(9*Math.abs(.36*X+.48*Y-.8*Z)/magnitude)
    }
-   faces.push({z,d:d(points)+'Z',color:paint?.[j]??color,opaque:!!paint,shade})
+   const back=points.reduce((v,[x,y],i)=>{const q=points[(i+1)%points.length];return v+x*q[1]-y*q[0]},0)<0
+   faces.push({z,back,d:d(points)+'Z',color:paint?.[j]??color,opaque:!!paint,shade})
   }
   if(lines.length){
    const path=lines.filter(l=>l.length>1).map(l=>d(l.map(pos))).join('')
@@ -39,9 +40,10 @@ function project({layers,center,scale,colors,motion,phase,tracks},{azimuth:a,ele
   }
   if(arrow){
    const [[x,y],[u,v]]=lines[0].map(pos),length=Math.hypot(u-x,v-y)
-   if(length>5){
+   if(length>0){
+    const h=Math.min(10,length*.3)
     const dx=(u-x)/length,dy=(v-y)/length
-    paths.push('<path fill="'+color+'" d="'+d([[u,v],[u-10*dx+4*dy,v-10*dy-4*dx],[u-10*dx-4*dy,v-10*dy+4*dx]])+'Z"/>')
+    paths.push('<path fill="'+color+'" d="'+d([[u,v],[u-h*dx+.42*h*dy,v-h*dy-.42*h*dx],[u-h*dx-.42*h*dy,v-h*dy+.42*h*dx]])+'Z"/>')
    }
   }
   for(const p of dots){
@@ -53,13 +55,15 @@ function project({layers,center,scale,colors,motion,phase,tracks},{azimuth:a,ele
  // Batch contiguous translucent facets of the same material.
  const groups=[]
  for(const f of faces.sort((p,q)=>p.z-q.z)){
-  if(groups.at(-1)?.color!==f.color||groups.at(-1).shade!==f.shade)
-   groups.push({color:f.color,shade:f.shade,opaque:f.opaque,paths:[]})
+  if(groups.at(-1)?.color!==f.color||groups.at(-1).shade!==f.shade||groups.at(-1).back!==f.back)
+   groups.push({back:f.back,color:f.color,shade:f.shade,opaque:f.opaque,paths:[]})
   groups.at(-1).paths.push(f.d)
  }
  return groups.map(g=>'<path stroke="'+g.color+'" stroke-width=".55" stroke-opacity="'+(g.shade ? .04 : .46)+'"  fill="'+g.color+'" fill-opacity="'+(g.opaque?1:g.shade ? .08+g.shade*.044 : .17)+'"  d="'+g.paths.join('')+'"/>').join('')+paths.join('')
 }
-module.exports=function renderer({layers,objects},design){
+module.exports=function renderer({layers,objects},design,previous){
+ const project=previous?require('./model-view-project-v1.cjs'):projectCurrent
+ if(!previous)layers=layers.map(layer=>({...layer,lines:layer.lines.map(require('./model-curves.cjs').refine)}))
  const flat=layers.every(l=>l.flat),min=[Infinity,Infinity,Infinity],max=min.map(x=>-x)
  let count=0
  for(const layer of layers)for(const line of [...layer.faces,...(layer.frames?.flat()||layer.lines),layer.dots])for(const p of line){

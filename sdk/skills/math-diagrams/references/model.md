@@ -109,3 +109,9 @@ Animated driver drawings travel forward and back in the declared duration. Use `
 Inspect a target with `inspectDrawing(source,{target:'T'})`. Use `editDrawing(source,{op:'set-argument',target:'a',index:0,value:-.5})`. Argument and panel indices begin at zero. Use `show` or `hide` with a target and optional panel index to change visibility. Include the inspected sourceHash to reject stale edits. Revise saved artifacts with reviseDrawing and preserve the parent manifest for undo.
 
 Run `node generate-cli.cjs audit-model figure.svg` for heuristic warnings. Use `node generate-cli.cjs mp4 source.dd movie.mp4 640 24` or `node generate-cli.cjs gif source.dd movie.gif 640 24` for local FFmpeg output with librsvg. MP4 also requires libx264.
+
+### Rendering detail
+
+A point-only scene with a trace uses 288 intervals per direction. With a fixed camera, playback reveals one path by projected distance so the moving point follows its stroke. Other driver scenes use 48 intervals. Directly displayed `curve(...)` objects refine curved spans by up to four midpoint subdivisions. This leaves the original samples used by downstream constructions intact. Midpoint sampling can miss rapid oscillations.
+
+In staged spatial views, overlapping solid-color translucent meshes are ordered by average camera depth per face. Opposite windings are painted separately to avoid cancelling the fill. Faces that intersect within one cell may still be ordered incorrectly. Gradient and hatch paints keep their original surface bounds and do not participate in this sort.
