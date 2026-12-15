@@ -3,12 +3,18 @@ function objects(source,spec){
  const parts=Array.from(source.matchAll(/(?:"(?:\\.|[^"\\])*"|[^;"\r\n])+/g),m=>({text:m[0].trim(),start:m.index+m[0].length-m[0].trimStart().length,end:m.index+m[0].trimEnd().length}));
  const out=[];
  const sites=spec.kind==='graph'?spec.nodes:spec.sites;
- for(const site of sites) out.push({id:site.id,role:spec.kind==='graph'?'node':'site',kind:spec.kind==='graph'?'node':'site',parents:[],...site});
+ for(const site of sites) out.push({id:site.id,role:spec.kind==='graph'?'node':'site',kind:spec.kind==='graph'?'node':'site',parents:[],...site,...(spec.pattern!==undefined?{generated:true,parents:['regex']}:{})});
  const counts={};
  for(const part of parts){
   const edge=/^(?:(\w+)\s*:\s*)?(\w+)\s*(->|--)\s*(\w+)\s*(?:\((.*)\))?$/.exec(part.text);
   const call=/^(\w+)\((.*)\)$/.exec(part.text);
   if(edge){const id=edge[1]||spec.edges.find(e=>e.from===edge[2]&&e.to===edge[4]&& !out.some(o=>o.id===e.id))?.id; if(id)out.push({id,role:'edge',kind:'edge',parents:[edge[2],edge[4]],part,open:part.text.indexOf('(')});}
+  else if(call&&spec.kind==='graph'&&call[1]==='regex'){
+   out.push({id:'regex',kind:'regex',role:'pattern',parents:[],part,open:part.text.indexOf('(')})
+  }else if(call&&spec.kind==='graph'&&call[1]==='pin'){
+   const [id]=call[2].split(',')
+   out.push({id:'pin:'+id.trim(),kind:'placement',role:'placement',parents:[id.trim()],part,open:part.text.indexOf('(')})
+  }
   else if(call && ['bond','bar','wire','resistor','current','ground','source','load','pin','roller','probe'].includes(call[1])){
    const n=(counts[call[1]]=(counts[call[1]]||0)+1), args=call[2].split(',').map(s=>s.trim());
    out.push({id:call[1]+n,role:call[1],kind:call[1],parents:args.filter(a=>sites.some(s=>s.id===a)),part,open:part.text.indexOf('(')});
@@ -26,7 +32,19 @@ function objects(source,spec){
 }
 function clean(o){
  const {part,open,...rest}=o
+ if(o.generated&&o.kind==='node')return {...rest,args:[],editable:false,rename:false}
  const args=o.kind==='node'?[o.label]:part&&open>=0?require('./lab-api.cjs')().args(part.text.slice(open+1,-1)):o.generated?[...o.parents,String(o.order)]:[]
  return {...rest,args,editable:!!args.length||o.kind==='site',rename:['site','node'].includes(o.kind)}
 }
-module.exports={objects,clean};
+function renameVertex(input,from,to){
+ const id=token=>token===from?to:token
+ return input.replace(/(?:"(?:\\.|[^"\\])*"|[^;"\r\n])+/g,part=>{
+  const edge=/^(\s*(?:\w+\s*:\s*)?)(\w+)(\s*(?:->|--)\s*)(\w+)/
+  if(edge.test(part))return part.replace(edge,(_,start,a,arrow,b)=>start+id(a)+arrow+id(b))
+  const command=/^\s*(\w+)\s*\(/.exec(part)?.[1]
+  if(command==='node')return part.replace(/^(\s*node\s*\(\s*)(\w+)/,(_,prefix,value)=>prefix+id(value))
+  if(!['layer','hyper','arrange','selected','initial','final','bfs','dfs','shortest','flow'].includes(command))return part
+  return part.replace(/([(,]\s*)(\w+)/g,(_,prefix,value)=>prefix+id(value))
+ })
+}
+module.exports={objects,clean,renameVertex};

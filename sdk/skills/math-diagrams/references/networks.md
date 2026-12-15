@@ -54,3 +54,5 @@ Drag B. The sample reports objects.R.sum and objects.R.moment, the sum of the cr
 For runs and routes the static SVG shows the conclusion. For circuits, molecules and trusses it shows the whole drawing. Animated SVG cycles through steps or highlights connections in declaration order. This highlights structure and does not simulate physical time. Interactive SVG accepts arrow keys, Space and Home. Click a component to highlight it. Use wheel zoom and double-click the background to fit. Force models use their own geometric controls.
 
 Inspect calculations with `sdk.sampleDrawing(source,1).observations`. Use the source and domain checks alongside a visual inspection. Both linear solvers reject singular or poorly conditioned systems. These educational examples do not validate real designs.
+
+Two straight wires crossing between their terminals keep separate electrical nodes. The earlier wire has a small gap at the crossing. For a junction, split both wires at one shared named site. The gap calculation covers interior intersections of straight wire runs. Avoid overlapping collinear segments and crossings through component symbols.

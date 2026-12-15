@@ -22,7 +22,7 @@ for(const name of ['mechanics','physical','coordinates','outlines','model-algebr
     const [,w,h]=embedded.match(/viewBox="0 0 ([.0-9]+) ([.0-9]+)"/)
     fs.writeFileSync(out+'/'+id+'.dd',s)
     fs.writeFileSync(out+'/'+id+'.svg',embedded)
-    const moving=/parameter\(|^u=drag|steps\(|orbitCamera\(|^graph\(\).*?(?:run|nfa|flow|matching|spanning)\(/s.test(s)
+    const moving=/parameter\(|^u=drag|steps\(|orbitCamera\(|^graph\(\).*?(?:run|nfa|flow|matching|spanning|shortest)\(/s.test(s)
     if(moving){
      const movie=sdk.createRevision(s,{format:'animated-svg',theme:'dark'})
      assert.doesNotMatch(movie.artifact,/<script/)
@@ -36,5 +36,5 @@ for(const name of ['mechanics','physical','coordinates','outlines','model-algebr
 }
 console.log(examples.length+' static guide sources exported and recovered')
 fs.writeFileSync('output/dd/Science.html',html.join(''))
-if(examples.length<44)throw Error('Missing examples')
+if(examples.length<53)throw Error('Missing examples')
 fs.writeFileSync('output/dd/guides.json',JSON.stringify(examples))

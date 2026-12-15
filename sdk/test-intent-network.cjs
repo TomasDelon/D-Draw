@@ -60,3 +60,15 @@ test('detailed inventories reference only their own IDs and expose edit fields',
  assert.deepEqual(sdk.inspectDrawing(s,{target:'A--B'}).object.parents,['A','B'])
  assert.throws(()=>sdk.editDrawing(fixtures.Ring,{op:'rename',target:'N',id:'O'}),/element/)
 })
+test('graph rename changes reference tokens only and leaves annotation, roles and route hints intact',()=>{
+ const s='graph();id(primary);layer(primary);layer(B);node(primary,"primary",primary);x:primary->B("primary",primary);pin(x,.4,left,4);arrange(primary)'
+ assert.equal(sdk.editDrawing(s,{op:'rename',target:'primary',id:'Q'}),'graph();id(primary);layer(Q);layer(B);node(Q,"primary",primary);x:Q->B("primary",primary);pin(x,.4,left,4);arrange(Q)')
+ const inventory=sdk.inspectDrawing(s,{details:true}).objects
+ assert.ok(!inventory.some(o=>o.kind==='pin'))
+})
+test('regular expression states identify their source instead of suggesting a vertex rename',()=>{
+ const s='graph();regex("ab+");alphabet("ab");nfa("ab");subsets()'
+ const info=sdk.inspectDrawing(s,{details:true}).objects
+ assert.ok(info.filter(o=>o.kind==='node').every(o=>o.generated&&!o.rename&&!o.editable))
+ assert.equal(sdk.editDrawing(s,{op:'set-argument',target:'regex',index:0,value:'"ab?"'}),s.replace('ab+','ab?'))
+})

@@ -1,0 +1,112 @@
+[
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "circuit();A(-2,0);B(2,0);C(0,-2);D(0,2);wire(A,B);wire(C,D);source(A,C,9);resistor(B,D,1000)",
+      "options": {
+        "format": "static-svg",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "1f033e4e3b55e453a57aef9d34fdb9c082c7e2cc2afe76c58461c411dceaa577",
+    "artifact": {
+      "id": "circuit",
+      "format": "static-svg",
+      "theme": "light",
+      "profileHash": "eabf3d5701a43f954b424ec7c2e064e6af5059afdf994afe802de811f1166a72",
+      "bytes": 1148,
+      "sha256": "688ad33633ddd3119b92cb177b3957d2296523d69ac941cc2f7bf9deb16307da"
+    },
+    "revisionId": "df75237dabe6e020cd6ed0ea01e320d0aeb30e3ce202db37fd2374c4b2f8a50a"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "circuit();A(-2,0);B(2,0);C(0,-2);D(0,2);wire(A,B);wire(C,D);source(A,C,9);resistor(B,D,1000)",
+      "options": {
+        "format": "interactive-svg",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "f451e4497d5023679c504a6b092f7b010e05d177d374febc92ae764fdb31be17",
+    "artifact": {
+      "id": "circuit",
+      "format": "interactive-svg",
+      "theme": "light",
+      "profileHash": "eabf3d5701a43f954b424ec7c2e064e6af5059afdf994afe802de811f1166a72",
+      "bytes": 7530,
+      "sha256": "a355d702bc24aa56932cc46686e141ffa2215d87d207692552e6845e5542874e"
+    },
+    "revisionId": "c99127e85311eea5b9bd10c87a06d403809f5044497622a3e28d8cfb30ad465b"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "circuit();A(-2,0);B(2,0);C(0,-2);D(0,2);wire(A,B);wire(C,D);source(A,C,9);resistor(B,D,1000)",
+      "options": {
+        "format": "animated-svg",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "5838b9cc9e92b3efd704ed1e4ff5db35cca44d61041c945b9fa1e829f860000a",
+    "artifact": {
+      "id": "circuit",
+      "format": "animated-svg",
+      "theme": "light",
+      "profileHash": "eabf3d5701a43f954b424ec7c2e064e6af5059afdf994afe802de811f1166a72",
+      "bytes": 2919,
+      "sha256": "54feffd26ceda8e8d8f083494fd46549524138d4e16f9dd584e696a969a18248"
+    },
+    "revisionId": "3d1a2bdc7019f72f9993306a48e3ce5a3d1da43eef3cbd8451b1b321ced17167"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "graph();layout(compact);layer(A);layer(B);x:A->A(\"a\");y:A->A(\"b\");z:A->B(\"c\")",
+      "options": {
+        "format": "static-svg",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "235e4026a49576fd09afda2534be07107e4dba2bdf50098fa45cd2df2c0132d8",
+    "artifact": {
+      "id": "graph",
+      "format": "static-svg",
+      "theme": "light",
+      "profileHash": "eabf3d5701a43f954b424ec7c2e064e6af5059afdf994afe802de811f1166a72",
+      "bytes": 1856,
+      "sha256": "6b4d867b51df4b67583d6d885b444531abf18c95fe87be7ab6471a34bd3a12a6"
+    },
+    "revisionId": "09b6b5ba33c3dc6fcebad1a20d80c304d05549816118053347a561d7538d6c08"
+  },
+  {
+    "schemaVersion": 1,
+    "sdkVersion": "1.3.0-dev.0",
+    "parentRevisionId": null,
+    "source": {
+      "input": "graph();layout(compact);layer(A);layer(B);x:A->A(\"a\");y:A->A(\"b\");z:A->B(\"c\")",
+      "options": {
+        "format": "interactive-svg",
+        "mode": "compiled"
+      }
+    },
+    "sourceSha256": "0bd24dfbf5cf41e22bdc56ce7e525b47d05cacb0a7c50986cd473a02727a4bc2",
+    "artifact": {
+      "id": "graph",
+      "format": "interactive-svg",
+      "theme": "light",
+      "profileHash": "eabf3d5701a43f954b424ec7c2e064e6af5059afdf994afe802de811f1166a72",
+      "bytes": 6245,
+      "sha256": "bee5fd9eabb2fee4818e412a35e363fe211e09ee2757ea36f95b5da245f7ac0c"
+    },
+    "revisionId": "4400b7b9ad5ec5517c83d39a1fad931c77d4bdcb464fe158cb75ae3a647bee56"
+  }
+]

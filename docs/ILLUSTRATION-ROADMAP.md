@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 70 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 180 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 84 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 166 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -55,7 +55,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-002** Correct circular graph fitting. Give 64 state circles clearance or a useful density diagnostic.
 - [x] **DD-003** Separate chemical symbols from placeholders. Reject Xx as an element and allow an explicit generic site.
 - [x] **DD-004** Expose solver validity. A singular bridge clears stale forces and explains the failure.
-- [ ] **DD-005** Classify every animation. A bond highlight never claims elapsed chemical time.
+- [x] **DD-005** Classify every animation. A bond highlight never claims elapsed chemical time.
 - [x] **DD-006** Separate physical scale from page layout. A distant branch preserves local geometry or offers an inset.
 - [x] **DD-007** Harden the default test command. A deliberate network regression fails the standard contributor check.
 - [ ] **DD-008** Inventory compiler exceptions. Identify all fixed examples and the operations needed to express each.
@@ -69,7 +69,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-013** Share directed vectors. A reaction and a geometric arrow use the same endpoint.
 - [ ] **DD-014** Preserve source identity. Reordering declarations keeps surviving selectable objects identifiable.
 - [ ] **DD-015** Track dependencies. Moving an apex updates incident bars and reactions once.
-- [ ] **DD-016** Separate physical objects from projected marks. Rerouting a wire leaves electrical nodes unchanged.
+- [x] **DD-016** Separate physical objects from projected marks. Rerouting a wire leaves electrical nodes unchanged.
 - [ ] **DD-017** Represent validity explicitly. Empty, tangent, multiple and uncertain solutions remain distinguishable.
 - [x] **DD-018** Check dimensions. Reject adding a length and a duration while accepting cm plus m.
 - [ ] **DD-019** Centralize family selection. Adding a plot cannot silently switch the surrounding parser.
@@ -95,10 +95,10 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [ ] **DD-033** Avoid covering critical marks. Labels leave arrow tips, bond multiplicity and intersections legible.
 - [ ] **DD-034** Smooth moving labels. Measure offset speed through a full orbit and a crossing.
 - [ ] **DD-035** Resolve impossible label layouts. Defer optional labels or return diagnostics instead of clipping.
-- [ ] **DD-036** Route multiple connections. Reciprocal, parallel and self edges have distinct paths.
-- [ ] **DD-037** Distinguish crossings from junctions. Moving a wire across another cannot create a connection.
+- [x] **DD-036** Route multiple connections. Reciprocal, parallel and self edges have distinct paths.
+- [x] **DD-037** Distinguish crossings from junctions. Moving a wire across another cannot create a connection.
 - [ ] **DD-038** Fit diagrams responsively. Preserve aspect ratio and minimum readable glyph size without stretching.
-- [ ] **DD-039** Provide local layout hints. Pin one label or bend and leave other decisions automatic.
+- [x] **DD-039** Provide local layout hints. Pin one label or bend and leave other decisions automatic.
 - [x] **DD-040** Support magnified detail views. An inset follows a selected region without duplicating its model.
 
 ## 041 · Interaction, motion and editing (P0)
@@ -207,15 +207,15 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 ## 121 · Graphs, combinatorics and algorithms (P1)
 
-- [ ] **DD-121** Decouple graph topology and layout. Redraw the same graph as a tree, layer diagram or circle when applicable.
-- [ ] **DD-122** Expose stable vertex and edge identities. A selected parallel edge survives a label edit.
-- [ ] **DD-123** Support automatic layout with constraints. Preserve fixed vertices while reducing crossings elsewhere.
+- [x] **DD-121** Decouple graph topology and layout. Redraw the same graph as a tree, layer diagram or circle when applicable.
+- [x] **DD-122** Expose stable vertex and edge identities. A selected parallel edge survives a label edit.
+- [x] **DD-123** Support automatic layout with constraints. Preserve fixed vertices while reducing crossings elsewhere.
 - [x] **DD-124** Add traversal traces. Compare BFS and DFS discovery order on the same cyclic graph.
-- [ ] **DD-125** Show weighted path algorithms. Validate zero weights, ties, disconnected nodes and negative-edge diagnostics.
+- [x] **DD-125** Show weighted path algorithms. Validate zero weights, ties, disconnected nodes and negative-edge diagnostics.
 - [x] **DD-126** Represent spanning trees and cuts. Check edge count and total weight against a known optimum.
 - [x] **DD-127** Visualize network flow. Verify capacity, conservation and the final cut.
-- [ ] **DD-128** Support bipartite matching. Highlight a valid augmenting path and update the matching.
-- [ ] **DD-129** Draw hypergraphs, posets and lattices. Remove transitive Hasse edges without changing reachability.
+- [x] **DD-128** Support bipartite matching. Highlight a valid augmenting path and update the matching.
+- [x] **DD-129** Draw hypergraphs, posets and lattices. Remove transitive Hasse edges without changing reachability.
 - [ ] **DD-130** Show combinatorial generation. Count permutations, partitions and symmetry classes without duplicate objects.
 
 ## 131 · Automata, formal languages and computation (P1)
@@ -224,9 +224,9 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-132** Validate deterministic machines. Check duplicate symbols, missing edges and declared alphabet.
 - [x] **DD-133** Represent nondeterminism. Highlight every reachable state after a symbol.
 - [x] **DD-134** Support epsilon closure. Resolve silent cycles without infinite playback.
-- [ ] **DD-135** Illustrate determinization. Relate each subset state to the original graph.
-- [ ] **DD-136** Show minimization. Check language equivalence on bounded words and distinguishable pairs.
-- [ ] **DD-137** Connect regular expressions to machines. Compare matching examples with accepted words.
+- [x] **DD-135** Illustrate determinization. Relate each subset state to the original graph.
+- [x] **DD-136** Show minimization. Check language equivalence on bounded words and distinguishable pairs.
+- [x] **DD-137** Connect regular expressions to machines. Compare matching examples with accepted words.
 - [ ] **DD-138** Visualize grammars and parsing. Link derivations, parse trees and token spans including ambiguity.
 - [ ] **DD-139** Model stack and tape machines. Show push, pop, head position and bounded nontermination.
 - [x] **DD-140** Link transition tables and diagrams. Editing one transition updates both forms and the execution trace.

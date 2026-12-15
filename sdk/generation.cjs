@@ -58,7 +58,19 @@ function acceptDirect(input,options={}){
  return {status:'ready',mode:'direct',id:input.id,title:validation.title,format:c.format,theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution,svg:input.svg,validation,metrics:{bytes:Buffer.byteLength(input.svg),sha256:hash(input.svg)}};
 }
 function generateDiagram(input,options={}){
- return generateWith(input,options,generateDiagram);
+ const result=generateWith(input,options,generateDiagram);
+ if(result.format==='animated-svg'&&result.svg&&!result.timeline)
+  result.timeline={meaning:result.mode==='compiled'?'construction':'unspecified',clock:'playback'};
+ return result;
+}
+// Playback seconds describe presentation. Simulation time belongs to the sampled model.
+function animationMeaning(spec){
+ if(spec.kind==='graph'&&spec.walk)return 'execution';
+ if(spec.kind==='schematic')return 'selection';
+ if(spec.kind==='lab'&&spec.name==='pendulum')return 'simulation';
+ if(spec.kind==='lab'&&spec.name==='proof')return 'derivation';
+ if(spec.kind==='gallery')return 'unspecified';
+ return 'construction';
 }
 function generateWith(input,options,generatePart,legacyOutput=false,priorBranches=false,previousCanvas=false,previousView=false,old=!!(legacyOutput||priorBranches||previousCanvas||previousView),priorCues=false){
  const cut=isCut(input);
@@ -99,6 +111,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
     const {svg,id,title}=renderer.render(c.format);
     const {format,theme,profileHash,themeResolution}=c;
     return {svg,id,title,format,theme,profileHash,themeResolution,status:'ready',mode:'compiled',
+     ...(format==='animated-svg'?{timeline:{meaning:animationMeaning(drawing.spec),clock:'playback'}}:{}),
      profileCoverage:require('./profiles.cjs').changedPaths(c.profile).reduce((report,key)=>{
       const styling=['graph','data','panels'].includes(drawing.spec.kind)&&['typography.scale','typography.text','geometry.strokeScale'].includes(key);
       const used=styling||key==='geometry.strokeScale'&&['lab','equation','section','schematic'].includes(drawing.spec.kind)||key==='typography.scale'&&['lab','schematic'].includes(drawing.spec.kind)&&svg.includes('<text ')||key==='theme'||key==='interaction.zoom'&&['space','equation','section','lab','gallery','model','graph','schematic'].includes(drawing.spec.kind)&&c.format==='interactive-svg'||key.startsWith('palette.'+c.theme+'.')&&svg.includes(c.profile.palette[c.theme][key.split('.')[2]]);

@@ -1,4 +1,4 @@
-function circuit({spec,api,xy,edge}){
+function circuit({spec,api,xy,edge,legacyWires}){
  const {line,path,dot,label,ink,muted}=api
  let base=''
  if(spec.ground){
@@ -46,8 +46,37 @@ function circuit({spec,api,xy,edge}){
   base+=dot(x,y,api.teal,4)+label(x+side*(text.length*5+12),y+(occupied?(y>=180?18:-18):0),text,api.teal)
  }
  for(const [id,n] of degree)if(n>2&&!spec.probes.includes(id))base+=dot(...xy.get(id),ink,3.8)
+ // Intersections are page geometry only. The solver receives authored terminals.
+ const gaps=new Map()
+ if(!legacyWires){
+  const wires=spec.components.filter(p=>p.kind==='wire')
+  for(let i=0;i<wires.length;i++){
+   const p=wires[i],{at,d}=route(p),[x,y]=at(0),[X,Y]=at(d)
+   const dx=X-x,dy=Y-y,cuts=[]
+   for(let j=i+1;j<wires.length;j++){
+    const q=wires[j]
+    if(q.a===p.a||q.b===p.a||q.a===p.b||q.b===p.b)continue
+    const next=route(q),[a,b]=next.at(0),[A,B]=next.at(next.d)
+    const u=A-a,v=B-b,det=dx*v-dy*u
+    if(Math.abs(det)<1e-10*d*next.d)continue
+    const t=((a-x)*v-(b-y)*u)/det
+    const h=((a-x)*dy-(b-y)*dx)/det
+    if(t>0&&t<1&&h>0&&h<1)cuts.push(t*d)
+   }
+   if(cuts.length)gaps.set(p,cuts.sort((a,b)=>a-b))
+  }
+ }
  function draw(p,color){
   const {at,d,legs}=route(p)
+  if(gaps.has(p)){
+   let start=0,strokes=''
+   for(const cut of gaps.get(p)){
+    const gap=Math.min(5,cut/2,(d-cut)/2)
+    if(cut-gap>start)strokes+=line(...at(start),...at(cut-gap),color,2)
+    start=Math.max(start,cut+gap)
+   }
+   return legs+'<g data-wire-gap="'+gaps.get(p).length+'">'+strokes+line(...at(start),...at(d),color,2)+'</g>'
+  }
   if(p.kind==='wire')return legs+line(...at(0),...at(d),color,2)
   if(d<48)throw RangeError('Component too short between '+p.a+' and '+p.b)
   const source=p.kind==='source',m=d/2,r=source?5:21

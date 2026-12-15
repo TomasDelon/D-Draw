@@ -10,3 +10,10 @@ for(const [name,input] of Object.entries(sources))for(const format of ['static-s
  }catch(err){console.error(name,format,err.message.slice(0,100));process.exitCode=1}
 }
 console.log(n,'historical network revisions rebuilt')
+const pinned=require('./route-revisions.json')
+for(const m of pinned){
+ const r=sdk.rebuildRevision(m)
+ assert.equal(r.manifest.revisionId,m.revisionId)
+ assert.equal(sdk.verifyRevision(m,r.artifact).artifactVerified,true)
+}
+console.log(pinned.length,'pinned graph and wire revisions rebuilt')

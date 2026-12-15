@@ -18,7 +18,7 @@ function compile(source,parentRevisionId,session){
  const artifact=r.module??r.html??r.svg;
  if(typeof artifact!=='string'||!formats.has(r.format))throw Error('Missing compiled artifact');
  const fields=revisionFields(sdkVersion,parentRevisionId,source,digest(source),{id:r.id,format:r.format,theme:r.theme,profileHash:r.profileHash,bytes:Buffer.byteLength(artifact),sha256:sha(artifact)});
- return {manifest:{...fields,revisionId:digest(fields)},artifact};
+ return {manifest:{...fields,revisionId:digest(fields)},artifact,...(r.timeline?{timeline:r.timeline}:{})};
 }
 function createRevision(input,options={},session){return compile(normalizeSource(input,options),null,session)}
 function validateManifest(manifest){
@@ -78,7 +78,7 @@ function reviseRevision(previous,operations,session){
 }
 function reproduce(source,parent,id){
  const result=compile(source,parent);
- if(result.manifest.revisionId!==id&&result.manifest.artifact.id==='model'){
+ if(result.manifest.revisionId!==id&&(['model','circuit'].includes(result.manifest.artifact.id)||typeof source.input==='string'&&source.input.trimStart().startsWith('graph('))){
   const spatial=compile(source,parent,{generateDiagram:require('./generation.cjs').previousSpatial});
   if(spatial.manifest.revisionId===id)return spatial;
   if(/\bintersect\s*\(/.test(source.input)){

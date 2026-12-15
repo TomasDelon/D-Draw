@@ -23,6 +23,9 @@ function auditDrawing(input, options = {}) {
       if (typeof v === 'number' && !Number.isFinite(v)) warn('nonfinite-observation', 'Repair the calculation producing this value.', { phase, path })
       else if (v && typeof v === 'object') {
         if (v.status === 'unstable' && v.diagnostic) warn('unstable-network', v.diagnostic, {phase, path})
+        if (path === 'observations' && Array.isArray(v.layoutWarnings)) {
+          for(const d of v.layoutWarnings)warn('graph-layout',d.reason+'. Shorten the label, change its pin or choose a free route.',{phase,ids:[d.edge]})
+        }
         if (path === 'observations' && Array.isArray(v.diagnostics)) {
           for (const d of v.diagnostics) if (d?.site && d.message) warn('site-diagnostic', d.message, {phase, ids:[d.site]})
         }

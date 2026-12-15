@@ -94,6 +94,12 @@ function augment(spec,matching,start,end){
   const route=[]
   for(let id=end;id!==start;id=seen.get(id)[0])route.unshift(seen.get(id))
   const delta=Math.min(...route.map(([,e,d])=>d>0?e.limit-e.flow:e.flow))
+  if(spec.augmenting){
+   const path=route.filter(([,e])=>e.id)
+   steps.push({value,augment:true,states:route.map(([v])=>v).filter(v=>v!==start),
+    path:path.map(([,e])=>e.id),remove:path.filter(([,e,d])=>d<0).map(([,e])=>e.id),
+    edges:edges.filter(e=>e.id&&e.flow).map(e=>e.id)})
+  }
   for(const [,e,d] of route)e.flow+=d*delta
   value+=delta
   if(steps.length>=256)throw RangeError('Flow exceeds 255 augmentations')

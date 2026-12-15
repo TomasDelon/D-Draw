@@ -82,8 +82,8 @@ function familyRenderer(drawing,design,poster,previous,priorHandles,previousView
   case 'equation':return strokeProfile(require('./equation.cjs').renderer(spec,design.theme,zoom,previousView,old,priorCues==='science'),drawing.classic?1:design.geometry.strokeScale);
   case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom,previous);
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
-  case 'schematic':return require('./schematic.cjs').renderer(spec,design);
-  case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic);
+  case 'schematic':return require('./schematic.cjs').renderer(spec,design,!!priorCues);
+  case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic,!!priorCues);
   case 'data':return require('./data-figure.cjs').dataRenderer(spec,colors,design);
   case 'panels':return panelsRenderer(spec,poster);
  }

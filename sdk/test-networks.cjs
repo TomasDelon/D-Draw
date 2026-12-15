@@ -105,3 +105,13 @@ test('a voltage probe reports the solved potential and tracks a source edit',()=
  assert.match(draw(divider.replace(',9)',',12)')+';probe(C)'),/>8 V</)
  assert.throws(()=>sample(divider+';probe(M)'),/Unknown site/)
 })
+
+test('crossing wires retain independent buses and one visible interruption after rerouting',()=>{
+ const source='circuit();A(-2,0);B(2,0);C(0,-2);D(0,2);wire(A,B);wire(C,D);source(A,C,9);resistor(B,D,1000)'
+ for(const s of [source,source.replace('D(0','D(1'),source.replace('D(0,2)','D(2,-2)')]){
+  const {svg,observations:o}=require('./index.cjs').sampleDrawing(s,1)
+  assert.deepEqual(o.voltage,{A:9,B:9,C:0,D:0})
+  assert.equal(o.components[3].current,.009)
+  assert.equal((svg.match(/data-wire-gap=/g)||[]).length,s.includes('D(2,-2)')?0:1)
+ }
+})

@@ -60,3 +60,52 @@ graph();layer(A);layer(B);layer(C);initial(A);final(C);A->B("ε");B->A("ε");B->
 Use integer capacities up to 10^12. Flow marks positive-flow edges and the final reachable side of the cut. Matching requires two layers with undirected edges between them. The observations include the augmenting path and updated selected edges. At most 255 augmentations are allowed.
 
 For a total deterministic machine, declare `alphabet("01")` before `run("101")`. A nondeterministic machine uses `nfa("word")` with ε for silent edges. Its active set starts at the initial closure. The sampled walk includes up to 128 reachable subsets, their transition indices in alphabet order, and a minimized class per subset. These are inspection data. The drawing highlights the original states. Only deterministic runs support `table()`.
+
+## Local placement
+
+```text
+graph();layout(compact);layer(A);layer(B);initial(A);final(B);x:A->A("0");y:A->A("1");f:A->B("a",primary);g:B->A("b",secondary);pin(f,.4,left,4)
+```
+
+Name an edge before placing its label. In pin(f,.4,left,4) the fraction is the parameter along the visible path from start to end. Left and right follow the direction of travel. Gap is in drawing units. Fractions range from .05 to .95 and gaps from 0 to 32. Automatic labels respect the reserved space. Self-loops take different available sides. Explicit sides and bends reserve their lanes before automatic routing. Use auditDrawing to find graph-layout warnings with the affected edge ID if the layout runs out of space or two explicit routes coincide.
+
+## Reachable subsets and equivalence
+
+```text
+graph();regex("(a|b)*abb");alphabet("ab");nfa("aabb");minimize()
+graph();layer(A);layer(B,C);initial(A);final(C);A->B("ε");B->A("ε");B->B("a");B->C("a");alphabet("ab");nfa("aab");subsets()
+graph();layer(A,B);layer(C,D);f:A--C;g:A--D;h:B--C;matching(paths)
+```
+
+A regular expression generates a position automaton. State 0 is the start and each numbered position represents one occurrence of a letter or digit. Use ε for the empty word, parentheses, concatenation, alternation with | and postfix *, + or ?. Use an explicit alphabet to include symbols absent from the pattern. Limits are 63 literal positions, 256 transitions and 128 reachable subsets.
+
+Use subsets() or minimize() after nfa to display the reachable state sets and follow execution. S identifies a subset, C an equivalence class and a star an accepting row. Repeated class IDs show the sets combined by minimization. A missing transition reaches ∅. Displays accept up to 32 rows and 12 symbols. Sample walk.distinguish[i][j] for a shortest separating suffix between two subset indices. Null means equivalent and the empty string means the states already disagree on acceptance.
+
+For bipartite matching, matching(paths) inserts a step before each augmentation. Solid green edges enter and dashed warning-colored edges leave the matching. Sample walk.steps for the ordered path, removals and matching value before and after the change.
+
+## Stable routes and fixed vertices
+
+```text
+graph();layer(A,B,C);layer(D,E,F);A--D;B--F;C--E;arrange(A,B,C,D)
+graph();layer(A);layer(B,C);p:A->B("4");q:A->B("7");r:A->C("2");selectEdge(q)
+graph();layer(A);layer(B,C);layer(D);A->B("0");A->C("0");B->D("1");C->D("1");shortest(A,D)
+```
+
+Use arrange() to reduce crossings by swaps within layers. List nodes that must keep their authored positions inside the parentheses. This bounded local search handles connections between consecutive layers in right, up and down layouts. The crossings observation counts straight centerline crossings before bends. A global minimum is not guaranteed. To switch between tree, circle and layered layouts, keep the same layer and edge declarations and use layout(tree), layout(circle) or layout(down) when the topology allows it.
+
+Use selectEdge(q) to emphasize a named edge independent of its text. For shortest paths, equal costs keep the first discovered path. Zero is a valid cost. Negative weights and unreachable destinations raise diagnostics.
+
+## Partial orders and hypergraphs
+
+```text
+graph();layer(O);layer(A,B);layer(I);O->A;O->B;A->I;B->I;O->I;hasse()
+graph();layer(A,B,C,D);hyper(X,A,B,C);hyper(Y,B,C,D)
+```
+
+Declare the order from bottom to top. hasse() shows just the cover relations. It rejects cycles and edges running against the layer order. The first example draws a diamond lattice. The author supplies the order, with no automatic assumption that arbitrary inputs form a lattice.
+
+hyper(X,A,B,C) creates an incidence vertex X connected to members A, B and C. Declare the members in layers and use a unique name per hyperedge. The last layer lists incidence vertices. Sampling exposes the original groups in hyperedges. Traversal operates on the incidence graph.
+
+## Animation meaning
+
+For animated SVG, generateDiagram and freshly compiled revisions provide timeline.meaning and timeline.clock outside the artifact. The clock describes playback. Graph traces use execution, network connection highlights use selection, the pendulum uses simulation and proof stages use derivation. Other constructed motion uses construction by default. Unclassified artwork uses unspecified. Obtain physical time from the model observations when available. A bond highlight indicates selection only.

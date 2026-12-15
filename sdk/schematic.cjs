@@ -57,13 +57,13 @@ function parse(source){
  return {spec:{kind:'schematic',family,sites,values,ring,...rings.length>1?{rings}:{},skeletal,views,...data},seconds:.8*(data.parts.length+1)}
 }
 const molecule=require('./molecule.cjs')
-function renderer(spec,design){
+function renderer(spec,design,legacyWires=false){
  if(spec.family==='molecule'&&spec.views)return require('./molecule-views.cjs')(spec,design)
  const {family,sites,parts,kind,...info}=spec
  const api=require('./lab-api.cjs')(design.theme,design.palette[design.theme],design.geometry.strokeScale,design.typography.scale)
  const {ink,bg,teal}=api
  const {xy,edge,width,height}=require('./port-layout.cjs')(sites,spec.bonds,design.typography.scale)
- const context={spec:{...spec,font:design.typography.scale},api,xy,edge}
+ const context={legacyWires,spec:{...spec,font:design.typography.scale},api,xy,edge}
  const {base,draw}=family==='molecule'?atoms(context):require('./schematic-symbols.cjs')[family](context)
  const frames=parts.map(p=>draw(p,teal)).concat('')
  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" style="background:'+bg+';touch-action:none" role="img"><title>'+family+'</title><rect width="'+width+'" height="'+height+'" fill="'+bg+'"/><g id="drawing" stroke-linejoin="round">'+parts.map((p,i)=>'<g data-part="'+i+'">'+draw(p,ink)+'</g>').join('')+base+'</g></svg>'
