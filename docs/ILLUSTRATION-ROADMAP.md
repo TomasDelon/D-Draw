@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 66 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 184 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 69 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 181 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -59,7 +59,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-006** Separate physical scale from page layout. A distant branch preserves local geometry or offers an inset.
 - [x] **DD-007** Harden the default test command. A deliberate network regression fails the standard contributor check.
 - [ ] **DD-008** Inventory compiler exceptions. Identify all fixed examples and the operations needed to express each.
-- [ ] **DD-009** Freeze visual references. Record original and regenerated SVGs with source, theme and intended size.
+- [x] **DD-009** Freeze visual references. Record original and regenerated SVGs with source, theme and intended size.
 - [ ] **DD-010** Inventory supported output paths. Verify requirements in an offline environment for each advertised format.
 
 ## 011 · Shared objects and compiler (P0)
@@ -104,7 +104,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 ## 041 · Interaction, motion and editing (P0)
 
 - [ ] **DD-041** Declare independent controls. Derived points stay fixed unless an inverse rule exists.
-- [ ] **DD-042** Support multiple bounded drivers. Change angle and length independently without breaking dependencies.
+- [x] **DD-042** Support multiple bounded drivers. Change angle and length independently without breaking dependencies.
 - [ ] **DD-043** Explain permitted motion visually. Hover reveals handles subtly and dragging isolates one active handle.
 - [ ] **DD-044** Use meaningful drag domains. Reach every valid extremum and reject forbidden positions.
 - [ ] **DD-045** Unify camera gestures. Check bounded zoom, pan and background double-click fit in every interactive family.
@@ -370,6 +370,6 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [ ] **DD-245** Respect reduced motion. Preserve a meaningful still and keyboard access when motion is suppressed.
 - [ ] **DD-246** Test assistive technology. Verify focus order and announcements on real host combinations.
 - [ ] **DD-247** Bound computational cost. Reject oversized expressions, meshes, timelines and unstable systems with remedies.
-- [ ] **DD-248** Reuse unchanged work. Compare cold and incremental output byte for byte after edits.
+- [x] **DD-248** Reuse unchanged work. Compare cold and incremental output byte for byte after edits.
 - [ ] **DD-249** Keep compiled artifacts small. Measure duplicated scripts, paths and style declarations per figure.
 - [ ] **DD-250** Make releases reproducible. Rebuild a clean package, recover older revisions and publish exact test evidence.

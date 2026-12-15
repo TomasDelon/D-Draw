@@ -28,3 +28,4 @@ Use `help model` for named surfaces, Boolean solids, differential equations, com
 See [mechanics](references/mechanics.md) for aligned distributed load, shear and bending views or plane stress.
 See [fields and spacetime](references/physical.md) for wire fields, induction, polarization, thermal models and Lorentz boosts.
 For Taylor approximation, convergence and contour orientation see [series](references/series.md).
+Use [two independent controls](references/independent.md) for a planar arm with separately draggable angle and length.

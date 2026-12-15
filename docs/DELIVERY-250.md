@@ -11,6 +11,9 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 001, 004, 011–013, 052, 203, 211 | sdk/test-connected.cjs checks separated component paths in both orientations, signed 9 mA, truss positions, reaction sums, singular recovery, ground and multiple sources. checks/connected.cjs exercises the moving joint and divider in Chromium. |
 | 002, 003, 006, 191–193 | sdk/test-graph-layouts.cjs checks circle clearance at 16 and 64 nodes. sdk/test-molecule.cjs and sdk/test-domain-extensions.cjs check symbols, placeholders, explicit charge, isotope tags, valence warnings, trees, a distant branch and the extreme spacing diagnostic. Science studies 29–35 expose the edited cases. Chemistry diagnostics are conservative. |
 | 007, 018, 020 | The SDK default test includes test:networks. sdk/test-domain-extensions.cjs converts 80 cm plus 1 m and rejects mixed dimensions. checks/connected-legacy.cjs covers eight older sources in three modes. |
+| 009 | checks/connected-baseline.cjs saves eight original and regenerated static drawings in both themes. reference/baseline.json records source, checksums and intended widths. The original engine is d75b77a. No human preference is inferred. |
+| 042 | Study 44 separates the angle and radius. sdk/test-independent.cjs checks the shared animation timeline. checks/independent-controls.cjs exercises both handles, the radial stop, arrow keys and Home at two widths. |
+| 248 | checks/connected-cache.cjs compares two themes, edits and reversals on five models with a fresh renderer at five phases. All 150 SVG strings matched, with object reuse in 136 cases. A failed edit precedes each group. |
 | 040, 049, 050, 236 | sdk/test-inset.cjs checks a tracking inset with one shared handle. sdk/test-intent-network.cjs covers eight editable inventories, conflicts, renames, generated bonds, recovery and parent undo. |
 | 055 | checks/depth-pixels.cjs compares the raster against a second render with the segment removed. Elevations ±90° and ±8°, opposite segment slopes, two themes and four materials give 64 samples. This catches a swapped front and rear even when metadata claims the correct order. |
 | 061, 062, 064 | sdk/test-outlines.cjs checks tangent continuity, winding and parameterized instances. Science studies 14–15 cover the arc and clipped ring. |
@@ -31,7 +34,7 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | .dd | Text editor, then the included Node CLI | Editable source. Extract the tarball and run node package/generate-cli.cjs help. |
 | Static SVG | Browser, image element or vector editor | No script needed. Font fallback can change text metrics. |
 | Interactive SVG | Standalone document or permitted frame | Requires JavaScript for gestures. Embedded image elements disable it. Some static scenes only offer camera gestures. |
-| Animated SVG | Viewer with SVG animation support | Script-free. Generated for the 18 guide studies with a driver, camera or supported execution. Time in a trace denotes progression through states unless a physical model defines it. |
+| Animated SVG | Viewer with SVG animation support | Script-free. Generated for the 19 guide studies with a driver, camera or supported execution. Time in a trace denotes progression through states unless a physical model defines it. |
 | GIF, PNG and PDF | External export tools | Outside this kit. GIF needs a rasterizer and FFmpeg. The separate Python export path is not a requirement for portable SVG. |
 
 ## Reproduce from a checkout
@@ -52,6 +55,9 @@ export DDRAW_SDK="$PWD/output/dd/release/package"
  done
  node checks/connected-legacy.cjs "$PWD/output/dd/prior/sdk"
  node checks/depth-pixels.cjs >output/dd/pixels.log
+ node checks/connected-baseline.cjs "$PWD/output/dd/prior/sdk"
+ node checks/connected-cache.cjs >output/dd/cache.log
+ node checks/independent-controls.cjs
  node checks/networks.cjs
  node checks/domain-coverage.cjs
  node checks/scientific-parity.cjs
@@ -62,10 +68,10 @@ python3 checks/connected-kit.py
 
 The accumulation in partials now evaluates each term once per sample. For x^n with n from 0 to 64 and 513 sample positions in [0,.95], this cuts expression evaluations from 1,100,385 to 33,345. All coordinates matched the previous implementation. Five warm local trials gave median kernel times of 85.9 ms before and 6.4 ms after. This measurement excludes SVG serialization and browser painting.
 
-The guide checks loaded 43 frames, tested static text boxes at 365 and 800 pixels, and reproduced 104 changed artifacts. checks/connected-motion.cjs compared 32 phases in Chromium. Text boxes cannot detect every line collision, occlusion, aesthetic issue or transient artifact. The test scripts use DDRAW_SDK where supported. Unit tests run against the checkout. The archive includes checksums, the output logs and the compiled package.
+The guide checks loaded 44 frames, tested static text boxes at 365 and 800 pixels, and reproduced 107 changed artifacts. checks/connected-motion.cjs compared 32 phases in Chromium. Text boxes cannot detect every line collision, occlusion, aesthetic issue or transient artifact. The test scripts use DDRAW_SDK where supported. Unit tests run against the checkout. The archive includes checksums, the output logs and the compiled package.
 
 ## Remaining scope
 
-The open rows remain the work queue. Some have partial implementations, including subset construction, minimization, fused rings, visual homology, signal processing and camera access. The graph and molecule front ends still have separate object models. A model scene has one independent driver. A 2D charge drawing cannot establish a spatial conformation. The beam model assumes simple supports and a linear load envelope. A general multi-driver solver, full chemical semantics, arbitrary mesh occlusion, and all-domain accessibility have not been verified.
+The open rows remain the work queue. Some have partial implementations, including subset construction, minimization, fused rings, visual homology, signal processing and camera access. The graph and molecule front ends still have separate object models. Two independent parameters currently cover a single planar view of Cartesian points, polar points, vectors and segments. Other model scenes have one independent driver. A 2D charge drawing cannot establish a spatial conformation. The beam model assumes simple supports and a linear load envelope. A general multi-driver solver, full chemical semantics, arbitrary mesh occlusion, and all-domain accessibility have not been verified.
 
 Terra Low supplied three connected originals and revisions. The recorded trial does not substitute for a fresh Luna Low run, a blind aesthetic decision or a screen reader on physical hardware. The package is a development build. No publication is implied.

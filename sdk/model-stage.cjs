@@ -221,6 +221,8 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const stack=spec.panels.length>1&&spec.objects[spec.panels[0][0]]?.beam&&require("./model-beam.cjs").stack(spec,prepared,state,initialState)
  const data=prepared.data??=prepare(spec,[initialState,...states],design)
  if(stack)stack(data)
+ const dual=spec.controls&&require('./model-independent.cjs')
+ if(dual&&initialState)dual.fit(data,spec.controls)
  if(prepared.responses){
   prepared.plot??=require('./model-plots.cjs').render(prepared,data,design)
   for(const name in prepared.responses)state[name].lines=[]
@@ -279,6 +281,9 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
    }):spec.cycle?keys:keys.concat(keys.slice(0,-1).reverse())
    body=markup(frames[0],frames,seconds)
   }
+ }else if(live&&dual){
+  body=markup(dual.targets(shapes,spec.controls.names))
+  script=dual.script(spec.controls,data,base,markup)
  }else if(live){
   if(!legacy)data.initialPhase=initial
   data.start=driver?Math.round(steps*initial):0

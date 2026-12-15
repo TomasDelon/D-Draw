@@ -7,6 +7,7 @@ on:
       - 'sdk/**'
       - 'checks/*depth*.cjs'
       - 'checks/connected*.cjs'
+      - 'checks/independent-controls.cjs'
       - 'checks/projection-quality.cjs'
       - '!sdk/evidence/**'
       - 'sdk/evidence/alpha13.html'
@@ -18,6 +19,7 @@ on:
       - 'sdk/**'
       - 'checks/*depth*.cjs'
       - 'checks/connected*.cjs'
+      - 'checks/independent-controls.cjs'
       - 'checks/projection-quality.cjs'
       - '!sdk/evidence/**'
       - 'sdk/evidence/alpha13.html'
@@ -94,10 +96,12 @@ jobs:
         run: |
           node checks/connected-guides.cjs
           node checks/connected-edits.cjs
+          node checks/connected-cache.cjs
           node checks/connected-visual.cjs
           node checks/connected.cjs
           node checks/connected-motion.cjs
           node checks/connected-trial.cjs
+          node checks/independent-controls.cjs
       - name: Verify compiler, package, browsers and authoring
         run: |
           export CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')"

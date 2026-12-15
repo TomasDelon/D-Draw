@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 out = Path('output/dd')
 files = {}
-for name in ['Science.html', 'Connected.html', 'release-checks.log', 'suites-final.log', 'edits.log', 'pixels.log', 'layout.json']:
+for name in ['Science.html', 'Connected.html', 'release-checks.log', 'suites-final.log', 'edits.log', 'pixels.log', 'cache.log', 'layout.json']:
     files[name] = out / name
 for name in ['DELIVERY-250.md', 'ILLUSTRATION-ROADMAP.md']:
     files['docs/' + name] = Path('docs') / name
@@ -18,6 +18,12 @@ for name in json.loads(files['connected.json'].read_text()):
         for mode in ['static', 'interactive', 'animated']:
             path = f'{name}-{version}-{mode}-svg.svg'
             files['connected/' + path] = out / path
+files['reference/baseline.json'] = out / 'reference/baseline.json'
+for record in json.loads(files['reference/baseline.json'].read_text()):
+    for item in record['pair']:
+        name = 'reference/' + item['file']
+        files[name] = out / name
+        assert hashlib.sha256(files[name].read_bytes()).hexdigest() == item['sha256']
 studies = json.loads((out / 'guides.json').read_text())
 for item in studies:
     base = 'science/' + item['id']
