@@ -30,3 +30,5 @@ P=displacement(S,u)
 show(P)
 handle(P)
 ```
+
+See [Motion and forces](motion-forces.md) for projected forces, coupled oscillators, two-body motion, flow and linked readings.

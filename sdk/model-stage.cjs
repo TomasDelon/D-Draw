@@ -262,7 +262,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const paint=planes&&require('./model-plane-paint.cjs')
  const mesh=spec.splitMesh&&require("./model-mesh-paint.cjs")
  const geometry=split?wrap(mesh?mesh(raw,visibility,queries):raw,visibility,queries,paint):raw
- const tracked=!design.priorPlacement&&Object.keys(spec.labels).length>0&&require('./model-tracked.cjs')
+ const tracked=!design.priorPlacement&&(Object.keys(spec.labels).length>0||spec.layers.some(l=>l.caption&&spec.objects[l.name]?.reading))&&require('./model-tracked.cjs')
  const layout=!tracked&&spec.layout&&require('./model-layout.cjs')
  const inset=spec.insets&&require('./model-inset.cjs')
  const views=inset?inset(geometry):geometry

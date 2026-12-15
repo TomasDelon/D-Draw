@@ -3,7 +3,7 @@ module.exports=function functions(op,a,{number,get}){
  const count=n=>{if(a.length!==n)throw TypeError(op+' expects '+n+' arguments')}
  const dots=points=>({points,dots:true,flat:true})
  if(['quantity','coordinate','total'].includes(op)){
-  const units={m:['length',1],cm:['length',.01],mm:['length',.001],km:['length',1000],s:['time',1],ms:['time',.001],min:['time',60],kg:['mass',1],g:['mass',.001],N:['force',1],kN:['force',1000],V:['voltage',1],mV:['voltage',.001],A:['current',1],mA:['current',.001],ohm:['resistance',1],kohm:['resistance',1000]}
+  const units={mps:['speed',1],kmph:['speed',1/3.6],m:['length',1],cm:['length',.01],mm:['length',.001],km:['length',1000],s:['time',1],ms:['time',.001],min:['time',60],kg:['mass',1],g:['mass',.001],N:['force',1],kN:['force',1000],V:['voltage',1],mV:['voltage',.001],A:['current',1],mA:['current',.001],ohm:['resistance',1],kohm:['resistance',1000]}
   const unit=a.at(-1)
   if(op!=='total'&&!Object.hasOwn(units,unit))throw TypeError('Unknown unit '+unit)
   if(op==='quantity'){

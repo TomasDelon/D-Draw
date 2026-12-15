@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 156 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 94 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 167 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 83 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -118,7 +118,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 - [x] **DD-051** Check the displayed result against the solver. Verify rendered arrow direction, endpoints and units.
 - [x] **DD-052** Check topology from drawing geometry. Detect the superposed battery and resistor automatically.
-- [ ] **DD-053** Test physical invariants. Check balance, conservation and dimensional consistency across sampled states.
+- [x] **DD-053** Test physical invariants. Check balance, conservation and dimensional consistency across sampled states.
 - [ ] **DD-054** Test discontinuities. Never bridge known poles, cuts, missing samples or excluded boundaries.
 - [x] **DD-055** Check occlusion independently. Pixel-test crossings from front, back and grazing directions.
 - [ ] **DD-056** Check animation seams. Detect a one-frame jump, hidden tail or detached label.
@@ -137,7 +137,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [ ] **DD-066** Resolve constraints across groups. Shared boundaries remain coincident during edits.
 - [ ] **DD-067** Offer masks and clipping. Cut a hatch at a moving boundary without visible spill.
 - [ ] **DD-068** Expose dimensions and leaders. Witness lines follow a revised length or angle.
-- [ ] **DD-069** Compose aligned panels. One scalar controls a trajectory, a plot and a numerical marker.
+- [x] **DD-069** Compose aligned panels. One scalar controls a trajectory, a plot and a numerical marker.
 - [ ] **DD-070** Provide a bounded custom illustration fallback. Import safe local vectors as clearly identified artwork.
 
 ## 071 · Spatial geometry and rendering (P1)
@@ -259,16 +259,16 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 ## 161 · Classical mechanics and fluids (P1)
 
-- [ ] **DD-161** Separate body geometry from applied forces. Isolate one body and preserve all external force anchors.
-- [ ] **DD-162** Resolve force components. The projected components reconstruct the original vector.
-- [ ] **DD-163** Generalize force couples and moments. Opposite forces can yield zero resultant and nonzero torque.
+- [x] **DD-161** Separate body geometry from applied forces. Isolate one body and preserve all external force anchors.
+- [x] **DD-162** Resolve force components. The projected components reconstruct the original vector.
+- [x] **DD-163** Generalize force couples and moments. Opposite forces can yield zero resultant and nonzero torque.
 - [x] **DD-164** Draw kinematics. Match velocity and acceleration to trajectory derivatives.
-- [ ] **DD-165** Link rigid-body rotation to motion. A rolling contact has zero instantaneous ground velocity.
-- [ ] **DD-166** Support springs, damping and coupled modes. Verify limiting cases and phase relationships.
-- [ ] **DD-167** Illustrate collisions. Compare momentum and kinetic energy before and after impact.
-- [ ] **DD-168** Visualize gravitation and orbits. Check equal swept areas for a two-body example.
-- [ ] **DD-169** Draw fluid control volumes. Balance inlet, outlet and accumulation flux.
-- [ ] **DD-170** Distinguish streamlines, pathlines and streaklines. Show their divergence in an unsteady field.
+- [x] **DD-165** Link rigid-body rotation to motion. A rolling contact has zero instantaneous ground velocity.
+- [x] **DD-166** Support springs, damping and coupled modes. Verify limiting cases and phase relationships.
+- [x] **DD-167** Illustrate collisions. Compare momentum and kinetic energy before and after impact.
+- [x] **DD-168** Visualize gravitation and orbits. Check equal swept areas for a two-body example.
+- [x] **DD-169** Draw fluid control volumes. Balance inlet, outlet and accumulation flux.
+- [x] **DD-170** Distinguish streamlines, pathlines and streaklines. Show their divergence in an unsteady field.
 
 ## 171 · Electromagnetism, optics, waves and thermodynamics (P1)
 

@@ -1,7 +1,7 @@
 'use strict'
 const {expr}=require('./lab-api.cjs')('light')
 module.exports=function(op,a,{get,number}){
- const known=['trajectory','position','velocity','acceleration','rolling','spring','displacement']
+ const known=['trajectory','position','velocity','acceleration','rolling','spring','displacement','coupled']
  if(!known.includes(op))return
  const count=n=>{if(a.length!==n)throw TypeError(op+' expects '+n+' arguments')}
  const val=x=>{const n=number(x);if(!Number.isFinite(n))throw RangeError('Expected finite number');return n}
@@ -24,7 +24,14 @@ module.exports=function(op,a,{get,number}){
   return {flat:true,arrow:true,lines:[[[...p,0],[finite(p[0]+d[0]),finite(p[1]+d[1]),0]]],vector:d,origin:p}
  }
  if(op==='rolling'){
-  count(3);const r=val(a[0]),speed=val(a[1]),t=val(a[2]);if(!(r>0))throw RangeError('Expected positive radius')
+  count(3)
+  const [r,speed,t]=['length','speed','time'].map((dimension,i)=>{
+   if(!/^[A-Z]\w*$/.test(a[i]))return val(a[i])
+   const q=get(a[i])
+   if(q.dimension!==dimension)throw TypeError('Expected '+dimension+' for rolling argument '+(i+1))
+   return finite(q.si)
+  })
+  if(!(r>0))throw RangeError('Expected positive radius')
   const angle=speed*t/r,cx=finite(speed*t),x=finite(cx-r*Math.sin(angle)),y=finite(r-r*Math.cos(angle))
   const rim=Array.from({length:97},(_,i)=>[cx+r*Math.cos(i*Math.PI/48),r+r*Math.sin(i*Math.PI/48),0])
   const omega=-speed/r
@@ -38,14 +45,33 @@ module.exports=function(op,a,{get,number}){
   const state=s.evaluate(t)
   return {...dot([t,state.position]),...state,reading:true}
  }
+ if(op==='coupled'){
+  count(5)
+  const s=get(a[0]).spring
+  if(!s)throw TypeError('Expected spring parameters')
+  const [link,x2,v2,t]=a.slice(1).map(val)
+  if(link<0)throw RangeError('Use nonnegative coupling stiffness')
+  const {mass:m,damping:c,stiffness:k,initialPosition:x1,initialVelocity:v1}=s
+  // Symmetric and antisymmetric normal coordinates diagonalize the system.
+  const plus=spring(m,c,k,(x1+x2)/2,(v1+v2)/2).evaluate(t)
+  const minus=spring(m,c,finite(k+2*link),(x1-x2)/2,(v1-v2)/2).evaluate(t)
+  const combine=key=>[finite(plus[key]+minus[key]),finite(plus[key]-minus[key])]
+  const positions=combine('position'),velocities=combine('velocity'),accelerations=combine('acceleration')
+  const energy=finite((m*(velocities[0]**2+velocities[1]**2)+k*(positions[0]**2+positions[1]**2)+link*(positions[0]-positions[1])**2)/2)
+  const points=positions.map((x,i)=>[x,1-i,0])
+  return {flat:true,positions,velocities,accelerations,energy,points,dots:true,lines:points.map(p=>[[0,p[1],0],p])}
+ }
  count(5);const m=val(a[0]),c=val(a[1]),k=val(a[2]),x0=val(a[3]),v0=val(a[4]);if(!(m>0&&k>0&&c>=0))throw RangeError('Expected positive mass and stiffness and nonnegative damping')
- const gamma=c/(2*m),disc=gamma*gamma-k/m
- return {spring:{mass:m,damping:c,stiffness:k,initialPosition:x0,initialVelocity:v0},evaluate(t){
-  if(!Number.isFinite(t)||t<0)throw RangeError('Expected nonnegative finite time')
-  let x,v
-  if(Math.abs(disc)<1e-12*Math.max(gamma*gamma,k/m)){const b=v0+gamma*x0,e=Math.exp(-gamma*t);x=e*(x0+b*t);v=e*(b-gamma*(x0+b*t))}
-  else if(disc<0){const w=Math.sqrt(-disc),b=(v0+gamma*x0)/w,e=Math.exp(-gamma*t),s=Math.sin(w*t),co=Math.cos(w*t);x=e*(x0*co+b*s);v=e*((-x0*w*s+b*w*co)-gamma*(x0*co+b*s))}
-  else{const q=Math.sqrt(disc),r2=-gamma-q,r1=(k/m)/r2,b=(v0-r1*x0)/(r2-r1),aa=x0-b;x=aa*Math.exp(r1*t)+b*Math.exp(r2*t);v=aa*r1*Math.exp(r1*t)+b*r2*Math.exp(r2*t)}
-  return {position:finite(x),velocity:finite(v),acceleration:finite((-c*v-k*x)/m)}
- }}
+ return spring(m,c,k,x0,v0)
+ function spring(m,c,k,x0,v0){
+  const gamma=c/(2*m),disc=gamma*gamma-k/m
+  return {spring:{mass:m,damping:c,stiffness:k,initialPosition:x0,initialVelocity:v0},evaluate(t){
+   if(!Number.isFinite(t)||t<0)throw RangeError('Expected nonnegative finite time')
+   let x,v
+   if(Math.abs(disc)<1e-12*Math.max(gamma*gamma,k/m)){const b=v0+gamma*x0,e=Math.exp(-gamma*t);x=e*(x0+b*t);v=e*(b-gamma*(x0+b*t))}
+   else if(disc<0){const w=Math.sqrt(-disc),b=(v0+gamma*x0)/w,e=Math.exp(-gamma*t),s=Math.sin(w*t),co=Math.cos(w*t);x=e*(x0*co+b*s);v=e*((-x0*w*s+b*w*co)-gamma*(x0*co+b*s))}
+   else{const q=Math.sqrt(disc),r2=-gamma-q,r1=(k/m)/r2,b=(v0-r1*x0)/(r2-r1),aa=x0-b;x=aa*Math.exp(r1*t)+b*Math.exp(r2*t);v=aa*r1*Math.exp(r1*t)+b*r2*Math.exp(r2*t)}
+   return {position:finite(x),velocity:finite(v),acceleration:finite((-c*v-k*x)/m)}
+  }}
+ }
 }

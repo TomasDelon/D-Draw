@@ -1,5 +1,7 @@
 # Connected scientific drawings
 
+Open Mechanics.html for nine self-contained examples. Drag the point on the first curve to update its linked height reading. Rotate the force couple by dragging the background. The mechanics folder includes the editable sources and individual portable SVGs.
+
 Open Roles.html for seven visual conventions and two views of a sphere. Studio.html is the offline editor. Open Connected.html for the four interactive acceptance studies. Drag the apex in the first drawing and the voltage marker in the second. Step the automaton with the arrow keys. Select an atom or a bond in the fourth. Science.html collects the executable reference examples. Both files embed their SVGs and can be copied individually. Open them as documents in a browser that permits scripts in SVG frames. The source for each study is in connected.json or the numbered science directory.
 
 ## Verified scope
@@ -28,6 +30,11 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 032, 034 | checks/label-motion.cjs measures offsets from the projected points and segment midpoint through a complete pointer orbit and through script-free rotation and crossing playback. It checks visibility, proximity to the intended point and changes below 4.08 SVG units per sample including the seam. The largest measured change was 2.275 units across 129 live and 1,544 playback poses. A circle caption follows its half-length anchor. Smoothing is per update and a moving label may cross an unrelated stroke. |
 | 033, 038 | The same Chromium check uses rasterized ink boxes against projected paths and markers for a vector, crossing segments, double and triple bonds, repeated panels and other fixtures. 32 still checks at 365 and 800 CSS pixels in light and dark verify uniform scaling and at least 11 CSS pixels of nominal type at the standard profile. Smaller embeds, custom typography and arbitrary zoom can fall below this target. |
 | 035 | sdk/test-tracked-labels.cjs verifies deferral and a deferred-label diagnostic for an oversized two-panel label. The browser check confirms no stray ink. The greedy search can defer labels where another arrangement would fit. checks/previous-labels.cjs verifies 28 pre-change artifacts in Studio and the SDK, plus current export agreement. |
+| 053, 161–163 | sdk/test-mechanics.cjs verifies the rendered shafts at both ends of a bar before and after removing a support at three positions. Planar and spatial projections reconstruct the vector. Opposite loads sum to zero with a nonzero moment. The same suite checks port balance, collision invariants and rolling with named quantities across 25 sampled states. Bare numbers still require compatible units. |
+| 069 | checks/mechanics-browser.cjs checks the shared trajectory position, response plot and explicit two-decimal marker against the parabola after drag, reset and at 192 playback positions in offline Chromium. It compares nine Studio exports against the SDK and loads each in Mechanics.html. |
+| 165–167 | sdk/test-mechanics.cjs checks the rolling contact, signed speed and rim radius, then symmetric and antisymmetric spring modes, uncoupled damping limits and mechanical energy. An unequal-mass oblique elastic impact preserves both momentum components and kinetic energy. The disc selector exposes only the moving body. The coupled model assumes equal masses and equal grounded springs and damping. |
+| 168 | The same suite samples 513 barycentric positions with G=1. It checks period and ellipse membership, and sums signed triangles independently over each quarter period. The largest measured absolute area error was below 0.00023. This is a bound for this sample grid and eccentricity 0.6. High eccentricity requires finer sampling near periapsis. |
+| 169, 170 | The ports operation balances signed rates on a rectangular control volume, including reversal and zero flow. For velocity (1,t) the measured streamline, pathline and streakline satisfy y=2x, y=x^2/2 and y=2x−x^2/2. All three follow the same parabola for velocity (1,x). The bounded integrator reports detected singularities, with no guarantee between probes. |
 | 008 | [Compiler exceptions](COMPILER-EXCEPTIONS.md) inventories both named proofs, the specialized locus and 69 historical keys. checks/compiler-exceptions.cjs verifies the catalog and replacement source index. |
 | 001, 004, 011–013, 052, 203, 211 | sdk/test-connected.cjs checks separated component paths in both orientations, signed 9 mA, truss positions, reaction sums, singular recovery, ground and multiple sources. checks/connected.cjs exercises the moving joint and divider in Chromium. |
 | 002, 003, 006, 191–193 | sdk/test-graph-layouts.cjs checks circle clearance at 16 and 64 nodes. sdk/test-molecule.cjs and sdk/test-domain-extensions.cjs check symbols, placeholders, explicit charge, isotope tags, valence warnings, trees, a distant branch and the extreme spacing diagnostic. Science studies 29–35 expose the edited cases. Chemistry diagnostics are conservative. |
@@ -99,6 +106,7 @@ export DDRAW_SDK="$PWD/output/dd/release/package"
  mkdir -p output/dd/prior-labels
  git archive 0205634 sdk | tar xf - -C output/dd/prior-labels
  node checks/previous-labels.cjs output/dd/prior-labels/sdk
+ node checks/mechanics-browser.cjs
  node checks/label-motion.cjs
  mkdir -p output/dd/prior-notation
  git archive d813010 sdk | tar xf - -C output/dd/prior-notation
@@ -142,7 +150,7 @@ python3 checks/connected-kit.py
 
 The accumulation in partials now evaluates each term once per sample. For x^n with n from 0 to 64 and 513 sample positions in [0,.95], this cuts expression evaluations from 1,100,385 to 33,345. All coordinates matched the previous implementation. Five warm local trials gave median kernel times of 85.9 ms before and 6.4 ms after. This measurement excludes SVG serialization and browser painting.
 
-checks/connected-legacy.cjs rebuilds 24 earlier network revisions and five additional pinned artifacts for wire crossings and self loops. The guide checks loaded 90 frames, including 36 with animated exports, tested static text boxes at 365 and 800 pixels, and reproduced 216 changed artifacts. checks/connected-motion.cjs compared 32 phases in Chromium. Text boxes cannot detect every line collision, occlusion, aesthetic issue or transient artifact. The test scripts use DDRAW_SDK where supported. Unit tests run against the checkout. The archive includes checksums, the output logs and the compiled package.
+checks/connected-legacy.cjs rebuilds 24 earlier network revisions and five additional pinned artifacts for wire crossings and self loops. The guide checks loaded 97 frames, including 40 with animated exports, tested static text boxes at 365 and 800 pixels, and reproduced 234 changed artifacts. checks/connected-motion.cjs compared 32 phases in Chromium. Text boxes cannot detect every line collision, occlusion, aesthetic issue or transient artifact. The test scripts use DDRAW_SDK where supported. Unit tests run against the checkout. The archive includes checksums, the output logs and the compiled package.
 
 ## Remaining scope
 

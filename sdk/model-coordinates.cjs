@@ -46,8 +46,17 @@ module.exports=function coordinates(op,a,{get,number,resolution}){
   return mark(x+r*Math.cos(angle),y+r*Math.sin(angle))
  }
  if(op==='ordinate'){
-  count(2)
-  return {...mark(number(a[1]),point(a[0])[1]),reading:true}
+  if(a.length===2)return {...mark(number(a[1]),point(a[0])[1]),reading:true}
+  if(a.length!==3&&a.length!==4)throw TypeError('Use ordinate(point,input,axis[,decimals])')
+  const p=get(a[0]),index=['x','y','z'].indexOf(a[2])
+  if(p.points?.length!==1||index<0)throw TypeError('Choose a single point and coordinate x, y or z')
+  const value=p.points[0][index],result={flat:true,dots:true,reading:true,points:[[number(a[1]),value,0]]}
+  if(a.length===4){
+   const digits=number(a[3])
+   if(!Number.isInteger(digits)||digits<0||digits>6)throw RangeError('Choose 0 to 6 decimals')
+   result.caption={text:value.toFixed(digits)}
+  }
+  return result
  }
  if(op==='projective'){count(3);return projective(get(a[0]).matrix,get(a[1]),number(a[2]))}
  if(op==='invert'){

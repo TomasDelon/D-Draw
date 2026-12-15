@@ -20,7 +20,7 @@ test('general help points to the topic index', () => {
 
 const topics = [
   'model', 'networks', 'geometry', 'constraints', 'style', 'sweep', 'space', 'surfaces', 'sections', 'functions',
-  'regions', 'maps', 'physics', 'proofs', 'motion', 'verify', 'edits'
+  'regions', 'maps', 'mechanics', 'physics', 'proofs', 'motion', 'verify', 'edits'
 ];
 
 test('the topic index lists every topic without expanding examples', () => {
