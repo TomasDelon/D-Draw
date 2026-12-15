@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 69 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 181 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 70 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 180 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -372,4 +372,4 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [ ] **DD-247** Bound computational cost. Reject oversized expressions, meshes, timelines and unstable systems with remedies.
 - [x] **DD-248** Reuse unchanged work. Compare cold and incremental output byte for byte after edits.
 - [ ] **DD-249** Keep compiled artifacts small. Measure duplicated scripts, paths and style declarations per figure.
-- [ ] **DD-250** Make releases reproducible. Rebuild a clean package, recover older revisions and publish exact test evidence.
+- [x] **DD-250** Make releases reproducible. Rebuild a clean package, recover older revisions and publish exact test evidence.

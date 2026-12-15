@@ -27,6 +27,8 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 231, 232, 237 | sdk/test-authoring-map.cjs runs nine examples from skills/math-diagrams/references/start.md inside the package and checks name scope and operator precedence. Use 1.5*10^(-3) for scientific notation in model expressions. |
 | 241, 242 | checks/connected-visual.cjs and checks/connected.cjs exercise offline HTML and SVG. The table below describes the supported contexts. |
 
+The DD-250 reproduction log is restore.log. A bare repository restored from D-Draw-full.bundle passed git fsck. A full source archive built the same SDK tarball byte for byte with npm offline and reproduced the older revisions. Build from the repository root because Studio also reads root scripts. This verifies local reproducibility on the tested host. GitHub synchronization remains pending.
+
 ## Output contexts
 
 | Artifact | Reader | Limits |
@@ -63,6 +65,7 @@ export DDRAW_SDK="$PWD/output/dd/release/package"
  node checks/scientific-parity.cjs
 ) >output/dd/release-checks.log 2>&1
 node checks/connected-edits.cjs >output/dd/edits.log
+bash checks/connected-restore.sh >output/dd/restore.log 2>&1
 python3 checks/connected-kit.py
 ```
 
