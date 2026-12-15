@@ -182,4 +182,4 @@ function sheets(expression, radius = 2, n = 40, component = 'imaginary') {
   return mesh(expression, radius, n, true, component);
 }
 
-module.exports = { grid, domain, sheets };
+module.exports = { grid, domain, sheets, parse, evaluate };

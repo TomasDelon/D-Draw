@@ -1,0 +1,22 @@
+{
+ "Topology":"model();K=torusKnot(2,3,2,.6);S=sweep(K,.09,10);show(S)",
+ "Differential geometry":"model();G=graph(.25*x^2+.5*y^2,-1,1);K=principal(G,0,0);H=curvature(G,mean);show(H,K)",
+ "Real analysis":"model();F=family(x^n,1,7,0,1,96);L=plot(x^12,0,1);show(F,L)",
+ "Complex analysis":"model();C=contour(1/z,0,0,1,256);show(C)",
+ "Abstract algebra":"model();M=matrix(0,-1,1,0);A=dot(.3,.2);B=dot(1,.5);V=segment(A,B);O=orbit(M,V,4);show(O)",
+ "Number theory":"model();F=modularPath(17,5);show(F)",
+ "Probability":"model();P=walkdist(8,.5);W=warp(P,x,12*y);show(W)",
+ "Optimization":"model();D=descent(x^2+2*y^2,1.5,1.5,.3,18);show(D);reveal(D,0,.9)",
+ "Dynamical systems":"model();C=solve(10*(y-x),x*(28-z)-y,x*y-8*z/3,1,1,1,0,20,3000);show(C)",
+ "Fractal geometry":"model();M=mandelbrot(128,100);show(M)",
+ "Numerical analysis":"model();E=euler(y,0,1,1,8);F=plot(exp(x),0,1);show(E,F)",
+ "Fourier analysis":"model();S=fourier(x,12,256);F=plot(x,-pi,pi);show(F,S)",
+ "Non-Euclidean geometry":"model();A=hyperbolicArc(.8,0,0,.8);B=hyperbolicArc(0,.8,-.8,0);C=hyperbolicArc(-.8,0,.8,0);show(A,B,C)",
+ "Projective geometry":"model();C=curve(.8*cos(t),.8*sin(t),.6,0,2*pi);P=stereographic(C);show(C);panel(P)",
+ "Higher dimensions":"model();P=project4(cos(t),sin(t),sin(3*t),cos(3*t),0,2*pi,2);show(P)",
+ "Tensor calculus":"model();M=matrix(1,.4,.4,2);E=tensorEllipse(M,0,0);show(E)",
+ "Mechanics":"model();a=time(0,3,6);D=discCollision(-2,0,1,0,1,.5,2,0,-1,0,1,.5,a);show(D)",
+ "Electromagnetism":"model();V=electrostatic(.25,1,-1,0,0,-1,1,0,0);show(V)",
+ "Fluid dynamics":"model();G=graph(0,-2,2);V=fieldArrows(G,-y,x);S=streamline(G,-y,x,1,0,2*pi,240);show(V,S)",
+ "Quantum mechanics":"model();P=probabilityDensity(exp(-x^2-y^2),0);show(P)"
+}

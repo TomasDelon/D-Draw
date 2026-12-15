@@ -71,3 +71,9 @@ Scientific illustrations built from a mathematical description, with an appearan
 **Sampled geometry** — A numerical representation used to draw an object. Its vertices approximate the defining equation within the selected bounds and resolution.
 
 The public checks for models use sampleDrawing for coordinates, generateDiagram for SVG output and recoverRevision for source identity. Browser checks cover gestures separately.
+
+**Driver** — A bounded scalar that determines one or more objects. Dragging a handle selects a value on its permitted trajectory. A clock selects a value by playback time.
+
+**Linked view** — A projection of selected objects that shares the same driver with the other views of a drawing.
+
+**Warp** — A pointwise map applied to the coordinates of a path or surface. The original object remains available for comparison.

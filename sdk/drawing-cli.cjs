@@ -97,14 +97,14 @@ function runDrawingCommand(cmd,args){
  }
  throw Error('Invalid '+cmd+' arguments. See --help');
 }
-async function exportGif(args){
+async function exportGif(args,format='gif'){
  const [first,output,width='640',fps='20',paper='white']=args;
- if(args.length<2||args.length>5||!['white','transparent'].includes(paper)||!output.endsWith('.gif'))throw Error('Use gif source.dd output.gif [width] [fps] [white|transparent]');
+ if(args.length<2||args.length>5||!['white','transparent'].includes(paper)||!output.endsWith('.'+format)||format==='mp4'&&paper!=='white')throw Error('Use '+format+' source.dd output.'+format+' [width] [fps]'+(format==='gif'?' [white|transparent]':''));
  if(fs.existsSync(output))throw Error('Output already exists');
  const sampler=require('./motion.cjs').drawingSampler(input(first));
- if(!sampler.moving)throw Error('GIF requires motion');
+ if(!sampler.moving)throw Error(format.toUpperCase()+' requires motion');
  const {encodeFrames}=await import('./encode.mjs');
- const bytes=await encodeFrames(t=>sampler.sample(t).svg,{format:'gif',whitePaper:paper==='white',loop:sampler.loop,seconds:sampler.seconds,width:Number(width),fps:Number(fps)});
+ const bytes=await encodeFrames(t=>sampler.sample(t).svg,{format,whitePaper:paper==='white',loop:sampler.loop,seconds:sampler.seconds,width:Number(width),fps:Number(fps)});
  writeNew(output,bytes);
  console.log(output);
 }

@@ -1,0 +1,36 @@
+const {expr}=require('./lab-api.cjs')('light')
+const calculus=require('./calculus.cjs')
+module.exports=function analysis(op,a,{number}){
+ const count=n=>{if(a.length!==n)throw TypeError(op+' expects '+n+' arguments')}
+ const val=s=>{const x=number(s);if(!Number.isFinite(x))throw RangeError('Expected finite number');return x}
+ const integer=(s,min,max)=>{const n=val(s);if(!Number.isInteger(n)||n<min||n>max)throw RangeError('Expected integer from '+min+' to '+max);return n}
+ const interval=(l,h)=>{l=val(l);h=val(h);if(!(h>l))throw RangeError('Expected increasing interval');return [l,h]}
+ if(op==='piecewise'){
+  if(!a.length||a.length%3)throw TypeError('Expected expression, start, end triples')
+  const lines=[],gaps=[]
+  for(let i=0;i<a.length;i+=3){const [lo,hi]=interval(a[i+1],a[i+2]),f=calculus(a[i],[lo,hi],{samples:128});let line=[]
+   for(let j=0;j<=128;j++){const x=lo+(hi-lo)*j/128,y=f.evaluate(x);if(y===null||f.gaps.some(g=>g.x>=x-(hi-lo)/128&&g.x<=x)){if(line.length>1)lines.push(line);line=[];continue}line.push([x,y,0])}if(line.length>1)lines.push(line);gaps.push(...f.gaps)
+  }return {lines,gaps,flat:true}
+ }
+ if(op==='family'||op==='partials'){
+  count(6);const f=expr(a[0],['x','n']),first=integer(a[1],0,256),last=integer(a[2],0,256),[lo,hi]=interval(a[3],a[4]),samples=integer(a[5],1,512);if(last<first||last-first>64)throw RangeError('Expected at most 65 increasing indices')
+  const lines=[],gaps=[]
+  for(let n=first;n<=last;n++){let line=[];for(let i=0;i<=samples;i++){const x=lo+(hi-lo)*i/samples;let y=0;if(op==='family')y=f(x,n);else for(let k=first;k<=n;k++)y+=f(x,k)
+   if(!Number.isFinite(y)){if(line.length>1)lines.push(line);line=[];gaps.push({x,n});continue}line.push([x,y,0])}if(line.length>1)lines.push(line)}return {lines,gaps,flat:true}
+ }
+ if(op==='epsilon'){
+  count(4);const x=val(a[0]),y=val(a[1]),e=val(a[2]),d=val(a[3]);if(!(e>0&&d>0))throw RangeError('Expected positive epsilon and delta')
+  return {lines:[[[x-d,y-e,0],[x+d,y-e,0]],[[x-d,y+e,0],[x+d,y+e,0]],[[x-d,y-e,0],[x-d,y+e,0]],[[x+d,y-e,0],[x+d,y+e,0]]],flat:true}
+ }
+ if(op==='walkdist'){
+  count(2);const n=integer(a[0],0,1024),p=val(a[1]);if(p<0||p>1)throw RangeError('Expected probability in [0,1]');let probs=[1]
+  for(let i=0;i<n;i++){const next=Array(i+2).fill(0);for(let j=0;j<=i;j++){next[j]+=probs[j]*(1-p);next[j+1]+=probs[j]*p}probs=next}
+  return {lines:probs.map((v,k)=>[[2*k-n,0,0],[2*k-n,v,0]]),flat:true}
+ }
+ if(op==='bifurcation'){
+  count(7);const f=expr(a[0],['x','r']),[lo,hi]=interval(a[1],a[2]),initial=val(a[3]),burn=integer(a[4],0,4096),keep=integer(a[5],1,256),samples=integer(a[6],1,512);if((burn+keep)*(samples+1)>1000000)throw RangeError('Sampling budget exceeded');const points=[],gaps=[]
+  for(let i=0;i<=samples;i++){const r=lo+(hi-lo)*i/samples;let x=initial;for(let j=0;j<burn+keep;j++){x=f(x,r);if(!Number.isFinite(x)||Math.abs(x)>1e100){gaps.push({r,iteration:j+1});break}if(j>=burn)points.push([r,x,0])}}
+  return {points,dots:true,gaps,flat:true}
+ }
+
+}

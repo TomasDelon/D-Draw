@@ -1,0 +1,59 @@
+const calculus=require('./calculus.cjs')
+module.exports=function functions(op,a,{number,get}){
+ const count=n=>{if(a.length!==n)throw TypeError(op+' expects '+n+' arguments')}
+ const dots=points=>({points,dots:true,flat:true})
+ if(op==='dot'){
+  if(![2,3].includes(a.length))throw TypeError('Expected dot(x,y) or dot(x,y,z)')
+  const p=a.map(number)
+  return {...dots([p.length===2?[...p,0]:p]),flat:p.length===2}
+ }
+ function plot(expression,start,end){
+  const domain=[start,end],analysis=calculus(expression,domain,{samples:128})
+  const lines=[]
+  let line=[]
+  for(let i=0;i<=128;i++){
+   const x=start+(end-start)*i/128,y=analysis.evaluate(x)
+   if(y===null||analysis.gaps.some(g=>g.x>=x-(end-start)/128&&g.x<=x)){
+    if(line.length>1)lines.push(line)
+    line=[]
+    continue
+   }
+   line.push([x,y,0])
+  }
+  if(line.length>1)lines.push(line)
+  return {flat:true,expression,domain,lines,gaps:analysis.gaps}
+ }
+ if(op==='plot'){count(3);return plot(a[0],number(a[1]),number(a[2]))}
+ if(!['at','tangent','perpendicular','roots','extrema','derivative','integral'].includes(op))return
+ count(['roots','extrema','derivative'].includes(op)?1:2)
+ const F=get(a[0])
+ if(!F.domain||!F.expression)throw TypeError('Expected a plot')
+ const [lo,hi]=F.domain,f=calculus(F.expression,F.domain,{samples:128})
+ if(op==='at'){
+  const x=number(a[1]),y=f.evaluate(x)
+  if(y===null)throw RangeError('Point undefined')
+  return {...dots([[x,y,0]]),parent:a[0]}
+ }
+ if(op==='roots')return dots(f.roots().values.map(x=>[x,0,0]))
+ if(op==='extrema')return dots(f.extrema().map(({x,y})=>[x,y,0]))
+ if(op==='derivative')return plot(require('./algebra.cjs').differentiate(F.expression),lo,hi)
+ if(op==='integral'){
+  const origin=number(a[1])
+  const lines=F.lines.map(line=>line.map(([x])=>{
+   const {value}=f.integral(origin,x)
+   if(value===null)throw RangeError('Undefined integral across gap')
+   return [x,value,0]
+  }))
+  return {lines,flat:true}
+ }
+ const P=get(a[1])
+ if(P.parent!==a[0])throw TypeError('Expected a point on the named plot')
+ const [x,y]=P.points[0]
+ let slope
+ try{slope=require('./algebra.cjs').dual(F.expression,{x}).derivative}
+ catch{slope=calculus(F.expression,F.domain,{samples:4096}).derivative(x).value}
+ if(!Number.isFinite(slope))throw RangeError('Undefined derivative')
+ const d=(hi-lo)/4/Math.hypot(1,slope)
+ const [u,v]=op==='tangent'?[d,d*slope]:[-d*slope,d]
+ return {lines:[[[x-u,y-v,0],[x+u,y+v,0]]],flat:true,slope:op==='tangent'?slope:slope===0?null:-1/slope}
+}

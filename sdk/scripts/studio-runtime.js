@@ -48,7 +48,7 @@ const dd=(()=>{
   if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
   const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design,
    source=>render(source,'static-svg',theme,0,legacyOutput),legacyOutput||priorBranches,previousCanvas,previousView,old,priorCues);
-  if(renderer)return renderer.render(format,authored&&drawing.spec.kind==='lab'?undefined:phase);
+  if(renderer)return renderer.render(format,authored&&['lab','model'].includes(drawing.spec.kind)?undefined:phase);
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format!=='interactive-svg',true);
   stabilizeSamples(spec);
@@ -128,9 +128,10 @@ const dd=(()=>{
    throw Error('Use the SDK to recover custom settings and export .dd source.');
   const result=render(input,format,theme);
   const compressed=format==='interactive-svg'&&!__load('sdk/lab.cjs').parse(input)&&!family.section(input)&&!family.equation(input)&&!input.startsWith('gallery(')&&!input.startsWith('space()')&&!family.compactCut(input)&&options.compress!==false;
-  const matches=svg=>compressed?matchesCompressed(artifact,svg):svg===artifact;
+  const matches=svg=>artifact===svg||compressed&&matchesCompressed(artifact,svg);
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
+     !(typeof input==='string'&&input.includes('model()')&&await matches(render(input,format,theme,0).svg))&&
      !(format==='animated-svg'&&(__load('sdk/lab.cjs').parse(input)||family.section(input))&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'playback').svg))&&
      !((__load('sdk/lab.cjs').parse(input)||family.equation(input))&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'science').svg))&&
      !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,false,false,false,false,true).svg))&&

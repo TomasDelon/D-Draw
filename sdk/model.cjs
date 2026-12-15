@@ -15,7 +15,7 @@ function surface(rows){
   faces.push([rows[i-1][j-1],rows[i][j-1],rows[i][j],rows[i-1][j]])
  return {faces}
 }
-function parse(source){
+function parse(source,memo){
  const objects=new Map(),shown=[]
  let bounds=[-2,2,-2,2,-2,2],resolution=12,weight=0
  const get=name=>{
@@ -113,11 +113,11 @@ function parse(source){
     if(!G.f||Math.min(x,y)<G.lo||Math.max(x,y)>G.hi)throw RangeError('Expected a point on the graph domain')
     return {points:[[x,y,G.f(x,y)]],parent:a[0],dots:true,graph:{lo:G.lo,hi:G.hi,expression:G.expression}}
    }
-   case 'gradient':case 'tangentPlane':{
+   case 'normal':case 'gradient':case 'tangentPlane':{
     count(2)
     const [G,P]=a.map(get)
     if(!G.f||P.parent!==a[0])throw TypeError('Expected a point defined on the same graph')
-    return {...require('./model-dependent.cjs')(G,P.points[0],op),anchor:a[1]}
+    return {...require('./model-local.cjs')(G,P.points[0],op,require('./model-dependent.cjs')),anchor:a[1],relation:op,base:a[0]}
    }
    case 'project4':case 'curve':{
     const four=op==='project4',dim=four?4:3
@@ -188,10 +188,16 @@ function parse(source){
    }
    case 'sequence':{
     if(a.length<2||a.length>8)throw RangeError('Use two to eight path objects')
-    const stages=a.map(get),lines=stages[0].lines
+    const stages=a.map(get)
+    for(let i=0;i<stages.length;i++){
+     const target=stages.find(o=>o.origin===a[i]&&o.source)
+     if(target)stages[i]={...stages[i],lines:target.source}
+    }
+    const lines=stages[0].lines
     if(!lines||stages.some(o=>o.frames||!o.lines||o.lines.length!==lines.length||o.lines.some((l,i)=>l.length!==lines[i].length)))throw TypeError('Sequence requires corresponding paths and vertices')
     return {flat:stages.every(o=>o.flat),lines,frames:stages.map(o=>o.lines)}
    }
+   case 'warp':return {...require('./model-warp.cjs')(get(a[0]),a.slice(1)),origin:a[0]}
    case 'transform':{
     count(2)
     const A=get(a[0]).matrix,o=get(a[1])
@@ -211,12 +217,23 @@ function parse(source){
    case 'union':case 'difference':case 'overlap':case 'intersect':{
     count(2)
     const [A,B]=a.map(get),cost=A.cost+B.cost
+    if(op==='intersect'&&A.f&&B.relation==='tangentPlane'&&B.base===a[0]){
+     const p=get(B.anchor).points[0]
+     return {...require('./model-local.cjs')(A,p,'contactCurve',require('./model-dependent.cjs')),anchor:B.anchor,relation:'contactCurve'}
+    }
     if(!A.field||!B.field||cost>32)throw TypeError('Expected two fields within the 32-leaf budget')
     if(op==='intersect')return {lines:iso.intersect(A.field,B.field,bounds,resolution)}
     const combine=op==='union'?Math.min:Math.max
     return {cost,field:(x,y,z)=>combine(A.field(x,y,z),(op==='difference'?-1:1)*B.field(x,y,z))}
    }
-   default:throw TypeError('Unknown model operation '+op)
+   default:{
+    const context={number,get,resolution,bounds,mesh}
+    for(const extension of [require('./model-signals.cjs'),require('./model-transport.cjs'),require('./model-surface.cjs'),require('./model-analysis.cjs'),require('./model-annotations.cjs'),require('./model-functions.cjs'),require('./model-process.cjs'),require('./model-spaces.cjs'),require('./model-fields.cjs')]){
+     const result=extension(op,a,context)
+     if(result)return result
+    }
+    throw TypeError('Unknown model operation '+op)
+   }
   }
  }
  for(const [index,line] of source.split(/[;\n]/).entries()){
@@ -236,7 +253,9 @@ function parse(source){
    }
    const name=lhs.split('=')[0].trim()
    if(objects.has(name)||objects.size>=32)throw TypeError('Use unique names and at most 32 objects')
-   const o=build(op,a)
+   const stable=memo&&!memo.dynamic.has(name)
+   const o=stable&&memo.fixed.has(name)?memo.fixed.get(name):build(op,a)
+   if(stable)memo.fixed.set(name,o)
    weight+=(o.points?.length||0)+(o.faces?.length||0)*4+(o.lines||[]).reduce((s,l)=>s+l.length,0)
    if(weight>100000)throw RangeError('Model exceeds 100000 vertices')
    if(o.faces?.some(face=>face.some(p=>!p.every(Number.isFinite)))||o.points?.some(p=>!p.every(Number.isFinite)))throw RangeError('Undefined coordinate within domain')
@@ -248,7 +267,7 @@ function parse(source){
   const o=get(name)
   if(o.field)mesh(o)
   if(!o.lines&&!o.faces&&!o.dots)throw TypeError('Show geometry, or apply the matrix to geometry first')
-  return {name,graph:o.graph,anchor:o.anchor,implicit:!!o.field||o.implicit,frames:o.frames,arrow:o.arrow,colors:o.colors,lines:o.lines||[],faces:o.faces||[],dots:o.dots?o.points:[],flat:!!o.flat}
+  return {name,caption:o.caption,relation:['normal','contactCurve'].includes(o.relation)?o.relation:undefined,graph:o.graph,anchor:o.anchor,implicit:!!o.field||o.implicit,frames:o.frames,arrow:o.arrow,colors:o.colors,lines:o.lines||[],faces:o.faces||[],dots:o.dots?o.points:[],flat:!!o.flat}
  })
  const observations=Object.fromEntries([...objects].map(([k,{field,f,...o}])=>[k,o]))
  return {spec:{kind:'model',layers,objects:observations},seconds:6}

@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict');
+const {differentiate, dual, rational} = require('./algebra.cjs');
+const expr = require('./lab-api.cjs')('light').expr;
+const derivative = differentiate('x^3 + sin(x)', 'x');
+assert.ok(Math.abs(expr(derivative)(2) - (12 + Math.cos(2))) < 1e-10);
+assert.deepEqual(dual('x^2 + 3*x', {x: 2}), {value: 10, derivative: 7});
+assert.equal(rational('1/3 + 0.125'), '11/24');
+assert.equal(expr(differentiate('x^0'))(0), 0);
+assert.ok(Math.abs(expr(differentiate('log(x)/x'))(2) - (1-Math.log(2))/4) < 1e-10);
+assert.deepEqual(dual('sin(x*y)', {x: 2, y: 3}), {value: Math.sin(6), derivative: 3*Math.cos(6)});
+assert.equal(rational('(-2/3)^3 + 1/27'), '-7/27');
+assert.equal(rational('0.1+0.2'), '3/10');
+assert.equal(rational('4/2'), '2');
+for (const f of [() => rational('1/0'), () => rational('2^257'), () => dual('1/x', {x:0}), () => differentiate('x^x'), () => dual('x', {}) , () => rational('x+1'), () => differentiate('x+'.repeat(100)+'1'), () => rational('('.repeat(70)+'1'+')'.repeat(70))]) assert.throws(f);
+assert.throws(() => differentiate('x;process.exit()'));
+console.log('algebra tests passed');

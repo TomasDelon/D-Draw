@@ -21,10 +21,46 @@ function declaration(part){
  if(!id)return;
  return {id,op,args,suffix:part.text.slice(part.text.lastIndexOf(')')+1),part};
 }
+function modelObjects(input,spec){
+ const declarations=new Map()
+ for(const part of statements(input,false)){
+  const match=/^(\w+)\s*=\s*(\w+)\((.*)\)$/.exec(part.text)
+  if(!match)continue
+  const [,id,kind,args]=match
+  const parents=[...new Set((args.match(/[a-zA-Z_]\w*/g)||[]).filter(n=>declarations.has(n)))]
+  const object={id,role:kind,kind,parents,editable:kind==='parameter'||kind==='time'||id===spec.handle||!!spec.objects[id]?.graph,
+   visible:spec.layers.some(l=>l.name===id),material:spec.paint?.[id],args:require('./lab-api.cjs')().args(args)}
+  declarations.set(id,{part,object})
+ }
+ return declarations
+}
+function editModel(input,edit,declarations){
+ const item=declarations.get(edit.target)
+ if(!item)fail('INTENT_UNKNOWN_TARGET','Name an existing model object')
+ const {part}=item
+ if(edit.op==='set-argument'){
+  const pos=argumentSpans(part.text,part.text.indexOf('(')+1,part.text.length-1)
+  if(!Number.isInteger(edit.index)||!pos[edit.index])fail('INTENT_EDIT','Expected an argument index starting at zero')
+  const [a,b]=pos[edit.index],value=typeof edit.value==='number'?decimal(edit.value):edit.value
+  if(typeof value!=='string'||!value||/[;\r\n]/.test(value)||require('./lab-api.cjs')().args(value).length!==1)fail('INTENT_EDIT','Expected one expression')
+  return splice(input,part,part.text.slice(0,a)+value+part.text.slice(b))
+ }
+ if(edit.op==='hide'||edit.op==='show'){
+  const view=statements(input,false).filter(p=>/^(show|panel)\(/.test(p.text))[edit.panel??0]
+  if(!view)fail('INTENT_EDIT','Unknown view')
+  const open=view.text.indexOf('(')+1
+  const ids=require('./lab-api.cjs')().args(view.text.slice(open,-1))
+  const next=edit.op==='hide'?ids.filter(id=>id!==edit.target):[...new Set([...ids,edit.target])]
+  if(!next.length)fail('INTENT_EDIT','A view needs at least one object')
+  return splice(input,view,view.text.slice(0,open)+next.join(',')+')')
+ }
+ fail('INTENT_EDIT','Use set-argument, hide or show')
+}
 function model(input){
  if(typeof input!=='string')fail('INTENT_INPUT','Expected drawing source text');
  try{
   const {spec}=expandDrawing(input);
+  if(spec.kind==='model')return {spec,family:'model',declarations:modelObjects(input,spec)}
   if(spec.kind==='section'&&spec.solid.kind==='sphere')return {spec,family:'sphere-section'};
   if(spec.kind==='construction'){
    const {kind,...data}=spec;
@@ -83,7 +119,7 @@ function select(objects,target){
 }
 function inspectDrawing(input,{target}={}){
  const {spec,family,declarations}=model(input);
- const objects=family==='sphere-section'?sphereObjects(spec):constructionObjects(spec,declarations);
+ const objects=family==='model'?[...declarations.values()].map(d=>d.object):family==='sphere-section'?sphereObjects(spec):constructionObjects(spec,declarations);
  const warnings=[...(spec.warnings??[])];
  if(family==='sphere-section'){
   if(objects[3].kind==='empty')warnings.push('SECTION_EMPTY');
@@ -208,7 +244,7 @@ function editDrawing(input,edit){
  if(family==='construction'&&['replace-relationship','set-fraction','replace-nested'].includes(edit.op)&&expandDefinitions(input)!==input)
   fail('INTENT_EDIT','Edit the definition or its use arguments directly to preserve instance bindings');
  if(edit.sourceHash!==undefined&&edit.sourceHash!==sha(input))fail('INTENT_STALE','Source changed since inspection');
- const next=family==='sphere-section'?editSphere(input,edit):editConstruction(input,edit,spec,declarations);
+ const next=family==='model'?editModel(input,edit,declarations):family==='sphere-section'?editSphere(input,edit):editConstruction(input,edit,spec,declarations);
  if(next===input)fail('INTENT_NO_CHANGE','Edit leaves the source unchanged');
  model(next);
  return next;

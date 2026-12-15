@@ -33,6 +33,12 @@ process.stdout.write(sdk.shareRevision(r.manifest,r.artifact))
 if os.environ.get("DDRAW_MODELS"):
     assets["Models.html"] = (out/"Models.html").read_bytes()
     assets["models.json"] = Path("sdk/examples/verification/models.json").read_bytes()
+if os.environ.get("DDRAW_COMPOSITION"):
+    for filename in ("Composition.html", "Projection.gif", "Projection.mp4"):
+        assets[filename] = (out/filename).read_bytes()
+    assets["composition.json"] = Path("sdk/examples/verification/composition.json").read_bytes()
+    assets["domains.json"] = Path("sdk/examples/verification/domains.json").read_bytes()
+    assets["AUTHORING-MODELS.md"] = Path("sdk/skills/math-diagrams/references/model.md").read_bytes()
 assets["SHA256SUMS"] = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n"
                               for name,data in sorted(assets.items())).encode()
 archive = out/"D-Draw-Science.zip"

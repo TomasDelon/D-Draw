@@ -1,6 +1,6 @@
 // Pick a point locally in the projected graph. Reject singular inverse steps
 // rather than swapping sheets at a fold of the projection.
-module.exports=function controls(orbit,project,data,initial,tools,dependent){
+module.exports=function controls(orbit,project,data,initial,tools,dependent,local){
  const root=document.currentScript.ownerSVGElement
  const group=root.querySelector('[data-field]')
  const points=data.layers.filter(o=>o.graph)
@@ -13,7 +13,7 @@ module.exports=function controls(orbit,project,data,initial,tools,dependent){
   const o=points[i],G={...o.graph,f:functions[i]}
   const changes=[]
   for(const layer of data.layers)if(layer.anchor===o.name){
-   try{changes.push([layer,dependent(G,p,layer.arrow?'gradient':'tangentPlane')])}
+   try{const geometry=local(G,p,layer.relation||(layer.arrow?'gradient':'tangentPlane'),dependent);if(geometry.dots)geometry.dots=geometry.points;changes.push([layer,geometry])}
    catch{return false}
   }
   for(const [layer,geometry] of changes)Object.assign(layer,geometry)

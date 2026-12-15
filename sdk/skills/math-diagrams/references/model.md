@@ -51,3 +51,61 @@ Enter four or nine row-major entries. `inverse(M)`, `transpose(M)`, `U(M)`, `S(M
 See examples/verification/models.json for complete sources. Inspect sampleDrawing(...).observations.objects for numerical results. Use [math notes](math-note.md) only for requested annotations.
 
 In interactive SVG, include the point in `show(G,T,N,P)` to drag it along the graph. The tangent plane and gradient follow it. The local inverse refuses jumps at projection folds and unresolved derivatives. Rotate the view to approach a fold from another angle. Home restores the initial camera and point. Flat models pan and zoom.
+
+## Composing a drawing
+
+Use the smallest source that expresses the relationships. Use `^` for powers and `*` for products. A model has up to 32 named objects. Reserve lowercase letters for scalar parameters. Objects are uppercase identifiers.
+
+```text
+model()
+a=parameter(1,-1.5,1.5)
+F=plot(x^2,-2,2)
+P=at(F,a)
+T=tangent(F,P)
+D=derivative(F)
+Q=dot(a,2*a)
+handle(P)
+show(F,T,P)
+panel(D,Q)
+```
+
+The handle selects the nearest of 49 sampled positions on its projected path. Keep the path unambiguous in the initial view. All panels share the selected state. Use arrow keys to advance one step. Home restores the construction. Use the wheel or pinch to zoom from 0.5× to 4×. Double-click empty space or press 0 to fit. Rotate a spatial panel on its background. Alt-drag pans the drawing.
+
+A driver can be a `parameter(initial,min,max[,seconds])` or `time(min,max,seconds)`. Declare one immediately after model(). Choose a name distinct from all local variables and operations. Use a single shared driver to move several objects. Add one or two panel() statements after show(). A view may also accept a direct expression such as `panel(dot(a,2*a))`. Name objects for local edits.
+
+For a plot use `at(F,x)`, `tangent(F,P)`, `perpendicular(F,P)`, `roots(F)`, `extrema(F)`, `derivative(F)` or `integral(F,0)`. The last draws the signed integral from zero to the moving upper bound. See [algebra](algebra.md) for the symbolic subset. Searches for roots and extrema are numerical. For a graph use `normal(G,P)` and `C=intersect(G,T)` for contact with its tangent plane. The contact calculation samples sign changes, with the point of tangency included separately. Other isolated contacts can be missed.
+
+For nonlinear geometry use `W=warp(G,x^2-y^2,2*x*y)` on a planar grid, or supply three coordinate expressions for a spatial surface. A two-vertex line is subdivided before mapping. Use `M=sequence(G,W)` to animate a grid through the warp. The map is evaluated at vertices. Split singular domains first.
+
+## Style and time
+
+```text
+model()
+a=time(0,6*pi,8)
+P=dot(a*cos(a),a*sin(a))
+material(Accent,gold,2,.25,solid)
+use(P,Accent)
+trace(P)
+ease(smooth)
+show(P)
+```
+
+Material arguments are name, color, width, opacity and fill. Colors include blue, gold, teal, purple, red and ink. Choose solid, wire, hatch, linear, radial, dash or hidden. The hidden material compares mesh edges with the selected hidden triangles in camera depth. Use it for static and interactive meshes. It does not hide unrelated overlay paths. Use `label(P,A)` only when requested. A label keeps its chosen offset to avoid jumping during motion. Check extreme views for collisions.
+
+Animated driver drawings travel forward and back in the declared duration. Use `ease(smooth)` for smoothstep driver motion, `trace(P)` for a moving point, `reveal(L,0,.4)` for path progress and `fade(L,.7,1)` for opacity. Stage intervals are fractions of the forward trip. `orbitCamera(-50,100,24)` interpolates azimuth in degrees at a fixed elevation. Animated SVG interpolates projected geometry between sampled frames. Keep shape counts and captions constant. Use GIF or MP4 for changing readouts. Sampled views have a 350,000 vertex budget. Material and panel views use the stage renderer. For unconstrained two-coordinate graph picking, use a plain single-view graph without stage directives.
+
+## Domains and local edits
+
+- [Dimensions and geometric marks](model-annotations.md)
+- [Functions, limits, bifurcation and probability](model-analysis.md)
+- [Iteration, numerical methods, random walks, Fourier and fractals](process.md)
+- [Convolution, Haar and complex contours](model-signals.md)
+- [Curved spaces, symmetry and lattices](spaces.md)
+- [Surfaces, cuts and principal curvatures](model-surface.md)
+- [Fields, vectors and orbital paths](fields.md)
+- [Parallel transport, potentials, wavefunctions and collisions](model-transport.md)
+- [Visual warnings](model-audit.md)
+
+Inspect a target with `inspectDrawing(source,{target:'T'})`. Use `editDrawing(source,{op:'set-argument',target:'a',index:0,value:-.5})`. Argument and panel indices begin at zero. Use `show` or `hide` with a target and optional panel index to change visibility. Include the inspected sourceHash to reject stale edits. Revise saved artifacts with reviseDrawing and preserve the parent manifest for undo.
+
+Run `node generate-cli.cjs audit-model figure.svg` for heuristic warnings. Use `node generate-cli.cjs mp4 source.dd movie.mp4 640 24` or `node generate-cli.cjs gif source.dd movie.gif 640 24` for local FFmpeg output with librsvg. MP4 also requires libx264.

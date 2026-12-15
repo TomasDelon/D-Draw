@@ -94,11 +94,12 @@ module.exports=function renderer({layers,objects},design){
   if(live){
    const orbit=require('./field3.cjs').orbit
    const args=[project,JSON.stringify({...data,layers:visible.map(({frames,...layer})=>layer)}).replaceAll('<','\\u003c'),JSON.stringify(camera)]
-   const pick=layers.some(l=>l.graph)
+   const pick=layers.some(l=>l.graph),local=layers.some(l=>l.relation)
    if(pick)args.unshift(orbit)
    if(pick)args.push(require('./lab-api.cjs'),require('./model-dependent.cjs'))
+   if(pick&&local)args.push(require('./model-local.cjs'))
    const cues=pick?'<style>[data-point]{transition:fill-opacity .12s;fill:currentColor;fill-opacity:0;color:'+blue+'}svg:hover:not([data-moving]) [data-point]{fill-opacity:.13}</style>':''
-   script=cues+'<script><![CDATA[;('+(pick?require('./model-controls.cjs'):orbit)+')('+args.join(',')+');]]></script>'
+   script=cues+'<script><![CDATA[;('+(pick?(local?require('./model-controls.cjs'):require('./model-controls-v1.cjs')):orbit)+')('+args.join(',')+');]]></script>'
   }
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380"'+(live?' tabindex="0" style="touch-action:none"':'')+'><title>Mathematical model</title><rect width="640" height="380" fill="'+bg+'"/><g data-field="" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>'+script+'</svg>'
   return {svg,id:'model',title:'Mathematical model',observations:{objects:current}}

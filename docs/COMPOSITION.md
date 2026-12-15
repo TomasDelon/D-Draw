@@ -1,0 +1,26 @@
+# Composable mathematical drawings
+
+The public entry points are model(), the SDK and the drawing CLI. The authoring guide is in sdk/skills/math-diagrams/references/model.md. The new studies live in sdk/examples/verification/composition.json and domains.json. Neither the compiler nor the player looks up these examples.
+
+## Evidence by milestone
+
+- A. Parameters drive dependent functions, points, derivatives and measurements. test-driver.cjs checks the shared state and follow-up edits. test-algebra.cjs covers the bounded symbolic and exact arithmetic subset.
+- B. Materials, dimensions, angle marks and labels are opt-in. checks/composition.cjs measures real glyph clearance on a dimension. test-model-audit.cjs covers structured visual warnings.
+- C. test-model-composition.cjs checks graph contact, normals, mesh visibility and nonlinear mapping. checks/composition.cjs exercises the draggable graph point and changes the view of a torus with hidden edges.
+- D. checks/composition.cjs seeks script-free animations through a full loop and checks two linked drags. test-drawing-media.cjs decodes actual GIF and MP4 files. The projection exports have 144 frames in six seconds at 640 pixels wide.
+- E. checks/domains.cjs covers one source per domain, including geometry, numerical analysis and physics. The checks range from exact values to structural checks for a sampled mesh. test-model-guides.cjs exercises 37 additional source blocks and checks portable recovery.
+- F. checks/author-composition.cjs replays Terra Low and Luna Low responses. Each received the same short syntax primer and three tasks with follow-up edits. Terra used a named point and Luna supplied an inline point for the second view. Inline view expressions were unsupported until the compiler was corrected. Both sets then passed without changing the responses. This is a guided development trial, with no independent holdout or visual grading.
+
+## Reproduction
+
+Run npm test, npm run test:geometry and npm run test:media inside sdk. The media checks use FFmpeg with librsvg and libx264. Build the offline Studio with node sdk/scripts/studio-build.cjs from the repository root. Run the checks above with Node. Set DDRAW_SDK to an absolute extracted package path to verify the consumer build. Run checks/composition-embed.cjs after checks/composition.cjs. Run checks/composition-speed.cjs separately for timing.
+
+The timing check discards three warmups and measures eleven compilations per drawing. The browser check measures DOM updates during 55 pointer movements in headless Chromium. It does not measure display latency, mobile GPUs or physical touch. File sizes exclude the editable source envelope.
+
+## Remaining scope
+
+A scene currently accepts one bounded driver and up to three projections. Interaction chooses among 49 samples, with independent orbit and viewport controls. The dedicated graph picker uses a continuous local inverse. Combining arbitrary constraints into a general inverse solver remains open. Time follows a reversible schedule with optional smoothstep easing. Changing topology, changing numerical captions and hidden mesh edges do not support general smooth SVG interpolation.
+
+Hidden edges are tested against the triangles of participating meshes. Curved surfaces are discretized. A hidden material does not automatically occlude other kinds of objects. Positions for annotations are chosen from a small set of offsets and can conflict during dense motion. The static audit is heuristic. Full-scene automatic collision avoidance and visual verification across all viewpoints remain open.
+
+Each mathematical domain has a working example. The breadth of each domain varies. For example, tensor ellipses use a two-dimensional matrix, collision dynamics cover two discs and time integration is numerical. General tensor algebra, arbitrary rigid bodies, symbolic proofs, unrestricted topology operations and complete PDE solvers are outside the demonstrated coverage. The reference guides give operation-specific limits.

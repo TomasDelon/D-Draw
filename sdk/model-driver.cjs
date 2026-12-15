@@ -1,0 +1,110 @@
+const {args,expr}=require('./lab-api.cjs')()
+const numeric=s=>{
+ const x=expr(s,[])()
+ if(!Number.isFinite(x)||Math.abs(x)>1e8)throw RangeError('Expected finite bounded value')
+ return x
+}
+const named=/^[A-Z]\w*$/
+function parse(source){
+ const rows=source.split(/[;\n]/).slice(1).map(s=>s.trim()).filter(Boolean)
+ const body=[],panels=[],styles={},paint={},labels={},stages=[]
+ let driver,handle,camera,smooth=false
+ const traces=[]
+ for(const row of rows){
+  const m=/^([a-z]\w*)\s*=\s*(parameter|time)\((.*)\)$/.exec(row)
+  if(m){
+   if(driver||body.length||['x','y','z','e','pi'].includes(m[1]))throw TypeError('Use one leading driver with a distinct name')
+   const values=args(m[3]).map(numeric),clock=m[2]==='time'
+   const [start,lo,hi,seconds=6]=clock?[values[0],...values]:values
+   if(values.length<3||values.length>(clock?3:4)||!(lo<hi&&start>=lo&&start<=hi&&seconds>=.1&&seconds<=120))throw RangeError('Check driver bounds and duration')
+   driver={name:m[1],clock,start,lo,hi,seconds}
+   continue
+  }
+  if(row==='ease(smooth)'){smooth=true;continue}
+  const action=/^(show|panel|trace|handle|material|use|label|reveal|fade|orbitCamera)\((.*)\)$/.exec(row)
+  if(!action){body.push(row);continue}
+  const [,op,s]=action,a=args(s),[name,...rest]=a
+  if(op==='orbitCamera'){
+   if(a.length!==3)throw TypeError('Use orbitCamera(startDegrees,endDegrees,elevation)')
+   camera=a.map(numeric);continue
+  }
+  if(!['show','panel'].includes(op)&&!named.test(name))throw TypeError('Expected an object or material name')
+  if(op==='show'||op==='panel'){
+   for(let i=0;i<a.length;i++)if(/^[a-z]\w*\(.*\)$/.test(a[i])){
+    const id='View'+panels.length+'Item'+i
+    body.push(id+'='+a[i])
+    a[i]=id
+   }
+   if(!a.every(v=>named.test(v))||panels.length>=3)throw TypeError('Use up to three views of named objects')
+   panels.push(a)
+  }else if(op==='trace'){
+   if(!driver||rest.length)throw TypeError('Trace one point with a driver')
+   traces.push(name)
+  }else if(op==='handle'){
+   if(handle||rest.length)throw TypeError('Choose one handle')
+   handle=name
+  }else if(op==='material'){
+   const [color,width='1.8',opacity='.16',fill='solid']=rest
+   if(!/^(blue|gold|teal|purple|red|ink)$/.test(color)||!['solid','hatch','linear','radial','dash','wire','hidden'].includes(fill)||rest.length>4)throw TypeError('Check material color and fill')
+   const w=numeric(width),o=numeric(opacity)
+   if(w<.1||w>12||o<0||o>1)throw RangeError('Invalid material width or opacity')
+   styles[name]={color,width:w,opacity:o,fill}
+  }else if(op==='use'){
+   if(rest.length!==1||!Object.hasOwn(styles,rest[0]))throw TypeError('Expected a declared material')
+   paint[name]=styles[rest[0]]
+  }else if(op==='label'){
+   if(rest.length!==1||!/^[-\wα-ωΑ-Ωπ+^= .]{1,24}$/u.test(rest[0]))throw TypeError('Expected a short mathematical label')
+   labels[name]=rest[0]
+  }else{
+   const [a,b]=rest.map(numeric)
+   if(rest.length!==2||!(a>=0&&a<b&&b<=1))throw TypeError('Use a stage interval within [0,1]')
+   stages.push({name,op,a,b})
+  }
+ }
+ if(!panels.length||handle&&!driver)throw TypeError('Declare a driver for a handle and select objects with show')
+ const selected=[...new Set(panels.flat())]
+ for(const key of [...traces,...Object.keys(labels),...Object.keys(paint),...stages.map(s=>s.name),...handle?[handle]:[]])
+  if(!selected.includes(key))throw TypeError('Show the target '+key)
+ const template='model();'+body.join(';')+';show('+selected.join(',')+')'
+ const spec={kind:'model',scene:true,traces,smooth,template,panels,driver,handle,camera,paint,labels,stages}
+ const initial=evaluate(spec,driver?.start)
+ if(handle&&initial.layers.find(l=>l.name===handle)?.dots.length!==1)throw TypeError('Handle requires one visible point')
+ return {spec:{...spec,...initial,kind:'model'},seconds:driver?.seconds||6}
+}
+function evaluate({driver,template},value,memo){
+ const source=driver?template.replace(/[A-Za-z_]\w*/g,id=>id===driver.name?'('+value.toFixed(12)+')':id):template
+ return require('./model.cjs').parse(source,memo).spec
+}
+function renderer(spec,design){
+ const {driver}=spec
+ const cache=new Map()
+ const memo={dynamic:new Set([driver?.name]),fixed:new Map()}
+ // A changed sampling box invalidates every mesh. Otherwise propagate only
+ // through declarations that actually read a changing name.
+ let boxChanges=false
+ for(const row of spec.template.split(';')){
+  const tokens=row.match(/[A-Za-z_]\w*/g)||[]
+  if(boxChanges||tokens.some(id=>memo.dynamic.has(id))){
+   if(tokens[0]==='box')boxChanges=true
+   memo.dynamic.add(tokens[0])
+  }
+ }
+ const frame=t=>{
+  const phase=1-Math.abs(1-2*t)
+  const u=spec.smooth?phase*phase*(3-2*phase):phase
+  if(!driver)return spec
+  if(cache.has(u))return cache.get(u)
+  const result=evaluate(spec,driver.lo+u*(driver.hi-driver.lo),memo)
+  if(cache.size<50&&Math.abs(48*phase-Math.round(48*phase))<1e-8)cache.set(u,result)
+  return result
+ }
+ const prepared={}
+ const seconds=driver?.seconds||6
+ function render(format,phase){
+  const state=phase===undefined?spec:frame(phase)
+  const svg=require('./model-stage.cjs')(spec,design,format,phase,state,frame,prepared,memo.dynamic)
+  return {svg,observations:{objects:state.objects},title:'Mathematical model',id:'model'}
+ }
+ return {seconds,moving:!!(driver||spec.stages.length||spec.camera),render,sample:t=>render('static-svg',t)}
+}
+module.exports={parse,renderer}
