@@ -39,8 +39,8 @@ async function main(){
      const [x,r,fill]=marks.active[0]
      assert.equal(x===marks.center,i!==1)
      if(i!==1){
-      assert.ok(r>=marks.radius+3)
-      assert.equal(fill,'none')
+      assert.ok(r < marks.radius)
+      assert.equal(fill,marks.edge)
      }
      await page.keyboard.press('ArrowRight')
     }

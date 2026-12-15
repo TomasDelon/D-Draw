@@ -1,0 +1,287 @@
+[
+  {
+    "group": "Mechanics",
+    "title": "Binary orbit",
+    "source": "model();u=time(0,6.28318530718,8);B=binary(2,.6,3,5,u);show(B);cycle()"
+  },
+  {
+    "group": "Mechanics",
+    "title": "Elastic collision",
+    "source": "model();u=time(0,3,6);D=discCollision(-2,0,1,0,2,.5,2,.4,-1,0,1,.5,u);A=disc(D,1);B=disc(D,2);show(A,B)"
+  },
+  {
+    "group": "Mechanics",
+    "title": "Force components",
+    "source": "model();O=dot(0,0);A=dot(-1,0);B=dot(1,0);C=dot(-1,2);D=dot(1,-2);F=vector(A,C);G=vector(B,D);R=resultant(O,F,G);M=torque(R);L=segment(A,B);H=segment(C,D);X=component(F,H);Y=remainder(F,H);show(F,X,Y)"
+  },
+  {
+    "group": "Mechanics",
+    "title": "Force couple",
+    "source": "model();O=dot(0,0);A=dot(-1,0);B=dot(1,0);C=dot(-1,2);D=dot(1,-2);F=vector(A,C);G=vector(B,D);R=resultant(O,F,G);M=torque(R);L=segment(A,B);H=segment(C,D);X=component(F,H);Y=remainder(F,H);show(L,F,G,M)"
+  },
+  {
+    "group": "Mechanics",
+    "title": "Linked forces",
+    "source": "model();u=parameter(1,0,2);T=trajectory(t,t^2,0,2,128);P=position(T,u);Y=ordinate(P,u,y,2);show(T,P);handle(P);panel(Y)"
+  },
+  {
+    "group": "Mechanics",
+    "title": "Rolling contact",
+    "source": "model();u=time(0,6.28318530718,6);W=rolling(1,1,u);A=dot(-1,0);B=dot(2*pi+1,0);G=segment(A,B);show(G,W)"
+  },
+  {
+    "group": "Mechanics",
+    "title": "Coupled springs",
+    "source": "model();u=time(0,12,8);S=spring(1,0.08,1,1,0);P=coupled(S,0.4,0,0,u);A=dot(0,-.2);B=dot(0,1.2);L=segment(A,B);show(L,P)"
+  },
+  {
+    "group": "Mechanics",
+    "title": "Trajectories",
+    "source": "model();A=flowTrace(1,t,0,0,0,2,stream,32);B=flowTrace(1,t,0,0,0,2,path,32);C=flowTrace(1,t,0,0,0,2,streak,32);show(A,B,C)"
+  },
+  {
+    "group": "Mechanics",
+    "title": "Control volume",
+    "source": "model();u=time(-1,5,6);A=dot(-2,-1);B=dot(2,1);V=controlVolume(A,B);P=ports(V,.25,left,.5,-5,right,.75,2,top,.5,u);show(V,P)"
+  },
+  {
+    "group": "Light and waves",
+    "title": "Crystal lattice",
+    "source": "model();L=lattice(1,.2,.3,1,2);G=reciprocal(L);B=band(G,1,.4,0);show(L);panel(G);panel(B)"
+  },
+  {
+    "group": "Light and waves",
+    "title": "Electric dipole",
+    "source": "model();box(-2,2,-2,2,-3,3,24);P=dot(-1,0);Q=dot(1,0);V=electrostatic(.25,1,P,-1,Q);E=electric(V,7);C=levels(V,-.7,0,.7);show(C,E,P,Q);label(P,+);label(Q,-)"
+  },
+  {
+    "group": "Light and waves",
+    "title": "Interference",
+    "source": "model();F=fringes(.01,.1,.4,10,1);show(F)"
+  },
+  {
+    "group": "Light and waves",
+    "title": "Total internal reflection",
+    "source": "model();R=refraction(45,1.5,1,1.6,2,1);I=interfaces(R);K=directionMarks(R);show(I,R,K)"
+  },
+  {
+    "group": "Light and waves",
+    "title": "Standing wave nodes",
+    "source": "model();box(-2,2,-2,2,-2,2,12);W=solid(x*exp(-x^2-y^2-z^2));A=isovalue(W,.2);B=isovalue(W,-.2);N=isovalue(W,0);show(A,B,N)"
+  },
+  {
+    "group": "Light and waves",
+    "title": "Real image",
+    "source": "model();L=thinLens(2,4,1,6);B=bench(L);V=virtualRays(L);O=imageArrow(L);material(D,teal,1.5,.4,dash);use(V,D);show(B,L,V,O)"
+  },
+  {
+    "group": "Light and waves",
+    "title": "Refraction",
+    "source": "model();u=parameter(30,-55,55);R=refraction(u,1,1,1.5,2,1);I=interfaces(R);K=directionMarks(R);show(I,R,K)"
+  },
+  {
+    "group": "Light and waves",
+    "title": "Relativity of simultaneity",
+    "source": "model();X=dot(-2,0);Y=dot(2,0);O=dot(0,-2);U=dot(0,2);H=vector(X,Y);J=vector(O,U);A=dot(-1,0);B=dot(1,0);C=boost(A,.6);D=boost(B,.6);K=segment(C,D);show(H,J,A,B);panel(H,J,K,C,D);label(A,A);label(B,B);label(C,A);label(D,B)"
+  },
+  {
+    "group": "Light and waves",
+    "title": "Spectrum",
+    "source": "model();E=energyLevels(0,2,5,8);T=transition(E,4,2,2);F=spectralLine(T);show(E,T);panel(F)"
+  },
+  {
+    "group": "Light and waves",
+    "title": "Spin",
+    "source": "model();S=spinor(1,0,0,1);T=pauli(S,x);G=globe(1);show(G,S,T);material(M,blue,1,.08,glass);use(G,M)"
+  },
+  {
+    "group": "Light and waves",
+    "title": "Orbital transit",
+    "source": "model();u=parameter(1.570796326795,.8,2.4);B=binary(4,0,63,1,u);S=sky(B,pi/2,0);T=transit(S,1,.25);F=brightness(T);show(B);panel(T);panel(F)"
+  },
+  {
+    "group": "Light and waves",
+    "title": "Virtual image",
+    "source": "model();L=thinLens(2,1,1,6);B=bench(L);V=virtualRays(L);O=imageArrow(L);material(D,teal,1.5,.4,dash);use(V,D);show(B,L,V,O)"
+  },
+  {
+    "group": "Light and waves",
+    "title": "Travelling wave",
+    "source": "model();W=wavefunction(exp(-x^2/4)*cos(5*x),exp(-x^2/4)*sin(5*x),-3,3);D=density(W);show(W);panel(D)"
+  },
+  {
+    "group": "Acoustics",
+    "title": "Acoustic echo",
+    "source": "model();u=parameter(0,-5,5);F=plot(-3+.6*cos(x)+.15*x,-6,6);W=plot(0,-6,6);A=dot(u,0);B=at(F,u);R=segment(A,B);L=dot(u-.45,0);H=dot(u+.45,.26);V=controlVolume(L,H);T=plot(2*(3-.6*cos(x)-.15*x)/1.5,-6,6);Q=at(T,u);show(F,W,V,R,A,B);panel(T,Q)"
+  },
+  {
+    "group": "Mechanisms",
+    "title": "Belt drive",
+    "source": "model();\nu=parameter(.6,0,2*pi)\nO=dot(0,0)\nP=dot(4,0)\nA=dot(cos(2*u),sin(2*u))\nB=dot(4+2*cos(u),2*sin(u))\nL=segment(O,A)\nR=segment(P,B)\nX=circle(O,1)\nY=circle(P,2)\nC=dot(-.25,sqrt(15)/4)\nD=dot(3.5,sqrt(15)/2)\nE=dot(-.25,-sqrt(15)/4)\nF=dot(3.5,-sqrt(15)/2)\nT=segment(C,D)\nU=segment(E,F)\nshow(X,Y,T,U,L,R,O,P,A,B)\ncycle()"
+  },
+  {
+    "group": "Mechanisms",
+    "title": "Meshing gears",
+    "source": "model();\nu=parameter(.6,0,2*pi)\nO=dot(0,0)\nP=dot(3,0)\nA=dot(cos(2*u),sin(2*u))\nB=dot(3+2*cos(-u),2*sin(-u))\nL=segment(O,A)\nR=segment(P,B)\nX=trajectory((.992+.055*cos(16*t))*cos(t+2*u),(.992+.055*cos(16*t))*sin(t+2*u),0,2*pi,320)\nY=trajectory(3+(1.992-.055*cos(32*t))*cos(t-u),(1.992-.055*cos(32*t))*sin(t-u),0,2*pi,640)\nshow(X,Y,L,R,O,P,A,B)\ncycle()"
+  },
+  {
+    "group": "Mechanisms",
+    "title": "Slider crank",
+    "source": "model();\nu=parameter(1,0,2*pi)\nO=dot(0,0)\nA=dot(cos(u),sin(u))\nB=dot(cos(u)+sqrt(4-sin(u)^2),0)\nC=circle(O,1)\nL=segment(O,A)\nR=segment(A,B)\nS=dot(.8,0)\nE=dot(3.2,0)\nD=segment(S,E)\nshow(C,D,L,R,O,A,B)\ncycle()"
+  },
+  {
+    "group": "Engineering",
+    "title": "Exploded assembly",
+    "source": "model();u=parameter(.5,.26,1);A=dot(-1,-1);B=dot(1,-1);C=dot(1,1);D=dot(-1,1);R=contourPath(A,to(B),to(C),to(D),close());S=prism(R,.4);P=plane(0,0,1,.2,1.2);U=offsetMesh(S,P,u);V=offsetMesh(S,P,-u);X=sectionMesh(S,0,0,1,.2);show(U,V,X)"
+  },
+  {
+    "group": "Engineering",
+    "title": "Flow network",
+    "source": "model();u=parameter(3,2,5);A=dot(-4,-1);B=dot(-2,1);C=dot(u,-1);D=dot(u+2,1);E=dot(8,-1);F=dot(10,1);X=controlVolume(A,B);Y=controlVolume(C,D);Z=controlVolume(E,F);P=port(X,right,.5,material,out);Q=port(Y,left,.5,material,in);R=port(Y,right,.5,material,out);S=port(Z,left,.5,material,in);T=port(Y,top,.5,control,out);U=port(X,top,.5,control,in);I=linkPorts(P,Q,5);J=linkPorts(R,S,3);K=linkPorts(T,U);M=budget(Y,material,1,.5,I,J);V=dot(u-1,-2.4);W=leader(Q,V,m);show(X,Y,Z,I,J,K,W,C);handle(C)"
+  },
+  {
+    "group": "Engineering",
+    "title": "Material layers",
+    "source": "model();A=dot(-1,-1);B=dot(1,.5);X=graph(.2*x+.1*y,-2,2);Y=graph(.65+.2*x+.1*y+.12*sin(5*x),-2,2);Z=graph(1.2+.2*x+.1*y,-2,2);T=transect(A,B,X,Y,Z);L=stratum(T,1);H=stratum(T,2);W=cutWall(T,1);V=cutWall(T,2);material(Rock,gold);material(Cap,teal);use(W,Rock);use(V,Cap);use(L,Rock);use(H,Cap);show(W,V);panel(L,H)"
+  },
+  {
+    "group": "Engineering",
+    "title": "Process map",
+    "source": "model();T=trajectory(140+80*t,55+8*sin(pi*t),0,1,80);M=mercator(T);P=dot(164,55);S=mapScale(P);G=graticule(30);material(Grid,blue,.65);use(G,Grid);show(G,M,S)"
+  },
+  {
+    "group": "Engineering",
+    "title": "Pipeline",
+    "source": "model();A=dot(-4,-1);B=dot(-2,1);C=dot(2,-1);D=dot(4,1);X=controlVolume(A,B);Y=controlVolume(C,D);P=port(X,right,.5,data,out);Q=port(Y,left,.5,data,in);I=port(Y,top,.5,execution,out);J=port(X,top,.5,execution,in);S=shape(3,4);T=reshape(S,2,6);L=linkPorts(P,Q,S,T);K=linkPorts(I,J);show(X,Y,L,K)"
+  },
+  {
+    "group": "Engineering",
+    "title": "Mechanical section",
+    "source": "model();h=parameter(.25,-.6,.6);F=solid(x^2+y^2+z^2-1);P=plane(0,0,1,h,1.3);S=fieldSlice(F,P,40);C=levels(S,0);K=onSlice(S,C);L=profileAt(S,0);show(P,K);panel(C);panel(L)"
+  },
+  {
+    "group": "Drafting",
+    "title": "Dimensions",
+    "source": "model();u=parameter(4,2,6);O=dot(0,0);A=dot(u,0);B=dot(u,2);C=dot(0,2);P=contourPath(O,to(A),to(B),to(C),close());S=prism(P,1.5);F=ortho(S,xz);L=sectionMesh(S,0,0,1,.75);G=ortho(L,xy);J=outline(G);H=regionOf(J);material(Cut,teal,1,.85,hatch);use(H,Cut);D=dimension(O,A,-.6,mm,.02);show(S);panel(F);panel(H,G,D)"
+  },
+  {
+    "group": "Drafting",
+    "title": "Field lines",
+    "source": "model();M=patch(u,v,.16*u*v,-2,2,-1,1,4,3);T=facetValues(M,MPa,Run17,0,100,0,10,20,30,40,50,60,70,80,90,95,100);show(T);orbitCamera(15,375,25)"
+  },
+  {
+    "group": "Drafting",
+    "title": "Hinged link",
+    "source": "model();u=parameter(.5,-.9,.9);O=dot(0,0);A=dot(3,0);B=dot(3,.8);C=dot(0,.8);P=contourPath(O,to(A),to(B),to(C),close());K=dot(-1,0);F=localFrame(K,u);X=inFrame(P,F);Q=inFrame(A,F);G=localFrame(Q,u);Y=inFrame(P,G);show(X,Y,Q)"
+  },
+  {
+    "group": "Drafting",
+    "title": "Local coordinates",
+    "source": "model();u=parameter(.3,-1,1);O=dot(0,0);A=dot(4,0);B=dot(4,1);C=dot(0,1);P=contourPath(O,to(A),to(B),to(C),close());D=dimension(O,A,-.5,mm,.01);K=dot(2,2);F=localFrame(K,u,1.5);R=inFrame(P,F);Q=inFrame(D,F);J=inFrame(B,F);E=dot(6,7);L=leader(J,E,B);show(R,Q,J,L)"
+  },
+  {
+    "group": "Drafting",
+    "title": "Construction symbol",
+    "source": "model();A=artwork(M0 0 L1 0 C1 .55 .55 1 0 1 Z M.2 .2 Q.5 .4 .2 .6);P=dot(0,0);Q=dot(3,0);B=place(A,P,0,1,1);C=place(A,Q,pi/2,1.4,1.4);material(Accent,teal,3);use(C,Accent);show(B,C)"
+  },
+  {
+    "group": "Drafting",
+    "title": "Tiling",
+    "source": "model();O=dot(0,0);A=dot(.24,0);B=dot(0,.24);T=contourPath(O,to(A),to(B),close());G=lattice(1,0,.4,.8,3);R=tile(T,G,49);show(R)"
+  },
+  {
+    "group": "Topology",
+    "title": "Basis",
+    "source": "model();k=steps(2,1,4,6);F=plot(sin(x)+sin(2*x)+sin(3*x)+sin(4*x),-pi,pi);S=fourier(sin(x)+sin(2*x)+sin(3*x)+sin(4*x),k,256);E=dot(k,sqrt(pi*(4-k)));N=ordinate(E,k,y,3);show(F,S);panel(N)"
+  },
+  {
+    "group": "Topology",
+    "title": "Coordinate charts",
+    "source": "model();s=parameter(.5,-.9,.9);A=patch(u,v,(u^2+v^2)/2,-1,1,-1,1);B=patch(-v,u,(u^2+v^2)/2,-1,1,-1,1);P=uvPoint(A,s,.3);Q=uvPoint(B,.3,-s);F=frame(A,s,.3,.45);G=frame(B,.3,-s,.45);show(A,F,P);panel(B,G,Q)"
+  },
+  {
+    "group": "Topology",
+    "title": "Curvature",
+    "source": "model();G=graph((x^2+y^2)/2,-1,1);K=curvature(G,gaussian);show(K)"
+  },
+  {
+    "group": "Topology",
+    "title": "Cycles",
+    "source": "model();A=dot(-2,-2);B=dot(2,-2);C=dot(2,2);D=dot(-2,2);E=dot(-1,-1);F=dot(1,-1);G=dot(1,1);H=dot(-1,1);R=simplicialComplex(triangle(A,B,F),triangle(A,F,E),triangle(B,C,G),triangle(B,G,F),triangle(C,D,H),triangle(C,H,G),triangle(D,A,E),triangle(D,E,H));S=simplicialComplex(triangle(A,B,F),triangle(A,F,E),triangle(B,C,G),triangle(B,G,F),triangle(C,D,H),triangle(C,H,G),triangle(D,A,E),triangle(D,E,H),triangle(E,F,G),triangle(E,G,H));P=complexCycle(R,edge(E,F),edge(F,G),edge(G,H),edge(H,E));Q=complexCycle(S,edge(E,F),edge(F,G),edge(G,H),edge(H,E));material(M,gold,3);use(P,M);use(Q,M);show(R,P);panel(S,Q)"
+  },
+  {
+    "group": "Topology",
+    "title": "Disk",
+    "source": "model();D=curve(cos(t),sin(t),0,2*pi);A=hyperbolicArc(.999999,0,0,.999999);B=hyperbolicArc(-.999999,0,0,-.999999);C=hyperbolicArc(-.7071,.7071,.7071,-.7071);show(D,A,B,C)"
+  },
+  {
+    "group": "Topology",
+    "title": "Nested intervals",
+    "source": "model();k=steps(2,0,5,8);C=intervals(0,1,k,0,1/3,2/3,1);P=intervalMeasure(C);N=ordinate(P,k,y,3);show(C);panel(N)"
+  },
+  {
+    "group": "Topology",
+    "title": "Möbius strip",
+    "source": "model();A=dot(-2,-1);B=dot(2,-1);C=dot(2,1);D=dot(-2,1);L=segment(A,D);R=segment(B,C);U=segment(D,C);V=segment(A,B);W=segment(C,B);I=directionMarks(L);J1=directionMarks(R);J2=directionMarks(U);J3=directionMarks(V);J4=directionMarks(W);H=segment(D,C);K=segment(A,B);material(J,teal,2);material(M,gold,2);use(L,J);use(I,J);use(W,J);use(J4,J);T=patch((2+v*cos(u/2))*cos(u),(2+v*cos(u/2))*sin(u),v*sin(u/2),0,2*pi,-.7,.7,32,12);show(L,W,H,K,I,J4);panel(T)"
+  },
+  {
+    "group": "Topology",
+    "title": "Great circle",
+    "source": "model();box(-1,1,-1,1,-1,1,12);S=globe(1);P=geodesic(S,1,0,0,0,1,0);show(S,P);material(Glass,blue,1,.08,glass);use(S,Glass);orbitCamera(42,402,26)"
+  },
+  {
+    "group": "Topology",
+    "title": "Torus",
+    "source": "model();A=dot(-2,-1);B=dot(2,-1);C=dot(2,1);D=dot(-2,1);L=segment(A,D);R=segment(B,C);U=segment(D,C);V=segment(A,B);W=segment(C,B);I=directionMarks(L);J1=directionMarks(R);J2=directionMarks(U);J3=directionMarks(V);J4=directionMarks(W);H=segment(D,C);K=segment(A,B);material(J,teal,2);material(M,gold,2);use(L,J);use(I,J);use(U,M);use(V,M);use(R,J);use(J1,J);use(J2,M);use(J3,M);T=patch((2+.7*cos(v))*cos(u),(2+.7*cos(v))*sin(u),.7*sin(v),0,2*pi,0,2*pi,32,12);show(L,R,U,V,I,J1,J2,J3);panel(T)"
+  },
+  {
+    "group": "Topology",
+    "title": "Triangle complex",
+    "source": "model();S=globe(1);T=sphereTransport(pi/4*(2-(t-1+abs(t-1))+(t-2+abs(t-2))+(t-3+abs(t-3))),pi/4*(2*t-(t-1+abs(t-1))-(t-2+abs(t-2))+(t-3+abs(t-3))),0,4,0,.4,0,96);show(S,T);material(Glass,blue,1,.08,glass);use(S,Glass);orbitCamera(42,402,26)"
+  },
+  {
+    "group": "Chemistry",
+    "title": "Resonance",
+    "source": "molecule();O3(1,0);O2(0,.5);O1(-1,0);bond(O3,O2,2);bond(O2,O1);charge(O2,1);charge(O1,-1);pairs(O3,2);pairs(O2,1);pairs(O1,3)"
+  },
+  {
+    "group": "Chemistry",
+    "title": "Bridged ring",
+    "source": "molecule();ring(C1,C2,C3,C4,C5,C6);skeletal();bridge(C1,C4,C7)"
+  },
+  {
+    "group": "Chemistry",
+    "title": "Crystal structure",
+    "source": "model();A=dot(1,0,0);B=dot(.25,1,0);C=dot(0,0,1);U=unitCell(A,B,C);O=dot(0,0,0);R=dot(1,0,1);P=dot(.5,.5,.5);Q=dot(.5,.5,0);S=basisSites(U,O,R,P,Q);show(U,S);orbitCamera(28,388,22)"
+  },
+  {
+    "group": "Chemistry",
+    "title": "Molecular form",
+    "source": "molecule();O1(-1,0);O2(0,.5);O3(1,0);bond(O1,O2,2);bond(O2,O3);charge(O2,1);charge(O3,-1);pairs(O1,2);pairs(O2,1);pairs(O3,3)"
+  },
+  {
+    "group": "Chemistry",
+    "title": "Fused rings",
+    "source": "molecule();ring(C1,C2,C3,C4,C5,C6);skeletal();fuse(C1,C2,C7,C8,C9,C10)"
+  },
+  {
+    "group": "Chemistry",
+    "title": "Reaction",
+    "source": "model();t=parameter(.5,0,4);F=plot(1/3+2/3*exp(-1.5*x),0,4);G=plot(2/3-2/3*exp(-1.5*x),0,4);P=at(F,t);Q=at(G,t);show(F,G,P,Q);label(P,A);label(Q,B);handle(P)"
+  },
+  {
+    "group": "Chemistry",
+    "title": "Linked atomic views",
+    "source": "molecule();O(0,0);H1(-.8,-.6);H2(.8,-.6);bond(O,H1);bond(O,H2);hydrogens(O,0);pairs(O,2);depth(O,.3);views()"
+  },
+  {
+    "group": "Chemistry",
+    "title": "Stereochemistry",
+    "source": "molecule();C(0,0);F(1,1);Cl(-1,-1);Br(1,-1);H(-1,1);bond(C,F);bond(C,Cl);bond(C,Br);bond(C,H);wedge(C,F);dash(C,Br)"
+  },
+  {
+    "group": "Chemistry",
+    "title": "Lattice vacancy",
+    "source": "model();A=dot(1,0,0);B=dot(.25,1,0);C=dot(0,0,1);U=unitCell(A,B,C);O=dot(0,0,0);R=dot(1,0,1);P=dot(.5,.5,.5);Q=dot(.5,.5,0);S=basisSites(U,O,R,P,Q);V=vacancy(S,P);show(U,V);orbitCamera(28,388,22)"
+  }
+]

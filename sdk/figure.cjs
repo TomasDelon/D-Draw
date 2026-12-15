@@ -94,7 +94,7 @@ function familyRenderer(drawing,design,poster,previous,priorHandles,previousView
   case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom,previous);
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
   case 'schematic':return require('./schematic.cjs').renderer(spec,design,!!priorCues,priorStyle);
-  case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic,!!priorCues&&priorCues!=='markers',priorCues==='markers');
+  case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic,!!priorCues&&!['markers','stateColors'].includes(priorCues),priorCues==='markers',priorCues==='stateColors');
   case 'data':return require('./data-figure.cjs').dataRenderer(priorCues ? {...spec,details:true,legacy:true} : spec,colors,design);
   case 'panels':return panelsRenderer(spec,poster);
  }

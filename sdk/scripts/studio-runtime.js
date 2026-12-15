@@ -37,7 +37,7 @@ const dd=(()=>{
   const paint=__load('sdk/paint.cjs')(input,design.colors);
   if(paint){
    const result=render(paint.source,format,theme,authored?undefined:phase,legacyOutput,priorBranches,previousCanvas,previousView,old,priorCues,priorAxis);
-   return {...result,svg:paint.apply(result.svg,!!(old||priorCues&&priorCues!=='positions'&&priorCues!=='markers'))};
+   return {...result,svg:paint.apply(result.svg,!!(old||priorCues&&priorCues!=='positions'&&priorCues!=='markers'&&priorCues!=='stateColors'))};
   }
   if(family.compactCut(input)){
    const {cut,observations}=sectionAt(input,phase);
@@ -140,17 +140,18 @@ const dd=(()=>{
   if(options.compress&&format==='animated-svg'&&result.id==='model')result.svg=__load('sdk/compact-motion.cjs')(result.svg);
   const compressed=format==='interactive-svg'&&!__load('sdk/lab.cjs').parse(input)&&!family.section(input)&&!family.equation(input)&&!input.startsWith('gallery(')&&!input.startsWith('space()')&&!family.compactCut(input)&&options.compress!==false;
   const matches=svg=>artifact===svg||compressed&&matchesCompressed(artifact,svg);
-  async function formerAxis(){
-   if(!/\b(?:tangent|normal|secant)\s*\(/.test(input))return false;
-   const prior=f=>render(input,f,theme,undefined,false,false,false,false,false,false,true).svg;
+  async function formerPresentation(colors=false){
+   if(!colors&&!/\b(?:tangent|normal|secant)\s*\(/.test(input))return false;
+   const prior=f=>render(input,f,theme,undefined,false,false,false,false,false,colors?'stateColors':false,!colors).svg;
    const svg=prior(format);
    return await matches(svg)||format==='animated-svg'&&matches(__load('sdk/motion-preference.cjs')(svg,prior('static-svg')));
   }
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
      !(format==='animated-svg'&&await matches(preferred(input,format,theme,result.svg)))&&
-     !await formerAxis()&&
+     !await formerPresentation()&&
      !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'positions').svg))&&
+     !(typeof input==='string'&&/(?:graph)\s*\(/.test(input)&&await formerPresentation(true))&&
      !(typeof input==='string'&&/(?:graph|data|molecule)\s*\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'markers').svg))&&
      !(format==='static-svg'&&['graph','circuit','truss','molecule'].includes(result.id)&&await matches(render(input,format,theme,0,false,false,false,false,false,'notation').svg))&&
      !(typeof input==='string'&&/\b(?:math|graph|circuit|truss)\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'notation').svg))&&

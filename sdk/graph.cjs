@@ -258,7 +258,7 @@ function parseGraph(source) {
         const [id,text,role = 'primary',...extra] = args;
         checkId(id);
         if (extra.length || styled.has(id)) throw SyntaxError('Expected one node style per node');
-        styled.set(id,{label:readLabel(text,36),role:checkRole(role)});
+        styled.set(id,{label:readLabel(text,36),role:checkRole(role),...(args.length===3?{explicitRole:true}:{})});
         break;
       }
       default: throw SyntaxError('Unknown graph statement: ' + name);
@@ -524,11 +524,21 @@ function nearEdge(route,halfWidth,halfHeight,occupied,samples,width,height,onCon
   return best.slice(0,2);
 }
 
-function graphRenderer(spec, colors, design, classic=false, previous=false, oldMarkers=false) {
+function graphRenderer(spec, colors, design, classic=false, previous=false, oldMarkers=false, priorStateColors=false) {
+  const neutral = !priorStateColors && !classic && !previous && !oldMarkers &&
+    spec.nodes.some(n => n.initial || n.final);
+  const cursorInk = neutral ? colors.ink : colors.secondary;
   const separate=!oldMarkers&&!previous&&!classic;
   // A selected state already has a solid fill. Keep acceptance inside
   // its boundary and activity outside it, even with a monochrome palette.
   function activity(node,marker,color){
+    if(neutral && !node.w){
+      // A quiet disk marks execution without changing either state outline.
+      const [x,y]=node.at;
+      const r=node.selected?2.3:node.r-2;
+      const cy=node.selected?y+11:y;
+      return '<circle data-current-state="'+node.id+'" cx="'+x+'" cy="'+cy+'" r="'+r+'" fill="'+(node.selected?colors.paper:colors.ink)+'" fill-opacity="'+(node.selected?1:.18)+'"/>';
+    }
     if(separate&&node.selected&&!node.w){
       const [x,y]=node.at;
       return '<circle cx="'+x+'" cy="'+y+'" r="'+(node.r+4)+'" stroke="'+color+'" stroke-width="2.5" fill="none"/>';
@@ -663,7 +673,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
   });
   const nodeBodies = nodes.map(node => {
     const [x,y] = node.at;
-    const color = colors[node.role];
+    const color = neutral && !node.explicitRole ? colors.ink : colors[node.role];
     const fill = ' fill="'+(node.selected ? color : colors.paper)+'" stroke="'+color+'" stroke-width="'+(classic?2:1.5)*strokeScale+'"';
     const shape = node.w&&!classic&&!node.selected?'':node.w
       ? '<rect x="'+(x-node.w/2)+'" y="'+(y-node.h/2)+'" width="'+node.w+'" height="'+node.h+'" rx="7"'+fill+'/>'
@@ -817,7 +827,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
       let linked='';
       if (spec.table) {
         const {left,top,cell,row,traceTop,columns,tx,ix,stride,graphBottom}=observations.panel;
-        const mark=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+colors.secondary+'" fill-opacity=".2" stroke="'+colors.secondary+'"/>';
+        const mark=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+cursorInk+'" fill-opacity=".2" stroke="'+cursorInk+'"/>';
         if (i < word.length) linked+=mark(ix+i*26-11,graphBottom,22,28);
         const cx=tx+(i%columns)*stride,ty=traceTop+Math.floor(i/columns)*34;
         linked+=mark(cx-stride/2+5,ty-14,stride-10,28);

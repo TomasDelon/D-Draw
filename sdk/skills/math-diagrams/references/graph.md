@@ -167,3 +167,8 @@ List arrows in travel order. Without maps, commutes records an assertion marked 
 truth enumerates Boolean assignments for up to five variables. Use !, &, | and -> in decreasing binding order, with right-associative implication and parentheses. forall and exists evaluate one bound variable over a named nonempty universe of up to 32 elements. Each predicate is its named subset. The active row colors the true subexpressions. These commands do not quantify over arbitrary structures or prove theorems.
 
 For graphs, circuit diagrams and trusses, a shared SDK profile such as `{typography:{scale:1.1},vectors:{arrowhead:'filled',arrowSize:12}}` adjusts labels and arrows. Sizes range from 6 to 15. Use `'none'` to suppress tips. With default vector settings the compiler retains each family's original arrow style. A short physical vector caps its head length at 38% of the shaft plus tip length.
+
+Automata use the theme ink for state outlines. A double ring means
+acceptance. A soft interior disk marks the current state without changing
+the stroke. On an explicitly selected state a small inset dot marks
+activity. Use `node(A,"A",secondary)` only when the color carries meaning.
