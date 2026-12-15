@@ -4,7 +4,9 @@ Open the standalone HTML offline. Rotate a molecule with the pointer. The green 
 
 The four systems are a planar formic acid dimer, caffeine, trans-4-dimethylamino-4′-nitrostilbene and a lithium ion coordinated by 12-crown-4. The dimer is idealized. The other geometries use RDKit embedding and MMFF optimization. Four soft Li–O distance restraints bias the last geometry toward coordination. Dotted contacts indicate the intended hydrogen bonds and coordination. Aromatic connections are drawn with single rods. These are illustrative conformers.
 
-The electronic calculation uses closed-shell RHF/STO-3G in PySCF. For each of three axes, subtract the density matrix at −0.001 atomic units of field from that at +0.001 and halve the difference. Use the resulting three matrices to evaluate the first-order response at fixed nuclei. The display linearly combines those responses. The maximum arrow corresponds to 0.001 atomic units. Blue indicates higher electron number density than at zero field, amber lower. The point samples emphasize diffuse regions and use compressed intensity and smoothing. Compare signs and shapes within a drawing. Absolute brightness cannot be compared between molecules. This minimal basis limits polarizability accuracy. There is no molecular dynamics or independent excited-state calculation.
+The electronic calculation uses closed-shell RHF/STO-3G in PySCF. For each of three axes, subtract the density matrix at −0.001 atomic units of field from that at +0.001 and halve the difference. Use the resulting three matrices to evaluate the first-order response at fixed nuclei. The display linearly combines those responses. The maximum arrow corresponds to 0.001 atomic units. Blue indicates higher electron number density than at zero field, amber lower. The translucent boundaries represent changes of +0.000052 and −0.000052 electrons per cubic bohr. Both signs use the same threshold across all four drawings. Lighting conveys shape. A missing surface means the local response falls below the displayed threshold or is occluded.
+
+The response is sampled every 1/12 Å and stored with square-root quantization. During rotation, surface nets reconstruct the two boundaries from interpolated edge crossings. The renderer keeps the frontmost visible fragment of each sign per pixel and composites those two layers in depth order. Atoms and bonds occlude more distant surfaces. This approximation omits deeper layers of the same sign. Features below the grid spacing can be missed. This minimal basis limits polarizability accuracy. There is no molecular dynamics or independent excited-state calculation.
 
 Run from the D Draw root with Python 3.12, numpy 2.5.5, scipy 1.18.1, RDKit 2026.9.3 and PySCF 2.15.1. Node is needed to package the calculated data and the SDK Playwright environment for the browser checks.
 
@@ -16,4 +18,4 @@ node gallery/polarization/build.cjs
 node gallery/polarization/check.cjs
 ```
 
-The output is output/gallery/Polarization.html. The prototype uses Canvas for volumetric compositing and a MathJax SVG field label. No solver or external assets are needed at viewing time.
+The output is output/gallery/Polarization.html. The prototype uses Canvas for depth-buffered surface rendering and a MathJax SVG field label. No solver or external assets are needed at viewing time.

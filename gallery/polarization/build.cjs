@@ -7,38 +7,72 @@ function mount(card,data,encoded,index){
  const canvas=card.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false})
  const W=canvas.width,H=canvas.height,size=W*H
  const frame=ctx.createImageData(W,H),pix=frame.data,depth=new Float32Array(size)
- const grid=W/4,rows=H/4,N=grid*rows
- const gain=new Float32Array(N),loss=new Float32Array(N),tmp=new Float32Array(N)
- const opacity=Float32Array.from({length:1024},(_,i)=>1-Math.exp(-i*3.1/256))
- const edgeX=Float32Array.from({length:W},(_,x)=>Math.min(1,x/61,(W-1-x)/61))
- // Two separable passes give projected samples a soft, finite footprint.
- function smooth(src,r){
-  const W=grid,H=rows,size=N
-  const width=2*r+1
-  for(let y=0;y<size;y+=W){
-    let sum=0
-    for(let x=-r;x<W;x++){
-      if(x+r<W)sum+=src[y+x+r]
-      if(x>r)sum-=src[y+x-r-1]
-      if(x>=0)tmp[y+x]=sum/width
-    }
-  }
-  for(let x=0;x<W;x++){
-    let sum=0
-    for(let y=-r;y<H;y++){
-      if(y+r<H)sum+=tmp[(y+r)*W+x]
-      if(y>r)sum-=tmp[(y-r-1)*W+x]
-      if(y>=0)src[y*W+x]=Math.max(0,sum/width)
-    }
-  }
+ // One lattice for all field directions. Expand the sparse runs once.
+ const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))
+ const [nx,ny,nz,perAngstrom]=bytes,plane=nx*ny,count=plane*nz
+ const raw=new DataView(bytes.buffer),response=new Float32Array(count*3)
+ const level=.000052,active=[],cells=[],cellIds=new Int32Array(count),rho=new Float32Array(count)
+ const corners=[0,1,nx,nx+1,plane,plane+1,plane+nx,plane+nx+1]
+ for(let offset=4;offset<bytes.length;){
+   const start=raw.getUint32(offset,true),end=start+raw.getUint32(offset+4,true)
+   offset+=8
+   for(let i=start;i<end;i++){
+     active.push(i)
+     for(let j=0;j<3;j++){
+       const q=raw.getInt8(offset++)
+       response[3*i+j]=q*Math.abs(q)*.004/(127*127)
+     }
+     if(Math.hypot(response[3*i],response[3*i+1],response[3*i+2])>=level)
+       for(const delta of corners)cellIds[i-delta]=1
+   }
  }
- const points=new Int16Array(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)).buffer)
+ for(let i=0;i<count;i++)if(cellIds[i])cells.push(i)
+ const edges=[]
+ for(const bit of [1,2,4])for(let i=0;i<8;i++)if(!(i&bit))edges.push(i,i+bit)
+ const maskEdges=Array.from({length:256},(_,mask)=>{
+   const list=[]
+   for(let j=0;j<edges.length;j+=2){
+     const u=edges[j],v=edges[j+1]
+     if(((mask>>u)^(mask>>v))&1)list.push(u,v)
+   }
+   return list
+ })
+ const layers=[1,-1].map(()=>({depth:new Float32Array(size),shade:new Float32Array(size)}))
+ let nearest,shade
+ function blend(i,t,positive){
+    const p=4*i,alpha=(depth[i]===-Infinity?1:.48)*Math.min(.94,t)
+    pix[p]+=((positive?52:248)+36*t-pix[p])*alpha
+    pix[p+1]+=((positive?179:137)+48*t-pix[p+1])*alpha
+    pix[p+2]+=((positive?249:46)+42*t-pix[p+2])*alpha
+ }
+ // Each surface vertex holds projected position, camera depth and smooth lighting.
+ const vertex=new Float32Array(4*cells.length)
+ function triangle(A,B,C){
+   const ax=vertex[A],ay=vertex[A+1],bx=vertex[B],by=vertex[B+1],cx=vertex[C],cy=vertex[C+1]
+   const det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
+   if(Math.abs(det)<1e-8)return
+   const lx=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),rx=Math.min(W-1,Math.floor(Math.max(ax,bx,cx)))
+   const ly=Math.max(0,Math.ceil(Math.min(ay,by,cy))),ry=Math.min(H-1,Math.floor(Math.max(ay,by,cy)))
+   for(let y=ly;y<=ry;y++)for(let x=lx;x<=rx;x++){
+     const u=((by-cy)*(x-cx)+(cx-bx)*(y-cy))/det
+     const v=((cy-ay)*(x-cx)+(ax-cx)*(y-cy))/det,w=1-u-v
+     if(u< -1e-6||v< -1e-6||w< -1e-6)continue
+     const id=y*W+x,z=u*vertex[A+2]+v*vertex[B+2]+w*vertex[C+2]
+     if(z<=depth[id]||z<=nearest[id])continue
+     nearest[id]=z
+     shade[id]=u*vertex[A+3]+v*vertex[B+3]+w*vertex[C+3]
+   }
+ }
+ function quad(i,j,k){
+   const a=cellIds[i],b=cellIds[i-j],c=cellIds[i-j-k],d=cellIds[i-k]
+   triangle(a,b,c);triangle(a,c,d)
+ }
  const palette={O:[237,86,75],H:[225,235,244],C:[97,135,156],N:[83,134,247],Li:[183,115,238]}
  const radii={O:.306,H:.208,C:.323,N:.316,Li:.42}
  const base=[0,76,59,39,65][index],roll=[0,-.20,-.26,-.32,.17][index]
  let yaw=[0,.18,.36,-.25,-.28][index],pitch=[0,-.48,.46,-.44,-.68][index],zoom=1,field=.86
  function draw(){
-  depth.fill(-Infinity);gain.fill(0);loss.fill(0)
+  depth.fill(-Infinity)
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll)
   const a=cr*cy-sr*sp*sy,b=-sr*cp,c=cr*sy+sr*sp*cy
   const d=sr*cy+cr*sp*sy,e=cr*cp,f=sr*sy-cr*sp*cy
@@ -83,36 +117,70 @@ function mount(card,data,encoded,index){
     }
   }
   atoms.forEach((p,i)=>body(p,p,radii[data.names[i]],palette[data.names[i]]))
-  // The field points along screen X, so its body-frame components are the first camera row.
-  if(field)for(let i=0;i<points.length;i+=6){
-    const x=points[i],y=points[i+1],z=points[i+2]
-    const Z=base*(g*x+h*y+k*z)/3200,scale=unit*D/(D-Z)/3200
-    const X=Math.round(W/2+(a*x+b*y+c*z)*scale),Y=Math.round(H/2+(d*x+e*y+f*z)*scale)
-    if(X<4||Y<4||X>=W-4||Y>=H-4)continue
-    const value=field*(a*points[i+3]+b*points[i+4]+c*points[i+5])/32000
-    const channel=value>0?gain:loss,amount=Math.abs(value)*zoom
-    if(Z>depth[Y*W+X])channel[(Y>>2)*grid+(X>>2)]+=amount/16
+  for(let i=0;i<size;i++){
+    const p=i*4
+    if(depth[i]===-Infinity)pix[p]=pix[p+1]=pix[p+2]=16
+    pix[p+3]=255
   }
-  if(field)for(const cloud of [gain,loss]){smooth(cloud,1);smooth(cloud,1)}
-  for(let y=0;y<H;y++){
-    const edgeY=Math.min(1,y/61,(H-1-y)/61)
-    const row=(y-1.5)/4,j=Math.floor(row),v=row-j
-    for(let x=0;x<W;x++){
-      const i=y*W+x,p=i*4,solid=depth[i]!==-Infinity
-      if(!solid)pix[p]=pix[p+1]=pix[p+2]=16
-      pix[p+3]=255
-      if(!field||x<2||x>=W-2||y<2||y>=H-2)continue
-      const col=(x-1.5)/4,m=Math.floor(col),u=col-m,q=j*grid+m
-      const tl=(1-u)*(1-v),tr=u*(1-v),bl=(1-u)*v,br=u*v
-      const pos=tl*gain[q]+tr*gain[q+1]+bl*gain[q+grid]+br*gain[q+grid+1]
-      const neg=tl*loss[q]+tr*loss[q+1]+bl*loss[q+grid]+br*loss[q+grid+1]
-      const sum=pos+neg
-      if(sum<.002)continue
-      const t=pos/sum,alpha=Math.min(edgeX[x],edgeY)*(solid ? .26 : .87)*opacity[Math.min(1023,Math.round(sum*256))]
-      pix[p]+=(239-169*t-pix[p])*alpha
-      pix[p+1]+=(153+45*t-pix[p+1])*alpha
-      pix[p+2]+=(73+181*t-pix[p+2])*alpha
+  if(field){
+   for(const i of active)rho[i]=field*(a*response[3*i]+b*response[3*i+1]+c*response[3*i+2])
+   const val=new Float32Array(8)
+   // Surface nets. A signed level crossing gives one vertex in each incident cell.
+   for(const sign of [1,-1]){
+    const layer=layers[sign>0?0:1]
+    nearest=layer.depth
+    shade=layer.shade
+    nearest.fill(-Infinity)
+    let id=0
+    for(const i of cells){
+      let mask=0
+      for(let j=0;j<8;j++){
+        val[j]=sign*rho[i+corners[j]]-level
+        if(val[j]>0)mask|=1<<j
+      }
+      if(!mask||mask===255)continue
+      const list=maskEdges[mask]
+      let X=0,Y=0,Z=0
+      for(let j=0;j<list.length;j+=2){
+        const m=list[j],n=list[j+1],t=val[m]/(val[m]-val[n])
+        X+=(m&1)+((n-m)===1?t:0)
+        Y+=((m>>1)&1)+((n-m)===2?t:0)
+        Z+=(m>>2)+((n-m)===4?t:0)
+      }
+      const x=(i%nx-(nx-1)/2+2*X/list.length)/perAngstrom
+      const y=(Math.floor(i/nx)%ny-(ny-1)/2+2*Y/list.length)/perAngstrom
+      const z=(Math.floor(i/plane)-(nz-1)/2+2*Z/list.length)/perAngstrom
+      const cameraZ=base*(g*x+h*y+k*z),scale=unit*D/(D-cameraZ)
+      const dx=val[0]+val[2]+val[4]+val[6]-val[1]-val[3]-val[5]-val[7]
+      const dy=val[0]+val[1]+val[4]+val[5]-val[2]-val[3]-val[6]-val[7]
+      const dz=val[0]+val[1]+val[2]+val[3]-val[4]-val[5]-val[6]-val[7]
+      const len=Math.sqrt(dx*dx+dy*dy+dz*dz)||1
+      const normal=(g*dx+h*dy+k*dz)/len
+      const diffuse=Math.max(0,.71*normal-(.39*(a*dx+b*dy+c*dz)+.58*(d*dx+e*dy+f*dz))/len)
+      vertex[id]=W/2+(a*x+b*y+c*z)*scale
+      vertex[id+1]=H/2+(d*x+e*y+f*z)*scale
+      vertex[id+2]=cameraZ
+      vertex[id+3]=.17+.42*diffuse+.47*(1-Math.abs(normal))**2
+      cellIds[i]=id
+      id+=4
+      // Earlier cells in scan order already own the other three vertices.
+      if((mask^(mask>>1))&1)quad(i,nx,plane)
+      if((mask^(mask>>2))&1)quad(i,1,plane)
+      if((mask^(mask>>4))&1)quad(i,1,nx)
     }
+   }
+   const [gain,loss]=layers
+   for(let i=0;i<size;i++){
+     const plus=gain.depth[i],minus=loss.depth[i]
+     if(plus===-Infinity&&minus===-Infinity)continue
+     if(plus>minus){
+       if(minus!==-Infinity)blend(i,loss.shade[i],false)
+       blend(i,gain.shade[i],true)
+     }else{
+       if(plus!==-Infinity)blend(i,gain.shade[i],true)
+       blend(i,loss.shade[i],false)
+     }
+   }
   }
   ctx.putImageData(frame,0,0)
  }
@@ -150,7 +218,7 @@ function mount(card,data,encoded,index){
 const m=renderMath('\\vec E')
 const glyph=m.svg.slice(m.svg.indexOf('>')+1,-6)
 const cards=names.map((name,j)=>{
- const i=j+1,data=fs.readFileSync(out+'fields/'+i+'.json','utf8'),cloud=fs.readFileSync(out+'fields/'+i+'.bin').toString('base64')
+ const i=j+1,data=fs.readFileSync(out+'fields/'+i+'.json','utf8'),cloud=fs.readFileSync(out+'fields/'+i+'.grid').toString('base64')
  return `<section aria-label="${name}"><span>${i}</span><canvas width="840" height="620" aria-label="${name}"></canvas>
  <svg class="field" viewBox="0 0 200 39" role="slider" aria-label="Electric field" aria-valuemin="-1" aria-valuemax="1" tabindex="0">
  <path stroke="#74cbb5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="18" r="2.5" fill="#74cbb5"/></svg>

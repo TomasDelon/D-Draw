@@ -17,21 +17,32 @@ const {pathToFileURL}=require('node:url')
     async function read(v){
       await page.mouse.click(x+v*box.width*.38,y)
       await tick()
-      return canvas.evaluate(el=>{
+      return canvas.evaluate((el,v)=>{
         const {data}=el.getContext('2d').getImageData(0,0,el.width,el.height)
-        let blue=0,amber=0,hash=0
+        if(v===0)el.baseline=data
+        let blue=0,amber=0,hash=0,coverage=0,edges=0
+        // Count sharp cloud boundaries on the background independently of atom edges.
         for(let i=0;i<data.length;i+=4){
+          if(el.baseline[i]===16&&el.baseline[i+1]===16&&el.baseline[i+2]===16){
+            if(data[i+1]>30)coverage++
+            if(i>=4&&el.baseline[i-3]===16&&Math.abs(data[i+1]-data[i-3])>35)edges++
+          }
           const d=data[i+2]-data[i]
           blue+=Math.max(0,d);amber+=Math.max(0,-d)
           hash=(hash*31+data[i])|0
         }
-        return {blue,amber,hash}
-      })
+        return {blue,amber,hash,coverage,edges}
+      },v)
     }
     const zero=await read(0),plus=await read(1),minus=await read(-1)
     assert.ok(plus.blue>zero.blue&&plus.amber>zero.amber)
     assert.ok(minus.blue>zero.blue&&minus.amber>zero.amber)
     assert.notEqual(plus.hash,minus.hash)
+    assert.equal(zero.coverage,0)
+    for(const result of [plus,minus]){
+      assert.ok(result.coverage>3000,'missing density surfaces')
+      assert.ok(result.edges>150,'indistinct surface boundaries')
+    }
     assert.deepEqual(await read(0),zero)
     const area=await canvas.boundingBox(),cx=area.x+area.width/2,cy=area.y+area.height/2
     await page.mouse.move(cx,cy);await page.mouse.down()
