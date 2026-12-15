@@ -109,6 +109,7 @@ function augment(spec,matching,start,end){
 }
 module.exports=function execute(spec){
  const {algorithm,args}=spec.query
+ if(algorithm==='stack'||algorithm==='tape')return require('./graph-memory.cjs').execute(spec)
  if(algorithm==='nfa')return machine(spec,args[0])
  if(algorithm==='flow'||algorithm==='matching')return augment(spec,algorithm==='matching',...args)
  const vertices=[],edges=[],steps=[],seen=new Set()

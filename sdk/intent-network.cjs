@@ -4,13 +4,22 @@ function objects(source,spec){
  const out=[];
  const generator=spec.pattern!==undefined?'regex':spec.generator?.name
  const sites=spec.kind==='graph'?spec.nodes:spec.sites;
- for(const site of sites) out.push({id:site.id,role:spec.kind==='graph'?'node':'site',kind:spec.kind==='graph'?'node':'site',parents:[],...site,...(generator?{generated:true,parents:[generator]}:{})});
+ if(!spec.proof)for(const site of sites) out.push({id:site.id,role:spec.kind==='graph'?'node':'site',kind:spec.kind==='graph'?'node':'site',parents:[],...site,...(generator?{generated:true,parents:[generator]}:{})});
  const counts={};
  for(const part of parts){
   const edge=/^(?:(\w+)\s*:\s*)?(\w+)\s*(->|--)\s*(\w+)\s*(?:\((.*)\))?$/.exec(part.text);
-  const call=/^(\w+)\((.*)\)$/.exec(part.text);
+  const call=/^(\w+)\s*\((.*)\)$/.exec(part.text);
   if(edge){const id=edge[1]||spec.edges.find(e=>e.from===edge[2]&&e.to===edge[4]&& !out.some(o=>o.id===e.id))?.id; if(id)out.push({id,role:'edge',kind:'edge',parents:[edge[2],edge[4]],part,open:part.text.indexOf('(')});}
-  else if(call&&spec.kind==='graph'&&call[1]===generator){
+  else if(call&&spec.proof&&['premise','infer'].includes(call[1])){
+   const id=call[2].split(',')[0].trim()
+   out.push({id,kind:call[1],role:'statement',parents:spec.proof.find(row=>row.id===id).parents,part,open:part.text.indexOf('(')})
+  }else if(call&&spec.kind==='graph'&&['map','members','difference','union','overlap','commutes'].includes(call[1])){
+   const id=call[1]==='commutes'?'commutes':call[1]+':'+call[2].split(',')[0].trim()
+   out.push({id,kind:call[1],role:'definition',parents:[],part,open:part.text.indexOf('(')})
+  }else if(call&&spec.kind==='graph'&&['rule','stack','tape'].includes(call[1])){
+   const id=call[1]==='rule'?'rule:'+call[2].split(',')[0].trim():call[1]
+   out.push({id,kind:call[1],role:'definition',parents:[],part,open:part.text.indexOf('(')})
+  }else if(call&&spec.kind==='graph'&&call[1]===generator){
    out.push({id:generator,kind:generator,role:generator==='regex'?'pattern':'generator',parents:[],part,open:part.text.indexOf('(')})
   }else if(call&&spec.kind==='graph'&&call[1]==='pin'){
    const [id]=call[2].split(',')
@@ -43,8 +52,8 @@ function renameVertex(input,from,to){
   const edge=/^(\s*(?:\w+\s*:\s*)?)(\w+)(\s*(?:->|--)\s*)(\w+)/
   if(edge.test(part))return part.replace(edge,(_,start,a,arrow,b)=>start+id(a)+arrow+id(b))
   const command=/^\s*(\w+)\s*\(/.exec(part)?.[1]
-  if(command==='node')return part.replace(/^(\s*node\s*\(\s*)(\w+)/,(_,prefix,value)=>prefix+id(value))
-  if(!['layer','hyper','arrange','selected','initial','final','bfs','dfs','shortest','flow'].includes(command))return part
+  if(command==='node'||command==='members')return part.replace(/^(\s*(?:node|members)\s*\(\s*)(\w+)/,(_,prefix,value)=>prefix+id(value))
+  if(!['layer','hyper','difference','union','overlap','arrange','selected','initial','final','bfs','dfs','shortest','flow'].includes(command))return part
   return part.replace(/([(,]\s*)(\w+)/g,(_,prefix,value)=>prefix+id(value))
  })
 }

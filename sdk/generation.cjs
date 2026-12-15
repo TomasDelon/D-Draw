@@ -65,7 +65,7 @@ function generateDiagram(input,options={}){
 }
 // Playback seconds describe presentation. Simulation time belongs to the sampled model.
 function animationMeaning(spec){
- if(spec.kind==='graph'&&spec.walk)return 'execution';
+ if(spec.kind==='graph'&&spec.walk)return ['proof','parse','expand'].includes(spec.walk.algorithm)?'derivation':'execution';
  if(spec.kind==='schematic')return 'selection';
  if(spec.kind==='lab'&&spec.name==='pendulum')return 'simulation';
  if(spec.kind==='lab'&&spec.name==='proof')return 'derivation';

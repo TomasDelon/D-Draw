@@ -110,6 +110,54 @@ function parseGraph(source) {
         if (known.size > 64) throw RangeError('Graph supports at most 64 nodes');
         spec.layers.push(args);
         break;
+      case 'truth': case 'forall': case 'exists':
+        if(spec.generator||args.length!==(name==='truth'?1:2))throw SyntaxError('Use truth("P & Q") or forall(U,"P -> Q")')
+        spec.generator={name,args:[readLabel(args.at(-1),96),name==='truth'?null:checkId(args[0])]}
+        break
+      case 'members': case 'difference': case 'overlap': case 'union':
+        if(!args.length||name!=='members'&&args.length!==3)throw SyntaxError('Use members(A,x,y) or a binary set operation')
+        ;(spec.setDefs??=[]).push([name,...args.map(checkId)])
+        break
+      case 'incidence':
+        if(spec.generator||args.length)throw SyntaxError('Use incidence() after named sets')
+        spec.generator={name,args}
+        break
+      case 'map':
+        if(!args.length)throw SyntaxError('Use map(edge,image1,image2)')
+        ;(spec.maps??=[]).push(args.map(checkId))
+        break
+      case 'commutes':
+        if(spec.parallel||args.length!==2)throw SyntaxError('Compare two directed paths')
+        spec.parallel=args.map(a=>readLabel(a,128).trim().split(/\s+/).map(checkId))
+        break
+      case 'premise': case 'infer': {
+        if(spec.generator&&spec.generator.name!=='proof')throw SyntaxError('Use one graph generator')
+        const [id,formula,rule,...parents]=args
+        if(name==='premise'?args.length!==2:!parents.length||new Set(parents).size!==parents.length)
+          throw SyntaxError('Use premise(A,"P") or infer(C,"Q","rule",A,B)')
+        spec.generator={name:'proof',args:[]}
+        const row={id:checkId(id),label:readLabel(formula,36),parents:parents.map(checkId)}
+        if(rule)row.rule=readLabel(rule,16)
+        if(!row.label||rule&&!row.rule)throw SyntaxError('Use nonempty formulas and rule labels')
+        ;(spec.proof??=[]).push(row)
+        break
+      }
+      case 'expand':
+        if(spec.generator||args.length!==1)throw SyntaxError('Use expand(depth)')
+        spec.generator={name,args:[Number(args[0])]}
+        break
+      case 'rule': {
+        const [lhs,...rhs]=args
+        if(!/^[A-Z]$/.test(lhs)||!rhs.length)throw SyntaxError('Use rule(E,"E+E","x")')
+        const alternatives=rhs.map(s=>readLabel(s,8))
+        if(alternatives.some(s=>!/^[-a-zA-Z0-9+*()=<>/]+$/.test(s)))throw SyntaxError('Use nonempty rule alternatives without spaces')
+        ;(spec.rules??=[]).push([lhs,alternatives])
+        break
+      }
+      case 'parse':
+        if(spec.generator||args.length<1||args.length>2)throw SyntaxError('Use parse("word",choice)')
+        spec.generator={name,args:[readLabel(args[0],20),Number(args[1]??1)]}
+        break
       case 'factor': case 'residues': case 'permutations': case 'partitions': case 'necklaces': case 'bracelets':
         if(spec.generator)throw SyntaxError('Use one finite collection')
         spec.generator={name,args}
@@ -170,6 +218,16 @@ function parseGraph(source) {
         spec.alphabet=[...readLabel(args[0],32)]
         if(!spec.alphabet.length||new Set(spec.alphabet).size!==spec.alphabet.length||spec.alphabet.includes('ε'))throw TypeError('Use unique alphabet symbols excluding ε')
         break
+      case 'stack': case 'tape': {
+        const size=name==='stack'?2:1
+        if(spec.query||args.length<size||args.length>size+1)throw SyntaxError('Use stack("word","Z",limit) or tape("word",limit)')
+        const word=readLabel(args[0],64),bottom=size===2?readLabel(args[1],1):''
+        if(!/^[A-Za-z0-9_]*$/.test(word)||size===2&&!/^[A-Za-z0-9_]$/.test(bottom))throw SyntaxError('Use letters, digits or underscore')
+        const limit=Number(args[size]??64)
+        if(!Number.isInteger(limit)||limit<1||limit>96)throw RangeError('Use a step limit of 1 through 96')
+        spec.query={algorithm:name,args:[word,bottom,limit]}
+        break
+      }
       case 'nfa': case 'bfs': case 'dfs': case 'matching': case 'flow': case 'spanning':
         if(name==='matching'&&args.length===1&&args[0]==='paths'){spec.augmenting=true;args.pop()}
         if(spec.query||args.length!==({nfa:1,bfs:1,dfs:1,matching:0,flow:2,spanning:0})[name])throw SyntaxError('Check arguments for '+name+' and use one execution')
@@ -207,24 +265,35 @@ function parseGraph(source) {
     }
   }
 
+  if(spec.maps&&!spec.parallel)throw TypeError('Use map with commutes')
+  if(spec.setDefs&&!spec.parallel&&!['incidence','forall','exists'].includes(spec.generator?.name))throw TypeError('Use sets with incidence, quantification or commutes')
+  if(spec.setDefs||spec.parallel||spec.generator?.name==='incidence')spec.sets=require('./graph-finite.cjs').evaluate(spec.setDefs||[])
+  if(spec.rules&&!['parse','expand'].includes(spec.generator?.name))throw SyntaxError('Use parse or expand with rules')
   if(spec.operation&&(spec.generator?.name!=='residues'||spec.query))
     throw TypeError('Use operation on residues without execution')
   if(spec.generator){
     if(known.size||spec.edges.length||spec.pattern!==undefined||spec.hyperedges||spec.hasse)
       throw TypeError('Generated graphs define their own vertices and edges')
     const {name,args}=spec.generator
-    const g=require('./discrete.cjs')(name,args,readLabel)
-    spec.collection=g.collection
+    const g=['truth','forall','exists'].includes(name)?require('./graph-logic.cjs').build(name,args,spec.sets||{})
+      :name==='incidence'?require('./graph-finite.cjs').incidence(spec.sets)
+      :name==='proof'?require('./graph-grammar.cjs').proof(spec.proof)
+      :['parse','expand'].includes(name)?require('./graph-grammar.cjs')[name](spec.rules||[],...args)
+      :require('./discrete.cjs')(name,args,readLabel)
+    if(g.walk){
+      if(spec.query||styled.size)throw TypeError('Generated derivations define their own labels and trace')
+      spec.walk=g.walk
+    }else spec.collection=g.collection
     if(spec.operation)require('./discrete.cjs').modular(spec.collection,spec.operation)
     spec.layers=g.layers
     spec.edges=g.edges
     spec.layout=g.layout
-    for(const {id,label,selected:active} of g.nodes){
+    for(const {id,label,span,role:generatedRole,selected:active} of g.nodes){
       known.add(id)
       if(active)selected.add(id)
       if(!styled.has(id)){
         const role=spec.operation?(id==='r0'?'muted':g.collection.units.some(([a])=>'r'+a===id)?'secondary':'warning'):'primary'
-        styled.set(id,{label,role})
+        styled.set(id,{label,role:generatedRole||role,...span?{span}:{}})
       }
     }
   }
@@ -290,6 +359,10 @@ function parseGraph(source) {
       parents.add(edge.to);
     }
     if (spec.layers[0].length !== 1 || parents.size !== known.size-1) throw RangeError('Tree requires one root and one parent per other node');
+  }
+  if(spec.parallel){
+    if(spec.generator||spec.query||spec.hasse||spec.hyperedges)throw TypeError('Use commutes on an explicit directed graph')
+    spec.comparison=require('./graph-finite.cjs').compare(spec)
   }
   if (spec.table && (!spec.query || spec.query.word === undefined)) throw SyntaxError('table() requires run("word")');
   if(spec.alphabet&&spec.query?.word===undefined&&spec.query?.algorithm!=='nfa')throw TypeError('Use alphabet with run or nfa')
@@ -455,12 +528,13 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
   const scale=design?.typography.scale??1, strokeScale=design?.geometry.strokeScale??1;
   const font=design?.fonts.text??'system-ui, sans-serif';
   const mono=font.includes('monospace');
+  const advance=(s,size)=>measure(s,size,mono)+(spec.proof||spec.comparison||spec.walk?.algorithm==='logic'?(s.match(/[∨∧→↔¬∀∃⊢⊥⊤∘≠]/g)||[]).length*size*.5:0)
   const boxWidth=label=>classic?Math.min(148,Math.max(58,label.length*8+16)):
-    Math.max(50,Math.ceil(measure(label,16*scale,mono))+18);
+    Math.max(50,Math.ceil(advance(label,16*scale))+18);
   // Increase the drawing area when fixed-size nodes would consume the route.
   const longest = Math.max(...spec.layers.map(layer => layer.length));
   const across = spec.layout === 'right';
-  const columns = spec.generator?.name==='factor'?spec.collection.primes.length:across ? spec.layers.length : longest;
+  const columns = spec.generator?.name==='factor'?spec.collection.primes.length:spec.rules?spec.nodes.filter(n=>!spec.edges.some(e=>e.from===n.id)).length:across ? spec.layers.length : longest;
   const rows = across ? longest : spec.layers.length;
   const span = Math.max(44,...spec.nodes.map(n => n.label.length > 3 ? boxWidth(n.label) : 44));
   const count = spec.nodes.length;
@@ -468,7 +542,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
     ? Math.ceil((span+24)/Math.sin(Math.PI/count)+110) : 0;
   const width = spec.operation?Math.max(300,circleSize):Math.max(520,circleSize,Math.max(174,span+24)+(columns-1)*(span+24));
   const cell=32*scale,extra=spec.operation?(count+2)*cell:0
-  const height = Math.max(300,extra,circleSize,(across ? 122 : 98)+(rows-1)*68);
+  const height = Math.max(spec.walk?.algorithm==='logic'?180:300,extra,circleSize,(across ? 122 : 98)+(rows-1)*68);
   const inset=Math.max(0,(span+24-174)/2);
   if(spec.fixed&&!['up','down','right'].includes(spec.layout))throw TypeError('arrange needs a layered layout')
   const arrangement=spec.fixed&&require('./graph-order.cjs')(spec)
@@ -489,7 +563,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
   const nodes = spec.nodes.map(node => {
     const at = positions.get(node.id);
     const length = [...node.label].length;
-    const box = spec.layout !== 'compact' && length > 3 && !node.final;
+    const box = !!spec.proof || spec.layout !== 'compact' && length > 3 && !node.final;
     return {...node,at,r:22,w:box ? boxWidth(node.label) : 0,h:classic?30:Math.ceil(16*scale+6)};
   });
   const byId = new Map(nodes.map(node => [node.id,node]));
@@ -558,6 +632,9 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
 
   const text = (value,at,size,color,extra = '') => '<text x="'+point([at[0]])+'" y="'+point([at[1]+size*.32])+
     '" text-anchor="middle" fill="'+color+'" font-size="'+size+'" '+extra+'>'+escape(value)+'</text>';
+  const notation=(value,at,size,color,extra='')=>(spec.proof||spec.comparison||spec.walk?.algorithm==='logic')&&/[∨∧→↔¬∀∃⊢⊥⊤∘≠]/.test(value)
+    ?require('./graph-grammar.cjs').formula(value,at,size,color,extra,text,escape,s=>advance(s,size))
+    :text(value,at,size,color,extra)
   const tip=(end,tangent,color)=>{
     if(classic)return arrow(end,tangent,color);
     const along=unit(tangent),cross=normal(along),base=add(end,along,-7);
@@ -593,7 +670,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
     const fit = [...node.label].length*size*.61 > maxLength;
     const state = (node.initial ? ', initial' : '')+(node.final ? ', accepting' : '');
     return '<g id="'+spec.id+'-node-'+node.id+'" aria-label="'+escape(node.label)+state+'">'+start+shape+ring+
-      text(node.label,node.at,size,node.selected?colors.paper:!classic&&node.w?color:colors.ink,classic&&fit?'textLength="'+maxLength+'" lengthAdjust="spacingAndGlyphs"':!classic&&/^[A-Za-z]$/.test(node.label)?'font-style="italic"':'')+'</g>';
+      notation(node.label,node.at,size,node.selected?colors.paper:!classic&&node.w?color:colors.ink,classic&&fit?'textLength="'+maxLength+'" lengthAdjust="spacingAndGlyphs"':!classic&&/^[A-Za-z]$/.test(node.label)?'font-style="italic"':'')+'</g>';
   });
   const occupied = nodes.map(bounds);
   const edgeSamples = geometry.flatMap(route => Array.from({length:25},(_,i) => [...route.at(i/24),1.5,1.5]));
@@ -614,10 +691,10 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
     const p = geometry[i].labelAt;
     const size = (classic?14:15)*scale;
     if(!classic){
-      const half=measure(edge.label,size,mono)/2;
+      const half=advance(edge.label,size)/2;
       const at=fixed.get(i)??nearEdge(geometry[i],half+(spec.walk?2:0),size*.43,occupied,edgeSamples,width,height,
         ()=>layoutWarnings.push({edge:edge.id,reason:'no clear label position'}));
-      return text(edge.label,at,size,colors[edge.role],'id="'+spec.id+'-label-'+escape(edge.id)+'"');
+      return notation(edge.label,at,size,colors[edge.role],'id="'+spec.id+'-label-'+escape(edge.id)+'"');
     }
     const pad = Math.min(175,[...edge.label].length*size*.32+4);
     const at = labelPosition(p,pad,occupied,edgeSamples,width,height);
@@ -626,12 +703,24 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
       '" stroke-width="4" stroke-linejoin="round"');
     return halo+text(edge.label,at,size,colors[edge.role],'id="'+spec.id+'-label-'+escape(edge.id)+'"'+fit);
   });
+  if(spec.comparison){
+    const status=spec.comparison.status
+    const symbol={verified:'=',refuted:'≠',asserted:'?'}[status]
+    const y=height-15
+    const composite=side=>side.path.slice().reverse().join('∘')
+    const equation=composite(spec.comparison.left)+' '+symbol+' '+composite(spec.comparison.right)
+    const size=Math.min(19*scale,(width-24)/advance(equation,1))
+    if(size<12)throw RangeError('Shorten the arrow IDs to fit the comparison')
+    edgeLabels.push(notation(equation,[width/2,y],size,status==='verified'?colors.secondary:status==='refuted'?colors.warning:colors.muted,'data-commutes="'+status+'"'))
+  }
   const annotationBodies = (spec.annotations ?? []).map((a,i) => text(a.label,[width/2,a.where === 'top' ? 16+i*20 : height-16-i*20],15*scale,colors[a.role], 'id="'+spec.id+'-annotation-'+i+'"'));
   const panelMarks=spec.operation?require('./discrete.cjs').panel(spec.collection,width+cell,height,cell,text,colors):''
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(width+extra)+' '+height+'" role="img"><title>'+
     escape(spec.title)+'</title><g font-family="'+escape(font)+'">'+edgeBodies.join('')+nodeBodies.join('')+
     edgeLabels.join('')+annotationBodies.join('')+panelMarks+'</g></svg>';
   const observations = {nodes:nodes.map(({r,w,h,...node}) => node),edges:spec.edges,...spec.collection?{collection:spec.collection}:{},...spec.hyperedges?{hyperedges:spec.hyperedges}:{}};
+  if(spec.sets)observations.sets=spec.sets
+  if(spec.comparison)observations.comparison=spec.comparison
   if(arrangement)observations.crossings={before:arrangement.before,after:arrangement.after};
   if(layoutWarnings.length)observations.layoutWarnings=layoutWarnings;
   if (spec.annotations) observations.annotations = spec.annotations;
@@ -677,8 +766,14 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
       observations.panel={left,top,cell,row,traceTop,columns,tx,ix,stride,graphBottom};
     }
     if(walk.steps){
-      const panel=spec.subsetView&&require('./regular-language.cjs').panel(walk,spec.subsetView==='minimize',framed,width,height,colors,text,scale)
-      if(panel)framed=panel.framed
+      let panel=['parse','expand'].includes(walk.algorithm)?require('./graph-grammar.cjs').panel(walk,framed,width,height,colors,text,scale)
+       :['stack','tape'].includes(walk.algorithm)?require('./graph-memory.cjs').panel(walk,framed,width,height,colors,text,scale):spec.subsetView&&require('./regular-language.cjs').panel(walk,spec.subsetView==='minimize',framed,width,height,colors,text,scale)
+      if(walk.algorithm==='logic'){
+        panel=require('./graph-logic.cjs').panel(walk,width,height,colors,notation,scale)
+        framed=framed.replace('viewBox="0 0 '+width+' '+height+'"','viewBox="0 0 '+width+' '+panel.height+'"')
+          .replace('<rect width="'+width+'" height="'+height+'"','<rect width="'+width+'" height="'+panel.height+'"')
+          .replace('</svg>',()=>panel.body+'</svg>')
+      }else if(panel)framed=panel.framed
       const ids=new Map(spec.edges.map((e,i)=>[e.id,i]))
       const frames=walk.steps.map(({states,edges},i)=>{
         const color=i===walk.steps.length-1&&walk.accepted===false?colors.warning:colors.secondary
@@ -697,7 +792,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
       function render(format,phase=format==='static-svg'?1:0){
         const step=Math.min(frames.length-1,Math.floor(phase*frames.length))
         const {states:activeStates,edges:activeEdges}=walk.steps[step]
-        return {svg:require('./steps.cjs')(framed,frames,format,step),observations:structuredClone({...observations,step,walk,activeStates,activeEdges,...panel?{subset:panel.active[step],classIndex:walk.classes[panel.active[step]]}:{}}),id:spec.id,title:spec.title}
+        return {svg:require('./steps.cjs')(framed,frames,format,step),observations:structuredClone({...observations,step,walk,activeStates,activeEdges,...panel?.active?{subset:panel.active[step],classIndex:walk.classes[panel.active[step]]}:{}}),id:spec.id,title:spec.title}
       }
       return {moving:frames.length>1,seconds:.8*frames.length,render,sample:t=>render('static-svg',t)}
     }

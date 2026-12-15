@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 89 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 161 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 96 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 154 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -227,8 +227,8 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-135** Illustrate determinization. Relate each subset state to the original graph.
 - [x] **DD-136** Show minimization. Check language equivalence on bounded words and distinguishable pairs.
 - [x] **DD-137** Connect regular expressions to machines. Compare matching examples with accepted words.
-- [ ] **DD-138** Visualize grammars and parsing. Link derivations, parse trees and token spans including ambiguity.
-- [ ] **DD-139** Model stack and tape machines. Show push, pop, head position and bounded nontermination.
+- [x] **DD-138** Visualize grammars and parsing. Link derivations, parse trees and token spans including ambiguity.
+- [x] **DD-139** Model stack and tape machines. Show push, pop, head position and bounded nontermination.
 - [x] **DD-140** Link transition tables and diagrams. Editing one transition updates both forms and the execution trace.
 
 ## 141 · Algebra, number theory, logic and foundations (P2)
@@ -238,11 +238,11 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-143** Visualize groups and actions. Verify identity, inverse, orbit and stabilizer counts for a finite action.
 - [x] **DD-144** Show rings and finite fields. Distinguish units and zero divisors with checked operation tables.
 - [ ] **DD-145** Draw algebraic curves. Preserve singularities and real branches through parameter edits.
-- [ ] **DD-146** Support category diagrams. Check composable arrows and distinguish asserted from verified commutativity.
-- [ ] **DD-147** Represent sets and relations. Verify membership in set differences and overlapping regions.
-- [ ] **DD-148** Illustrate propositional and predicate logic. Link a formula to evaluated rows under explicit interpretations.
-- [ ] **DD-149** Show proof structure. Bind premises, rule labels and conclusions without embedding named theorems.
-- [ ] **DD-150** Represent recursion and computability. Bound expansion and distinguish truncation from termination.
+- [x] **DD-146** Support category diagrams. Check composable arrows and distinguish asserted from verified commutativity.
+- [x] **DD-147** Represent sets and relations. Verify membership in set differences and overlapping regions.
+- [x] **DD-148** Illustrate propositional and predicate logic. Link a formula to evaluated rows under explicit interpretations.
+- [x] **DD-149** Show proof structure. Bind premises, rule labels and conclusions without embedding named theorems.
+- [x] **DD-150** Represent recursion and computability. Bound expansion and distinguish truncation from termination.
 
 ## 151 · Topology, manifolds and advanced mathematics (P2)
 

@@ -125,3 +125,43 @@ graph();bracelets("abcd")
 factor accepts integers from 2 through 1000000. Prime leaves are filled. residues accepts a modulus from 2 through 64 and marks the classes of up to 128 signed representatives. operation(add) or operation(multiply) adds a table through modulus 12. The secondary color marks units and the warning color marks nonzero zero divisors. Sample observations.collection for each inverse or zero-product witness. This arithmetic is modulo n. Only prime moduli produce fields.
 
 partitions lists positive summands in descending order. permutations lists distinct arrangements. necklaces identifies rotations, and bracelets also identifies reversals. Use up to eight ASCII letters or digits and at most 64 distinct results. Sampling exposes collection.items and, for words, the action permutations, the orbit of each representative and indices of transformations fixing it. Edit the generating statement by name to recompute the collection.
+
+## State and memory
+
+```text
+graph();layer(P);layer(Q);layer(F);initial(P);final(F);a:P->P("a,Z→AZ");b:P->P("a,A→AA");c:P->Q("b,A→ε");d:Q->Q("b,A→ε");e:Q->F("ε,Z→ε");stack("aabb","Z")
+graph();layer(S);layer(F);initial(S);final(F);x:S->S("1→1,R");y:S->F("_→1,S");tape("11")
+```
+
+stack takes a word and an initial stack symbol. The first row shows the input and the second shows the stack with its top on the left. A transition reads one input symbol and replaces the top with up to four symbols. ε reads nothing or pops the top. Silent moves must be unambiguous. Acceptance requires a final state and fully consumed input.
+
+tape starts at cell zero. A transition reads and writes one symbol, then moves left, right or stays in place. Underscore represents blank. The tape extends in both directions. A final state halts immediately.
+
+Use ASCII letters, digits or underscore. Both commands take an optional final step budget from 1 to 96 with default 64. Sample walk.steps and walk.stop. A check means accepted, a cross means rejected, a circular arrow means a repeated configuration and dots mean budget exhausted. Only rejection and acceptance yield Boolean verdicts. The visible memory window scrolls. A history contains the entire memory.
+
+## Derivations
+
+```text
+graph();rule(E,"E+E","x");parse("x+x+x",1)
+graph();rule(S,"AB");rule(A,"x");rule(B,"SB");expand(3)
+graph();premise(A,"P");premise(B,"P→Q");infer(C,"Q","→E",A,B);infer(D,"Q∨R","∨I",C)
+```
+
+The first nonterminal starts the grammar. Use one uppercase ASCII letter per variable. List nonempty alternatives of at most eight symbols. parse accepts up to 20 tokens and an optional one-based tree number. The second tree for x+x+x groups the first two terms. Each step underlines the half-open token span of the next leftmost rewrite. Sample walk.count, walk.steps and node spans. Unit cycles, missing productions and inexact parse counts fail explicitly. Use at most 32 productions and 64 tree nodes.
+
+expand rewrites all variables in parallel for up to 32 rounds with one production each. Trailing dots indicate a depth cutoff. walk.stop distinguishes limit from terminal. Exceeding the 64-node drawing limit raises an error.
+
+premise binds a formula to an ID. infer names a conclusion, formula, rule label and one or more premise IDs. Steps follow the dependencies. Rule names and logical validity are author assertions. Circular dependencies and missing premises are rejected.
+
+## Finite maps and interpretations
+
+```text
+graph();layer(A);layer(B,C);layer(D);f:A->B("f");g:B->D("g");p:A->C("p");q:C->D("q");commutes("f g","p q");members(A,a,b);members(B,u,v);members(C,j,k);members(D,x,y);map(f,v,u);map(g,x,y);map(p,j,k);map(q,y,x)
+graph();members(A,1,2,3);members(B,2,3,4);difference(D,A,B);overlap(I,A,B);incidence()
+graph();truth("P -> Q")
+graph();members(U,a,b,c);members(P,a,b);members(Q,b,c);forall(U,"P -> Q")
+```
+
+List arrows in travel order. Without maps, commutes records an assertion marked by ?. For verified equality, list the ordered members of each object and the image of each domain member in order. A noncommuting square returns a counterexample under observations.comparison. Finite sets deduplicate members in first-occurrence order. Use union, overlap or difference to define another named set. incidence connects every set to exactly its members.
+
+truth enumerates Boolean assignments for up to five variables. Use !, &, | and -> in decreasing binding order, with right-associative implication and parentheses. forall and exists evaluate one bound variable over a named nonempty universe of up to 32 elements. Each predicate is its named subset. The active row colors the true subexpressions. These commands do not quantify over arbitrary structures or prove theorems.

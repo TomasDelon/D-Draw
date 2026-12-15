@@ -10,6 +10,7 @@ on:
       - 'checks/independent-controls.cjs'
       - 'checks/graph-clearance.cjs'
       - 'checks/automata-browser.cjs'
+      - 'checks/languages-browser.cjs'
       - 'checks/projection-quality.cjs'
       - '!sdk/evidence/**'
       - 'sdk/evidence/alpha13.html'
@@ -24,6 +25,7 @@ on:
       - 'checks/independent-controls.cjs'
       - 'checks/graph-clearance.cjs'
       - 'checks/automata-browser.cjs'
+      - 'checks/languages-browser.cjs'
       - 'checks/projection-quality.cjs'
       - '!sdk/evidence/**'
       - 'sdk/evidence/alpha13.html'
@@ -108,6 +110,7 @@ jobs:
           node checks/independent-controls.cjs
           node checks/graph-clearance.cjs
           node checks/automata-browser.cjs
+          node checks/languages-browser.cjs
       - name: Verify compiler, package, browsers and authoring
         run: |
           export CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
