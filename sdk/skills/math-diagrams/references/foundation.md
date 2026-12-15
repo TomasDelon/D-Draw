@@ -31,3 +31,18 @@ box(-2,2,-2,2,-2,2,7);G=graph(.38*(x^2-y^2));H=graph(.22*x);show(G.glass,H.faint
 For small intersecting meshes, paintOrder(split) cuts triangulated faces and sorts the pieces from the current viewpoint. It works on solid, glass and shaded surfaces without surface reveal stages. It limits each view to 2,048 input triangles, 8,192 fragments and bounded partition work. It uses the sampled facets. Coplanar overlaps have no unique order. Dense animated files may exceed the portable limit. The regular renderer remains available for large scenes.
 
 Use `node generate-cli.cjs audit-drawing source.dd` for a sampled check. For loops use `sdk.auditDrawing(source,{loop:true})`. Check the [audit limits](audit-drawing.md). In Node, keep one `const session = sdk.createModelSession({theme:'dark'})` per drawing. Call `session.update(source,phase)` for a sampled SVG and a list of reused declarations. Changing a box invalidates geometry. A failed edit leaves the previous successful snapshot available. Use createRevision for portable final output.
+
+## Style a construction at the point of use
+
+```text
+u=drag(.84,.12,1)
+F=plot(x^2,-1.08,1.08)
+A=at(F,-u)
+B=at(F,u)
+C=at(F,0)
+swatch(pair,teal,2,0,solid)
+show(F,segment(A,B).pair,plot(0,-.52,.52).pair,C.pair,A,B.focus)
+handle(B)
+```
+
+A styled call inside show creates a private object. Use a named object for dependencies or handles. Here the right endpoint controls the left one. Their chord remains parallel to the tangent at the minimum.

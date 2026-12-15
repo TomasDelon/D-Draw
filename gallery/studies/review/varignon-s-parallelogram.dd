@@ -1,0 +1,12 @@
+A=(-3,-1)
+B=(1,-2)
+C=drag(3,1,1,4,0,2)
+D=(-1,2)
+E=mid(A,B)
+F=mid(B,C)
+G=mid(C,D)
+H=mid(D,A)
+polygon(A,B,C,D).muted
+polygon(E,F,G,H).secondary.fill
+names(C)
+move(C,1.1,.2)

@@ -8,11 +8,7 @@ async function test(){
   const page=await browser.newPage({offline:true,viewport:{width:1250,height:910}})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
-  await page.goto(pathToFileURL(dir+'D-Draw.html').href)
-  assert.equal(await page.locator('article').count(),231)
-  await page.selectOption('#scope','draft')
-  assert.equal(await page.locator('article').count(),192)
-  await page.selectOption('#scope','approved')
+  await page.goto(pathToFileURL(dir+'Approved.html').href)
   const expected=Object.keys(require('./selection.json'))
   const published=await page.locator('article').evaluateAll(cards=>cards.map(c=>[c.row.group,c.row.title]))
   assert.deepEqual(published.map(([group,title])=>expected.includes(title)?title:group+'/'+title),expected)

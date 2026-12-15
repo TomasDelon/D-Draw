@@ -1,0 +1,1 @@
+surface(1*(2.2+cos(u/2)*sin(v)-sin(u/2)*sin(2*v))*cos(u),1*(2.2+cos(u/2)*sin(v)-sin(u/2)*sin(2*v))*sin(u),1*(sin(u/2)*sin(v)+cos(u/2)*sin(2*v)),0,2*pi,0,2*pi).translucent

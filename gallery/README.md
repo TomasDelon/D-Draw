@@ -1,12 +1,14 @@
 # Scientific atlas
 
-Run `node gallery/build.cjs` from the D Draw root. Open `output/gallery/D-Draw.html` in a recent browser with gzip DecompressionStream support. Everything needed at viewing time is in the file. The smaller Preview.html opens on two mathematical definitions and includes four further examples in the section picker.
+Run `node gallery/publish.cjs` from the D Draw root. Open `output/gallery/D-Draw.html` in a recent browser with gzip DecompressionStream support. Everything needed at viewing time is in the file.
 
 The top strip explains the dark profile. The section menu filters by discipline or by individual collection. Search matches source as well as titles. The only visible control in a tile is the source toggle at the upper right. Keep titles accessible through the tile name. Omit visible headings, legends, grids and numeric readouts inside drawings unless the author explicitly requests them or they are the object of study. The atlas unloads distant frames to bound playback overhead. Returning to a study after it unloads restores the initial pose.
 
 ## Selection
 
-D-Draw.html includes only the drafts selected in selection.json. Each entry has one question for reviewers. The question stays outside the artwork. Use Group/Title when titles repeat. Inventory.html contains all test cases, including visually incomplete examples. Inclusion in either file confers no approval. See [the design review](../docs/STUDY-DESIGN.md).
+D-Draw.html reads sources.json and the corresponding studies/review/*.dd files. Each card is compiled from its visible source, embedded into a portable revision and recovered before publication. Run `node gallery/check-collection.cjs` against the generated file to compare every payload and test representative mathematical invariants and gestures in Chromium. The gallery applies shared MathJax typesetting to SVG text at display time.
+
+Run `node gallery/build.cjs` for historical reference files as well. Approved.html preserves the selection.json reference designs, including earlier JavaScript prototypes. The historic phase-slider collection is excluded from publication.
 
 ## Authoring
 

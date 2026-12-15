@@ -1,0 +1,1 @@
+O=(0,0).hide;Z0=(1,0);Z1=vertex(O,Z0,6,1);Z2=vertex(O,Z0,6,2);Z3=vertex(O,Z0,6,3);Z4=vertex(O,Z0,6,4);Z5=vertex(O,Z0,6,5);circle(O,1).muted;polygon(Z0,Z1,Z2,Z3,Z4,Z5);symbol(Z0,z_0);symbol(Z1,z_1);symbol(Z2,z_2);symbol(Z3,z_3);symbol(Z4,z_4);symbol(Z5,z_5);axes()

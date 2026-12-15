@@ -1,0 +1,1 @@
+R=2; r=1; C=curve3((R+r*cos(3*t))*cos(2*t),(R+r*cos(3*t))*sin(2*t),r*sin(3*t),0,2*pi).tube(0.2).view(0,90); show(C)

@@ -1,0 +1,8 @@
+u=drag(.84,.12,1)
+F=plot(x^2,-1.08,1.08)
+A=at(F,-u)
+B=at(F,u)
+C=at(F,0)
+swatch(pair,teal,2,0,solid)
+show(F,segment(A,B).pair,plot(0,-.52,.52).pair,C.pair,A,B.focus)
+handle(B)

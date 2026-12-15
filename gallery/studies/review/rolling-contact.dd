@@ -1,0 +1,1 @@
+model();u=time(0,6.28318530718,6);W=rolling(1,1,u);A=dot(-1,0);B=dot(2*pi+1,0);G=segment(A,B);show(G,W)

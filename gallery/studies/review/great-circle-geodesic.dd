@@ -1,0 +1,1 @@
+r=1; k=0.65; S=sphere(r); G=curve3(r*cos(t),r*sin(t)/sqrt(1+k^2),r*k*sin(t)/sqrt(1+k^2)); P=point(G,2*pi-.6);Q=point(G,.85);show(S,G,P,Q)

@@ -1,0 +1,1 @@
+molecule();ring(N1,C1,C2,C3,C4,C5);charge(N1,1);bond(N1,C1,2);bond(C2,C3,2);bond(C4,C5,2);hydrogens(N1,1);hydrogens(C1,1);hydrogens(C2,1);hydrogens(C3,1);hydrogens(C4,1);hydrogens(C5,1);views()

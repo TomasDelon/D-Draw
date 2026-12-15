@@ -1,0 +1,1 @@
+graph();layout(compact);layer(A);layer(B);layer(C);initial(A);final(C);A->B("ε");B->A("ε");B->C("x");C->C("y");alphabet("xy");nfa("xyy")

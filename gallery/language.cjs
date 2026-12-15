@@ -1,0 +1,21 @@
+'use strict'
+const fs=require('node:fs')
+const {gzipSync}=require('node:zlib')
+const sdk=require('../sdk')
+function compile({group,title,source,format='interactive-svg',id}){
+ if(typeof source!=='string'||/\bgallery\s*\(|<svg\b|<script\b/.test(source))throw Error('Expected D Draw source for '+title)
+ const options={theme:'dark',format}
+ const {manifest,artifact}=sdk.createRevision(source,options)
+ const portable=sdk.shareRevision(manifest,artifact)
+ const restored=sdk.recoverRevision(portable)
+ if(restored.manifest.source.input!==source||restored.artifact!==artifact||sdk.generateDiagram(source,options).svg!==artifact)throw Error('Source mismatch '+title)
+ return {group,title,id,source,format,svg:gzipSync(artifact).toString('base64')}
+}
+function collection(){
+ const entries=require('./sources.json')
+ return entries.map(({id,...entry})=>{
+  try{return compile({...entry,id,source:fs.readFileSync(__dirname+'/studies/review/'+id+'.dd','utf8').trim()})}
+  catch(e){throw Error(id+' '+e.message)}
+ })
+}
+module.exports={collection,compile}

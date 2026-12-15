@@ -1,0 +1,1 @@
+u=drag(3,0,6);A=dot(0,0);B=dot(6,0);C=dot(u,4);T=truss(pin(A),roller(B),bar(A,C),bar(B,C),bar(A,B),load(C,0,-8));F=reaction(T,A,.24);G=reaction(T,B,.24);R=resultant(A,F,G);Q=reading(T,B,vertical,u);swatch(bearing,teal,2.4);show(T,F.bearing,G.bearing,C);handle(C);panel(Q)

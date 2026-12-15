@@ -1,0 +1,1 @@
+molecule();C(0,0);F(1,1);Cl(-1,-1);Br(1,-1);H(-1,1);bond(C,F);bond(C,Cl);bond(C,Br);bond(C,H);wedge(C,F);dash(C,Br)

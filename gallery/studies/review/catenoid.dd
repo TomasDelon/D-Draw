@@ -1,0 +1,1 @@
+surface(cosh(v)*cos(u),cosh(v)*sin(u),v,0,2*pi,-1.2,1.2).v(0)

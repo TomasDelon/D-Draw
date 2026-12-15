@@ -16,7 +16,7 @@ module.exports={section,equation,compactCut};
 // A plot alone must never reassign an existing construction to another parser.
 function modelSelection(source,rows,legacy){
  const explicit=rows.indexOf('model()')
- const styled=rows.some(row=>/^show\(.*\b[A-Z]\w*\.\w+/.test(row))
+ const styled=rows.some(row=>/^show\(.*\)\.\w+/.test(row)||/^show\(.*\b[A-Z]\w*\.\w+/.test(row))
  const concise=rows.some(row=>/^(?:labels|sequence|paintOrder|swatch)\(|^[a-z]\w*\s*=\s*animate\(/.test(row))||
   (source.includes('sphere(')&&source.includes('tangentPlane(')&&source.includes('dot('))||
   rows.some(row=>/^(?:[A-Z]\w*\s*=\s*(?:on|plane|cylinder|line|reflect|project)\(|[a-z]\w*\s*=\s*drag\()/.test(row))

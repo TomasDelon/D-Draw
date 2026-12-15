@@ -16,6 +16,8 @@ module.exports=function author(source){
  }
  const replace=name=>definitions.get(name)||name
  function resolve(item){
+  const styled=/^(.+\))\.(\w+)$/.exec(item)
+  if(styled)return resolve(styled[1])+'.'+styled[2]
   const m=/^(\w+)\((.*)\)$/.exec(item)
   if(!m)return replace(item)
   const a=args(m[2])

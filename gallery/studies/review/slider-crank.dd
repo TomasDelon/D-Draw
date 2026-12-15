@@ -1,0 +1,13 @@
+model();
+u=parameter(1,0,2*pi)
+O=dot(0,0)
+A=dot(cos(u),sin(u))
+B=dot(cos(u)+sqrt(4-sin(u)^2),0)
+C=circle(O,1)
+L=segment(O,A)
+R=segment(A,B)
+S=dot(.8,0)
+E=dot(3.2,0)
+D=segment(S,E)
+show(C,D,L,R,O,A,B)
+cycle()

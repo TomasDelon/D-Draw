@@ -1,0 +1,8 @@
+u=drag(.69,-1.2,1.2)
+O=dot(0,0)
+C=circle(O,1)
+P=dot(u,.54)
+Q=dot(u/(u^2+.54^2),-.54/(u^2+.54^2))
+show(C.auxiliary,segment(O,P),segment(O,Q).focus,O,P,Q.focus)
+labels(P,Q)
+handle(P)

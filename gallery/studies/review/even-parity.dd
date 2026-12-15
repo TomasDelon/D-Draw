@@ -1,0 +1,1 @@
+graph();layout(compact);layer(E);layer(O);initial(E);final(E);E->E("0");O->O("0");E->O("1");O->E("1");run("10110")

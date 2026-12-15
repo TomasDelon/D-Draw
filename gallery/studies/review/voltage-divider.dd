@@ -1,0 +1,1 @@
+u=drag(1000,250,4000);A=dot(0,4);B=dot(4,4);C=dot(4,2);D=dot(4,0);E=dot(0,0);Z=circuit(source(A,E,9),wire(A,B),resistor(B,C,u),resistor(C,D,4000),resistor(C,D,4000),wire(D,E));Q=reading(Z,C,voltage,u);show(Z,C);panel(Q);handle(Q)

@@ -1,0 +1,1 @@
+curve3(cos(t),sin(t),t/5,0,6*pi)

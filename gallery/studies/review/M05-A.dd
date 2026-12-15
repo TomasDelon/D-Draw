@@ -1,0 +1,8 @@
+u=drag(.63,0,2*pi)
+C=trajectory(2*cos(t),sin(t),0,2*pi,180)
+P=dot(2*cos(u),sin(u))
+N=dot(2.5*cos(u),2*sin(u))
+A=dot(2*cos(u)-sin(u),sin(u)+.5*cos(u))
+B=dot(2*cos(u)+sin(u),sin(u)-.5*cos(u))
+show(C,segment(A,B).ink,vector(P,N).focus,P)
+handle(P)

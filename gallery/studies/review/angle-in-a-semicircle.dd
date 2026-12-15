@@ -1,0 +1,10 @@
+O=(0,0).hide
+A=(-2,0).left
+B=(2,0).right
+P=on(O,2,32)
+circle(O,2).muted
+polygon(A,P,B).fill
+right(A,P,B).tertiary
+names(A,B,P)
+swing(P,116)
+lock()

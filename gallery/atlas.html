@@ -60,11 +60,11 @@ function icon(b,key,label){
 const modes={'':'All','interactive-svg':'Interactive','animated-svg':'Animated','static-svg':'Still'}
 const groups=[...new Set(rows.map(r=>r.group))]
 const topics={
- 'Physics':['Physical systems','Physics','Mechanics','Light and waves','Acoustics'],
- 'Engineering':['Engineering','Mechanisms','Drafting'],
- 'Chemistry':['Chemistry'],
+ 'Physics':['Electrostática','Mecánica','Ondas y óptica','Physical systems','Physics','Mechanics','Light and waves','Acoustics'],
+ 'Engineering':['Ingeniería','Engineering','Mechanisms','Drafting'],
+ 'Chemistry':['Química','Chemistry'],
  'Computer science':['Algorithms'],
- 'Graphs and automata':['Graphs','Automata']
+ 'Graphs and automata':['Autómatas','Graphs','Automata']
 }
 for(const r of rows)if(r.discipline&&r.discipline!=="Mathematics"&&!topics[r.discipline].includes(r.group))topics[r.discipline].push(r.group)
 topics.Mathematics=groups.filter(g=>!Object.values(topics).flat().includes(g))

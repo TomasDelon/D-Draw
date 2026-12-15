@@ -1,0 +1,367 @@
+[
+  {
+    "id": "M01-A",
+    "group": "Análisis",
+    "title": "Dos cotas y una oscilación"
+  },
+  {
+    "id": "M01-B",
+    "group": "Análisis",
+    "title": "Límites laterales"
+  },
+  {
+    "id": "M03-A",
+    "group": "Análisis",
+    "title": "Teorema de Rolle"
+  },
+  {
+    "id": "M03-B",
+    "group": "Análisis",
+    "title": "Teorema del valor medio"
+  },
+  {
+    "id": "M05-A",
+    "group": "Análisis",
+    "title": "Normal a una curva de nivel"
+  },
+  {
+    "id": "M10-A",
+    "group": "Análisis",
+    "title": "Foco y directriz"
+  },
+  {
+    "id": "M13-A",
+    "group": "Análisis",
+    "title": "Inversión compleja"
+  },
+  {
+    "id": "M19-C",
+    "group": "Análisis",
+    "title": "Convexidad"
+  },
+  {
+    "group": "Geometría plana",
+    "title": "Unit circle projections",
+    "id": "unit-circle-projections",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Geometría plana",
+    "title": "Triangle altitude",
+    "id": "triangle-altitude",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Geometría plana",
+    "title": "Varignon’s parallelogram",
+    "id": "varignon-s-parallelogram",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Geometría plana",
+    "title": "Angle in a semicircle",
+    "id": "angle-in-a-semicircle",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Geometría plana",
+    "title": "Bisecting a chord",
+    "id": "bisecting-a-chord",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Geometría plana",
+    "title": "Area-preserving shear",
+    "id": "area-preserving-shear",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Geometría plana",
+    "title": "Incircle contacts",
+    "id": "incircle-contacts",
+    "format": "static-svg"
+  },
+  {
+    "group": "Geometría plana",
+    "title": "Constant area",
+    "id": "constant-area",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Geometría plana",
+    "title": "Pythagorean squares",
+    "id": "pythagorean-squares",
+    "format": "static-svg"
+  },
+  {
+    "group": "Geometría plana",
+    "title": "From a chord to tangency",
+    "id": "from-a-chord-to-tangency",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Álgebra lineal",
+    "title": "Orthogonal decomposition",
+    "id": "orthogonal-decomposition",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Álgebra lineal",
+    "title": "Rank one map",
+    "id": "rank-one-map",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Análisis complejo",
+    "title": "Roots of unity",
+    "id": "roots-of-unity",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Curvas y superficies",
+    "title": "Möbius band",
+    "id": "mo-bius-band",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Curvas y superficies",
+    "title": "Saddle",
+    "id": "saddle",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Curvas y superficies",
+    "title": "Catenoid",
+    "id": "catenoid",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Curvas y superficies",
+    "title": "Circular helix",
+    "id": "circular-helix",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Curvas y superficies",
+    "title": "Viviani’s curve",
+    "id": "viviani-s-curve",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Curvas y superficies",
+    "title": "Trefoil knot",
+    "id": "trefoil-knot",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Curvas y superficies",
+    "title": "Torus and fundamental cycles",
+    "id": "torus-and-fundamental-cycles",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Curvas y superficies",
+    "title": "Klein bottle",
+    "id": "klein-bottle",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Curvas y superficies",
+    "title": "Great-circle geodesic",
+    "id": "great-circle-geodesic",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Secciones y proyecciones",
+    "title": "Oblique sphere section",
+    "id": "oblique-sphere-section",
+    "format": "static-svg"
+  },
+  {
+    "group": "Secciones y proyecciones",
+    "title": "Cube diagonal",
+    "id": "cube-diagonal",
+    "format": "static-svg"
+  },
+  {
+    "group": "Secciones y proyecciones",
+    "title": "Spatial projection",
+    "id": "spatial-projection",
+    "format": "static-svg"
+  },
+  {
+    "group": "Secciones y proyecciones",
+    "title": "Tilted cutting plane",
+    "id": "tilted-cutting-plane",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Secciones y proyecciones",
+    "title": "Two circles in a torus",
+    "id": "two-circles-in-a-torus",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Secciones y proyecciones",
+    "title": "Horizontal section of a helicoid",
+    "id": "horizontal-section-of-a-helicoid",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Mecánica",
+    "title": "Rolling contact",
+    "id": "rolling-contact",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Mecánica",
+    "title": "Pendulum and phase portrait",
+    "id": "pendulum-and-phase-portrait",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Mecánica",
+    "title": "Damped pendulum",
+    "id": "damped-pendulum",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Mecánica",
+    "title": "Velocity and acceleration in circular motion",
+    "id": "velocity-and-acceleration-in-circular-motion",
+    "format": "animated-svg"
+  },
+  {
+    "group": "Ondas y óptica",
+    "title": "Reflection at a mirror",
+    "id": "reflection-at-a-mirror",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Ondas y óptica",
+    "title": "Critical angle",
+    "id": "critical-angle",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Ondas y óptica",
+    "title": "Refraction into the denser medium",
+    "id": "refraction-into-the-denser-medium",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Ingeniería",
+    "title": "Moving load",
+    "id": "moving-load",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Ingeniería",
+    "title": "Voltage divider",
+    "id": "voltage-divider",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Ingeniería",
+    "title": "Meshing gears",
+    "id": "meshing-gears",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Ingeniería",
+    "title": "Slider crank",
+    "id": "slider-crank",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Autómatas",
+    "title": "Even parity",
+    "id": "even-parity",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Autómatas",
+    "title": "Epsilon closure",
+    "id": "epsilon-closure",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Autómatas",
+    "title": "Binary suffix",
+    "id": "binary-suffix",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Química",
+    "title": "Skeletal and explicit views",
+    "id": "skeletal-and-explicit-views",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Química",
+    "title": "Fused rings",
+    "id": "fused-rings",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Química",
+    "title": "Stereochemistry",
+    "id": "stereochemistry",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Cálculo",
+    "title": "Tangent to a parabola",
+    "id": "tangent-to-a-parabola",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Cálculo",
+    "title": "Secant limit",
+    "id": "secant-limit",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Cálculo",
+    "title": "Signed area between crossing curves",
+    "id": "signed-area-between-crossing-curves",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Cálculo",
+    "title": "Frenet frame on a helix",
+    "id": "frenet-frame-on-a-helix",
+    "format": "interactive-svg"
+  },
+  {
+    "group": "Cálculo",
+    "title": "Which way is steepest on a saddle?",
+    "id": "which-way-is-steepest-on-a-saddle-",
+    "format": "interactive-svg"
+  },
+  {
+    "id": "M15-A",
+    "title": "Media y mediana",
+    "group": "Estadística"
+  },
+  {
+    "id": "F08-A",
+    "title": "Nodos y vientres",
+    "group": "Ondas y óptica"
+  },
+  {
+    "id": "F10-A",
+    "title": "Dos cargas positivas",
+    "group": "Electrostática"
+  },
+  {
+    "id": "I01-A",
+    "title": "Reacciones en una viga",
+    "group": "Ingeniería"
+  },
+  {
+    "id": "M06-B",
+    "title": "Direcciones propias",
+    "group": "Álgebra lineal"
+  }
+]

@@ -67,6 +67,12 @@ module.exports=function lower(source,legacy=false){
   const out=/^show\((.*)\)$/.exec(row)
   if(out){
    const names=args(out[1]).map(item=>{
+    const inline=/^([a-z]\w*\(.*\))\.(\w+)$/.exec(item)
+    if(inline){
+     const key=unique()
+     body.push(key+'='+inline[1])
+     item=key+'.'+inline[2]
+    }
     const style=/^([A-Z]\w*)\.(\w+)$/.exec(item)
     if(style){
      if(!Object.hasOwn(styles,style[2])&&!Object.hasOwn(roles,style[2]))throw TypeError('Unknown style .'+style[2])
