@@ -71,8 +71,9 @@ function study(command){
  return {kind:'curve',curve,at:op==='secant'?args.slice(1).map(number):number(args[1]),...(op==='normal'?{normal:true}:{})};
 }
 
-function expandDefinitions(source){return require('./definitions.cjs')(source,parseStatement)}
+function expandDefinitions(source,origins){return require('./definitions.cjs')(source,parseStatement,origins)}
 function expandDrawing(source,classic=false,sampled=false,legacySelection=false){
+ const authored=source;
  if(typeof source==='string'&&/^\s*(style|paint|math)\(/.test(source))source=require('./paint.cjs')(source).source;
  const original=source;
  source=require('./model-short.cjs')(source,legacySelection);
@@ -657,7 +658,13 @@ function expandDrawing(source,classic=false,sampled=false,legacySelection=false)
    default:fail('Unknown drawing command '+op);
   }
  }
- for(const [index,line] of expandDefinitions(source).split(/\r?\n/).entries()){
+ const origins=[];
+ const prefix=typeof authored==='string'&&original!==authored?authored.trimEnd().length-original.length:0;
+ let ordinal=0;
+ let expanded;
+ try{expanded=expandDefinitions(source,origins)}
+ catch(error){if(prefix)error.prefix=prefix;throw error}
+ for(const [index,line] of expanded.split(/\r?\n/).entries()){
   for(const raw of line.split('#')[0].split(';')){
    if(!raw.trim())continue;
    try{
@@ -667,7 +674,12 @@ function expandDrawing(source,classic=false,sampled=false,legacySelection=false)
     compose(parseStatement(raw.trim().replace(/^([A-Za-z_]\w*)\.(hide|show)$/,'$2($1)')));
     lists.forEach((list,k)=>{for(let i=start[k];i<list.length;i++)mark(list[i],index+1)});
    }
-   catch(e){throw TypeError('Drawing line '+(index+1)+': '+e.message)}
+   catch(e){
+    const location=origins[ordinal]||{ordinal};
+    if(prefix)location.prefix=prefix;
+    throw Object.assign(TypeError('Drawing line '+(index+1)+': '+e.message),location);
+   }
+   ordinal++;
   }
  }
  if(!spec){

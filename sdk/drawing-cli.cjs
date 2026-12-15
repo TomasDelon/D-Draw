@@ -50,9 +50,13 @@ function runDrawingCommand(cmd,args){
   if(!result.ok)process.exitCode=1;
   return console.log(JSON.stringify(result));
  }
+ if(cmd==='diagnose-drawing'&&args.length===1){
+  const source=first.endsWith('.dd')?text(first):first;
+  return console.log(JSON.stringify(require('./diagnostics.cjs').diagnoseDrawing(source)));
+ }
  if(cmd==='inspect'&&args.length>=1&&args.length<=2){
   const source=first.endsWith('.svg')?getRevision(first).source.input:input(first);
-  return console.log(JSON.stringify(require('./intent.cjs').inspectDrawing(source,{target:second})));
+  return console.log(JSON.stringify(require('./intent.cjs').inspectDrawing(source,second==='--details'?{details:true}:{target:second})));
  }
  if((cmd==='patch'||cmd==='undo')&&args.length===3){
   const current=getRevision(first);

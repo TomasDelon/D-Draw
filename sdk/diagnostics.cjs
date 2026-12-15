@@ -48,7 +48,7 @@ function diagnoseError(error, context = {}) {
 }
 module.exports = {diagnoseError};
 
-// Diagnostics for the bounded planar drawing language. Offsets are UTF-16,
+// Source diagnostics for planar drawings and named model statements. Offsets are UTF-16,
 // zero-based and end-exclusive, matching String.prototype.slice.
 function diagnoseDrawing(source) {
   if (typeof source !== 'string') throw new TypeError('Expected drawing source');
@@ -62,30 +62,33 @@ function diagnoseDrawing(source) {
     }
     const lines = source.split(/\r?\n/);
     const line = lineMatch ? Number(lineMatch[1]) : null;
-    let lineStart = 0;
-    if (line && line <= lines.length) {
-      for (let i = 0; i < line - 1; i++) lineStart += lines[i].length + (source.slice(lineStart + lines[i].length, lineStart + lines[i].length + 2) === '\r\n' ? 2 : 1);
-    }
-    const text = line && line <= lines.length ? lines[line - 1].split('#')[0] : '';
-    const statements = [];
-    let position = 0;
-    for (const raw of text.split(';')) {
-      const leading = raw.length - raw.trimStart().length;
-      if (raw.trim()) statements.push({text:raw.trim(), start:lineStart + position + leading});
-      position += raw.length + 1;
-    }
-    // Definitions retain the caller's line. Replaying a prefix through
-    // each complete statement identifies which use exceeded the limit.
-    function failingStatement() {
-      for (const item of statements) {
-        try { expandDrawing(source.slice(0,item.start+item.text.length)); }
-        catch (e) { if (e.message===message) return item; }
+    let location=error.statement;
+    if(!location&&(Number.isInteger(error.ordinal)||error.binding||error.selection||error.formula)){
+      const rows=require('./authored-statements.cjs')(source).filter(r=>r.start>=(error.prefix||0));
+      if(Number.isInteger(error.ordinal))location=rows[error.ordinal];
+      else{
+        const matches=rows.filter(({text})=>{
+          if(error.formula)return /^(\w+)\s*\(/.exec(text)?.[1]===error.formula||text.startsWith('param('+error.formula+',');
+          return error.binding&&/^(\w+)\s*=/.exec(text)?.[1]===error.binding;
+        });
+        if(matches.length===1)location=matches[0];
+        else if(error.selection||/^Inline\d+$/.test(error.binding)){
+          const views=rows.filter(p=>p.text.startsWith('show('));
+          if(views.length===1)location=views[0];
+        }
       }
     }
-    const definitions=/(?:^|[;\n])\s*(?:def|use|end)\s*\(/.test(source);
-    const statement=definitions ? undefined : failingStatement();
+    const shift=span=>({start:span.start+(error.prefix||0),end:span.end+(error.prefix||0)});
+    if(error.statement)location=shift(error.statement);
+    const part=span=>span&&{...span,text:source.slice(span.start,span.end)};
+    const statement=part(location);
     const result = {code:'DRAWING_ERROR', message:detail, line, span:null};
-    const tokenSpan = token => {
+    if(location){
+      result.statement={start:location.start,end:location.end};
+      result.line=source.slice(0,location.start).split('\n').length;
+    }
+    if(error.definition)result.definition=shift(error.definition);
+    const tokenSpan = (token,statement) => {
       if (!statement) return null;
       const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const matches = [...statement.text.matchAll(new RegExp(escaped, 'g'))];
@@ -136,7 +139,7 @@ function diagnoseDrawing(source) {
     } else {
       const modifier = /^Unknown modifier (\.[a-z]+)$/.exec(detail);
       if (modifier) {
-        result.code = 'INVALID_MODIFIER'; result.span = tokenSpan(modifier[1]);
+        result.code = 'INVALID_MODIFIER'; result.span = tokenSpan(modifier[1],part(result.definition)||statement);
         if (result.span) {
           const distance = (a,b) => {
             const row = Array.from({length:b.length+1}, (_,i)=>i);
@@ -146,13 +149,17 @@ function diagnoseDrawing(source) {
           const candidates = ['primary','secondary','tertiary','quaternary','ink','muted','grid','warning','above','below','left','right','hide','dash','fill']
             .filter(m => distance(modifier[1].slice(1),m) === 1);
           const valid = candidates.filter(m => {
-            try { expandDrawing(source.slice(0,result.span.start)+'.'+m+source.slice(result.span.end)); return true; } catch { return false; }
+            try {
+              const corrected=source.slice(0,result.span.start)+'.'+m+source.slice(result.span.end);
+              require('./generation.cjs').generateDiagram(corrected,{format:'static-svg'});
+              return true;
+            } catch { return false; }
           });
           if (valid.length === 1) result.suggestion = {span:result.span, replacement:'.'+valid[0]};
         }
       } else if (/^(?:Too many statements|Too many points after expansion|Use at most eight nested point expressions|Expansion limit of 128 statements exceeded|Expanded source exceeds 8192 characters|Definition source exceeds 8192 characters|Drawing source must be at most 8192 characters)$/.test(detail)) {
         result.code = 'EXPANSION_LIMIT';
-        const item=definitions ? failingStatement() : statement;
+        const item=statement;
         if (item) result.span={start:item.start,end:item.start+item.text.length};
       }
     }

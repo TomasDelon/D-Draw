@@ -13,8 +13,8 @@ function fail(code,message){
  throw Object.assign(new Error(message),{code});
 }
 function statements(source,comments){
- return Array.from(source.matchAll(comments?/#[^\r\n]*|[^;#\r\n]+/g:/[^;\n]+/g),
-  match=>span(match[0],match.index)).filter(part=>part.text&&(!comments||!part.text.startsWith('#')));
+ if(comments)return require('./authored-statements.cjs')(source);
+ return Array.from(source.matchAll(/[^;\n]+/g),match=>span(match[0],match.index)).filter(part=>part.text);
 }
 function declaration(part){
  if(!part.text.includes('='))return;
@@ -129,6 +129,7 @@ function inspectDrawing(input,{target,details=false}={}){
   if(objects[3].inverse?.branch==='undetermined')warnings.push('INVERSE_BRANCH_UNDETERMINED');
  }
  const result={family,sourceHash:sha(input),warnings};
+ if(details)result.motion=require('./intent-motion.cjs')(spec,family,objects,declarations);
  if(target===undefined)return {...result,objects:details?objects:objects.map(({id,role,kind})=>({id,role,kind}))};
  const object=select(objects,target);
  return {...result,object,parents:object.parents.map(id=>objects.find(parent=>parent.id===id)).filter(Boolean)};
@@ -280,6 +281,17 @@ function editDrawing(input,edit){
  if(family==='construction'&&['replace-relationship','set-fraction','replace-nested'].includes(edit.op)&&expandDefinitions(input)!==input)
   fail('INTENT_EDIT','Edit the definition or its use arguments directly to preserve instance bindings');
  if(edit.sourceHash!==undefined&&edit.sourceHash!==sha(input))fail('INTENT_STALE','Source changed since inspection');
+ if(edit.op==='upgrade'){
+  if(family!=='construction')fail('INTENT_UNSUPPORTED','Use upgrade for planar point declarations');
+  let upgraded=input;
+  for(const part of statements(input,true).reverse()){
+   const next=part.text.replace(/^(\w+\s*=\s*)point(?=\()/,'$1');
+   if(next!==part.text)upgraded=splice(upgraded,part,next);
+  }
+  if(upgraded===input)fail('INTENT_NO_CHANGE','Upgrade leaves the source unchanged');
+  if(JSON.stringify(expandDrawing(upgraded))!==JSON.stringify(expandDrawing(input)))fail('INTENT_CONFLICT','Upgrade changes construction data');
+  return upgraded;
+ }
  const next=(family==='graph'||family==='schematic')?editNetwork(input,edit,spec):family==='model'?editModel(input,edit,declarations):family==='sphere-section'?editSphere(input,edit):editConstruction(input,edit,spec,declarations);
  if(next===input)fail('INTENT_NO_CHANGE','Edit leaves the source unchanged');
  model(next);

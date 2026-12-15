@@ -28,6 +28,13 @@ function parse(source,sampled=false,memo){
    }else driver={name:m[1],clock,start,lo,hi,seconds}
    continue
   }
+  const derivation=/^derive\((.*)\)$/.exec(row)
+  if(derivation){
+   const rows=(options.equations??=[])
+   if(rows.length>=12)throw RangeError('Use at most 12 equation stages')
+   rows.push(require('./model-derivation.cjs').parse(args(derivation[1])))
+   continue
+  }
   if(row==='layout()'){options.layout=true;continue}
   if(row==='cycle()'){options.cycle=true;continue}
   if(row==='paintOrder(split)'){options.splitMesh=true;continue}
@@ -102,6 +109,9 @@ function parse(source,sampled=false,memo){
  }
  const template='model();'+body.join(';')+';show('+selected.join(',')+')'
  const spec={...options,kind:'model',scene:true,...(sampled?{sampled}:{}),traces,smooth,template,panels,driver,handle,camera,light,paint,labels,stages}
+ for(const row of spec.equations||[])for(const {object} of row){
+  if(object&&!selected.includes(object))throw TypeError('Show the geometry linked to equation term '+object)
+ }
  const initial=evaluate(spec,driver?.start,memo)
  for(const name of selected){
   const link=initial.objects[name]
@@ -153,9 +163,10 @@ function renderer(spec,design,legacy){
  const seconds=driver?.seconds||6
  function render(format,phase){
   const state=phase===undefined?spec:frame(phase)
-  const svg=require('./model-stage.cjs')(spec,design,format,phase,state,frame,prepared,memo.dynamic,legacy)
-  return {svg,observations:{objects:state.objects},title:'Mathematical model',id:'model'}
+  const observations={objects:state.objects}
+  const svg=require('./model-stage.cjs')(spec,design,format,phase,state,frame,prepared,memo.dynamic,legacy,observations)
+  return {svg,observations,title:'Mathematical model',id:'model'}
  }
- return {seconds,moving:!!(driver||spec.stages.length||spec.camera),render,sample:t=>render('static-svg',t)}
+ return {seconds,moving:!!(driver||spec.stages.length||spec.camera||spec.equations?.length>1),render,sample:t=>render('static-svg',t)}
 }
 module.exports={parse,renderer}

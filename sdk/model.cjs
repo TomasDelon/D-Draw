@@ -291,7 +291,7 @@ function parse(source,memo,sampled=false){
    if(weight>100000)throw RangeError('Model exceeds 100000 vertices')
    if(o.faces?.some(face=>face.some(p=>!p.every(Number.isFinite)))||o.points?.some(p=>!p.every(Number.isFinite)))throw RangeError('Undefined coordinate within domain')
    objects.set(name,o)
-  }catch(e){throw TypeError('Model statement '+(index+1)+': '+e.message)}
+  }catch(e){throw Object.assign(TypeError('Model statement '+(index+1)+': '+e.message),{binding:/^(\w+)\s*=/.exec(line.trim())?.[1],selection:line.trim().startsWith('show(')})}
  }
  if(!shown.length)throw TypeError('Use show(Name) to select visible geometry')
  const layers=shown.map(name=>{

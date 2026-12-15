@@ -17,6 +17,12 @@ for sheet, studies in {
         for suffix in ['.dd','.svg']:
             name = sheet.lower()+'/'+study+suffix
             files[name] = out / name
+for theme in ['light', 'dark']:
+    for mode in ['interactive', 'animated']:
+        name = f'derive-{theme}-{mode}-svg.svg'
+        files[name] = out / name
+for name in ['placed-320.pdf', 'placed-640.pdf', 'placed.log', 'family-cost.json']:
+    files[name] = out / name
 files['Mechanisms.html'] = out / 'Mechanisms.html'
 files['mechanism.log'] = out / 'mechanism.log'
 for study in ['slider','gears','belt']:

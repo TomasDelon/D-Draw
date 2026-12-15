@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 230 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 20 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 239 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 11 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -107,7 +107,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-042** Support multiple bounded drivers. Change angle and length independently without breaking dependencies.
 - [x] **DD-043** Explain permitted motion visually. Hover reveals handles subtly and dragging isolates one active handle.
 - [x] **DD-044** Use meaningful drag domains. Reach every valid extremum and reject forbidden positions.
-- [ ] **DD-045** Unify camera gestures. Check bounded zoom, pan and background double-click fit in every interactive family.
+- [x] **DD-045** Unify camera gestures. Check bounded zoom, pan and background double-click fit in every interactive family.
 - [x] **DD-046** Preserve full detail while dragging. No tessellation or resolution change on press, movement or release.
 - [x] **DD-047** Share one timeline. Compare direct samples, scrubbing and playback at the same declared times.
 - [x] **DD-048** Choose an honest loop. Use a continuous cycle, reversible return or explicit hold for nonclosing motion.
@@ -124,7 +124,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-056** Check animation seams. Detect a one-frame jump, hidden tail or detached label.
 - [ ] **DD-057** Test keyboard and touch. Reach, move and reset each supported control after zoom.
 - [x] **DD-058** Compare output modes. Validate static SVG, live SVG, script-free SVG and decoded GIF where supported.
-- [ ] **DD-059** Measure practical cost. Record cold compile, edit, drag p95, memory and compressed bytes per family.
+- [x] **DD-059** Measure practical cost. Record cold compile, edit, drag p95, memory and compressed bytes per family.
 - [ ] **DD-060** Run an independent authoring trial. Terra Low and Luna Low solve unseen originals and edits with separate scoring.
 
 ## 061 · General illustration vocabulary (P1)
@@ -343,8 +343,8 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-224** Represent coordinate projections and maps. Mark distortion and handle projection seams.
 - [x] **DD-225** Draw geological or material cross sections. Preserve ordered layers through an oblique cut.
 - [x] **DD-226** Represent computational pipelines. Show data shape changes and distinguish data flow from execution order.
-- [ ] **DD-227** Support reusable derivation stages. Rearrange an identity without a theorem-specific compiler branch.
-- [ ] **DD-228** Link equations to objects. Selecting a term identifies exactly the geometry it controls.
+- [x] **DD-227** Support reusable derivation stages. Rearrange an identity without a theorem-specific compiler branch.
+- [x] **DD-228** Link equations to objects. Selecting a term identifies exactly the geometry it controls.
 - [x] **DD-229** Allow author-supplied symbols and artwork. Style instances without editing original path data.
 - [x] **DD-230** Test an unseen hybrid discipline. Build a new illustration by combining existing objects without compiler edits.
 
@@ -352,20 +352,20 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 - [x] **DD-231** Publish a compact capability map. Distinguish public drawing syntax, helper functions and legacy recipes.
 - [x] **DD-232** Specify a small canonical grammar. Pin precedence, scientific notation, names, scopes and ASCII powers.
-- [ ] **DD-233** Preserve source locations through lowering. A failed expansion points to the exact author statement.
-- [ ] **DD-234** Offer verified repairs. A suggested correction compiles and preserves the intended relationship.
-- [ ] **DD-235** Explain degrees of freedom. Inspection names free variables, constraints and dependent objects.
+- [x] **DD-233** Preserve source locations through lowering. A failed expansion points to the exact author statement.
+- [x] **DD-234** Offer verified repairs. A suggested correction compiles and preserves the intended relationship.
+- [x] **DD-235** Explain degrees of freedom. Inspection names free variables, constraints and dependent objects.
 - [x] **DD-236** Expose semantic edits across families. Rename a node or change one bond without text substitution.
 - [x] **DD-237** Provide progressive disclosure. One short example runs and links to detailed limits.
 - [ ] **DD-238** Compare alternate syntax empirically. Measure first-pass accuracy, tokens, repair turns and edit locality.
 - [ ] **DD-239** Grade low-cost authoring independently. Freeze unseen briefs and distinguish omissions from incorrect output.
-- [ ] **DD-240** Retire redundant spellings safely. Preserve legacy reading and offer reversible source upgrades.
+- [x] **DD-240** Retire redundant spellings safely. Preserve legacy reading and offer reversible source upgrades.
 
 ## 241 · Packaging, accessibility and maintenance (P1)
 
 - [x] **DD-241** Preserve the offline contract. Verify no network requests from exported drawings or documentation examples.
 - [x] **DD-242** Publish a format matrix. Explain supported viewing contexts, scripts, fonts and optional tools.
-- [ ] **DD-243** Keep static output publication ready. Check transparent and paper backgrounds and scaled PDF placement.
+- [x] **DD-243** Keep static output publication ready. Check transparent and paper backgrounds and scaled PDF placement.
 - [ ] **DD-244** Provide accessible descriptions. Expose state, relationships and controls without visible legends.
 - [ ] **DD-245** Respect reduced motion. Preserve a meaningful still and keyboard access when motion is suppressed.
 - [ ] **DD-246** Test assistive technology. Verify focus order and announcements on real host combinations.

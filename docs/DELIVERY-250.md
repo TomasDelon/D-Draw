@@ -1,5 +1,7 @@
 # Connected scientific drawings
 
+Open derive-dark-interactive-svg.svg in a browser to select a term or use the equals sign to step through the equation. The animated version plays back without JavaScript. The same files are available in dark ink on paper or light marks on a dark background. The two placed PDFs compare transparent and white paper at two scales.
+
 Open Drafting.html and Engineering.html for six drawings each. [The drafting reference](../sdk/skills/math-diagrams/references/drafting.md) covers local frames, dimensions, section geometry, fields and typed connections. Open Acoustics.html to see how echo delay changes with depth. Each sheet includes standalone SVG and source files in its companion directory.
 
 Open Molecular.html for nine illustrations including a linked three-view molecule. Select an atom in any view, drag the right panel to orbit and press Home to reset. Drag A on the concentration plot to inspect both species. Controls.html shows feedback, poles, aliasing, filtering and routed wires. Mechanisms.html contains three script-free animations. The molecular, controls and mechanisms folders include editable sources and individual portable SVGs.
@@ -58,11 +60,17 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 201, 202 | sdk/test-routed-wire.cjs checks two bends and a crossing exactly at a corner without changing the solved nets. The long source plate stays on the positive side at 16 orientations. Routed wires reject third terminals and collinear overlaps. Authors still route around other component symbols. |
 | 207, 209, 210 | sdk/test-control-systems.cjs checks summing signs, singular feedback, signed aliases, discrete convolution with impulse and rectangular inputs, complex poles, a repeated real pole and separated decay rates. checks/control-browser.cjs compares visible labels and conjugate poles at two widths. State trajectories use a constant real two-by-two matrix. |
 | 215, 216 | checks/mechanism-motion.cjs checks the two slider branches at 193 positions each, gear clearance at sampled vertices, signed ratios and pulley tangency. It seeks 291 browser frames including between SMIL samples. The pitch circles impose ideal rolling. Sinusoidal teeth illustrate motion without modeling contact forces or machining tolerances. The mechanism sources are ordinary compositions in checks/fixtures/mechanisms. |
+| 045, 059 | checks/family-cost.cjs measures 24 representative drawings across standalone families. All 22 interactive cases reached 0.5× and 4×, panned and returned to their original center and scale on a background double click. Data and panel posters were measured as static. See family-cost.json for the raw trials. |
 | 047, 056 | checks/echo-profile.cjs compares projected positions to the public sampler at 97 backward seeks and live browser frames crossing six seconds. It checks both ray endpoints within 0.02 drawing units, the depth within 0.13 and the delay marker within 0.16. checks/vector-playback.cjs checks visibility through both seams. checks/label-motion.cjs bounds label offsets during camera motion and playback. |
 | 048 | checks/loop-default.cjs checks the visible frame index before and after the return for a derivative, a damped pendulum and a square-root continuation. Each returns through the same states by default. An explicit .once() holds the last frame. Reverse playback represents replay, not forward physical evolution. |
 | 054, 085 | checks/branch-geometry.cjs checks the printed paths on both sides of two removable holes and verifies each projected arm of two semicubical cusps in both themes. The lab, level, locus, map and data tests cover poles, missing observations, excluded intervals and branch cuts. Finite probes can miss other discontinuities. |
 | 058 | checks/offline-formats.cjs checks a radius against circular motion at the initial position in static and live SVG, then all 24 corresponding positions in script-free SVG and a decoded GIF. The tolerances at 320 pixels wide are 0.1 and 1.5 pixels respectively. |
 | 247 | checks/cost-limits.cjs rejects oversized expressions, patches and durations and compiles smaller replacements. For heat and wave systems the suggested minimum integration count succeeds, one fewer step fails and automatic stepping reproduces the repaired solution. |
+| 227, 228 | sdk/test-derivation.cjs checks linked scalar lengths, vectors and squared terms with a shared derive syntax. checks/derivation-browser.cjs selects terms by pointer and keyboard in both themes and compares 98 visible stage samples with the sampler. Authors supply and verify the identity. |
+| 233, 234 | sdk/test-author-source.cjs checks CRLF offsets, a failed second instance, the shared definition, ambiguity, named model lowering and paint declarations. A shared dash repair compiles in two modes and retains both midpoint relationships. Ambiguous token spans can remain null. |
+| 235 | The same test checks inspect --details against a constrained planar point, a slider, an arc, a circular track and a linked model tangent. Coordinates describe the authored parameters. Active inequalities may locally reduce the feasible motion. |
+| 240 | The upgrade edit shortens planar point declarations and checks expanded equality. Three SVG modes retain identical bytes, comments and original source recovery through undo. Existing point(...) drawings still compile. |
+| 243 | checks/print-placement.cjs checks transparent and white corner pixels and ink in eleven poster families. Chromium places a planar diagram at 320 and 640 CSS pixels. Poppler at 96 dpi confirms the backing, ink placement and doubled span. Neither PDF contains an image object. |
 | 063, 066 | sdk/test-drafting.cjs and checks/drafting-browser.cjs cover shared points on the hinged parts and upright dimension text as local frames move. |
 | 065, 070, 229 | sdk/test-drafting.cjs checks bounded tiling, independent styling and rejection of unsupported local path commands. Artwork uses sampled absolute path coordinates. |
 | 067, 068, 217 | checks/drafting-browser.cjs compares section and projected edges with moving dimensions across 49 frames. Five raster comparisons check hatch coverage and spill with a one-unit tolerance. |
@@ -155,6 +163,12 @@ export DDRAW_SDK="$PWD/output/dd/release/package"
  node checks/molecular-browser.cjs
  node checks/control-browser.cjs
  node checks/mechanism-motion.cjs >output/dd/mechanism.log
+ node sdk/test-author-source.cjs
+ node sdk/test-derivation.cjs
+ node checks/derivation-browser.cjs
+ # The PDF check needs pdftoppm from Poppler on PATH.
+ node checks/print-placement.cjs >output/dd/placed.log
+ node checks/family-cost.cjs
  node checks/drafting-browser.cjs
  node checks/engineering-browser.cjs
  node checks/echo-profile.cjs
@@ -208,6 +222,12 @@ python3 checks/connected-kit.py
 The accumulation in partials now evaluates each term once per sample. For x^n with n from 0 to 64 and 513 sample positions in [0,.95], this cuts expression evaluations from 1,100,385 to 33,345. All coordinates matched the previous implementation. Five warm local trials gave median kernel times of 85.9 ms before and 6.4 ms after. This measurement excludes SVG serialization and browser painting.
 
 checks/connected-legacy.cjs rebuilds 24 earlier network revisions and five additional pinned artifacts for wire crossings and self loops. The guide checks loaded 115 frames, including 44 with animated exports, tested static text boxes at 365 and 800 pixels, and reproduced 274 changed artifacts. checks/connected-motion.cjs compared 32 phases in Chromium. Text boxes cannot detect every line collision, occlusion, aesthetic issue or transient artifact. The test scripts use DDRAW_SDK where supported. Unit tests run against the checkout. The archive includes checksums, the output logs and the compiled package.
+
+## Cost of representative drawings
+
+Three fresh Node processes per case measured package loading plus creation of a revision and a subsequent source replacement. The first figure in each case includes loading the SDK after loading the two small fixture files. Startup of the Node executable is excluded. On this host the median cold cost per case ranged from 5.75 to 151.95 ms. The median edit cost ranged from 2.16 to 139.98 ms. Peak process memory includes Node and the loaded SDK. Per-case medians ranged from 59,588 to 130,896 KiB. The smallest raw SVG was 1,717 bytes and the largest was 991,887 bytes. Gzip sizes ranged from 534 to 137,453 bytes.
+
+In headless Chromium at 720 by 420 CSS pixels, a 48-move camera pan at maximum zoom produced p95 animation frame intervals of 16.7–16.8 ms. This measures camera translation. Orbit, solver updates, physical touch latency and expensive redraws can take longer. The recipe case replaces one named recipe with another. The remaining cases change drawing input. This sample covers the public drawing families, with no claim about every possible source.
 
 ## Remaining scope
 

@@ -74,3 +74,18 @@ Graph and schematic inspection returns nodes or sites and authored edges or comp
 Use `inspectDrawing(input,{details:true})` for the full list, including dependency IDs and edit metadata for graph and schematic objects. The default compact summary omits argument lists. A molecule rename preserves the element.
 
 Use the bond key shown in the SVG, for example `bond:C1:N1`, for inspection and edits. It stays the same when declarations move or the authored order changes. Earlier ordinal targets such as `bond1` remain valid for the current text only. Save the canonical ID before reordering a source. Each independently bound handle is marked editable in detailed inspection.
+
+## Motion inspection and reversible upgrades
+
+Run `node generate-cli.cjs inspect source.dd --details` or call `inspectDrawing(source,{details:true})`. For planar constructions and named models, `motion.variables` gives the controlling coordinates, initial values, bounds and handle names. Angles on circular tracks wrap in degrees. A null handle indicates no direct visible control. `motion.constraints` exposes planar domains or authored solvePoint restrictions. `motion.dependents` lists the named objects downstream of each driver, including indirect dependencies.
+
+For `A=(0,0);B=(4,0);P=slide(A,B,.25,.1,.9);M=mid(P,B);segment(P,M)` change P.fraction to move M. Inequalities can reduce the feasible directions at a particular pose. The report describes authored coordinates and does not compute local constraint rank.
+
+Prefer `A=(1,2)` for new fixed points. Existing `A=point(1,2)` remains readable. Use the edit `{"op":"upgrade"}` with patch to shorten planar point declarations while preserving comments and unrelated text. The edit checks the entire expanded construction for equality. Keep the parent SVG for undo.
+
+```sh
+node generate-cli.cjs patch old.svg new.svg '{"op":"upgrade"}'
+node generate-cli.cjs undo new.svg old.svg restored.svg
+```
+
+Use `node generate-cli.cjs diagnose-drawing source.dd` to locate failing instances and shared definition commands before editing.

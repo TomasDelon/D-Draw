@@ -214,7 +214,7 @@ function stepLayout(track,project){
   return render(data,state,camera,t,depth)
  }
 }
-module.exports=function stage(spec,design,format,phase,current,frame,prepared,dynamic,previous){
+module.exports=function stage(spec,design,format,phase,current,frame,prepared,dynamic,previous,observations){
  const priorDepth=previous==='targets'
  if(priorDepth)previous=false
  const currentDepth=!previous
@@ -297,7 +297,13 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const shapes=(motion&&tracked?views:project)(data,state,angle(phase===undefined?0:u),phase===undefined?initial:u,depth)
  const seconds=driver?.seconds||6
  let body=markup(shapes),script=''
- if(motion){
+ const height=spec.equations?456:380
+ if(spec.equations){
+  const equation=require('./model-derivation.cjs').render(spec.equations,data,format,phase,seconds,design.palette[design.theme].ink)
+  observations.derivation=equation.observation
+  prepared.terms=equation.content
+ }
+ if(motion&&(driver||camera||data.stages.length||!(spec.equations?.length>1))){
   if(!driver&&!camera&&!data.stages.length)throw TypeError('Add a driver, camera path or stage to animate')
   if(simpleTrace&&!camera)data.revealTrack=true
   const keys=Array.from({length:steps+1},(_,i)=>{
@@ -358,5 +364,5 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const guard=currentDepth&&!priorDepth&&data.handle&&panels.length?'('+restrictEdits+')('+json(panels)+','+data.width/data.views.length+');':''
   script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;'+guard+'('+ (legacy?require('./model-live-v1.cjs'):frontier||!optics?require('./model-live-v2.cjs'):require('./model-live.cjs')) +')('+args.join(',')+');]]></script>'
  }
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+data.width+' 380" tabindex="0" style="touch-action:none"><title>Mathematical model</title><defs>'+data.defs+'</defs><rect width="'+data.width+'" height="380" fill="'+data.bg+'"/>'+(prepared.plot||'')+'<g data-stage="" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>'+script+'</svg>'
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+data.width+' '+height+'" tabindex="0" style="touch-action:none"><title>Mathematical model</title><defs>'+data.defs+'</defs><rect width="'+data.width+'" height="'+height+'" fill="'+data.bg+'"/>'+(prepared.plot||'')+'<g data-stage="" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>'+(prepared.terms||'')+script+'</svg>'
 }

@@ -5,7 +5,7 @@
 const MAX_LENGTH=512, MAX_DEPTH=12;
 const escapeXml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 
-function mathNote(text,x,y,color,size=16,legacy=false){
+function mathNote(text,x,y,color,size=16,legacy=false,metrics){
  if(typeof text!=='string')throw new TypeError('text must be a string');
  if(text.length>MAX_LENGTH)throw new RangeError('math note is too long');
  if(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(text))throw new TypeError('invalid XML text');
@@ -161,6 +161,7 @@ function mathNote(text,x,y,color,size=16,legacy=false){
   return {w,up:height/2,down:height/2,svg};
  }
  const box=layout(tree,size), baseline=(box.up-box.down)/2;
+ if(metrics)Object.assign(metrics,{width:box.w,height:box.up+box.down});
  return `<g transform="translate(${x-box.w/2} ${y+baseline})" color="${escapeXml(color)}" fill="currentColor" font-family="serif"${legacy?'':' xml:space="preserve"'}>${box.svg}</g>`;
 }
 module.exports={mathNote};

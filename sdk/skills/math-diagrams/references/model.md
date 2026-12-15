@@ -195,3 +195,19 @@ For a 2D parametric curve use `curve(x(t),y(t),start,end)`, for example `model()
 Use `show(S.shaded)` to read exterior shape. When the section is the subject, keep the same sphere and cut definitions and switch to `show(S.glass,P.faint,C.highlight)`. The camera fits the visible objects, so the scale can change when a plane is added.
 
 For one 640-unit model view, pass `profile: publicationProfile('print',365)` to set the placement width in CSS pixels. Stroke correction is bounded from 0.65 to 1.6 times natural size. The same optional width works with screen, dark and gray presets. Omit it for the original profile. Multi-panel layouts need their own scale. Transparent pointer targets are excluded from fine stroke correction when their width is 10 units or more.
+
+## Linking an equation to a drawing
+
+Use `derive` only when an equation is requested. Link each symbol as `Object:notation` to a visible object. Use plain numbers, +, -, ×, ÷ and = between linked terms. For example, these two rows rearrange the same signed horizontal lengths.
+
+```text
+model();A=dot(0,0);B=dot(2,0);C=dot(5,0);U=segment(A,B);V=segment(B,C);P=dot(0,1);Q=dot(5,1);W=segment(P,Q);show(U,V,W);derive(U:u,+,V:v,=,W:w);derive(W:w,-,U:u,=,V:v)
+```
+
+Select a symbol to isolate its geometry. Select it again or press Escape to clear. Activate the equals sign to advance. With focus on a term, use Enter to select and the left and right arrows to change steps. Home returns to the first step.
+
+Static SVG shows the conclusion. Animated SVG steps forward and back on the figure clock without JavaScript. Up to 12 stages and 24 tokens per stage are permitted within the available width. Names must refer to shown objects. These are authored relationships. Check the identity independently and keep the term links current when changing the geometry.
+
+## Static placement
+
+Call `sdk.publicationSVG(source,{width:320,paper:'transparent',mode:'print'})` for SVG sized in CSS pixels. Use `paper:'white'` for opaque stock and `mode:'gray'` for the grayscale profile. The adapter sizes a freshly compiled poster using its viewBox. It removes the outer paper rectangle and keeps intentional opaque fills inside the diagram. Use a light backing for transparent print artwork. Keep the source or the original editable revision alongside this presentation copy.

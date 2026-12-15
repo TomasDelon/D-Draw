@@ -58,16 +58,18 @@ module.exports=function formulas(source){
   const m=/^(?:param\(([a-z]\w*),\s*(-?(?:\d+\.?\d*|\.\d+))\)|([a-z]\w*)\s*\(([a-z](?:\s*,\s*[a-z])?)\)\s*=\s*([^;\n]+))\s*[;\n]/.exec(rest);
   if(!m)break;
   const key=m[1]||m[3];
-  if(builtins.has(key)||functions.has(key)||values.has(key))throw TypeError('Duplicate or reserved formula name '+key);
-  if(m[1])values.set(key,m[2]);
-  else{
-   const vars=m[4].split(/\s*,\s*/);
-   if(new Set(vars).size!==vars.length)throw TypeError('Duplicate variable in '+key);
-   const body=expand(m[5],new Set(vars));
-   for(const name of body.match(/[A-Za-z_]\w*/g)||[])
-    if(!vars.includes(name)&&!builtins.has(name))throw TypeError('Unknown or recursive reference '+name+' in '+key);
-   functions.set(key,{vars,body});
-  }
+  try{
+   if(builtins.has(key)||functions.has(key)||values.has(key))throw TypeError('Duplicate or reserved formula name '+key);
+   if(m[1])values.set(key,m[2]);
+   else{
+    const vars=m[4].split(/\s*,\s*/);
+    if(new Set(vars).size!==vars.length)throw TypeError('Duplicate variable in '+key);
+    const body=expand(m[5],new Set(vars));
+    for(const name of body.match(/[A-Za-z_]\w*/g)||[])
+     if(!vars.includes(name)&&!builtins.has(name))throw TypeError('Unknown or recursive reference '+name+' in '+key);
+    functions.set(key,{vars,body});
+   }
+  }catch(error){error.formula=key;throw error}
   rest=rest.slice(m[0].length).trimStart();
  }
  return expand(rest);
