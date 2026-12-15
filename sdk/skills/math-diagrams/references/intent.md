@@ -91,3 +91,51 @@ node generate-cli.cjs undo new.svg old.svg restored.svg
 Use `node generate-cli.cjs diagnose-drawing source.dd` to locate failing instances and shared definition commands before editing.
 
 For a model, inspectDrawing(source,{details:true}).motion exposes the variables, their handles and bounds, dependents by variable name, and panels by variable name (zero-based). This describes potential dependencies in the expanded template. Generated names may appear in dependents. Author edits against original declarations. Each simultaneous update reads the previous round. Local let bindings evaluate in order. A literal nonnegative integer count follows that many rounds. An expression count conservatively includes zero rounds and reachable later inputs. Membership does not guarantee visible movement in every pose. The panel list tracks geometry references, not camera changes or automatic framing.
+
+## Distinguish a control from a consequence
+
+Before drawing a second panel, inspect the first panel's driver. A camera
+changes the view. A driver changes the mathematical state. In a model,
+`motion.cameraPanels` lists the zero-based spatial views separately from
+`motion.panels`, which lists views affected by each driver. For example, a
+disk radius can affect both a flat base and a solid, while orbiting affects
+only the solid. Do not add a second input just to synchronize the two views.
+
+For a locked ellipse or a pair of locked curve points, inspect the single
+`phase` variable in [0,1]. Its handles share a timeline. A visible untracked
+point is fixed during this gesture. Its source coordinates can still be edited.
+For an unlocked secant each abscissa can move independently. In a model, `clock: true` identifies playback and `discrete: true` identifies integer states. Projection
+directions in inspection results are radians. The source command
+`move(direction,42)` uses degrees.
+
+```text
+space()
+S=sphere(3)
+H=plane(0,0,2,1)
+O=(0,0,0)
+F=foot(O,H)
+K=cut(S,H).radius
+segment(O,F).dash
+```
+
+Here `H.offset` is the signed distance 0.5. Moving H updates F and K.
+A spatial adjustment reports the displacement along its supplied direction
+as `A.shift`. To edit a numeric literal in a named spatial object, use a
+zero-based argument index. This patch changes the plane constant to 3,
+giving a distance of 1.5. It preserves the plane normal and the other calls.
+
+```json
+{"op":"set-argument","target":"H","index":3,"value":3}
+```
+
+Include the current `sourceHash` to reject a stale edit. Derived points follow
+the recompiled geometry. Identifiers, modifiers and expressions cannot be
+replaced by this spatial numeric edit.
+
+## Other inspections
+
+- Linked sections expose the plane offset, its interval and the panels it affects. A torus can yield two radii, one or none. A bounded helicoid yields a segment inside its height interval.
+- Equation inspection lists rendered objects in order. The generated IDs describe that rendering and should not be used as authoring names.
+- Lab reports describe initial observations. A region's two integral bounds depend on one another. Bounds in the report apply at that pose. A handle may write both surface coordinates. An unclassified lab control means the inspector lacks a complete mapping.
+- A graph walk exposes a discrete step, including step zero. Check all active states in an epsilon closure. A molecular selection shares atom and bond keys across the three views and leaves the coordinates fixed.
+- The curve, projection, equation, lab and nonspherical section adapters provide read-only inspection. Change those source statements directly. Inspection does not imply support for every patch operation.

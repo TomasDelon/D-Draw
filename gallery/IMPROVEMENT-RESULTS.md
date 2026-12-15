@@ -171,3 +171,18 @@ node sdk/test-model-calls.cjs
 node sdk/scripts/studio-build.cjs
 node checks/model-calls.cjs
 ```
+
+## Inspecting controls across the atlas
+
+The earlier inspector rejected 19 sources and described locked elliptical motion as two independent coordinates. The [control audit](check-intent-controls.cjs) now exercises 249 sources across ten reported families. It checks finite initial values and declared bounds, graph states against public samples, references to lab observables and named moving spatial points. A separate model audit covered 212 sources with 215 variables. In 401 endpoint edits all 3,360 changed values and objects appeared in the reported dependencies. This checks for missing dependencies at those endpoints. It does not exclude extra entries or guarantee coverage at intermediate poses.
+
+The [offline browser check](check-intent-browser.cjs) verifies 18 graph positions including wraparound, 12 selectable molecular keys in all three views, and 10 initial lab quantities at each of 375 and 1120 CSS pixels. It compares available lab handle actions with the runtime snapshot. It does not drag every lab control. The [authoring reference](../sdk/skills/math-diagrams/references/intent.md) distinguishes read-only inventories, world coordinates, view changes and editable arguments.
+
+```sh
+node sdk/test-intent-controls.cjs
+node sdk/test-package.cjs
+node gallery/check-intent-controls.cjs
+node gallery/check-intent-browser.cjs
+node gallery/check-dependencies.cjs
+node gallery/check-dependency-edits.cjs
+```

@@ -122,6 +122,8 @@ node gallery/publish.cjs
 node gallery/review-index.cjs --write
 node gallery/review-evidence.cjs --write
 node gallery/review-evidence.cjs
+node gallery/check-intent-controls.cjs
+node gallery/check-intent-browser.cjs
 node gallery/publish.cjs --plane
 node gallery/check-plane-browser.cjs
 ```

@@ -24,6 +24,17 @@ try{
  run('npm',['install','--offline','--ignore-scripts','--omit=dev','./'+tar.filename]);
  const cli=(...args)=>run(process.execPath,['node_modules/'+pkg.name+'/generate-cli.cjs',...args]);
  assert.equal(cli('--version').trim(),pkg.version);
+ const spatial='space();S=sphere(3);H=plane(0,0,2,1);O=(0,0,0);F=foot(O,H);K=cut(S,H).radius'
+ cli('draw',spatial,'spatial.svg','interactive')
+ const report=JSON.parse(cli('inspect','spatial.svg','--details'))
+ assert.deepEqual(report.motion.dependents['H.offset'],['F','K'])
+ const change=JSON.stringify({op:'set-argument',target:'H',index:3,value:3,sourceHash:report.sourceHash})
+ cli('patch','spatial.svg','moved.svg',change)
+ assert.equal(cli('source','moved.svg').trim(),spatial.replace('2,1)','2,3)'))
+ cli('undo','moved.svg','spatial.svg','restored.svg')
+ assert.equal(cli('source','restored.svg').trim(),spatial)
+ fs.writeFileSync(path.join(dir,'curve.dd'),'tangent(sin,1)')
+ assert.equal(JSON.parse(cli('inspect','curve.dd','--details')).motion.variables[0].handle,'P')
  const schema=JSON.parse(cli('schema'));
  assert.deepEqual(schema,require('./profile.schema.json'));
  const installed='node_modules/'+pkg.name+'/';

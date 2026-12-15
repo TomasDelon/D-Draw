@@ -62,15 +62,27 @@ function editModel(input,edit,declarations){
 function model(input){
  if(typeof input!=='string')fail('INTENT_INPUT','Expected drawing source text');
  try{
-  const {spec}=expandDrawing(input);
+  const drawing=expandDrawing(input),{spec}=drawing;
+  if(['projection','curve','lab','equation'].includes(spec.kind))
+   return {spec,family:spec.kind,...require('./intent-study.cjs')(drawing)}
+  if(spec.kind==='space')return {spec,family:'space',...require('./intent-space.cjs').space(input,spec,parseStatement)};
   if(spec.kind==='graph'||spec.kind==='schematic')return {spec,family:spec.kind};
   if(spec.kind==='model')return {spec,family:'model',declarations:modelObjects(input,spec)}
   if(spec.kind==='section'&&spec.solid.kind==='sphere')return {spec,family:'sphere-section'};
+  if(spec.kind==='section'){
+   const cut=solve(spec,spec.h)
+   const objects=[
+    {id:'solid',role:'solid',kind:spec.solid.kind,parents:[],geometry:spec.solid},
+    {id:'plane',role:'cutting-plane',kind:'plane',normal:spec.normal,offset:spec.h,parents:[]},
+    {id:'rim',role:'section-rim',kind:cut.type,parents:['solid','plane'],geometry:cut}
+   ]
+   return {spec,family:'section',objects,motion:require('./intent-space.cjs').section(spec,objects)}
+  }
   if(spec.kind==='construction'){
    const {kind,...data}=spec;
    const geometry=validateConstruction(data,null,true,true);
    const declarations=new Map(statements(expandDefinitions(input),true).map(declaration).filter(Boolean).map(d=>[d.id,d]));
-   return {spec:geometry,declarations,family:'construction'};
+   return {spec:geometry,declarations,family:'construction',drawing};
   }
  }catch(error){
   fail('INTENT_INVALID_SOURCE',error.message.slice(0,240));
@@ -122,8 +134,8 @@ function select(objects,target){
  return matches[0];
 }
 function inspectDrawing(input,{target,details=false}={}){
- const {spec,family,declarations}=model(input);
- const objects=(family==='graph'||family==='schematic')?network.objects(input,spec).map(network.clean):family==='model'?[...declarations.values()].map(d=>d.object):family==='sphere-section'?sphereObjects(spec):constructionObjects(spec,declarations);
+ const {spec,family,declarations,drawing,objects:adapted,motion}=model(input);
+ const objects=adapted??((family==='graph'||family==='schematic')?network.objects(input,spec).map(network.clean):family==='model'?[...declarations.values()].map(d=>d.object):family==='sphere-section'?sphereObjects(spec):constructionObjects(spec,declarations));
  const warnings=[...(spec.warnings??[])];
  if(family==='sphere-section'){
   if(objects[3].kind==='empty')warnings.push('SECTION_EMPTY');
@@ -131,7 +143,10 @@ function inspectDrawing(input,{target,details=false}={}){
   if(objects[3].inverse?.branch==='undetermined')warnings.push('INVERSE_BRANCH_UNDETERMINED');
  }
  const result={family,sourceHash:sha(input),warnings};
- if(details)result.motion=require('./intent-motion.cjs')(spec,family,objects,declarations);
+ if(details||drawing?.locked){
+  const controls=motion??(family==='sphere-section'?require('./intent-space.cjs').section(spec,objects):require('./intent-motion.cjs')(spec,family,objects,declarations,drawing))
+  if(details)result.motion=controls
+ }
  if(target===undefined)return {...result,objects:details?objects:objects.map(({id,role,kind})=>({id,role,kind}))};
  const object=select(objects,target);
  return {...result,object,parents:object.parents.map(id=>objects.find(parent=>parent.id===id)).filter(Boolean)};
@@ -294,6 +309,21 @@ function editDrawing(input,edit){
   if(JSON.stringify(expandDrawing(upgraded))!==JSON.stringify(expandDrawing(input)))fail('INTENT_CONFLICT','Upgrade changes construction data');
   return upgraded;
  }
+ if(family==='space'){
+  const item=declarations.get(edit.target)
+  if(!item)fail('INTENT_UNKNOWN_TARGET','Name an existing spatial object')
+  const {part}=item
+  const spans=argumentSpans(part.text,part.text.indexOf('(')+1,part.text.lastIndexOf(')'))
+  if(edit.op!=='set-argument'||!Number.isInteger(edit.index)||!spans[edit.index]||!Number.isFinite(edit.value))
+   fail('INTENT_EDIT','Choose a numeric spatial argument and a finite number')
+  const [a,b]=spans[edit.index]
+  if(!Number.isFinite(Number(part.text.slice(a,b))))fail('INTENT_EDIT','Choose a numeric spatial argument')
+  const next=splice(input,{start:part.start+a,end:part.start+b},decimal(edit.value))
+  if(next===input)fail('INTENT_NO_CHANGE','Edit leaves the source unchanged')
+  model(next)
+  return next
+ }
+ if(['section','curve','projection','lab','equation'].includes(family))fail('INTENT_UNSUPPORTED','Edit this '+family+' directly in the drawing source')
  const next=(family==='graph'||family==='schematic')?editNetwork(input,edit,spec):family==='model'?editModel(input,edit,declarations):family==='sphere-section'?editSphere(input,edit):editConstruction(input,edit,spec,declarations);
  if(next===input)fail('INTENT_NO_CHANGE','Edit leaves the source unchanged');
  model(next);

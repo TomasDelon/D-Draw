@@ -247,7 +247,11 @@ function renderer({name,source,annotations,accessible,once},design,previous=fals
    (live?'<desc>'+(previous?'':'Alt-drag to pan. '+(design.interaction.zoom?'Wheel or pinch to zoom. ':'')+(['frenet','tangentPlane','level3'].includes(name)?'Drag the background to orbit. ':''))+'Drag the geometry. Space plays or pauses. Arrow keys step through time. Home resets.</desc><script><![CDATA['+program.replaceAll(']]>',']]]]><![CDATA[>')+']]></script>':'')+'</svg>';
   return finish({svg,observations:frame.observations,id:'lab-'+name,title});
  }
- return {moving:model.moving!==false,get loop(){return model.frame(0,{}).observations.loopCloses!==false},seconds:model.seconds??6,sample:t=>render('static-svg',t),render};
+ function inspect(){
+  const {observations,handles=[]}=model.frame(model.initial??0,{})
+  return {observations,handles}
+ }
+ return {inspect,moving:model.moving!==false,get loop(){return model.frame(0,{}).observations.loopCloses!==false},seconds:model.seconds??6,sample:t=>render('static-svg',t),render};
 }
 module.exports={parse,renderer};
 

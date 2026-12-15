@@ -1,6 +1,6 @@
 // Report authored coordinates and domains. Inequalities can reduce the
 // feasible set further, so this is not a numerical rank calculation.
-module.exports=function motion(spec,family,objects,declarations){
+module.exports=function motion(spec,family,objects,declarations,drawing){
  const variables=[],constraints={},dependents={},panels={}
  function dependentsOf(id){
   const reached=new Set([id])
@@ -11,6 +11,8 @@ module.exports=function motion(spec,family,objects,declarations){
   dependents[id]=[...reached]
  }
  if(family==='model'){
+  const views=spec.panels??[spec.layers.map(l=>l.name)]
+  const cameraPanels=views.flatMap((ids,i)=>spec.layers.some(l=>ids.includes(l.name)&&!l.flat)?[i]:[])
   const drivers=spec.grid?.axes??spec.controls?.drivers??(spec.driver?[spec.driver]:[])
   // Use the same expanded declarations as the renderer, including each and
   // inline layers. A recurrence may pass a value across several rounds.
@@ -60,14 +62,28 @@ module.exports=function motion(spec,family,objects,declarations){
    }
   }
   for(const [i,d] of drivers.entries()){
-   variables.push({name:d.name,bounds:[d.lo,d.hi],initial:d.start,handle:spec.grid?.names[i]??spec.controls?.names[i]??spec.handle??null})
+   const handle=spec.grid?.names[i]??spec.controls?.names[i]??spec.handle??null
+   variables.push({name:d.name,bounds:[d.lo,d.hi],initial:d.start,handle,
+    ...(d.clock?{clock:true}:{}),...(spec.discrete?{discrete:true}:{})})
    if(!inputs.size){dependentsOf(d.name);continue}
    dependents[d.name]=[...inputs.keys()].filter(id=>inputs.get(id).has(d.name))
    const affected=new Set(dependents[d.name])
-   panels[d.name]=(spec.panels||[]).flatMap((ids,j)=>ids.some(id=>affected.has(id))?[j]:[])
+   panels[d.name]=views.flatMap((ids,j)=>ids.some(id=>affected.has(id))?[j]:[])
   }
   for(const o of objects)if(o.kind==='solvePoint')constraints[o.id]=o.args.slice(1)
+  return {variables,constraints,dependents,panels,camera:cameraPanels.length>0,cameraPanels}
  }else if(family==='construction'){
+  if(drawing.locked){
+   const tracks=drawing.tracks,affected=new Set(tracks.map(t=>t.id))
+   const handles=spec.points.filter(p=>p.visible&&(affected.has(p.id)||p.draggable&&affected.has(p.point))).map(p=>p.id)
+   for(const o of objects){
+    if(o.parents.some(p=>affected.has(p)))affected.add(o.id)
+    if(o.editable?.initial)o.editable.initial.interactive=handles.includes(o.id)
+    if(o.editable?.fraction)o.editable.fraction.interactive=handles.includes(o.id)
+   }
+   return {variables:[{name:'phase',bounds:[0,1],initial:0,handle:handles[0]??null,handles}],
+    constraints:{phase:{tracks}},dependents:{phase:[...affected]}}
+  }
   for(const p of spec.points){
    const item=declarations.get(p.id)
    if(!item||(!p.domain&&p.type!=='slider'))continue
@@ -87,7 +103,21 @@ module.exports=function motion(spec,family,objects,declarations){
     add('y',p.initial[1],d.y)
    }
    dependentsOf(p.id)
+   for(const v of variables)if(v.name.startsWith(p.id+'.'))dependents[v.name]=dependents[p.id]
   }
+ }else if(family==='graph'){
+  const walk=spec.walk
+  if(!walk)return {variables,constraints,dependents,scope:'no walk'}
+  const states=walk.steps??walk.vertices.map((id,i)=>({states:[id],edges:i?[walk.edges[i-1]]:[]}))
+  variables.push({name:'step',initial:0,bounds:[0,states.length-1],handle:null,discrete:true})
+  constraints.step={wrap:true,states}
+  dependents.step=[...new Set(states.flatMap(s=>[...s.states,...s.edges]))]
+ }else if(family==='schematic'){
+  if(spec.family==='molecule'&&spec.views){
+   const keys=[...spec.sites.map(p=>'atom:'+p.id),...spec.bonds.map(b=>'bond:'+b.id)]
+   return {variables,constraints,dependents,selection:{keys,panels:[0,1,2]}}
+  }
+  return {variables,constraints,dependents,scope:'authored geometry'}
  }else return
- return {variables,constraints,dependents,...(family==="model"?{panels}:{})}
+ return {variables,constraints,dependents}
 }

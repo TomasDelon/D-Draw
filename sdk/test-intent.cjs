@@ -39,7 +39,7 @@ const median=readStudy('median');
 assert.throws(()=>inspectDrawing(median,{target:'midpoint'}),{code:'INTENT_AMBIGUOUS'});
 assert.throws(()=>inspectDrawing(median,{target:'missing'}),{code:'INTENT_UNKNOWN_TARGET'});
 assert.throws(()=>inspectDrawing('A=mid(X,Y)'),{code:'INTENT_INVALID_SOURCE'});
-assert.throws(()=>inspectDrawing('tangent(sin,1)'),{code:'INTENT_UNSUPPORTED'});
+assert.equal(inspectDrawing('tangent(sin,1)').family,'curve');
 const replace={op:'replace-relationship',target:'D',relationship:'foot',parents:['C','A','B']};
 const revisedMedian=editDrawing(median,replace);
 assert.equal(revisedMedian,median.replace('D=mid(A,B)','D=foot(C,A,B)'));
