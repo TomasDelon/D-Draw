@@ -43,6 +43,7 @@ node gallery/review-index.cjs
 node gallery/publish.cjs
 node gallery/check-collection.cjs
 node gallery/check-atlas.cjs
+node gallery/check-standalone.cjs --all
 node gallery/check-spatial-labels.cjs
 node gallery/capture-references.cjs
 node sdk/scripts/studio-build.cjs
@@ -53,6 +54,7 @@ node checks/depth-pixels.cjs
 node gallery/measure-interaction.cjs
 ```
 
+- **Standalone symbols.** The 206 SVGs with embedded dd-mark references matched the gallery at time zero. Chromium compared 848 visible marks by reference and bounding box in SVG coordinates, with tolerance 0.1. The standalone viewport was 768 by 600 and the gallery width was 375. The other 43 entries use different representations and are outside that comparison. Playback must be synchronized before comparing animated labels.
 - **Recovery.** All 249 published sources rebuilt and recovered through the compiler. The collection check matched the published bytes and ran 168 numerical checks and 16 gestures. The atlas suite sampled 174 studies at 21 phases per study. These are selected invariants.
 - **Interaction.** The offline Studio comparison covers 26 sources in both themes and three SVG modes, with simulated tablet touch and reset on interactive output. The spatial label test uses pointer capture and 72 local movement events for each of five complete orbits. It checks visibility, stability relative to the projected anchor and return to the start.
 - **Reference images.** The reference script records 12 standalone renders in output/gallery/references. Inspect the zero spring extension, rolling contact, coincident inputs and aligned Gaussian centers. At rolling contact the rim velocity must vanish. At equilibrium the spring should have neither a force arrow nor a nonzero dimension.
@@ -60,7 +62,7 @@ node gallery/measure-interaction.cjs
 
 ## Remaining scope
 
-The compiler routes model statements by anchored calls and protects literal tag symbols during driver substitution. A unified typed parser, complete public dependency inspection, automatic detection of multiple interior roots and a single visibility implementation across all renderers are still open. Root finding assumes a continuous function and an appropriate bracket. Discrete interaction is bounded to three axes and 512 poses in a single planar panel. Playback sweeps the primary axis.
+The compiler routes model statements by anchored calls and protects literal tag symbols during driver substitution. A unified typed parser, complete public dependency inspection, certified isolation of arbitrary roots and a single visibility implementation across all renderers are still open. Root finding assumes continuity and checks 32 subintervals for competing roots before bisection. The diagnostic suite includes endpoint-plus-interior roots and multiple sign changes. Nearby roots and unsampled tangencies can escape detection. Discrete interaction is bounded to three axes and 512 poses in a single planar panel. Playback sweeps the primary axis.
 
 A full title-hidden human review, per-version user approval, manual classification of every exceptional pose and a full device, theme and animation matrix remain open. The browser checks test visible marks at rest separately from moving labels. They cannot establish that an unfamiliar reader understands a drawing.
 

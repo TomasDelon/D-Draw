@@ -152,7 +152,7 @@ show(F.ink,P.focus,tag(P,P,.15,.1).ink)
 handle(P)
 ```
 
-Use a continuous function with one sign change. Bisection checks the bracket and residual, but cannot prove uniqueness. Use fan(O,U) to close a single sampled planar path U to a point O. The polygon follows the sampled vertices.
+Use a continuous function with one sign change. The compiler samples 32 subintervals before bisection. Multiple sampled zeros or sign changes produce ROOT_AMBIGUOUS. Narrow the interval to isolate one root. A missing bracket or excessive residual produces ROOT_BRACKET. This bounded check can miss nearby roots and tangencies between samples and cannot certify continuity. Use fan(O,U) to close a single sampled planar path U to a point O. The polygon follows the sampled vertices.
 
 For independent discrete inputs, start with steps or choice and follow it with up to two choice(start,lo,hi) declarations. Use handle(P,n) and handle(Q,k) for distinct visible points. Keep the product of the axis sizes within 512. Playback sweeps the first axis with others at their starting values. Left and right change the first, up and down the second, Shift and arrows the third. Home restores the start.
 

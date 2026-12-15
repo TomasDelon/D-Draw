@@ -167,7 +167,7 @@ function diagnoseDrawing(source) {
       const call=/^\w+\s*=\s*((?:calc|list|root)\(.*\))$/.exec(statement.text)
       if(call){
         result.span=tokenSpan(call[1],statement)
-        result.code=/bracket|residual/.test(detail)?'ROOT_BRACKET':/index/.test(detail)?'LIST_INDEX':'MODEL_VALUE'
+        result.code=/Ambiguous bracket/.test(detail)?'ROOT_AMBIGUOUS':/bracket|residual/.test(detail)?'ROOT_BRACKET':/index/.test(detail)?'LIST_INDEX':'MODEL_VALUE'
       }
     }
     return result;

@@ -13,7 +13,15 @@ const integer=(x,min,max,label)=>{
 function solve(f,l,r){
  if(!(l<r))throw RangeError('Choose an increasing bracket')
  let a=finite(f(l)),b=finite(f(r))
- if(!a&&!b)throw RangeError('Ambiguous bracket endpoints')
+ // Count exact sample zeros once, without counting the adjacent sign
+ // change again. Keep the original bounds for reproducible bisection.
+ let previous=a,roots=a===0?1:0
+ for(let i=1;i<=32;i++){
+  const value=i===32?b:finite(f(l+(r-l)*(i/32)))
+  if(value===0||(previous!==0&&Math.sign(previous)!==Math.sign(value)))roots++
+  if(roots>1)throw RangeError('Ambiguous bracket. Narrow the interval to isolate one root')
+  previous=value
+ }
  if(!a)return l
  if(!b)return r
  if(Math.sign(a)===Math.sign(b))throw RangeError('Choose a sign-changing bracket')

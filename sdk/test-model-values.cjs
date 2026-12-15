@@ -36,3 +36,12 @@ const symbols=sdk.generateDiagram(symbolic,{format:'static-svg'}).svg
 assert.throws(()=>sample('a=calc(floor(1)+__0);b=calc(1)'),/reserved/)
 const renamed=symbolic.replaceAll(/\bn\b/g,'step').replaceAll(/\bk\b/g,'key').replace('tag(P,step','tag(P,n').replace('tag(Q,key','tag(Q,k')
 assert.equal(symbols,sdk.generateDiagram(renamed,{format:'static-svg'}).svg)
+for(const expression of ['x^3-x,-2,2','x*(x-.3),0,1','(x+.31)*(x-.4),-1,1','(x+.27)*(x-.32)*(x-.61),-1,1']){
+ const call='root('+expression+')'
+ const input='model();a='+call+';P=dot(a,0);show(P)'
+ const result=sdk.diagnoseDrawing(input)
+ assert.equal(result.code,'ROOT_AMBIGUOUS')
+ assert.equal(input.slice(result.span.start,result.span.end),call)
+}
+assert.deepEqual(sample('a=root(x^3,-1,1);b=calc(1)'),[0,1,0])
+assert.deepEqual(sample('a=root(x-2,0,2);b=calc(1)'),[2,1,0])
