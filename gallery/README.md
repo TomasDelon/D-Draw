@@ -66,15 +66,16 @@ node gallery/publish.cjs
 node gallery/check-collection.cjs
 node gallery/check-atlas.cjs
 node gallery/check-spatial-labels.cjs
+node gallery/check-zoom.cjs
 ```
 
-The last three commands require the SDK's Playwright Chromium installation.
+The last four commands require the SDK's Playwright Chromium installation.
 The first browser check compares the embedded SVG bytes against a fresh
 compilation. The second visits every card offline in two viewport sizes,
 opens the source, returns to the drawing, checks interval variants and
 drags a handle in each new atlas study. It fails on detected initial label intersections or clipping.
 The third checks the movement of projected MathJax labels during orbit. It cannot certify legibility at every
-pose or distinguish every intentional contact.
+pose or distinguish every intentional contact. The fourth checks the visible scale of each interactive drawing after a wheel gesture. Nested canvases can magnify the drawing while the outer viewport stays fixed.
 
 Use `--M`, `--F`, `--I`, or `--C` on the publisher for a batch of four
 studies in mathematics, physics, engineering or computing. Append a batch
@@ -111,3 +112,18 @@ smooths the field boundary. Gear outlines show pitch and relative angular
 speed, without modeling involute tooth contact. Spatial sections use
 a finite mesh. The double pendulum integrates an ideal conservative system
 for six seconds. Its test checks energy drift for both launches.
+
+### Publication evidence and planar review
+
+Run these commands from the repository root with the browser test environment enabled. The full evidence refresh runs the mathematical suites, checks the published source and SVG bytes, then opens the atlas offline at both widths. The quick check compares the publication fingerprints and source records with the saved report. It does not rerun the suites.
+
+```sh
+node gallery/publish.cjs
+node gallery/review-index.cjs --write
+node gallery/review-evidence.cjs --write
+node gallery/review-evidence.cjs
+node gallery/publish.cjs --plane
+node gallery/check-plane-browser.cjs
+```
+
+Open `output/gallery/Plane.html` to review four constructions. [Reading tasks](REVIEW.md) and [test evidence](EVIDENCE.md) stay outside the cards.

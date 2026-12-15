@@ -112,3 +112,17 @@ node gallery/check-panel-browser.cjs
 node gallery/measure-session.cjs --fresh
 node gallery/measure-session.cjs
 ```
+
+## Reference review and publication evidence
+
+[Publication evidence](EVIDENCE.md) separates byte reproduction, mathematical checks, pointer tests, layout probes, reading and approval. The fingerprints refer to the uncompressed SVG and the source embedded in the HTML. Unknown reading and approval cells make no claim about a reader or a different revision. The math links identify selected checks, including tests of the source equations. They do not certify every rendered detail or all states between samples.
+
+The height in `triangle-altitude` previously stopped before either end of the base. Its apex can now travel from −5 to 5 over a base from −3 to 3. The dashed extension reaches the nearer endpoint only outside the base. Node checks both endpoint coincidences. Chromium checks the projection, extension and angle marker during a drag through both exterior regions and back at 375 and 1120 px. This additional browser check uses the four-card page and is separate from the atlas gesture count.
+
+In `pythagorean-squares`, each directed side generates its own exterior square. Tests change the legs to (2,5) and (5,5) in addition to the original (4,3), then check orientation, perpendicularity, length and area. The other two cards retain their constructions. Tests compare signed areas under the shear and check midpoints and opposite sides in Varignon’s parallelogram.
+
+The reference suites cover planar constructions, projected spatial geometry, applied studies and additional model examples. Spatial coordinate checks do not test occlusion. A finite number of motion samples cannot establish global continuity.
+
+[Wheel zoom](check-zoom.cjs) passed on all 243 interactive cards at 375 and 1120 CSS pixels in offline Chromium. The check measures the active canvas transform because 13 drawings keep the outer viewBox fixed. It excludes the five static cards and one animated card. It tests a single inward wheel gesture. It does not certify zoom limits, reset or physical touch. The interaction column of the evidence table counts handle drags separately, with 182 checked at two widths.
+
+The full standalone comparison again matched 848 marks in 206 SVGs. Run `node gallery/check-standalone.cjs --all` after rebuilding the atlas.

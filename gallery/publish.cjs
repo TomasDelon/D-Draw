@@ -11,6 +11,7 @@ for(const code of ['M','F','I','C']){
  const group=entries.filter(row=>row.folder==='atlas'&&row.id.startsWith(code))
  for(let i=0;i<group.length;i+=4)batches[code+(i?i/4+1:'')]=group.slice(i,i+4)
 }
+batches.plane=['triangle-altitude','pythagorean-squares','area-preserving-shear','varignon-s-parallelogram'].map(id=>entries.find(r=>r.id===id))
 batches.trees=['C04-A','C04-B','C04-C','C07-A'].map(id=>entries.find(r=>r.id===id))
 batches.paths=['C05-C','C07-C','C08-C','I06-C'].map(id=>entries.find(r=>r.id===id))
 batches.memory=['C03-B','C03-C','C13-B','C05-A'].map(id=>entries.find(r=>r.id===id))
@@ -21,8 +22,8 @@ batches.trace=['C05-A','C05-B','C05-C','C06-B'].map(id=>entries.find(r=>r.id===i
 batches.discrete=['C01-B','C02-B','I10-A','I08-C'].map(id=>entries.find(r=>r.id===id))
 const review=process.argv[2]?.slice(2)
 if(review&&!Object.hasOwn(batches,review))throw Error('Unknown batch '+review)
-const rows=review?batches[review].map(({id,title,folder})=>compile({
- id,title,group:'Drafts',source:read(id,folder)
+const rows=review?batches[review].map(({id,title,folder,format})=>compile({
+ id,title,format,group:'Drafts',source:read(id,folder)
 })):collection()
 const palette=require('../sdk/profiles.cjs').defaultProfile().palette.dark
 const data=JSON.stringify({rows,palette,library:glyphs(rows)}).replaceAll('<','\\u003c')

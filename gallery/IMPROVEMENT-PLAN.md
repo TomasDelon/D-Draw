@@ -1,6 +1,6 @@
 # D Draw · Compiler and illustration improvement plan
 
-Baseline commit `74768a7`. See [results and outstanding checks](IMPROVEMENT-RESULTS.md) for progress against this baseline. [Coverage](COVERAGE.md) maps topics to sources. Keep approval and review evidence separate from that mapping.
+Baseline commit `74768a7`. See [per-drawing evidence](EVIDENCE.md) and [results and outstanding checks](IMPROVEMENT-RESULTS.md) for progress against this baseline. [Coverage](COVERAGE.md) maps topics to sources. Keep approval and review evidence separate from that mapping.
 
 ## What to measure first
 

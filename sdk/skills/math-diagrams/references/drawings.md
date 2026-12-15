@@ -144,3 +144,9 @@ S=sphere(2);show(S)
 ---
 F=plot(x^2,-1,1);show(F)
 ```
+
+### Test the promised edit
+
+If the question compares an interior and exterior altitude, give the apex room to cross both endpoints. For a base from (−3,−1) to (3,−1), use `C=drag(-1,2,-5,5,.25,3)` and `H=altitude(C,A,B).dash.extend`. Check the two endpoint coincidences as well as positions inside and beyond the base. A narrow drag range can make a correct projection useless for this question.
+
+For exterior squares on a counterclockwise triangle, use `square(A,B)`, `square(B,C)` and `square(C,A)`. Preserve the directed order and change the leg lengths to verify the corners follow. Hardcoded corner coordinates can pass a single screenshot and fail the first edit.
