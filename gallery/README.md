@@ -192,3 +192,11 @@ Run `node gallery/measure-glass.cjs` without concurrent suites. The two versions
 ### Checking motion between poses
 
 Run `node gallery/check-model-playback.cjs --models` in the offline Chromium environment to compare animated points and glyphs with the compiler sampler and exercise camera-only drawings. Without arguments the check runs eleven analysis studies. Pass individual source IDs to narrow the run. Use `node gallery/check-rotation.cjs` for script-free gear outlines, `node gallery/check-live-rotation.cjs` for direct manipulation and `node gallery/check-circular-playback.cjs` for the published circular velocity and acceleration drawing.
+
+### Four drawings at a time
+
+After verifying the publication, run `node gallery/review-pages.cjs` and open [Review.html](../output/gallery/Review.html). The source data and SVG bytes come directly from the verified atlas. The review host suppresses section titles. Use the left and right arrow keys on the page background or open a group by its fragment, for example `Review.html#12`. Click the margin first if a drawing has keyboard focus. The figure keeps its own controls. The document title reports progress.
+
+Run `node gallery/check-review-pages.cjs` to exercise offline navigation, embedded SVGs, code toggles and narrow wrapping. A successful load never grants a reading decision or user approval.
+
+For cross-engine circular motion, run `MD_BROWSER=firefox node gallery/check-circular-playback.cjs` and repeat with `webkit` and `chromium`. The test checks the observed SVG clock within 0.501 ms of each request before computing the expected pose.

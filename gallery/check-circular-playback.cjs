@@ -35,14 +35,16 @@ async function main(){
      const path=(name,d)=>{const p=get(name).getPointAtLength(d);return [p.x,p.y]}
      return Array.from({length:769},(_,i)=>{
       root.setCurrentTime(i/128)
-      return [center('O'),center('P'),path('Inline3',0),path('Inline3',10),path('Inline4',0),path('Inline4',10)]
+      return [center('O'),center('P'),path('Inline3',0),path('Inline3',10),path('Inline4',0),path('Inline4',10),root.getCurrentTime()]
      })
     })
     const radius=poses[0][1][0]-poses[0][0][0]
     assert(radius>10)
     const close=(a,b,tol)=>assert(Math.hypot(a[0]-b[0],a[1]-b[1])<tol,JSON.stringify({a,b,tol}))
-    for(const [i,[o,p,v,w,a,b]] of poses.entries()){
-     const phi=2*Math.PI*i/384,c=Math.cos(phi),s=Math.sin(phi)
+    for(const [i,[o,p,v,w,a,b,time]] of poses.entries()){
+     // Firefox rounds SMIL seeks to milliseconds. Validate the clock separately.
+     assert(Math.abs(time-i/128)<.000501,'Unexpected seek time '+time)
+     const phi=2*Math.PI*time/3,c=Math.cos(phi),s=Math.sin(phi)
      // Between adjacent keys the circular arc is a chord.
      close(p,[o[0]+radius*c,o[1]-radius*s],radius*(1-Math.cos(Math.PI/192))+.03)
      close(v,p,.02)
