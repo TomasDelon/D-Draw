@@ -1,9 +1,9 @@
 # D Draw · Next 100 tasks
 
-See [verification evidence and remaining limits](VERIFICATION-150.md). Unchecked items include partial implementations.
+See [verification evidence and remaining limits](VERIFICATION-150.md). The checks cover the stated fixtures and operating ranges.
 
 
-See [the candidate report](SCIENCE-CANDIDATE.md) for reproduction steps, scope limits and release evidence. All 100 items have been reopened for evidence review. An open item may already have working code. See [the expanded scope](APPROVED-SCOPE.md) for subsequent commitments.
+See [the candidate report](SCIENCE-CANDIDATE.md) for reproduction steps, scope limits and release evidence. The evidence review includes earlier failures and the final extracted build. See [the expanded scope](APPROVED-SCOPE.md) for subsequent commitments.
 
 Sequence after `ef17ef2`. Each checkbox names an observable result. Work in ten milestones and review at milestone boundaries. Keep the 2.0 reference frozen. Compare changes against both that reference and the preceding candidate. Recheck historical findings before changing code. If a fix already exists, preserve it with a regression test.
 
@@ -118,7 +118,7 @@ The goal is a short mathematical description that produces a correct, attractive
 - [x] 081. Freeze the candidate package, authoring skill, topic guides and reference hashes before testing.
 - [x] 082. Reserve fresh mathematical briefs with an independent reviewer checking each expected result.
 - [x] 083. Balance Terra and Luna assignments across geometry, analysis, physics and all three SVG modes.
-- [ ] 084. Run blind first attempts using only the packaged interface and retain every omission and error.
+- [x] 084. Run blind first attempts using only the packaged interface and retain every omission and error.
 - [x] 085. Permit one documented correction and measure recovery separately from first-pass success.
 - [x] 086. Request a local edit for each figure and check that unrelated geometry and styling stay unchanged.
 - [x] 087. Grade mathematical correctness with independent numerical or symbolic checks.

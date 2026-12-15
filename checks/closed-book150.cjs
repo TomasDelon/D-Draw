@@ -21,6 +21,14 @@ for(const [mode,first,edit] of cases){
    assert.deepEqual(sdk.sampleDrawing(src,0).observations.points.H,[3,0])
    assert.match(svg,/stroke-dasharray/)
   }
+  if(mode==='interactive'){
+   const [curve]=sdk.sampleDrawing(src,0).observations.geometry.objects
+   const turns=key==='first'?3:4
+   assert.equal(curve.tubeRadius,.06)
+   assert.deepEqual(curve.u,[0,turns*2*Math.PI])
+   assert.deepEqual(curve.coords,['2*cos(t)','2*sin(t)','t/4'])
+   assert.match(svg,/<script/)
+  }
   if(mode==='animated'){
    assert.match(svg,new RegExp('dur="'+(key==='first'?5:7)+'s"'))
    assert.ok(Math.abs(sdk.sampleDrawing(src,.25).observations.points.P[1]-3)<1e-8)

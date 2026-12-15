@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {chromium}=require('../sdk/node_modules/playwright');
-const {createRevision,shareRevision}=require('../sdk/index.cjs');
+const {createRevision,shareRevision}=require(process.env.DDRAW_SDK||'../sdk/index.cjs');
 const {pathToFileURL}=require('node:url');
 const out='output/speed';
 fs.mkdirSync(out,{recursive:true});

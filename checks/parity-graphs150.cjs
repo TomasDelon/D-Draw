@@ -29,7 +29,7 @@ module.exports = function registerGraphs150({entry, assert}) {
     notes,
     layers:[['E'],['O']], nodes:[['E',labels[0]],['O',labels[1]]],
     edges:[['E','E','0',null,true],['O','O','0',null,true],['E','O','1','secondary',true],['O','E','1','secondary',true]],
-    extra:`initial(E)\nfinal(E)${selected ? '\nselected(E)' : ''}`, 
+    extra:`initial(E)\nfinal(E)${selected ? '\nselected(E)' : ''}`,
     verify(nodes,edges) {
       assert.equal(nodes.find(n=>n.id==='E').initial,true);
       assert.equal(nodes.find(n=>n.id==='E').final,true);
