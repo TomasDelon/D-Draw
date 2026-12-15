@@ -79,6 +79,10 @@ function reviseRevision(previous,operations,session){
 function reproduce(source,parent,id){
  const result=compile(source,parent);
  if(result.manifest.revisionId!==id&&result.manifest.artifact.id==='model'){
+  if(/\bintersect\s*\(/.test(source.input)){
+   const sampled=compile(source,parent,{generateDiagram:require('./generation.cjs').previousSampled});
+   if(sampled.manifest.revisionId===id)return sampled;
+  }
   const prior=compile(source,parent,{generateDiagram:require('./generation.cjs').previousFrontier});
   if(prior.manifest.revisionId===id)return prior;
  }

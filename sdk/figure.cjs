@@ -1,9 +1,9 @@
 // Special drawing families share one portable dispatch path in Studio and Node.
-function parseFigure(source){
+function parseFigure(source,sampled=false){
  if(typeof source!=='string')return;
  if(source.length>8192)throw TypeError('Drawing source must be at most 8192 characters');
- if(source.startsWith('model()')&&/\b(?:parameter|time|panel|handle|material|use|label|reveal|fade|orbitCamera|measure|angle|fieldArrows)\(/.test(source))return require('./model-driver.cjs').parse(source);
- if(/^model\(\)/.test(source))return require('./model.cjs').parse(source);
+ if(source.startsWith('model()')&&/\b(?:parameter|time|panel|handle|material|use|label|reveal|fade|orbitCamera|measure|angle|fieldArrows)\(/.test(source))return require('./model-driver.cjs').parse(source,sampled);
+ if(/^model\(\)/.test(source))return require('./model.cjs').parse(source,undefined,sampled);
  if(source.startsWith('field3('))return require('./field3.cjs').parse(source);
  // A level set uses the existing linked section solver and its own domain checks.
  source=source.replace(/^surface\(\s*implicit\s*,\s*/,'level3(');

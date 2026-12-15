@@ -72,7 +72,7 @@ function study(command){
 }
 
 function expandDefinitions(source){return require('./definitions.cjs')(source,parseStatement)}
-function expandDrawing(source,classic=false){
+function expandDrawing(source,classic=false,sampled=false){
  if(typeof source==='string'&&/^\s*(style|paint|math)\(/.test(source))source=require('./paint.cjs')(source).source;
  const original=source;
  source=require('./model-short.cjs')(source);
@@ -81,7 +81,7 @@ function expandDrawing(source,classic=false){
  if(typeof source==='string'){
   source=source.replace(/;\s*$/,'').replace(/^(waves\([^,]+,\s*)staged(?=\s*,)/,(_,prefix)=>prefix+'1');
  }
- const figure=require('./figure.cjs').parseFigure(source);
+ const figure=require('./figure.cjs').parseFigure(source,sampled);
  if(shortened&&figure?.spec.kind==='model')figure.spec.short=true;
  if(figure)return classic?{...figure,classic}:figure;
  if(typeof source==='string'&&source.startsWith('space()'))return require('./space-model.cjs').spatialModel(source,{parseStatement,number,arity,style,identifier,reserved});

@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const sdk=require(process.env.DDRAW_SDK||'../sdk')
-const examples=require('../sdk/examples/verification/frontier.json')
+const examples=require(process.env.DDRAW_CASES||'../sdk/examples/verification/frontier.json')
 const out=path.resolve(process.env.DDRAW_OUT||'output/frontier')
 fs.mkdirSync(out,{recursive:true})
 const {chromium}=require('../sdk/node_modules/playwright')

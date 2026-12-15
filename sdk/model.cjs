@@ -15,7 +15,7 @@ function surface(rows){
   faces.push([rows[i-1][j-1],rows[i][j-1],rows[i][j],rows[i-1][j]])
  return {faces}
 }
-function parse(source,memo){
+function parse(source,memo,sampled=false){
  const objects=new Map(),shown=[]
  let bounds=[-2,2,-2,2,-2,2],resolution=12,weight=0
  const get=name=>{
@@ -116,6 +116,7 @@ function parse(source,memo){
    case 'normal':case 'gradient':case 'tangentPlane':{
     count(2)
     const [G,P]=a.map(get)
+    if(op==='tangentPlane'&&G.ball)return require('./model-solids.cjs').tangent(G.ball,P)
     if(!G.f||P.parent!==a[0])throw TypeError('Expected a point defined on the same graph')
     return {...require('./model-local.cjs')(G,P.points[0],op,require('./model-dependent.cjs')),anchor:a[1],relation:op,base:a[0]}
    }
@@ -209,9 +210,12 @@ function parse(source,memo){
    }
    case 'heat':case 'wave':count(5);return surface(require('./pde.cjs').evolve(op,a[0],...a.slice(1).map(number)).points)
    case 'solid':count(1);return {field:expr(a[0],['x','y','z']),cost:1}
+   case 'reflect':count(2);return require('./model-solids.cjs').reflect(get(a[0]),get(a[1]))
+   case 'project':count(2);return require('./model-solids.cjs').projection(get(a[0]),get(a[1]))
+   case 'line':return require('./model-solids.cjs').line(a,get,number)
    case 'cylinder':return require('./model-solids.cjs').cylinder(nums(),resolution)
    case 'globe':return require('./model-solids.cjs').globe(nums(),resolution)
-   case 'plane':return require('./model-solids.cjs').plane(nums())
+   case 'plane':return require('./model-solids.cjs').fromPoints(a,get,number)
    case 'sphere':{
     if(![1,4].includes(a.length))throw TypeError('Use sphere(radius[,x,y,z])')
     const [r,x=0,y=0,z=0]=nums()
@@ -221,6 +225,10 @@ function parse(source,memo){
    case 'union':case 'difference':case 'overlap':case 'intersect':{
     count(2)
     const [A,B]=a.map(get),cost=A.cost+B.cost
+    if(op==='intersect'&&!sampled){
+     const cut=require('./model-solids.cjs').intersection(A,B,resolution)
+     if(cut)return cut
+    }
     if(op==='intersect'&&((A.ball&&B.cylinder)||(B.ball&&A.cylinder)))return require('./model-solids.cjs').wall(A.ball||B.ball,A.cylinder||B.cylinder,resolution)
     if(op==='intersect'&&((A.ball&&B.plane)||(B.ball&&A.plane)))
      return require('./model-solids.cjs').section(A.ball||B.ball,A.plane||B.plane,resolution)

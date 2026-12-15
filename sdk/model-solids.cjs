@@ -100,3 +100,136 @@ function wall({center:[a,b,h],radius:R},{x,y,r,lo,hi},resolution){
 }
 module.exports.cylinder=cylinder
 module.exports.wall=wall
+
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0)
+const sub=(a,b)=>add(a,b,-1)
+function single(obj){
+ if(obj.points?.length!==1)throw TypeError('Expected a single point')
+ return obj.points[0]
+}
+function straight(p,u,extent){
+ if(!(extent>0))throw RangeError('Line half-length must be positive')
+ return {line:{p,u},lines:[[add(p,u,-extent),add(p,u,extent)]]}
+}
+module.exports.line=(a,get,number)=>{
+ if(![2,3].includes(a.length))throw TypeError('Use line(A,B[,halfLength])')
+ const A=single(get(a[0])),B=single(get(a[1])),d=sub(B,A),length=Math.hypot(...d)
+ if(!length)throw RangeError('Line needs distinct points')
+ return straight(add(A,d,.5),unit(d),a.length===3?number(a[2]):Math.max(2.3,length*.75))
+}
+function locatedPlane(p,n,extent){
+ const o=plane([...n,dot(n,p),extent])
+ const offset=sub(p,o.points[0])
+ o.faces=o.faces.map(face=>face.map(q=>add(q,offset)))
+ o.points=[p]
+ o.dots=false
+ return o
+}
+module.exports.fromPoints=(a,get,number)=>{
+ if(!/^[A-Z]\w*$/.test(a[0]))return plane(a.map(number))
+ if(![3,4].includes(a.length))throw TypeError('Use plane(A,B,C[,halfWidth])')
+ const pts=a.slice(0,3).map(k=>single(get(k))),[A,B,C]=pts
+ const n=cross(sub(B,A),sub(C,A))
+ if(!Math.hypot(...n))throw RangeError('Plane requires three noncollinear points')
+ const p=add(add(A,sub(B,A),1/3),sub(C,A),1/3)
+ return locatedPlane(p,unit(n),a.length===4?number(a[3]):Math.max(2.3,...pts.map(q=>Math.hypot(...sub(q,p))*1.1)))
+}
+const point=p=>({points:[p],dots:true,type:'point'})
+module.exports.projection=(source,target)=>{
+ const q=single(source),{plane,line}=target
+ if(plane)return point(add(q,plane.n,plane.d-dot(q,plane.n)))
+ if(line)return point(add(line.p,line.u,dot(sub(q,line.p),line.u)))
+ throw TypeError('Expected a line or plane')
+}
+module.exports.reflect=(source,target)=>{
+ const foot=single(module.exports.projection(source,target))
+ return point(add(foot,sub(foot,single(source))))
+}
+module.exports.tangent=({center,radius},P)=>{
+ const p=single(P),v=sub(p,center)
+ if(Math.abs(Math.hypot(...v)-radius)>1e-9*radius)throw RangeError('Point must be on the sphere')
+ return locatedPlane(p,unit(v),radius*.85)
+}
+const empty=()=>({lines:[],type:'empty'})
+function linePlane(L,{n,d}){
+ const {p,u}=L.line,k=dot(u,n),offset=d-dot(p,n)
+ if(Math.abs(k)<1e-14)return Math.abs(offset)<=64*Number.EPSILON*Math.max(Math.abs(d),Math.hypot(...p))?{...L,type:'line'}:empty()
+ return point(add(p,u,offset/k))
+}
+module.exports.intersection=(A,B,resolution)=>{
+ if(B.line&&!A.line)[A,B]=[B,A]
+ if(A.line&&B.plane)return linePlane(A,B.plane)
+ if(A.line&&B.ball)return lineBall(A.line,B.ball)
+ if(A.plane&&B.plane)return planePlane(A.plane,B.plane)
+ if(A.ball&&B.ball)return ballBall(A.ball,B.ball,resolution)
+ if((A.cylinder&&B.plane)||(B.cylinder&&A.plane))return cylinderPlane(A.cylinder||B.cylinder,A.plane||B.plane,resolution)
+}
+function lineBall({p,u},{center,radius}){
+ const foot=add(p,u,dot(sub(center,p),u))
+ const h=Math.hypot(...sub(foot,center)),gap=radius-h,eps=64*Number.EPSILON*radius
+ if(gap < -eps)return empty()
+ if(gap<=eps)return point(foot)
+ const t=Math.sqrt(gap*(radius+h))
+ return {points:[add(foot,u,-t),add(foot,u,t)],dots:true,type:'pair'}
+}
+function planePlane(A,B){
+ const axis=cross(A.n,B.n),length=Math.hypot(...axis)
+ if(length<1e-14){
+  const gap=A.d-Math.sign(dot(A.n,B.n))*B.d
+  return Math.abs(gap)<=64*Number.EPSILON*Math.max(Math.abs(A.d),Math.abs(B.d))?{lines:[],type:'coincident'}:empty()
+ }
+ const u=unit(axis)
+ const origin=add(cross(B.n,u).map(x=>x*A.d/length),cross(u,A.n),B.d/length)
+ return {...straight(origin,u,2.3),type:'line'}
+}
+function ballBall(A,B,resolution){
+ const delta=sub(B.center,A.center),distance=Math.hypot(...delta)
+ if(!distance)return A.radius===B.radius?{type:'coincident',lines:[]}:empty()
+ const n=unit(delta),[u,v]=frame(n)
+ const offset=(distance+(A.radius-B.radius)*(A.radius+B.radius)/distance)/2
+ return section(A,{n,u,v,d:dot(n,A.center)+offset},resolution)
+}
+// On the lateral wall, after a rotation about z, the plane equation is
+// R cos(t) + c z = k. Invert the height limits before sampling the arcs.
+function cylinderPlane({x,y,r,lo,hi},{n:[a,b,c],d},resolution){
+ const R=r*Math.hypot(a,b),k=d-a*x-b*y,phi=Math.atan2(b,a)
+ const xy=t=>[x+r*Math.cos(phi+t),y+r*Math.sin(phi+t)]
+ const tau=2*Math.PI,m=Math.max(96,8*resolution)
+ const arc=(start,end,at)=>{
+  const steps=Math.max(2,Math.ceil(m*(end-start)/tau))
+  return Array.from({length:steps+1},(_,i)=>at(start+i*(end-start)/steps))
+ }
+ if(!R){
+  const z=k/c
+  if(z<lo||z>hi)return empty()
+  const ring=arc(0,tau,t=>[...xy(t),z])
+  ring[m]=ring[0]
+  return {type:'circle',lines:[ring],center:[x,y,z],radius:r}
+ }
+ const q=(k-c*lo)/R,s=(k-c*hi)/R
+ const lower=Math.min(q,s),upper=Math.max(q,s)
+ if(lower>1+1e-13||upper< -1-1e-13)return empty()
+ const angle=v=>Math.acos(Math.abs(v)>=1-1e-14?Math.sign(v):v)
+ const l=angle(upper),h=angle(lower)
+ if(!c){
+  const lines=(l===0||l===Math.PI?[l]:[l,-l]).map(t=>[lo,hi].map(z=>[...xy(t),z]))
+  return {lines,type:'generators'}
+ }
+ // Near vertical, solving for height amplifies tiny angular errors.
+ if(lower> -1&&upper<1&&upper-lower<1e-5){
+  const lines=[1,-1].map(side=>Array.from({length:17},(_,i)=>{
+   const z=i===16?hi:lo+(hi-lo)*i/16
+   return [...xy(side*Math.acos(Math.max(-1,Math.min(1,(k-c*z)/R)))),z]
+  }))
+  return {lines,type:'arcs'}
+ }
+ const at=t=>[...xy(t),Math.min(hi,Math.max(lo,(k-R*Math.cos(t))/c))]
+ if(l===h)return point(at(l))
+ if(!l&&h===Math.PI){
+  const ring=arc(0,tau,at)
+  ring[m]=ring[0]
+  return {lines:[ring],type:'ellipse'}
+ }
+ const lines=!l?[arc(-h,h,at)]:h===Math.PI?[arc(l,tau-l,at)]:[arc(l,h,at),arc(-h,-l,at)]
+ return {lines,type:'arcs'}
+}

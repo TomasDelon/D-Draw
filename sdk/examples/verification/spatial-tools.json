@@ -1,0 +1,12 @@
+{
+ "Line": "h=drag(1,-2,2);A=dot(-1,-1,0);B=dot(1,1,h);L=line(A,B,2.7);P=plane(z=0);show(P.faint,L.highlight,A,B);handle(B)",
+ "Three points": "h=drag(.9,-2,2);A=dot(-1,-1,0);B=dot(1,-1,0);C=dot(0,1,h);P=plane(A,B,C);show(P.faint,segment(A,B),segment(B,C),segment(C,A),A,B,C);handle(C)",
+ "Projection": "h=drag(1.7,-2,2);A=dot(-.8,.85,h);P=plane(1,0,2,0);H=project(A,P);show(P.faint,segment(A,H),A,H);handle(A)",
+ "Reflection": "h=drag(1.5,-2,2);A=dot(.6,.5,h);P=plane(z=0);B=reflect(A,P);H=project(A,P);show(P.faint,segment(A,B),A,B,H);handle(A)",
+ "Tangent plane": "a=drag(.8,-1.5,1.5);S=sphere(2);Q=dot(2*cos(a),0,2*sin(a));T=tangentPlane(S,Q);O=dot(0,0,0);show(S.glass,T.faint,segment(O,Q),Q);handle(Q)",
+ "Piercing point": "h=drag(.4,-1.4,1.4);P=plane(z=h);A=dot(-1,-1,-1.5);B=dot(1,1,1.5);L=line(A,B,2.6);X=intersect(L,P);show(P.faint,L.highlight,X)",
+ "Secant": "h=drag(.7,-2.5,2.5);S=sphere(2);A=dot(-2.6,0,h);B=dot(2.6,0,h);L=line(A,B,2.8);X=intersect(S,L);show(S.glass,L.highlight,A,X);handle(A)",
+ "Two planes": "h=drag(.3,-1.5,1.5);P=plane(z=h);Q=plane(1,1,0,0);L=intersect(P,Q);show(P.faint,Q.faint,L.highlight)",
+ "Two spheres": "S=sphere(1.6,-.9,0,0);T=sphere(1.6,.9,0,0);C=intersect(S,T);show(S.glass,T.glass,C.highlight);orbitCamera(-50,130,23)",
+ "Cylinder section": "h=drag(.2,-2.2,2.2);S=cylinder(1.4,-1.5,1.5);P=plane(1,0,1,h);C=intersect(S,P);show(S.glass,P.faint,C.highlight)"
+}

@@ -5,12 +5,12 @@ module.exports=function lower(source){
  if(source.length>8192)throw RangeError('Drawing source must be at most 8192 characters')
  const rows=source.split(/[;\n]/).map(s=>s.trim()).filter(Boolean)
  const styled=rows.some(row=>/^show\(.*\b[A-Z]\w*\.\w+/.test(row))
- const concise=rows.some(row=>/^(?:[A-Z]\w*\s*=\s*(?:on|plane|cylinder)\(|[a-z]\w*\s*=\s*drag\()/.test(row))
+ const concise=(source.includes("sphere(")&&source.includes("tangentPlane(")&&source.includes("dot("))||rows.some(row=>/^(?:[A-Z]\w*\s*=\s*(?:on|plane|cylinder|line|reflect|project)\(|[a-z]\w*\s*=\s*drag\()/.test(row))
  const explicit=rows.indexOf('model()')
  if(explicit>=0){
   if(!styled&&!concise)return source
   rows.splice(explicit,1)
- }else if(!styled&&!concise&&!rows.some(row=>/^[A-Z]\w*\s*=\s*(?:graph|patch|solid|fieldArrows|sheets|frame|sectionMesh|torusKnot|sweep)\(/.test(row)))return source
+ }else if(!styled&&!concise&&!rows.some(row=>/^[A-Z]\w*\s*=\s*(?:line|graph|patch|solid|fieldArrows|sheets|frame|sectionMesh|torusKnot|sweep)\(/.test(row)))return source
  const declarations=[],body=[],functions=new Set()
  const styles={shaded:'purple,1,1,shaded',glass:'blue,1.1,.18,glass',faint:'teal,1,.10,solid',highlight:'gold,2.4,1,highlight',wire:'blue,1.2,0,wire'}
  const driver=[],paint=new Map(),planes=[],shown=new Set()

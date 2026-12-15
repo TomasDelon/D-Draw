@@ -5,7 +5,7 @@ const numeric=s=>{
  return x
 }
 const named=/^[A-Z]\w*$/
-function parse(source){
+function parse(source,sampled=false){
  const rows=source.split(/[;\n]/).slice(1).map(s=>s.trim()).filter(Boolean)
  const body=[],panels=[],styles={},paint={},labels={},stages=[]
  let driver,handle,camera,light,smooth=false
@@ -72,14 +72,14 @@ function parse(source){
  for(const key of [...traces,...Object.keys(labels),...Object.keys(paint),...stages.map(s=>s.name),...handle?[handle]:[]])
   if(!selected.includes(key))throw TypeError('Show the target '+key)
  const template='model();'+body.join(';')+';show('+selected.join(',')+')'
- const spec={kind:'model',scene:true,traces,smooth,template,panels,driver,handle,camera,light,paint,labels,stages}
+ const spec={kind:'model',scene:true,...(sampled?{sampled}:{}),traces,smooth,template,panels,driver,handle,camera,light,paint,labels,stages}
  const initial=evaluate(spec,driver?.start)
  if(handle&&initial.layers.find(l=>l.name===handle)?.dots.length!==1)throw TypeError('Handle requires one visible point')
  return {spec:{...spec,...initial,kind:'model'},seconds:driver?.seconds||6}
 }
-function evaluate({driver,template},value,memo){
+function evaluate({driver,template,sampled},value,memo){
  const source=driver?template.replace(/[A-Za-z_]\w*/g,id=>id===driver.name?'('+value.toFixed(12)+')':id):template
- return require('./model.cjs').parse(source,memo).spec
+ return require('./model.cjs').parse(source,memo,sampled).spec
 }
 function renderer(spec,design,legacy){
  const {driver}=spec

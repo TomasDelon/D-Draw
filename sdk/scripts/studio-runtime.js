@@ -44,7 +44,7 @@ const dd=(()=>{
    const result=cutSVG(cut,{format,theme,profile:design});
    return {...(__load('sdk/navigation.cjs').attach(result,format,design.interaction.zoom,false,legacyOutput||priorBranches,previousCanvas,old)),observations};
   }
-  const drawing=expandDrawing(input,!!legacyOutput);
+  const drawing=expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues));
   if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
   const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design,
    source=>render(source,'static-svg',theme,0,legacyOutput),legacyOutput||priorBranches,previousCanvas,previousView,old,priorCues);
@@ -131,6 +131,7 @@ const dd=(()=>{
   const matches=svg=>artifact===svg||compressed&&matchesCompressed(artifact,svg);
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
+     !(result.id==='model'&&/\bintersect\s*\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'sampled').svg))&&
      !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'frontier').svg))&&
      !(typeof input==='string'&&input.includes('model()')&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'orbit').svg))&&
      !(typeof input==='string'&&input.includes('model()')&&['interactive-svg','animated-svg'].includes(format)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'stage').svg))&&

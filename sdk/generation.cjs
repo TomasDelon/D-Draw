@@ -89,7 +89,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
   const compact=isDrawing(input);
   if(compact){
    if(options.preset!==undefined||options.variant!==undefined)throw TypeError('Drawing expressions have no preset or variant');
-   const drawing=require('./drawing.cjs').expandDrawing(input,!!legacyOutput);
+   const drawing=require('./drawing.cjs').expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues));
    if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
    const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(c.profile,c.theme,!legacyOutput),
     source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme,classic:!!legacyOutput}),priorBranches||legacyOutput,previousCanvas,previousView,old,priorCues);
@@ -152,6 +152,7 @@ Object.defineProperty(module.exports,'previousCanvas',{value:(input,options)=>ge
 
 Object.defineProperty(module.exports,'previousPlayback',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'playback')});
 
+Object.defineProperty(module.exports,'previousSampled',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'sampled')});
 Object.defineProperty(module.exports,'previousFrontier',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'frontier')});
 Object.defineProperty(module.exports,'previousOrbit',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'orbit')});
 Object.defineProperty(module.exports,'previousStage',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'stage')});

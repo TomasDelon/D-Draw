@@ -144,3 +144,44 @@ A compact sphere lowers to `globe(radius[,x,y,z])`, with a parametric shell and 
 Use `.glass` for a surface with depth-separated edges, `.faint` for a transparent secondary object, `.highlight` for a curve whose rear portions should be dashed behind glass, `.wire` for a mesh or `.shaded` for directional face shading. Choose one material per object. Use `light(-1,-2,3)` for a nonzero light direction in camera coordinates. Shading uses two-sided facets. It sorts by mean depth, so intersecting facets can disagree at individual pixels. Hidden strokes use sampled triangles. Only explicitly highlighted lines participate in this visibility check. Label and vector overlays are drawn separately.
 
 Use `patch(x,y,z,u0,u1,v0,v1,nu,nv)` to specify separate subdivision counts. Each count is 1–192 with at most 8000 faces. `frame(M,u,v,length)` computes a finite-difference orthonormal frame on a regular patch. Use `uvPoint(M,u,v)` as the handle. See examples/verification/frontier.json for ten complete editable inputs.
+
+## Spatial constructions
+
+Use named points in 3D. A line or plane has a finite drawing extent and infinite mathematical support. Change the extent to frame the construction. Use a segment for a finite connection.
+
+```text
+h=drag(1.7,-2,2)
+A=dot(-.8,.85,h)
+P=plane(1,0,2,0)
+H=project(A,P)
+B=reflect(A,P)
+show(P.faint,segment(A,B),A,H,B)
+handle(A)
+```
+
+- `line(A,B[,halfLength])` centers the drawn line between distinct points. Its direction is A to B.
+- `plane(A,B,C[,halfWidth])` centers a square at the centroid of three noncollinear points. Reverse B and C to reverse the normal.
+- `project(Q,L)` and `reflect(Q,L)` work with either a plane or a line. Reflection about a line is a half-turn.
+- `tangentPlane(S,Q)` requires Q on sphere S. The plane normal points outward. Graph tangents keep their existing syntax.
+
+```text
+h=drag(.2,-2.2,2.2)
+S=cylinder(1.4,-1.5,1.5)
+P=plane(1,0,1,h)
+C=intersect(S,P)
+show(S.glass,P.faint,C.highlight)
+```
+
+Use `intersect(A,B)` in either order. The following results are available under the named object's `type` in sample observations.
+
+| Operands | Results |
+| --- | --- |
+| Line and plane | point, line, empty |
+| Line and sphere | ordered pair along the line, point, empty |
+| Plane and plane | line, coincident, empty |
+| Sphere and sphere | circle, point, coincident, empty |
+| Finite vertical cylinder and plane | circle, ellipse, arcs, generators, point, empty |
+
+The cylinder is its lateral wall, including the two rims. Caps add no segments. Coincident surfaces have no unique intersection curve. They produce no extra stroke. Downstream operations requiring a single point cannot accept a pair or an empty result. Near parallelism, tangency and large coordinate offsets are sensitive to floating-point rounding. Curves use analytic parameterizations sampled into SVG paths. The view and dashed visibility of meshes remain approximate.
+
+The ten standalone examples are in `examples/verification/spatial-tools.json`. Use a style suffix such as `.glass` on a sphere for the analytic spatial model. The older bare field form `model();A=sphere(1);B=sphere(1,1,0,0);C=intersect(A,B);show(C)` retains sampled implicit surfaces.
