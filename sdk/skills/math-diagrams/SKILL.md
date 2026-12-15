@@ -39,3 +39,5 @@ For Taylor approximation, convergence and contour orientation see [series](refer
 Use [two independent controls](references/independent.md) for a planar arm with separately draggable angle and length.
 
 For paired transformations, carry the same highlight from inputs to their images. Use a grid when its deformation is the subject. Check many-to-one behavior, singularities and domain boundaries. In complex squaring both opposite points and their horizontal chords share an image.
+
+At a physical threshold, keep each branch attached to its own geometry. Check both sides and the exact boundary. In refraction, reflection persists below and above the critical angle. Let transmission approach grazing incidence and disappear without reusing its arrow for reflection.

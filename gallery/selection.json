@@ -17,5 +17,9 @@
   "Physical systems/Harmonic oscillator": "How do position and scaled velocity follow two projections of circular motion?",
   "Physical systems/Coupled springs": "How does the amplitude move between two coupled masses?",
   "Squaring on the complex unit disk": "Which pairs of points and lines have the same image under squaring?",
-  "Photon emission": "How does a downward transition set the energy of the emitted photon?"
+  "Photon emission": "How does a downward transition set the energy of the emitted photon?",
+  "Reflection and transmission at a glass interface": "What happens to each ray at the critical angle?",
+  "Angles on a common arc": "How do angles subtending the same arc compare?",
+  "Probability between movable bounds": "How does the interval determine the shaded probability?",
+  "Stable merging of two runs": "How do equal elements retain their order during merging?"
 }
