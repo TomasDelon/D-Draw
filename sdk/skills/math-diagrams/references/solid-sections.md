@@ -15,3 +15,22 @@ Editable examples for the retired speed criteria GC12 and GC17 are in `checks/so
 `sliceCylinder(2,0,4,2)` cuts an upright radius-2 cylinder between heights 0 and 4 at z=2. The cut is horizontal.
 
 Drag the gold plane or its center to change the offset. Drag the background to rotate. Home restores the start. The right view preserves distances in the section plane. An empty section leaves that view blank. The animated sweep includes 15% beyond each limit. Use a starting offset within that interval. Disk outlines use 96 chords.
+
+For exact limits append two arguments before the closing parenthesis. Use `sliceCylinder(2,0,4,2,-1,5).details()` for a height and area study, or `sliceBox(2,2,2,1,1,1,3,-.5,6.5).details()` for a vertex count. Offsets refer to d in the original equation. The caps are included.
+
+## Motion from a shared parameter
+
+```text
+sweep3(0,2*pi,4)
+O=(0,0,0)
+H=(0,0,3*t/(2*pi))
+P=(2*cos(t),2*sin(t),3*t/(2*pi))
+segment(O,H)
+segment(H,P)
+trace(P)
+mark(P)
+```
+
+The parameter t moves uniformly between the first two arguments and holds the last state. Duration is 1–30 whole seconds. A marked moving point can be dragged along its projected locus. Choose a view without overlapping branches for inverse dragging. Space plays or pauses and Home resets. Drag the background to rotate. Static output uses the initial state.
+
+Define up to 24 named coordinate triples, then up to 24 commands. Use `segment(A,B)`, `vector(A,B)`, `face(A,B,C,D)`, `mark(P)`, `trace(P)`, `heading(A,B)` or `angle(A,B,C)`. Append `.details()` for angle values in degrees. Heading is measured in the xy plane. The angle inset uses true arm lengths up to a common scale. Faces are translucent and painted in declaration order. The framing and trace use 145 samples. Choose continuous finite coordinates over the full interval. Split singular intervals before authoring.

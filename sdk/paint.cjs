@@ -14,6 +14,18 @@ function paint(source,colors){
  function property(key,value){
   if(key==='stroke')return color(value);
   if(key==='fill'){
+   const mapping=/^scale\(([^,]+),([^,]+),([^,]+),([^,]+),([^,]+)\)$/.exec(value);
+   if(mapping){
+    const [v,lo,hi]=mapping.slice(1,4).map(Number);
+    const stops=mapping.slice(4).map(color);
+    if(![v,lo,hi,hi-lo].every(Number.isFinite)||lo>=hi||v<lo||v>hi||stops.includes('none'))
+     throw RangeError('Use scale(value,min,max,lowColor,highColor) within its increasing domain');
+    const t=(v-lo)/(hi-lo);
+    return '#'+[1,3,5].map(i=>{
+     const [a,b]=stops.map(s=>parseInt(s.slice(i,i+2),16));
+     return Math.round(a+(b-a)*t).toString(16).padStart(2,'0');
+    }).join('');
+   }
    const m=/^(linear|radial)\(([^,()]+),([^,()]+)\)$/.exec(value);
    if(!m)return color(value);
    const from=color(m[2]),to=color(m[3]);

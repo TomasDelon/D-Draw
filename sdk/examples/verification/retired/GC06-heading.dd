@@ -1,0 +1,1 @@
+sweep3(30,150,4);O=(0,0,0);H=(3,0,0);P=(3+2*cos(t*pi/180),2*sin(t*pi/180),0);segment(O,H);segment(H,P);mark(H);mark(P);trace(P);heading(H,P).details()

@@ -1,10 +1,10 @@
 space()
-A=(0,0,0)
-B=(3,2,1)
+A=(1,0,1)
+B=(2,1,1)
 P=(2,3,4)
 L=line(A,B).secondary
 F=foot(P,L)
 segment(P,F).tertiary
 segment(A,F).primary
-adjust(B,0,1,0,-1,1)
+adjust(B,0,0,1,-2,2)
 names(A,B,P,F)

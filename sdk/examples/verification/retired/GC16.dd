@@ -1,0 +1,1 @@
+sweep3(0,2*pi,4);O=(0,0,0);H=(0,0,3*t/(2*pi));P=(2*cos(t),2*sin(t),3*t/(2*pi));segment(O,H);segment(H,P);trace(P);mark(P)

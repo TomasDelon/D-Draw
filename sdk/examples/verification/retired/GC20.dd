@@ -1,0 +1,1 @@
+sweep3(0,75,3);A=(-1.5,-1,1.5*tan(t*pi/180));B=(1.5,-1,-1.5*tan(t*pi/180));C=(1.5,1,-1.5*tan(t*pi/180));D=(-1.5,1,1.5*tan(t*pi/180));L=(1,0,-4);U=(1,0,1);P=(1,0,-tan(t*pi/180));O=(0,0,0);N=(sin(t*pi/180),0,cos(t*pi/180));face(A,B,C,D);vector(O,N);segment(L,U);mark(P)

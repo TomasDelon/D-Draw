@@ -1,0 +1,1 @@
+sweep3(15,150,6);O=(0,0,0);B=(0,1,0);X=(1,0,0);Y=(1,1,0);P=(cos(t*pi/180),0,sin(t*pi/180));Q=(cos(t*pi/180),1,sin(t*pi/180));face(O,X,Y,B);face(O,P,Q,B);angle(X,O,P);mark(P).details()

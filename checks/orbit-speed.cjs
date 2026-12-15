@@ -47,7 +47,7 @@ fs.writeFileSync(out+'/Trefoil.html',html+svg);
    results.push({...stats,...frames});
    await page.close();
   }
-  fs.writeFileSync(out+'/timings.json',JSON.stringify(results,null,2));
+  fs.writeFileSync(process.env.DDRAW_TIMINGS||out+'/timings.json',JSON.stringify(results,null,2));
   for(const r of results)if(r.name.startsWith('speed/'))assert.ok(r.median<23&&r.p95<35,'Rotation misses frame budget');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

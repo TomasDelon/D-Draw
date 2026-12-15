@@ -3,7 +3,7 @@ module.exports=function solid(source,api,section){
  const {path,dot,blue,gold}=api;
  const box=source.startsWith('sliceBox(');
  const args=api.args(source.slice(source.indexOf('(')+1,-1));
- if(!source.endsWith(')')||args.length!==(box?7:4)||args.some(s=>!s.trim()||!Number.isFinite(+s)||Math.abs(+s)>1e5))
+ if(!source.endsWith(')')||![box?7:4,box?9:6].includes(args.length)||args.some(s=>!s.trim()||!Number.isFinite(+s)||Math.abs(+s)>1e5))
   throw TypeError('Use sliceBox(X,Y,Z,a,b,c,d) or sliceCylinder(radius,bottom,top,height)');
  const [x,y,z,a,b,c,d]=args.map(Number);
  if(!(x>0&&(box?y>0&&z>0:z>y)))throw RangeError('Expected positive extents');
@@ -17,7 +17,9 @@ module.exports=function solid(source,api,section){
  const center=box?[x/2,y/2,z/2]:[0,0,(y+z)/2];
  const radius=box?Math.hypot(...center):Math.hypot(x,(z-y)/2);
  const mid=dot3(center,n),span=box?dot3(center,n.map(Math.abs)):(z-y)/2;
- const low=mid-1.15*span,high=mid+1.15*span,initial=box?d/norm:a;
+ const bounded=args.length===(box?9:6);
+ const low=bounded?+args.at(-2)/norm:mid-1.15*span,high=bounded?+args.at(-1)/norm:mid+1.15*span,initial=box?d/norm:a;
+ if(!(low<high))throw RangeError('Section limits must increase');
  if(initial<low||initial>high)throw RangeError('Start within the sweep range, including the 15% margins');
  const ring=h=>Array.from({length:96},(_,i)=>[x*Math.cos(i*Math.PI/48),x*Math.sin(i*Math.PI/48),h]);
  const edges=[];
@@ -30,7 +32,7 @@ module.exports=function solid(source,api,section){
  const offset=t=>{const s=Math.sin(t*Math.PI*2);return initial+s*(s>0?high-initial:initial-low)};
  const scale=103/radius;
  function frame(t,state){
-  const h=state.h??offset(t),az=state.az??-.67,el=state.el??.42;
+  const h=offset(t),az=state.az??-.67,el=state.el??.42;
   const right=[-Math.sin(az),Math.cos(az),0],up=[-Math.cos(az)*Math.sin(el),-Math.sin(az)*Math.sin(el),Math.cos(el)];
   const relative=p=>p.map((w,i)=>w-center[i]);
   const project=p=>[185+scale*dot3(relative(p),right),180-scale*dot3(relative(p),up)];
@@ -45,7 +47,9 @@ module.exports=function solid(source,api,section){
   svg+=outline(polygon,.8,.065)+trace(pts.map(project))+trace(pts.map(flat));
   const at=project(center.map((w,k)=>w+n[k]*(h-mid)));
   svg+=dot(...at,gold,3);
-  return {svg,observations:{type,offset:h*norm,vertices:box?pts:undefined,radius:!box&&pts.length?x:null},
+  const area=pts.length?Math.PI*x*x:0;
+  svg+=api.label(545,330,box?'n = '+pts.length:'A = '+(+area.toFixed(3)),gold);
+  return {svg,observations:{type,...(box?{count:pts.length}:{area}),offset:h*norm,vertices:box?pts:undefined,radius:!box&&pts.length?x:null},
    handles:[{action:'height',at,hit:16,polygon,writes:['h'],domain:[low,high]}]};
  }
  function drag(px,py,state,t,start){
@@ -55,7 +59,11 @@ module.exports=function solid(source,api,section){
   const ry=(n[0]*Math.cos(az)+n[1]*Math.sin(az))*Math.sin(el)-n[2]*Math.cos(el);
   const k=rx*rx+ry*ry;
   const delta=k<.04?-dy:(rx*dx+ry*dy)/k;
-  return {...s,h:Math.max(low,Math.min(high,(s.h??offset(t))+delta/scale))};
+  const h=Math.max(low,Math.min(high,offset(start.t)+delta/scale));
+  const span=h>initial?high-initial:initial-low;
+  const phase=span?Math.asin((h-initial)/span)/(Math.PI*2):0;
+  const back=start.t>.25&&start.t<.75;
+  return {...s,seekPhase:back?.5-phase:phase<0?1+phase:phase};
  }
- return {frame,drag};
+ return {frame,drag,seekOnDrag:true};
 }

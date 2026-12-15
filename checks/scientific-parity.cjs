@@ -139,14 +139,17 @@ entry('torus-slice', 'verified', 'The surface and linked slice preserve both rad
   vector(moved.center, [0,0,moved.height]);
 });
 
-entry('orthogonal-projection', 'partial', 'Exact point-to-plane foot and named segment. Original spanning-vector overlay is omitted.', [
-  ['space();H=plane(2,1,2,9);P=(1,3,-2);F=foot(P,H);segment(P,F);names(P,F)', [[2,1,2],9]],
-  ['space();H=plane(1,-2,2,-3);P=(1,3,-2);F=foot(P,H);segment(P,F);names(P,F)', [[1,-2,2],-3]]
-], (observe, input, [normal,d]) => {
-  const {P,F} = observe(0).points;
-  vector(P,[1,3,-2]);
-  near(dot(normal,F), d);
-  vector(minus(F,P),normal.map(n => n*(d-dot(P,normal))/dot(normal,normal)));
+entry('orthogonal-projection', 'verified', 'The plane, two labeled spanning segments, projected point and perpendicular segment agree for two plane orientations.', [
+  [2,1,2], [1,-2,2]
+].map(([a,b,c]) => [
+  `space();H=plane(${a},${b},${c},0);O=(0,0,0);A=(${b},${-a},0);B=(${c},0,${-a});P=(1,3,-2);F=foot(P,H);segment(O,A);segment(O,B);segment(P,F);names(A,B,P,F)`, [a,b,c]
+]), (observe, input, normal) => {
+  const {O,A,B,P,F} = observe(0).points;
+  vector(O,[0,0,0]); vector(P,[1,3,-2]);
+  near(dot(normal,A),0); near(dot(normal,B),0);
+  assert.ok(hypot(...[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]]) > 0);
+  near(dot(normal,F),0);
+  vector(minus(F,P),normal.map(n => -n*dot(P,normal)/dot(normal,normal)));
 }, false);
 
 entry('roots-unity', 'partial', 'All roots and polygon closure agree for orders six and nine. Individual complex-root labels are absent.', [6,9].map(n => [
@@ -656,6 +659,11 @@ async function main() {
             return samples.get(phase);
           };
           row.verify(observe,input,expected,parameterization);
+          if (id === 'orthogonal-projection') {
+            const svg = sdk.sampleDrawing(input,0).svg;
+            assert.equal([...svg.matchAll(/<polyline\b/g)].length,3);
+            for (const name of ['A','B','P','F']) assert.match(svg,new RegExp(`>${name}</text>`));
+          }
         }
         const [[input],[edited]] = row.cases;
         const poster = sdk.generateDiagram(input,{format:'static-svg'}).svg;

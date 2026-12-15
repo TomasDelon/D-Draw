@@ -1,6 +1,7 @@
 const tools=require('./lab-api.cjs');
 function factory(name){
  switch(name){
+  case 'sweep3':return require('./lab-sweep.cjs');
   case 'sliceBox':case 'sliceCylinder':return require('./lab-solid.cjs');
   case 'polar':case 'oscillation':return require('./lab-signals.cjs');
   case 'gaussian':return require('./lab-gaussian.cjs');
@@ -108,6 +109,7 @@ function interact(source,settings,make,tools){
   }
   if(start.id!==e.pointerId)return;
   state=start.action==='phase'?phaseAt(x,y):model.drag(x,y,state,t,start);
+  if(state.seekPhase!==undefined){t=state.seekPhase;delete state.seekPhase}
   if(name==='pendulum'&&state!==start.state){t=0;delete state.startPhase}
   draw();
  };
@@ -130,7 +132,7 @@ function interact(source,settings,make,tools){
 // Share identical leading and trailing primitives. Keep each changing frame
 // atomic so a discontinuous branch never morphs into an unrelated one.
 function playback(model,initial,repeat){
- const frames=[initial],n=144;
+ const seconds=model.seconds??6,frames=[initial],n=seconds*24;
  // The fragments contain only compiler-generated SVG primitives and groups.
  // Compare whole siblings to avoid pulling an unmatched group out of a frame.
  function parts(svg){
@@ -167,11 +169,11 @@ function playback(model,initial,repeat){
    if(i%step)return '';
    const body=s.slice(prefix.length,s.length-suffix.length);
    if(!body)return '';
-   if(i===n)return '<g visibility="hidden">'+body+'<set attributeName="visibility" to="visible" begin="6s" fill="freeze"/></g>';
+   if(i===n)return '<g visibility="hidden">'+body+'<set attributeName="visibility" to="visible" begin="'+seconds+'s" fill="freeze"/></g>';
    const first=i===0,last=i+step===n;
    const times=[0,...first?[]:[time(i)],...last?[]:[time(i+step)],1];
    const values=[...first?[]:['hidden'],'visible',...last?[]:['hidden'],'hidden'];
-   return '<g visibility="'+(first?'visible':'hidden')+'">'+body+'<animate attributeName="visibility" dur="6s" '+(repeat?'repeatCount="indefinite"':'fill="freeze"')+' calcMode="discrete" keyTimes="'+times.join(';')+'" values="'+values.join(';')+'"/></g>';
+   return '<g visibility="'+(first?'visible':'hidden')+'">'+body+'<animate attributeName="visibility" dur="'+seconds+'s" '+(repeat?'repeatCount="indefinite"':'fill="freeze"')+' calcMode="discrete" keyTimes="'+times.join(';')+'" values="'+values.join(';')+'"/></g>';
   }).join('')+suffix;
  }
  for(const step of [1,2,3,4,6,8,12]){
@@ -209,7 +211,10 @@ function renderer({name,source,annotations,accessible},design,previous=false,pri
   }
   const controls=previous?require('./prior-lab.cjs'):priorHandles?require('./prior-handles.cjs'):interact;
   const factorySource=!live?null:symbolic?'(s,a)=>('+make+')(s,a,'+symbolic+')':legacy?require('./prior-handles.cjs').factory(make):make;
-  const runtime=model.seek?require('./lab-seek.cjs'):controls;
+  // Older revisions serialize the exact original pointer handler.
+  const runtime=model.seek?require('./lab-seek.cjs'):model.seekOnDrag?
+   controls.toString().replace('/6000','/'+(1000*(model.seconds??6))).replace("const local=name===", "const local=model.seekOnDrag||name==="):
+   controls.toString().replace(/^  if\(state.seekPhase!==undefined\).*\n/m,'');
   const program=live?';('+runtime+')('+JSON.stringify(source)+','+JSON.stringify(settings)+','+factorySource+','+tools+');':'';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="'+(live?'group':'img')+'"'+
    (live?' tabindex="0" style="touch-action:none;cursor:grab;user-select:none"':'')+'><title>'+title+'</title>'+
@@ -217,7 +222,7 @@ function renderer({name,source,annotations,accessible},design,previous=false,pri
    (live?'<desc>'+(previous?'':'Alt-drag to pan. '+(design.interaction.zoom?'Wheel or pinch to zoom. ':'')+(['frenet','tangentPlane','level3'].includes(name)?'Drag the background to orbit. ':''))+'Drag the geometry. Space plays or pauses. Arrow keys step through time. Home resets.</desc><script><![CDATA['+program.replaceAll(']]>',']]]]><![CDATA[>')+']]></script>':'')+'</svg>';
   return finish({svg,observations:frame.observations,id:'lab-'+name,title});
  }
- return {moving:model.moving!==false,get loop(){return model.frame(0,{}).observations.loopCloses!==false},seconds:6,sample:t=>render('static-svg',t),render};
+ return {moving:model.moving!==false,get loop(){return model.frame(0,{}).observations.loopCloses!==false},seconds:model.seconds??6,sample:t=>render('static-svg',t),render};
 }
 module.exports={parse,renderer};
 

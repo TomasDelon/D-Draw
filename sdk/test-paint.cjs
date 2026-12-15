@@ -24,3 +24,10 @@ for(const format of ['static-svg','interactive-svg','animated-svg']){
  assert.ok(!r.artifact.includes('NaN'));
 }
 assert.throws(()=>sdk.expandDrawing('A=(0,0);B=(1,0);segment(A,B).rounded'),/polygon/i)
+const scale=(n,lo=0,hi=100)=>'paint(primary,fill=scale('+n+','+lo+','+hi+',#000000,#ffffff),opacity=.6);'+raw
+for(const [n,c] of [[0,'000000'],[50,'808080'],[100,'ffffff']]){
+ const svg=sdk.createRevision(scale(n),{format:'interactive-svg'}).artifact
+ assert.ok(svg.includes('fill:#'+c))
+ assert.ok(!svg.includes('Gradient'))
+}
+for(const s of [scale(101),scale(0,0,0),scale(-1)])assert.throws(()=>sdk.expandDrawing(s),/scale/)

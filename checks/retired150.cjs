@@ -34,7 +34,7 @@ for (const edit of [false, true]) {
   }
   assert.match(sdk.createRevision(s, {format:'animated-svg'}).artifact, /fill="freeze"/);
 }
-console.log('GC04, GC06 and GC10 numerical samples passed; GC06 angle display and GC08/GC14 remain open.');
+console.log('GC04, GC06 and GC10 checked.');
 for(let i=0;i<=80;i++){
  const x=-1+i/10;
  const p=sdk.sampleDrawing(source('GC08').replace('slide(L,R,.4)','slide(L,R,'+i/80+')'),0).observations.points;
