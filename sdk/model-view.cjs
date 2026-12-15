@@ -1,0 +1,107 @@
+// Orbit projects cached geometry. Only draggable graph points need live expressions.
+function project({layers,center,scale,colors,motion,phase,tracks},{azimuth:a,elevation:b}){
+ const c=Math.cos(a),s=Math.sin(a),C=Math.cos(b),S=Math.sin(b)
+ const pos=([x,y,z])=>{
+  x-=center[0];y-=center[1];z-=center[2]
+  const u=c*x+s*y
+  return [320+scale*(c*y-s*x),190+scale*(S*u-C*z),C*u+S*z]
+ }
+ const xy=p=>+p[0].toFixed(2)+' '+(+p[1].toFixed(2))
+ const d=line=>'M'+line.map(xy).join('L')
+ const faces=[],paths=[]
+ layers.forEach(({lines,faces:mesh,dots,arrow,graph,name,colors:paint,frames,implicit},i)=>{
+  const color=colors[i%colors.length]
+  for(const [j,face] of mesh.entries()){
+   const points=face.map(pos)
+   const z=points.reduce((v,p)=>v+p[2],0)/points.length
+   let shade=0
+   if(implicit){
+    const [[x,y,h],[u,v,k],[l,m,n]]=points
+    const ax=u-x,ay=v-y,az=(k-h)*scale,bx=l-x,by=m-y,bz=(n-h)*scale
+    const X=ay*bz-az*by,Y=az*bx-ax*bz,Z=ax*by-ay*bx
+    const magnitude=Math.hypot(X,Y,Z)
+    if(!magnitude)continue
+    shade=1+Math.round(9*Math.abs(.36*X+.48*Y-.8*Z)/magnitude)
+   }
+   faces.push({z,d:d(points)+'Z',color:paint?.[j]??color,opaque:!!paint,shade})
+  }
+  if(lines.length){
+   const path=lines.filter(l=>l.length>1).map(l=>d(l.map(pos))).join('')
+   if(motion&&frames){
+    const keys=frames.concat(frames.slice(0,-1).reverse())
+    const values=keys.map(lines=>lines.map(l=>d(l.map(pos))).join('')).join(';')
+    paths.push('<path fill="none" stroke="'+color+'" stroke-width="1.6" d="'+path+'"><animate attributeName="d" values="'+values+'" dur="6s" repeatCount="indefinite"/></path>')
+   }else{
+    const reveal=motion&&!tracks,amount=phase===undefined||tracks?1:Math.max(0,Math.min(1,phase/.7,(1-phase)/.15))
+    const sample=amount===1?'':' pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="'+(1-amount)+'"'
+    paths.push('<path fill="none" stroke="'+color+'" stroke-width="'+(lines.length>6?1.35:2.1)+'" d="'+path+'"'+sample+(reveal?' pathLength="1" stroke-dasharray="1 1"><animate attributeName="stroke-dashoffset" values="1;0;0;1" keyTimes="0;.7;.85;1" dur="6s" repeatCount="indefinite"/></path>':'/>'))
+   }
+  }
+  if(arrow){
+   const [[x,y],[u,v]]=lines[0].map(pos),length=Math.hypot(u-x,v-y)
+   if(length>5){
+    const dx=(u-x)/length,dy=(v-y)/length
+    paths.push('<path fill="'+color+'" d="'+d([[u,v],[u-10*dx+4*dy,v-10*dy-4*dx],[u-10*dx-4*dy,v-10*dy+4*dx]])+'Z"/>')
+   }
+  }
+  for(const p of dots){
+   const [x,y]=pos(p)
+   if(graph)paths.push('<circle data-point="'+name+'" cx="'+x+'" cy="'+y+'" r="13" fill="transparent" style="cursor:grab"/>')
+   paths.push('<circle pointer-events="none" cx="'+x+'" cy="'+y+'" r="3.5" fill="'+color+'"/>')
+  }
+ })
+ // Batch contiguous translucent facets of the same material.
+ const groups=[]
+ for(const f of faces.sort((p,q)=>p.z-q.z)){
+  if(groups.at(-1)?.color!==f.color||groups.at(-1).shade!==f.shade)
+   groups.push({color:f.color,shade:f.shade,opaque:f.opaque,paths:[]})
+  groups.at(-1).paths.push(f.d)
+ }
+ return groups.map(g=>'<path stroke="'+g.color+'" stroke-width=".55" stroke-opacity="'+(g.shade ? .04 : .46)+'"  fill="'+g.color+'" fill-opacity="'+(g.opaque?1:g.shade ? .08+g.shade*.044 : .17)+'"  d="'+g.paths.join('')+'"/>').join('')+paths.join('')
+}
+module.exports=function renderer({layers,objects},design){
+ const flat=layers.every(l=>l.flat),min=[Infinity,Infinity,Infinity],max=min.map(x=>-x)
+ let count=0
+ for(const layer of layers)for(const line of [...layer.faces,...(layer.frames?.flat()||layer.lines),layer.dots])for(const p of line){
+  if(++count>100000||p.length!==3||!p.every(x=>Number.isFinite(x)&&Math.abs(x)<=1e10))throw RangeError('Invalid or oversized sampled geometry')
+  p.forEach((v,i)=>{min[i]=Math.min(min[i],v);max[i]=Math.max(max[i],v)})
+ }
+ if(!count)throw RangeError('No samples in the selected box. Check bounds and resolution.')
+ const center=min.map((v,i)=>(v+max[i])/2),half=max.map((v,i)=>v-center[i])
+ let radius=0
+ if(!flat)for(const layer of layers)for(const line of [...layer.faces,...(layer.frames?.flat()||layer.lines),layer.dots])for(const p of line)
+  radius=Math.max(radius,Math.hypot(p[0]-center[0],p[1]-center[1],p[2]-center[2]))
+ const scale=flat?Math.min(295/(half[0]||1e-10),165/(half[1]||1e-10)):170/(radius||1)
+ const {bg,blue,gold,teal,purple}=require('./lab-api.cjs')(design.theme,design.palette[design.theme])
+ const camera=flat?{azimuth:-Math.PI/2,elevation:Math.PI/2}:{azimuth:-.92,elevation:.42}
+ const data={layers,center,scale,colors:[blue,gold,teal,purple]}
+ const moving=layers.some(l=>l.lines.length)
+ data.tracks=layers.some(l=>l.frames)
+ function render(format,phase){
+  const live=format==='interactive-svg',motion=format==='animated-svg'
+  if(motion&&!moving)throw TypeError('Show a path to animate its trace')
+  const current={...objects}
+  const visible=layers.map(layer=>{
+   if(!layer.frames||motion)return layer
+   const keys=layer.frames,t=(1-Math.abs(2*(phase??.5)-1))*(keys.length-1)
+   const j=Math.min(keys.length-2,Math.floor(t)),f=t-j
+   const lines=keys[j].map((line,i)=>line.map((p,k)=>p.map((x,h)=>x*(1-f)+keys[j+1][i][k][h]*f)))
+   current[layer.name]={...objects[layer.name],lines}
+   return {...layer,lines}
+  })
+  const body=project({...data,layers:visible,motion,phase},camera)
+  let script=''
+  if(live){
+   const orbit=require('./field3.cjs').orbit
+   const args=[project,JSON.stringify({...data,layers:visible.map(({frames,...layer})=>layer)}).replaceAll('<','\\u003c'),JSON.stringify(camera)]
+   const pick=layers.some(l=>l.graph)
+   if(pick)args.unshift(orbit)
+   if(pick)args.push(require('./lab-api.cjs'),require('./model-dependent.cjs'))
+   const cues=pick?'<style>[data-point]{transition:fill-opacity .12s;fill:currentColor;fill-opacity:0;color:'+blue+'}svg:hover:not([data-moving]) [data-point]{fill-opacity:.13}</style>':''
+   script=cues+'<script><![CDATA[;('+(pick?require('./model-controls.cjs'):orbit)+')('+args.join(',')+');]]></script>'
+  }
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380"'+(live?' tabindex="0" style="touch-action:none"':'')+'><title>Mathematical model</title><rect width="640" height="380" fill="'+bg+'"/><g data-field="" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>'+script+'</svg>'
+  return {svg,id:'model',title:'Mathematical model',observations:{objects:current}}
+ }
+ return {seconds:6,moving,render,sample:t=>render('static-svg',t)}
+}

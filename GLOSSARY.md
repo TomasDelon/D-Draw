@@ -65,3 +65,9 @@ Scientific illustrations built from a mathematical description, with an appearan
 **Teaching sequence** — An author or AI chooses the mathematics, construction and order of explanation. The compiler evaluates general relationships and renders the declared stages. Named classroom examples belong in editable sources or skills. Existing proof recipes remain compatibility cases.
 
 **Style policy** — The existing mathematical typography, spacing and palette provide continuity. Choose materials per object and purpose. Expose a section through a translucent shell, use opaque shading to read curvature, and reserve gradients for a depth cue or an encoded quantity. Explicit author choices override automatic choices. Styling must preserve mathematical endpoints, corners and incidences.
+
+**Model** — A set of named mathematical objects evaluated in declaration order. Only objects selected by show appear in the drawing.
+
+**Sampled geometry** — A numerical representation used to draw an object. Its vertices approximate the defining equation within the selected bounds and resolution.
+
+The public checks for models use sampleDrawing for coordinates, generateDiagram for SVG output and recoverRevision for source identity. Browser checks cover gestures separately.

@@ -38,10 +38,29 @@ function mathNote(text,x,y,color,size=16){
  }
  function atom(depth){
   if(depth>MAX_DEPTH)throw new RangeError('math note nesting is too deep');
+  const command=/^\\(sum|int|lim|vec|cases|det)(?=\{)/.exec(text.slice(i));
+  if(command){
+   i+=command[0].length; const kind=command[1];
+   if(kind==='cases'||kind==='det'){
+    expect('{'); const grid=atom(depth+1); expect('}');
+    if(grid.type!=='matrix')throw new SyntaxError('expected matrix');
+    if(kind==='det'&&grid.rows!==grid.cols)throw new SyntaxError('determinant must be square');
+    return {...grid,type:kind};
+   }
+   const args=[]; const count=kind==='vec'?1:kind==='lim'?2:3;
+   for(let j=0;j<count;j++){expect('{');args.push(sequence('}',depth+1));expect('}');}
+   return {type:kind,args};
+  }
   if(text.startsWith('[[',i)){
-   i+=2; const a=sequence(',]',depth+1); expect(','); const b=sequence(']',depth+1); expect(']'); expect(','); expect('[');
-   const c=sequence(',]',depth+1); expect(','); const d=sequence(']',depth+1); expect(']'); expect(']');
-   return {type:'matrix',cells:[a,b,c,d]};
+   i++; const cells=[]; let rows=0,cols=0;
+   do {
+    expect('['); let count=0;
+    do { cells.push(sequence(',]',depth+1)); count++; if(count>5)throw new RangeError('matrix is too large'); if(text[i]!==',')break; i++; } while(true);
+    expect(']'); if(!cols)cols=count; else if(cols!==count)throw new SyntaxError('matrix rows must have equal length');
+    rows++; if(rows>5)throw new RangeError('matrix is too large');
+    if(text[i]!==',')break; i++;
+   } while(true);
+   expect(']'); return {type:'matrix',cells,rows,cols};
   }
   if(text[i]==='{'){i++;const n=sequence('}',depth+1);expect('}');return n;}
   if('}_^'.includes(text[i]))throw new SyntaxError('unexpected syntax');
@@ -66,6 +85,28 @@ function mathNote(text,x,y,color,size=16){
   if(n.type==='script'){
    const base=layout(n.base,s),sub=n.sub&&layout(n.sub,s*.65),sup=n.sup&&layout(n.sup,s*.65), sy=s*.35, uy=-s*.55;
    return {w:base.w+Math.max(sub?.w||0,sup?.w||0),up:Math.max(base.up,sup?-uy+sup.up:0),down:Math.max(base.down,sub?sy+sub.down:0),svg:base.svg+(sub?place(sub,base.w,sy):'')+(sup?place(sup,base.w,uy):'')};
+  }
+  if(n.type==='vec'){
+   const b=layout(n.args[0],s), y=-b.up-s*.18, w=Math.max(b.w,s*.6);
+   return {w,up:-y+s*.2,down:b.down,svg:place(b,(w-b.w)/2,0)+`<path d="M 0 ${y} H ${w} M ${w-s*.22} ${y-s*.14} L ${w} ${y} L ${w-s*.22} ${y+s*.14}" fill="none" stroke="currentColor" stroke-width="${s*.055}"/>`};
+  }
+  if(n.type==='sum'||n.type==='int'||n.type==='lim'){
+   const symbol=layout({type:'text',value:n.type==='sum'?'∑':n.type==='int'?'∫':'lim'},s*(n.type==='lim'?.85:1.55));
+   const lower=layout(n.args[0],s*.65), upper=n.type==='lim'?null:layout(n.args[1],s*.65), body=layout(n.args[n.args.length-1],s);
+   const w=Math.max(symbol.w,lower.w,upper?.w||0), ly=symbol.down+s*.15+lower.up, uy=upper?-(symbol.up+s*.15+upper.down):0, gap=s*.25;
+   return {w:w+gap+body.w,up:Math.max(body.up,upper?-uy+upper.up:symbol.up),down:Math.max(body.down,ly+lower.down),svg:place(symbol,(w-symbol.w)/2,0)+place(lower,(w-lower.w)/2,ly)+(upper?place(upper,(w-upper.w)/2,uy):'')+place(body,w+gap,0)};
+  }
+  if(n.type!=='matrix'||n.rows!==2||n.cols!==2){
+   const cells=n.cells.map(c=>layout(c,s*.85)), cols=Array(n.cols).fill(0), ups=Array(n.rows).fill(0), downs=Array(n.rows).fill(0), gap=s*.35, pad=s*.3;
+   cells.forEach((c,j)=>{const r=Math.floor(j/n.cols),col=j%n.cols;cols[col]=Math.max(cols[col],c.w);ups[r]=Math.max(ups[r],c.up);downs[r]=Math.max(downs[r],c.down);});
+   const height=ups.reduce((a,b)=>a+b,0)+downs.reduce((a,b)=>a+b,0)+gap*(n.rows-1), top=-height/2, w=2*pad+cols.reduce((a,b)=>a+b,0)+gap*(n.cols-1);
+   let y=top,svg=''; for(let r=0;r<n.rows;r++){y+=ups[r];let x=pad;for(let c=0;c<n.cols;c++){const b=cells[r*n.cols+c];svg+=place(b,x+(cols[c]-b.w)/2,y);x+=cols[c]+gap;}y+=downs[r]+gap;}
+   const h=height/2; let d;
+   if(n.type==='det')d=`M ${pad*.5} ${-h} V ${h} M ${w-pad*.5} ${-h} V ${h}`;
+   else if(n.type==='cases')d=`M ${pad} ${-h} Q 0 ${-h} ${pad*.5} ${-h/2} Q ${pad*.5} 0 0 0 Q ${pad*.5} 0 ${pad*.5} ${h/2} Q 0 ${h} ${pad} ${h}`;
+   else d=`M ${pad*.7} ${-h} Q 0 ${-h} 0 0 Q 0 ${h} ${pad*.7} ${h} M ${w-pad*.7} ${-h} Q ${w} ${-h} ${w} 0 Q ${w} ${h} ${w-pad*.7} ${h}`;
+   svg+=`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${s*.055}"/>`;
+   return {w,up:h,down:h,svg};
   }
   const cells=n.cells.map(c=>layout(c,s*.85)), col=[Math.max(cells[0].w,cells[2].w),Math.max(cells[1].w,cells[3].w)], pad=s*.25, gap=s*.35;
   const rowUp=[Math.max(cells[0].up,cells[1].up),Math.max(cells[2].up,cells[3].up)],rowDown=[Math.max(cells[0].down,cells[1].down),Math.max(cells[2].down,cells[3].down)];

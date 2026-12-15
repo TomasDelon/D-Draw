@@ -1,0 +1,24 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { hull, voronoi, delaunay } = require('./planar-geometry.cjs');
+const area = p => p.reduce((s, q, i) => s + q[0] * p[(i + 1) % p.length][1] - q[1] * p[(i + 1) % p.length][0], 0) / 2;
+assert.deepEqual(hull([]), []);
+assert.deepEqual(hull([[1, 1], [1, 1]]), [[1, 1]]);
+assert.deepEqual(hull([[2, 0], [1, 0], [0, 0], [1, 0]]), [[0, 0], [2, 0]]);
+assert.deepEqual(hull([[1, 1], [0, 0], [1, 0], [0, 1], [.5, .5]]), [[0, 0], [1, 0], [1, 1], [0, 1]]);
+assert.deepEqual(voronoi([], [0, 1, 0, 1]), []);
+assert.deepEqual(voronoi([[0, 0]], [0, 2, 0, 2]), [[[0, 0], [2, 0], [2, 2], [0, 2]]]);
+const cells = voronoi([[0, 0], [2, 0], [0, 0]], [0, 2, -1, 1]);
+assert.deepEqual(cells[0], cells[2]);
+assert.equal(area(cells[0]), 2); assert.equal(area(cells[1]), 2);
+assert.deepEqual(voronoi([[100, 0], [0, 0]], [-1, 1, -1, 1])[0], []);
+assert.deepEqual(delaunay([[0, 0], [1, 0], [2, 0], [1, 0]]), []);
+const pts = [[0, 0], [2, 0], [2, 2], [0, 2], [1, 1]];
+const triangles = delaunay(pts);
+assert.equal(triangles.length, 4);
+assert.equal(triangles.reduce((s, t) => s + area(t), 0), 4);
+for (const t of triangles) { assert.ok(area(t) > 0); for (const q of t) assert.ok(pts.some(p => p[0] === q[0] && p[1] === q[1])); }
+assert.equal(delaunay([[0, 0], [1, 0], [1, 1], [0, 1]]).length, 2);
+assert.throws(() => hull([[NaN, 0]]), TypeError);
+assert.throws(() => voronoi([], [0, 0, 0, 1]), RangeError);
+console.log('planar geometry tests passed');

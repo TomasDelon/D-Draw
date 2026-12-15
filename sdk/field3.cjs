@@ -38,7 +38,7 @@ function renderer({state},theme,zoom){
  return {svg:output,title:'field3',id:'field3',observations:{...state,traces}}}
  return {seconds:0,moving:false,render,sample:t=>render('static-svg',t)};
 }
-module.exports={parse,renderer};
+module.exports={parse,renderer,orbit};
 
 function project({center,scale,lines,arrows},{azimuth:a,elevation:b}){
  const right=[-Math.sin(a),Math.cos(a),0],up=[-Math.sin(b)*Math.cos(a),-Math.sin(b)*Math.sin(a),Math.cos(b)];const project=p=>[260+scale*p.reduce((s,n,i)=>s+(n-center[i])*right[i],0),150-scale*p.reduce((s,n,i)=>s+(n-center[i])*up[i],0)];

@@ -30,6 +30,9 @@ const sdk=require('./build/package')
 const r=sdk.createRevision(process.argv[1],{format:process.argv[2]+'-svg'})
 process.stdout.write(sdk.shareRevision(r.manifest,r.artifact))
 """,source.strip(),mode],cwd=out)
+if os.environ.get("DDRAW_MODELS"):
+    assets["Models.html"] = (out/"Models.html").read_bytes()
+    assets["models.json"] = Path("sdk/examples/verification/models.json").read_bytes()
 assets["SHA256SUMS"] = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n"
                               for name,data in sorted(assets.items())).encode()
 archive = out/"D-Draw-Science.zip"

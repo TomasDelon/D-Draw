@@ -2,6 +2,7 @@
 function parseFigure(source){
  if(typeof source!=='string')return;
  if(source.length>8192)throw TypeError('Drawing source must be at most 8192 characters');
+ if(/^model\(\)/.test(source))return require('./model.cjs').parse(source);
  if(source.startsWith('field3('))return require('./field3.cjs').parse(source);
  // A level set uses the existing linked section solver and its own domain checks.
  source=source.replace(/^surface\(\s*implicit\s*,\s*/,'level3(');
@@ -59,9 +60,9 @@ function figureRenderer(drawing,design,poster,previous=false,previousCanvas=fals
  if(!previous&&!previousCanvas&&['section','equation'].includes(drawing.spec.kind))
   renderer=require('./publication.cjs').projected(renderer,design);
  const {spec}=drawing;
- if(!renderer||!['lab','section','space','equation','gallery','field3'].includes(spec.kind))return renderer;
+ if(!renderer||!['lab','section','space','equation','gallery','field3','model'].includes(spec.kind))return renderer;
  const linked=spec.kind==='gallery'&&Object.keys(spec.state.params).length>0;
- const flat=spec.kind==='gallery'&&!linked&&!spec.state.camera;
+ const flat=(spec.kind==='model'&&spec.layers.every(l=>l.flat))||spec.kind==='gallery'&&!linked&&!spec.state.camera;
  if(flat&&old===true)return renderer;
  return {...renderer,render:(format,t)=>require('./navigation.cjs').attach(renderer.render(format,t),format,design.interaction.zoom,linked||spec.kind==='lab',previous,previousCanvas===true,old,flat)};
 }
@@ -69,6 +70,7 @@ function familyRenderer(drawing,design,poster,previous,priorHandles,previousView
  const colors=design.palette[design.theme],zoom=design.interaction.zoom;
  const {spec}=drawing;
  switch(spec.kind){
+  case 'model':return require('./model-view.cjs')(spec,design);
   case 'field3':return require('./field3.cjs').renderer(spec,design.theme,zoom);
   case 'lab':return require('./lab.cjs').renderer(spec,design,previous,priorHandles,!old&&priorCues!==true,priorCues==='science',!!priorCues);
   case 'section':return strokeProfile(require('./section.cjs').renderer(spec,design.theme,zoom,!!priorCues),drawing.classic?1:design.geometry.strokeScale);

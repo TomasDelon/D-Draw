@@ -18,3 +18,5 @@ Use `help verify` to test a known position and an invariant. Check moving geomet
 For a moving spatial point, face, arm, finite section or angle inset see [solid sections and parameter sweeps](references/solid-sections.md). For source-based explanations see [lessons](references/lessons.md).
 
 Default to looping animated SVG. Open lab trajectories play forward and back. Use `.once()` after the lab expression or `.once` after a section motion only when a final hold is requested.
+
+Use `help model` for named surfaces, Boolean solids, differential equations, complex maps, sampled geometry and matrix sequences. See [models](references/model.md).
