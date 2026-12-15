@@ -8,7 +8,7 @@ async function run(){
   const page=await browser.newPage({offline:true,viewport:{width:1250,height:950}})
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
-  await page.goto(pathToFileURL(dir+'D-Draw.html').href)
+  await page.goto(pathToFileURL(dir+'Inventory.html').href)
   const count=await page.locator('article').count()
   let labels=0
   for(let i=0;i<count;i+=6){

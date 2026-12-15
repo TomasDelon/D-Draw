@@ -6,7 +6,7 @@ const {renderMath}=require('../engine/src/mathjax.js')
 function toTex(s){
  const named={theta:'\\theta',f_equals_T2:'T_2',Upper_arc:'',sin:'\\sin', '√2':'\\sqrt{2}', 'ŷ':'\\hat y'}
  if(Object.hasOwn(named,s))return named[s]
- const map={'∫':'\\int ','Σ':'\\Sigma ','∩':'\\cap ','≡':'\\equiv ','ℝ':'\\mathbb{R}','‖':'\\Vert ','∣':'\\mid ','∈':'\\in ','⦃':'\\{','⦄':'\\}','π':'\\pi ','φ':'\\phi ','−':'-',δ:'\\delta ',ε:'\\varepsilon ',τ:'\\tau ',μ:'\\mu ',θ:'\\theta ',Ω:'\\Omega ', '→':'\\to ','±':'\\pm ','×':'\\times ','≈':'\\approx ','₁':'_1','₂':'_2','₀':'_0','²':'^2','ᶜ':'^c','′':"'",'°':'^{\\circ}',ŷ:'\\hat y ','√':'\\surd '}
+ const map={'∫':'\\int ','Σ':'\\Sigma ','∩':'\\cap ','≡':'\\equiv ','ℝ':'\\mathbb{R}','‖':'\\Vert ','∣':'\\mid ','∈':'\\in ','⦃':'\\{','⦄':'\\}','π':'\\pi ','φ':'\\phi ','−':'-',δ:'\\delta ',ε:'\\varepsilon ',τ:'\\tau ',μ:'\\mu ',θ:'\\theta ',Ω:'\\Omega ', 'ν':'\\nu ','→':'\\to ','±':'\\pm ','×':'\\times ','≈':'\\approx ','₁':'_1','₂':'_2','₀':'_0','²':'^2','ᶜ':'^c','′':"'",'°':'^{\\circ}',ŷ:'\\hat y ','√':'\\surd '}
  if(/^[A-Za-z][0-9]$/.test(s))return s[0]+'_'+s[1]
  if(/^(?:[A-Za-z]{3,}|[A-Z][a-z]+)(?:[ -][A-Za-z]+)*$/.test(s))return '\\text{'+s+'}'
  return [...s].map(c=>map[c]??c).join('').replace(/(Re|Im|det|angle|area|distance)\b/g,'\\operatorname{$1}').replace(/\bmm\b/g,'\\,\\mathrm{mm}')

@@ -15,18 +15,24 @@ require('./definitions.cjs').definitions('us').forEach(({svg,source},i)=>{
  if(source!==definitions[i].source.replace('convention="fr"','convention="us"'))throw Error('Convention mismatch')
 })
 const rows=[...definitions,...segment('physics','Physical systems'),...segment('algorithms','Algorithms','animated-svg'),...JSON.parse(fs.readFileSync(out+'compiled.json'))]
-function write(name,items,review=false){
+function write(name,items,title='Scientific atlas'){
  const data=JSON.stringify({rows:items,palette,library:glyphs(items)}).replaceAll('<','\\u003c')
  const license=fs.readFileSync(__dirname+'/../vendor/MathJax-LICENSE.txt','utf8')
- fs.writeFileSync(out+name,template.replaceAll('Scientific atlas',review?'Design review':'Scientific atlas').replace('/*DATA*/null',()=>data).replace('/*MOUNT*/',()=>mount.toString())+'\n<!-- MathJax\n'+license+'-->')
+ fs.writeFileSync(out+name,template.replaceAll('Scientific atlas',title).replace('/*DATA*/null',()=>data).replace('/*MOUNT*/',()=>mount.toString())+'\n<!-- MathJax\n'+license+'-->')
 }
-write('D-Draw.html',rows)
+// Fixtures can enter the inventory automatically. Publication is an editorial choice.
+function select(titles){
+ return titles.map(title=>{
+  const matches=rows.filter(row=>row.title===title||row.group+'/'+row.title===title)
+  if(matches.length!==1)throw Error('Missing or ambiguous study '+title)
+  return matches[0]
+ })
+}
+write('Inventory.html',rows,'Test inventory')
+write('D-Draw.html',select(Object.keys(require('./selection.json'))),'Study drafts')
+write('Emission.html',select(['Photon emission']),'Study draft')
 write('Preview.html',['Definitions','Physical systems','Automata'].flatMap(group=>rows.filter(r=>r.group===group).slice(0,2)))
 console.log(rows.length,'drawings in',new Set(rows.map(r=>r.group)).size,'sections')
 
-const review=['Deterministic finite automaton','Double pendulum','Vertical spring and mass','Harmonic oscillator','Coupled springs','Unit circle projections','Projection onto a closed segment','Stable merge','Fisher–Yates shuffle']
-write('Review.html',review.map(title=>{
- const row=rows.find(r=>r.title===title)
- if(!row)throw Error('Missing review example '+title)
- return {...row,group:'Drafts'}
-}),true)
+const review=['Deterministic finite automaton','Physical systems/Double pendulum','Physical systems/Vertical spring and mass','Physical systems/Harmonic oscillator','Physical systems/Coupled springs','Unit circle projections','Projection onto a closed segment','Stable merge','Fisher–Yates shuffle']
+write('Review.html',select(review).map(row=>({...row,group:'Drafts'})),'Design review')

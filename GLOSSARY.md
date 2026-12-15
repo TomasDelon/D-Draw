@@ -62,6 +62,10 @@ Scientific illustrations built from a mathematical description, with an appearan
 
 ## Teaching and appearance
 
+**Study** — An illustration organized around a question the reader can answer from its visible relationships.
+
+**Verification fixture** — An input chosen to exercise a behavior or expose a defect. It can be useful for testing even when it conveys little to a reader.
+
 **Teaching sequence** — An author or AI chooses the mathematics, construction and order of explanation. The compiler evaluates general relationships and renders the declared stages. Named classroom examples belong in editable sources or skills. Existing proof recipes remain compatibility cases.
 
 **Style policy** — The existing mathematical typography, spacing and palette provide continuity. Choose materials per object and purpose. Expose a section through a translucent shell, use opaque shading to read curvature, and reserve gradients for a depth cue or an encoded quantity. Explicit author choices override automatic choices. Styling must preserve mathematical endpoints, corners and incidences.

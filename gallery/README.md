@@ -4,9 +4,13 @@ Run `node gallery/build.cjs` from the D Draw root. Open `output/gallery/D-Draw.h
 
 The top strip explains the dark profile. The section menu filters by discipline or by individual collection. Search matches source as well as titles. The only visible control in a tile is the source toggle at the upper right. Keep titles accessible through the tile name. Omit visible headings, legends, grids and numeric readouts inside drawings unless the author explicitly requests them or they are the object of study. The atlas unloads distant frames to bound playback overhead. Returning to a study after it unloads restores the initial pose.
 
+## Selection
+
+D-Draw.html includes only the drafts selected in selection.json. Each entry has one question for reviewers. The question stays outside the artwork. Use Group/Title when titles repeat. Inventory.html contains all test cases, including visually incomplete examples. Inclusion in either file confers no approval. See [the design review](../docs/STUDY-DESIGN.md).
+
 ## Authoring
 
-For a compact drawing add a group, title and D Draw source to disciplines.json. The build also consumes the SDK study list, direct replacements for historical figures, and the domain and network examples. It drops exact duplicate sources and skips the estuary example. It uses the requested mode where available and falls back to a still when an interactive export is unsupported. The mode filter uses the format actually built.
+For a compact drawing add a group, title and D Draw source to disciplines.json. The test inventory also consumes the SDK study list, direct replacements for historical figures, and the domain and network examples. It drops exact duplicate sources and skips the estuary example. It uses the requested mode where available and falls back to a still when an interactive export is unsupported. The mode filter uses the format actually built.
 
 Physical systems and Definitions are executable JavaScript experiments. Physics source runs in Node and prints the SVG. Definition source evaluates to the SVG string. These twelve studies explore reusable motion and quantifier behavior before deciding what belongs in the language. The compiler has no dependency on this atlas. It does not interpret prose.
 

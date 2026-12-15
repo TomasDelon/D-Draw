@@ -133,18 +133,11 @@ use(G,M)
 
 spinor(a,b,c,d) normalizes amplitudes a+ib and c+id and draws their Bloch vector. pauli(S,x), pauli(S,y) and pauli(S,z) apply the respective matrices. Global phase has no effect. Only pure two-component states are represented.
 
-## Transitions
+## Emission as an authored construction
 
-```text
-model()
-E=energyLevels(0,2,5,8)
-T=transition(E,4,2,2)
-F=spectralLine(T)
-show(E,T)
-panel(F)
-```
+A downward arrow joins two energy levels. Put the photon relation beside the outgoing wave. Use a single pair of parameters for the selected heights, arrow endpoints and wave. For example, with the lower level at a and the upper at b, a sinusoid with phase (b-a)*pi*t/3 has spatial frequency proportional to the gap. This is a schematic scale. It assumes constant propagation speed and does not specify SI units, intensity or selection rules.
 
-energyLevels accepts 2 to 32 increasing energies. transition(E,from,to,h) uses one-based indices and Planck’s constant in consistent units. spectralLine(T,...) marks frequencies |ΔE|/h with equal heights. Heights do not predict intensity or selection rules.
+Earlier drawings may use energyLevels, transition and spectralLine. They retain their original presentation for recovery. A one-line spectrum in that format scales to its own maximum, so its horizontal position cannot communicate a change in frequency across drawings. For comparisons use a shared fixed scale.
 
 ## Signed orbital surfaces
 

@@ -86,11 +86,6 @@
   },
   {
     "group": "Light and waves",
-    "title": "Spectrum",
-    "source": "model();E=energyLevels(0,2,5,8);T=transition(E,4,2,2);F=spectralLine(T);show(E,T);panel(F)"
-  },
-  {
-    "group": "Light and waves",
     "title": "Spin",
     "source": "model();S=spinor(1,0,0,1);T=pauli(S,x);G=globe(1);show(G,S,T);material(M,blue,1,.08,glass);use(G,M)"
   },
