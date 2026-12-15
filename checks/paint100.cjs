@@ -41,6 +41,6 @@ const {pathToFileURL}=require('node:url');
    const row={ext,run,median:quantile(times,.5),p95:quantile(times,.95),paintMedian:quantile(cost,.5)};
    console.log(row);results.push({...row,times,cost});await p.close();
   }
-  fs.writeFileSync('output/100/paint.json',JSON.stringify(results,null,2));
+  fs.writeFileSync(process.env.DDRAW_PAINT||'output/100/paint.json',JSON.stringify(results,null,2));
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message.slice(0,200));process.exitCode=1});

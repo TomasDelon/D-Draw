@@ -2,6 +2,7 @@ const assert=require('node:assert/strict');
 const {chromium}=require('../sdk/node_modules/playwright');
 const sdk=require(process.env.DDRAW_SDK||'../output/100/build/package');
 const cases=['sphere(1)','torus(2,.7).u(0)','surface(x*y)','curve3(cos(t),sin(t),t).tube(.05)','gallery(trefoil)','cut(sphere(5),plane(2,1,2,9)).linked','cut(torus(2,.7),.38).linked','space();A=(1,2,3);B=(0,0,0);segment(A,B);names()','frenet(2*cos(t),2*sin(t),t,0,2*pi,0)'];
+cases.push('field3(-y,x,0).grid(3)','sliceBox(2,2,2,1,1,1,3)','sliceCylinder(2,0,4,2)','sweep3(0,1,4);O=(0,0,0);P=(1,t,t);segment(O,P);mark(P)','sphere(1).perspective(4,.2)');
 (async()=>{
  const browser=await chromium.launch();
  try{
@@ -12,7 +13,7 @@ const cases=['sphere(1)','torus(2,.7).u(0)','surface(x*y)','curve3(cos(t),sin(t)
   for(const s of cases){
    // Observe the private camera after each real pointer update in a disposable copy.
    const {artifact}=sdk.createRevision(s,{format:'interactive-svg'});
-   const probe=artifact.replace(/state\.camera\.elevation=drag\.state\.camera\.elevation\+dy\/105;|state\.el=drag\.el\+[dy]+\/1(?:05|10);?|state=start\.action==='phase'\?phaseAt\(x,y\):model\.drag\(x,y,state,t,start\);|state=\{\.\.\.state,camera:\{azimuth:azimuth-dx\/110,elevation:elevation\+dy\/105\}\};/g,
+   const probe=artifact.replace('camera.elevation=start.elevation+(e.clientY-start.y)/105;',m=>m+'window.trace.push({camera:{...camera}});').replace(/state\.camera\.elevation=drag\.state\.camera\.elevation\+dy\/105;|state\.el=drag\.el\+[dy]+\/1(?:05|10);?|state=start\.action==='phase'\?phaseAt\(x,y\):model\.drag\(x,y,state,t,start\);|state=\{\.\.\.state,camera:\{azimuth:azimuth-dx\/110,elevation:elevation\+dy\/105\}\};/g,
     match=>match+';window.trace.push(JSON.parse(JSON.stringify(state)));');
    assert.ok(probe!==artifact,s);
    await p.goto('data:image/svg+xml;base64,'+Buffer.from(probe).toString('base64'));

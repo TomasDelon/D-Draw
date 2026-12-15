@@ -162,9 +162,10 @@ function layout(drawing,names,fit,autoView,classic,diagonals=false,rangeLabels=f
 // A portable SVG verifies the full program bytes. Keep the prior template
 // when a drawing does not request the new label policy.
 const stripConditional=source=>source.replace(/^ +\/\/ BEGIN conditional geometry[\s\S]*? +\/\/ END conditional geometry\n/gm,'');
-function symbolProgram(source,powers=true){
+function symbolProgram(source,powers=true,liveMarks=true){
   const {labelGlyphs,labelLayout}=require('./smart-labels.cjs');
-  const program=require('./construction-labels.cjs');
+  let program=require('./construction-labels.cjs');
+  if(!liveMarks)program=program.toString().replace(/^ +\/\/ BEGIN live marks[\s\S]*? +\/\/ END live marks\n/gm,'');
   const glyphProgram=powers?labelGlyphs:labelGlyphs.toString().replace(/^ +\/\/ BEGIN exponents[\s\S]*? +\/\/ END exponents\n/m,'');
   return source.replace('function registerConstruction(',()=>[glyphProgram,labelLayout,program,'function registerConstruction('].join('\n'))
    .replace(' function point(', ' const symbols=constructionSymbols(s,P,u,evaluate,initial);\n function point(')
@@ -178,12 +179,13 @@ function sliderProgram(source,spec){
   .replace(/\/\*slider\*\/[\s\S]*?\/\*end slider\*\//g,'');
 }
 function legacyProgram(source,spec){
+ if(!spec.points.some(p=>p.driver))source=source.replace(/^ +\/\/ BEGIN inverse handles[\s\S]*? +\/\/ END inverse handles\n/gm,'');
  if(!spec.shapes.some(s=>s.rounded))source=source.replace(/^ +\/\/ BEGIN rounded outlines[\s\S]*? +\/\/ END rounded outlines\n/gm,'');
  if(!spec.points.some(p=>p.domain?.rules))source=source.replace('q=>move(n,q,g,p[n.id])','q=>move(n,q,g)').replace('M.constrain(p,domain,arguments[3]||n.initial,true)','M.constrain(p,domain,n.initial)');
  if(!spec.points.some(p=>p.type==='contact'))source=source.replace("n.type==='contact'||n.type==='line-circle-intersection'","n.type==='line-circle-intersection'");
  if(!spec.shapes.some(s=>s.through))source=source.replace(/^ +\/\/ BEGIN moving radius[\s\S]*? +\/\/ END moving radius\n/gm,'').replace('(n.radius??seg[2])*u','n.radius*u');
  source=sliderProgram(source,spec);
- if(spec.symbols?.length)source=symbolProgram(source,spec.symbols.some(s=>s.text.includes('^')));
+ if(spec.symbols?.length)source=symbolProgram(source,spec.symbols.some(s=>s.text.includes('^')),spec.shapes.some(s=>s.through)||spec.symbols.some(s=>s.text.includes('^')));
  if(!spec.points.some(p=>p.labelSide==='chord'))source=source
   .replace(/^  \/\/ BEGIN chord labels[\s\S]*?  \/\/ END chord labels\n/m,'')
   .replace('point(n,q,g,points)','point(n,q,g)').replace('point(n,p[n.id],g,p)','point(n,p[n.id],g)')
@@ -195,6 +197,7 @@ function legacyProgram(source,spec){
 }
 // Older editable files verify their exact embedded model, including whitespace.
 function modelProgram(source,spec){
+ if(!spec.points.some(p=>p.optional))source=source.replace(/^   if\(n.optional&&.*\n/m,'');
  if(!spec.points.some(p=>p.finite))source=source.replace(/^ +\/\/ BEGIN finite segments[\s\S]*? +\/\/ END finite segments\n/gm,'');
  if(!spec.points.some(p=>p.domain?.rules))source=source.replace(/^ +\/\/ BEGIN restrictions[\s\S]*? +\/\/ END restrictions\n/gm,'');
  if(!spec.points.some(p=>p.type==='contact'))source=source.replace("['contact','meet',","['meet',").replace(/^ +\/\/ BEGIN circle contact[\s\S]*? +\/\/ END circle contact\n/gm,'');

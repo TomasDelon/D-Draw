@@ -39,3 +39,20 @@ segment(A,B);names(M,A,B);move(M,2,1);view(-6,6,-5,5)
 ```
 
 Here M is the independent control and the endpoints are fixed offsets from it. Moving M translates the segment without changing its length or direction. This is an explicit construction policy: `M=mid(A,B)` instead defines a derived point and does not make the midpoint draggable or move its endpoints.
+
+## Drag through a dependency
+
+`A=drag(0,0);B=(4,0);M=mid(A,B);drive(M);segment(A,B)` makes M move A while B stays fixed. If both endpoints are free, use `drive(M,A)` or `drive(M,B)` to choose which endpoint moves. For translating both together, use the fixed offsets above. An invertible affine image of a directly controlled point also accepts `drive(Q)`. Inverse drags respect the original control domain.
+
+## Temporary absence
+
+```text
+O=(0,0);H=(0,-4);I=(0,4)
+A=slide(H,I,.5);B=shift(A,1,0).hide
+circle(O,3);line(A,B)
+L=intersectLine(A,B,O,3,-1);R=intersectLine(A,B,O,3,1)
+M=mid(L,R).optional;F=foot(M,H,I).optional;Q=shift(F,1,0).optional
+segment(Q,M);names(M,Q);move(A,0,4);view(-5,5,-5,5)
+```
+
+When the line misses the circle, M, F and Q disappear with their segment. They return on the same branches. Apply `.optional` to each dependent midpoint, projection or shift. Numerical readouts and continuous traces require points defined throughout.

@@ -99,6 +99,23 @@ function registerConstruction(s,ranges){
    for(const n of s.shapes){if(n.showWhen&&params.reveal!==n.showWhen)continue;if(!n.static)shape(n,shapes[n.id],g);g.link(n.id,n.id,n.type==='right-angle'?'Perpendicular directions':'Mathematical '+n.type)}
    for(const n of s.points){if(n.dependencies.length)point(n,p[n.id],g,p);if(n.visible)g.link(n.id,n.label??n.id,n.type==='free'/*slider*/||n.type==='slider'/*end slider*/?'Movable constrained point':'Point defined by '+n.type);
     if(!n.visible)continue;if(n.type==='free')g.handle(n.id,P(p[n.id]),'Move '+(n.label??n.id),q=>move(n,q,g,p[n.id]));
+    // BEGIN inverse handles
+    else if(n.driver){
+     const control=pointMap.get(n.driver);
+     g.handle(n.id,P(p[n.id]),'Move through '+n.id,q=>{
+      const target=inverse(q);
+      let value;
+      if(n.type==='midpoint'){
+       const other=n.points.find(k=>k!==n.driver);
+       value=M.sub(M.mul(target,2),p[other]);
+      }else{
+       const [[a,b],[c,d]]=n.matrix,[x,y]=M.sub(target,n.offset),det=a*d-b*c;
+       value=[(d*x-b*y)/det,(a*y-c*x)/det];
+      }
+      return move(control,P(value),g,p[n.driver]);
+     });
+    }
+    // END inverse handles
     // BEGIN moving slider
     else if(n.type==='slider'){
      const [a,b]=n.points.map(id=>p[id]),v=M.sub(b,a),d=M.dot(v,v);

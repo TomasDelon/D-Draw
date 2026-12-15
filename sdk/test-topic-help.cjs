@@ -7,7 +7,7 @@ const { test } = require('node:test');
 
 function cli(...args) {
   return spawnSync(process.execPath, ['generate-cli.cjs', ...args], {
-    cwd: __dirname,
+    cwd: process.env.DDRAW_SDK||__dirname,
     encoding: 'utf8'
   });
 }
@@ -40,7 +40,7 @@ for (const name of topics) {
     assert.ok(Buffer.byteLength(result.stdout) <= 850, 'topic output exceeds 850 bytes');
 
     const guide = result.stdout.match(/^Syntax guide (skills\/\S+\.md)$/m);
-    assert.ok(guide && fs.existsSync(path.join(__dirname, guide[1])), 'missing syntax guide');
+    assert.ok(guide && fs.existsSync(path.join(process.env.DDRAW_SDK||__dirname, guide[1])), 'missing syntax guide');
 
     const commands = result.stdout.split('\n').filter(line => line.startsWith('  node generate-cli.cjs '));
     assert.ok(commands.length, 'missing runnable example');
@@ -48,7 +48,7 @@ for (const name of topics) {
     try {
       const script = commands.map(line =>
         line.replace('node generate-cli.cjs', 'node "$1"')).join('\n');
-      const example = spawnSync('sh', ['-ec', script, 'topic-example', path.join(__dirname, 'generate-cli.cjs')], {
+      const example = spawnSync('sh', ['-ec', script, 'topic-example', path.join(process.env.DDRAW_SDK||__dirname, 'generate-cli.cjs')], {
         cwd: dir,
         encoding: 'utf8',
         timeout: 30_000

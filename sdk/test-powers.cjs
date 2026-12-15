@@ -12,3 +12,8 @@ for(const prefix of ['A=drag(0,0);move(A,1,1)','space();A=(1,1,1);B=(0,0,0);segm
   assert.ok(!r.artifact.includes('paint-order="stroke"'))
  }
 }
+const moving='O=(0,0);A=drag(2,0,1,3,-1,1);C=circle(O,A);vector(O,A);symbol(C,r^2);move(A,3,1);view(-4,4,-4,4)'
+for(const phase of [0,.25,.5,.75,1]){
+ const svg=sdk.sampleDrawing(moving,phase).svg
+ assert.ok(!svg.includes('NaN')&&svg.includes('>r<'))
+}

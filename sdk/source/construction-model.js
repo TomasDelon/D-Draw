@@ -115,6 +115,7 @@ const constructionMath=(()=>{
  // END conditional geometry
  function computePoint(n,points,params){
    // BEGIN conditional geometry
+   if(n.optional&&(n.points||[n.point,...n.line||[]]).some(id=>!points[id]))return null;
    if(conditional(n))return intersection(n,points).point??null;
    // END conditional geometry
    let p;

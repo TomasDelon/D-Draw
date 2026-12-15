@@ -16,11 +16,28 @@ function constructionSymbols(s,P,u,evaluate,initial){
    const path=shapes[n.id];
    if(!path||n.showWhen&&n.showWhen!==reveal)continue;
    if(n.type==='circle'){
+    // BEGIN live marks
+    if(n.through){
+     const [x,y,radius]=path,r=radius*u;
+     if(measure)marks.push({circle:[x,y,r]});
+     anchors[n.id]=[x,y-r];
+     continue;
+    }
+    // END live marks
     if(measure)marks.push({circle:[...path,n.radius*u]});
     anchors[n.id]=[path[0],path[1]-n.radius*u];
     continue;
    }
    if(measure){
+    // BEGIN live marks
+    if(n.type==='vector'&&design?.vectors.arrowhead!=='none'){
+     const [a,b]=path,dx=b[0]-a[0],dy=b[1]-a[1],length=Math.hypot(dx,dy);
+     if(length>=5){
+      const k=Math.min(design?.vectors.arrowSize??10,length*.42)/length;
+      for(const sign of [-.45,.45])marks.push({segment:[b,[b[0]-k*(dx+sign*dy),b[1]-k*(dy-sign*dx)]]});
+     }
+    }
+    // END live marks
     for(let i=1;i<path.length;i++)marks.push({segment:[path[i-1],path[i]]});
     if(n.type==='polygon')marks.push({segment:[path.at(-1),path[0]]});
    }

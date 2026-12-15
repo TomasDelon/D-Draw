@@ -46,6 +46,18 @@ const path=require('node:path');
   await page.keyboard.press('Home');await settle();assert.ok(await field()===first);
   const view=()=>page.evaluate(()=>document.documentElement.getAttribute('viewBox'));
   const box0=await view();await page.mouse.wheel(0,-150);await settle();assert.notEqual(await view(),box0);
+  for(const [op,id] of [['mid(A,B)','M'],['rotate(A,90,B)','Q']]){
+   const src='A=drag(0,0,-4,4,-4,4);B=(2,0);'+id+'='+op+';drive('+id+');segment(A,B);view(-5,5,-5,5)';
+   await open(src);
+   const target=await page.locator('.halo[data-link="'+id+'"]').boundingBox({timeout:2000});
+   const x=target.x+target.width/2,y=target.y+target.height/2;
+   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+30,y-25,{steps:5});await page.mouse.up();
+   const points=await page.evaluate(()=>document.documentElement.mathDiagram.snapshot().observations.points);
+   assert.notDeepEqual(points.A,[0,0]);assert.deepEqual(points.B,[2,0]);
+   const [u,v]=points.A;
+   const expected=id==='M'?[(u+2)/2,v/2]:[2-v,u-2];
+   assert.ok(Math.hypot(...points[id].map((n,i)=>n-expected[i]))<1e-7);
+  }
   await open(guard);
   const marker=page.locator('.halo');
   const box=await marker.boundingBox();

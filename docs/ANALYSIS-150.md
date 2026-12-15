@@ -28,7 +28,7 @@ export PLAYWRIGHT_BROWSERS_PATH=$PWD/../.ddraw-import/pw
 | 076 | Same command passed repeated, out-of-order and interleaved profile/theme comparisons. | Limited cases; not exhaustive isolation. |
 | 077 | Same command passed 12 GC-separated batches; retained heap ranged 8,832,264–8,860,864 bytes in the last five. | Measures post-GC Node heap, not peak memory or indefinitely long sessions. |
 | 078 | `node checks/playback100.cjs` passed decoded timing, selected frame comparisons and seam criterion for slide and cut GIFs. | Two files at 10 fps; seam criterion compares against adjacent changes rather than proving continuity in every animation. |
-| 079 | `node sdk/test-revision.cjs` passed revision and rebuild checks. `node checks/offline100.cjs` failed: cannot find `./package` relative to the check file. | The intended portable dark theme, profile/motion preservation and immediate-parent undo test did not run; remains open. |
+| 079 | `python3 checks/archive100.py` executed the offline check inside a clean extraction. Both profiled edit and undo cycles passed. | Immediate parent only. |
 | 080 | `node sdk/test-engines.mjs --smoke` passed 15/15 each in Chromium, Firefox and WebKit; `node checks/embedded100.cjs` also passed all three. | Smoke coverage is not all offline artifacts. Unsupported viewer features were not comprehensively enumerated; WebKit smoke blocks HTTP routes instead of using Playwright offline mode. |
 
-The full `node checks/experiment-limits.cjs` run failed its historical profile identity fixture with `Rebuild does not reproduce the recorded revision`; the three named behavioral tests above passed independently. This failure is outside the claims made for those individual cases. No production code, roadmap, or commits were changed for this analysis.
+The historical profile reconstruction failed on the initial checkout. Restoring the compatible section emitter fixed it. The complete experiment-limits run then passed.

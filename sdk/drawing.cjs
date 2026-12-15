@@ -407,6 +407,21 @@ function expandDrawing(source,classic=false){
    check(count===1&&!mods.length,'Start a separate drawing for '+op);
    spec=study(c);return;
   }
+  if(!id&&op==='drive'){
+   arity(c,1,2);
+   const target=by.get(ref(a));
+   check(!mods.length&&!target.driver,'Use drive once on an unstyled derived point');
+   const parents=target.type==='midpoint'?target.points:target.type==='affine'?[target.point]:[];
+   check(parents.length&&new Set(parents).size===parents.length&&parents.every(k=>['free','fixed'].includes(by.get(k)?.type)),
+    'Use drive on a midpoint or an invertible transform of direct controls');
+   const free=parents.filter(k=>by.get(k).type==='free');
+   check(b?free.includes(b):free.length===1,'Specify drive(target,freePoint) for an ambiguous inverse');
+   if(target.matrix){
+    const [[a,b],[c,d]]=target.matrix;
+    check(Math.abs(a*d-b*c)>1e-12,'Cannot drive a singular transform');
+   }
+   target.driver=b||free[0];return;
+  }
   if(!id&&['inside','outside','halfplane','distanceBand'].includes(op)){
    arity(c,op==='inside'||op==='outside'?3:4);
    const target=by.get(ref(a));
@@ -493,8 +508,12 @@ function expandDrawing(source,classic=false){
    return;
   }
   if(id){
-   check(!args.some(value=>by.has(value)&&math.conditional(by.get(value))),'A conditional intersection cannot define another point');
-   const data=point(c),attrs=style(mods,true);
+   const optional=mods.includes('optional');
+   const missing=args.some(value=>by.has(value)&&(math.conditional(by.get(value))||by.get(value).optional));
+   check(!missing||optional,'A conditional intersection requires .optional on a dependent point');
+   check(!optional||missing&&['mid','shift','foot'].includes(op),'Use .optional on mid, foot or shift with a conditional input');
+   const data=point(c),attrs=style(mods.filter(m=>m!=='optional'),true);
+   if(optional)data.optional=true;
    if(data.side!==undefined&&!attrs.labelSide){
     attrs.labelSide=!classic&&data.type==='line-circle-intersection'?'chord':data.side===1?'above':'below';
    }
@@ -526,7 +545,7 @@ function expandDrawing(source,classic=false){
    const attrs=style(mods,false);
    check(!attrs.fill,'Traces do not support fill');
    check(traces.length<4,'At most four traces');
-   check(!math.conditional(by.get(ref(a))),'A conditional intersection cannot define a trace');
+   check(!math.conditional(by.get(ref(a)))&&!by.get(a).optional,'A conditional intersection cannot define a trace');
    traces.push({point:ref(a),color:attrs.color||'muted',dashed:!!attrs.dashed});return;
   }
   if(op==='path'||op==='vectors'){
