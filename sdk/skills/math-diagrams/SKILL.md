@@ -41,3 +41,5 @@ Use [two independent controls](references/independent.md) for a planar arm with 
 For paired transformations, carry the same highlight from inputs to their images. Use a grid when its deformation is the subject. Check many-to-one behavior, singularities and domain boundaries. In complex squaring both opposite points and their horizontal chords share an image.
 
 At a physical threshold, keep each branch attached to its own geometry. Check both sides and the exact boundary. In refraction, reflection persists below and above the critical angle. Let transmission approach grazing incidence and disappear without reusing its arrow for reflection.
+
+For molecular views, preserve the 3D bond geometry. Project atom silhouettes and bond junctions with the same camera. Draw near bonds over the central atom and far bonds behind it. Keep opaque surfaces opaque. Inspect foreshortening, eclipses and depth changes over a full orbit.

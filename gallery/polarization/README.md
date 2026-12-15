@@ -1,0 +1,19 @@
+# Molecular polarization studies
+
+Open the standalone HTML offline. Rotate a molecule with the pointer. The green arrow changes the signed horizontal electric field. Home on the focused arrow sets zero. Wheel zoom is bounded and double-click restores the framing. Because the field is fixed in the screen frame, rotation probes a different direction in the molecular frame.
+
+The four systems are a planar formic acid dimer, caffeine, trans-4-dimethylamino-4′-nitrostilbene and a lithium ion coordinated by 12-crown-4. The dimer is idealized. The other geometries use RDKit embedding and MMFF optimization. Four soft Li–O distance restraints bias the last geometry toward coordination. Dotted contacts indicate the intended hydrogen bonds and coordination. Aromatic connections are drawn with single rods. These are illustrative conformers.
+
+The electronic calculation uses closed-shell RHF/STO-3G in PySCF. For each of three axes, subtract the density matrix at −0.001 atomic units of field from that at +0.001 and halve the difference. Use the resulting three matrices to evaluate the first-order response at fixed nuclei. The display linearly combines those responses. The maximum arrow corresponds to 0.001 atomic units. Blue indicates higher electron number density than at zero field, amber lower. The point samples emphasize diffuse regions and use compressed intensity and smoothing. Compare signs and shapes within a drawing. Absolute brightness cannot be compared between molecules. This minimal basis limits polarizability accuracy. There is no molecular dynamics or independent excited-state calculation.
+
+Run from the D Draw root with Python 3.12, numpy 2.5.5, scipy 1.18.1, RDKit 2026.9.3 and PySCF 2.15.1. Node is needed to package the calculated data and the SDK Playwright environment for the browser checks.
+
+```sh
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
+python3 gallery/polarization/calculate.py
+python3 gallery/polarization/sample.py
+node gallery/polarization/build.cjs
+node gallery/polarization/check.cjs
+```
+
+The output is output/gallery/Polarization.html. The prototype uses Canvas for volumetric compositing and a MathJax SVG field label. No solver or external assets are needed at viewing time.

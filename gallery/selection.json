@@ -7,6 +7,7 @@
   "Unit circle projections": "Which coordinates of the rotating point are sine and cosine?",
   "Projection onto a closed segment": "Where is the nearest point after the perpendicular foot leaves the segment?",
   "Even parity": "Why does reading a one change the state while reading a zero does not?",
+  "Binary words ending in 01": "Which input prefixes end in 01?",
   "Spring displacement": "How does the restoring force change as the mass crosses equilibrium?",
   "Pendulum at release": "How does the tension at release depend on the initial angle?",
   "Frictionless incline": "How does the normal force change as the supporting plane tilts?",
@@ -21,5 +22,8 @@
   "Reflection and transmission at a glass interface": "What happens to each ray at the critical angle?",
   "Angles on a common arc": "How do angles subtending the same arc compare?",
   "Probability between movable bounds": "How does the interval determine the shaded probability?",
-  "Stable merging of two runs": "How do equal elements retain their order during merging?"
+  "Stable merging of two runs": "How do equal elements retain their order during merging?",
+  "Area under shear": "What stays fixed when the upper edge slides horizontally?",
+  "From secant to tangent": "Which line remains when the points coincide?",
+  "Tetrahedral methane": "Which bonds point toward the viewer?"
 }
