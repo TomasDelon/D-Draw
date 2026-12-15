@@ -109,7 +109,9 @@ function parse(source,memo,sampled=false){
    }
    case 'circle':{
     count(2)
-    const O=get(a[0]),r=number(a[1])
+    const O=get(a[0]),edge=objects.get(a[1])
+    if(edge&&(!edge.flat||edge.points?.length!==1||!O.flat||O.points?.length!==1))throw TypeError("Expected a center and planar rim point")
+    const r=edge?Math.hypot(...edge.points[0].map((x,i)=>x-O.points[0][i])):number(a[1])
     if(O.points?.length!==1||!O.flat||r<=0)throw TypeError('Use circle(center,radius) on a planar point')
     const solids=require('./model-solids.cjs')
     return {...solids.section({center:O.points[0],radius:r},solids.plane([0,0,1,0]).plane,resolution),flat:true}

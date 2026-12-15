@@ -1,11 +1,16 @@
 model()
 n=steps(1,0,1)
 O=dot(0,0)
+K=dot(-.56,0)
+X=dot(-.51,.05)
+Y=dot(-.51,-.05)
+L=dot(-.61,-.05)
+R=dot(-.61,.05)
 P=dot(0,2*n-1)
 A=dot(1,2*n-1)
 B=dot(-1,2*n-1)
 swatch(tint,teal,1.8,.18,solid)
 show(segment(O,P).auxiliary,arcFrom(P,1,0,2*pi).auxiliary,arcFrom(P,1,(1-2*n)*pi/2,(2*n-1)*pi).construction,O.ink,
- P.focus,push(O,.83,0).tint,push(A,0,.83*(2*n-1)).tint,tag(P,q,0,.25).focus,
- tag(O,B,-.38,0).ink,tag(O,vec_v,.48,-.21).tint)
+ P.focus,push(O,.83,0).tint,push(A,0,.83*(2*n-1)).tint,tag(P,q,0,.25).focus,tag(P,plusSign,.17,.25,n).focus,tag(P,minusSign,.17,.25,1-n).focus,
+ circle(K,.1).ink,segment(L,X).ink,segment(R,Y).ink,tag(O,B,-.78,0).ink,tag(O,vec_v,.48,-.21).tint)
 handle(P)

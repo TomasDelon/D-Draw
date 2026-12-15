@@ -34,6 +34,41 @@ module.exports=function statistics(op,a,{number,get}){
   if(!Number.isInteger(n)||n<min||n>max)throw RangeError('Expected integer between '+min+' and '+max)
   return n
  }
+ if(op==='neighbors'||op==='cluster'){
+  const cloud=get(a[0])
+  if(!cloud.flat||!cloud.points?.length||cloud.points.length>4096)throw TypeError('Expected planar observations')
+  const single=name=>{
+   const p=get(name)
+   if(!p.flat||p.points?.length!==1)throw TypeError('Expected one planar point')
+   return p.points[0]
+  }
+  const distance=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])
+  if(op==='neighbors'){
+   count(3)
+   const q=single(a[1]),k=integer(a[2],cloud.points.length)
+   const points=cloud.points.slice().sort((p,r)=>distance(p,q)-distance(r,q)).slice(0,k)
+   const radius=distance(points[k-1],q)
+   return {flat:true,dots:true,points,radius,lines:[Array.from({length:129},(_,i)=>pt(q[0]+radius*Math.cos(i*Math.PI/64),q[1]+radius*Math.sin(i*Math.PI/64)))]}
+  }
+  if(a.length<5||a.length>19)throw TypeError('Use cluster(data,iterations,index,center1,center2,...)')
+  let centers=a.slice(3).map(single)
+  const iterations=integer(a[1],32,0),index=integer(a[2],centers.length-1,0)
+  if(centers.length*cloud.points.length*(iterations+1)>131072)throw RangeError('Reduce the cluster iteration budget')
+  for(let i=0;i<=iterations;i++){
+   const groups=centers.map(()=>[])
+   for(const p of cloud.points){
+    let best=0
+    for(let j=1;j<centers.length;j++)if(distance(p,centers[j])<distance(p,centers[best]))best=j
+    groups[best].push(p)
+   }
+   if(i===iterations){
+    const members=groups[index],center=centers[index]
+    return {flat:true,points:[center],dots:true,members,lines:members.map(p=>[center,p])}
+   }
+   centers=groups.map((g,j)=>g.length?pt(sum(g.map(p=>p[0]))/g.length,sum(g.map(p=>p[1]))/g.length):centers[j])
+  }
+ }
+
  if(op==='law')return law(a.map(number))
  if(['cdf','probability','quantile'].includes(op)){
   count({cdf:1,probability:3,quantile:2}[op])

@@ -6,10 +6,11 @@ C=dot(-2,0)
 D=dot(0,0)
 P=dot(0,u)
 H=dot(-1,1)
-J=dot(0,2)
+J=dot(.24,2)
+K=dot(.24,u)
 F=trajectory(2*sqrt(2-u)*t,u-t^2,0,sqrt(u),128)
 swatch(tint,teal,1.8,.18,solid)
 show(block(H,2,2).tint,segment(A,C).ink,segment(C,D).ink,segment(B,P).ink,
- segment(P,D).ink,F.construction,push(P,sqrt(2-u),0).focus,segment(C,B).auxiliary,
- tag(P,v,.45,.2).focus,tag(J,h,.18,0).ink,P.focus)
+ segment(P,D).ink,F.construction,push(P,sqrt(2-u),0).focus,segment(A,B).auxiliary,
+ tag(P,v,.45,.2).focus,span(J,K).ink,tag(J,h,.18,(u-2)/2).ink,P.focus)
 handle(P)

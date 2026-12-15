@@ -1,12 +1,12 @@
 // Planar drafting primitives. Endpoints live in model coordinates, including
 // the head lengths, so a change of view cannot move a force off its anchor.
 module.exports=function marks(op,a,{get,number}){
- const arity={interval:3,directed:3,coil:4,support:3,block:3,shiftBy:3,span:2,push:3,tag:4,arcFrom:4,polarAt:3}
+ const arity={interval:3,directed:3,coil:4,support:3,block:3,shiftBy:3,span:2,push:3,screenTag:4,tag:4,arcFrom:4,polarAt:3}
  if(!Object.hasOwn(arity,op))return
  if(a.length!==arity[op]&&!(op==='interval'&&a.length===4&&['fr','us'].includes(a[3]))&&!(op==='tag'&&a.length===5)&&!(op==='block'&&a.length===4))throw TypeError(op+' expects '+arity[op]+' arguments')
  function point(name){
   const obj=get(name)
-  if(obj.points?.length!==1||obj.points[0][2]!==0)throw TypeError('Expected a planar point for '+op)
+  if(obj.points?.length!==1||op!=='screenTag'&&obj.points[0][2]!==0)throw TypeError('Expected a planar point for '+op)
   return obj.points[0]
  }
  const A=point(a[0]),at=(dx,dy)=>[A[0]+dx,A[1]+dy,0]
@@ -18,8 +18,13 @@ module.exports=function marks(op,a,{get,number}){
   if(!(r>0)||Math.abs(sweep)>2*Math.PI+1e-10)throw RangeError('Choose a positive radius and at most one turn')
   return shape([Array.from({length:65},(_,i)=>polar(r,start+sweep*i/64))])
  }
- if(op==='tag'){
+ if(op==='tag'||op==='screenTag'){
   if(!/^-?[0-9]{1,4}$/.test(a[1])&&!/^[A-Za-z](?:_[A-Za-z0-9])?\^[0-9]$/.test(a[1])&&!/^(?:[A-Za-z](?:\([A-Za-z]\))?[+-](?:delta|epsilon|[A-Za-z])|(?:[A-Za-z]\([A-Za-z](?:[+-][A-Za-z])?\)){1,2})$/.test(a[1])&&!/^(?:[A-Za-z]?vec_[A-Za-z]|[A-Za-z][A-Za-z0-9]{0,9})(?:_[A-Za-z0-9]{1,3})?$/.test(a[1]))throw TypeError('Use a short symbol')
+  if(op==='screenTag'){
+   const offset=a.slice(2).map(number)
+   if(offset.some(x=>Math.abs(x)>100))throw RangeError('Keep screen offsets within 100 SVG units')
+   return {flat:get(a[0]).flat,lines:[],caption:{point:A,text:a[1],screenOffset:offset},pinned:a[1]}
+  }
   if(a.length===5&&Math.abs(number(a[4]))<1e-9)return {...shape([]),pinned:a[1]}
   const anchor=at(number(a[2]),number(a[3]))
   return {...shape([]),caption:{point:anchor,text:a[1]},pinned:a[1]}

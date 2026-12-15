@@ -1,0 +1,13 @@
+model()
+n=steps(1,0,1)
+A=dot(0,0)
+B=dot(2,0)
+C=dot(2,2)
+D=dot(0,2)
+P=dot(2*n,2)
+H=dot(2-2*n,2)
+swatch(tint,teal,1.8,.18,solid)
+show(vector(A,B).construction,vector(B,C).construction,vector(P,H).tint,vector(D,A).construction,
+ tag(A,T_1,.22,-.1).ink,tag(C,T_2,.23,.08).ink,tag(B,R_1,.22,-.1).ink,tag(D,R_2,.23,.08).ink,
+ P.focus)
+handle(P)

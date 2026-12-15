@@ -1,0 +1,15 @@
+model()
+n=steps(1,0,3)
+A=dot(0,0)
+B=dot(1,1)
+C=dot(1,-1)
+D=dot(2,0)
+P=waypoint(n,0,0,1,1,1,-1,2,0)
+Q=waypoint(n,0,0,1,-1,1,-1,1,-1)
+R=waypoint(n,1,1,1,1,1,-1,2,0)
+show(segment(A,B).auxiliary,segment(A,C).auxiliary,segment(B,D).auxiliary,segment(C,D).auxiliary,
+ tag(A,A,-.21,0).ink,tag(B,B,0,.22).ink,tag(C,C,0,-.22).ink,tag(D,D,.21,0).ink,
+ segment(B,C).auxiliary,segment(A,B).construction,segment(A,Q).construction,segment(Q,R).focus,
+ tag(A,1,.25,.56).ink,tag(A,2,.25,-.56).ink,tag(B,3,.21,-1).ink,tag(C,4,.75,.35).ink,
+ tag(B,5,.75,-.35).ink,P.focus)
+handle(P)

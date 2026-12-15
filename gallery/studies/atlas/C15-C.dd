@@ -1,0 +1,20 @@
+model()
+n=steps(1,0,3)
+A=dot(0,0)
+B=dot(6.4,0)
+P=dot(2-.5*n,1)
+C=dot(0,1)
+D=dot(4-n,1)
+H=dot(2,0)
+J=dot(1,.15)
+K=dot(3,.15)
+L=dot(5,.15)
+R=dot(4-n,.33)
+swatch(service,teal,1.5,.2,solid)
+show(vector(A,B).ink,block(J,2,.3).service,block(K,2,.3).service,
+ block(L,1+1-n*(n-1)*(n-2)/3,.3).service,
+ push(C,0,-.65).construction,push(P,0,-.65).focus,push(D,0,-.65).construction,
+ tag(J,p_1,0,0).ink,tag(K,p_2,0,0).ink,tag(L,p_3,0,0,3-n).ink,
+ tag(H,2,0,-.23).ink,tag(P,p_2,0,.26).focus,tag(D,p_3,0,.28).construction,
+ tag(R,X,.15,.09,n*(n-1)*(n-2)).focus,P.focus)
+handle(P)

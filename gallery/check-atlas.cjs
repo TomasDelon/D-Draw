@@ -40,7 +40,7 @@ async function run(){
       }
       return hits
      })
-     if(issues.length)console.log(width,id,issues.slice(0,4))
+     if(issues.length)errors.push([width,id,issues.slice(0,4)])
      if(id==='uniform'){
       const path=()=>frame.locator('path[data-object]').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('d')).join(''))
       const french=await path()
@@ -59,12 +59,16 @@ async function run(){
       const pose=()=>h.evaluate(el=>[el.getAttribute('cx'),el.getAttribute('cy')])
       const before=await pose(),b=await h.boundingBox()
       const x=b.x+b.width/2,y=b.y+b.height/2
-      await page.mouse.move(x,y)
-      await page.mouse.down()
-      const [dx,dy]=id==='F11-A'?[0,110]:id==='F13-B'?[-100,0]:id==='M02-B'?[34,-48]:id==='M04-B'?[-60,0]:id==='M01-C'?[0,32]:[-32,26]
-      await page.mouse.move(x+dx,y+dy,{steps:5})
-      await page.mouse.up()
-      await page.waitForTimeout(70)
+      // A discrete state only changes after crossing its nearest-neighbour
+      // boundary. Probe both axes and both directions, including sparse tracks.
+      for(const [dx,dy] of [[-32,26],[88,-64],[-140,-95],[0,152],[270,0],[-270,0]]){
+       await page.mouse.move(x,y)
+       await page.mouse.down()
+       await page.mouse.move(x+dx,y+dy,{steps:4})
+       await page.mouse.up()
+       await page.waitForTimeout(60)
+       if(String(await pose())!==String(before))break
+      }
       assert.notDeepEqual(await pose(),before,'stationary handle')
      }
      await card.getByLabel('Show source').click()
@@ -73,7 +77,7 @@ async function run(){
      await svg.waitFor()
     }catch(e){errors.push([width,id,e.message.slice(0,150)]);console.error(errors.at(-1))}
    }
-   console.log(width,process.env.ATLAS_ONLY||'full',ids.length,'cards checked')
+   console.log(width,process.env.ATLAS_ONLY||'full',ids.filter(id=>!process.env.ATLAS_ONLY||new RegExp(process.env.ATLAS_ONLY).test(id)).length,'cards checked')
    assert.deepEqual(errors,[])
    await page.close()
   }

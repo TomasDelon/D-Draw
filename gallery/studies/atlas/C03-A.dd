@@ -1,0 +1,14 @@
+model()
+n=steps(1,0,5)
+O=dot(0,0)
+P=dot(cos(n*pi/2+pi),sin(n*pi/2+pi))
+Q=waypoint(n,1,0,1,0,0,1,0,1,-1,0,-1,0)
+A=dot(1,0)
+B=dot(0,1)
+C=dot(-1,0)
+D=dot(0,-1)
+swatch(tint,teal,1.8,.18,solid)
+show(circle(O,1).auxiliary,tag(A,0,.23,0).ink,tag(B,1,0,.24).ink,tag(C,2,-.25,0).ink,
+ tag(D,3,0,-.25).ink,vector(O,Q).tint,vector(O,P).focus,Q.tint,
+ tag(O,r,.19,.16).tint,tag(P,w,.14,.16).focus,P.focus)
+handle(P)

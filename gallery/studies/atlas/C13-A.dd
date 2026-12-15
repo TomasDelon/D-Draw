@@ -1,0 +1,15 @@
+model()
+n=steps(1,0,1)
+P=dot(1+n,-.65)
+O=dot(0,-.65)
+A=waypoint(n,0,0,0,0)
+B=waypoint(n,1,1,1,0)
+C=waypoint(n,2,2,2,1)
+D=waypoint(n,3,0,3,1)
+E=waypoint(n,4,1,4,2)
+F=waypoint(n,5,2,5,2)
+swatch(tint,teal,1.8,.18,solid)
+show(block(A,.93,.7).ink,block(B,.93,.7).ink,block(C,.93,.7).ink,block(D,.93,.7).ink,
+ block(E,.93,.7).ink,block(F,.93,.7).ink,segment(O,P).tint,tag(P,q,0,-.23).focus,
+ tag(A,A,-.75,0).ink,tag(B,B,-1.75,n).ink,tag(C,C,-2.75,n).ink,P.focus)
+handle(P)

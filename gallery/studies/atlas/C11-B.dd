@@ -1,0 +1,13 @@
+model()
+n=steps(0,0,1)
+A=dot(0,1)
+B=dot(0,0)
+C=dot(2,1)
+D=dot(2,0)
+P=dot(2,n)
+Q=dot(2,1-n)
+swatch(tint,teal,1.8,.18,solid)
+show(segment(A,C).construction,segment(B,C).construction,segment(A,P).tint,segment(B,P).tint,
+ tag(A,k_1,0,.22).ink,tag(B,k_2,0,.22).ink,tag(C,k_3,0,.22).ink,tag(D,k_4,0,.22).ink,
+ P.focus)
+handle(P)

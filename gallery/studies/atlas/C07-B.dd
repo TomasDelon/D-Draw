@@ -1,0 +1,15 @@
+model()
+n=steps(1,0,2)
+A=dot(0,2)
+B=dot(-1,1)
+C=dot(1,1)
+P=dot(n-1,0)
+H=dot(0,1)
+L=dot(-.5,0)
+R=dot(.5,0)
+swatch(tint,teal,1.8,.18,solid)
+show(segment(A,B).auxiliary,segment(A,C).auxiliary,segment(A,H).auxiliary,segment(H,L).auxiliary,
+ segment(H,R).auxiliary,tag(A,S,0,.2).ink,tag(B,a,-.21,0).ink,tag(C,b,.21,0).ink,
+ tag(H,S,.23,0).ink,tag(L,a,0,-.22,n).tint,tag(R,b,0,-.22,n).tint,tag(P,k,0,.24).focus,
+ P.focus)
+handle(P)

@@ -1,0 +1,12 @@
+model()
+n=steps(2,0,4)
+A=waypoint(n,0,0,0,0,0,0,0,0,0,0)
+B=waypoint(n,1,0,1,0,1,0,2,0,2,0)
+C=waypoint(n,2,0,2,0,3,0,3,0,3,0)
+D=waypoint(n,3,0,3,1,2,1,1,1,1,0)
+P=waypoint(n,3,-0.36,3,0.64,2,0.64,1,0.64,1,-0.36)
+swatch(tint,teal,1.8,.18,solid)
+show(block(D,.7,.62).tint,block(A,.7,.62).construction,block(B,.7,.62).construction,block(C,.7,.62).construction,
+ tag(A,1,0,0).ink,tag(B,4,0,0).ink,tag(C,7,0,0).ink,tag(D,3,0,0).ink,
+ P.focus)
+handle(P)

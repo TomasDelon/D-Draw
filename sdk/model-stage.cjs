@@ -190,6 +190,20 @@ function prepare(spec,states,design){
  })
  return {views,styles,defs,width:width*views.length,bg:palette.bg,labels:spec.labels,stages:spec.stages,handle:spec.handle}
 }
+// Move MathJax outlines after camera projection, including in linked views.
+function screenLabels(project){
+ return (data,state,...args)=>{
+  const shapes=project(data,state,...args)
+  for(const {tag,attrs} of shapes){
+   const offset=state[attrs['data-object']]?.caption?.screenOffset
+   if(tag==='use'&&offset){
+    attrs.x+=offset[0]
+    attrs.y+=offset[1]
+   }
+  }
+  return shapes
+ }
+}
 function arrange(project,layout){
  const offsets={}
  return (data,...args)=>layout(project(data,...args),data.width,offsets)
@@ -305,7 +319,9 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const arranged=stepped?stepLayout(tracked,views):tracked?tracked(views):layout?arrange(views,layout):views
  const marked=markers?markers(arranged):arranged
  const pin=pinned&&require('./model-mark-project.cjs')
- const project=pin?pin(marked):marked
+ const screen=pinned&&spec.layers.some(l=>l.caption?.screenOffset)
+ const outlined=pin?pin(marked):marked
+ const project=screen?screenLabels(outlined):outlined
  const meshDepth=optics||Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth-v2.cjs')):null
  const sphereDepth=!previous&&!frontier&&data.balls?require('./model-sphere-depth.cjs'):null
  const depth=sphereDepth?sphereDepth(meshDepth,data.balls):meshDepth
@@ -378,7 +394,8 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const tracker=tracked&&!pinned?String(tracked).replace('   if(data.pinned?.includes(id))continue\n',''):tracked
   const arranged=stepped?'('+stepLayout+')('+tracker+','+views+')':tracked?'('+tracker+')('+views+')':layout?'('+arrange+')('+views+','+layout+')':views
   const marked=markers?'('+markers+')('+arranged+')':arranged
-  const projector=pin?'('+pin+')('+marked+')':marked
+  const outlined=pin?'('+pin+')('+marked+')':marked
+  const projector=screen?'('+screenLabels+')('+outlined+')':outlined
   const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]
   if(reuse.length)args[2]='((rows,original)=>{for(const r of rows)for(const k of '+json(reuse)+')if(r[k])r[k].lines=r[k].lines.map(l=>Number.isInteger(l)?original[k].lines[l]:l);return rows})('+args[2]+','+args[1]+')'
   const panels=data.views.filter(v=>v.flat).map(v=>v.cx)

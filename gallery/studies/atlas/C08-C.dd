@@ -1,0 +1,18 @@
+model()
+n=steps(1,0,2)
+A=dot(0,1)
+B=dot(1,1)
+C=dot(2,1)
+D=dot(3,1)
+E=dot(0,-1)
+F=dot(1,-1)
+G=dot(2,-1)
+H=dot(3,-1)
+P=waypoint(n,0,0.65,2,0.65,3,0.65)
+Q=waypoint(n,1,-0.65,2,-0.65,3,-0.65)
+swatch(tint,teal,1.8,.18,solid)
+show(segment(P,Q).construction,Q.tint,segment(A,F).auxiliary,segment(C,G).auxiliary,
+ segment(D,H).auxiliary,tag(A,A,0,0).ink,tag(B,B,0,0).ink,tag(C,C,0,0).ink,
+ tag(D,D,0,0).ink,tag(E,B,0,0).ink,tag(F,A,0,0).ink,tag(G,C,0,0).ink,
+ tag(H,D,0,0).ink,P.focus)
+handle(P)

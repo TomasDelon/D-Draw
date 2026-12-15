@@ -1100,5 +1100,389 @@
     "group": "Dibujo técnico",
     "title": "Desarrollo",
     "folder": "atlas"
+  },
+  {
+    "id": "M02-A",
+    "group": "Sucesiones y series",
+    "title": "Serie geométrica",
+    "folder": "atlas"
+  },
+  {
+    "id": "M02-C",
+    "group": "Sucesiones y series",
+    "title": "Serie alternada",
+    "folder": "atlas"
+  },
+  {
+    "id": "M07-A",
+    "group": "Álgebra abstracta",
+    "title": "Grupo diédrico",
+    "folder": "atlas"
+  },
+  {
+    "id": "M07-B",
+    "group": "Álgebra abstracta",
+    "title": "Clases laterales",
+    "folder": "atlas"
+  },
+  {
+    "id": "M07-C",
+    "group": "Álgebra abstracta",
+    "title": "Ciclos de una permutación",
+    "folder": "atlas"
+  },
+  {
+    "id": "M08-A",
+    "group": "Teoría de números",
+    "title": "Algoritmo de Euclides",
+    "folder": "atlas"
+  },
+  {
+    "id": "M08-B",
+    "group": "Teoría de números",
+    "title": "Criba de Eratóstenes",
+    "folder": "atlas"
+  },
+  {
+    "id": "M08-C",
+    "group": "Teoría de números",
+    "title": "Fracciones de Farey",
+    "folder": "atlas"
+  },
+  {
+    "id": "M09-C",
+    "group": "Geometría euclídea",
+    "title": "Potencia de un punto",
+    "folder": "atlas"
+  },
+  {
+    "id": "M10-C",
+    "group": "Cónicas",
+    "title": "Secciones cónicas",
+    "folder": "atlas"
+  },
+  {
+    "id": "M11-C",
+    "group": "Geometría diferencial",
+    "title": "Curvaturas principales",
+    "folder": "atlas"
+  },
+  {
+    "id": "M12-A",
+    "group": "Topología",
+    "title": "Banda de Möbius",
+    "folder": "atlas"
+  },
+  {
+    "id": "M12-B",
+    "group": "Topología",
+    "title": "Lazo en un anillo",
+    "folder": "atlas"
+  },
+  {
+    "id": "M12-C",
+    "group": "Topología",
+    "title": "Toro",
+    "folder": "atlas"
+  },
+  {
+    "id": "M14-B",
+    "group": "Probabilidad",
+    "title": "Suma de dados",
+    "folder": "atlas"
+  },
+  {
+    "id": "M15-C",
+    "group": "Estadística descriptiva",
+    "title": "Cuantiles",
+    "folder": "atlas"
+  },
+  {
+    "id": "M16-A",
+    "group": "Inferencia y regresión",
+    "title": "Mínimos cuadrados",
+    "folder": "atlas"
+  },
+  {
+    "id": "M16-B",
+    "group": "Inferencia y regresión",
+    "title": "Intervalos de confianza",
+    "folder": "atlas"
+  },
+  {
+    "id": "M17-A",
+    "group": "Ecuaciones diferenciales",
+    "title": "Campo de pendientes",
+    "folder": "atlas"
+  },
+  {
+    "id": "M18-A",
+    "group": "Análisis numérico",
+    "title": "Bisección",
+    "folder": "atlas"
+  },
+  {
+    "id": "M18-C",
+    "group": "Análisis numérico",
+    "title": "Euler",
+    "folder": "atlas"
+  },
+  {
+    "id": "M19-B",
+    "group": "Optimización",
+    "title": "Programación lineal",
+    "folder": "atlas"
+  },
+  {
+    "id": "M20-A",
+    "group": "Combinatoria y grafos",
+    "title": "Caminos en retícula",
+    "folder": "atlas"
+  },
+  {
+    "id": "M20-B",
+    "group": "Combinatoria y grafos",
+    "title": "Puentes",
+    "folder": "atlas"
+  },
+  {
+    "id": "M20-C",
+    "group": "Combinatoria y grafos",
+    "title": "Emparejamiento",
+    "folder": "atlas"
+  },
+  {
+    "id": "C01-A",
+    "group": "Búsqueda",
+    "title": "Búsqueda binaria",
+    "folder": "atlas"
+  },
+  {
+    "id": "C01-B",
+    "group": "Búsqueda",
+    "title": "Dos punteros",
+    "folder": "atlas"
+  },
+  {
+    "id": "C01-C",
+    "group": "Búsqueda",
+    "title": "Ventana deslizante",
+    "folder": "atlas"
+  },
+  {
+    "id": "C02-A",
+    "group": "Ordenación",
+    "title": "Inserción",
+    "folder": "atlas"
+  },
+  {
+    "id": "C02-B",
+    "group": "Ordenación",
+    "title": "Partición en tres vías",
+    "folder": "atlas"
+  },
+  {
+    "id": "C02-C",
+    "group": "Ordenación",
+    "title": "Montículo",
+    "folder": "atlas"
+  },
+  {
+    "id": "C03-A",
+    "group": "Estructuras lineales",
+    "title": "Cola circular",
+    "folder": "atlas"
+  },
+  {
+    "id": "C03-B",
+    "group": "Estructuras lineales",
+    "title": "Pila",
+    "folder": "atlas"
+  },
+  {
+    "id": "C03-C",
+    "group": "Estructuras lineales",
+    "title": "Lista enlazada",
+    "folder": "atlas"
+  },
+  {
+    "id": "C04-A",
+    "group": "Árboles",
+    "title": "Rotación AVL",
+    "folder": "atlas"
+  },
+  {
+    "id": "C04-B",
+    "group": "Árboles",
+    "title": "Trie",
+    "folder": "atlas"
+  },
+  {
+    "id": "C04-C",
+    "group": "Árboles",
+    "title": "Árbol B",
+    "folder": "atlas"
+  },
+  {
+    "id": "C05-A",
+    "group": "Algoritmos de grafos",
+    "title": "Búsqueda en anchura",
+    "folder": "atlas"
+  },
+  {
+    "id": "C05-B",
+    "group": "Algoritmos de grafos",
+    "title": "Dijkstra",
+    "folder": "atlas"
+  },
+  {
+    "id": "C05-C",
+    "group": "Algoritmos de grafos",
+    "title": "Kruskal",
+    "folder": "atlas"
+  },
+  {
+    "id": "C06-B",
+    "group": "Autómatas",
+    "title": "Determinización",
+    "folder": "atlas"
+  },
+  {
+    "id": "C06-C",
+    "group": "Autómatas",
+    "title": "Minimización",
+    "folder": "atlas"
+  },
+  {
+    "id": "C07-A",
+    "group": "Lenguajes y compiladores",
+    "title": "Precedencia",
+    "folder": "atlas"
+  },
+  {
+    "id": "C07-B",
+    "group": "Lenguajes y compiladores",
+    "title": "Derivación",
+    "folder": "atlas"
+  },
+  {
+    "id": "C07-C",
+    "group": "Lenguajes y compiladores",
+    "title": "Ámbitos",
+    "folder": "atlas"
+  },
+  {
+    "id": "C08-A",
+    "group": "Programación dinámica",
+    "title": "Distancia de edición",
+    "folder": "atlas"
+  },
+  {
+    "id": "C08-B",
+    "group": "Programación dinámica",
+    "title": "Mochila",
+    "folder": "atlas"
+  },
+  {
+    "id": "C08-C",
+    "group": "Programación dinámica",
+    "title": "Subsecuencia común",
+    "folder": "atlas"
+  },
+  {
+    "id": "C10-C",
+    "group": "Gráficos por computador",
+    "title": "Visibilidad",
+    "folder": "atlas"
+  },
+  {
+    "id": "C11-A",
+    "group": "Bases de datos",
+    "title": "Índice B+",
+    "folder": "atlas"
+  },
+  {
+    "id": "C11-B",
+    "group": "Bases de datos",
+    "title": "Unión relacional",
+    "folder": "atlas"
+  },
+  {
+    "id": "C11-C",
+    "group": "Bases de datos",
+    "title": "Transacciones",
+    "folder": "atlas"
+  },
+  {
+    "id": "C12-A",
+    "group": "Arquitectura de computadores",
+    "title": "Caché directa",
+    "folder": "atlas"
+  },
+  {
+    "id": "C12-B",
+    "group": "Arquitectura de computadores",
+    "title": "Segmentación",
+    "folder": "atlas"
+  },
+  {
+    "id": "C12-C",
+    "group": "Arquitectura de computadores",
+    "title": "Complemento a dos",
+    "folder": "atlas"
+  },
+  {
+    "id": "C13-A",
+    "group": "Sistemas operativos",
+    "title": "Planificación circular",
+    "folder": "atlas"
+  },
+  {
+    "id": "C13-B",
+    "group": "Sistemas operativos",
+    "title": "Paginación",
+    "folder": "atlas"
+  },
+  {
+    "id": "C13-C",
+    "group": "Sistemas operativos",
+    "title": "Fragmentación",
+    "folder": "atlas"
+  },
+  {
+    "id": "C14-A",
+    "group": "Concurrencia y sistemas distribuidos",
+    "title": "Interbloqueo",
+    "folder": "atlas"
+  },
+  {
+    "id": "C14-B",
+    "group": "Concurrencia y sistemas distribuidos",
+    "title": "Carrera de datos",
+    "folder": "atlas"
+  },
+  {
+    "id": "C14-C",
+    "group": "Concurrencia y sistemas distribuidos",
+    "title": "Relojes de Lamport",
+    "folder": "atlas"
+  },
+  {
+    "id": "C15-C",
+    "group": "Redes",
+    "title": "Cola de un enlace",
+    "folder": "atlas"
+  },
+  {
+    "id": "C16-A",
+    "group": "Aprendizaje automático",
+    "title": "Vecinos más próximos",
+    "folder": "atlas"
+  },
+  {
+    "id": "C16-B",
+    "group": "Aprendizaje automático",
+    "title": "K-medias",
+    "folder": "atlas"
   }
 ]

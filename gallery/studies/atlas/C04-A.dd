@@ -1,0 +1,11 @@
+model()
+n=steps(1,0,1)
+A=waypoint(n,0,2,0,0)
+B=waypoint(n,1,1,1,1)
+C=waypoint(n,2,0,2,0)
+P=waypoint(n,0,2.34,1,1.34)
+swatch(tint,teal,1.8,.18,solid)
+show(segment(A,B).auxiliary,segment(B,C).auxiliary,circle(A,.25).tint,circle(B,.25).tint,
+ circle(C,.25).tint,tag(P,r,.22,.21).focus,tag(A,1,0,0).ink,tag(B,2,0,0).ink,
+ tag(C,3,0,0).ink,P.focus)
+handle(P)

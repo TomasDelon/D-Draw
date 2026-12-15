@@ -100,3 +100,25 @@ field(2*x,2*t*y,-1,1,-1,1,7,7)
 Here t changes with time or dragging. Each path uses u as its own parameter. The ellipse and vector field use the same coefficient. Use `band(u^2,t,0,1)` to shade between functions, `guide(A,B)` for a dashed segment and `tag(P,x=a)` with a final `.details()` for an equation label. Use up to six layers. Each curve uses 128 segments. Split at poles and keep each branch in its domain. The checks are numerical and may miss a singularity between samples.
 
 For editable sources see `examples/verification/scientific150.json`. Every entry contains a first source and at least one change. The compiler does not need the file to draw a figure.
+
+## Nearest sites and centroid updates
+
+```
+model()
+u=parameter(.2,-1,1)
+S=sites(-1,0,0,1,1,0,0,-1)
+P=dot(u,.2)
+K=neighbors(S,P,2)
+show(S.ink,K.construction,tag(P,q,0,-.22).focus,P.focus)
+handle(P)
+```
+
+`neighbors(S,P,k)` orders sites by Euclidean distance, retaining source order at ties. Its radius is the distance to the kth point. More than k points may lie on or inside the circle when distances tie.
+
+`cluster(S,n,j,A,B,...)` shows center j and spokes to its assigned sites after n Lloyd updates from 2–16 planar seeds. Indices start at zero. Ties use the first center. Empty clusters retain their center. Use at most 32 updates. The product of sites, seeds and assignment passes must fit 131072. To compare clusters, use the same seeds and iteration for each index.
+
+`circle(O,H)` uses the distance from the planar center O to a separate rim point H. A numeric radius remains valid.
+
+## Labels that follow the camera
+
+Use `N=screenTag(P,n,18,-16)` and include `N` in `show(...)` to keep a short MathJax symbol 18 SVG units right and 16 above the projected point P. This works for spatial and planar points. Positive offsets go right and down. Both offsets must stay within ±100. The offset stays fixed during orbit, so check the label against other objects at several camera angles. Use `tag(P,n,dx,dy)` for offsets in planar model coordinates.

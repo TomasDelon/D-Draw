@@ -1,0 +1,9 @@
+model()
+n=steps(2,0,6)
+P=dot(2/(n+2),1-2/(n+2))
+A=dot(2,exp(-2))
+F=trajectory(t,exp(-t),0,2,120)
+G=euler(-y,0,1,2,n+2)
+show(F.ink,G.construction,tag(P,h,.12,-.12).focus,tag(A,y,0,.15).ink,
+ P.focus)
+handle(P)

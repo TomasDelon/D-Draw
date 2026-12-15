@@ -1,5 +1,5 @@
 model()
-u=parameter(1.6,1.25,4)
+u=parameter(1.95,1.55,4)
 L=dot(-.5,0)
 R=dot(.5,0)
 P=dot(.5,u/2)

@@ -1,0 +1,13 @@
+model()
+n=steps(1,0,2)
+O=dot(1.5,1)
+A=dot(0,0)
+B=dot(1.5,0)
+C=dot(3,0)
+P=dot(1.5*n,-.65)
+H=dot(.75*n,0)
+swatch(tint,teal,1.8,.18,solid)
+show(segment(O,A).auxiliary,segment(O,B).auxiliary,segment(O,C).auxiliary,block(H,1.5*n+1,.65).tint,
+ tag(O,4,-.23,.22).ink,tag(O,7,.23,.22).ink,tag(A,1,-.18,0).ink,tag(A,2,.18,0).ink,tag(B,4,-.18,0).ink,tag(B,5,.18,0).ink,tag(C,7,-.18,0).ink,tag(C,8,.18,0).ink,
+ tag(P,r,0,-.26).focus, push(A,1.12,-.33).construction,push(B,1.12,-.33).construction,P.focus)
+handle(P)

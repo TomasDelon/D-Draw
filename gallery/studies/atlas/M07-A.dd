@@ -1,0 +1,15 @@
+model()
+n=steps(1,0,2)
+O=dot(-1.3,0)
+H=dot(1.3,0)
+P=polarAt(O,1,n*2*pi/3)
+B=polarAt(O,1,n*2*pi/3+2*pi/3)
+C=polarAt(O,1,n*2*pi/3-2*pi/3)
+Q=polarAt(H,1,-n*2*pi/3)
+D=polarAt(H,1,-n*2*pi/3-2*pi/3)
+E=polarAt(H,1,-n*2*pi/3+2*pi/3)
+swatch(tint,teal,1.8,.18,solid)
+show(circle(O,1).auxiliary,circle(H,1).auxiliary,segment(P,B).construction,segment(B,C).construction,
+ segment(C,P).construction,segment(Q,D).tint,segment(D,E).tint,segment(E,Q).tint,
+ Q.focus,tag(O,RS,0,0).ink,tag(H,SR,0,0).ink,P.focus)
+handle(P)

@@ -1,0 +1,23 @@
+model()
+n=steps(1,0,3)
+O=dot(0,0)
+P=dot(n+1,2)
+A=dot(n,2)
+B=dot(n+1,1)
+H=dot(0,2)
+J=dot(4,2)
+K=dot(4,0)
+L=dot(0,1)
+R=dot(4,1)
+C=dot(1,0)
+D=dot(1,2)
+E=dot(2,0)
+F=dot(2,2)
+G=dot(3,0)
+T=dot(3,2)
+swatch(tint,teal,1.8,.18,solid)
+show(segment(O,H).auxiliary,segment(H,J).auxiliary,segment(J,K).auxiliary,segment(K,O).auxiliary,
+ segment(L,R).auxiliary,segment(C,D).auxiliary,segment(E,F).auxiliary,segment(G,T).auxiliary,
+ vector(A,P).construction,vector(B,P).tint,O.ink,tag(O,O,-.13,-.17).ink,
+ tag(P,B,0,.24).focus,tag(A,a,0,.22).construction,tag(B,b,.2,-.15).tint,P.focus)
+handle(P)

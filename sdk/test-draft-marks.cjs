@@ -26,3 +26,17 @@ assert.deepEqual(ray.lines[1][1],[2.4,0,0])
 assert.throws(()=>sample('R=directed(A,B,1.1)','R'),/fraction/)
 assert.deepEqual(sample('K=block(A,0,1)','A,K').K.lines,[])
 assert.throws(()=>sample('K=block(A,-1,1)','K'),/nonnegative/)
+
+{
+ const source='model();k=parameter(.5,0,1);P=dot(1,k,2);N=screenTag(P,n,18,-16);show(P,N);handle(P)'
+ for(const format of ['static-svg','interactive-svg','animated-svg']){
+  const {svg}=sdk.generateDiagram(source,{format})
+  const point=svg.match(/<circle [^>]*data-object="P"[^>]*>/)?.[0]
+  const tag=svg.match(/<use [^>]*href="#dd-mark-N"[^>]*>/)?.[0]
+  assert(point&&tag,format)
+  const attr=(s,key)=>Number(s.match(new RegExp(' '+key+'="([^"]+)"'))[1])
+  assert(Math.abs(attr(tag,'x')-attr(point,'cx')-18)<.01)
+  assert(Math.abs(attr(tag,'y')-attr(point,'cy')+16)<.01)
+ }
+ assert.throws(()=>sdk.sampleDrawing(source.replace('18,-16','101,0'),0),/offset/)
+}

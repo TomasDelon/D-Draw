@@ -1,0 +1,12 @@
+model()
+n=steps(1,0,3)
+O=dot(0,0)
+P=dot(cos(n*pi/6),sin(n*pi/6))
+A=polarAt(O,1,n*pi/6+2*pi/3)
+B=polarAt(O,1,n*pi/6+4*pi/3)
+S=sites(cos(0*pi/6),sin(0*pi/6),cos(1*pi/6),sin(1*pi/6),cos(2*pi/6),sin(2*pi/6),cos(3*pi/6),sin(3*pi/6),cos(4*pi/6),sin(4*pi/6),cos(5*pi/6),sin(5*pi/6),cos(6*pi/6),sin(6*pi/6),cos(7*pi/6),sin(7*pi/6),cos(8*pi/6),sin(8*pi/6),cos(9*pi/6),sin(9*pi/6),cos(10*pi/6),sin(10*pi/6),cos(11*pi/6),sin(11*pi/6))
+swatch(tint,teal,1.8,.18,solid)
+show(circle(O,1).auxiliary,S.ink,segment(P,A).tint,segment(A,B).tint,
+ segment(B,P).tint,A.tint,B.tint,tag(O,H,0,0).ink,
+ tag(P,k,.16,.13).focus,P.focus)
+handle(P)

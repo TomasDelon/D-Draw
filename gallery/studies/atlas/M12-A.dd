@@ -1,0 +1,7 @@
+model()
+k=parameter(1.7,0,2*pi)
+P=dot(2*cos(k),2*sin(k),0)
+Q=dot((2+sin(k/2))*cos(k),(2+sin(k/2))*sin(k),-cos(k/2))
+S=patch((2+v*cos(u/2))*cos(u),(2+v*cos(u/2))*sin(u),v*sin(u/2),0,2*pi,-.7,.7,36,5)
+show(S.glass,vector(P,Q).focus,Q.ink,screenTag(P,P,-19,16).focus,screenTag(Q,n,15,-18).ink,P.focus)
+handle(P)

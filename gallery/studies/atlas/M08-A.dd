@@ -1,0 +1,14 @@
+model()
+n=steps(1,0,4)
+O=dot(4,2.5)
+A=dot(2.5,2.5)
+B=dot(6.5,3.5)
+C=dot(6,1)
+D=dot(7.5,1.5)
+E=dot(7.5,.5)
+P=waypoint(n,2.5,2.5,6.5,3.5,6,1,7.5,1.5,7.5,0.5)
+swatch(tint,teal,1.8,.18,solid)
+show(block(O,8,5).ink,block(A,5,5).construction,block(B,3,3).tint,block(C,2,2).construction,
+ block(D,1,1).tint,block(E,1,1).construction,tag(A,5,0,.6).ink,tag(B,3,0,.6).ink,
+ tag(C,2,0,.55).ink,P.focus)
+handle(P)

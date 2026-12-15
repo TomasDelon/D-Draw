@@ -6,15 +6,15 @@ The top strip explains the dark profile. The section menu filters by discipline 
 
 ## Selection
 
-D-Draw.html reads sources.json and the corresponding studies/review/*.dd files. Each card is compiled from its visible source, embedded into a portable revision and recovered before publication. Run `node gallery/check-collection.cjs` against the generated file to compare every payload and test representative mathematical invariants and gestures in Chromium. The gallery applies shared MathJax typesetting to SVG text at display time.
+The publisher reads sources.json and the corresponding studies/<folder>/*.dd files, defaulting to review. Each card is compiled from its visible source, embedded into a portable revision and recovered before publication. Run `node gallery/check-collection.cjs` against the generated file to compare every payload and test representative mathematical invariants and gestures in Chromium. The gallery applies shared MathJax typesetting to SVG text at display time.
 
 Run `node gallery/build.cjs` for historical reference files as well. Approved.html preserves the selection.json reference designs, including earlier JavaScript prototypes. The historic phase-slider collection is excluded from publication.
 
 ## Authoring
 
-For a compact drawing add a group, title and D Draw source to disciplines.json. The test inventory also consumes the SDK study list, direct replacements for historical figures, and the domain and network examples. It drops exact duplicate sources and skips the estuary example. It uses the requested mode where available and falls back to a still when an interactive export is unsupported. The mode filter uses the format actually built.
+For a published drawing add a .dd file and register its ID, group, title and folder in sources.json. The historical inventory reads disciplines.json. The test inventory also consumes the SDK study list, direct replacements for historical figures, and the domain and network examples. It drops exact duplicate sources and skips the estuary example. It uses the requested mode where available and falls back to a still when an interactive export is unsupported. The mode filter uses the format actually built.
 
-Physical systems and Definitions are executable JavaScript experiments. Physics source runs in Node and prints the SVG. Definition source evaluates to the SVG string. These twelve studies explore reusable motion and quantifier behavior before deciding what belongs in the language. The compiler has no dependency on this atlas. It does not interpret prose.
+The historical build includes JavaScript prototypes for physical systems and definitions. The published D-Draw.html uses compiled .dd sources only. Physics source runs in Node and prints the SVG. Definition source evaluates to the SVG string. These twelve studies explore reusable motion and quantifier behavior before deciding what belongs in the language. The compiler has no dependency on this atlas. It does not interpret prose.
 
 In Definitions, put inputs on the horizontal axis. A vertical guide connects each input to its image. Keep the excluded center open only for a punctured limit. Mark both ends of each neighborhood with MathJax, including c − δ and c + δ. Omit quantifier prefixes. Keep endpoint labels close to their brackets on the same row as the center. Prevent overlap in the initial view and between fixed labels. Allow temporary overlap during dragging so labels stay anchored. Show draggable rings only on hover, keyboard focus or active drag. Give computed bounds a lock cursor and no slider. When an input coincides with a bound, the point takes precedence. Drag either dotted blue boundary or the blue axis segment to adjust the tolerance. Hovering the interval reveals a resize cursor and a subtle edge highlight. The green interval follows the blue one. Use the arrow keys on a focused control for fine adjustments. The locked quantity is one valid witness for the displayed function. An existential quantifier alone does not imply uniqueness. In uniform continuity δ depends on ε alone and both x and y remain independently movable. The segment shows bounded examples of the definitions. Sampling the drawing cannot prove a universal claim.
 
@@ -22,7 +22,7 @@ In Definitions, put inputs on the horizontal axis. A vertical guide connects eac
 
 Use TeX through the local MathJax renderer. Definition drawings carry their own SVG paths and no font dependency. The atlas paints older text labels with MathJax paths and retains the underlying nodes for authored interaction and layout. This presentation pass applies in the atlas. Standalone legacy SDK exports still use their original label renderer.
 
-The interval selector defaults to French brackets. US mode uses parentheses for open ends. Closed ends use inward brackets or filled dots. A hollow point at the center excludes that input for the punctured limit. Changing convention leaves the live parameters intact. The visual reference is [Bertault’s course, page 1](https://christophebertault.fr/documents/coursetexercices/Cours%20-%20Limites%20et%20continuite.pdf#page=1).
+The interval selector defaults to French brackets. US mode uses parentheses for open ends. Closed ends use inward brackets or filled dots. A hollow point at the center excludes that input for the punctured limit. Changing convention reloads the compiled initial pose. The visual reference is [Bertault’s course, page 1](https://christophebertault.fr/documents/coursetexercices/Cours%20-%20Limites%20et%20continuite.pdf#page=1).
 
 ## Checks
 
@@ -32,7 +32,7 @@ Run `node gallery/check-labels.cjs` to visit the complete atlas in batches and c
 
 ## Design review
 
-The build also emits Review.html with nine drafts. See [the curriculum plan](CURRICULUM.md) for what each one should communicate. The full atlas remains an inventory. The two sorting and permutation studies use editable JavaScript to emit looping SVG without runtime scripts. Run their source with Node. They are gallery experiments and add no compiler commands.
+The historical build also emits Review.html with nine drafts. See [the curriculum plan](CURRICULUM.md) for what each one should communicate. The full atlas remains an inventory. The two sorting and permutation studies use editable JavaScript to emit looping SVG without runtime scripts. Run their source with Node. They are gallery experiments and add no compiler commands.
 
 ## Spring displacement
 
@@ -65,14 +65,15 @@ node gallery/test-mechanics-language.cjs
 node gallery/publish.cjs
 node gallery/check-collection.cjs
 node gallery/check-atlas.cjs
+node gallery/check-spatial-labels.cjs
 ```
 
-The last two commands require the SDK's Playwright Chromium installation.
+The last three commands require the SDK's Playwright Chromium installation.
 The first browser check compares the embedded SVG bytes against a fresh
 compilation. The second visits every card offline in two viewport sizes,
 opens the source, returns to the drawing, checks interval variants and
-drags a handle in each new atlas study. It reports initial bounding-box
-intersections as review candidates. It cannot certify legibility at every
+drags a handle in each new atlas study. It fails on detected initial label intersections or clipping.
+The third checks the movement of projected MathJax labels during orbit. It cannot certify legibility at every
 pose or distinguish every intentional contact.
 
 Use `--M`, `--F`, `--I`, or `--C` on the publisher for a batch of four
@@ -80,3 +81,22 @@ studies in mathematics, physics, engineering or computing. Append a batch
 number for later groups, for example `--F2`. The drawing language remains
 the source of all geometry. Changing the interval convention loads a new
 compiled drawing at its starting pose.
+
+## Scope of the examples
+
+A proposal link means that the illustration exercises its subject. It
+does not certify every interaction in the original proposal. For example,
+the binary search traces the key 9, the two-pointer trace targets 12,
+the partition uses pivot 4, and the BFS layers start at A. The heap
+example follows the tree. The automata show short state traces.
+Changing the input to an authored trace requires updating its steps.
+These studies use editable positions, edges and mathematical labels.
+No example ID is needed to compile them.
+
+The quantitative examples include both computed and approximate models.
+The Kepler example approximates the far eccentric anomaly over the
+displayed range and checks equal areas numerically. The induction diagram
+smooths the field boundary. Gear outlines show pitch and relative angular
+speed, without modeling involute tooth contact. Spatial sections use
+a finite mesh. The double pendulum integrates an ideal conservative system
+for six seconds. Its test checks energy drift for both launches.

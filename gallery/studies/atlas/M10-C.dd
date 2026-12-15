@@ -1,0 +1,8 @@
+model()
+k=parameter(.65,0,1.6)
+P=dot(1,0,.5+k)
+S=patch(v*cos(u),v*sin(u),v,0,2*pi,-2,2,36,8)
+K=patch(u,v,.5+k*u,-1.7,1.7,-1.7,1.7,3,3)
+C=sectionMesh(S,-k,0,1,.5)
+show(S.glass,K.faint,C.focus,screenTag(P,P,17,-16).focus,P.focus)
+handle(P)

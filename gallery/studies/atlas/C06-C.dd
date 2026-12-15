@@ -1,0 +1,17 @@
+model()
+n=steps(1,0,1)
+A=dot(0,1)
+B=dot(1.6,1)
+C=dot(0,-.75)
+D=dot(1.6,-.75)
+P=dot(.3+n,0)
+H=dot(.8-.8*n,1)
+J=dot(.8+.8*n,1)
+swatch(tint,teal,1.8,.18,solid)
+U=shiftBy(A,0,-.3)
+V=shiftBy(B,0,-.3)
+show(circle(A,.3).ink,circle(B,.3).ink,circle(C,.3).ink,circle(D,.3).ink,
+ circle(D,.23).ink,tag(A,a,0,0).ink,tag(B,b,0,0).ink,tag(C,c,0,0).ink,
+ tag(D,d,0,0).ink,push(U,0,-1.15).ink,push(V,0,-1.15).ink,tag(P,x,.18,0).focus,
+ block(H,2.4-1.6*n,.85).tint,block(J,2.4-1.6*n,.85).tint,P.focus)
+handle(P)

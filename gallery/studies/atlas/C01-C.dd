@@ -1,0 +1,18 @@
+model()
+n=steps(1,0,3)
+P=dot(n+2,.5)
+W=dot(n+1,0)
+L=dot(n,-.6)
+R=dot(n+3,-.6)
+A=dot(0,0)
+B=dot(1,0)
+C=dot(2,0)
+D=dot(3,0)
+E=dot(4,0)
+F=dot(5,0)
+G=dot(6,0)
+swatch(tint,teal,1.8,.18,solid)
+show(block(W,2.9,.8).tint,push(L,0,-.42).construction,push(R,0,.35).tint,tag(P,S,0,.26).focus,
+ tag(A,3,0,0).ink,tag(B,5,0,0).ink,tag(C,1,0,0).ink,tag(D,4,0,0).ink,
+ tag(E,6,0,0).ink,tag(F,2,0,0).ink,tag(G,7,0,0).ink,P.focus)
+handle(P)

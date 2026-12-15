@@ -1,0 +1,16 @@
+model()
+n=steps(1,0,1)
+A=dot(0,2)
+B=dot(0,0)
+C=dot(2,2-3*n)
+D=dot(2,-3*n)
+E=dot(0,-3)
+F=dot(2,-3)
+P=dot(2,1-3*n)
+H=dot(1,0)
+J=dot(1,2-3*n)
+swatch(tint,teal,1.8,.18,solid)
+show(segment(A,E).auxiliary,segment(C,D).auxiliary,segment(A,B).construction,segment(C,D).tint,
+ tag(B,1,.28,0).construction,tag(D,1,-.24,0,1-n).tint,tag(D,2,-.24,0,n).tint,tag(A,0,.26,0).ink,tag(C,0,-.26,0,1-n).ink,tag(C,1,-.26,0,n).ink,tag(A,R_1,-.27,0).ink,tag(B,W_1,-.27,0).ink,tag(C,R_2,.3,0).ink,
+ tag(D,W_2,.3,0).ink,tag(P,t,.25,0).focus,P.focus)
+handle(P)

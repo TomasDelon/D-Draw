@@ -1,0 +1,20 @@
+model()
+n=steps(1,0,1)
+P=waypoint(n,0,.35,1,.35)
+A=dot(0,0)
+B=dot(1,0)
+C=dot(2,0)
+D=dot(3,0)
+E=dot(4,0)
+F=dot(0,-1)
+G=dot(1,-1)
+H=dot(2,-1)
+I=dot(3,-1)
+J=dot(4,-1)
+swatch(tint,teal,1.8,.18,solid)
+show(tag(A,2,0,0).ink,tag(B,3,0,0).ink,tag(C,4,0,0).ink,tag(D,5,0,0).ink,
+ tag(E,6,0,0).ink,tag(F,7,0,0).ink,tag(G,8,0,0).ink,tag(H,9,0,0).ink,
+ tag(I,10,0,0).ink,tag(J,11,0,0).ink,push(C,.25,.24).construction,push(E,.25,.24).construction,
+ push(G,.25,.24).construction,push(I,.25,.24).construction,push(H,.25*n,.24*n).tint,tag(P,p,0,.24).focus,
+ P.focus)
+handle(P)

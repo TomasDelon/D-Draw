@@ -2,7 +2,7 @@
 import {renderMath} from '../../engine/src/mathjax.js'
 import {writeFileSync} from 'node:fs'
 const symbols={}
-for(const key of [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789()+-',...('ell alpha beta gamma delta epsilon theta phi omega mu rho pi tau sigma lambda eta psi'.split(' ')),'vec']){
+for(const key of [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789()+-',...('ell cdot alpha beta gamma delta epsilon theta phi omega mu rho pi tau sigma lambda eta psi'.split(' ')),'vec']){
  const tex=key==='vec'?'\\vec{x}':key.length===1?key:'\\'+key
  const {width,height,depth,svg}=renderMath(tex)
  const paths=Array.from(svg.matchAll(/<path d="([^"]+)"/g),m=>m[1])

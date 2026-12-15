@@ -1,0 +1,16 @@
+model()
+u=parameter(.3,-.38,1.1)
+O=dot(0,0)
+P=dot(2,2*u)
+A=dot(-2,-1)
+B=dot(0,.4)
+C=dot(2,.6)
+D=dot(-2,-2*u)
+H=dot(-2-(-1+2*u)/2,(-1-2*u)/2)
+J=dot(2+(.6-2*u)/2,(.6+2*u)/2)
+K=dot(.2,.2)
+swatch(tint,teal,1.8,.18,solid)
+show(block(H,abs(2*u-1),abs(2*u-1)).tint,block(J,abs(.6-2*u),abs(.6-2*u)).tint,block(K,.4,.4).tint,segment(D,P).construction,
+ A.ink,B.ink,C.ink,O.ink,
+ tag(O,G,0,-.27).ink,tag(P,a,.2,0).focus,P.focus)
+handle(P)

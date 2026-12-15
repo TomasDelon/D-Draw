@@ -1,0 +1,12 @@
+model()
+n=steps(2,0,5)
+A=dot(0,0)
+B=dot(1,1)
+C=dot(2,0)
+D=dot(3,0)
+E=dot(4,1)
+P=waypoint(n,0,0,1,1,2,0,0,0,3,0,4,1)
+show(vector(A,B).ink,vector(B,C).ink,vector(C,A).ink,vector(D,E).construction,
+ vector(E,D).construction,tag(A,1,0,-.28).ink,tag(B,2,0,.28).ink,tag(C,3,0,-.28).ink,
+ tag(D,4,0,-.28).ink,tag(E,5,0,.28).ink,P.focus)
+handle(P)

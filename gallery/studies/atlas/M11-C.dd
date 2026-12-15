@@ -1,0 +1,7 @@
+model()
+k=parameter(.44,0,pi)
+P=dot(cos(k),sin(k),cos(2*k))
+S=patch(u,v,u^2-v^2,-1,1,-1,1,14,14)
+C=sectionMesh(S,sin(k),-cos(k),0,0)
+show(S.glass,C.focus,screenTag(P,P,17,-16).focus,P.focus)
+handle(P)

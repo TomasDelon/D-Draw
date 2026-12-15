@@ -1,0 +1,9 @@
+model()
+u=parameter(.46,.02,.68)
+O=dot(0,0)
+H=dot(1.45,0)
+P=dot(1.45+u,0)
+swatch(tint,teal,1.8,.18,solid)
+show(circle(O,2.2).ink,circle(O,.65).ink,circle(O,.65+u).tint,circle(H,u).construction,
+ tag(O,O,0,0).ink,tag(H,a,0,.1).construction,tag(O,b,-.9-u,0).tint,P.focus)
+handle(P)

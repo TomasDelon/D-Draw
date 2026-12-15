@@ -1,0 +1,14 @@
+model()
+n=steps(1,0,1)
+A=dot(0,1)
+B=dot(1,0)
+C=dot(2,1)
+D=dot(3,0)
+P=dot(1+n,n)
+L=dot(1-n,n)
+R=dot(1+2*n,0)
+H=dot(2-n,1-n)
+show(segment(A,B).auxiliary,segment(B,C).auxiliary,segment(C,D).auxiliary,segment(L,B).construction,
+ segment(C,R).construction,A.ink,B.ink,C.ink,
+ D.ink,tag(A,a,0,.24).ink,tag(D,b,0,-.24).ink,P.focus)
+handle(P)

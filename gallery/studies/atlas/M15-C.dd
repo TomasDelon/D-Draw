@@ -1,0 +1,20 @@
+model()
+n=steps(2,0,4)
+P=dot(n,0)
+Q=dot(n,.2*(n+1))
+A=dot(0,0.2)
+L0=dot(1,0.2)
+B=dot(1,0.4)
+L1=dot(2,0.4)
+C=dot(2,0.6)
+L2=dot(3,0.6)
+D=dot(3,0.8)
+L3=dot(4,0.8)
+E=dot(4,1.0)
+L4=dot(5,1.0)
+swatch(tint,teal,1.8,.18,solid)
+show(segment(A,L0).construction,A.construction,segment(B,L1).construction,B.construction,
+ segment(C,L2).construction,C.construction,segment(D,L3).construction,D.construction,
+ segment(E,L4).construction,E.construction,segment(P,Q).auxiliary,Q.tint,
+ tag(P,q,0,-.28).focus,tag(Q,p,.21,.21).tint,tag(E,F,0,.3).ink,P.focus)
+handle(P)

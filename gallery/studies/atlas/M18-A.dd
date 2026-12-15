@@ -1,0 +1,13 @@
+model()
+n=steps(1,0,4)
+A=waypoint(n,1,0,1,0,1.25,0,1.375,0,1.375,0)
+B=waypoint(n,2,0,1.5,0,1.5,0,1.5,0,1.4375,0)
+P=waypoint(n,1.5,0,1.25,0,1.375,0,1.4375,0,1.40625,0)
+Q=waypoint(n,1.5,0.08333333,1.25,-0.14583333,1.375,-0.03645833,1.4375,0.02213542,1.40625,-0.00748698)
+F=plot((x^2-2)/3,1,2)
+H=plot(0,1,2)
+swatch(tint,teal,1.8,.18,solid)
+show(H.auxiliary,F.construction,segment(A,B).tint,A.tint,
+ B.tint,segment(P,Q).auxiliary,Q.focus,tag(P,m,0,-.08).focus,
+ tag(A,a,-.05,-.08).tint,tag(B,b,.05,-.08).tint,P.focus)
+handle(P)

@@ -1,6 +1,10 @@
 // Fixed local labels use MathJax outlines in standalone SVG and live playback.
 module.exports=function markType(text,id){
  const glyphs=require('./mark-tex.cjs')
+ if(text==='openParen')text='('
+ if(text==='closeParen')text=')'
+ if(text==='plusSign')text='+'
+ if(text==='minusSign')text='-'
  const [symbol,power]=text.split('^')
  const vector=/^([A-Za-z]?)vec_([A-Za-z])(?:_([A-Za-z0-9]))?$/.exec(symbol)
  const [base,index]=vector?[vector[1]+vector[2],vector[3]]:symbol.split('_')

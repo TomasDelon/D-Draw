@@ -1,0 +1,11 @@
+model()
+u=parameter(.62,-1.5,1.5)
+P=dot(0,u)
+A=dot(0,-2)
+B=dot(0,2)
+H=dot(3,0)
+S=directions(-y,0,3,-2,2,10)
+F=trajectory(t,u*exp(-t),0,3,150)
+show(S.auxiliary,segment(A,B).ink,F.construction,tag(P,y_0,.28,.21).focus,
+ tag(H,t,0,-.22).ink,P.focus)
+handle(P)

@@ -11,52 +11,511 @@ for(const {id,folder} of entries){
   const p=k=>o[k].points[0],x=k=>p(k)[0],y=k=>p(k)[1]
   const d=(a,b)=>Math.hypot(x(a)-x(b),y(a)-y(b))
   switch(id){
-   case 'I08-C': assert(Math.abs(y("Q")-[1,1.5,3.5/3,5.5/4,1.3][4-x("P")])<1e-6);break
-   case 'I09-A': for(const [a,b] of o.F.lines[0])near(b,(1+(y("P")-1)*Math.cos(a))*Math.cos(12*a));break
-   case 'I09-B': near(d("P","Q"),Math.min(...[..."ABCD"].map(k=>d("P",k))));break
-   case 'I09-C': near([0,1,2].reduce((s,j)=>s+2**j*(y("Q"+j)+2),0),x("P")+1);break
-   case 'I10-A': near(y("A")+y("B"),y("S")+2*y("C"));break
-   case 'I10-B': near(y("Q"),x("P")<2&&x("P")+2>2?0:-1);break
-   case 'I10-C': near(2*x("H"),x("P")+1);break
-   case 'I11-A': near(2*d("P","B")*y("B"),2.25);break
-   case 'I11-B': near(y("R")+.3,y("Q")+.3/y("P")**2);break
-   case 'I11-C': near(o.F.lines[0].at(-1)[1],0);break
-   case 'I12-C': near(y("A"),o.U.lines[0][0][1]);near(o.U.lines[0].at(-1)[1]-3,Math.abs(o.V.lines[0].at(-1)[1]-o.V.lines[0][0][1])*(-1));break
-   case 'I13-A': near(d("P","Q"),Math.abs(x("P")-1));break
-   case 'I14-A': near(x("P"),x("Q"));near(y("P"),1.5);near(y("Q"),-3);break
-   case 'I14-B': near(y("B")-y("C"),1.5+Math.sqrt(Math.max(0,1-x("P")**2)));break
-   case 'I14-C': near(d("C","D"),.15+6.1*i/20);near(Math.cos(d("C","D")),x("P"));break
-   case 'I01-B': near(o.F.force[1]+o.G.force[1],8);near(o.G.force[1]*6,x("P")*8);break
-   case 'I02-A': near(d("O","P"),.5);near(d("L","P"),1);const len=k=>o[k].lines[0].slice(1).reduce((s,p,j)=>s+Math.hypot(p[0]-o[k].lines[0][j][0],p[1]-o[k].lines[0][j][1]),0);assert(len("T")>len("M")&&len("M")>len("B"));break
-   case 'I02-B': near(((x("P")-4)/.4)**2+y("P")**2,1);near(o.W.lines[0].at(-1)[1],y("P"));break
-   case 'I02-C': near(y("B"),2*y("P")*(x("P")+2.4)/.75**2);near(d("B","C"),2);break
-   case 'I03-A': near(x("P"),2*((x("Q")-3)/2)**2-1);near(d("A","P"),1);near(d("B","Q"),2);break
-   case 'I03-B': near(x("Y"),.1+2.8*i/20);near(y("P"),-Math.cos(x("Y")));break
-   case 'I03-C': near(d("O","P"),.52);near(y("Q"),1+y("P"));break
-   case 'I04-B': near(x("E")-x("B"),2*d("A","P"));break
-   case 'I04-C': near(d("O","R")*.5,d("O","L")*y("P"));break
-   case 'I05-A': near(d("H","D")/4,y("P")/d("A","O"));break
-   case 'I05-B': near(y("P"),2*(1-Math.exp(-Math.min(3,x("P"))))*Math.exp(-Math.max(x("P")-3,0)));break
-   case 'I05-C': near(y("Q"),2);near(y("P"),4/(1+(4-y("P"))/y("P")));break
-   case 'I06-A': near(y("Q")+2.3,Math.abs(y("P")));break
-   case "I06-C": near(Math.abs(y("P")),1);assert(x("P")*y("P")>=-1);break
-   case 'I07-B': near(x("P")-x("Q"),x("P")/4);break
-   case 'I07-C': for(let j=0;j<7;j++)near(y("M"+j),x("P")**j);break
-   case 'F01-A': near(y("P"),2);near(d("O","P")**2,4+x("P")**2);break
-   case 'F02-A': near(2*(x("A")-x("G"))+x("P")-x("G"),0);break
-   case 'F03-B': near(y("L"),y("R"));near(d("P","R"),.2+.7*i/20);break
-   case "F04-A": assert(d("P","Q")>=.72);near(Math.min(d("A","P"),d("A","Q")),0);break
-   case 'F04-B': near(x("G")-x("A"),4*d("P","B")*(x("B")-x("G")));break
-   case 'F05-B': near(d("O","C"),x("P"));near(x("P")**2*Math.atan2(y("C"),x("C")),1);break
-   case 'F06-C': near(d("S","P")**2,1+y("P")**2);for(const [a,b] of o.F.lines[0])near(Math.hypot(a+1,b)+(y("P")**2-1)*(a+1),y("P")**2);break
-   case 'F11-A': near(d("O","P"),1);near(d("A","P"),1);break
-   case 'F11-B': near(d("A","P"),2);near(d("B","C"),2*Math.abs(x("P")));break
-   case 'F11-C': near(y("P"),.6);near(x("G"),x("P"));break
-   case 'F01-C': near(y("Q"),2.5*x("P")/((2.5*x("P"))**2-1));near(o.F.lines[0].at(-1)[1],y("Q"));break
-   case 'F07-C': for(const [a,b] of [["O","A"],["A","B"],["O","C"],["C","D"]])near(d(a,b),1);for(const s of [o.U,o.V])for(const [a,b,v,w] of s.states)assert(Math.abs(v*v+w*w/2+v*w*Math.cos(a-b)-9.81*(2*Math.cos(a)+Math.cos(b)-2*Math.cos(s.states[0][0])-Math.cos(.3)))<.0001);break
-   case 'F13-B': near(y("P"),2.4);near(d("A","B")*d("A","D"),3.6);break
-   case 'F06-A': const a=Math.atan2(y("P")/Math.sqrt(3),x("P")/2),b=Math.atan2(y("Q")/Math.sqrt(3),-x("Q")/2);assert(Math.abs(a-.5*Math.sin(a)-b-.5*Math.sin(b))<.00002);break
-   case 'F09-B': for(const [k,n] of [["R",1.5],["V",1.56]]){near(d("A",k)+d(k,"C"),3);near(y("P")/.65,n*(x(k)*y("P")-y(k)*x("P"))/(d("O",k)*.65))};break
+   case 'C01-A': {
+    assert(x("L")<=4&&x("R")>=4)
+    near(x("P"),Math.floor((x("L")+x("R"))/2))
+    break
+   }
+   case 'C01-B': {
+    const numbers=[1,2,4,6,8,13]
+    near(numbers[x("P")]+numbers[x("Q")],[14,9,10,12][x("T")])
+    break
+   }
+   case 'C01-C': {
+    near(x("R")-x("L"),3)
+    near(x("P")-x("L"),2)
+    break
+   }
+   case 'C02-A': {
+    near(d("D","P"),.36)
+    assert(x("A")<x("B")&&x("B")<x("C"))
+    break
+   }
+   case 'C02-B': {
+    assert(x("L")<=2&&x("R")>=3)
+    break
+   }
+   case 'C02-C': {
+    near(d("P","D"),.35)
+    assert(y("B")>=y("C"))
+    break
+   }
+   case 'C03-A': {
+    near(d("O","P"),1)
+    near(d("O","Q"),1)
+    break
+   }
+   case 'C03-B': {
+    near(x("P"),x("R"))
+    near(x("L"),Math.min(x("R"),3-x("R")))
+    break
+   }
+   case 'C03-C': {
+    for(let j=0;j<3;j++)assert.equal(x("Y"+j)<x("X"+j),j<x("P"))
+    break
+   }
+   case 'C04-A': {
+    assert(x("A")<x("B")&&x("B")<x("C"))
+    near(y("P"),Math.max(y("A"),y("B"))+.34)
+    break
+   }
+   case 'C04-B': {
+    near(d("P","D"),.4)
+    break
+   }
+   case 'C04-C': {
+    near(d("P","B"),.34)
+    assert(x("A")<x("B")&&x("B")<x("C"))
+    break
+   }
+   case 'C05-A': {
+    near(d("A","B"),d("B","D"))
+    near(x("P"),Math.floor(i/10))
+    break
+   }
+   case 'C05-B': {
+    near(y("Q")===1?x("P")+2:4,Math.min(x("P")+2,4))
+    break
+   }
+   case 'C05-C': {
+    near(d("A","B"),d("A","C"))
+    assert(y("Q")<=0)
+    break
+   }
+   case 'C06-B': {
+    near(x("P"),x("H"))
+    break
+   }
+   case 'C06-C': {
+    near(d("H","J"),1.6*(x("P")-.3))
+    break
+   }
+   case 'C07-A': {
+    near(y("P"),Math.max(y("D"),y("E"))+.38)
+    near(y("Q"),1)
+    break
+   }
+   case 'C07-B': {
+    near(x("P"),Math.floor(i/10)-1)
+    break
+   }
+   case 'C07-C': {
+    near(x("Q"),x("P")===.87?.15:-1.55)
+    break
+   }
+   case 'C08-A': {
+    near(y("Y"),y("P")+1)
+    near(x("P"),2)
+    break
+   }
+   case 'C08-B': {
+    near(3*(y("A")===1)+5*(y("B")===1),[0,3,5,5,8][x("P")-1])
+    break
+   }
+   case 'C08-C': {
+    near(x("Q"),x("P")||1)
+    break
+   }
+   case 'C10-C': {
+    near(x("P"),p("P")[2])
+    near(p("F")[2]-x("P"),p("P")[2])
+    break
+   }
+   case 'C11-A': {
+    near(x("P"),2*x("H"))
+    break
+   }
+   case 'C11-B': {
+    near(y("Q")+y("P"),1)
+    break
+   }
+   case 'C11-C': {
+    near(y("P"),(y("C")+y("D"))/2)
+    near(d("C","D"),2)
+    break
+   }
+   case 'C12-A': {
+    near(x("Q")-1,x("P")%3)
+    near(Math.abs(x("P")-x("H")),3)
+    break
+   }
+   case 'C12-B': {
+    near(x("P")-x("D"),1+Math.floor(i/20))
+    break
+   }
+   case 'C12-C': {
+    near(d("O","P"),1)
+    near(x("P"),Math.cos(Math.floor(15*i/20)*Math.PI/8))
+    break
+   }
+   case 'C13-A': {
+    for(let j=0;j<6;j++)near(y("ABCDEF"[j]),Math.floor(j/x("P"))%3)
+    break
+   }
+   case "C13-B": {
+    near(x("ABAC"[x("P")]),0)
+    near(y("B"),x("P")===3?-1:0)
+    break
+   }
+   case 'C13-C': {
+    near(x("D")-x("C"),2)
+    assert(d("A","B")>1)
+    break
+   }
+   case 'C14-A': {
+    near(d("P","H"),2)
+    near(x("P")+x("H"),2)
+    break
+   }
+   case 'C14-B': {
+    near(y("P"),(y("C")+y("D"))/2)
+    near(d("C","D"),2)
+    break
+   }
+   case 'C14-C': {
+    near(x("T")-x("P"),1)
+    break
+   }
+   case 'C15-C': {
+    near(x("D"),2*x("P"))
+    break
+   }
+   case 'C16-A': {
+    assert(Math.abs(o.K.radius-o.S.points.map(a=>Math.hypot(a[0]-x("P"),a[1])).sort((a,b)=>a-b)[2])<1e-7)
+    break
+   }
+   case 'C16-B': {
+    near(o.P.members.length+o.Q.members.length,8)
+    if(i===20)for(const k of ["P","Q"])for(const j of [0,1])near(p(k)[j],o[k].members.reduce((s,v)=>s+v[j],0)/o[k].members.length)
+    break
+   }
+   case 'M02-A': {
+    near(2-x("P"),2/2**Math.floor(i/4))
+    break
+   }
+   case 'M02-C': {
+    near(x("P")-1,-.5*(x("Q")-1))
+    break
+   }
+   case 'M07-A': {
+    near(y("P"),-y("Q"))
+    near(d("P","B"),Math.sqrt(3))
+    break
+   }
+   case 'M07-B': {
+    near(d("A","P"),Math.sqrt(3))
+    near(x("A")+x("B")+x("P"),0)
+    break
+   }
+   case 'M07-C': {
+    near(x("P"),[0,1,2,0,3,4][Math.floor(i/4)])
+    break
+   }
+   case 'M08-A': {
+    near(5**2+3**2+2**2+1+1,8*5)
+    near(d("P","ABCDE"[Math.floor(i/5)]),0)
+    break
+   }
+   case 'M08-B': {
+    near(x("P"),+(i===20))
+    break
+   }
+   case 'M08-C': {
+    near(x("P")*(2+Math.floor(i/10)),3)
+    break
+   }
+   case 'M09-C': {
+    near(d("O","A")*d("O","P"),3)
+    near(d("O","B")*d("O","Q"),3)
+    break
+   }
+   case 'M10-C': {
+    for(const l of o.C.lines)for(const [a,b,c] of l)near(c,.5+a*(p("P")[2]-.5))
+    break
+   }
+   case 'M11-C': {
+    near(p("P")[2],x("P")**2-y("P")**2)
+    break
+   }
+   case 'M12-A': {
+    near(Math.hypot(...p("P")),2)
+    near(Math.hypot(...p("P").map((a,j)=>a-p("Q")[j])),1)
+    near(p("Q")[2],-Math.cos(i*Math.PI/20))
+    break
+   }
+   case 'M12-B': {
+    assert(1.45-d("H","P")>.65)
+    near(d("H","P"),.02+.66*i/20)
+    break
+   }
+   case 'M12-C': {
+    near((Math.hypot(x("P"),y("P"))-2)**2+p("P")[2]**2,.49)
+    break
+   }
+   case 'M14-B': {
+    near(Math.abs(x("A")-x("B"))+1,6-Math.abs(2*x("P")-7))
+    break
+   }
+   case 'M15-C': {
+    near(y("Q"),.2*(1+x("P")))
+    break
+   }
+   case 'M16-A': {
+    near(y("A")+y("B")+y("C"),0)
+    near(y("H")*2,y("A")+y("D"))
+    near(y("J")*2,y("C")+y("P"))
+    break
+   }
+   case 'M16-B': {
+    near(d("L","R"),1.8)
+    assert.equal(x("L")*x("R")<=0,[true,true,false,true,false][y("P")])
+    break
+   }
+   case 'M17-A': {
+    for(const [a,b] of o.F.lines[0])near(b,y("P")*Math.exp(-a))
+    break
+   }
+   case 'M18-A': {
+    near(2*x("P"),x("A")+x("B"))
+    assert(x("A")**2<2&&x("B")**2>2)
+    break
+   }
+   case 'M18-C': {
+    near(y("P"),1-x("P"))
+    near(o.G.lines[0].at(-1)[1],(1-x("P"))**(2/x("P")))
+    break
+   }
+   case 'M19-B': {
+    near(x("P")*x("Q")+y("P")*y("Q"),o.K.value)
+    break
+   }
+   case 'M20-A': {
+    near(d("P","A"),1)
+    near(d("B","P"),1)
+    near(x("B"),x("P"))
+    break
+   }
+   case 'M20-B': {
+    near(d("B","Q"),2*y("P"))
+    break
+   }
+   case 'M20-C': {
+    near(d("L","B")+d("C","R"),Math.SQRT2*x("P"))
+    break
+   }
+   case 'I08-C': {
+    assert(Math.abs(y("Q")-[1,1.5,3.5/3,5.5/4,1.3][4-x("P")])<1e-6)
+    break
+   }
+   case 'I09-A': {
+    for(const [a,b] of o.F.lines[0])near(b,(1+(y("P")-1)*Math.cos(a))*Math.cos(12*a))
+    break
+   }
+   case 'I09-B': {
+    near(d("P","Q"),Math.min(...[..."ABCD"].map(k=>d("P",k))))
+    break
+   }
+   case 'I09-C': {
+    near([0,1,2].reduce((s,j)=>s+2**j*(y("Q"+j)+2),0),x("P")+1)
+    break
+   }
+   case 'I10-A': {
+    near(y("A")+y("B"),y("S")+2*y("C"))
+    break
+   }
+   case 'I10-B': {
+    near(y("Q"),x("P")<2&&x("P")+2>2?0:-1)
+    break
+   }
+   case 'I10-C': {
+    near(2*x("H"),x("P")+1)
+    break
+   }
+   case 'I11-A': {
+    near(2*d("P","B")*y("B"),2.25)
+    break
+   }
+   case 'I11-B': {
+    near(y("R")+.3,y("Q")+.3/y("P")**2)
+    break
+   }
+   case 'I11-C': {
+    near(o.F.lines[0].at(-1)[1],0)
+    break
+   }
+   case 'I12-C': {
+    near(y("A"),o.U.lines[0][0][1])
+    near(o.U.lines[0].at(-1)[1]-3,Math.abs(o.V.lines[0].at(-1)[1]-o.V.lines[0][0][1])*(-1))
+    break
+   }
+   case 'I13-A': {
+    near(d("P","Q"),Math.abs(x("P")-1))
+    break
+   }
+   case 'I14-A': {
+    near(x("P"),x("Q"))
+    near(y("P"),1.5)
+    near(y("Q"),-3)
+    break
+   }
+   case 'I14-B': {
+    near(y("B")-y("C"),1.5+Math.sqrt(Math.max(0,1-x("P")**2)))
+    break
+   }
+   case 'I14-C': {
+    near(d("C","D"),.15+6.1*i/20)
+    near(Math.cos(d("C","D")),x("P"))
+    break
+   }
+   case 'I01-B': {
+    near(o.F.force[1]+o.G.force[1],8)
+    near(o.G.force[1]*6,x("P")*8)
+    break
+   }
+   case 'I02-A': {
+    near(d("O","P"),.5)
+    near(d("L","P"),1)
+    const len=k=>o[k].lines[0].slice(1).reduce((s,p,j)=>s+Math.hypot(p[0]-o[k].lines[0][j][0],p[1]-o[k].lines[0][j][1]),0)
+    assert(len("T")>len("M")&&len("M")>len("B"))
+    break
+   }
+   case 'I02-B': {
+    near(((x("P")-4)/.4)**2+y("P")**2,1)
+    near(o.W.lines[0].at(-1)[1],y("P"))
+    break
+   }
+   case 'I02-C': {
+    near(y("B"),2*y("P")*(x("P")+2.4)/.75**2)
+    near(d("B","C"),2)
+    break
+   }
+   case 'I03-A': {
+    near(x("P"),2*((x("Q")-3)/2)**2-1)
+    near(d("A","P"),1)
+    near(d("B","Q"),2)
+    break
+   }
+   case 'I03-B': {
+    near(x("Y"),.1+2.8*i/20)
+    near(y("P"),-Math.cos(x("Y")))
+    break
+   }
+   case 'I03-C': {
+    near(d("O","P"),.52)
+    near(y("Q"),1+y("P"))
+    break
+   }
+   case 'I04-B': {
+    near(x("E")-x("B"),2*d("A","P"))
+    break
+   }
+   case 'I04-C': {
+    near(d("O","R")*.5,d("O","L")*y("P"))
+    break
+   }
+   case 'I05-A': {
+    near(d("H","D")/4,y("P")/d("A","O"))
+    break
+   }
+   case 'I05-B': {
+    near(y("P"),2*(1-Math.exp(-Math.min(3,x("P"))))*Math.exp(-Math.max(x("P")-3,0)))
+    break
+   }
+   case 'I05-C': {
+    near(y("Q"),2)
+    near(y("P"),4/(1+(4-y("P"))/y("P")))
+    break
+   }
+   case 'I06-A': {
+    near(y("Q")+2.3,Math.abs(y("P")))
+    break
+   }
+   case "I06-C": {
+    near(Math.abs(y("P")),1)
+    assert(x("P")*y("P")>=-1)
+    break
+   }
+   case 'I07-B': {
+    near(x("P")-x("Q"),x("P")/4)
+    break
+   }
+   case 'I07-C': {
+    for(let j=0;j<7;j++)near(y("M"+j),x("P")**j)
+    break
+   }
+   case 'F01-A': {
+    near(y("P"),2)
+    near(d("O","P")**2,4+x("P")**2)
+    break
+   }
+   case 'F02-A': {
+    near(2*(x("A")-x("G"))+x("P")-x("G"),0)
+    break
+   }
+   case 'F03-B': {
+    near(y("L"),y("R"))
+    near(d("P","R"),.2+.7*i/20)
+    break
+   }
+   case "F04-A": {
+    assert(d("P","Q")>=.72)
+    near(Math.min(d("A","P"),d("A","Q")),0)
+    break
+   }
+   case 'F04-B': {
+    near(x("G")-x("A"),4*d("P","B")*(x("B")-x("G")))
+    break
+   }
+   case 'F05-B': {
+    near(d("O","C"),x("P"))
+    near(x("P")**2*Math.atan2(y("C"),x("C")),1)
+    break
+   }
+   case 'F06-C': {
+    near(d("S","P")**2,1+y("P")**2)
+    for(const [a,b] of o.F.lines[0])near(Math.hypot(a+1,b)+(y("P")**2-1)*(a+1),y("P")**2)
+    break
+   }
+   case 'F11-A': {
+    near(d("O","P"),1)
+    near(d("A","P"),1)
+    break
+   }
+   case 'F11-B': {
+    near(d("A","P"),2)
+    near(d("B","C"),2*Math.abs(x("P")))
+    break
+   }
+   case 'F11-C': {
+    near(y("P"),.6)
+    near(x("G"),x("P"))
+    break
+   }
+   case 'F01-C': {
+    near(y("Q"),2.5*x("P")/((2.5*x("P"))**2-1))
+    near(o.F.lines[0].at(-1)[1],y("Q"))
+    break
+   }
+   case 'F07-C': {
+    for(const [a,b] of [["O","A"],["A","B"],["O","C"],["C","D"]])near(d(a,b),1)
+    for(const s of [o.U,o.V])for(const [a,b,v,w] of s.states)assert(Math.abs(v*v+w*w/2+v*w*Math.cos(a-b)-9.81*(2*Math.cos(a)+Math.cos(b)-2*Math.cos(s.states[0][0])-Math.cos(.3)))<.0001)
+    break
+   }
+   case 'F13-B': {
+    near(y("P"),2.4)
+    near(d("A","B")*d("A","D"),3.6)
+    break
+   }
+   case 'F06-A': {
+    const a=Math.atan2(y("P")/Math.sqrt(3),x("P")/2),b=Math.atan2(y("Q")/Math.sqrt(3),-x("Q")/2)
+    assert(Math.abs(a-.5*Math.sin(a)-b-.5*Math.sin(b))<.00002)
+    break
+   }
+   case 'F09-B': {
+    for(const [k,n] of [["R",1.5],["V",1.56]]){near(d("A",k)+d(k,"C"),3)
+    near(y("P")/.65,n*(x(k)*y("P")-y(k)*x("P"))/(d("O",k)*.65))}
+    break
+   }
    case 'F01-B':
     near(d('O','B'),d('O','A'));near(d('P','R'),d('A','B')/1.6)
     near(x('B')*(x('Q')-x('B'))+y('B')*(y('Q')-y('B')),0);break

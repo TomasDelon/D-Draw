@@ -1,6 +1,6 @@
 # Plan de la galería científica
 
-El atlas incluye 185 dibujos. Hay 128 propuestas con fuente asociada de las 192 de [IDEAS](IDEAS.md). Quedan 64 sin asociación. Los otros 57 dibujos tienen objetivos propios o cubren solo parte de una propuesta. Una fuente asociada identifica una implementación, sin implicar aprobación del usuario.
+El atlas incluye 249 dibujos. Hay 192 propuestas con fuente asociada de las 192 de [IDEAS](IDEAS.md). Quedan 0 sin asociación. Los otros 57 dibujos tienen objetivos propios o cubren solo parte de una propuesta. Una fuente asociada identifica una implementación, sin implicar aprobación del usuario.
 
 ## Orden de trabajo
 
@@ -19,9 +19,9 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 
 ## M02 · Sucesiones y series
 
-- M02-A · Pendiente · **Serie geométrica.** Dividir sucesivamente el resto de un cuadrado y ver qué área queda.
+- M02-A · [Fuente](studies/atlas/M02-A.dd) · **Serie geométrica.** Dividir sucesivamente el resto de un cuadrado y ver qué área queda.
 - M02-B · [Fuente](studies/atlas/M02-B.dd) · **Cauchy.** Avanzar el índice inicial y encerrar toda la cola de una sucesión alternante en su intervalo mínimo.
-- M02-C · Pendiente · **Serie alternada.** Saltar a ambos lados de la suma sobre una recta con pasos decrecientes.
+- M02-C · [Fuente](studies/atlas/M02-C.dd) · **Serie alternada.** Saltar a ambos lados de la suma sobre una recta con pasos decrecientes.
 
 ## M03 · Cálculo diferencial
 
@@ -49,39 +49,39 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 
 ## M07 · Álgebra abstracta
 
-- M07-A · Pendiente · **Grupo diédrico.** Reflejar y girar un triángulo con un vértice marcado en órdenes opuestos.
-- M07-B · Pendiente · **Clases laterales.** Trasladar un subgrupo de un reloj de doce posiciones.
-- M07-C · Pendiente · **Ciclos de una permutación.** Seguir un elemento hasta que vuelve al origen y comenzar otro ciclo.
+- M07-A · [Fuente](studies/atlas/M07-A.dd) · **Grupo diédrico.** Reflejar y girar un triángulo con un vértice marcado en órdenes opuestos.
+- M07-B · [Fuente](studies/atlas/M07-B.dd) · **Clases laterales.** Trasladar un subgrupo de un reloj de doce posiciones.
+- M07-C · [Fuente](studies/atlas/M07-C.dd) · **Ciclos de una permutación.** Seguir un elemento hasta que vuelve al origen y comenzar otro ciclo.
 
 ## M08 · Teoría de números
 
-- M08-A · Pendiente · **Algoritmo de Euclides.** Recortar cuadrados máximos de un rectángulo de lados enteros hasta agotarlo.
-- M08-B · Pendiente · **Criba de Eratóstenes.** Avanzar al siguiente primo y tachar únicamente sus nuevos múltiplos.
-- M08-C · Pendiente · **Fracciones de Farey.** Insertar entre dos vecinas su fracción medianta y comparar las nuevas distancias.
+- M08-A · [Fuente](studies/atlas/M08-A.dd) · **Algoritmo de Euclides.** Recortar cuadrados máximos de un rectángulo de lados enteros hasta agotarlo.
+- M08-B · [Fuente](studies/atlas/M08-B.dd) · **Criba de Eratóstenes.** Avanzar al siguiente primo y tachar únicamente sus nuevos múltiplos.
+- M08-C · [Fuente](studies/atlas/M08-C.dd) · **Fracciones de Farey.** Insertar entre dos vecinas su fracción medianta y comparar las nuevas distancias.
 
 ## M09 · Geometría euclídea
 
 - M09-A · [Fuente](studies/atlas/M09-A.dd) · **Ortocentro.** Arrastrar un vértice y ver las alturas prolongarse al volverse obtuso el triángulo.
 - M09-B · [Fuente](studies/atlas/M09-B.dd) · **Incentro.** Mover un lado y seguir los tres radios perpendiculares de la circunferencia inscrita.
-- M09-C · Pendiente · **Potencia de un punto.** Girar dos secantes desde un punto exterior y comparar los productos como áreas.
+- M09-C · [Fuente](studies/atlas/M09-C.dd) · **Potencia de un punto.** Girar dos secantes desde un punto exterior y comparar los productos como áreas.
 
 ## M10 · Cónicas
 
 - M10-A · [Fuente](studies/review/M10-A.dd) · **Parábola.** Desplazar el pie sobre la directriz y construir el punto equidistante del foco.
 - M10-B · [Fuente](studies/atlas/M10-B.dd) · **Hipérbola.** Recorrer una rama y superponer las distancias focales para revelar su diferencia constante.
-- M10-C · Pendiente · **Secciones cónicas.** Inclinar un plano en un cono doble para pasar de elipse a parábola e hipérbola.
+- M10-C · [Fuente](studies/atlas/M10-C.dd) · **Secciones cónicas.** Inclinar un plano en un cono doble para pasar de elipse a parábola e hipérbola.
 
 ## M11 · Geometría diferencial
 
 - M11-A · [Fuente](studies/constructions/curvature.dd) · **Círculo osculador.** Recorrer una elipse y seguir el centro y el radio de curvatura.
 - M11-B · [Fuente](studies/atlas/M11-B.dd) · **Evoluta.** Dejar la traza de los centros de curvatura y descubrir sus cúspides.
-- M11-C · Pendiente · **Curvaturas principales.** Girar un corte normal en el centro de una silla y ver el cambio de concavidad.
+- M11-C · [Fuente](studies/atlas/M11-C.dd) · **Curvaturas principales.** Girar un corte normal en el centro de una silla y ver el cambio de concavidad.
 
 ## M12 · Topología
 
-- M12-A · Pendiente · **Banda de Möbius.** Transportar una pequeña normal y observar su inversión tras una vuelta.
-- M12-B · Pendiente · **Lazo en un anillo.** Contraer un lazo descentrado y comparar con otro que rodea el hueco.
-- M12-C · Pendiente · **Toro.** Seguir en el toro una trayectoria que sale por un lado del cuadrado fundamental y vuelve por el opuesto.
+- M12-A · [Fuente](studies/atlas/M12-A.dd) · **Banda de Möbius.** Transportar una pequeña normal y observar su inversión tras una vuelta.
+- M12-B · [Fuente](studies/atlas/M12-B.dd) · **Lazo en un anillo.** Contraer un lazo descentrado y comparar con otro que rodea el hueco.
+- M12-C · [Fuente](studies/atlas/M12-C.dd) · **Toro.** Seguir en el toro una trayectoria que sale por un lado del cuadrado fundamental y vuelve por el opuesto.
 
 ## M13 · Análisis complejo
 
@@ -92,44 +92,44 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 ## M14 · Probabilidad
 
 - M14-A · [Fuente](studies/atlas/M14-A.dd) · **Probabilidad condicional.** Redimensionar una región y comparar la intersección con el área que queda como universo.
-- M14-B · Pendiente · **Suma de dados.** Deslizar una diagonal sobre las 36 parejas y contar las que producen cada suma.
+- M14-B · [Fuente](studies/atlas/M14-B.dd) · **Suma de dados.** Deslizar una diagonal sobre las 36 parejas y contar las que producen cada suma.
 - M14-C · [Fuente](studies/atlas/M14-C.dd) · **Falta de memoria.** Desplazar el origen de una cola exponencial y superponer su versión renormalizada.
 
 ## M15 · Estadística descriptiva
 
 - M15-A · [Fuente](studies/review/M15-A.dd) · **Media y mediana.** Alejar un dato extremo y seguir las dos marcas sobre la misma recta.
 - M15-B · [Fuente](studies/atlas/M15-B.dd) · **Varianza.** Separar dos observaciones simétricas y hacer crecer los cuadrados de sus desviaciones.
-- M15-C · Pendiente · **Cuantiles.** Desplazar un corte en una muestra ordenada y vincularlo a su escalera acumulada.
+- M15-C · [Fuente](studies/atlas/M15-C.dd) · **Cuantiles.** Desplazar un corte en una muestra ordenada y vincularlo a su escalera acumulada.
 
 ## M16 · Inferencia y regresión
 
-- M16-A · Pendiente · **Mínimos cuadrados.** Girar una recta por el centroide y comparar los cuadrados de los residuos verticales.
-- M16-B · Pendiente · **Intervalos de confianza.** Recorrer muestras prefijadas y destacar qué intervalos cubren la media conocida.
+- M16-A · [Fuente](studies/atlas/M16-A.dd) · **Mínimos cuadrados.** Girar una recta por el centroide y comparar los cuadrados de los residuos verticales.
+- M16-B · [Fuente](studies/atlas/M16-B.dd) · **Intervalos de confianza.** Recorrer muestras prefijadas y destacar qué intervalos cubren la media conocida.
 - M16-C · [Fuente](studies/atlas/M16-C.dd) · **Errores de decisión.** Mover un umbral entre dos densidades y seguir las dos colas de error.
 
 ## M17 · Ecuaciones diferenciales
 
-- M17-A · Pendiente · **Campo de pendientes.** Cambiar la condición inicial y trazar la solución tangente a las pequeñas marcas.
+- M17-A · [Fuente](studies/atlas/M17-A.dd) · **Campo de pendientes.** Cambiar la condición inicial y trazar la solución tangente a las pequeñas marcas.
 - M17-B · [Fuente](studies/atlas/M17-B.dd) · **Equilibrio logístico.** Soltar puntos por encima y por debajo de la capacidad de carga.
 - M17-C · [Fuente](studies/atlas/M17-C.dd) · **Estabilidad.** Cambiar el signo de la parte real de dos valores propios complejos y ver una espiral entrar o salir.
 
 ## M18 · Análisis numérico
 
-- M18-A · Pendiente · **Bisección.** Elegir un paso y conservar la mitad con cambio de signo.
+- M18-A · [Fuente](studies/atlas/M18-A.dd) · **Bisección.** Elegir un paso y conservar la mitad con cambio de signo.
 - M18-B · [Fuente](studies/atlas/M18-B.dd) · **Newton.** Mover la semilla y seguir las intersecciones sucesivas de las tangentes con el eje.
-- M18-C · Pendiente · **Euler.** Variar el tamaño de paso y comparar una poligonal con la solución exacta.
+- M18-C · [Fuente](studies/atlas/M18-C.dd) · **Euler.** Variar el tamaño de paso y comparar una poligonal con la solución exacta.
 
 ## M19 · Optimización
 
 - M19-A · [Fuente](studies/atlas/M19-A.dd) · **Descenso de gradiente.** Cambiar el paso en un valle elíptico y ver aparecer el zigzag.
-- M19-B · Pendiente · **Programación lineal.** Girar la normal de coste y desplazar la recta de apoyo hasta el último contacto.
+- M19-B · [Fuente](studies/atlas/M19-B.dd) · **Programación lineal.** Girar la normal de coste y desplazar la recta de apoyo hasta el último contacto.
 - M19-C · [Fuente](studies/review/M19-C.dd) · **Convexidad.** Recorrer una cuerda y comparar su altura con la de la gráfica en la misma abscisa.
 
 ## M20 · Combinatoria y grafos
 
-- M20-A · Pendiente · **Caminos en retícula.** Mover el destino y separar los caminos según su último paso.
-- M20-B · Pendiente · **Puentes.** Retirar una arista y comprobar si separa dos componentes.
-- M20-C · Pendiente · **Emparejamiento.** Invertir las aristas de un camino aumentante y seguir los dos extremos antes libres.
+- M20-A · [Fuente](studies/atlas/M20-A.dd) · **Caminos en retícula.** Mover el destino y separar los caminos según su último paso.
+- M20-B · [Fuente](studies/atlas/M20-B.dd) · **Puentes.** Retirar una arista y comprobar si separa dos componentes.
+- M20-C · [Fuente](studies/atlas/M20-C.dd) · **Emparejamiento.** Invertir las aristas de un camino aumentante y seguir los dos extremos antes libres.
 
 ## F01 · Cinemática
 
@@ -301,51 +301,51 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 
 ## C01 · Búsqueda
 
-- C01-A · Pendiente · **Búsqueda binaria.** Mover la clave y ver qué mitad del intervalo ordenado se descarta en cada comparación.
-- C01-B · Pendiente · **Dos punteros.** Cambiar la suma objetivo y acercar los extremos de una lista ordenada.
-- C01-C · Pendiente · **Ventana deslizante.** Avanzar una posición y distinguir el dato que sale del que entra en la suma.
+- C01-A · [Fuente](studies/atlas/C01-A.dd) · **Búsqueda binaria.** Mover la clave y ver qué mitad del intervalo ordenado se descarta en cada comparación.
+- C01-B · [Fuente](studies/atlas/C01-B.dd) · **Dos punteros.** Cambiar la suma objetivo y acercar los extremos de una lista ordenada.
+- C01-C · [Fuente](studies/atlas/C01-C.dd) · **Ventana deslizante.** Avanzar una posición y distinguir el dato que sale del que entra en la suma.
 
 ## C02 · Ordenación
 
-- C02-A · Pendiente · **Inserción.** Extraer una ficha y abrir su lugar dentro del prefijo ordenado.
-- C02-B · Pendiente · **Partición en tres vías.** Cambiar el pivote y seguir las regiones menor, igual, desconocida y mayor.
-- C02-C · Pendiente · **Montículo.** Retirar el máximo y seguir el descenso de la nueva raíz en árbol y arreglo.
+- C02-A · [Fuente](studies/atlas/C02-A.dd) · **Inserción.** Extraer una ficha y abrir su lugar dentro del prefijo ordenado.
+- C02-B · [Fuente](studies/atlas/C02-B.dd) · **Partición en tres vías.** Cambiar el pivote y seguir las regiones menor, igual, desconocida y mayor.
+- C02-C · [Fuente](studies/atlas/C02-C.dd) · **Montículo.** Retirar el máximo y seguir el descenso de la nueva raíz en árbol y arreglo.
 
 ## C03 · Estructuras lineales
 
-- C03-A · Pendiente · **Cola circular.** Insertar y retirar hasta que el índice de escritura pase por cero.
-- C03-B · Pendiente · **Pila.** Avanzar sobre una cadena de paréntesis y emparejar el cierre con la apertura superior.
-- C03-C · Pendiente · **Lista enlazada.** Invertir un enlace por paso sin perder la referencia al resto.
+- C03-A · [Fuente](studies/atlas/C03-A.dd) · **Cola circular.** Insertar y retirar hasta que el índice de escritura pase por cero.
+- C03-B · [Fuente](studies/atlas/C03-B.dd) · **Pila.** Avanzar sobre una cadena de paréntesis y emparejar el cierre con la apertura superior.
+- C03-C · [Fuente](studies/atlas/C03-C.dd) · **Lista enlazada.** Invertir un enlace por paso sin perder la referencia al resto.
 
 ## C04 · Árboles
 
-- C04-A · Pendiente · **Rotación AVL.** Girar dos nodos y conservar en pantalla el orden simétrico de las claves.
-- C04-B · Pendiente · **Trie.** Añadir una palabra y abrir una rama solo a partir de la primera letra diferente.
-- C04-C · Pendiente · **Árbol B.** Insertar una clave en un nodo lleno y seguir la mediana al padre.
+- C04-A · [Fuente](studies/atlas/C04-A.dd) · **Rotación AVL.** Girar dos nodos y conservar en pantalla el orden simétrico de las claves.
+- C04-B · [Fuente](studies/atlas/C04-B.dd) · **Trie.** Añadir una palabra y abrir una rama solo a partir de la primera letra diferente.
+- C04-C · [Fuente](studies/atlas/C04-C.dd) · **Árbol B.** Insertar una clave en un nodo lleno y seguir la mediana al padre.
 
 ## C05 · Algoritmos de grafos
 
-- C05-A · Pendiente · **Búsqueda en anchura.** Cambiar el origen y ver crecer las capas de distancia.
-- C05-B · Pendiente · **Dijkstra.** Cambiar un peso positivo y ver qué predecesor ofrece una ruta más corta.
-- C05-C · Pendiente · **Kruskal.** Avanzar por peso y destacar el ciclo que impediría añadir la siguiente arista.
+- C05-A · [Fuente](studies/atlas/C05-A.dd) · **Búsqueda en anchura.** Cambiar el origen y ver crecer las capas de distancia.
+- C05-B · [Fuente](studies/atlas/C05-B.dd) · **Dijkstra.** Cambiar un peso positivo y ver qué predecesor ofrece una ruta más corta.
+- C05-C · [Fuente](studies/atlas/C05-C.dd) · **Kruskal.** Avanzar por peso y destacar el ciclo que impediría añadir la siguiente arista.
 
 ## C06 · Autómatas
 
 - C06-A · [Fuente](studies/review/epsilon-closure.dd) · **Cierre épsilon.** Avanzar por transiciones vacías con el cursor inmóvil y después consumir un símbolo.
-- C06-B · Pendiente · **Determinización.** Seguir un conjunto de estados activos y su único estado correspondiente en el autómata determinista.
-- C06-C · Pendiente · **Minimización.** Introducir un sufijo que distingue dos estados y separar su clase.
+- C06-B · [Fuente](studies/atlas/C06-B.dd) · **Determinización.** Seguir un conjunto de estados activos y su único estado correspondiente en el autómata determinista.
+- C06-C · [Fuente](studies/atlas/C06-C.dd) · **Minimización.** Introducir un sufijo que distingue dos estados y separar su clase.
 
 ## C07 · Lenguajes y compiladores
 
-- C07-A · Pendiente · **Precedencia.** Mover paréntesis y ver cambiar la raíz del árbol de una expresión.
-- C07-B · Pendiente · **Derivación.** Expandir un no terminal y conservar la palabra parcial alineada con las hojas.
-- C07-C · Pendiente · **Ámbitos.** Entrar en un bloque con una variable homónima y seguir a qué declaración se enlaza cada uso.
+- C07-A · [Fuente](studies/atlas/C07-A.dd) · **Precedencia.** Mover paréntesis y ver cambiar la raíz del árbol de una expresión.
+- C07-B · [Fuente](studies/atlas/C07-B.dd) · **Derivación.** Expandir un no terminal y conservar la palabra parcial alineada con las hojas.
+- C07-C · [Fuente](studies/atlas/C07-C.dd) · **Ámbitos.** Entrar en un bloque con una variable homónima y seguir a qué declaración se enlaza cada uso.
 
 ## C08 · Programación dinámica
 
-- C08-A · Pendiente · **Distancia de edición.** Cambiar una letra y seguir un camino mínimo de inserciones, borrados y sustituciones.
-- C08-B · Pendiente · **Mochila.** Variar la capacidad y mostrar qué objetos cambian en una solución óptima.
-- C08-C · Pendiente · **Subsecuencia común.** Avanzar por dos palabras y conservar las coincidencias que respetan ambos órdenes.
+- C08-A · [Fuente](studies/atlas/C08-A.dd) · **Distancia de edición.** Cambiar una letra y seguir un camino mínimo de inserciones, borrados y sustituciones.
+- C08-B · [Fuente](studies/atlas/C08-B.dd) · **Mochila.** Variar la capacidad y mostrar qué objetos cambian en una solución óptima.
+- C08-C · [Fuente](studies/atlas/C08-C.dd) · **Subsecuencia común.** Avanzar por dos palabras y conservar las coincidencias que respetan ambos órdenes.
 
 ## C09 · Geometría computacional
 
@@ -357,40 +357,40 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 
 - C10-A · [Fuente](studies/atlas/C10-A.dd) · **Coordenadas baricéntricas.** Mover un punto dentro de un triángulo y seguir las tres áreas que determinan su color.
 - C10-B · [Fuente](studies/atlas/C10-B.dd) · **Perspectiva.** Acercar un segmento a la cámara y construir su imagen con dos rayos.
-- C10-C · Pendiente · **Visibilidad.** Desplazar dos triángulos inclinados y resolver qué superficie está delante en una línea de píxeles.
+- C10-C · [Fuente](studies/atlas/C10-C.dd) · **Visibilidad.** Desplazar dos triángulos inclinados y resolver qué superficie está delante en una línea de píxeles.
 
 ## C11 · Bases de datos
 
-- C11-A · Pendiente · **Índice B+.** Elegir un intervalo y seguir el descenso y el recorrido de hojas contiguas.
-- C11-B · Pendiente · **Unión relacional.** Repetir una clave en dos tablas y observar todas las parejas que produce.
-- C11-C · Pendiente · **Transacciones.** Intercalar dos escrituras y lecturas para revelar una actualización perdida.
+- C11-A · [Fuente](studies/atlas/C11-A.dd) · **Índice B+.** Elegir un intervalo y seguir el descenso y el recorrido de hojas contiguas.
+- C11-B · [Fuente](studies/atlas/C11-B.dd) · **Unión relacional.** Repetir una clave en dos tablas y observar todas las parejas que produce.
+- C11-C · [Fuente](studies/atlas/C11-C.dd) · **Transacciones.** Intercalar dos escrituras y lecturas para revelar una actualización perdida.
 
 ## C12 · Arquitectura de computadores
 
-- C12-A · Pendiente · **Caché directa.** Cambiar una dirección y ver cuándo dos bloques compiten por la misma línea.
-- C12-B · Pendiente · **Segmentación.** Introducir una dependencia y seguir la burbuja entre etapas.
-- C12-C · Pendiente · **Complemento a dos.** Avanzar una unidad en un anillo de cuatro bits y localizar el desbordamiento con signo.
+- C12-A · [Fuente](studies/atlas/C12-A.dd) · **Caché directa.** Cambiar una dirección y ver cuándo dos bloques compiten por la misma línea.
+- C12-B · [Fuente](studies/atlas/C12-B.dd) · **Segmentación.** Introducir una dependencia y seguir la burbuja entre etapas.
+- C12-C · [Fuente](studies/atlas/C12-C.dd) · **Complemento a dos.** Avanzar una unidad en un anillo de cuatro bits y localizar el desbordamiento con signo.
 
 ## C13 · Sistemas operativos
 
-- C13-A · Pendiente · **Planificación circular.** Cambiar el cuanto de tiempo y seguir el turno de tres procesos.
-- C13-B · Pendiente · **Paginación.** Recorrer una secuencia y ver qué página se desaloja por uso menos reciente.
-- C13-C · Pendiente · **Fragmentación.** Liberar bloques separados e intentar alojar una petición mayor que cada hueco.
+- C13-A · [Fuente](studies/atlas/C13-A.dd) · **Planificación circular.** Cambiar el cuanto de tiempo y seguir el turno de tres procesos.
+- C13-B · [Fuente](studies/atlas/C13-B.dd) · **Paginación.** Recorrer una secuencia y ver qué página se desaloja por uso menos reciente.
+- C13-C · [Fuente](studies/atlas/C13-C.dd) · **Fragmentación.** Liberar bloques separados e intentar alojar una petición mayor que cada hueco.
 
 ## C14 · Concurrencia y sistemas distribuidos
 
-- C14-A · Pendiente · **Interbloqueo.** Reordenar dos adquisiciones y cerrar o romper el ciclo de espera.
-- C14-B · Pendiente · **Carrera de datos.** Alternar lecturas y escrituras de dos incrementos y observar el resultado.
-- C14-C · Pendiente · **Relojes de Lamport.** Mover una recepción y actualizar los tiempos lógicos de los eventos posteriores.
+- C14-A · [Fuente](studies/atlas/C14-A.dd) · **Interbloqueo.** Reordenar dos adquisiciones y cerrar o romper el ciclo de espera.
+- C14-B · [Fuente](studies/atlas/C14-B.dd) · **Carrera de datos.** Alternar lecturas y escrituras de dos incrementos y observar el resultado.
+- C14-C · [Fuente](studies/atlas/C14-C.dd) · **Relojes de Lamport.** Mover una recepción y actualizar los tiempos lógicos de los eventos posteriores.
 
 ## C15 · Redes
 
 - C15-A · [Fuente](studies/atlas/C15-A.dd) · **Ventana de transmisión.** Avanzar una confirmación acumulativa y ver qué paquetes nuevos pueden salir.
 - C15-B · [Fuente](studies/atlas/C15-B.dd) · **Propagación y transmisión.** Cambiar la longitud de un enlace y seguir el primer y último bit del paquete.
-- C15-C · Pendiente · **Cola de un enlace.** Acercar llegadas y observar cuándo se llena el búfer y se pierde un paquete.
+- C15-C · [Fuente](studies/atlas/C15-C.dd) · **Cola de un enlace.** Acercar llegadas y observar cuándo se llena el búfer y se pierde un paquete.
 
 ## C16 · Aprendizaje automático
 
-- C16-A · Pendiente · **Vecinos más próximos.** Mover una consulta y seguir el círculo que contiene a sus tres vecinos más próximos.
-- C16-B · Pendiente · **K-medias.** Alternar asignación y recálculo de centroides en una nube de ocho puntos.
+- C16-A · [Fuente](studies/atlas/C16-A.dd) · **Vecinos más próximos.** Mover una consulta y seguir el círculo que contiene a sus tres vecinos más próximos.
+- C16-B · [Fuente](studies/atlas/C16-B.dd) · **K-medias.** Alternar asignación y recálculo de centroides en una nube de ocho puntos.
 - C16-C · [Fuente](studies/atlas/C16-C.dd) · **Componentes principales.** Girar un eje de proyección y buscar la mayor dispersión de las sombras.
