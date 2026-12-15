@@ -1,0 +1,12 @@
+u=drag(.52,.05,1)
+O=dot(0,0)
+A=polarAt(O,2.5,u+pi)
+P=polarAt(O,2.5,u)
+C=polarAt(O,.45,u+pi/2)
+N=dot(-1.5*tan(u),1.5)
+V=dot(0,1.5)
+G=shiftBy(C,0,-1.5)
+show(support(A,P,.13).ink,circle(C,.45).ink,segment(O,V).auxiliary,segment(V,N).auxiliary,
+ vector(O,N).construction,vector(C,G).ink,P.focus,C.ink,
+ tag(N,vec_N,-.2,.18).construction,tag(G,mvec_g,.36,0).ink,tag(V,N_y,.24,.1).ink)
+handle(P)

@@ -1,0 +1,13 @@
+u=drag(1,.06,2.4)
+O=dot(0,0)
+A=dot(1.6,0)
+B=polarAt(O,1.6,u)
+P=dot(1.6,1)
+Q=polarAt(B,1,u+pi/2)
+R=polarAt(A,1,u+pi/2)
+swatch(diff,teal,2.7,0,solid)
+show(circle(O,1.6).auxiliary,segment(O,A).auxiliary,segment(O,B).auxiliary,
+ vector(A,P).ink,vector(B,Q).construction,segment(A,R).auxiliary,vector(P,R).diff,B.focus,
+ tag(O,O,0,-.17).ink,tag(P,vec_v_1,.22,.11).ink,tag(Q,vec_v_2,0,.24).construction,
+ tag(R,dv,0,-.24).diff)
+handle(B)

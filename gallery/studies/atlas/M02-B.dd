@@ -1,0 +1,11 @@
+model()
+n=steps(3,1,9)
+A=dot(n,4*cos(n*pi)/n)
+B=dot(n+1,4*cos((n+1)*pi)/(n+1))
+L=dot(12,4*cos(n*pi)/n)
+R=dot(12,4*cos((n+1)*pi)/(n+1))
+H=plot(0,0,12)
+S=sites(1,-4,2,2,3,-4/3,4,1,5,-4/5,6,2/3,7,-4/7,8,1/2,9,-4/9,10,2/5,11,-4/11,12,1/3)
+show(H.auxiliary,segment(A,L).construction,segment(B,R).construction,span(L,R).construction,
+ S.ink,A.focus,tag(A,u_n,-.18,.38*cos(n*pi)).focus,tag(B,u_m,0,-.39*cos(n*pi)).ink)
+handle(A)

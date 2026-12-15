@@ -1,0 +1,11 @@
+u=drag(1.6,.65,2.8)
+A=dot(-2.2,0)
+B=dot(2.2,0)
+P=dot(0,-u)
+L=shiftBy(P,-1.32/u,.6)
+R=shiftBy(P,1.32/u,.6)
+G=shiftBy(P,0,-1.2)
+show(segment(A,P).ink,segment(P,B).ink,A.ink,B.ink,vector(P,L).construction,vector(P,R).construction,vector(P,G).ink,P.focus,
+ tag(A,A,0,.24).ink,tag(B,B,0,.24).ink,tag(L,vec_T_1,-.28,-.1).construction,
+ tag(R,vec_T_2,.28,-.1).construction,tag(G,mvec_g,.35,.04).ink)
+handle(P)

@@ -60,7 +60,8 @@ async function run(){
       const x=b.x+b.width/2,y=b.y+b.height/2
       await page.mouse.move(x,y)
       await page.mouse.down()
-      await page.mouse.move(x-32,y+26,{steps:5})
+      const [dx,dy]=id==='M02-B'?[34,-48]:id==='M04-B'?[-60,0]:id==='M01-C'?[0,32]:[-32,26]
+      await page.mouse.move(x+dx,y+dy,{steps:5})
       await page.mouse.up()
       await page.waitForTimeout(70)
       assert.notDeepEqual(await pose(),before,'stationary handle')

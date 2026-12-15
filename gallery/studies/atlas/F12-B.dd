@@ -1,0 +1,17 @@
+u=drag(.65,.5,1.4)
+A=dot(-4,1.5)
+B=dot(-1,1.5)
+C=dot(1,u)
+D=dot(4,u)
+E=dot(-4,-1.5)
+F=dot(-1,-1.5)
+G=dot(1,-u)
+H=dot(4,-u)
+L=dot(-3.55,0)
+R=dot(1.3,0)
+P=shiftBy(L,.8,0)
+Q=shiftBy(R,1.2/u,0)
+show(segment(A,B).ink,segment(B,C).ink,segment(C,D).ink,segment(E,F).ink,segment(F,G).ink,segment(G,H).ink,
+ segment(B,F).auxiliary,segment(C,G).auxiliary,vector(L,P).construction,vector(R,Q).focus,C.focus,
+ tag(P,vec_v_1,0,.37).construction,tag(Q,vec_v_2,0,.37).focus,tag(B,S_1,0,.32).ink,tag(C,S_2,0,.32).ink)
+handle(C)

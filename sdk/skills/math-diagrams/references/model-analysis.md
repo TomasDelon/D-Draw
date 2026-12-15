@@ -63,3 +63,17 @@ show(A)
 ```
 
 `bifurcation(expression,rMin,rMax,initial,burn,keep,samples)` iterates a map in `x` at `samples+1` equally spaced values of `r`, discards `burn` iterations, and plots the next `keep` values as dots. Burn is 0–4096, keep 1–256, samples 1–512, with at most one million total iterations. Divergent or nonfinite trajectories stop and are reported in `gaps`. Finite transient and parameter sampling can miss or misrepresent attractors.
+
+## Areas between sampled plots
+
+Use `S=enclose(F,G)` to shade between two continuous plots sampled on the
+same horizontal interval. The polygon follows F forward and G backward.
+A crossing reverses winding. This gives a visual region, without estimating
+its signed or unsigned area. Detected domain gaps reject the construction.
+For example, use `F=plot(sin(x),-1.6,1.6);G=taylor(F,.36,2)`.
+
+Use `L=staircase(F,8,left)` or `U=staircase(F,8,right)` for endpoint
+rectangles on 1 to 128 equal subintervals. Each total is a signed sum.
+For increasing functions the left sum is lower and the right sum is upper.
+The roles reverse for decreasing functions. For nonmonotone functions
+endpoint samples need not give Darboux bounds.

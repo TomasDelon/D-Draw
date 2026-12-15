@@ -632,5 +632,197 @@
     "group": "Aprendizaje automático",
     "title": "Componentes principales",
     "folder": "atlas"
+  },
+  {
+    "id": "M01-C",
+    "group": "Análisis real",
+    "title": "Discontinuidad evitable",
+    "folder": "atlas"
+  },
+  {
+    "id": "M02-B",
+    "group": "Sucesiones y series",
+    "title": "Cauchy",
+    "folder": "atlas"
+  },
+  {
+    "id": "M03-C",
+    "group": "Cálculo diferencial",
+    "title": "Taylor local",
+    "folder": "atlas"
+  },
+  {
+    "id": "M04-A",
+    "group": "Integración",
+    "title": "Teorema fundamental",
+    "folder": "atlas"
+  },
+  {
+    "id": "M04-B",
+    "group": "Integración",
+    "title": "Sumas de Darboux",
+    "folder": "atlas"
+  },
+  {
+    "id": "M04-C",
+    "group": "Integración",
+    "title": "Área con signo",
+    "folder": "atlas"
+  },
+  {
+    "id": "M05-B",
+    "group": "Cálculo multivariable",
+    "title": "Derivada direccional",
+    "folder": "atlas"
+  },
+  {
+    "id": "M05-C",
+    "group": "Cálculo multivariable",
+    "title": "Multiplicadores de Lagrange",
+    "folder": "atlas"
+  },
+  {
+    "id": "M06-A",
+    "group": "Álgebra lineal",
+    "title": "Núcleo e imagen",
+    "folder": "atlas"
+  },
+  {
+    "id": "M09-A",
+    "group": "Geometría euclídea",
+    "title": "Ortocentro",
+    "folder": "atlas"
+  },
+  {
+    "id": "M09-B",
+    "group": "Geometría euclídea",
+    "title": "Incentro",
+    "folder": "atlas"
+  },
+  {
+    "id": "M14-A",
+    "group": "Probabilidad",
+    "title": "Probabilidad condicional",
+    "folder": "atlas"
+  },
+  {
+    "id": "M14-C",
+    "group": "Probabilidad",
+    "title": "Falta de memoria",
+    "folder": "atlas"
+  },
+  {
+    "id": "M16-C",
+    "group": "Inferencia y regresión",
+    "title": "Errores de decisión",
+    "folder": "atlas"
+  },
+  {
+    "id": "M18-B",
+    "group": "Análisis numérico",
+    "title": "Newton",
+    "folder": "atlas"
+  },
+  {
+    "id": "M19-A",
+    "group": "Optimización",
+    "title": "Descenso de gradiente",
+    "folder": "atlas"
+  },
+  {
+    "id": "F01-B",
+    "group": "Cinemática",
+    "title": "Movimiento circular",
+    "folder": "atlas"
+  },
+  {
+    "id": "F02-B",
+    "group": "Estática",
+    "title": "Cable en V",
+    "folder": "atlas"
+  },
+  {
+    "id": "F02-C",
+    "group": "Estática",
+    "title": "Vuelco",
+    "folder": "atlas"
+  },
+  {
+    "id": "F03-A",
+    "group": "Dinámica",
+    "title": "Rozamiento estático",
+    "folder": "atlas"
+  },
+  {
+    "id": "F03-C",
+    "group": "Dinámica",
+    "title": "Curva peraltada",
+    "folder": "atlas"
+  },
+  {
+    "id": "F04-C",
+    "group": "Colisiones",
+    "title": "Billar",
+    "folder": "atlas"
+  },
+  {
+    "id": "F07-B",
+    "group": "Oscilaciones",
+    "title": "Resonancia",
+    "folder": "atlas"
+  },
+  {
+    "id": "F10-B",
+    "group": "Electrostática",
+    "title": "Dipolo",
+    "folder": "atlas"
+  },
+  {
+    "id": "F10-C",
+    "group": "Electrostática",
+    "title": "Equipotenciales",
+    "folder": "atlas"
+  },
+  {
+    "id": "F12-A",
+    "group": "Fluidos",
+    "title": "Arquímedes",
+    "folder": "atlas"
+  },
+  {
+    "id": "F12-B",
+    "group": "Fluidos",
+    "title": "Continuidad",
+    "folder": "atlas"
+  },
+  {
+    "id": "F12-C",
+    "group": "Fluidos",
+    "title": "Vasos comunicantes",
+    "folder": "atlas"
+  },
+  {
+    "id": "F13-A",
+    "group": "Termodinámica",
+    "title": "Trabajo de un gas",
+    "folder": "atlas"
+  },
+  {
+    "id": "F14-A",
+    "group": "Física moderna",
+    "title": "Pozo infinito",
+    "folder": "atlas"
+  },
+  {
+    "id": "F14-B",
+    "group": "Física moderna",
+    "title": "Paquete de ondas",
+    "folder": "atlas"
+  },
+  {
+    "id": "F14-C",
+    "group": "Física moderna",
+    "title": "Reloj de luz",
+    "folder": "atlas"
   }
 ]

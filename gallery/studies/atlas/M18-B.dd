@@ -1,0 +1,11 @@
+u=drag(.59,.5,2.5)
+F=plot(.35*(x^2-2),.25,2.55)
+H=plot(0,0,2.8)
+P=dot(u,0)
+A=at(F,u)
+Q=dot((u+2/u)/2,0)
+B=at(F,(u+2/u)/2)
+R=dot((u+2/u)/4+2/(u+2/u),0)
+show(H.ink,F.ink,segment(P,A).auxiliary,segment(A,Q).construction,segment(Q,B).auxiliary,segment(B,R).focus,
+ P.focus,A.ink,Q.construction,B.ink,R.focus,tag(P,x_0,-.13,-.15).focus,tag(Q,x_1,.14,.18).construction,tag(R,x_2,0,-.15).focus)
+handle(P)

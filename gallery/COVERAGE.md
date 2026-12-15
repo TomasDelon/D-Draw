@@ -1,6 +1,6 @@
 # Plan de la galería científica
 
-El atlas incluye 107 dibujos. Hay 50 propuestas con fuente asociada de las 192 de [IDEAS](IDEAS.md). Quedan 142 sin asociación. Los otros 57 dibujos tienen objetivos propios o cubren solo parte de una propuesta. Una fuente asociada identifica una implementación, sin implicar aprobación del usuario.
+El atlas incluye 139 dibujos. Hay 82 propuestas con fuente asociada de las 192 de [IDEAS](IDEAS.md). Quedan 110 sin asociación. Los otros 57 dibujos tienen objetivos propios o cubren solo parte de una propuesta. Una fuente asociada identifica una implementación, sin implicar aprobación del usuario.
 
 ## Orden de trabajo
 
@@ -15,35 +15,35 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 
 - M01-A · [Fuente](studies/review/M01-A.dd) · **Teorema del sándwich.** Acercar el punto al origen entre dos parábolas que aprietan una oscilación.
 - M01-B · [Fuente](studies/review/M01-B.dd) · **Límites laterales.** Aproximar dos puntos a un salto y seguir sus alturas distintas.
-- M01-C · Pendiente · **Discontinuidad evitable.** Mover el valor aislado hasta cerrar el hueco de la curva.
+- M01-C · [Fuente](studies/atlas/M01-C.dd) · **Discontinuidad evitable.** Mover el valor aislado hasta cerrar el hueco de la curva.
 
 ## M02 · Sucesiones y series
 
 - M02-A · Pendiente · **Serie geométrica.** Dividir sucesivamente el resto de un cuadrado y ver qué área queda.
-- M02-B · Pendiente · **Cauchy.** Avanzar el índice inicial y encerrar toda la cola de una sucesión alternante en su intervalo mínimo.
+- M02-B · [Fuente](studies/atlas/M02-B.dd) · **Cauchy.** Avanzar el índice inicial y encerrar toda la cola de una sucesión alternante en su intervalo mínimo.
 - M02-C · Pendiente · **Serie alternada.** Saltar a ambos lados de la suma sobre una recta con pasos decrecientes.
 
 ## M03 · Cálculo diferencial
 
 - M03-A · [Fuente](studies/review/M03-A.dd) · **Rolle.** Mover una cuerda horizontal sobre una parábola y marcar la tangente paralela entre los extremos.
 - M03-B · [Fuente](studies/review/M03-B.dd) · **Valor medio.** Desplazar un extremo de una secante sobre una exponencial y seguir la tangente paralela.
-- M03-C · Pendiente · **Taylor local.** Mover el centro y sombrear el error entre el seno y su aproximación cuadrática.
+- M03-C · [Fuente](studies/atlas/M03-C.dd) · **Taylor local.** Mover el centro y sombrear el error entre el seno y su aproximación cuadrática.
 
 ## M04 · Integración
 
-- M04-A · Pendiente · **Teorema fundamental.** Arrastrar el límite superior y vincular la altura de la función con la pendiente del área acumulada.
-- M04-B · Pendiente · **Sumas de Darboux.** Bisecar intervalos y ver encogerse la diferencia entre las dos escaleras.
-- M04-C · Pendiente · **Área con signo.** Recorrer una curva que cruza el eje y ver cómo se compensan dos regiones.
+- M04-A · [Fuente](studies/atlas/M04-A.dd) · **Teorema fundamental.** Arrastrar el límite superior y vincular la altura de la función con la pendiente del área acumulada.
+- M04-B · [Fuente](studies/atlas/M04-B.dd) · **Sumas de Darboux.** Bisecar intervalos y ver encogerse la diferencia entre las dos escaleras.
+- M04-C · [Fuente](studies/atlas/M04-C.dd) · **Área con signo.** Recorrer una curva que cruza el eje y ver cómo se compensan dos regiones.
 
 ## M05 · Cálculo multivariable
 
 - M05-A · [Fuente](studies/review/M05-A.dd) · **Gradiente.** Recorrer una elipse de nivel y ver la normal perpendicular a la tangente.
-- M05-B · Pendiente · **Derivada direccional.** Girar una dirección en el plano y seguir la pendiente del corte vertical.
-- M05-C · Pendiente · **Multiplicadores de Lagrange.** Expandir un nivel circular hasta tocar una restricción elíptica desplazada.
+- M05-B · [Fuente](studies/atlas/M05-B.dd) · **Derivada direccional.** Girar una dirección en el plano y seguir la pendiente del corte vertical.
+- M05-C · [Fuente](studies/atlas/M05-C.dd) · **Multiplicadores de Lagrange.** Expandir un nivel circular hasta tocar una restricción elíptica desplazada.
 
 ## M06 · Álgebra lineal
 
-- M06-A · Pendiente · **Núcleo e imagen.** Aplastar un cuadrado hasta un segmento y seguir dos puntos que terminan juntos.
+- M06-A · [Fuente](studies/atlas/M06-A.dd) · **Núcleo e imagen.** Aplastar un cuadrado hasta un segmento y seguir dos puntos que terminan juntos.
 - M06-B · [Fuente](studies/review/M06-B.dd) · **Vectores propios.** Girar un radio y descubrir cuándo su imagen queda sobre la misma recta.
 - M06-C · [Fuente](studies/atlas/M06-C.dd) · **Gram–Schmidt.** Mover el segundo vector y separar su proyección del residuo ortogonal.
 
@@ -61,8 +61,8 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 
 ## M09 · Geometría euclídea
 
-- M09-A · Pendiente · **Ortocentro.** Arrastrar un vértice y ver las alturas prolongarse al volverse obtuso el triángulo.
-- M09-B · Pendiente · **Incentro.** Mover un lado y seguir los tres radios perpendiculares de la circunferencia inscrita.
+- M09-A · [Fuente](studies/atlas/M09-A.dd) · **Ortocentro.** Arrastrar un vértice y ver las alturas prolongarse al volverse obtuso el triángulo.
+- M09-B · [Fuente](studies/atlas/M09-B.dd) · **Incentro.** Mover un lado y seguir los tres radios perpendiculares de la circunferencia inscrita.
 - M09-C · Pendiente · **Potencia de un punto.** Girar dos secantes desde un punto exterior y comparar los productos como áreas.
 
 ## M10 · Cónicas
@@ -91,9 +91,9 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 
 ## M14 · Probabilidad
 
-- M14-A · Pendiente · **Probabilidad condicional.** Redimensionar una región y comparar la intersección con el área que queda como universo.
+- M14-A · [Fuente](studies/atlas/M14-A.dd) · **Probabilidad condicional.** Redimensionar una región y comparar la intersección con el área que queda como universo.
 - M14-B · Pendiente · **Suma de dados.** Deslizar una diagonal sobre las 36 parejas y contar las que producen cada suma.
-- M14-C · Pendiente · **Falta de memoria.** Desplazar el origen de una cola exponencial y superponer su versión renormalizada.
+- M14-C · [Fuente](studies/atlas/M14-C.dd) · **Falta de memoria.** Desplazar el origen de una cola exponencial y superponer su versión renormalizada.
 
 ## M15 · Estadística descriptiva
 
@@ -105,7 +105,7 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 
 - M16-A · Pendiente · **Mínimos cuadrados.** Girar una recta por el centroide y comparar los cuadrados de los residuos verticales.
 - M16-B · Pendiente · **Intervalos de confianza.** Recorrer muestras prefijadas y destacar qué intervalos cubren la media conocida.
-- M16-C · Pendiente · **Errores de decisión.** Mover un umbral entre dos densidades y seguir las dos colas de error.
+- M16-C · [Fuente](studies/atlas/M16-C.dd) · **Errores de decisión.** Mover un umbral entre dos densidades y seguir las dos colas de error.
 
 ## M17 · Ecuaciones diferenciales
 
@@ -116,12 +116,12 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 ## M18 · Análisis numérico
 
 - M18-A · Pendiente · **Bisección.** Elegir un paso y conservar la mitad con cambio de signo.
-- M18-B · Pendiente · **Newton.** Mover la semilla y seguir las intersecciones sucesivas de las tangentes con el eje.
+- M18-B · [Fuente](studies/atlas/M18-B.dd) · **Newton.** Mover la semilla y seguir las intersecciones sucesivas de las tangentes con el eje.
 - M18-C · Pendiente · **Euler.** Variar el tamaño de paso y comparar una poligonal con la solución exacta.
 
 ## M19 · Optimización
 
-- M19-A · Pendiente · **Descenso de gradiente.** Cambiar el paso en un valle elíptico y ver aparecer el zigzag.
+- M19-A · [Fuente](studies/atlas/M19-A.dd) · **Descenso de gradiente.** Cambiar el paso en un valle elíptico y ver aparecer el zigzag.
 - M19-B · Pendiente · **Programación lineal.** Girar la normal de coste y desplazar la recta de apoyo hasta el último contacto.
 - M19-C · [Fuente](studies/review/M19-C.dd) · **Convexidad.** Recorrer una cuerda y comparar su altura con la de la gráfica en la misma abscisa.
 
@@ -134,26 +134,26 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 ## F01 · Cinemática
 
 - F01-A · Pendiente · **Velocidad relativa.** Cambiar el marco de referencia entre el muelle y una barca que cruza un río con corriente.
-- F01-B · Pendiente · **Movimiento circular.** Aproximar dos instantes y ver la diferencia de velocidades apuntar hacia el centro en el límite.
+- F01-B · [Fuente](studies/atlas/F01-B.dd) · **Movimiento circular.** Aproximar dos instantes y ver la diferencia de velocidades apuntar hacia el centro en el límite.
 - F01-C · Pendiente · **Persecución.** Cambiar la velocidad de un móvil que apunta en todo momento a otro con trayectoria recta.
 
 ## F02 · Estática
 
 - F02-A · Pendiente · **Balanza.** Desplazar una pesa y localizar el apoyo que anula el momento total.
-- F02-B · Pendiente · **Cable en V.** Bajar el nudo y seguir las dos tensiones aplicadas en él bajo una carga fija.
-- F02-C · Pendiente · **Vuelco.** Inclinar la base y observar cuándo la vertical del centro de masa sale del apoyo.
+- F02-B · [Fuente](studies/atlas/F02-B.dd) · **Cable en V.** Bajar el nudo y seguir las dos tensiones aplicadas en él bajo una carga fija.
+- F02-C · [Fuente](studies/atlas/F02-C.dd) · **Vuelco.** Inclinar la base y observar cuándo la vertical del centro de masa sale del apoyo.
 
 ## F03 · Dinámica
 
-- F03-A · Pendiente · **Rozamiento estático.** Aumentar una tracción horizontal y ver crecer la fricción opuesta hasta el umbral.
+- F03-A · [Fuente](studies/atlas/F03-A.dd) · **Rozamiento estático.** Aumentar una tracción horizontal y ver crecer la fricción opuesta hasta el umbral.
 - F03-B · Pendiente · **Máquina de Atwood.** Igualar dos masas y después invertir la aceleración al cambiar cuál pesa más.
-- F03-C · Pendiente · **Curva peraltada.** Inclinar la pista y descomponer la normal en vertical y radial para la velocidad sin fricción.
+- F03-C · [Fuente](studies/atlas/F03-C.dd) · **Curva peraltada.** Inclinar la pista y descomponer la normal en vertical y radial para la velocidad sin fricción.
 
 ## F04 · Colisiones
 
 - F04-A · Pendiente · **Choque elástico.** Hacer que dos masas iguales intercambien velocidades en un carril.
 - F04-B · Pendiente · **Choque inelástico.** Variar una masa y seguir el centro de masa antes y después de la unión.
-- F04-C · Pendiente · **Billar.** Mover el punto de impacto entre discos iguales y separar las velocidades normal y tangencial.
+- F04-C · [Fuente](studies/atlas/F04-C.dd) · **Billar.** Mover el punto de impacto entre discos iguales y separar las velocidades normal y tangencial.
 
 ## F05 · Rotación
 
@@ -170,7 +170,7 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 ## F07 · Oscilaciones
 
 - F07-A · [Fuente](studies/atlas/F07-A.dd) · **Amortiguamiento.** Aumentar la disipación hasta que la masa vuelva al equilibrio sin cruzarlo.
-- F07-B · Pendiente · **Resonancia.** Variar la frecuencia de excitación y seguir amplitud y desfase en régimen estacionario.
+- F07-B · [Fuente](studies/atlas/F07-B.dd) · **Resonancia.** Variar la frecuencia de excitación y seguir amplitud y desfase en régimen estacionario.
 - F07-C · Pendiente · **Doble péndulo.** Comparar dos lanzamientos con ángulos iniciales próximos durante un tiempo limitado.
 
 ## F08 · Ondas y acústica
@@ -188,8 +188,8 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 ## F10 · Electrostática
 
 - F10-A · [Fuente](studies/review/F10-A.dd) · **Campo de dos cargas.** Mover una sonda y sumar en ella los dos campos parciales.
-- F10-B · Pendiente · **Dipolo.** Girar dos cargas opuestas en un campo uniforme y observar el par de fuerzas.
-- F10-C · Pendiente · **Equipotenciales.** Recorrer una curva de potencial constante y seguir la perpendicular local del campo.
+- F10-B · [Fuente](studies/atlas/F10-B.dd) · **Dipolo.** Girar dos cargas opuestas en un campo uniforme y observar el par de fuerzas.
+- F10-C · [Fuente](studies/atlas/F10-C.dd) · **Equipotenciales.** Recorrer una curva de potencial constante y seguir la perpendicular local del campo.
 
 ## F11 · Magnetismo e inducción
 
@@ -199,21 +199,21 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 
 ## F12 · Fluidos
 
-- F12-A · Pendiente · **Arquímedes.** Cambiar la densidad de un bloque flotante y observar la fracción sumergida.
-- F12-B · Pendiente · **Continuidad.** Estrechar un conducto y seguir qué distancia recorren dos partículas en el mismo tiempo.
-- F12-C · Pendiente · **Vasos comunicantes.** Variar la densidad de un líquido y comparar las alturas a igual presión en la interfaz.
+- F12-A · [Fuente](studies/atlas/F12-A.dd) · **Arquímedes.** Cambiar la densidad de un bloque flotante y observar la fracción sumergida.
+- F12-B · [Fuente](studies/atlas/F12-B.dd) · **Continuidad.** Estrechar un conducto y seguir qué distancia recorren dos partículas en el mismo tiempo.
+- F12-C · [Fuente](studies/atlas/F12-C.dd) · **Vasos comunicantes.** Variar la densidad de un líquido y comparar las alturas a igual presión en la interfaz.
 
 ## F13 · Termodinámica
 
-- F13-A · Pendiente · **Trabajo de un gas.** Mover un pistón en una expansión isobárica y barrer el área correspondiente en el plano presión-volumen.
+- F13-A · [Fuente](studies/atlas/F13-A.dd) · **Trabajo de un gas.** Mover un pistón en una expansión isobárica y barrer el área correspondiente en el plano presión-volumen.
 - F13-B · Pendiente · **Ciclo térmico.** Recorrer un lazo rectangular e invertir la orientación para cambiar el signo del trabajo.
 - F13-C · [Fuente](studies/atlas/F13-C.dd) · **Difusión térmica.** Avanzar el tiempo y ver cómo se suaviza un perfil inicial en una barra aislada.
 
 ## F14 · Física moderna
 
-- F14-A · Pendiente · **Pozo infinito.** Pasar entre los primeros modos y comparar nodos de la amplitud con ceros de la densidad.
-- F14-B · Pendiente · **Paquete de ondas.** Estrechar una gaussiana y observar el ensanchamiento de su espectro.
-- F14-C · Pendiente · **Reloj de luz.** Variar la velocidad transversal y comparar el trayecto del pulso en dos marcos.
+- F14-A · [Fuente](studies/atlas/F14-A.dd) · **Pozo infinito.** Pasar entre los primeros modos y comparar nodos de la amplitud con ceros de la densidad.
+- F14-B · [Fuente](studies/atlas/F14-B.dd) · **Paquete de ondas.** Estrechar una gaussiana y observar el ensanchamiento de su espectro.
+- F14-C · [Fuente](studies/atlas/F14-C.dd) · **Reloj de luz.** Variar la velocidad transversal y comparar el trayecto del pulso en dos marcos.
 
 ## I01 · Estructuras
 

@@ -1,0 +1,15 @@
+u=drag(.64,.4,1.6)
+F=plot(1.32+exp(-.5*(x/u)^2),-4,4)
+G=plot(-1.22+exp(-.5*(x*u)^2),-4,4)
+H=plot(1.32,-4,4)
+J=plot(-1.22,-4,4)
+P=at(F,u)
+Q=at(G,1/u)
+X=dot(4,1.32)
+Y=dot(4,-1.22)
+U=dot(0,1.32+exp(-.5))
+V=dot(0,-1.22+exp(-.5))
+show(H.auxiliary,J.auxiliary,F.ink,G.construction,span(U,P).focus,span(V,Q).construction,P.focus,
+ tag(X,x,.2,0).ink,tag(Y,k,.2,0).ink,
+ tag(U,sigma_x,u/2,-.25).focus,tag(V,sigma_k,.5/u,-.25).construction)
+handle(P)

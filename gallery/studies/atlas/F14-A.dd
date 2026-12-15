@@ -1,0 +1,12 @@
+model()
+n=steps(3,1,6)
+F=trajectory(t,sin(n*pi*t/6)+1.4,0,6,240)
+G=trajectory(t,sin(n*pi*t/6)^2-1.6,0,6,240)
+A=plot(1.4,0,6)
+B=plot(-1.6,0,6)
+X=dot(0,1.4)
+Y=dot(0,-1.6)
+P=dot(3/n,2.4)
+show(A.auxiliary,B.auxiliary,F.ink,G.construction,P.focus,
+ tag(X,psi,-.28,0).ink,tag(Y,rho,-.28,0).construction,tag(P,N,0,.27).focus)
+handle(P)

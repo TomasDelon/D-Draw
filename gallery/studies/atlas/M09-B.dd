@@ -1,0 +1,14 @@
+u=drag(3,1,5)
+A=dot(0,0)
+B=dot(4,0)
+C=dot(0,u)
+I=dot((4+u-sqrt(16+u^2))/2,(4+u-sqrt(16+u^2))/2)
+D=solvePoint(I,on(A,B))
+E=solvePoint(I,on(B,C))
+F=solvePoint(I,on(C,A))
+show(segment(A,B).ink,segment(B,C).ink,segment(C,A).ink,
+ circle(I,(4+u-sqrt(16+u^2))/2).construction,
+ segment(I,D).auxiliary,segment(I,E).auxiliary,segment(I,F).auxiliary,
+ D.ink,E.ink,F.ink,I.construction,C.focus,
+ tag(A,A,-.18,-.18).ink,tag(B,B,.22,0).ink,tag(C,C,-.18,.16).focus,tag(I,I,.21,-.19).construction)
+handle(C)

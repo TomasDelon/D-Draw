@@ -1,0 +1,12 @@
+u=drag(.85,0,2*pi)
+O=dot(0,0)
+P=polarAt(O,1.5,u)
+E=polarAt(P,.95,u)
+A=polarAt(P,.7,u+pi/2)
+B=polarAt(P,.7,u-pi/2)
+show(circle(O,.85).auxiliary,circle(O,1.5).construction,circle(O,2.12).auxiliary,
+ segment(A,B).ink,vector(P,E).focus,O.ink,P.focus,
+ tag(E,vec_E,.28*cos(u),.28*sin(u)).focus,tag(A,T,.21*cos(u+pi/2),.21*sin(u+pi/2)).ink,
+ tag(P,V,-.19*cos(u),-.19*sin(u)).construction)
+label(O,+)
+handle(P)

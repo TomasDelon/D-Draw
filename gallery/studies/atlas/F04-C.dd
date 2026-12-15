@@ -1,0 +1,10 @@
+u=drag(.68,.08,1.48)
+A=dot(0,0)
+B=polarAt(A,1.1,u)
+L=dot(-1.8,0)
+P=shiftBy(A,1.8*sin(u)^2,-1.8*sin(u)*cos(u))
+Q=polarAt(B,1.8*cos(u),u)
+show(circle(L,.55).auxiliary,L.ink,circle(A,.55).ink,circle(B,.55).construction,segment(A,B).auxiliary,
+ vector(L,A).ink,vector(A,P).focus,vector(B,Q).construction,B.focus,
+ tag(L,vec_v,.55,.24).ink,tag(P,vec_v_1,.12,-.22).focus,tag(Q,vec_v_2,.22,.18).construction)
+handle(B)

@@ -1,0 +1,12 @@
+u=drag(1,.1,2)
+F=plot(2*exp(-x),0,5)
+S=area(F,u,5)
+P=at(F,u)
+X=dot(u,0)
+Q=dot(u,2)
+H=plot(0,0,5)
+G=trajectory(u+t,2*exp(-t),0,5-u,140)
+swatch(tail,teal,2,.26,solid)
+show(S.tail,H.ink,F.ink,G.construction,segment(X,Q).auxiliary,P.focus,
+ tag(X,s,0,-.17).ink,tag(Q,S_s,.23,.08).construction,tag(P,S,-.38,-.13).focus)
+handle(P)

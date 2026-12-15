@@ -1,0 +1,23 @@
+u=drag(.65,.52,1)
+L=dot(-1,.9/u)
+R=dot(1,.9)
+W=dot(0,-.4)
+A=dot(-1,0)
+B=dot(1,0)
+P=dot(-1,1.8/u)
+Q=dot(1,1.8)
+S=dot(-1.5,3.8)
+T=dot(-1.5,-.8)
+X=dot(1.5,-.8)
+Y=dot(1.5,3.8)
+U=dot(-.5,3.8)
+V=dot(-.5,0)
+M=dot(.5,0)
+N=dot(.5,3.8)
+swatch(first,gold,1,.21,solid)
+swatch(second,blue,1,.19,solid)
+show(block(L,1,1.8/u).first,block(R,1,1.8).second,block(W,3,.8).second,
+ segment(S,T).ink,segment(T,X).ink,segment(X,Y).ink,segment(U,V).ink,segment(V,M).ink,segment(M,N).ink,
+ segment(A,B).auxiliary,P.focus,Q.construction,tag(L,rho_1,0,0).first,tag(R,rho_2,0,0).second,
+ tag(A,A,0,-.23).ink,tag(B,B,0,-.23).ink)
+handle(P)

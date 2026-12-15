@@ -1,0 +1,16 @@
+u=drag(.66,.27,.92)
+L=dot(-2,0)
+R=dot(2,0)
+W=dot(0,-1.15)
+M=dot(0,.8-1.6*u)
+B=dot(0,-.8*u)
+T=shiftBy(B,0,1.6*u)
+P=shiftBy(M,0,-1.6*u)
+swatch(water,blue,1,.15,solid)
+swatch(body,ink,2,.08,solid)
+swatch(lift,teal,3,0,solid)
+show(block(W,4,2.3).water,segment(L,R).construction,block(M,1.55,1.6).body,
+ vector(M,P).ink,vector(B,T).lift,M.focus,B.lift,
+ tag(M,G,.16,.03).ink,tag(B,B,-.18,0).lift,
+ tag(T,vec_F_A,-.31,.29).lift,tag(P,mvec_g,.31,-.1).ink)
+handle(M)

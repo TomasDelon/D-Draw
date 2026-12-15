@@ -1,0 +1,11 @@
+u=drag(.29,.035,.32)
+F=descent(x^2+3*y^2,2,1.2,u,16)
+A=dot(2,1.2)
+P=dot(2-4*u,1.2-7.2*u)
+O=dot(0,0)
+H=trajectory(sqrt(8.32)*cos(t),sqrt(8.32)*sin(t)/sqrt(3),0,2*pi,180)
+K=trajectory(1.6*cos(t),1.6*sin(t)/sqrt(3),0,2*pi,180)
+L=trajectory(.65*cos(t),.65*sin(t)/sqrt(3),0,2*pi,180)
+show(H.auxiliary,K.auxiliary,L.auxiliary,F.construction,A.ink,O.ink,P.focus,
+ tag(A,x_0,.24,.14).ink,tag(P,x_1,.24,0).focus,tag(O,O,-.2,-.13).ink)
+handle(P)

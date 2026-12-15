@@ -1,0 +1,11 @@
+u=drag(.6,0,.85)
+O=dot(0,0)
+P=dot(2*u/sqrt(1-u^2),2)
+Q=dot(4*u/sqrt(1-u^2),0)
+A=dot(-1.6,0)
+B=dot(-1.6,2)
+H=plot(0,-.45,7)
+L=plot(2,-.45,7)
+show(H.auxiliary,L.auxiliary,directed(A,B,.52).ink,directed(O,P,.52).construction,directed(P,Q,.52).construction,
+ O.ink,Q.ink,P.focus,tag(A,A,0,-.24).ink,tag(B,B,0,.24).ink,tag(O,O,0,-.24).ink,tag(P,P,0,.24).focus,tag(Q,Q,0,-.24).ink)
+handle(P)

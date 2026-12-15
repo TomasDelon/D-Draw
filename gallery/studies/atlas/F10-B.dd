@@ -1,0 +1,13 @@
+u=drag(.68,0,2*pi)
+O=dot(0,0)
+A=polarAt(O,1,u)
+B=polarAt(O,1,u+pi)
+L=shiftBy(B,-.92,0)
+R=shiftBy(A,.92,0)
+G=dot(-1.8,-1.45)
+show(segment(A,B).ink,push(G,1.2,0).ink,vector(A,R).focus,vector(B,L).construction,
+ A.focus,B.construction,tag(G,vec_E,1.46,0).ink,
+ tag(R,vec_F_1,0,.25).focus,tag(L,vec_F_2,0,-.25).construction)
+label(A,+)
+label(B,-)
+handle(A)

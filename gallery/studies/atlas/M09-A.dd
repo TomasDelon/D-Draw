@@ -1,0 +1,14 @@
+u=drag(.65,-2.8,2.8)
+A=dot(-2,0)
+B=dot(2,0)
+C=dot(u,2.65)
+D=dot(u,0)
+E=solvePoint(A,on(B,C))
+F=solvePoint(B,on(A,C))
+H=dot(u,(4-u^2)/2.65)
+show(segment(A,D).auxiliary,segment(B,F).auxiliary,segment(A,E).auxiliary,segment(C,D).auxiliary,
+ segment(A,H).auxiliary,segment(B,H).auxiliary,segment(C,H).auxiliary,segment(C,E).auxiliary,
+ segment(C,F).auxiliary,segment(A,B).ink,segment(B,C).ink,segment(C,A).ink,
+ A.ink,B.ink,C.focus,H.construction,tag(A,A,-.18,-.21).ink,tag(B,B,.18,-.21).ink,
+ tag(C,C,0,.24).focus,tag(H,H,.23,.13).construction)
+handle(C)

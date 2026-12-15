@@ -1,0 +1,12 @@
+u=drag(3.2,1.1,4.9)
+O=dot(2.5,1.5)
+A=dot(u/2,1.5)
+B=dot(3,2)
+J=dot((1+u)/2,2)
+P=dot(u,1.5)
+swatch(given,blue,1.6,.12,solid)
+swatch(event,gold,1.6,.08,solid)
+swatch(common,teal,2,.48,solid)
+show(block(O,5,3).ink,block(A,u,3).given,block(B,4,2).event,block(J,u-1,2).common,P.focus,
+ tag(A,A,0,-1).given,tag(B,B,1.7,.73).event,tag(J,AB,0,.22).ink)
+handle(P)

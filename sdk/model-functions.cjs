@@ -40,6 +40,35 @@ module.exports=function functions(op,a,{number,get}){
   return {flat:true,expression,domain,lines,gaps:analysis.gaps}
  }
  if(op==='plot'){count(3);return plot(a[0],number(a[1]),number(a[2]))}
+ if(op==='enclose'){
+  count(2)
+  const [f,g]=a.map(id=>get(id))
+  const valid=s=>s.flat&&s.expression&&!s.gaps.length&&s.lines.length===1
+  if(!valid(f)||!valid(g)||f.domain.some((v,i)=>v!==g.domain[i]))throw TypeError('Use continuous plots sampled on the same interval')
+  const top=f.lines[0],bottom=g.lines[0]
+  if(top.length!==bottom.length||top.some((p,i)=>p[0]!==bottom[i][0]))throw TypeError('Use a common sample grid')
+  // Reverse the second path. The default nonzero fill changes winding at each crossing.
+  return {flat:true,faces:[[...top,...bottom.slice().reverse()]]}
+ }
+ if(op==='staircase'){
+  count(3)
+  const f=get(a[0]),n=number(a[1]),side=a[2]
+  if(!f.expression||f.gaps.length||!Number.isInteger(n)||n<1||n>128||!['left','right'].includes(side))
+   throw TypeError('Use staircase(plot,1 to 128,left or right) on a continuous interval')
+  const [lo,hi]=f.domain,dx=(hi-lo)/n,curve=calculus(f.expression,f.domain,{samples:128})
+  const faces=[],lines=[]
+  let total=0
+  for(let i=0;i<n;i++){
+   const x=lo+i*dx,y=i+1===n?hi:lo+(i+1)*dx,h=curve.evaluate(side==='left'?x:y)
+   if(!Number.isFinite(h))throw RangeError('Undefined step height')
+   const rect=[[x,0,0],[x,h,0],[y,h,0],[y,0,0]]
+   faces.push(rect)
+   lines.push(rect)
+   total+=h*(y-x)
+  }
+  if(!Number.isFinite(total))throw RangeError('Rescale step heights')
+  return {flat:true,faces,lines,total}
+ }
  function seriesPlot(coefficients,center,domain){
   const decimal=x=>{
    if(Math.abs(x)>=1e15||!Number.isFinite(x)||x!==0&&Math.abs(x)<1e-60)throw RangeError('Rescale Taylor coefficients')

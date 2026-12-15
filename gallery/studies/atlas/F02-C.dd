@@ -1,0 +1,12 @@
+u=drag(.22,0,1.08)
+O=dot(0,0)
+P=polarAt(O,4.7,u)
+B=polarAt(O,1.46,u)
+C=polarAt(O,2.25,u)
+M=polarAt(C,1.15,u+pi/2)
+H=polarAt(O,2.25-1.15*tan(u),u)
+W=shiftBy(M,0,-2.07)
+swatch(body,ink,2,.1,solid)
+show(support(O,P,.16).ink,block(M,1.58,2.3,u).body,segment(M,H).auxiliary,vector(M,W).ink,
+ P.focus,M.ink,B.construction,H.focus,tag(M,G,.18,.18).ink,tag(H,H,.28,-.35).focus,tag(B,B,-.31,-.39).construction,tag(W,mvec_g,.33,0).ink)
+handle(P)

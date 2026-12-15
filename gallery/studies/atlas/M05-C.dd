@@ -1,0 +1,11 @@
+u=drag(.86,.14,1.5)
+O=dot(0,0)
+C=circle(O,u)
+E=trajectory(2.5+cos(t),1.6*sin(t),0,2*pi,180)
+P=dot(u,0)
+Q=dot(1.5,0)
+A=dot(1.5,-1)
+B=dot(1.5,1)
+show(E.ink,C.construction,segment(A,B).auxiliary,segment(O,P).construction,O.ink,Q.ink,P.focus,
+ tag(O,O,-.14,-.16).ink,tag(P,r,-.12,.17).focus,tag(Q,Q,.2,-.12).ink)
+handle(P)
