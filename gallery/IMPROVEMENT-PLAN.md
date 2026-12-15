@@ -18,10 +18,12 @@ for (const name of ['waypoint','steps','tag','screenTag']) {
 
 ## 1. Establish what each picture must communicate
 
-- [ ] For all 249 entries record a question, editable quantity, dependent observation, invariant, exceptional states, necessary symbols and source link. Keep this in review metadata outside the drawing. Reuse the brief in IDEAS.md where it fits.
-- [ ] Record separate results for source reproduction, mathematics, interaction, visual reading and user approval. Allow unknown, partial and inapplicable results. Only explicit user decisions establish approval for a particular version.
-- [ ] Preserve the spring, rolling disk, Gaussian product and interval studies as regression references. Capture at rest, near a degeneracy and after a gesture. Use the same input and camera to compare revisions.
+- [x] For all 249 entries record a question, editable quantity, dependent observation, invariant, exceptional states, necessary symbols and source link. Keep this in review metadata outside the drawing. Reuse the brief in IDEAS.md where it fits.
+- [x] Record separate results for source reproduction, mathematics, interaction, visual reading and user approval. Allow unknown, partial and inapplicable results. Only explicit user decisions establish approval for a particular version.
+- [x] Preserve the spring, rolling disk, Gaussian product and interval studies as regression references. Capture at rest, near a degeneracy and after a gesture. Use the same input and camera to compare revisions.
 - [ ] Measure cold compile time, generated SVG bytes, pointer-to-paint latency and frame intervals on the same recorded machine. Include the double pendulum, a dense mesh, a small planar diagram and a linked view. Repeat three times at unchanged resolution.
+The [source review index](REVIEW.md) joins each brief to a prediction, invariant and boundary. [Evidence](EVIDENCE.md) distinguishes automated observations from [version-specific decisions](reading-decisions.json). The [capture baseline](reference-captures.json) pins twelve PNGs to the inputs and gestures used. The recorded dispatch-to-frame timings are a proxy. Actual screen presentation latency remains unmeasured.
+
 
 ## 2. First four replacements
 
@@ -60,8 +62,8 @@ Avoid new compiler commands named after the four lessons. A general operation be
 
 ## 5. Release and authoring checks
 
-- [ ] Rebuild and recover every published source with [the existing publisher](publish.cjs). Run the [documented checks](README.md#source-atlas-and-review-batches) at each batch boundary. Add a standalone SVG comparison before relying on gallery typesetting.
+- [x] Rebuild and recover every published source with [the existing publisher](publish.cjs). Run the [documented checks](README.md#source-atlas-and-review-batches) at each batch boundary. Add a standalone SVG comparison before relying on gallery typesetting.
 - [ ] Exercise narrow, tablet and desktop views, both themes, keyboard and touch, zoom limits, background reset and drag after zoom. Test full motion and loop seams. Check fixed labels at rest separately from moving labels during gestures.
 - [ ] Review four at a time. Preserve image-only cards with the HTML code toggle. Require a reason for each slider, grid, annotation and extra panel. Use a double arrow for distance and place forces at their physical origins.
 - [ ] Update the project authoring skill with accepted and rejected examples and the rule behind each correction. Run Terra Low and Luna Low independently on the same unseen tasks and one local edit per task. Record first-pass success, correction count, mathematical results, gestures, visual review and source length separately.
-- [ ] Publish a local review build and a discrepancy list with source IDs, failing poses and measured timings. Keep any unverified capability visible in the report. Repeat the affected checks after edits.
+- [x] Publish a local review build and a discrepancy list with source IDs, failing poses and measured timings. Keep any unverified capability visible in the report. Repeat the affected checks after edits.

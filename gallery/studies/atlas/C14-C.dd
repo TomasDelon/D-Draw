@@ -1,18 +1,23 @@
 model()
 n=steps(1,0,2)
+send=calc(2)
+prior=calc(1+n)
+receive=calc(greatest(send,prior)+1)
+next=calc(receive+1)
 A=dot(0,1)
 B=dot(5,1)
 C=dot(0,-1)
 D=dot(5,-1)
-S=dot(1,1)
+S=dot(.68,1)
 P=dot(n+1,-1)
 T=dot(n+2,-1)
 U=dot(1,-1)
 V=dot(2,-1)
+J=pickPoint(n,C,U,U)
+K=pickPoint(n,C,C,V)
 swatch(clock,teal,1.5,.2,solid)
-show(vector(A,B).ink,vector(C,D).ink,vector(S,P).construction,T.clock,
- tag(S,2,0,.25).construction,tag(A,1,0,.25).ink,tag(C,1,0,-.25).ink,
- tag(U,2,0,-.25,n).ink,tag(V,3,0,-.25,n*(n-1)).ink,
- tag(P,3,0,-.25,2-n).focus,tag(P,4,0,-.25,n*(n-1)).focus,
- tag(T,4,0,.25,2-n).clock,tag(T,5,0,.25,n*(n-1)).clock,P.focus)
+show(vector(A,B).ink,vector(C,D).ink,vector(S,P).construction,T.clock,A.ink,C.ink,J.ink,K.ink,S.construction,
+ integerTag(S,send,0,.28).construction,tag(A,1,0,.28).ink,tag(C,1,0,-.28).ink,
+ tag(U,2,0,-.28,n).ink,tag(V,3,0,-.28,n*(n-1)).ink,
+ integerTag(P,receive,0,-.28).focus,integerTag(T,next,0,.28).clock,P.focus)
 handle(P)

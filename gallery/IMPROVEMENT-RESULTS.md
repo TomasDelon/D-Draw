@@ -196,3 +196,38 @@ The first run passed 247 of 249. C02-B derives its step from the data length, so
 The test checks selected mathematical consequences including a projected coordinate, torus radii, a slope, a cube diagonal, total internal reflection and automaton acceptance. The remaining cases verify the requested source or initial state and recovery. Byte differences do not measure visual quality. The published sources and SVGs remain unchanged. The SDK package check also runs inspection, patching and undo through the offline CLI.
 
 The final run passed all 249 across ten families. Of these, 248 produced different SVG bytes. Renaming C10 to C11 in the skeletal fused-rings study changed the source while preserving its drawing, as expected for a hidden identifier. The SDK default suite, 40 focused tests and all 249 publication evidence comparisons passed.
+
+## Data, concurrency and logical time
+
+The [four-source batch](publish.cjs) uses existing compiler operations. The two former schedule pictures had essentially the same geometry, and the relational join had no visible key values. All teaching marks belong to the D Draw sources. No card needs a prose caption or an external parameter control.
+
+| Source | Reading to test | Independent check |
+| --- | --- | --- |
+| [C11-B](studies/atlas/C11-B.dd) | Distinguish the row subscript from the numeric key. Change the lower-right key. | Four choices of left keys and two settings of the right key. Compare each endpoint and total multiplicity against a pairwise join, including no matches. |
+| [C11-C](studies/atlas/C11-C.dd) | Follow the downward time axis. A credit of four disappears if the debit of three uses a stale balance. | Sort the drawn events by time and replay the two local reads and writes for three initial balances. Starting at ten yields eleven or seven. |
+| [C14-B](studies/atlas/C14-B.dd) | Arrows leave shared storage for reads and return for writes. Move the lower increment past the first write. | Derive the ordering from the event coordinates. The final count increases by either one or two for each of three starting counts. |
+| [C14-C](studies/atlas/C14-C.dd) | Move the receive event along the lower lane. | At three arrival positions and three edited sender timestamps, check the later clock plus one and its successor. At the earliest arrival the send event now lies strictly to the left of the receiver. |
+
+The [schedule tests](test-schedules.cjs) check these cases. The drawings illustrate a fixed number of rows, workers and events. They do not model transaction isolation policies or provide a general concurrency simulator. Review the four without titles before inferring pedagogical success.
+
+## Review criteria and reproducible captures
+
+[Reading criteria](REVIEW.md#reading-criteria) cover all 249 sources. The index rejects a missing, repeated or orphaned criterion. A separate inventory supplies 34 reference studies whose editable quantities or local marks could not all be inferred from named tags and drivers. A boundary is a proposed test. Some boundaries require editing the source or checking an unsupported case. They are not 249 certificates of correctness.
+
+The [reference check](capture-references.cjs) reproduced twelve earlier PNGs byte for byte in Chromium 149.0.7827.0 on Linux arm64. The four poses at rest, four degenerate inputs and four drag results now have pinned source hashes, gesture deltas and PNG hashes. [The evidence table](EVIDENCE.md) separates source, mathematical checks, interaction, layout, reader comprehension and user approval. A source change or SVG change invalidates both human verdicts for that version. No decisions were inferred from the automated checks.
+
+## Boundary probes beyond the default pose
+
+The [spatial tests](test-spatial-boundaries.cjs) sample 65 phases of the cone, saddle and twisted surface studies and 69 torus positions including four seam probes. Cone sections are finite at heights ±2. The upper branch is truncated above k = 0.75 and the lower branch above k = 1.25. The measured maximum cone radial error was 0.00761 rounded up. The maximum saddle height residual was below 0.00511. These sections interpolate a mesh.
+
+The [applied tests](test-applied-boundaries.cjs) exposed an overhang of half a volume unit on the upper edge of F13-B in either direction. Moving the tail when the arrow reverses keeps both endpoints inside the cycle. Check signed work separately. The same suite checks tension and zero arrows, inelastic momentum and kinetic loss, bridge currents, and the sign of the induced current against changing overlap. F11-C uses a smoothed transition. Its tails need not vanish exactly outside the edges.
+
+## Standalone navigation and playback
+
+The [touch matrix](check-touch-matrix.cjs) covered 248 interactive SVGs in light and dark at widths 375, 768 and 1120. This gives 1,488 combinations in headless Chromium. In each configuration 202 drawings exposed 211 model handles. All 1,266 handle trials moved by touch after pinch, retained zoom, reset, moved by keyboard and reset again. Pinch left the handle positions unchanged. The other 46 interactive drawings were checked for keyboard zoom, reset and pinch only. This is touch emulation, with no physical device testing.
+
+Short fixed drags could not distinguish a stuck control from two widely spaced choices. That happened on I12-C, M20-C, C03-A, C11-B, C11-C, C14-A, C14-B and the second handle of I10-A. The test now pinches close to the control and can continue to the viewport edges before reporting a stationary control. The drawings did not require a change to their interaction code.
+
+The sole script-free animation passed the circular playback check in Chromium, Firefox and WebKit. Each engine covered the dark publication and two standalone themes at all three widths, for 27 configurations with 193 seeks over two cycles each. Seeking verifies sampled poses and loop agreement. It does not measure continuous playback latency.
+
+After the four schedule changes and the cycle fix, the [standalone comparison](check-standalone.cjs) matched 855 local marks across 206 SVGs against the gallery. The other 43 drawings are outside this glyph check. All 249 [local edits](check-local-edits.cjs) passed again, including recovery and undo. The fused-ring rename still preserved the artwork.

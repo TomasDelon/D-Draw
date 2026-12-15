@@ -134,7 +134,7 @@ for(const {id,folder} of entries){
     break
    }
    case 'C11-B': {
-    near(y("Q")+y("P"),1)
+    near(v.ac+v.ad+v.bc+v.bd,2+2*Number(v.c===v.d))
     break
    }
    case 'C11-C': {
@@ -177,8 +177,8 @@ for(const {id,folder} of entries){
     break
    }
    case 'C14-B': {
-    near(y("P"),(y("C")+y("D"))/2)
-    near(d("C","D"),2)
+    near(v.result,v.start+1+Number(x("P")>x("B")))
+    near(x("Q")-x("P"),2)
     break
    }
    case 'C14-C': {

@@ -1,0 +1,83 @@
+{
+  "browser": "149.0.7827.0",
+  "platform": "linux",
+  "arch": "arm64",
+  "viewport": {
+    "width": 720,
+    "height": 540
+  },
+  "captures": {
+    "spring-coincident": {
+      "source": "b82cdd6ccb8ed1868ed45567b6353b090c553ebc28dac19ee14bbe4b0690fbf7",
+      "gesture": null,
+      "png": "2eb608a7eb34ad959ae9af667f03afe199328cc296a2fde6daf35142a4b9e296"
+    },
+    "spring-rest": {
+      "source": "d52653bf28de5b6222beb274c79412a84206a6990040eb1cc02e04e2dcab21ac",
+      "gesture": null,
+      "png": "9955cae061893112702fecbd14b13c5babef724feea7d6884a59954045f34500"
+    },
+    "spring-drag": {
+      "source": "d52653bf28de5b6222beb274c79412a84206a6990040eb1cc02e04e2dcab21ac",
+      "gesture": [
+        -120,
+        0
+      ],
+      "png": "77ec0ed80f990185138b6653656116619e2c5626350517844d8dea213ec1d73d"
+    },
+    "rolling-coincident": {
+      "source": "518a3de032be2fda09df13e4c28d3d2217c72ed62a71cdf7d0e9c5a881c1a340",
+      "gesture": null,
+      "png": "3a79f8d853290f800995d373c3539a44b5585274dda7be20ad844e5aaa3f0c8e"
+    },
+    "rolling-rest": {
+      "source": "ad93722d0a2d79b923d6c04d6ef09c7463d03aa9307c8cd5e1358d336ae85c46",
+      "gesture": null,
+      "png": "08c814e49493777db234bc8e466ba43d2cd38e00efe29991923960d8a0792604"
+    },
+    "rolling-drag": {
+      "source": "ad93722d0a2d79b923d6c04d6ef09c7463d03aa9307c8cd5e1358d336ae85c46",
+      "gesture": [
+        85,
+        55
+      ],
+      "png": "582b5e0aed2d7767c879363011fc8d069a38630224992a34c55b0aa4d67fb06d"
+    },
+    "uniform-coincident": {
+      "source": "440b857ce5e87512c124a1e1c41adfbbc5a3ef3a5cbe451235190c3e5e3e802a",
+      "gesture": null,
+      "png": "89dd22c072c8c7c44b0278e9e2fd139396f7c2dd6329a73d294c4c2dc66559b4"
+    },
+    "uniform-rest": {
+      "source": "5d97a506620fef54ba14c9ac07ceb7ac59cb67bc6a744edbbfd70171ce79fa8d",
+      "gesture": null,
+      "png": "958a0c4350a34a7124258f90f118f59636c65789a72ba778ceb033e4059a72ee"
+    },
+    "uniform-drag": {
+      "source": "5d97a506620fef54ba14c9ac07ceb7ac59cb67bc6a744edbbfd70171ce79fa8d",
+      "gesture": [
+        -95,
+        0
+      ],
+      "png": "e2c42c15ab7e1633bd890779b05c63114e27c1c7d961eb1b23f6adfb4ce8b513"
+    },
+    "product-coincident": {
+      "source": "73110d5d8f07d69bdf752b002f9008d25dfb25e8eae6ee492a79f8e1176e05d6",
+      "gesture": null,
+      "png": "c301780e44e87a2ea1c8f7f2891ff7286687c3bffec1a10e050c87bfdf2fb62e"
+    },
+    "product-rest": {
+      "source": "959cf9fb88c50c83bef702580092ef837f173f54ab9b18658ddae2f9bd1ff450",
+      "gesture": null,
+      "png": "aebbc55b7b5072b38db59a9769ab475ae8937d21785050af4d471746fbb31be6"
+    },
+    "product-drag": {
+      "source": "959cf9fb88c50c83bef702580092ef837f173f54ab9b18658ddae2f9bd1ff450",
+      "gesture": [
+        -115,
+        0
+      ],
+      "png": "57ad2dc2b08302973a62becde3e20baf2a2b569a771b8b3cfbcb4abd7e55f794"
+    }
+  }
+}

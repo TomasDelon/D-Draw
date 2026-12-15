@@ -208,3 +208,16 @@ handle(H)
 - `pickPoint(k,A,B,C)` selects a zero-based point from the combined point lists. `meanPoint(K)` averages the points, useful when a supporting line meets a whole edge. A centroid need not belong to a nonconvex set.
 - `interval(A,B,.08,closed)` includes both endpoints. Use `fr` or `us` for open intervals. The endpoint treatment should agree with the actual comparison.
 - `symbolTag(P,k,0,.2,A,B,C)` selects a literal single letter or short integer by index. The palette has at most 32 entries. For a changing numeric value use `integerTag`.
+
+### Discrete events and shared values
+
+When two diagrams have the same silhouette, hide their titles and identify what would distinguish the mechanisms. If the answer depends on the title, expose the missing quantity using the existing drawing operations.
+
+- An equality join needs row identities and key values. Draw one connection for each pair of equal keys. Two matching rows on each side give four connections. Changing one key must remove exactly its incident matches.
+- For interleaved writes, derive each value from the most recent read of that worker. Put the read and write values at their events. Compare against a serial schedule with the same inputs. Drawing two parallel bars alone leaves the lost update invisible.
+- On a shared time axis, direct a read from storage to a worker and a write back to storage. Moving the read across another write must change the value it sees. Use separate time lanes when two operations overlap.
+- For logical clocks, advance past the greater of the send timestamp and the last local time at the receiver. The next local event follows the updated value. Derive the numbers with `greatest` and `integerTag` so editing the send time also updates the receiver. Do not equate spatial separation with elapsed physical time.
+
+Before extending a batch, check the opening position, every discrete alternative and an edited source. Pinch near the control before dragging. On a large viewport, a discrete change may require crossing half the span to the next position. A fixed pixel displacement is an unreliable test of a discrete control.
+
+For a reversible process, keep the tail and tip of each direction arrow on the same physical edge in both states. Check the signed quantity separately. Correct enclosed area did not catch a reversed arrow extending past a corner of the pressure–volume cycle.

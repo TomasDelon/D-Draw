@@ -1,10 +1,12 @@
 # Publication evidence
 
-Snapshot `3b45af6ac05f9cbefdc3c9bf856b51ca035acab4938ac8350af4bc1016e0f3cf`
+Snapshot `e0750c2f2702e13035215f19c251e1cde26f9b9ae1458c2c4a67535c3bda43cf`
 
 Rebuild with `node gallery/review-evidence.cjs --write` after publication. Run without the flag to check the snapshot. See the [reading tasks and controls](REVIEW.md). Each fingerprint is the first 12 hexadecimal digits of SHA-256. A changed SVG requires a new review.
 
-Source means the compiler matched the published source and SVG bytes. A linked math check covers selected invariants. Zoom covers wheel enlargement, both scale limits and background reset at two widths. Drag adds a first-handle move after enlargement with zoom preserved. Playback checks position and vector directions across two cycles. Layout checks SVG presence, selected local mark bounds and the code toggle at 375, 768 and 1120 pixels. Neither proves readability. Unknown means this run assigns no grade. A static export has no drag task. No user approval is inferred.
+Source means the compiler matched the published source and SVG bytes. A linked math check covers selected invariants. Zoom covers wheel enlargement, both scale limits and background reset at two widths. Drag adds a first-handle move after enlargement with zoom preserved. Standalone pinch and keyboard zoom cover both themes at three widths. For cards with model handles each handle also moves by touch and keyboard and resets. Playback checks position and vector directions across two cycles. Layout checks SVG presence, selected local mark bounds and the code toggle at 375, 768 and 1120 pixels. Neither proves readability. Unknown means this run assigns no grade. A static export has no drag task. No user approval is inferred.
+
+Browser checks repeated for F13-B. Other interactive rows matched snapshot `6732e89974e5e35397f253707281a8a12d10e3274ad6ccb20ed19aa6e1e76bc8` byte for byte. The host, shared assets and card order matched. Mathematical suites and the source comparison ran on the entire collection.
 
 | Drawing | Source SHA | SVG SHA | Reproduction | Mathematics | Interaction | Layout | Title-hidden reading | User approval |
 |---|---|---|---|---|---|---|---|---|
@@ -161,7 +163,7 @@ Source means the compiler matched the published source and SVG bytes. A linked m
 | [F11-A](studies/atlas/F11-A.dd) | 2082b7fde10d | e4f185382086 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [F11-B](studies/atlas/F11-B.dd) | 8353dd3a759f | 1607ef181156 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [F11-C](studies/atlas/F11-C.dd) | 39c2793089d8 | 50e856a5ac47 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [F13-B](studies/atlas/F13-B.dd) | e72175e50e46 | 71b37d0a19fc | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [F13-B](studies/atlas/F13-B.dd) | de28e9bdf404 | 0b7b094fa603 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [I01-B](studies/atlas/I01-B.dd) | 41714b2f498f | 0de9a6101db2 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [I02-A](studies/atlas/I02-A.dd) | 6f35d9a526f2 | b702bd3386a0 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [I02-B](studies/atlas/I02-B.dd) | 0f684a4d0286 | 396ef49f253a | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
@@ -243,8 +245,8 @@ Source means the compiler matched the published source and SVG bytes. A linked m
 | [C08-C](studies/atlas/C08-C.dd) | a18c5539c7ac | 5631a78a9aff | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C10-C](studies/atlas/C10-C.dd) | 0ea42813647d | 15c368ee20eb | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C11-A](studies/atlas/C11-A.dd) | d5fb4017a6ee | 9d5a03181f32 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [C11-B](studies/atlas/C11-B.dd) | a0aba50be99a | 1e36a271b96a | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [C11-C](studies/atlas/C11-C.dd) | ace10302a942 | 5e627278a1d6 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [C11-B](studies/atlas/C11-B.dd) | 8e65b2efa0a2 | 35246a1d3f6a | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [C11-C](studies/atlas/C11-C.dd) | 5fe4521988ba | 0ef03adad9ee | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C12-A](studies/atlas/C12-A.dd) | 25236e6a7573 | 83df58ad2810 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C12-B](studies/atlas/C12-B.dd) | c84fd6da74b7 | 3dccf01d1f6b | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C12-C](studies/atlas/C12-C.dd) | bd84c9d0a989 | 0529bf522383 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
@@ -252,8 +254,8 @@ Source means the compiler matched the published source and SVG bytes. A linked m
 | [C13-B](studies/atlas/C13-B.dd) | 6b4f6b37f2bf | 328a4e924820 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C13-C](studies/atlas/C13-C.dd) | 8952845c5c38 | 6f8bd264f815 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C14-A](studies/atlas/C14-A.dd) | 78f489e0a592 | c513fadac8d4 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [C14-B](studies/atlas/C14-B.dd) | c093137d6192 | 3049aebf4c6f | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [C14-C](studies/atlas/C14-C.dd) | 6f2f3c5866ac | a8442c41c451 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [C14-B](studies/atlas/C14-B.dd) | fc92aaffb679 | 69d2835223ab | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [C14-C](studies/atlas/C14-C.dd) | 31ff3c1ac86a | 26b72150c6e5 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C15-C](studies/atlas/C15-C.dd) | 42cd0e967af0 | 01984a32e512 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C16-A](studies/atlas/C16-A.dd) | 0f1c77d81ebf | 727e4203fb45 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C16-B](studies/atlas/C16-B.dd) | c7ed9c91bb93 | 42cb42aa593c | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |

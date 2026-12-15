@@ -115,7 +115,7 @@ for six seconds. Its test checks energy drift for both launches.
 
 ### Publication evidence and planar review
 
-Run these commands from the repository root with the browser test environment enabled. The full evidence refresh runs the mathematical suites, checks the published source and SVG bytes, then opens the atlas offline at three widths and checks navigation and animation at two widths. The quick check compares the publication fingerprints and source records with the saved report. It does not rerun the suites.
+Run these commands from the repository root with the browser test environment enabled. The full evidence refresh runs the mathematical suites, checks the published source and SVG bytes, then opens the atlas offline at three widths and checks mouse navigation at two widths and standalone touch, keyboard and animation at three widths in both themes. The quick check compares the publication fingerprints and source records with the saved report. It does not rerun the suites.
 
 ```sh
 node gallery/publish.cjs
@@ -126,6 +126,10 @@ node gallery/check-intent-controls.cjs
 node gallery/check-local-edits.cjs --references
 node gallery/check-local-edits.cjs
 node gallery/check-intent-browser.cjs
+node gallery/check-touch-matrix.cjs
+node gallery/check-circular-playback.cjs
+node gallery/test-schedules.cjs
+node gallery/publish.cjs --schedules
 node gallery/publish.cjs --plane
 node gallery/check-plane-browser.cjs
 ```
@@ -144,3 +148,27 @@ node gallery/test-eigen-boundary.cjs
 node gallery/check-eigen-browser.cjs
 node gallery/check-relations.cjs
 ```
+
+### Reading and interaction checks
+
+[Review index](REVIEW.md) links each editable source to its intended reading. The second table gives a predicted observation, invariant and boundary case. Reviewers should record a discrepancy when the drawing cannot support the prediction. The table is a set of questions to investigate. It confers no approval. Each source needs one unique row in [reading-criteria.tsv](reading-criteria.tsv), keyed by its coverage ID or source ID. Use [reading-inputs.tsv](reading-inputs.tsv) for controls and visual conventions that cannot be read from a named point, tag or driver. Run `node gallery/review-index.cjs` to detect stale or missing records.
+
+Open `output/gallery/Schedules.html` for the four examples of relational joins, transaction schedules, shared increments and logical clocks. Drag the highlighted row marker in the join, the second transaction, the second worker's read or the receive event. The reading tasks and their numerical checks stay outside the cards.
+
+The full evidence run checks every standalone interactive document in Chromium using light and dark output at 375, 768 and 1120 CSS pixels. It tests keyboard zoom and reset, a two-finger pinch and every element marked with `data-handle`. It also checks that the inventory agrees with the published mouse run. For a focused rerun use `TOUCH_ONLY='^(C11-[BC]|C14-[BC])$' node gallery/check-touch-matrix.cjs`. A focused run cannot supply full release evidence. These are emulated inputs. Physical device behavior and native screen readers require separate review.
+
+Run `node gallery/capture-references.cjs --check` to reproduce the twelve pinned PNG fingerprints. The [capture record](reference-captures.json) includes the browser version, platform, viewport, input hashes and gesture deltas. A different browser or font installation may rasterize differently. Inspect any differences before updating the record. The ordinary capture command writes the measured record into `output/gallery/references/capture.json` and leaves the pinned record intact.
+
+For the script-free circular animation, run `MD_BROWSER=firefox node gallery/check-circular-playback.cjs` and repeat with `webkit`. Chromium is the default. The check loads the published tile and both standalone themes, then seeks through two cycles in each of the three viewport sizes.
+
+### Keeping reading results across releases
+
+A successful browser check supplies no reader verdict. Keep [human decisions](reading-decisions.json) separate from the generated evidence table. To identify a version, run `node gallery/review-evidence.cjs --fingerprints` and copy the matching record with its full source and SVG hashes. For a title-hidden reading, add `kind` equal to `reading`, the observed `status` (pass, partial, fail or inapplicable) and the reader's finding in `evidence`. Only a user's explicit decision on that version can supply a separate `user` record with status `approved` or `rejected`. The reader and the user may disagree.
+
+Use one record per version and kind. Preserve old records when the drawing changes. Rebuilding the evidence restores matching decisions and leaves other versions unknown. The checker rejects missing evidence, duplicate decisions and partial hashes. It cannot authenticate who provided a decision. Run `node gallery/test-reading-decisions.cjs` to exercise these rules.
+
+### Rechecking a small change
+
+Save the verified publication before rebuilding, for example with `cp output/gallery/D-Draw.html output/prior.html`. Keep its matching EVIDENCE.md. After publication run `node gallery/review-evidence.cjs --write --changed-from output/prior.html` and then `node gallery/review-evidence.cjs`. This option repeats browser checks for changed interactive drawings and rechecks the full source inventory and mathematics. It requires the same HTML host, shared resources, order, metadata and animation. Use the full run if any of these or the test criteria change.
+
+Run `node gallery/test-changed-cards.cjs` and `node gallery/test-navigation-evidence.cjs` to check the release filters. The independent boundary checks are `node gallery/test-spatial-boundaries.cjs`, `node gallery/test-applied-boundaries.cjs` and `node gallery/test-schedules.cjs`.

@@ -1,16 +1,24 @@
 model()
 n=steps(1,0,1)
+start=calc(10)
+credit=calc(4)
+debit=calc(3)
+first=calc(start+credit)
+secondRead=calc(-1+2*n)
+read=calc(choose(less(0,secondRead),start,first))
+last=calc(read-debit)
 A=dot(0,2)
 B=dot(0,0)
-C=dot(2,2-3*n)
-D=dot(2,-3*n)
-E=dot(0,-3)
-F=dot(2,-3)
-P=dot(2,1-3*n)
-H=dot(1,0)
-J=dot(1,2-3*n)
+C=dot(3,secondRead)
+D=dot(3,secondRead-2)
+P=dot(3,secondRead-1)
+T=dot(-1.52,2.18)
+U=dot(-1.52,-3.2)
 swatch(tint,teal,1.8,.18,solid)
-show(segment(A,E).auxiliary,segment(C,D).auxiliary,segment(A,B).construction,segment(C,D).tint,
- segment(B,J).auxiliary,tag(D,x_1,-.33,0,1-n).tint,tag(D,x_2,-.33,0,n).tint,tag(A,R_1,-.27,0).ink,tag(B,W_1,-.27,0).ink,tag(C,R_2,.3,0).ink,
- tag(D,W_2,.3,0).ink,tag(P,t,.25,0).focus,P.focus)
+show(vector(T,U).auxiliary,tag(U,t,0,-.23).ink,
+ segment(A,B).construction,segment(C,D).tint,A.construction,B.construction,C.tint,D.tint,
+ tag(A,R_1,-.55,0).construction,tag(B,W_1,-.55,0).construction,
+ tag(C,R_2,-.55,0).tint,tag(D,W_2,-.55,0).tint,
+ integerTag(A,start,.6,0).ink,integerTag(B,first,.6,0).ink,
+ integerTag(C,read,.6,0).ink,integerTag(D,last,.6,0).focus,P.focus)
 handle(P)

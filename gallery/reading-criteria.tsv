@@ -1,0 +1,249 @@
+M01-A	Height of the oscillation	Both parabolas bound the oscillation	Approach zero from both sides without evaluating a singular expression
+M01-B	Two limiting heights	Each point remains on its own branch	Keep both one-sided values distinct at the jump
+M01-C	Filled point relative to the hole	Moving the isolated value leaves the punctured curve intact	Coincident heights restore continuity
+M02-A	Remaining area	Used and remaining pieces partition the original square	At the last finite step distinguish a small remainder from zero
+M02-B	Threshold and tail extrema	The alternating tail diameter is 4/N + 4/(N+1)	Equality fails the strict test, and the two selected indices may coincide
+M02-C	Successive partial sums	Consecutive sums bracket the limit for the displayed alternating series	At small spacing retain parity and avoid implying finite equality
+M03-A	Interior point of horizontal tangency	Endpoint heights agree and the interior derivative vanishes	A collapsed chord cannot establish Rolle's hypotheses
+M03-B	Interior contact	Tangent and secant slopes agree	As endpoints approach, distinguish a derivative from a zero denominator
+M03-C	Shaded error	The quadratic matches sine through the second derivative at the center	Near an inflection the quadratic coefficient vanishes
+M04-A	Slope of accumulated area	The derivative equals the integrand at the moving bound	Zero height gives a horizontal tangent
+M04-B	Gap between sums	Refinement cannot increase the upper sum or decrease the lower sum	Extrema on subdivision boundaries count on both adjacent closed cells
+M04-C	Accumulated signed area	Negative lobes subtract rather than add	At a crossing switch sign without leaving a sliver
+M05-A	Normal at the marked point	The gradient is orthogonal to the level tangent	At axis extrema avoid a slope division
+M05-B	Section slope	The directional derivative is the gradient dotted with a unit direction	Perpendicular directions give zero and reversal flips the sign
+M05-C	Contact of the two levels	At regular contact the normals are parallel	Distinguish tangency from two nearby transverse crossings
+M06-A	Separation of the two images	Equal images have a difference in the kernel	At rank loss the area vanishes
+M06-B	Image of the marked radius	An eigendirection is preserved as a line	A negative eigenvalue reverses direction, and a zero image has no direction
+M06-C	Projection and residual	Their sum reconstructs the second vector and the residual is orthogonal	Collinear inputs leave zero residual
+M07-A	Marked image under each composition	Each isometry preserves lengths and reverses orientation once	Compare the two orders even when an unmarked triangle looks unchanged
+M07-B	Highlighted clock positions	All three positions have the same residue modulo four	Wrap through twelve and identify a repeated coset
+M07-C	Successor of the active element	Every vertex has one successor and one predecessor	Return to the cycle start before switching components
+M08-A	Residual rectangle	Removed squares plus remainder preserve total area	Exact divisibility leaves no residual strip
+M08-B	Newly marked composites	A prime never crosses itself out	An already marked multiple contributes no new removal
+M08-C	Inserted mediant	Ordered Farey neighbors have cross determinant of magnitude one	At the denominator bound distinguish a candidate from an admitted term
+M09-A	Altitude intersection	Each altitude is perpendicular to its opposite supporting line	In an obtuse triangle allow exterior feet
+M09-B	Three contact radii	Distances from the incenter to all sides agree	As the triangle narrows check the feet remain on the sides
+M09-C	Products of secant distances	Both products equal the same exterior power	At tangency the two distances coincide
+M10-A	Focus distance and directrix foot	Both distances agree and the foot is orthogonal	At the vertex the perpendicular passes through the focus
+M10-B	Focal distance difference	Its absolute value stays fixed on a branch	At the vertex check the order of the focal distances
+M10-C	Section shape	Every section point belongs to both plane and cone	Parallelism to a generator is the parabolic boundary away from the apex
+M11-A	Center of curvature	The radius is normal to the tangent and equals reciprocal absolute curvature	Check the major and minor axis vertices
+M11-B	Curvature center locus	The current center lies on the evolute	At a cusp distinguish reversal from a jump
+M11-C	Concavity of the normal slice	Opposite orientations of the same plane give the same normal curvature	Check the zero-curvature directions between the principal directions
+M12-A	Transported normal	The normal remains perpendicular to the local surface	After one circuit its sign reverses at the identified seam
+M12-B	Deforming loop	Winding about the excluded center persists while the loop stays in the annulus	Do not shrink through the hole
+M12-C	Corresponding torus point	Opposite identified sides have the same spatial image	At a wrap the flat point may jump while the torus point stays continuous
+M13-A	Reciprocal image	The two complex numbers multiply to one	Exclude zero and check the sign across the real axis
+M13-B	Two moving roots	Each squares to the input and the roots sum to zero	One turn exchanges the tracked branches
+M13-C	Image of the vertical segment	The modulus is constant along each vertical line	After one full period the endpoints coincide
+M14-A	Relative size of the intersection	Normalize by the conditioning event only	An empty conditioning event has no defined ratio
+M14-B	Number of highlighted outcomes	All highlighted ordered pairs have the selected sum	Two and twelve each have one outcome
+M14-C	Renormalized tail	Conditional survival over an additional interval is independent of elapsed time	At the new origin survival equals one
+M15-A	Mean and median	The mean follows total mass while the median follows order	Check a tie at the median
+M15-B	Squared deviations	Symmetric motion preserves the mean	At coincidence the corresponding squares vanish
+M15-C	Quantile and cumulative height	The empirical distribution is nondecreasing and right continuous	At a jump check the selected inverse convention
+M16-A	Total squared residual	All candidate lines pass through the centroid	An observation exactly on the line contributes zero
+M16-B	Intervals containing the population mean	Containment uses the same fixed mean for every sample	A closed endpoint counts as covered
+M16-C	Two error tails	Each shaded area uses the appropriate distribution and decision side	Moving the threshold trades one error against the other
+M17-A	Solution through the initial point	Local slope agrees with the differential equation	Check horizontal field elements
+M17-B	Direction of logistic change	Positive solutions move toward carrying capacity from either side	At carrying capacity the solution is constant
+M17-C	Radius after each turn	The sign of the real part determines growth or decay	Zero real part gives a closed orbit in this linear system
+M18-A	Retained bracket	Successive intervals nest and contain a root under continuity	An exact midpoint root terminates the search
+M18-B	Next intercept	Each iterate is the tangent's horizontal intercept	At zero derivative avoid a fabricated finite step
+M18-C	Polygonal approximation	Every Euler segment uses the slope at its left endpoint	Check the last segment when step size changes
+M19-A	Next descent point	The update follows the negative gradient scaled by the step	A large step can overshoot or diverge
+M19-B	Supporting line and maximizing set	All feasible points lie on the nonimproving side	A parallel optimal edge has multiple maximizers
+M19-C	Vertical gap	The convex graph stays below or on its chord	The endpoints have zero gap
+M20-A	Counts at the destination	Interior counts add the two predecessor counts	Along an axis there is only one monotone path
+M20-B	Connected components	Removing a bridge increases their count by one	An edge on a cycle is not a bridge
+M20-C	Matched endpoints	No vertex uses two matching edges	An augmenting path starts and ends at distinct free vertices
+F01-A	Velocity in the other frame	Relative velocity subtracts the frame velocity	Equal velocities give zero relative motion
+F01-B	Difference of velocities	The change in velocity points inward at the midpoint of the short arc	At coincident instants distinguish zero difference from finite acceleration
+F01-C	Pursuit direction	Velocity aims at the instantaneous target	At contact the line of sight has no unique direction
+F02-A	Balance point	The signed gravitational moments sum to zero about the balance point	At the fulcrum a load has zero moment
+F02-B	Tension components	The forces at the knot sum to zero in equilibrium	Nearly horizontal cables require large tension
+F02-C	Projection of the center of mass	The vertical through the center intersects the support in stable equilibrium	At the edge the restoring moment vanishes
+F03-A	Friction at contact	Static friction balances tangential loading up to its bound	Do not extend static balance past impending slip
+F03-B	Acceleration of each mass	The two string ends accelerate with equal magnitudes	Equal masses give zero acceleration
+F03-C	Normal components	The vertical component balances weight in the ideal banked turn	At zero bank the horizontal component vanishes
+F04-A	Velocities after contact	For this elastic collision momentum and kinetic energy are preserved	At impact exchange velocities without interpenetration
+F04-B	Common velocity	The joined mass carries the total momentum	Opposite equal momenta give a stationary pair
+F04-C	Two outgoing velocities	The impulse acts along the line of centers	At grazing incidence the normal impulse vanishes
+F05-A	Moment arm	The arm is perpendicular to the force line	When the line passes through the pivot the torque vanishes
+F05-B	Angular speed	Angular momentum stays fixed with no external torque	As masses approach the axis keep the inertia model explicit
+F05-C	Instantaneous rotation center	Each endpoint velocity is perpendicular to its radius from that center	Check the nearly vertical and horizontal ladder limits
+F06-A	Swept sectors	Equal durations sweep equal areas about the focus	Near periapsis check curved sector boundaries for gaps
+F06-B	Two orbital radii	Mass times radius is equal on both sides of the barycenter	Equal masses put the center halfway between them
+F06-C	Orbit shape	Specific energy determines whether the ideal orbit is bound	At escape speed distinguish a parabola from a clipped ellipse
+F07-A	Decay and zero crossings	Positive damping removes mechanical energy	Check the critical transition without assuming every release crosses zero
+F07-B	Steady amplitude and lag	The driven response has the forcing frequency	Distinguish peak displacement frequency from the undamped natural frequency
+F07-C	Separation of two trajectories	Each ideal launch keeps its own energy within numerical tolerance	At a reversal the corresponding angular speed vanishes
+F08-A	Particle displacement	Nodes remain fixed while antinodes oscillate	When the whole string is flat the antinode velocities need not vanish
+F08-B	Envelope maxima	Beat rate equals the absolute frequency difference	Equal frequencies remove beats
+F08-C	Wavefront spacing	Each emitted front expands about its original emission position	At zero source speed the fronts are concentric
+F09-A	Virtual image	Backward extensions intersect at the mirror-symmetric point	At normal incidence separate a retraced ray from its extension
+F09-B	Exit directions	Each transmitted angle obeys Snell's law relative to the local normal	Check critical incidence before drawing a transmitted ray
+F09-C	Transmitted field	The field is the projection onto the analyzer axis	Crossed axes extinguish the transmitted component
+F10-A	Resultant at the probe	Contributions add at the same probe position	Exclude the charge positions and check cancellation for equal sources
+F10-B	Torque on the dipole	Equal opposite forces in a uniform field have zero resultant	Aligned and antialigned dipoles have zero torque
+F10-C	Direction of electric field	At regular points the field is normal to the equipotential	Do not assign a field direction at a stationary point
+F11-A	Curvature of the trajectory	Magnetic force is perpendicular to velocity and preserves speed	Reversing charge flips curvature at fixed field and initial velocity
+F11-B	Signed flux	Flux uses the oriented projected area	A quarter turn from maximum gives zero flux
+F11-C	Induced current sense	The induced field opposes the change of magnetic flux	Entry and exit have opposite signs and constant flux induces no current
+F12-A	Immersed fraction	At floating equilibrium buoyancy balances weight	Above the fluid density partial immersion cannot balance the block
+F12-B	Distance traveled in equal time	Area times speed is constant for steady incompressible flow	Equal sections imply equal speeds
+F12-C	Liquid column heights	Pressures match at the common level with equal surface pressures	Equal densities give equal heights
+F13-A	Swept work area	Isobaric work by the gas equals pressure times volume change	Zero travel gives zero work
+F13-B	Net cycle work	The signed pressure-volume integral equals oriented loop area	Traversal reversal changes the sign
+F13-C	Temperature profile	Heat diffuses toward lower temperature with the specified boundaries	Check the initial profile and late-time boundary values
+F14-A	Wave amplitude and probability density	The density is nonnegative with the same nodes as the amplitude	The nth well eigenstate has n minus one interior nodes
+F14-B	Spectral width	Narrower Gaussian packets have broader spectra	At the narrowest pose check truncation at both edges
+F14-C	Light path and travel time	In either inertial frame path length equals light speed times that frame's elapsed time	At zero relative speed the two times agree
+I01-A	Two support reactions	Vertical force and moment balances hold	At a support the other reaction vanishes
+I01-B	Axial member forces	Every unloaded joint balances its incident forces	At a zero-force member avoid assigning a compression sign
+I01-C	Tip deflection	Displacement and rotation vanish at the clamp	Loading at the clamp produces zero bending displacement
+I02-A	Fiber length changes	The neutral fiber retains its length	Zero curvature gives a straight beam
+I02-B	Shape of a surface generator	Cross sections remain at the same axial positions	Zero twist restores a straight generator
+I02-C	Rotated stress point	The Mohr angle has twice the magnitude of the physical rotation	Principal directions give zero shear
+I03-A	Relative gear rotation	The external pitch circles have equal tangential speeds and opposite rotation signs	Check the pitch relation at a full tooth increment
+I03-B	Rack displacement	Travel equals signed pitch radius times angle in radians	Reversing the pinion reverses rack travel
+I03-C	Follower height	The flat follower remains tangent to the circular cam	At maximum and minimum lift its normal speed is zero
+I04-A	Two elbow configurations	Both links retain their specified lengths	At full extension the elbow branches coincide
+I04-B	Inner and outer reach	Radii are the absolute difference and sum of link lengths	Equal lengths close the central hole
+I04-C	Instantaneous center	Wheel speeds agree with rotation about the same center	Equal wheel velocities imply straight motion with no finite center
+I05-A	Wiper voltage	The two ideal unloaded drops sum to the supply	At either end one drop is zero
+I05-B	Capacitor voltage	The value is continuous across the switching instant	At the switch the slope may change
+I05-C	Bridge differential voltage	Both branches obey their own divider ratios	At balance the midpoint potentials agree
+I06-A	Conducting pair and output	The ideal full-wave output is the absolute input	At zero input do not imply nonzero conduction
+I06-B	Clipped amplitude	The output stays between its limiting levels	At first contact the unclipped and clipped values agree
+I06-C	Switching level	Between thresholds the previous output determines the branch	Reverse direction inside the band without changing state
+I07-A	Step overshoot	The conjugate poles remain symmetric about the real axis	As oscillation frequency approaches zero inspect the response limit
+I07-B	Control error	Reference equals feedback plus signed error	At zero error avoid a residual arrowhead
+I07-C	Successive samples	The magnitude ratio follows the pole modulus for nonzero samples	A unit-modulus pole gives no exponential growth or decay
+I08-A	Aliased traces	The two curves agree at every sampling time	Check Nyquist ties without implying a unique reconstruction
+I08-B	Output at the current shift	Convolution integrates the product over the overlap	Touching supports have zero overlap length
+I08-C	Filtered sample	Each included value has weight reciprocal to the actual count	A one-sample window returns the original value
+I09-A	Signed amplitude envelope	Upper and lower bounds track the absolute carrier scale	At full modulation the envelope first touches zero
+I09-B	Nearest symbol	The selected point minimizes Euclidean distance	On a decision boundary two or more symbols tie
+I09-C	Error syndrome	For a single flipped bit the syndrome identifies its position	Zero syndrome alone cannot rule out every multi-bit error
+I10-A	Sum and carry	The two inputs sum to the low bit plus twice the carry	Two high inputs give low sum and high carry
+I10-B	Retained output	The output holds between sampling edges	An edge-coincident input needs a timing convention
+I10-C	Transient pulse	Arrival order follows the two path delays	Equal delays remove the skew-induced pulse
+I11-A	Piston displacements	Each area times travel gives the same displaced volume	Equal areas imply equal travel magnitudes
+I11-B	Pressure head difference	Total ideal head is constant along the streamline	With no contraction both speed and head differences vanish
+I11-C	Jet speed	Speed squared scales with the available liquid head	At the free surface the head vanishes
+I12-A	Temperature slopes	Steady heat flux is continuous across an ideal interface	Equal conductivities remove the slope change
+I12-B	Interface temperature drop	The jump equals heat rate times the matching contact resistance	Zero resistance gives continuous temperature
+I12-C	Temperature difference along the duct	Hot and cold streams exchange equal heat in the ideal insulated model	When reversing a stream read its inlet at the opposite end
+I13-A	Reconstruction error	Within a quantization bin the reconstructed level stays fixed	Check the tie rule at a threshold
+I13-B	Calibration slope and intercept	An offset translates the line without changing its slope	Zero gain loses inverse identifiability
+I13-C	Apparent reading	The eye, pointer and apparent scale mark are collinear	Normal sight removes parallax error
+I14-A	Two projected vertices	Corresponding views agree on their shared coordinate	Motion along a projection ray leaves that view unchanged
+I14-B	Hatched cross section	Only solid material contributes to the cut	At a bore tangency the removed chord has zero length
+I14-C	Unrolled lateral width	Development preserves the circumference and axial height	At full unrolling the identified seam gives two distinct edges
+C01-A	Compared item and retained interval	A failed comparison strictly shrinks the search interval	An absent key ends with an empty interval
+C01-B	Pair sum	Each pointer move discards only impossible partners in the sorted list	Stop on a hit or before reusing one item twice
+C01-C	Entering and leaving items	The window keeps its width during each shift	At the last window avoid reading past the array
+C02-A	Hole in the sorted prefix	The extracted key and remaining items preserve the multiset	Check stable order for equal keys
+C02-B	Partition boundaries	Known regions contain only smaller, equal and larger elements respectively	An absent pivot leaves an empty equal region
+C02-C	Replacement root and removed item	Tree and array preserve item identity under each exchange	A single remaining child must still participate in sifting
+C03-A	Read and write positions	Indices wrap modulo capacity	Check the distinction between empty and full at equal indices
+C03-B	Most recent unmatched opening	A closing symbol consumes only the top opening	An empty stack cannot supply a matching opening
+C03-C	Reversed prefix	Processed and unprocessed nodes partition the original chain	After the last reversal the unprocessed suffix is empty
+C04-A	Tree root and heights	Inorder key order is invariant under rotation	Check the transferred middle subtree
+C04-B	New suffix	The common prefix retains its original nodes	A prefix word needs its own terminal state
+C04-C	Promoted key	Each child range stays on its side of the separator	Check the split at full capacity
+C05-A	Distance layers	Discovery depth equals shortest unweighted distance from the source	Unreachable vertices must remain distinct from distance zero
+C05-B	Chosen predecessor	Each relaxed distance equals predecessor distance plus edge weight	At a tie either shortest path must have the same total length
+C05-C	Accepted edges	Each accepted edge merges two different components	A cycle-closing edge is skipped even at a tied weight
+C06-A	Set of active states	Epsilon transitions do not consume input	A silent cycle must terminate at its closure
+C06-B	Deterministic subset	The subset represents exactly the reachable nondeterministic states	The empty subset is a possible sink
+C06-C	Refined equivalence classes	States distinguished by a suffix cannot remain in one final class	The empty suffix separates final from nonfinal states
+C07-A	Root operator	Parentheses can change grouping while preserving operand order	Compare both associations of the same three operands
+C07-B	Partial word	The frontier reads the current sentential form in order	An empty production consumes no terminal
+C07-C	Binding of the occurrence	The nearest enclosing lexical declaration wins	Leaving a shadowing scope restores the outer binding
+C08-A	Minimum edit cost	Each path step accounts for one edit or a matching pair	An empty prefix costs the other prefix length
+C08-B	Chosen items	Total weight stays within capacity and each item is used at most once	At a tie compare value before item identity
+C08-C	Matched indices	Both index sequences are strictly increasing	Repeated letters cannot reuse one position
+C09-A	Cell boundaries	Each shared edge is equidistant from its adjacent sites	Check a vertex with three equidistant sites
+C09-B	Hull edges	Every input point lies on or inside the hull	A collinear point may cease to be an extreme vertex
+C09-C	Chosen diagonal	Each Delaunay triangle has an empty open circumdisk	At cocircularity either diagonal is valid
+C10-A	Three area weights	Normalized weights sum to one and reconstruct the point	An edge gives one zero weight
+C10-B	Image endpoints	Each endpoint and its projection lie on the same camera ray	Do not divide at the camera plane
+C10-C	Front surface at a crossing	Visibility follows local ray depth rather than triangle center depth	A depth tie on the intersection separates the two orders
+C11-A	Visited leaves	Matching keys appear in leaf order within the requested interval	Check an endpoint exactly on a separator
+C11-B	Links between row identities	Every equal-key pair contributes exactly once	Duplicate keys on both sides multiply the number of links
+C11-C	Balance after each write	Each transaction computes from its own most recent read	A read before the first commit can cause the credit to be overwritten
+C12-A	Selected cache line	The block index modulo the line count determines placement	Equal indices with different tags cause a conflict
+C12-B	Stage occupancy	A dependent instruction waits for its operand	A bubble consumes time without executing another instruction
+C12-C	Bit pattern and signed value	Addition wraps modulo sixteen	The positive maximum increments to the negative minimum
+C13-A	Current process	Each turn consumes at most one quantum of remaining work	A finished process must leave the rotation
+C13-B	Resident pages and recency	A hit refreshes recency without an eviction	On a full miss evict the least recently used page
+C13-C	Largest contiguous free range	A single contiguous request needs one sufficiently large range	Total free space may suffice while every individual gap is too small
+C14-A	Wait cycle	Assignment and request edges point in opposite semantic directions	For single-instance resources a broken cycle removes that circular wait
+C14-B	Final shared value	Both writes increment the value actually read by the corresponding worker	Overlapping reads can produce one increment instead of two
+C14-C	Receive timestamp	Reception advances past both the prior local clock and the send clock	When both clocks tie advance exactly once
+C15-A	Outstanding and newly permitted packets	Cumulative acknowledgement advances the left window boundary	A duplicate acknowledgement releases no new slot
+C15-B	Arrival of the first and last bit	Propagation delay shifts both arrivals equally at fixed rate and packet length	At zero distance transmission still takes time
+C15-C	Queue occupancy	Accepted arrivals minus departures account for stored packets	At capacity distinguish a discarded packet from an enqueued packet
+C16-A	Third-neighbor radius	No excluded point is strictly closer than the third neighbor	Boundary ties can place more than three points in the closed disk
+C16-B	Assignments and centroids	Each updated nonempty cluster center is its members' mean	Handle equal distances without silently losing a point
+C16-C	Spread of projections	The leading axis maximizes projected variance among unit directions	Reversing the axis preserves variance
+unit-circle-projections	Two signed projections	The sum of their squares equals one	At an axis crossing exactly one component vanishes
+triangle-altitude	Perpendicular foot	The altitude meets the supporting line at right angles	At an obtuse base angle extend the appropriate side
+varignon-s-parallelogram	Quadrilateral of midpoints	Opposite edges remain parallel and equal in length	If a diagonal vanishes its two corresponding edges collapse
+angle-in-a-semicircle	Inscribed angle	The two chords subtending a diameter meet at right angles	At either diameter endpoint the angle is undefined
+bisecting-a-chord	Chord midpoint	The perpendicular from the center gives equal half lengths	At tangency both half lengths vanish
+area-preserving-shear	Sheared shape	Base and perpendicular height preserve area	When shear changes sign the orientation remains unchanged
+incircle-contacts	Three contact points	Each contact radius meets its own side orthogonally	Near a short side check that contacts stay on the segments
+constant-area	Moving apex	With a fixed base the perpendicular height stays constant	The altitude may leave the base segment without changing area
+pythagorean-squares	Three exterior squares	Each square shares the entire corresponding triangle side	A reversed edge must not place its square inside the triangle
+from-a-chord-to-tangency	Two intersections	Each lies on both the line and the circle	At tangency the two roots represent one point
+orthogonal-decomposition	Projected and residual vectors	The components are orthogonal and sum to the original vector	For a parallel vector the residual vanishes
+rank-one-map	Collapsed image	The image lies in a single one-dimensional subspace	Kernel vectors map to the origin
+roots-of-unity	Angular gap	Consecutive arguments differ by one full turn divided by the order	Do not count the first root twice when closing the polygon
+mo-bius-band	Transverse orientation	The joined boundary identifies opposite transverse coordinates	Inspect the seam after half a twist
+saddle	Principal sections	The two principal curvatures have opposite signs at the saddle	An asymptotic direction has zero normal curvature
+catenoid	Waist radius	Symmetric heights give equal circular sections	The central section has minimum radius
+circular-helix	Axial rise	The distance to the axis is constant	One full turn returns to the same azimuth at a different height
+viviani-s-curve	Location on both surfaces	Each curve point satisfies both defining surface equations	At the crossing follow both tangent directions
+trefoil-knot	Crossing order	The projected overpass is the nearer strand	A reversed viewing direction can exchange the apparent order
+torus-and-fundamental-cycles	Two generators	Each marked cycle closes on the same surface	At a seam avoid inserting an artificial chord
+klein-bottle	Two sheets of the immersion	The self-intersection is not a boundary edge	At an apparent crossing distinguish different parameter points
+great-circle-geodesic	Arc in the sphere	The supporting plane passes through the sphere center	Antipodal endpoints alone do not select a unique great circle
+oblique-sphere-section	Center of the section	The plane foot is equidistant from all points on the cut	Tangency gives a point and a farther plane gives no section
+cube-diagonal	Segment joining opposite corners	The midpoint is the cube center	In a view along the diagonal its projection may collapse
+spatial-projection	Foot in the plane	The residual is perpendicular to both independent plane directions	When the point lies in the plane the residual vanishes
+tilted-cutting-plane	Radius of the cut	The squared radius plus squared center distance equals the squared sphere radius	Cuts at opposite equal distances have equal radii
+two-circles-in-a-torus	Inner and outer radii	The two concentric radii average to the major radius	At the tube's extreme height the two circles coincide
+horizontal-section-of-a-helicoid	Orientation in the linked panel	The section angle follows height divided by pitch per radian	At a half-turn an unoriented line repeats
+rolling-contact	Rim point relative to the translating center	Translation cancels rotational velocity at ground contact	The cycloid has a cusp at contact
+pendulum-and-phase-portrait	Phase point	Its angle matches the physical rod and its second coordinate is angular velocity	Turning points have zero angular velocity
+damped-pendulum	Phase trajectory	Damping decreases mechanical energy during motion	Instantaneous dissipation vanishes at a turning point
+velocity-and-acceleration-in-circular-motion	Two arrow directions	Velocity is tangent and acceleration points inward at the moving point	Check both arrows at the repeat seam
+reflection-at-a-mirror	Reflected direction	Angles to the same normal agree	At normal incidence the two paths coincide
+critical-angle	Transmitted direction	Snell's law holds while a real transmitted angle exists	At critical incidence transmission is tangent and above it the transmitted ray disappears
+refraction-into-the-denser-medium	Angle to the transmitted normal	The denser medium has the smaller angle at oblique incidence	At normal incidence the ray does not turn
+moving-load	Support reactions	Their sum balances the point load and their moments balance about a support	Check the sign and relative size at each allowed end of travel
+voltage-divider	Output voltage	Series voltage drops sum to the applied voltage	At equal resistance each takes half the voltage
+meshing-gears	Relative rotation	Pitch velocities agree at contact with opposite rotation signs	Check both marked teeth across a full turn
+slider-crank	Slider position	The connecting rod retains its length and the slider stays on its rail	At either dead center the slider reverses
+even-parity	Active state	Acceptance occurs after an even count of ones	The empty word is accepted
+binary-suffix	Accepting state	Acceptance tracks whether the last consumed bit is one	The empty word has no last bit and is rejected
+skeletal-and-explicit-views	Corresponding highlighted site	Each selection key refers to the same atom or bond in every panel	When a carbon label is suppressed its identity persists
+fused-rings	Shared bond	The two rings share exactly two adjacent atoms and one edge	Do not duplicate the common edge when counting valence
+stereochemistry	Forward and rear substituents	The wedge and dashed bond are anchored at the same stereocenter	A projected crossing alone cannot encode depth
+tangent-to-a-parabola	Tangent at contact	The slope equals the derivative at the marked abscissa	At the vertex the tangent is horizontal
+secant-limit	Secant slope	Distinct inputs give the difference quotient	At coincident inputs use the derivative if it exists
+signed-area-between-crossing-curves	Accumulation between curves	The signed contribution follows the vertical difference of the two functions	At equal heights the local contribution vanishes
+frenet-frame-on-a-helix	Moving orthonormal frame	The tangent crossed with the normal yields the binormal	At a vanishing speed or curvature a Frenet frame needs qualification
+which-way-is-steepest-on-a-saddle-	Gradient and section	The gradient maximizes directional derivative over unit directions	At the stationary point no unique steepest direction exists
+spring	Displacement and spring force	Dimension guides meet both centers and the spring acts at the attachment	At zero extension remove the dimension length and restoring arrow
+pendulum	Weight and tension	Weight is vertical and tension lies along the string	At the vertical crossing keep each label on a continuous path
+incline	Resolved force components	Normal and tangential projections reconstruct the weight	On a horizontal plane the downhill component vanishes
+rolling	Velocity at the material point	Velocity equals center translation plus rotation about the center	At contact the two contributions cancel
+eigen	Direction of the image	A nonzero eigenvector maps to a scalar multiple of itself	At negative scale the arrow reverses, and at zero its direction is undefined
+uniform	Image separation for two movable inputs	The same input tolerance must apply throughout the declared domain	At coincident inputs the output gap vanishes
+volume	Shared disk and rim	The plane disk and solid have the same radius and the vertical wall joins the rim	At both radius bounds check for gaps along the wall
+product	Shaded product and convolution value	At each abscissa the fill follows the product of the two displayed factors	At aligned centers inspect both flanks and the baseline for unfilled gaps

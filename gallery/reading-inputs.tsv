@@ -1,0 +1,34 @@
+incircle-contacts	Scale A, B, C, I and the radius together	—
+pythagorean-squares	Edit B or C along its axis	—
+orthogonal-decomposition	—	Input vector, projection, residual and right angle
+roots-of-unity	Rotate the initial vertex Z0 on the unit circle	—
+mo-bius-band	Orbit or edit the symmetric strip width	Transverse mesh edges at the seam
+saddle	Orbit or change both principal sections with the surface	—
+catenoid	Orbit or edit the two height bounds	—
+circular-helix	Orbit or edit the rise coefficient with its pitch endpoints	—
+viviani-s-curve	Orbit or scale the sphere, curve and marked points together	—
+trefoil-knot	Orbit or edit R, r and the tube radius	Occluding tube boundaries at the three crossings
+torus-and-fundamental-cycles	Orbit or change a cycle's fixed parameter	—
+klein-bottle	Orbit or rescale the three parameter coordinates together	Mesh direction and crossing sheets
+great-circle-geodesic	Orbit or vary the inclination in G, P and Q together	—
+oblique-sphere-section	Orbit or edit the coefficients of H	—
+cube-diagonal	Orbit or scale the side and both endpoints together	—
+spatial-projection	Orbit or edit A	—
+tilted-cutting-plane	Orbit or change the offset of H	—
+two-circles-in-a-torus	Slide the cut or edit its height	Height and both section radii while distinct
+horizontal-section-of-a-helicoid	Slide the cut or edit height and pitch	Height and direction in the horizontal plane
+pendulum-and-phase-portrait	Drag the bob or change release angle	Angle and angular velocity axes
+damped-pendulum	Drag the bob or change damping	Angle and angular velocity axes
+critical-angle	Drag the incident ray or edit the refractive indices	Local normal, incidence angle and transmitted angle when defined
+refraction-into-the-denser-medium	Drag the incident ray or edit the refractive indices	Normal, angles and medium indices
+even-parity	Step through the word or edit run	E, O, initial arrow, final ring and bit labels
+epsilon-closure	Step through the word or edit nfa	A, B, C, ε, x, y and the final ring
+binary-suffix	Step through the word or edit run	A, B, bit labels and final ring
+skeletal-and-explicit-views	Select a site or bond across the views	Nitrogen, positive charge, explicit hydrogen counts and bond order
+fused-rings	Edit the fused path and corresponding hydrogen counts	Shared edge and skeletal vertices
+stereochemistry	Edit substituent positions with wedge and dash directions intact	C, F, Cl, Br, H and bond depth
+tangent-to-a-parabola	—	Contact point and its tangent
+secant-limit	—	Fixed and moving points and their limiting tangent
+signed-area-between-crossing-curves	Move either integration bound	Bounds, two curves and signed regions
+frenet-frame-on-a-helix	Move along the helix or edit its pitch	Tangent, normal and binormal at the same point
+which-way-is-steepest-on-a-saddle-	Move the surface point or rotate the section	Gradient, direction and point of contact
