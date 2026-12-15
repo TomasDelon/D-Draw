@@ -121,3 +121,16 @@ test('complex grids never bridge sampled pole rays or principal branch cuts',()=
   }
  }
 })
+test('at evaluates only the included branch, preserving holes, gaps and moving values',()=>{
+ const at=(groups,x)=>sample('F=pieces('+groups+');P=at(F,'+x+');show(F,P)').observations.objects.P.points[0]
+ const jump='x^2,-2,0,co,x+3,0,1,cc'
+ assert.deepEqual(at(jump,0),[0,3,0])
+ assert.deepEqual(at(jump,-.123),[-.123,.123**2,0])
+ assert.deepEqual(at(jump.replace('co,x+3,0,1,cc','cc,x+3,0,1,oc'),0),[0,0,0])
+ for(const [groups,x] of [[jump,2],[jump.replace('1,cc','1,oc'),0],[jump.replace('0,1,cc','.2,1,cc'),.1],['1/x,-1,1,cc',0]])
+  assert.throws(()=>at(groups,x),/undefined/i)
+ for(const phase of [0,.25,.5]){
+  const o=sample('u=parameter(1,0,2);F=pieces(x,-1,0,co,x+u,0,1,cc);P=at(F,0);show(F,P)',phase).observations.objects
+  assert.deepEqual(o.P.points[0],[0,phase*4,0])
+ }
+})

@@ -1,13 +1,18 @@
 model()
 n=steps(1,0,5)
-A=dot(0,0)
-B=dot(1.55,0)
+A=dot(-.12,0)
+B=dot(1.7,0)
 L=dot(1,0)
 prev=calc(0)
 advance(n,set(prev,1.5-.5*prev))
 P=dot(1.5-.5*prev,0)
 Q=dot(prev,0)
-swatch(tint,teal,1.8,.18,solid)
-show(segment(A,B).ink,circle(L,.04).auxiliary,vector(Q,P).construction,L.tint,
- tag(L,ell,0,-.12).tint,tag(P,S_n,0,.13).focus,tag(Q,S,0,-.12).construction,P.focus)
+U=shiftBy(Q,0,.26)
+V=shiftBy(P,0,-.26)
+Base=shiftBy(L,0,-.48)
+Break=shiftBy(L,0,-.24)
+Resume=shiftBy(L,0,-.42)
+show(segment(A,B).ink,segment(U,Q).auxiliary,segment(V,P).auxiliary,
+ segment(L,Break).auxiliary,segment(Resume,Base).auxiliary,vector(Q,P).construction,L.ink,Q.construction,P.focus,
+ tag(Base,ell,0,-.08).ink,tag(V,S_n+1,0,-.08).focus,tag(U,S_n,0,.08).construction)
 handle(P)

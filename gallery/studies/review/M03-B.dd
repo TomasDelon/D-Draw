@@ -4,9 +4,9 @@ A=at(F,-1)
 B=at(F,u)
 P=at(F,log((exp(1.25*u)-exp(-1.25))/(1.25*(u+1)))/1.25)
 swatch(pair,teal,2,0,solid)
-show(F,segment(A,B).pair,tangent(F,P).pair,A,P.pair,B.focus,
- tag(A,A,-.11,0).ink,
- tag(B,B,.14,0).focus,
+show(F,segment(A,B).pair,tangent(F,P).pair,A.ink,P.pair,B.focus,
+ tag(A,A,-.085,.115).ink,
+ tag(B,B,-.09,.127).focus,
  tag(P,P,.08,-.15).pair
 )
 handle(B)

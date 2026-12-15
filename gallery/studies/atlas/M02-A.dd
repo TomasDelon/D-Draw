@@ -3,7 +3,11 @@ n=steps(2,0,5)
 O=dot(1,1)
 P=dot(2-2/2^n,0)
 H=dot(2-1/2^n,1)
+T=shiftBy(H,0,1.14)
+cuts=list(1,2,3,4)
+each(i,cuts,k_i=calc(item(cuts,i)),active_i=calc(less(k_i,n)),A_i=dot(2-2/2^k_i,0),B_i=shiftBy(A_i,0,2*active_i))
 swatch(tint,teal,1.8,.18,solid)
-show(block(O,2,2).ink,block(H,2/2^n,2).tint,tag(P,S_n,0,-.18).focus,tag(H,R_n,0,0).tint,
- P.focus)
+show(block(O,2,2).ink,each(i,cuts,segment(A_i,B_i).auxiliary),
+ block(H,2/2^n,2).tint,segment(H,T).auxiliary,
+ tag(P,S_n,0,-.139).focus,tag(T,R_n,0,.12).tint,P.focus)
 handle(P)

@@ -52,3 +52,20 @@ show(A,B,F)
 ```
 
 area clips the plotted polyline between the given bounds and splits fills at interpolated zeroes. Reversing the bounds reverses the signed integral and each contribution. An optional positive or negative filter selects the displayed patches only. Sample signedArea, area, contributions, complete and gaps. With missing intervals the values cover visible runs only. This is a numerical integral of the rendered interpolant. It cannot certify continuity or convergence of improper integrals.
+
+## Following a branch
+
+Use one definition for both the stroke and its moving points. The closures of `pieces` determine which value `at` returns at a shared endpoint. Both ends can be open. A hole, an uncovered interval, an input outside the domain or a nonfinite result rejects the point. Keep the driver in the domain throughout playback. Use `pickPoint` when you actually need to name an open limiting position.
+
+```text
+model()
+d=parameter(.45,.01,1)
+F=pieces(x^2,-1,0,co,x+1,0,1,cc)
+P=at(F,-d)
+Q=at(F,d)
+B=at(F,0)
+show(P.focus,Q.focus,F.ink,tag(B,b,-.12,.1).ink)
+handle(Q)
+```
+
+Paint the branch endpoints after nearby moving points so a near miss leaves an open end visible. For a removable hole with a separately defined value, paint the value last. Exact coincidence must restore a filled point.

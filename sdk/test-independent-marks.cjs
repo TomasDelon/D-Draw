@@ -12,7 +12,7 @@ for(const [name,n] of [['fr',4],['us',13]]){
  assert.deepEqual(obj.I.lines[0],[obj.A.points[0],obj.B.points[0]])
 }
 assert.throws(()=>sdk.generateDiagram(source.replace('.05)', '.05,other)')),/interval/)
-for(const tag of ['d_1^2','x^2','ell_1','x-delta','f(x)+epsilon','f(t)g(x-t)']){
+for(const tag of ['A_n+1','v_i-2','d_1^2','x^2','ell_1','x-delta','f(x)+epsilon','f(t)g(x-t)']){
  const input=source.replace('f(y)',tag)
  const {svg}=sdk.generateDiagram(input,{format:'interactive-svg'})
  assert.match(svg,/id="dd-mark-L"/)

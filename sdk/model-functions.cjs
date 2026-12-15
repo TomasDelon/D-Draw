@@ -99,6 +99,11 @@ module.exports=function functions(op,a,{number,get}){
  if(!['at','tangent','perpendicular','roots','extrema','derivative','integral','simplify','exactRoots'].includes(op))return
  count(['roots','extrema','derivative','simplify','exactRoots'].includes(op)?1:2)
  const F=get(a[0])
+ if(op==='at'&&F.pieceValue){
+  const x=number(a[1]),y=F.pieceValue(x)
+  if(y===null)throw RangeError('Point undefined on these branches')
+  return {...dots([[x,y,0]]),parent:a[0]}
+ }
  if(!F.domain||!F.expression)throw TypeError('Expected a plot')
  const [lo,hi]=F.domain,f=calculus(F.expression,F.domain,{samples:128})
  if(op==='at'){

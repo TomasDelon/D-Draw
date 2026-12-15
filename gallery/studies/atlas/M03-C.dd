@@ -7,5 +7,5 @@ B=at(T,1.5)
 S=enclose(F,T)
 swatch(gap,teal,.1,.24,solid)
 show(S.gap,F.ink,T.construction,P.focus,tag(A,f,-.24,.15).ink,
- tag(B,T_2,.32,.13).construction,tag(P,a,0,-.21).focus)
+ tag(B,T_2,.45,.06).construction,tag(P,a,.32,-.24).focus)
 handle(P)

@@ -1,19 +1,19 @@
 # Publication evidence
 
-Snapshot `abb5e86b4d68f6838518fccaaa7e3135112899f07a86c4f7d0a467e4ed3a5525`
+Snapshot `51de35580e8c240803b8ff208178a00e83ccaedb9d2e8291a97c4e17af528396`
 
 Rebuild with `node gallery/review-evidence.cjs --write` after publication. Run without the flag to check the snapshot. See the [reading tasks and controls](REVIEW.md). Each fingerprint is the first 12 hexadecimal digits of SHA-256. A changed SVG requires a new review.
 
 Source means the compiler matched the published source and SVG bytes. A linked math check covers selected invariants. Zoom covers wheel enlargement, both scale limits and background reset at two widths. Drag adds a first-handle move after enlargement with zoom preserved. Standalone pinch and keyboard zoom cover both themes at three widths. For cards with model handles each handle also moves by touch and keyboard and resets. Playback checks position and vector directions across two cycles. Layout checks SVG presence, selected local mark bounds and the code toggle at 375, 768 and 1120 pixels. Neither proves readability. Unknown means this run assigns no grade. A static export has no drag task. No user approval is inferred.
 
-Browser checks repeated for M02-B, F06-A, C01-A, C02-C. Other interactive rows matched snapshot `fdede6de32d679b04c980c644e9102d91ede8faf692ed368730e68e06326fd8e` byte for byte. The host, shared assets and card order matched. Mathematical suites and the source comparison ran on the entire collection.
+Browser checks repeated for M01-A, M01-B, M03-A, M03-B, convolution, M01-C, M03-C, M02-A, M02-C. Other interactive rows matched snapshot `abb5e86b4d68f6838518fccaaa7e3135112899f07a86c4f7d0a467e4ed3a5525` byte for byte. The host, shared assets and card order matched. Mathematical suites and the source comparison ran on the entire collection.
 
 | Drawing | Source SHA | SVG SHA | Reproduction | Mathematics | Interaction | Layout | Title-hidden reading | User approval |
 |---|---|---|---|---|---|---|---|---|
-| [M01-A](studies/review/M01-A.dd) | 435205ed49cb | 08d26c8aa320 | matched | [check-collection](check-collection.cjs) | zoom + drag | sampled | unknown | unknown |
-| [M01-B](studies/review/M01-B.dd) | 2ef9c7064447 | 7b272759e27d | matched | [test-review-models](test-review-models.cjs) | zoom + drag | sampled | unknown | unknown |
-| [M03-A](studies/review/M03-A.dd) | 4000d66ebc75 | 923dacc89a02 | matched | [check-collection](check-collection.cjs) | zoom + drag | sampled | unknown | unknown |
-| [M03-B](studies/review/M03-B.dd) | afe48d2c2191 | c0a57b78cd2a | matched | [check-collection](check-collection.cjs) | zoom + drag | sampled | unknown | unknown |
+| [M01-A](studies/review/M01-A.dd) | bbae67e92885 | 6914a0335251 | matched | [check-collection](check-collection.cjs) | zoom + drag | sampled | unknown | unknown |
+| [M01-B](studies/review/M01-B.dd) | 361382778575 | de2c51b4fa02 | matched | [test-review-models](test-review-models.cjs) | zoom + drag | sampled | unknown | unknown |
+| [M03-A](studies/review/M03-A.dd) | eca830093441 | ef0bdd109037 | matched | [check-collection](check-collection.cjs) | zoom + drag | sampled | unknown | unknown |
+| [M03-B](studies/review/M03-B.dd) | f856a8d5a785 | 2cd8aad0e7f8 | matched | [check-collection](check-collection.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M05-A](studies/review/M05-A.dd) | 56c5603e56ee | 81d515bcf07e | matched | [check-collection](check-collection.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M10-A](studies/review/M10-A.dd) | 5d1f2cd2ef81 | a1448e30c8e6 | matched | [check-collection](check-collection.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M13-A](studies/review/M13-A.dd) | 755b55cdc7c4 | 752dd47738a4 | matched | [test-review-models](test-review-models.cjs) | zoom + drag | sampled | unknown | unknown |
@@ -80,7 +80,7 @@ Browser checks repeated for M02-B, F06-A, C01-A, C02-C. Other interactive rows m
 | [curvature](studies/constructions/curvature.dd) | bc619620cb9c | 43a64cd84de4 | matched | [test-constructions](test-constructions.cjs) | zoom + drag | sampled | unknown | unknown |
 | [mirror](studies/constructions/mirror.dd) | 540d016ecb33 | 24674f480fe8 | matched | [test-constructions](test-constructions.cjs) | zoom + drag | sampled | unknown | unknown |
 | [robot](studies/constructions/robot.dd) | a52dcd0d0bab | b8411696d2ec | matched | [test-constructions](test-constructions.cjs) | zoom + drag | sampled | unknown | unknown |
-| [convolution](studies/constructions/convolution.dd) | 8566c668326a | 517e25629541 | matched | [test-constructions](test-constructions.cjs) | zoom + drag | sampled | unknown | unknown |
+| [convolution](studies/constructions/convolution.dd) | 2efb6ff486c2 | 45c5e20c8567 | matched | [test-constructions](test-constructions.cjs) | zoom + drag | sampled | unknown | unknown |
 | [eigen](studies/relations/eigen.dd) | 49ce47e85c2b | b7736ecd87c8 | matched | [test-relations](test-relations.cjs) | zoom + drag | sampled | unknown | unknown |
 | [uniform](studies/relations/uniform.dd) | 5d97a506620f | d2cbf3fc26c2 | matched | [test-relations](test-relations.cjs) | zoom + drag | sampled | unknown | unknown |
 | [volume](studies/relations/volume.dd) | c0c2586fa78c | 58dfb26002d0 | matched | [test-relations](test-relations.cjs) | zoom + drag | sampled | unknown | unknown |
@@ -117,9 +117,9 @@ Browser checks repeated for M02-B, F06-A, C01-A, C02-C. Other interactive rows m
 | [C15-A](studies/atlas/C15-A.dd) | e4ea7b1bc31a | c162848355a0 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C15-B](studies/atlas/C15-B.dd) | 9df60a48e6a6 | 9983ce2612d5 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C16-C](studies/atlas/C16-C.dd) | db916501af29 | 9726c0b072be | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [M01-C](studies/atlas/M01-C.dd) | 6864383685b3 | c1f03653a50a | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [M01-C](studies/atlas/M01-C.dd) | 619114938cdc | c342e9691e9b | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M02-B](studies/atlas/M02-B.dd) | e91b151d87fe | 3dff4c54f9fd | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [M03-C](studies/atlas/M03-C.dd) | 192d4c414126 | d294fb744529 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [M03-C](studies/atlas/M03-C.dd) | 5c10592ba2cd | 14b37260768a | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M04-A](studies/atlas/M04-A.dd) | eecde06b44b3 | 41684458f05e | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M04-B](studies/atlas/M04-B.dd) | c8cde091d210 | 5ed2fb4d80b5 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M04-C](studies/atlas/M04-C.dd) | 3d122722e246 | 448a457e5f47 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
@@ -195,8 +195,8 @@ Browser checks repeated for M02-B, F06-A, C01-A, C02-C. Other interactive rows m
 | [I14-A](studies/atlas/I14-A.dd) | bd523657e2d8 | e49abd676f1f | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [I14-B](studies/atlas/I14-B.dd) | b3d74434cb03 | 7db0ccf3d9ca | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [I14-C](studies/atlas/I14-C.dd) | 25b9a59313a5 | 04cc8c344995 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [M02-A](studies/atlas/M02-A.dd) | a2620761a02c | 944732d578c3 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [M02-C](studies/atlas/M02-C.dd) | c760836ba51b | 52f5b61b93d1 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [M02-A](studies/atlas/M02-A.dd) | ebf158c84e73 | 62fed9640e72 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [M02-C](studies/atlas/M02-C.dd) | cb3031736829 | 84572aa08e0b | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M07-A](studies/atlas/M07-A.dd) | ca7e28cc5e5f | 28583eef0a40 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M07-B](studies/atlas/M07-B.dd) | 38bd03d6cb11 | b37d10912427 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [M07-C](studies/atlas/M07-C.dd) | 2c4c7cf919a9 | a5a635f7a666 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |

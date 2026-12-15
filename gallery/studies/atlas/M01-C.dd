@@ -5,5 +5,5 @@ P=dot(0,u)
 C=dot(0,0)
 L=dot(0,.4)
 show(H.auxiliary,segment(C,P).auxiliary,F.ink,P.focus,
- tag(C,c,0,-.16).ink,tag(L,ell,-.14,-.12).ink,tag(P,f(c),.26,.05).focus)
+ tag(C,c,0,-.16).ink,tag(L,ell,-.14,-.12).ink,tag(P,f(c),.32,.19).focus)
 handle(P)

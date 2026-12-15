@@ -70,13 +70,14 @@ module.exports=function analysis(op,a,{number,get}){
  }
  if(op==='pieces'){
   if(!a.length||a.length%4||a.length>64)throw TypeError('Use up to 16 expression, start, end, closure groups')
-  const points=[],endpoints=[],triples=[]
+  const points=[],endpoints=[],triples=[],branches=[]
   let last=-Infinity
   for(let i=0;i<a.length;i+=4){
    const [lo,hi]=interval(a[i+1],a[i+2]),closure=a[i+3]
    if(!/^[co]{2}$/.test(closure))throw TypeError('Use cc, co, oc or oo for closed and open ends')
    if(lo<last||lo===last&&endpoints.at(-1)&&closure[0]==='c')throw RangeError('Branches overlap. Order intervals and open one shared end')
    const f=expr(a[i],['x'])
+   branches.push({lo,hi,closure,f})
    for(const [j,x] of [lo,hi].entries()){
     const y=f(x)
     if(!Number.isFinite(y))throw RangeError('Declare finite endpoint values')
@@ -86,7 +87,16 @@ module.exports=function analysis(op,a,{number,get}){
    triples.push(...a.slice(i,i+3))
    last=hi
   }
-  return {...analysis('piecewise',triples,{number,get}),points,endpoints,dots:true}
+  // Evaluate the expression on its authored interval, never interpolate the polyline.
+  function pieceValue(x){
+   for(const {lo,hi,closure,f} of branches){
+    if(x<lo||x>hi||x===lo&&closure[0]==='o'||x===hi&&closure[1]==='o')continue
+    const y=f(x)
+    return Number.isFinite(y)?y:null
+   }
+   return null
+  }
+  return {...analysis('piecewise',triples,{number,get}),points,endpoints,dots:true,pieceValue}
  }
  if(op==='piecewise'){
   if(!a.length||a.length%3)throw TypeError('Expected expression, start, end triples')

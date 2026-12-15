@@ -43,7 +43,8 @@ function withMarks(compile,marks){
  }
 }
 function evaluator(model){
- return model.marks?withMarks(compile,require('./model-marks.cjs')):compile
+ const marks=require('./model-marks.cjs')
+ return model.marks?withMarks(compile,marks.indexed(marks)):compile
 }
 function plan(rows,drivers,handles,selected){
  const {args,expr}=require('./lab-api.cjs')()
@@ -181,7 +182,10 @@ function focusCue(){
 }
 function script(model,data,project,markup,active){
  const json=v=>JSON.stringify(v).replaceAll('<','\\u003c')
- const runner=model.marks?'('+withMarks+')('+compile+','+require('./model-marks.cjs')+')':compile
+ const marks=require('./model-marks.cjs')
+ const shifted=model.marks?.some(([,op,args])=>op==='tag'&&/_[A-Za-z][+-]/.test(args[1]))
+ const draw=shifted?'('+marks.indexed+')('+marks+')':marks
+ const runner=model.marks?'('+withMarks+')('+compile+','+draw+')':compile
  const paint=data.pinned?'('+require('./model-mark-project.cjs')+')('+project+')':project
  const runtime=data.pinned?String(live).replace("'cx','cy','d'","'cx','cy','d','x','y'"):live
  const cue=active?'svg[data-drag] [data-active-control]{fill-opacity:.18}':''

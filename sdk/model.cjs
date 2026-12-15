@@ -5,7 +5,8 @@ const iso=require('./isosurface.cjs')
 // Keep the order of overloaded operations. Only load an extension when
 // the earlier handlers have declined the call. Context stays local to parse.
 const calls=require('./model-calls.cjs')
-const marks=require('./model-marks.cjs')
+const baseMarks=require('./model-marks.cjs')
+const marks=baseMarks.indexed(baseMarks)
 const annotations=require('./model-annotations.cjs')
 const extensions=[]
 const loaders=[

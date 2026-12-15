@@ -11,8 +11,8 @@ swatch(bound,blue,1.6,0,solid)
 swatch(mark,teal,2.4,0,solid)
 show(H.auxiliary,U.bound,L.bound,segment(A,B).construction,F.mark,A.bound,B.bound,P.mark,X.focus,
  tag(X,x,-.08,-.09).focus,
- tag(A,g,.08,.08).bound,
- tag(B,h,.08,-.08).bound,
- tag(P,f,.085,0).mark
+ tag(A,g,-.085*u,.106).bound,
+ tag(B,h,-.085*u,-.106).bound,
+ tag(P,f,.105,0).mark
 )
 handle(X)

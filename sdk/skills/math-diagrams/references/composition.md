@@ -256,3 +256,9 @@ For a reversible process, keep the tail and tip of each direction arrow on the s
 ### Reading a drafting diagnostic
 
 For `show(coil(A,Missing,5,.1))`, resolve the second endpoint before changing the spring. For `show(interval(A,B,.1,bad))`, the fourth argument must be `fr`, `us` or `closed`. Choose it from the mathematical endpoint condition and the requested notation. A convention error is independent of the two anchor points. The same rules apply to named objects and inline calls. A block can take a fourth argument for rotation, while the fifth argument of `tag` or `integerTag` controls visibility.
+
+### Neighboring indices
+
+Use `tag(P,S_n+1,0,-.2)` for a single-letter symbol with an indexed offset. The whole suffix after the underscore is typeset as a subscript. Its form is a letter followed by plus or minus and one or two digits. This is a fixed symbol, independent of any parameter named n. The same notation works in `screenTag`.
+
+For consecutive finite sums, keep the same scale as the steps shrink. Give the two indices distinct vertical positions and connect each label to its actual abscissa. Check the last step. A vanishingly small remainder still occupies positive area, so move the symbol outside the strip if it no longer fits. For an alternating series, indicate which partial sum precedes the other and keep the limiting value distinct.

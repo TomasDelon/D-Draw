@@ -129,3 +129,19 @@ module.exports=function marks(op,a,{get,number}){
  const head=(u,h)=>[local(u+h,.42*length),local(u,0),local(u+h,-.42*length)]
  return {...shape([[A,B],head(d*fraction,-length),...op==='span'?[head(0,length)]:[]]),end:B}
 }
+
+// Keep the original portable evaluator for revisions with ordinary labels.
+// The new suffix changes only the glyph, never the projected anchor.
+function indexed(marks){
+ return (op,args,context)=>{
+  const text=args[1]
+  if((op!=='tag'&&op!=='screenTag')||!/^[A-Za-z]_[A-Za-z][+-][0-9]{1,2}$/.test(text))return marks(op,args,context)
+  const plain=args.slice()
+  plain[1]=text.slice(0,3)
+  const shape=marks(op,plain,context)
+  if(shape.caption)shape.caption.text=text
+  shape.pinned=text
+  return shape
+ }
+}
+module.exports.indexed=indexed

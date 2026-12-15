@@ -75,6 +75,8 @@ for(const [folder,test] of [['relations','test-relations.cjs'],['mechanics','tes
  mark(ids,test)
 }
 run('test-reading.cjs')
+run('test-analysis-reading.cjs')
+run('check-analysis-reading.cjs')
 run('test-list-layout.cjs')
 run('test-reading-guide.cjs')
 run('test-schedules.cjs')

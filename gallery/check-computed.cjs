@@ -4,6 +4,7 @@ const assert=require('node:assert/strict')
 const {read}=require('./language.cjs')
 const sdk=require('../sdk')
 const file=require('node:url').pathToFileURL(__dirname+'/../sdk/output/studio/index.html').href
+const entries=require('./sources.json')
 const ids=process.argv.length>2?process.argv.slice(2):require('./computed-ids.cjs')
 async function run(){
  const browser=await chromium.launch()
@@ -16,7 +17,7 @@ async function run(){
   touch.on('pageerror',e=>errors.push(e.message))
   const session=await touch.context().newCDPSession(touch)
   for(const id of ids){
-   const source=read(id,'atlas')
+   const source=read(id,entries.find(row=>row.id===id).folder)
    for(const theme of ['dark','light'])for(const format of ['static-svg','interactive-svg','animated-svg']){
     const result=await studio.evaluate(({source,format,theme})=>window.dd.compile(source,format,theme),{source,format,theme})
     const expected=sdk.createRevision(source,result.options)

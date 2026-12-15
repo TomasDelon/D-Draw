@@ -40,3 +40,15 @@ assert.throws(()=>sample('K=block(A,-1,1)','K'),/nonnegative/)
  }
  assert.throws(()=>sdk.sampleDrawing(source.replace('18,-16','101,0'),0),/offset/)
 }
+for(const symbol of ['S_n+1','x_i-2']){
+ const src='model();n=steps(1,0,3);P=dot(n,0);L=tag(P,'+symbol+',0,.2);show(P,L);handle(P)'
+ for(const format of ['static-svg','interactive-svg','animated-svg']){
+  const {svg}=sdk.generateDiagram(src,{format})
+  const glyph=svg.match(/<g id="dd-mark-L"[^>]*>(.*?)<\/g>/)?.[1]
+  assert.equal(glyph?.match(/<path /g)?.length,4)
+  assert.equal(glyph.match(/scale\(0\.7\)/g)?.length,3)
+  assert.equal(sdk.sampleDrawing(src,.25).observations.objects.L.caption.text,symbol)
+ }
+}
+for(const symbol of ['S_n++1','S_n-','S_n+123','x_i/2'])
+ assert.throws(()=>sample('N=tag(A,'+symbol+',0,.1)','N'),/short symbol/)
