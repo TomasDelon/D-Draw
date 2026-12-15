@@ -38,7 +38,7 @@ module.exports=function(op,a,{number,get,resolution,bounds}){
    const q=finite(p.map((u,j)=>u+h*(k1[j]+2*k2[j]+2*k3[j]+k4[j])/6))
    if(q.some(u=>u<G.lo||u>G.hi))break;p=q
   }
-  return {lines:[line]}
+  return {lines:[line],parent:a[0]}
  }
  if(op!=='fieldArrows')return undefined
  if(a.length!==3&&a.length!==4)throw TypeError('Use fieldArrows(graph,dx,dy[,size])')
@@ -54,5 +54,5 @@ module.exports=function(op,a,{number,get,resolution,bounds}){
   if(!Number.isFinite(Z))throw RangeError('Undefined surface')
   lines.push([[x,y,z],[X,Y,Z]])
  }
- return {lines,arrow:true}
+ return {lines,arrow:true,parent:a[0]}
 }

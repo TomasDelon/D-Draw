@@ -28,24 +28,37 @@ async function run(){
   })
   console.log('Spiral endpoint max SVG error',error)
   assert.ok(error<.4)
-  await load(examples.Field,'interactive-svg')
-  for(const [x,y] of [[0,0],[90,65],[-130,-100],[100,-220]]){
-   await page.mouse.move(320,250)
-   await page.mouse.down()
-   await page.mouse.move(320+x,250+y,{steps:4})
-   await page.mouse.up()
-   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)))
-   const ratio=await page.evaluate(()=>{
-    const [shafts,...heads]=document.querySelectorAll('path[data-object="A"]')
-    const lines=shafts.getAttribute('d').slice(1).split('M')
-    const coords=s=>s.match(/-?[\d.]+/g).map(Number)
-    return Math.max(...heads.map((h,i)=>{
-     const [a,b,c,d,e,f]=coords(h.getAttribute('d'))
-     const [x,y,u,v]=coords(lines[i])
-     return (Math.hypot(a-(c+e)/2,b-(d+f)/2)-.02)/Math.hypot(x-u,y-v)
-    }))
-   })
-   assert.ok(ratio>0&&ratio<1/3,ratio)
+  // The wireframe version exposes uninterrupted shafts at identical coordinates.
+  // Compare both versions after each gesture, including partially hidden arrows.
+  const reference=[]
+  for(const wire of [true,false]){
+   await load(wire?examples.Field.replace('show(', 'material(W,blue,1,0,wire);use(G,W);show('):examples.Field,'interactive-svg')
+   let step=0
+   for(const [x,y] of [[0,0],[90,65],[-130,-100],[100,-220]]){
+    await page.mouse.move(320,250)
+    await page.mouse.down()
+    await page.mouse.move(320+x,250+y,{steps:4})
+    await page.mouse.up()
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)))
+    const {shafts,heads}=await page.evaluate(()=>{
+     const paths=[...document.querySelectorAll('path[data-object="A"]')]
+     const coords=s=>s.match(/-?[\d.]+/g).map(Number)
+     return {
+      shafts:paths.filter(p=>p.getAttribute('fill')==='none').flatMap(p=>p.getAttribute('d').slice(1).split('M').map(coords)),
+      heads:paths.filter(p=>p.getAttribute('fill')!=='none').map(p=>coords(p.getAttribute('d')))
+     }
+    })
+    if(wire)reference.push(shafts)
+    const full=reference[step++]
+    assert.equal(heads.length,full.length)
+    assert.ok(heads.length>0)
+    for(const [i,[a,b,c,d,e,f]] of heads.entries()){
+     const [x,y,u,v]=full[i]
+     assert.deepEqual([a,b],[u,v])
+     assert.ok(Math.hypot(a-(c+e)/2,b-(d+f)/2)<=Math.hypot(x-u,y-v)/3+.02)
+     assert.ok(shafts.some(line=>line.at(-2)===u&&line.at(-1)===v),'shaft failed to reach arrowhead')
+    }
+   }
   }
   assert.deepEqual(errors,[])
  }finally{await browser.close()}

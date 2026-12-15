@@ -1,5 +1,5 @@
 // Orbit projects cached geometry. Only draggable graph points need live expressions.
-function projectCurrent({layers,center,scale,colors,motion,phase,tracks},{azimuth:a,elevation:b}){
+function projectCurrent({layers,center,scale,colors,motion,phase,tracks,hosts},{azimuth:a,elevation:b},visibility,depth){
  const c=Math.cos(a),s=Math.sin(a),C=Math.cos(b),S=Math.sin(b)
  const pos=([x,y,z])=>{
   x-=center[0];y-=center[1];z-=center[2]
@@ -9,6 +9,14 @@ function projectCurrent({layers,center,scale,colors,motion,phase,tracks},{azimut
  const xy=p=>+p[0].toFixed(2)+' '+(+p[1].toFixed(2))
  const d=line=>'M'+line.map(xy).join('L')
  const faces=[],paths=[]
+ const visible=visibility&&visibility(depth,layers.filter(l=>l.faces.length).map(l=>[l.name,l.faces]),null,p=>{
+  const [x,y,z]=pos(p)
+  return [x,y,z*scale]
+ })
+ function cue(name,p){
+  if(!visible)return ''
+  return ' data-object="'+name+'" '+(visible.hidden(p,hosts?.[name])?'data-depth="rear" opacity=".36"':'data-depth="front"')
+ }
  layers.forEach(({lines,faces:mesh,dots,arrow,graph,name,colors:paint,frames,implicit},i)=>{
   const color=colors[i%colors.length]
   for(const [j,face] of mesh.entries()){
@@ -35,21 +43,26 @@ function projectCurrent({layers,center,scale,colors,motion,phase,tracks},{azimut
    }else{
     const reveal=motion&&!tracks,amount=phase===undefined||tracks?1:Math.max(0,Math.min(1,phase/.7,(1-phase)/.15))
     const sample=amount===1?'':' pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="'+(1-amount)+'"'
-    paths.push('<path fill="none" stroke="'+color+'" stroke-width="'+(lines.length>6?1.35:2.1)+'" d="'+path+'"'+sample+(reveal?' pathLength="1" stroke-dasharray="1 1"><animate attributeName="stroke-dashoffset" values="1;0;0;1" keyTimes="0;.7;.85;1" dur="6s" repeatCount="indefinite"/></path>':'/>'))
+    const split=visible?.paths(lines,hosts?.[name])
+    if(split?.rear){
+     const fade=reveal?'<animate attributeName="stroke-opacity" values="0;.36;.36;0" keyTimes="0;.7;.85;1" dur="6s" repeatCount="indefinite"/>':''
+     paths.push('<path data-object="'+name+'" data-depth="rear" fill="none" stroke="'+color+'" stroke-width="'+(lines.length>6?1.35:2.1)+'" stroke-opacity="'+.36*amount+'" stroke-dasharray="4 4" d="'+split.rear+'">'+fade+'</path>')
+    }
+    if(!split||split.front)paths.push('<path '+(visible?'data-object="'+name+'" data-depth="front" ':'')+'fill="none" stroke="'+color+'" stroke-width="'+(lines.length>6?1.35:2.1)+'" d="'+(split?split.front:path)+'"'+sample+(reveal?' pathLength="1" stroke-dasharray="1 1"><animate attributeName="stroke-dashoffset" values="1;0;0;1" keyTimes="0;.7;.85;1" dur="6s" repeatCount="indefinite"/></path>':'/>'))
    }
   }
-  if(arrow){
-   const [[x,y],[u,v]]=lines[0].map(pos),length=Math.hypot(u-x,v-y)
+  if(arrow)for(const line of lines){
+   const [[x,y],[u,v]]=line.map(pos),length=Math.hypot(u-x,v-y)
    if(length>0){
     const h=Math.min(10,length*.3)
     const dx=(u-x)/length,dy=(v-y)/length
-    paths.push('<path fill="'+color+'" d="'+d([[u,v],[u-h*dx+.42*h*dy,v-h*dy-.42*h*dx],[u-h*dx-.42*h*dy,v-h*dy+.42*h*dx]])+'Z"/>')
+    paths.push('<path'+cue(name,line[1])+' fill="'+color+'" d="'+d([[u,v],[u-h*dx+.42*h*dy,v-h*dy-.42*h*dx],[u-h*dx-.42*h*dy,v-h*dy+.42*h*dx]])+'Z"/>')
    }
   }
   for(const p of dots){
    const [x,y]=pos(p)
    if(graph)paths.push('<circle data-point="'+name+'" cx="'+x+'" cy="'+y+'" r="13" fill="transparent" style="cursor:grab"/>')
-   paths.push('<circle pointer-events="none" cx="'+x+'" cy="'+y+'" r="3.5" fill="'+color+'"/>')
+   paths.push('<circle'+cue(name,p)+' pointer-events="none" cx="'+x+'" cy="'+y+'" r="3.5" fill="'+color+'"/>')
   }
  })
  // Batch contiguous translucent facets of the same material.
@@ -62,8 +75,10 @@ function projectCurrent({layers,center,scale,colors,motion,phase,tracks},{azimut
  return groups.map(g=>'<path stroke="'+g.color+'" stroke-width=".55" stroke-opacity="'+(g.shade ? .04 : .46)+'"  fill="'+g.color+'" fill-opacity="'+(g.opaque?1:g.shade ? .08+g.shade*.044 : .17)+'"  d="'+g.paths.join('')+'"/>').join('')+paths.join('')
 }
 module.exports=function renderer({layers,objects,short},design,previous){
- const project=previous?require('./model-view-project-v1.cjs'):projectCurrent
- if(!previous)layers=layers.map(layer=>({...layer,lines:layer.lines.map(require('./model-curves.cjs').refine)}))
+ const split=!previous&&layers.some(l=>!l.flat)&&layers.some(l=>l.faces.length)&&layers.some(l=>l.lines.length||l.dots.length)
+ const visibility=split&&require('./model-visibility.cjs'),depth=split&&require('./model-depth.cjs')
+ const project=previous===true?require('./model-view-project-v1.cjs'):split?projectCurrent:require('./model-view-project-v2.cjs')
+ if(previous!==true)layers=layers.map(layer=>({...layer,lines:layer.lines.map(require('./model-curves.cjs').refine)}))
  // Remove runtime-dependent low bits of sampled derivatives from the display
  // geometry before fitting the camera. Keep observations at full precision.
  if(short)layers=JSON.parse(JSON.stringify(layers,(_,v)=>typeof v==='number'&&Number.isFinite(v)?+v.toPrecision(9):v))
@@ -82,6 +97,8 @@ module.exports=function renderer({layers,objects,short},design,previous){
  const {bg,blue,gold,teal,purple}=require('./lab-api.cjs')(design.theme,design.palette[design.theme])
  const camera=flat?{azimuth:-Math.PI/2,elevation:Math.PI/2}:{azimuth:-.92,elevation:.42}
  const data={layers,center,scale,colors:[blue,gold,teal,purple]}
+ if(split)for(const [name,o] of Object.entries(objects))if(o.parent&&objects[o.parent]?.expression)
+  (data.hosts??={})[name]=o.parent
  const moving=layers.some(l=>l.lines.length)
  data.tracks=layers.some(l=>l.frames)
  function render(format,phase){
@@ -96,11 +113,12 @@ module.exports=function renderer({layers,objects,short},design,previous){
    current[layer.name]={...objects[layer.name],lines}
    return {...layer,lines}
   })
-  const body=project({...data,layers:visible,motion,phase},camera)
+  const body=project({...data,layers:visible,motion,phase},camera,visibility||undefined,depth)
   let script=''
   if(live){
    const orbit=require('./field3.cjs').orbit
-   const args=[project,JSON.stringify({...data,layers:visible.map(({frames,...layer})=>layer)}).replaceAll('<','\\u003c'),JSON.stringify(camera)]
+   const runtime=split?'((visibility,depth)=>((data,camera)=>('+project+')(data,camera,visibility,depth)))('+visibility+','+depth+')':project
+   const args=[runtime,JSON.stringify({...data,layers:visible.map(({frames,...layer})=>layer)}).replaceAll('<','\\u003c'),JSON.stringify(camera)]
    const pick=layers.some(l=>l.graph),local=layers.some(l=>l.relation)
    if(pick)args.unshift(orbit)
    if(pick)args.push(require('./lab-api.cjs'),require('./model-dependent.cjs'))

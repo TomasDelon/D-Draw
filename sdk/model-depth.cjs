@@ -1,6 +1,6 @@
 // Orthographic visibility on a triangulated mesh. Mesh connectivity survives
 // rotation. Depth, projected positions and visibility are camera-dependent.
-module.exports=function depth(meshes,project){
+module.exports=function depth(meshes,project,queries=false){
  const cache=depth.cache??=new WeakMap()
  const bins=[],edges=new Map()
  const cross=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])
@@ -33,7 +33,7 @@ module.exports=function depth(meshes,project){
   })
   for(const polygon of polygons){
    const ps=polygon.map(id=>points[id])
-   for(let i=0;i<ps.length;i++){
+   if(!queries)for(let i=0;i<ps.length;i++){
     const p=ps[i],q=ps[(i+1)%ps.length]
     if(!list.has(q.id*stride+p.id))list.set(p.id*stride+q.id,[p,q])
    }
@@ -42,13 +42,21 @@ module.exports=function depth(meshes,project){
     if(Math.abs(area)<1e-8)continue
     const x0=Math.min(a[0],b[0],c[0]),x1=Math.max(a[0],b[0],c[0])
     const y0=Math.min(a[1],b[1],c[1]),y1=Math.max(a[1],b[1],c[1])
-    const tri={a,b,c,area,max:Math.max(a[2],b[2],c[2]),x0,x1,y0,y1,seen:0}
+    // A compact live vertex can deviate by 0.0001 SVG units per axis.
+   // Compare perpendicular distance, even for a nearly edge-on triangle.
+   let bias=1e-6
+   if(queries){
+    const nx=(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1])
+    const ny=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2])
+    bias=.0004*Math.hypot(nx,ny,area)/Math.abs(area)
+   }
+   const tri={bias,name,origin:vertices[polygon[0]],opposite:vertices[polygon[2]],a,b,c,area,max:Math.max(a[2],b[2],c[2]),x0,x1,y0,y1,seen:0}
     for(let x=cell(x0);x<=cell(x1);x++)for(let y=cell(y0);y<=cell(y1);y++)
      (bins[x*64+y]??=[]).push(tri)
    }
   }
  }
- function occlusion({a,b,c,area},p,q){
+ function occlusion({a,b,c,area,bias},p,q){
   let lo=0,hi=1
   function bound(x,y){
    if(x<0&&y<0)return false
@@ -60,13 +68,11 @@ module.exports=function depth(meshes,project){
   if(!bound(u+1e-9,U+1e-9))return
   const v=cross(c,a,p)/area,V=cross(c,a,q)/area
   if(!bound(v+1e-9,V+1e-9)||!bound(1-u-v+1e-9,1-U-V+1e-9))return
-  const delta=(x,y,r)=>x*a[2]+y*b[2]+(1-x-y)*c[2]-r[2]-1e-6
+  const delta=(x,y,r)=>x*a[2]+y*b[2]+(1-x-y)*c[2]-r[2]-bias
   if(bound(delta(u,v,p),delta(U,V,q)))return [lo,hi]
  }
  let probes=0,stamp=0
- return name=>{
-  const paths={front:'',rear:''}
-  for(const [p,q] of edges.get(name).values()){
+ function intervalsFor(p,q,host,start,end){
    stamp++
    const intervals=[],min=Math.min(p[2],q[2])
    const left=Math.min(p[0],q[0]),right=Math.max(p[0],q[0])
@@ -79,10 +85,21 @@ module.exports=function depth(meshes,project){
      tri.seen=stamp
      if(tri.x1<left-1e-7||tri.x0>right+1e-7||tri.y1<top-1e-7||tri.y0>bottom+1e-7)continue
      if(++probes>4000000)throw RangeError('Reduce hidden mesh resolution')
+     // Analytic graph samples can fall below the planar interpolation of
+     // their own cell. Ignore that cell only. Other folds still occlude.
+     if(host===tri.name&&tri.origin[0]<=Math.max(start[0],end[0])&&tri.opposite[0]>=Math.min(start[0],end[0])&&
+        tri.origin[1]<=Math.max(start[1],end[1])&&tri.opposite[1]>=Math.min(start[1],end[1]))continue
      const pair=occlusion(tri,p,q)
      if(pair)intervals.push(pair)
     }
    }
+   return intervals
+ }
+ if(queries)return intervalsFor
+ return name=>{
+  const paths={front:'',rear:''}
+  for(const [p,q] of edges.get(name).values()){
+   const intervals=intervalsFor(p,q)
    const point=t=>t===0?p.xy:t===1?q.xy:
     +(p[0]+t*(q[0]-p[0])).toFixed(2)+' '+(+(p[1]+t*(q[1]-p[1])).toFixed(2))
    function draw(key,l,r){

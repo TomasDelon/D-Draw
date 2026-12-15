@@ -79,6 +79,8 @@ function reviseRevision(previous,operations,session){
 function reproduce(source,parent,id){
  const result=compile(source,parent);
  if(result.manifest.revisionId!==id&&result.manifest.artifact.id==='model'){
+  const spatial=compile(source,parent,{generateDiagram:require('./generation.cjs').previousSpatial});
+  if(spatial.manifest.revisionId===id)return spatial;
   if(/\bintersect\s*\(/.test(source.input)){
    const sampled=compile(source,parent,{generateDiagram:require('./generation.cjs').previousSampled});
    if(sampled.manifest.revisionId===id)return sampled;

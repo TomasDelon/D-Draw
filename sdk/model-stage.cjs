@@ -184,6 +184,8 @@ function prepare(spec,states,design){
  return {views,styles,defs,width:width*views.length,bg:palette.bg,labels:spec.labels,stages:spec.stages,handle:spec.handle}
 }
 module.exports=function stage(spec,design,format,phase,current,frame,prepared,dynamic,previous){
+ const currentDepth=!previous
+ if(previous==='spatial'||previous==='sampled')previous=false
  const frontier=previous==='frontier'
  if(frontier)previous=false
  const legacy=previous===true
@@ -213,8 +215,17 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  for(const [name,o] of Object.entries(spec.objects))if(o.ball&&!dynamic.has(name)&&data.styles[name]?.fill==='glass')
   (data.balls??={})[name]=o.ball
  const optics=Object.values(data.styles).some(s=>s.fill==='glass'||s.fill==='shaded')?require('./model-optics.cjs'):null
- const project=optics?optics(base):base
- const meshDepth=optics||Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth.cjs')):null
+ const raw=optics?optics(base):base
+ const planes=currentDepth&&data.views.some(v=>!v.flat&&v.names.filter(n=>state[n].faces.length===1).length>1)
+ const split=planes||currentDepth&&data.views.some(v=>!v.flat&&v.names.some(n=>state[n].faces.length)&&
+  v.names.some(n=>state[n].lines.length||state[n].dots.length||dynamic.has(n)))
+ if(split)for(const [name,o] of Object.entries(spec.objects))if(o.parent&&spec.objects[o.parent]?.expression)
+  (data.hosts??={})[name]=o.parent
+ const wrap=split&&require('./model-stage-depth.cjs'),visibility=split&&require('./model-visibility.cjs')
+ const queries=split&&require('./model-depth.cjs')
+ const paint=planes&&require('./model-plane-paint.cjs')
+ const project=split?wrap(raw,visibility,queries,paint):raw
+ const meshDepth=optics||Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth-v2.cjs')):null
  const sphereDepth=!previous&&!frontier&&data.balls?require('./model-sphere-depth.cjs'):null
  const depth=sphereDepth?sphereDepth(meshDepth,data.balls):meshDepth
  const fraction=driver?(driver.start-driver.lo)/(driver.hi-driver.lo):1
@@ -233,7 +244,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const signature=shapes=>JSON.stringify(shapes.map(({tag,attrs,text})=>[
    tag,attrs['data-object'],text,attrs.d?.match(/[MLZ]/g)?.join('')]))
   const first=signature(keys[0])
-  if(!legacy&&(depth||keys.some(row=>signature(row)!==first))){
+  if(!legacy&&(split||depth||keys.some(row=>signature(row)!==first))){
    body=require('./model-frames.cjs')(keys,seconds,markup,!previous&&!frontier&&!!optics)
   }else{
    // Historical trace lengths depended on the rounded reverse phase.
@@ -251,7 +262,9 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const digits=Math.max(0,Math.ceil(Math.log10(Math.max(...data.views.map(v=>v.scale))))+4)
   const compact=value=>JSON.stringify(value,(_,v)=>typeof v==='number'?+v.toFixed(Math.min(100,digits)):v).replaceAll('<','\\u003c')
   const changes=states.map(row=>Object.fromEntries(Object.entries(row).filter(([k,v])=>dynamic.has(k))))
-  const args=[json(data),compact(state),compact(changes),json(angle(0)),optics?"("+optics+")("+base+")":project,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]
+  const source=optics?"("+optics+")("+base+")":raw
+  const projector=split?'('+wrap+')('+source+','+visibility+','+queries+','+paint+')':source
+  const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]
   script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+ (legacy?require('./model-live-v1.cjs'):frontier||!optics?require('./model-live-v2.cjs'):require('./model-live.cjs')) +')('+args.join(',')+');]]></script>'
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+data.width+' 380" tabindex="0" style="touch-action:none"><title>Mathematical model</title><defs>'+data.defs+'</defs><rect width="'+data.width+'" height="380" fill="'+data.bg+'"/><g data-stage="" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>'+script+'</svg>'

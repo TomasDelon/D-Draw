@@ -5,14 +5,18 @@ on:
   pull_request:
     paths:
       - 'sdk/**'
+      - 'checks/*depth*.cjs'
+      - 'checks/projection-quality.cjs'
       - '!sdk/evidence/**'
       - 'sdk/evidence/alpha13.html'
       - 'scripts/package-sdk.py'
       - '.github/workflows/math-diagrams-sdk.yml'
   push:
-    branches: [main, research/portable-sdk-v1, dev/infrastructure]
+    branches: [main, research/portable-sdk-v1, dev/infrastructure, feature/math-objects]
     paths:
       - 'sdk/**'
+      - 'checks/*depth*.cjs'
+      - 'checks/projection-quality.cjs'
       - '!sdk/evidence/**'
       - 'sdk/evidence/alpha13.html'
       - 'scripts/package-sdk.py'
@@ -77,6 +81,11 @@ jobs:
           npm ci --ignore-scripts
           python3 -m pip install -r requirements-test.txt
           npx --no-install playwright install --with-deps chromium firefox webkit
+      - name: Check line and surface visibility during projection and orbit
+        run: |
+          npm run test:depth
+          STUDIO_BROWSER=firefox node ../checks/object-depth.cjs
+          STUDIO_BROWSER=webkit node ../checks/object-depth.cjs
       - name: Verify compiler, package, browsers and authoring
         run: |
           export CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
