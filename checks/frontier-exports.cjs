@@ -19,18 +19,11 @@ async function exportsCheck(){
     const rev=sdk.createRevision(input,{format,theme:'dark'})
     assert.doesNotMatch(rev.artifact,/<script/)
     const file=path.join(out,name+'-'+format.split('-')[0]+'.svg')
-    let svg=rev.artifact,portable=false
-    try{
-     svg=sdk.shareRevision(rev.manifest,rev.artifact)
-     assert.equal(sdk.recoverRevision(svg).manifest.source.input,input)
-     portable=true
-    }catch(e){
-     if(!/size|large|limit|bytes|MiB/i.test(e.message))throw e
-     fs.writeFileSync(file+'.json',JSON.stringify(rev.manifest))
-     console.log(name,format,e.message.slice(0,120))
-    }
+    const svg=sdk.shareRevision(rev.manifest,rev.artifact)
+    assert.equal(sdk.recoverRevision(svg).manifest.source.input,input)
+    assert.equal(await studio.evaluate(async s=>(await window.dd.recover(s)).input,svg),input,name)
     fs.writeFileSync(file,svg)
-    console.log(name,format,svg.length,portable?'editable':'sidecar')
+    console.log(name,format,svg.length,'editable')
     if(format==='static-svg')continue
     await page.goto(url(file).href)
     assert.equal(await page.locator('parsererror').count(),0)

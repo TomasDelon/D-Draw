@@ -197,7 +197,7 @@
   if(!file)return;
   $('file').value='';
   try{
-   if(file.size>dd.maxBytes)throw Error('Choose a file smaller than 2 MB');
+   if(file.size>dd.maxBytes)throw Error('Choose a drawing up to 6 MiB');
    const text=await file.text();
    let source=text.trim(),mode='static-svg',palette=theme,parent=null;
    if(file.name.toLowerCase().endsWith('.svg')){

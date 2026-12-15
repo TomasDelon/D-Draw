@@ -1,9 +1,17 @@
 // A changing path topology or label has no continuous SVG attribute tween.
 // Keep invariant layers in paint order and share each sampled state on both
 // halves of the reversible timeline.
-module.exports=function frames(keys,seconds,markup){
+module.exports=function frames(keys,seconds,markup,compact=false){
+ // Reuse material declarations while preserving every facet in paint order.
+ const palette=new Map()
+ function encode(shape){
+  const a=shape.attrs
+  if(!compact||a['data-shade']===undefined||!/^#[0-9a-f]{6}$/i.test(a.fill))return markup([shape])
+  if(!palette.has(a.fill))palette.set(a.fill,'dd'+a.fill.slice(1))
+  return '<path class="'+palette.get(a.fill)+'" d="'+a.d+'"/>'
+ }
  const steps=keys.length-1
- const rows=keys.map(shapes=>shapes.map(shape=>markup([shape])))
+ const rows=keys.map(shapes=>shapes.map(encode))
  const start=rows[0]
  let first=0,last=0
  while(first<start.length&&rows.every(row=>row[first]===start[first]))first++
@@ -30,5 +38,9 @@ module.exports=function frames(keys,seconds,markup){
    '<animate attributeName="display" calcMode="discrete" dur="'+seconds+'s" repeatCount="indefinite" values="'+values.join(';')+'" keyTimes="'+times.join(';')+'"/></g>')
  }
  output.push(start.slice(start.length-last).join(''))
+ if(palette.size){
+  const rules=Array.from(palette,([color,id])=>'[data-stage] path.'+id+'{fill:'+color+';stroke:'+color+';stroke-width:.55}')
+  output.unshift('<style id="dd-shade-palette">'+rules.join('')+'</style>')
+ }
  return output.join('')
 }

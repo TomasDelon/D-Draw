@@ -20,12 +20,8 @@ for name, source in json.loads(examples.read_text()).items():
     for suffix in (".dd", ".svg", "-static.svg", "-animated.svg"):
         f = out / (name + suffix)
         files["drawings/" + f.name] = f
-        if suffix.endswith(".svg") and b'id="dd-source"' not in f.read_bytes():
-            manifest = Path(str(f) + ".json")
-            record = json.loads(manifest.read_text())
-            assert record["source"]["input"] == source
-            assert hashlib.sha256(f.read_bytes()).hexdigest() == record["artifact"]["sha256"]
-            files["drawings/" + manifest.name] = manifest
+        if suffix.endswith(".svg"):
+            assert b'id="dd-source"' in f.read_bytes(), f
 archive = out / "D-Draw-Frontier.zip"
 with ZipFile(archive, "w", ZIP_DEFLATED) as z:
     sums = []

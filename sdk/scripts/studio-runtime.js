@@ -131,6 +131,7 @@ const dd=(()=>{
   const matches=svg=>artifact===svg||compressed&&matchesCompressed(artifact,svg);
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
+     !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'frontier').svg))&&
      !(typeof input==='string'&&input.includes('model()')&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'orbit').svg))&&
      !(typeof input==='string'&&input.includes('model()')&&['interactive-svg','animated-svg'].includes(format)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'stage').svg))&&
      !(typeof input==='string'&&input.includes('model()')&&await matches(render(input,format,theme,0).svg))&&

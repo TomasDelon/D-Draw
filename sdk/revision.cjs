@@ -78,6 +78,10 @@ function reviseRevision(previous,operations,session){
 }
 function reproduce(source,parent,id){
  const result=compile(source,parent);
+ if(result.manifest.revisionId!==id&&result.manifest.artifact.id==='model'){
+  const prior=compile(source,parent,{generateDiagram:require('./generation.cjs').previousFrontier});
+  if(prior.manifest.revisionId===id)return prior;
+ }
  if(result.manifest.revisionId!==id&&typeof source.input==='string'&&source.input.includes('model()')){
   const orbit=compile(source,parent,{generateDiagram:require('./generation.cjs').previousOrbit});
   if(orbit.manifest.revisionId===id)return orbit;

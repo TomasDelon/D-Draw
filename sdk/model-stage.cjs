@@ -184,6 +184,8 @@ function prepare(spec,states,design){
  return {views,styles,defs,width:width*views.length,bg:palette.bg,labels:spec.labels,stages:spec.stages,handle:spec.handle}
 }
 module.exports=function stage(spec,design,format,phase,current,frame,prepared,dynamic,previous){
+ const frontier=previous==='frontier'
+ if(frontier)previous=false
  const legacy=previous===true
  const base=previous?require('./model-stage-project-v1.cjs'):projectCurrent
  const live=format==='interactive-svg',motion=format==='animated-svg'
@@ -212,7 +214,9 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   (data.balls??={})[name]=o.ball
  const optics=Object.values(data.styles).some(s=>s.fill==='glass'||s.fill==='shaded')?require('./model-optics.cjs'):null
  const project=optics?optics(base):base
- const depth=optics||Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth.cjs')):null
+ const meshDepth=optics||Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth.cjs')):null
+ const sphereDepth=!previous&&!frontier&&data.balls?require('./model-sphere-depth.cjs'):null
+ const depth=sphereDepth?sphereDepth(meshDepth,data.balls):meshDepth
  const fraction=driver?(driver.start-driver.lo)/(driver.hi-driver.lo):1
  // Invert smoothstep so the first gesture starts at the authored value.
  const initial=live&&!legacy&&spec.smooth&&fraction>0&&fraction<1 ? .5-Math.sin(Math.asin(1-2*fraction)/3) : fraction
@@ -230,7 +234,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
    tag,attrs['data-object'],text,attrs.d?.match(/[MLZ]/g)?.join('')]))
   const first=signature(keys[0])
   if(!legacy&&(depth||keys.some(row=>signature(row)!==first))){
-   body=require('./model-frames.cjs')(keys,seconds,markup)
+   body=require('./model-frames.cjs')(keys,seconds,markup,!previous&&!frontier&&!!optics)
   }else{
    // Historical trace lengths depended on the rounded reverse phase.
    const frames=legacy?Array.from({length:steps*2+1},(_,i)=>{
@@ -247,8 +251,8 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const digits=Math.max(0,Math.ceil(Math.log10(Math.max(...data.views.map(v=>v.scale))))+4)
   const compact=value=>JSON.stringify(value,(_,v)=>typeof v==='number'?+v.toFixed(Math.min(100,digits)):v).replaceAll('<','\\u003c')
   const changes=states.map(row=>Object.fromEntries(Object.entries(row).filter(([k,v])=>dynamic.has(k))))
-  const args=[json(data),compact(state),compact(changes),json(angle(0)),optics?"("+optics+")("+base+")":project,markup,depth||"null"]
-  script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+ (legacy?require('./model-live-v1.cjs'):require('./model-live.cjs')) +')('+args.join(',')+');]]></script>'
+  const args=[json(data),compact(state),compact(changes),json(angle(0)),optics?"("+optics+")("+base+")":project,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]
+  script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+ (legacy?require('./model-live-v1.cjs'):frontier||!optics?require('./model-live-v2.cjs'):require('./model-live.cjs')) +')('+args.join(',')+');]]></script>'
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+data.width+' 380" tabindex="0" style="touch-action:none"><title>Mathematical model</title><defs>'+data.defs+'</defs><rect width="'+data.width+'" height="380" fill="'+data.bg+'"/><g data-stage="" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>'+script+'</svg>'
 }

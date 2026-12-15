@@ -152,5 +152,6 @@ Object.defineProperty(module.exports,'previousCanvas',{value:(input,options)=>ge
 
 Object.defineProperty(module.exports,'previousPlayback',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'playback')});
 
+Object.defineProperty(module.exports,'previousFrontier',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'frontier')});
 Object.defineProperty(module.exports,'previousOrbit',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'orbit')});
 Object.defineProperty(module.exports,'previousStage',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'stage')});
