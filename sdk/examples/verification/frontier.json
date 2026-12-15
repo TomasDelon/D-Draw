@@ -1,0 +1,12 @@
+{
+ "Section": "S=sphere(2);P=plane(z=h);h=drag(-2,2);C=intersect(S,P);show(S.glass,P.faint,C.highlight)",
+ "Cylinder": "S=sphere(2);B=cylinder(.82,-2.4,2.4,.85,0);C=intersect(B,S);show(S.glass,B.faint,C.highlight);orbitCamera(-64,116,24)",
+ "Ribbon": "t=drag(1.75,0,2*pi);M=patch((2+v*cos(u/2))*cos(u),(2+v*cos(u/2))*sin(u),v*sin(u/2),0,2*pi,-.7,.7,88,6);P=uvPoint(M,t,0);F=frame(M,t,0,.8);handle(P);show(M.shaded,F,P);light(-1,-2,3);orbitCamera(-38,-38,32)",
+ "Vortex": "box(-2,2,-2,2,-2,2,8);G=graph(.25*(x^2+y^2));A=fieldArrows(G,-y,x,.65);S=streamline(G,-y,x,1.4,0,6.28,240);show(G,A,S);orbitCamera(-53,127,57)",
+ "Sheets": "W=sheets(sqrt(z),2,17);show(W.shaded);orbitCamera(-62,118,22)",
+ "Contact": "f(x,y)=sin(x)*cos(y);S=graph(f);P=on(S,1,1);show(S,P,tangentPlane(S,P),normal(S,P))",
+ "Knot": "box(-3,3,-3,3,-2,2,8);C=torusKnot(2,3,2,.8);T=sweep(C,.14,9);show(T.shaded);light(-2,-3,4);orbitCamera(-40,140,51)",
+ "Oblique": "S=sphere(2);A=plane(1,2,3,2);B=plane(1,2,3,-2);C=intersect(S,A);D=intersect(S,B);show(S.glass,C.highlight,D.highlight);orbitCamera(8,188,28)",
+ "Cutaway": "box(-2,2,-2,2,-2,2,10);A=sphere(1.7);B=solid(x^2+y^2-.64);D=difference(A,B);H=clip(D,1,0,0,.55);show(H.shaded);orbitCamera(18,198,26)",
+ "Transport": "a=drag(2.2,.01,2*pi);S=sphere(1);P=dot(cos(a),sin(a),0);Q=dot(cos(a),sin(a),.45);V=vector(P,Q);A=sphereTransport(pi/2,t,0,a,0,0,.45,64);handle(P);show(S.glass,A.highlight,V,P)"
+}

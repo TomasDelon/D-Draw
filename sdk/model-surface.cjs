@@ -1,5 +1,10 @@
 const {expr}=require('./lab-api.cjs')('light')
 module.exports=function(op,a,{number,get,resolution,mesh}){
+ // Driver substitutions are rounded to 12 decimal places.
+ const bounded=(x,lo,hi)=>{
+  if(x<lo-5.1e-13||x>hi+5.1e-13)throw RangeError('Parameters outside patch')
+  return Math.max(lo,Math.min(hi,x))
+ }
  const count=n=>{if(a.length!==n)throw TypeError(op+' expects '+n+' arguments')}
  const finite=p=>{if(!p.every(Number.isFinite))throw RangeError('Undefined surface coordinate');return p}
  if(op==='explode'){
@@ -7,18 +12,39 @@ module.exports=function(op,a,{number,get,resolution,mesh}){
   return {faces:faces.map(face=>{const [p,q,r]=face,u=q.map((v,i)=>v-p[i]),v=r.map((v,i)=>v-p[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],length=Math.hypot(...n);return face.map(p=>finite(p.map((x,i)=>x+(length?distance*n[i]/length:0))))})}
  }
  if(op==='patch'){
-  count(7);const fs=a.slice(0,3).map(s=>expr(s,['u','v'])),[u0,u1,v0,v1]=a.slice(3).map(number)
+  if(![7,9].includes(a.length))throw TypeError('Use patch(x,y,z,u0,u1,v0,v1[,nu,nv])')
+  const [nu=resolution,nv=resolution]=a.slice(7).map(number)
+  if(![nu,nv].every(n=>Number.isInteger(n)&&n>=1&&n<=192)||nu*nv>8000)throw RangeError('Patch resolution must be 1–192 per axis and at most 8000 faces')
+  const fs=a.slice(0,3).map(s=>expr(s,['u','v'])),[u0,u1,v0,v1]=a.slice(3).map(number)
   if(!(u1>u0&&v1>v0))throw RangeError('Expected increasing parameter ranges')
   const point=(u,v)=>finite(fs.map(f=>f(u,v))),faces=[]
-  const rows=Array.from({length:resolution+1},(_,i)=>Array.from({length:resolution+1},(_,j)=>point(u0+(u1-u0)*i/resolution,v0+(v1-v0)*j/resolution)))
-  for(let i=0;i<resolution;i++)for(let j=0;j<resolution;j++)faces.push([rows[i][j],rows[i+1][j],rows[i+1][j+1],rows[i][j+1]])
+  const rows=Array.from({length:nu+1},(_,i)=>Array.from({length:nv+1},(_,j)=>point(u0+(u1-u0)*i/nu,v0+(v1-v0)*j/nv)))
+  for(let i=0;i<nu;i++)for(let j=0;j<nv;j++)faces.push([rows[i][j],rows[i+1][j],rows[i+1][j+1],rows[i][j+1]])
   return {faces,point,parameterBounds:[u0,u1,v0,v1]}
+ }
+ if(op==='frame'){
+  count(4)
+  const patch=get(a[0]),[rawU,rawV,size]=a.slice(1).map(number)
+  if(!patch.point||!(size>0))throw TypeError('Use frame(patch,u,v,positiveLength)')
+  const [a0,a1,b0,b1]=patch.parameterBounds
+  const u=bounded(rawU,a0,a1),v=bounded(rawV,b0,b1)
+  const h=(a1-a0)*1e-5,k=(b1-b0)*1e-5,p=patch.point(u,v)
+  const unit=d=>{
+   const n=Math.hypot(...d)
+   if(!(n>1e-14))throw RangeError('Singular patch frame')
+   return d.map(x=>x/n)
+  }
+  const along=(x,y)=>unit(x.map((c,i)=>c-y[i]))
+  const cross=([a,b,c],[x,y,z])=>unit([b*z-c*y,c*x-a*z,a*y-b*x])
+  const t=along(patch.point(Math.min(a1,u+h),v),patch.point(Math.max(a0,u-h),v))
+  const n=cross(t,along(patch.point(u,Math.min(b1,v+k)),patch.point(u,Math.max(b0,v-k))))
+  return {arrow:true,lines:[t,cross(n,t),n].map(axis=>[p,finite(p.map((x,i)=>x+size*axis[i]))])}
  }
  if(op==='uvPoint'){
   count(3);const P=get(a[0]),[u,v]=a.slice(1).map(number)
   if(!P.point||!P.parameterBounds)throw TypeError('Expected a parametric patch')
-  const [u0,u1,v0,v1]=P.parameterBounds;if(u<u0||u>u1||v<v0||v>v1)throw RangeError('Parameters outside patch')
-  return {points:[P.point(u,v)],dots:true}
+  const [u0,u1,v0,v1]=P.parameterBounds
+  return {points:[P.point(bounded(u,u0,u1),bounded(v,v0,v1))],dots:true}
  }
  if(op==='sectionMesh'){
   count(5);const faces=mesh(get(a[0])),[x,y,z,d]=a.slice(1).map(number),scale=Math.hypot(x,y,z)

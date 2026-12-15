@@ -10,5 +10,5 @@ for(const [name,input] of Object.entries(examples))for(const format of ['interac
   count++
  }catch(e){console.error(name,format,e.message);process.exitCode=1}
 }
-require('node:assert/strict').equal(count,35)
+require('node:assert/strict').equal(count,Object.hasOwn(examples,'Glass')?39:35)
 console.log(count,'historical revisions matched')

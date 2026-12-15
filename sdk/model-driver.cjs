@@ -8,7 +8,7 @@ const named=/^[A-Z]\w*$/
 function parse(source){
  const rows=source.split(/[;\n]/).slice(1).map(s=>s.trim()).filter(Boolean)
  const body=[],panels=[],styles={},paint={},labels={},stages=[]
- let driver,handle,camera,smooth=false
+ let driver,handle,camera,light,smooth=false
  const traces=[]
  for(const row of rows){
   const m=/^([a-z]\w*)\s*=\s*(parameter|time)\((.*)\)$/.exec(row)
@@ -21,9 +21,15 @@ function parse(source){
    continue
   }
   if(row==='ease(smooth)'){smooth=true;continue}
-  const action=/^(show|panel|trace|handle|material|use|label|reveal|fade|orbitCamera)\((.*)\)$/.exec(row)
+  const action=/^(light|show|panel|trace|handle|material|use|label|reveal|fade|orbitCamera)\((.*)\)$/.exec(row)
   if(!action){body.push(row);continue}
   const [,op,s]=action,a=args(s),[name,...rest]=a
+  if(op==='light'){
+   const v=a.map(numeric),length=Math.hypot(...v)
+   if(v.length!==3||!length)throw RangeError('Use light(x,y,z) with a nonzero direction')
+   light=v.map(x=>x/length)
+   continue
+  }
   if(op==='orbitCamera'){
    if(a.length!==3)throw TypeError('Use orbitCamera(startDegrees,endDegrees,elevation)')
    camera=a.map(numeric);continue
@@ -45,7 +51,7 @@ function parse(source){
    handle=name
   }else if(op==='material'){
    const [color,width='1.8',opacity='.16',fill='solid']=rest
-   if(!/^(blue|gold|teal|purple|red|ink)$/.test(color)||!['solid','hatch','linear','radial','dash','wire','hidden'].includes(fill)||rest.length>4)throw TypeError('Check material color and fill')
+   if(!/^(blue|gold|teal|purple|red|ink)$/.test(color)||!['solid','hatch','linear','radial','dash','wire','hidden','shaded','glass','highlight'].includes(fill)||rest.length>4)throw TypeError('Check material color and fill')
    const w=numeric(width),o=numeric(opacity)
    if(w<.1||w>12||o<0||o>1)throw RangeError('Invalid material width or opacity')
    styles[name]={color,width:w,opacity:o,fill}
@@ -66,7 +72,7 @@ function parse(source){
  for(const key of [...traces,...Object.keys(labels),...Object.keys(paint),...stages.map(s=>s.name),...handle?[handle]:[]])
   if(!selected.includes(key))throw TypeError('Show the target '+key)
  const template='model();'+body.join(';')+';show('+selected.join(',')+')'
- const spec={kind:'model',scene:true,traces,smooth,template,panels,driver,handle,camera,paint,labels,stages}
+ const spec={kind:'model',scene:true,traces,smooth,template,panels,driver,handle,camera,light,paint,labels,stages}
  const initial=evaluate(spec,driver?.start)
  if(handle&&initial.layers.find(l=>l.name===handle)?.dots.length!==1)throw TypeError('Handle requires one visible point')
  return {spec:{...spec,...initial,kind:'model'},seconds:driver?.seconds||6}

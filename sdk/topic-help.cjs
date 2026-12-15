@@ -1,8 +1,8 @@
 const topics = new Map([
   ['model', ['Named math objects', 'model',
-    'Declare objects in order. Use graph for surfaces, plot for functions, warp for nonlinear maps. One parameter drives linked views. Use audit-model on SVG. See examples/verification/composition.json.',
+    'Declare objects in order. Use graph for surfaces, plot for functions, warp for nonlinear maps. One parameter drives linked views. Use audit-model on SVG. For spatial styles see examples/verification/frontier.json.',
     "draw 'model();a=parameter(1,-1.5,1.5);F=plot(x^2,-2,2);P=at(F,a);T=tangent(F,P);handle(P);show(F,T,P);panel(dot(a,2*a))' linked.svg interactive",
-    "draw 'model();A=sphere(1.5);B=solid(x^2+y^2-1.5*x);C=intersect(A,B);show(A,C)' intersection.svg interactive"]],
+    "draw 'S=sphere(2);P=plane(z=h);h=drag(-2,2);C=intersect(S,P);show(S.glass,P.faint,C.highlight)' intersection.svg interactive"]],
   ['geometry', ['Planar points, lines and constructions', 'drawings',
     'square(A,B) lies right of A→B. Reverse for left. regular(O,P,7,2) draws a star. names().joint checks combined drags. Use segment(C,mid(A,B)) for an unmarked endpoint. M=median(C,A,B) and H=altitude(C,A,B) draw guides and name their endpoints.',
     "draw 'A=(0,0);B=(6,0);C=(2,4);triangle(A,B,C);H=altitude(C,A,B).dash;median(C,A,B);names()' geometry.svg static",

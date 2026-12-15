@@ -61,9 +61,12 @@ function projectCurrent({layers,center,scale,colors,motion,phase,tracks},{azimut
  }
  return groups.map(g=>'<path stroke="'+g.color+'" stroke-width=".55" stroke-opacity="'+(g.shade ? .04 : .46)+'"  fill="'+g.color+'" fill-opacity="'+(g.opaque?1:g.shade ? .08+g.shade*.044 : .17)+'"  d="'+g.paths.join('')+'"/>').join('')+paths.join('')
 }
-module.exports=function renderer({layers,objects},design,previous){
+module.exports=function renderer({layers,objects,short},design,previous){
  const project=previous?require('./model-view-project-v1.cjs'):projectCurrent
  if(!previous)layers=layers.map(layer=>({...layer,lines:layer.lines.map(require('./model-curves.cjs').refine)}))
+ // Remove runtime-dependent low bits of sampled derivatives from the display
+ // geometry before fitting the camera. Keep observations at full precision.
+ if(short)layers=JSON.parse(JSON.stringify(layers,(_,v)=>typeof v==='number'&&Number.isFinite(v)?+v.toPrecision(9):v))
  const flat=layers.every(l=>l.flat),min=[Infinity,Infinity,Infinity],max=min.map(x=>-x)
  let count=0
  for(const layer of layers)for(const line of [...layer.faces,...(layer.frames?.flat()||layer.lines),layer.dots])for(const p of line){

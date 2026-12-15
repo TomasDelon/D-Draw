@@ -1,0 +1,80 @@
+// Lower concise declarations to ordinary model statements before formula expansion.
+const {args}=require('./lab-api.cjs')()
+module.exports=function lower(source){
+ if(typeof source!=='string'||!/(?:^|[;\n])\s*show\(/.test(source))return source
+ if(source.length>8192)throw RangeError('Drawing source must be at most 8192 characters')
+ const rows=source.split(/[;\n]/).map(s=>s.trim()).filter(Boolean)
+ const styled=rows.some(row=>/^show\(.*\b[A-Z]\w*\.\w+/.test(row))
+ const concise=rows.some(row=>/^(?:[A-Z]\w*\s*=\s*(?:on|plane|cylinder)\(|[a-z]\w*\s*=\s*drag\()/.test(row))
+ const explicit=rows.indexOf('model()')
+ if(explicit>=0){
+  if(!styled&&!concise)return source
+  rows.splice(explicit,1)
+ }else if(!styled&&!concise&&!rows.some(row=>/^[A-Z]\w*\s*=\s*(?:graph|patch|solid|fieldArrows|sheets|frame|sectionMesh|torusKnot|sweep)\(/.test(row)))return source
+ const declarations=[],body=[],functions=new Set()
+ const styles={shaded:'purple,1,1,shaded',glass:'blue,1.1,.18,glass',faint:'teal,1,.10,solid',highlight:'gold,2.4,1,highlight',wire:'blue,1.2,0,wire'}
+ const driver=[],paint=new Map(),planes=[],shown=new Set()
+ let id=0
+ function unique(){
+  let key
+  do key='Inline'+(++id);while(source.includes(key))
+  return key
+ }
+ for(const row of rows){
+  const fn=/^([a-z]\w*)\s*\(\s*x\s*,\s*y\s*\)\s*=/.exec(row)
+  if(fn){functions.add(fn[1]);declarations.push(row);continue}
+  const clock=/^([a-z]\w*)\s*=\s*time\((.*)\)$/.exec(row)
+  if(clock){driver.push(row);continue}
+  const move=/^([a-z]\w*)\s*=\s*drag\((.*)\)$/.exec(row)
+  if(move){
+   const a=args(move[2])
+   if(a.length===2)a.unshift('('+a[0]+'+'+a[1]+')/2')
+   if(a.length!==3||driver.length)throw TypeError('Use one drag([start,]minimum,maximum)')
+   driver.push(move[1]+'=parameter('+a.join(',')+')')
+   continue
+  }
+  const plane=/^([A-Z]\w*)\s*=\s*plane\((.*)\)$/.exec(row)
+  if(plane){
+   const axis=/^\s*([xyz])\s*=\s*(.+)$/.exec(plane[2])
+   const terms=axis?[...'xyz'].map(k=>+(k===axis[1])).concat(axis[2]):args(plane[2])
+   planes.push([plane[1],terms[3]])
+   body.push(plane[1]+'=plane('+terms.join(',')+')')
+   continue
+  }
+  const out=/^show\((.*)\)$/.exec(row)
+  if(out){
+   const names=args(out[1]).map(item=>{
+    const style=/^([A-Z]\w*)\.(\w+)$/.exec(item)
+    if(style){
+     if(!Object.hasOwn(styles,style[2]))throw TypeError('Unknown style .'+style[2])
+     if(paint.has(style[1]))throw TypeError('Choose one style for '+style[1])
+     paint.set(style[1],style[2])
+     return style[1]
+    }
+    if(!/^[a-z]\w*\(.*\)$/.test(item))return item
+    const name=unique()
+    body.push(name+'='+item)
+    return name
+   })
+   names.forEach(name=>shown.add(name))
+   body.push('show('+names.join(',')+')')
+   continue
+  }
+  const graph=/^([A-Z]\w*)\s*=\s*graph\((.*)\)$/.exec(row)
+  if(graph){
+   const a=args(graph[2])
+   if(functions.has(a[0]))a[0]+='(x,y)'
+   if(a.length===1)a.push('-2','2')
+   body.push(graph[1]+'=graph('+a.join(',')+')')
+  }else body.push(row.replace(/=\s*sphere\(/,'=globe(').replace(/^(\w+)\s*=\s*on\(/,'$1=point('))
+ }
+ for(const [name,style] of paint){
+  const key=unique()
+  body.push('material('+key+','+styles[style]+')','use('+name+','+key+')')
+ }
+ if(driver.length&&!rows.some(row=>row.startsWith('handle('))){
+  const target=planes.find(([name,offset])=>shown.has(name)&&offset===driver[0].split('=')[0])
+  if(target)body.push('handle('+target[0]+')')
+ }
+ return [...declarations,'model()',...driver,...body].join(';')
+}

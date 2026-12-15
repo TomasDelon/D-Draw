@@ -115,3 +115,32 @@ Run `node generate-cli.cjs audit-model figure.svg` for heuristic warnings. Use `
 A point-only scene with a trace uses 288 intervals per direction. With a fixed camera, playback reveals one path by projected distance so the moving point follows its stroke. Other driver scenes use 48 intervals. Directly displayed `curve(...)` objects refine curved spans by up to four midpoint subdivisions. This leaves the original samples used by downstream constructions intact. Midpoint sampling can miss rapid oscillations.
 
 In staged spatial views, overlapping solid-color translucent meshes are ordered by average camera depth per face. Opposite windings are painted separately to avoid cancelling the fill. Faces that intersect within one cell may still be ordered incorrectly. Gradient and hatch paints keep their original surface bounds and do not participate in this sort.
+
+## Short spatial declarations
+
+Use the following source directly. The front end expands it to model statements. The original source stays editable in the SVG.
+
+```text
+S=sphere(2)
+P=plane(z=h)
+h=drag(-2,2)
+C=intersect(S,P)
+show(S.glass,P.faint,C.highlight)
+```
+
+The driver can appear after use. A two-argument drag starts at the midpoint. For a different start use `h=drag(.5,-2,2)`. Drag the center of the plane. For other moving objects, choose one point with `handle(P)`. Use a parameter name distinct from local expression variables. Use `plane(nx,ny,nz,k[,halfWidth])` for nx*x+ny*y+nz*z=k, with a default drawing half-width of 2.3. The intersection uses the infinite plane. A tangent slice is one point. A missed slice is empty.
+
+```text
+f(x,y)=sin(x)*cos(y)
+S=graph(f)
+P=on(S,1,1)
+show(S,P,tangentPlane(S,P),normal(S,P))
+```
+
+The default graph domain is [-2,2] on both axes. Set it with `graph(f,-3,3)`. For free dragging of both graph coordinates, keep this single view without material or driver directives. Named arguments can be reused by other operations. Inline show expressions are anonymous.
+
+A compact sphere lowers to `globe(radius[,x,y,z])`, with a parametric shell and an implicit field. Explicit models can also use globe directly. `cylinder(r,zMin,zMax[,x,y])` draws a finite upright lateral wall without caps. Intersect the globe with the wall in either order. The traces sample the analytical branches, with domain boundaries at the height limits. The legacy explicit model sphere still uses a sampled field for Boolean solids.
+
+Use `.glass` for a surface with depth-separated edges, `.faint` for a transparent secondary object, `.highlight` for a curve whose rear portions should be dashed behind glass, `.wire` for a mesh or `.shaded` for directional face shading. Choose one material per object. Use `light(-1,-2,3)` for a nonzero light direction in camera coordinates. Shading uses two-sided facets. It sorts by mean depth, so intersecting facets can disagree at individual pixels. Hidden strokes use sampled triangles. Only explicitly highlighted lines participate in this visibility check. Label and vector overlays are drawn separately.
+
+Use `patch(x,y,z,u0,u1,v0,v1,nu,nv)` to specify separate subdivision counts. Each count is 1–192 with at most 8000 faces. `frame(M,u,v,length)` computes a finite-difference orthonormal frame on a regular patch. Use `uvPoint(M,u,v)` as the handle. See examples/verification/frontier.json for ten complete editable inputs.

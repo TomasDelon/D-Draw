@@ -56,3 +56,5 @@ G=graph(x^2+2*y^2,-1,1)
 K=principal(G,0,0)
 show(G,K)
 ```
+
+The optional final arguments of patch set the two directional subdivision counts independently. See [Short spatial declarations](model.md#short-spatial-declarations) for moving frames, planes, cylinders and depth-aware materials.

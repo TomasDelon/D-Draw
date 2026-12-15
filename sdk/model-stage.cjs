@@ -171,14 +171,21 @@ function prepare(spec,states,design){
   }
   if(!Number.isFinite(min[0]))throw RangeError('Empty view')
   const center=min.map((v,j)=>(v+max[j])/2),half=max.map((v,j)=>v-center[j])
-  const scale=flat?Math.min((width/2-36)/(half[0]||1e-8),154/(half[1]||1e-8)):162/(Math.hypot(...half)||1)
+  let scale=flat?Math.min((width/2-36)/(half[0]||1e-8),154/(half[1]||1e-8)):162/(Math.hypot(...half)||1)
+  if(!flat&&names.some(name=>['glass','shaded'].includes(styles[name].fill))){
+   // Bound the actual vertices across the entire driver, not empty box corners.
+   let radius=0
+   for(const l of seen)for(const row of [...l.faces,...l.lines,l.dots])for(const p of row)
+    radius=Math.max(radius,(p[0]-center[0])**2+(p[1]-center[1])**2+(p[2]-center[2])**2)
+   if(radius)scale=174/Math.sqrt(radius)
+  }
   return {names,flat,center,scale,cx:width*(i+.5)}
  })
  return {views,styles,defs,width:width*views.length,bg:palette.bg,labels:spec.labels,stages:spec.stages,handle:spec.handle}
 }
 module.exports=function stage(spec,design,format,phase,current,frame,prepared,dynamic,previous){
  const legacy=previous===true
- const project=previous?require('./model-stage-project-v1.cjs'):projectCurrent
+ const base=previous?require('./model-stage-project-v1.cjs'):projectCurrent
  const live=format==='interactive-svg',motion=format==='animated-svg'
  const {driver,camera}=spec
  const capture=state=>Object.fromEntries(state.layers.map(({name,lines,faces,dots,arrow,caption})=>[name,{lines:previous?lines:lines.map(require('./model-curves.cjs').refine),faces,dots,arrow,caption}]))
@@ -200,7 +207,12 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   return row[name].dots[0]
  })]))
  const angle=t=>camera?[(camera[0]+t*(camera[1]-camera[0]))*Math.PI/180,camera[2]*Math.PI/180]:[-.92,.42]
- const depth=Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth.cjs')):null
+ if(spec.light)data.light=spec.light
+ for(const [name,o] of Object.entries(spec.objects))if(o.ball&&!dynamic.has(name)&&data.styles[name]?.fill==='glass')
+  (data.balls??={})[name]=o.ball
+ const optics=Object.values(data.styles).some(s=>s.fill==='glass'||s.fill==='shaded')?require('./model-optics.cjs'):null
+ const project=optics?optics(base):base
+ const depth=optics||Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth.cjs')):null
  const fraction=driver?(driver.start-driver.lo)/(driver.hi-driver.lo):1
  // Invert smoothstep so the first gesture starts at the authored value.
  const initial=live&&!legacy&&spec.smooth&&fraction>0&&fraction<1 ? .5-Math.sin(Math.asin(1-2*fraction)/3) : fraction
@@ -235,7 +247,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const digits=Math.max(0,Math.ceil(Math.log10(Math.max(...data.views.map(v=>v.scale))))+4)
   const compact=value=>JSON.stringify(value,(_,v)=>typeof v==='number'?+v.toFixed(Math.min(100,digits)):v).replaceAll('<','\\u003c')
   const changes=states.map(row=>Object.fromEntries(Object.entries(row).filter(([k,v])=>dynamic.has(k))))
-  const args=[json(data),compact(state),compact(changes),json(angle(0)),project,markup,depth||"null"]
+  const args=[json(data),compact(state),compact(changes),json(angle(0)),optics?"("+optics+")("+base+")":project,markup,depth||"null"]
   script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+ (legacy?require('./model-live-v1.cjs'):require('./model-live.cjs')) +')('+args.join(',')+');]]></script>'
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+data.width+' 380" tabindex="0" style="touch-action:none"><title>Mathematical model</title><defs>'+data.defs+'</defs><rect width="'+data.width+'" height="380" fill="'+data.bg+'"/><g data-stage="" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>'+script+'</svg>'

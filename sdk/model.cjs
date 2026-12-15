@@ -209,6 +209,9 @@ function parse(source,memo){
    }
    case 'heat':case 'wave':count(5);return surface(require('./pde.cjs').evolve(op,a[0],...a.slice(1).map(number)).points)
    case 'solid':count(1);return {field:expr(a[0],['x','y','z']),cost:1}
+   case 'cylinder':return require('./model-solids.cjs').cylinder(nums(),resolution)
+   case 'globe':return require('./model-solids.cjs').globe(nums(),resolution)
+   case 'plane':return require('./model-solids.cjs').plane(nums())
    case 'sphere':{
     if(![1,4].includes(a.length))throw TypeError('Use sphere(radius[,x,y,z])')
     const [r,x=0,y=0,z=0]=nums()
@@ -218,6 +221,9 @@ function parse(source,memo){
    case 'union':case 'difference':case 'overlap':case 'intersect':{
     count(2)
     const [A,B]=a.map(get),cost=A.cost+B.cost
+    if(op==='intersect'&&((A.ball&&B.cylinder)||(B.ball&&A.cylinder)))return require('./model-solids.cjs').wall(A.ball||B.ball,A.cylinder||B.cylinder,resolution)
+    if(op==='intersect'&&((A.ball&&B.plane)||(B.ball&&A.plane)))
+     return require('./model-solids.cjs').section(A.ball||B.ball,A.plane||B.plane,resolution)
     if(op==='intersect'&&A.f&&B.relation==='tangentPlane'&&B.base===a[0]){
      const p=get(B.anchor).points[0]
      return {...require('./model-local.cjs')(A,p,'contactCurve',require('./model-dependent.cjs')),anchor:B.anchor,relation:'contactCurve'}
