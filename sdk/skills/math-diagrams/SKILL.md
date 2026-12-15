@@ -24,3 +24,6 @@ For a moving spatial point, face, arm, finite section or angle inset see [solid 
 Default to looping animated SVG. Open lab trajectories play forward and back. Use `.once()` after the lab expression or `.once` after a section motion only when a final hold is requested.
 
 Use `help model` for named surfaces, Boolean solids, differential equations, complex maps, sampled geometry and matrix sequences. See [models](references/model.md).
+
+See [mechanics](references/mechanics.md) for aligned distributed load, shear and bending views or plane stress.
+See [fields and spacetime](references/physical.md) for wire fields, induction, polarization, thermal models and Lorentz boosts.

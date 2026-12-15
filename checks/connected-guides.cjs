@@ -6,7 +6,7 @@ const out='output/dd/science'
 fs.mkdirSync(out,{recursive:true})
 const html=['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>D Draw · Scientific studies</title><style>body{background:#101010;max-width:900px;margin:auto}iframe{display:block;max-height:80vh;width:100%;margin:1rem auto;border:0}</style>']
 
-for(const name of ['coordinates','outlines','model-algebra','connected','kinematics','complexes','response','logic','molecules','graph']){
+for(const name of ['mechanics','physical','coordinates','outlines','model-algebra','connected','kinematics','complexes','response','logic','molecules','graph']){
  const doc=fs.readFileSync(root+'/skills/math-diagrams/references/'+name+'.md','utf8')
  for(const match of doc.matchAll(/```(?:text)?\n([\s\S]*?)\n```/g)){
   const lines=match[1].trim().split(/\n(?=(?:graph|molecule)\(\))/)
@@ -22,7 +22,7 @@ for(const name of ['coordinates','outlines','model-algebra','connected','kinemat
     const [,w,h]=embedded.match(/viewBox="0 0 ([.0-9]+) ([.0-9]+)"/)
     fs.writeFileSync(out+'/'+id+'.dd',s)
     fs.writeFileSync(out+'/'+id+'.svg',embedded)
-    const moving=/^u=drag|steps\(|orbitCamera\(|^graph\(\).*?(?:run|nfa|flow|matching|spanning)\(/s.test(s)
+    const moving=/parameter\(|^u=drag|steps\(|orbitCamera\(|^graph\(\).*?(?:run|nfa|flow|matching|spanning)\(/s.test(s)
     if(moving){
      const movie=sdk.createRevision(s,{format:'animated-svg',theme:'dark'})
      assert.doesNotMatch(movie.artifact,/<script/)
@@ -36,5 +36,5 @@ for(const name of ['coordinates','outlines','model-algebra','connected','kinemat
 }
 console.log(examples.length+' static guide sources exported and recovered')
 fs.writeFileSync('output/dd/Science.html',html.join(''))
-if(examples.length<31)throw Error('Missing examples')
+if(examples.length<40)throw Error('Missing examples')
 fs.writeFileSync('output/dd/guides.json',JSON.stringify(examples))

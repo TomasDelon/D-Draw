@@ -218,7 +218,9 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const initialState=prepared.data?null:capture(spec)
  if(driver&&spec.layers.some(l=>spec.objects[l.name]?.reading))
   require('./model-plots.cjs').fit(spec,prepared,state,initialState,dynamic)
+ const stack=spec.panels.length>1&&spec.objects[spec.panels[0][0]]?.beam&&require("./model-beam.cjs").stack(spec,prepared,state,initialState)
  const data=prepared.data??=prepare(spec,[initialState,...states],design)
+ if(stack)stack(data)
  if(prepared.responses){
   prepared.plot??=require('./model-plots.cjs').render(prepared,data,design)
   for(const name in prepared.responses)state[name].lines=[]
