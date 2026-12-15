@@ -16,26 +16,54 @@ module.exports=function motion(spec,family,objects,declarations){
   // inline layers. A recurrence may pass a value across several rounds.
   const inputs=new Map()
   const label=require('./model-values.cjs').isLabel
+  const {args}=require('./lab-api.cjs')()
+  const sources=new Map(drivers.map(d=>[d.name,new Set([d.name])]))
+  const refs=row=>[...row.matchAll(/[A-Za-z_]\w*/g)]
+   .filter(m=>row[m.index+m[0].length]!=='('&&!label(row,m.index)).map(m=>m[0])
+  const resolve=names=>new Set(names.flatMap(name=>[...(sources.get(name)||[])]))
   for(const row of (spec.template||'').split(';')){
    const declaration=/^(\w+)\s*=/.exec(row)
-   const targets=declaration?[declaration[1]]:row.startsWith('advance(')?
-    [...row.matchAll(/\b(?:set|swap|put|replace)\(\s*(\w+)/g)].map(m=>m[1]):[]
-   if(!targets.length)continue
-   const refs=[...row.matchAll(/[A-Za-z_]\w*/g)].filter(m=>row[m.index+m[0].length]!=='('&&!label(row,m.index)).map(m=>m[0])
-   for(const name of targets){
-    if(!inputs.has(name))inputs.set(name,new Set())
-    for(const ref of refs)if(name!==ref)inputs.get(name).add(ref)
+   if(declaration){
+    const value=resolve(refs(row.slice(declaration[0].length)))
+    inputs.set(declaration[1],value)
+    sources.set(declaration[1],value)
+   }else if(row.startsWith('advance(')){
+    const [count,...actions]=args(row.slice(8,-1))
+    const countInputs=resolve(refs(count))
+    const fixed=/^\d+$/.test(count)
+    const operations=actions.map(action=>{
+     const op=action.slice(0,action.indexOf('('))
+     const [name,...values]=args(action.slice(op.length+1,-1))
+     const names=values.flatMap(refs)
+     if(op!=='let'&&op!=='set')names.push(name)
+     return {op,name,names}
+    })
+    // Locals are sequential, writes simultaneous. For a varying count, keep
+    // the zero-step path and the union of possible preceding rounds.
+    const rounds=fixed?Math.min(256,Number(count)):operations.length
+    for(let i=0;i<rounds;i++){
+     const next=new Map()
+     for(const {op,name,names} of operations){
+      const value=resolve(names)
+      if(op==='let')sources.set(name,value)
+      else{
+       if(!fixed)for(const d of [...sources.get(name),...countInputs])value.add(d)
+       next.set(name,value)
+      }
+     }
+     for(const [name,value] of next){
+      sources.set(name,value)
+      inputs.set(name,value)
+     }
+    }
+    for(const {name,op} of operations)if(op==='let')sources.delete(name)
    }
   }
   for(const [i,d] of drivers.entries()){
    variables.push({name:d.name,bounds:[d.lo,d.hi],initial:d.start,handle:spec.grid?.names[i]??spec.controls?.names[i]??spec.handle??null})
    if(!inputs.size){dependentsOf(d.name);continue}
-   const affected=new Set([d.name])
-   for(let size=0;size!==affected.size;){
-    size=affected.size
-    for(const [id,refs] of inputs)for(const ref of refs)if(affected.has(ref)){affected.add(id);break}
-   }
-   dependents[d.name]=[...inputs.keys()].filter(id=>affected.has(id))
+   dependents[d.name]=[...inputs.keys()].filter(id=>inputs.get(id).has(d.name))
+   const affected=new Set(dependents[d.name])
    panels[d.name]=(spec.panels||[]).flatMap((ids,j)=>ids.some(id=>affected.has(id))?[j]:[])
   }
   for(const o of objects)if(o.kind==='solvePoint')constraints[o.id]=o.args.slice(1)

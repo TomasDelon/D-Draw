@@ -75,7 +75,7 @@ compilation. The second visits every card offline in two viewport sizes,
 opens the source, returns to the drawing, checks interval variants and
 drags a handle in each new atlas study. It fails on detected initial label intersections or clipping.
 The third checks the movement of projected MathJax labels during orbit. It cannot certify legibility at every
-pose or distinguish every intentional contact. The fourth checks the visible scale of each interactive drawing after a wheel gesture. Nested canvases can magnify the drawing while the outer viewport stays fixed.
+pose or distinguish every intentional contact. The fourth checks wheel zoom, drag after zoom on atlas proposals, the 0.5× and 4× limits, and background reset on every interactive drawing. Nested canvases can magnify the drawing while the outer viewport stays fixed.
 
 Use `--M`, `--F`, `--I`, or `--C` on the publisher for a batch of four
 studies in mathematics, physics, engineering or computing. Append a batch
