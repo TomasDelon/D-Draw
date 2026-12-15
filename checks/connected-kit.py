@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 out = Path('output/dd')
 files = {}
-for name in ['Science.html', 'Connected.html', 'release-checks.log', 'suites-final.log', 'edits.log', 'layout.json']:
+for name in ['Science.html', 'Connected.html', 'release-checks.log', 'suites-final.log', 'edits.log', 'pixels.log', 'layout.json']:
     files[name] = out / name
 for name in ['DELIVERY-250.md', 'ILLUSTRATION-ROADMAP.md']:
     files['docs/' + name] = Path('docs') / name

@@ -6,6 +6,7 @@ on:
     paths:
       - 'sdk/**'
       - 'checks/*depth*.cjs'
+      - 'checks/connected*.cjs'
       - 'checks/projection-quality.cjs'
       - '!sdk/evidence/**'
       - 'sdk/evidence/alpha13.html'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'sdk/**'
       - 'checks/*depth*.cjs'
+      - 'checks/connected*.cjs'
       - 'checks/projection-quality.cjs'
       - '!sdk/evidence/**'
       - 'sdk/evidence/alpha13.html'
@@ -84,8 +86,18 @@ jobs:
       - name: Check line and surface visibility during projection and orbit
         run: |
           npm run test:depth
+          node ../checks/depth-pixels.cjs
           STUDIO_BROWSER=firefox node ../checks/object-depth.cjs
           STUDIO_BROWSER=webkit node ../checks/object-depth.cjs
+      - name: Check connected examples, edits and offline motion
+        working-directory: .
+        run: |
+          node checks/connected-guides.cjs
+          node checks/connected-edits.cjs
+          node checks/connected-visual.cjs
+          node checks/connected.cjs
+          node checks/connected-motion.cjs
+          node checks/connected-trial.cjs
       - name: Verify compiler, package, browsers and authoring
         run: |
           export CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')"

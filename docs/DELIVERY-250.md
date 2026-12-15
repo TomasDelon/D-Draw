@@ -12,13 +12,16 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 002, 003, 006, 191–193 | sdk/test-graph-layouts.cjs checks circle clearance at 16 and 64 nodes. sdk/test-molecule.cjs and sdk/test-domain-extensions.cjs check symbols, placeholders, explicit charge, isotope tags, valence warnings, trees, a distant branch and the extreme spacing diagnostic. Science studies 29–35 expose the edited cases. Chemistry diagnostics are conservative. |
 | 007, 018, 020 | The SDK default test includes test:networks. sdk/test-domain-extensions.cjs converts 80 cm plus 1 m and rejects mixed dimensions. checks/connected-legacy.cjs covers eight older sources in three modes. |
 | 040, 049, 050, 236 | sdk/test-inset.cjs checks a tracking inset with one shared handle. sdk/test-intent-network.cjs covers eight editable inventories, conflicts, renames, generated bonds, recovery and parent undo. |
+| 055 | checks/depth-pixels.cjs compares the raster against a second render with the segment removed. Elevations ±90° and ±8°, opposite segment slopes, two themes and four materials give 64 samples. This catches a swapped front and rear even when metadata claims the correct order. |
 | 061, 062, 064 | sdk/test-outlines.cjs checks tangent continuity, winding and parameterized instances. Science studies 14–15 cover the arc and clipped ring. |
 | 082, 084, 086, 088–090, 102, 112, 119 | sdk/test-coordinate-geometry.cjs and sdk/test-model-algebra.cjs check sampled conics, polar coordinates, oblique bases, real and complex spectra, SVD, 4D sections, Bayes and discrete Markov updates. See studies 10–13 and 17–18. |
+| 093, 095, 100 | sdk/test-series.cjs checks the sine approximation and its derivative at four centers, geometric series error at every truncation and the sign of a circular integral around a simple pole. See studies 41–43. |
 | 124, 126, 127, 131–134, 140 | sdk/test-graph-execution.cjs, sdk/test-networks.cjs and sdk/test-graph-table.cjs check traversal, tree weight, conservation, cut, cursor, table and reachable sets. The connected DFA edit changes one transition. Studies 37–40 include editable network executions. |
 | 152, 164, 206 | sdk/test-model-complexes.cjs, sdk/test-kinematics.cjs and sdk/test-model-logic.cjs cover simplicial edges, differentiated trajectories and transport delays. sdk/test-domain-extensions.cjs exercises public rendering. See studies 21, 24, 27 and 28. |
 | 173, 174, 178–181, 188 | sdk/test-physical-models.cjs checks relative circulation, induction polarity, linear and circular fields, signed cycle work, heat flux, null events and thermal limits. See studies 3–9. |
 | 204, 205, 208 | sdk/test-response.cjs verifies analytic RC and RL responses, phasor magnitude and phase, and the linked frequency marker. See studies 25–26. |
 | 212–214 | sdk/test-beam.cjs checks equilibrium, moment, a shear jump, derivative and endpoint constraints, six rendered alignments, and principal stresses. See studies 1–2. |
+| 231, 232, 237 | sdk/test-authoring-map.cjs runs nine examples from skills/math-diagrams/references/start.md inside the package and checks name scope and operator precedence. Use 1.5*10^(-3) for scientific notation in model expressions. |
 | 241, 242 | checks/connected-visual.cjs and checks/connected.cjs exercise offline HTML and SVG. The table below describes the supported contexts. |
 
 ## Output contexts
@@ -48,6 +51,7 @@ export DDRAW_SDK="$PWD/output/dd/release/package"
  do node "checks/$name.cjs"
  done
  node checks/connected-legacy.cjs "$PWD/output/dd/prior/sdk"
+ node checks/depth-pixels.cjs >output/dd/pixels.log
  node checks/networks.cjs
  node checks/domain-coverage.cjs
  node checks/scientific-parity.cjs
@@ -56,7 +60,9 @@ node checks/connected-edits.cjs >output/dd/edits.log
 python3 checks/connected-kit.py
 ```
 
-The guide checks loaded 40 frames, tested static text boxes at 365 and 800 pixels, and reproduced 98 changed artifacts. checks/connected-motion.cjs compared 32 phases in Chromium. Text boxes cannot detect every line collision, occlusion, aesthetic issue or transient artifact. The test scripts use DDRAW_SDK where supported. Unit tests run against the checkout. The archive includes checksums, the output logs and the compiled package.
+The accumulation in partials now evaluates each term once per sample. For x^n with n from 0 to 64 and 513 sample positions in [0,.95], this cuts expression evaluations from 1,100,385 to 33,345. All coordinates matched the previous implementation. Five warm local trials gave median kernel times of 85.9 ms before and 6.4 ms after. This measurement excludes SVG serialization and browser painting.
+
+The guide checks loaded 43 frames, tested static text boxes at 365 and 800 pixels, and reproduced 104 changed artifacts. checks/connected-motion.cjs compared 32 phases in Chromium. Text boxes cannot detect every line collision, occlusion, aesthetic issue or transient artifact. The test scripts use DDRAW_SDK where supported. Unit tests run against the checkout. The archive includes checksums, the output logs and the compiled package.
 
 ## Remaining scope
 

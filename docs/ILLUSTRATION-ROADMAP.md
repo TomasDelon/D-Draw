@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 59 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 191 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 66 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 184 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -120,7 +120,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-052** Check topology from drawing geometry. Detect the superposed battery and resistor automatically.
 - [ ] **DD-053** Test physical invariants. Check balance, conservation and dimensional consistency across sampled states.
 - [ ] **DD-054** Test discontinuities. Never bridge known poles, cuts, missing samples or excluded boundaries.
-- [ ] **DD-055** Check occlusion independently. Pixel-test crossings from front, back and grazing directions.
+- [x] **DD-055** Check occlusion independently. Pixel-test crossings from front, back and grazing directions.
 - [ ] **DD-056** Check animation seams. Detect a one-frame jump, hidden tail or detached label.
 - [ ] **DD-057** Test keyboard and touch. Reach, move and reset each supported control after zoom.
 - [ ] **DD-058** Compare output modes. Validate static SVG, live SVG, script-free SVG and decoded GIF where supported.
@@ -170,14 +170,14 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 - [ ] **DD-091** Compose piecewise definitions. Show open and closed endpoints without connecting jumps.
 - [ ] **DD-092** Teach limits and continuity. Link epsilon and delta bands to a valid local interval.
-- [ ] **DD-093** Generate derivatives and local approximations. Recenter a Taylor polynomial and check value and slope.
+- [x] **DD-093** Generate derivatives and local approximations. Recenter a Taylor polynomial and check value and slope.
 - [ ] **DD-094** Show integration and signed area. Split at roots and undefined intervals and retain orientation.
-- [ ] **DD-095** Visualize convergence. Compare partial sums with a pointwise or uniform error measure.
+- [x] **DD-095** Visualize convergence. Compare partial sums with a pointwise or uniform error measure.
 - [ ] **DD-096** Link multivariable derivatives. Match gradient, tangent plane and directional section.
 - [ ] **DD-097** Support line and surface integrals. Reversing orientation changes the signed contribution.
 - [ ] **DD-098** Map complex curves and grids. Preserve poles and principal branch cuts.
 - [ ] **DD-099** Represent analytic continuation. A winding of square root exchanges sheets correctly.
-- [ ] **DD-100** Draw residues and contours. Compare opposite contour orientations around a simple pole.
+- [x] **DD-100** Draw residues and contours. Compare opposite contour orientations around a simple pole.
 
 ## 101 · Differential equations, numerics and optimization (P1)
 
@@ -350,13 +350,13 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 ## 231 · AI authoring, pedagogy and diagnostics (P1)
 
-- [ ] **DD-231** Publish a compact capability map. Distinguish public drawing syntax, helper functions and legacy recipes.
-- [ ] **DD-232** Specify a small canonical grammar. Pin precedence, scientific notation, names, scopes and ASCII powers.
+- [x] **DD-231** Publish a compact capability map. Distinguish public drawing syntax, helper functions and legacy recipes.
+- [x] **DD-232** Specify a small canonical grammar. Pin precedence, scientific notation, names, scopes and ASCII powers.
 - [ ] **DD-233** Preserve source locations through lowering. A failed expansion points to the exact author statement.
 - [ ] **DD-234** Offer verified repairs. A suggested correction compiles and preserves the intended relationship.
 - [ ] **DD-235** Explain degrees of freedom. Inspection names free variables, constraints and dependent objects.
 - [x] **DD-236** Expose semantic edits across families. Rename a node or change one bond without text substitution.
-- [ ] **DD-237** Provide progressive disclosure. One short example runs and links to detailed limits.
+- [x] **DD-237** Provide progressive disclosure. One short example runs and links to detailed limits.
 - [ ] **DD-238** Compare alternate syntax empirically. Measure first-pass accuracy, tokens, repair turns and edit locality.
 - [ ] **DD-239** Grade low-cost authoring independently. Freeze unseen briefs and distinguish omissions from incorrect output.
 - [ ] **DD-240** Retire redundant spellings safely. Preserve legacy reading and offer reversible source upgrades.
