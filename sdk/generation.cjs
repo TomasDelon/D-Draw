@@ -63,6 +63,13 @@ function generateDiagram(input,options={}){
 function generateWith(input,options,generatePart,legacyOutput=false,priorBranches=false,previousCanvas=false,previousView=false,old=!!(legacyOutput||priorBranches||previousCanvas||previousView),priorCues=false){
  const cut=isCut(input);
  const c=context(options,isDrawing(input));
+ if(typeof input==='string'&&/^\s*(style|paint)\(/.test(input)&&c.mode!=='direct'){
+  const paint=require('./paint.cjs')(input,require('./profiles.cjs').runtimeProfile(c.profile,c.theme).colors);
+  const result=generatePart(paint.source,options);
+  if(!result.svg)throw TypeError('Paint requires SVG output');
+  const svg=paint.apply(result.svg);
+  return {...result,svg,metrics:{...result.metrics,bytes:Buffer.byteLength(svg),sha256:hash(svg)}};
+ }
  if(cut&&['compiled','auto'].includes(c.mode)){
   if(options.variant!==undefined||options.preset!==undefined||options.compress!==undefined)throw TypeError('Section expressions do not accept variants, presets or compression');
   return require('./cut.cjs').renderCut(input,{...c,previous:priorBranches||legacyOutput,previousCanvas,old});

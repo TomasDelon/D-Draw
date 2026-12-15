@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const sdk=require('../output/100/build/package');
+const sdk=require(process.env.DDRAW_SDK||'../output/100/build/package');
 for(const [theme,blue,gold] of [['light','#346ea5','#bd7431'],['dark','#82b7e5','#e4ae72']]){
  const draw=input=>sdk.generateDiagram(input,{theme,format:'static-svg'}).svg;
  const base=draw('fn(x^2)');

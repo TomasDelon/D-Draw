@@ -27,7 +27,10 @@ export function renderer(){
    const fn=parameterization(object);
    if(v){
     const faceCount=mesh.faces.length;
-    mesh.addSurface(fn,{u,v,nu:radii?60:36,nv:radii?32:24,meshU:5,meshV:4,palette:'blue'});
+    const [nu,nv]=object.mesh||[radii?60:36,radii?32:24];
+    const dense=object.mesh||object.triangles;
+    mesh.addSurface(fn,{u,v,nu,nv,meshU:dense?1:5,meshV:dense?1:4,palette:'blue',
+     triangles:object.triangles,adaptive:object.adaptive});
     if(mesh.faces.length===faceCount)throw RangeError('Degenerate surface');
     for(const [axis,value] of lines){
      if(axis==='u')track(t=>fn(value,t),v,'#ce934e',true);
@@ -56,7 +59,7 @@ export function renderer(){
   const {mesh,frame,tracks}=scene;
   const size=264*state.zoom;
   const result=mesh.render(state.camera,[260-size/2,150-size/2,size,size],{material:state.material,frame});
-  if(state.tracks)for(const {points,color} of tracks)state.tracks.push({points:points.map(result.project),color});
+  if(state.tracks)for(const {points,color} of tracks)state.tracks.push({points:points.map(result.project),color,clearance:result.clearance&&points.map(result.clearance)});
   return renderDiagram({viewBox:[0,0,520,300],title:id,attrs:{fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},children:result.nodes});
  }
  draw.parse=parseEquation;

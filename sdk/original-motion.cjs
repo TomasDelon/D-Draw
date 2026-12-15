@@ -77,20 +77,36 @@ function flatTracks(id,svg){
 }
 
 function trace(tracks,base,ink){
- const series=tracks.map(({points,color})=>{
+ const series=tracks.map(({points,color,clearance})=>{
   const coords=points.map(p=>p.map(x=>+x.toFixed(3)));
-  if(Math.hypot(...coords[0].map((x,i)=>x-coords.at(-1)[i]))>.01)coords.push(...coords.slice(0,-1).reverse());
+  if(Math.hypot(...coords[0].map((x,i)=>x-coords.at(-1)[i]))>.01||clearance&&Math.abs(clearance[0]-clearance.at(-1))>1e-8){
+   coords.push(...coords.slice(0,-1).reverse());
+   if(clearance)clearance.push(...clearance.slice(0,-1).reverse());
+  }
+  if(clearance&&clearance.some(x=>x<0)){
+   const times=[0],states=[clearance[0]>=0?'visible':'hidden'];
+   for(let i=1;i<clearance.length;i++){
+    const a=clearance[i-1],b=clearance[i];
+    if((a<0)===(b<0))continue;
+    times.push((i-1+a/(a-b))/(clearance.length-1));
+    states.push(b<0?'hidden':'visible');
+   }
+   if(times.at(-1)<1){times.push(1);states.push(states.at(-1))}
+   return {coords,color,clearance,times,states};
+  }
   return {coords,color};
  });
  return (animate,t)=>{
   const points=[];
   let markup='';
-  for(const {coords,color} of series){
+  for(const {coords,color,clearance,times,states} of series){
    const f=t*(coords.length-1),i=Math.min(Math.floor(f),coords.length-2);
    const p=coords[i].map((x,j)=>+(x+(coords[i+1][j]-x)*(f-i)).toFixed(3));
-   points.push(p);
+   const hidden=clearance&&clearance[i]+(clearance[i+1]-clearance[i])*(f-i)<0;
+   points.push(hidden?null:p);
+   const visibility=animate&&states?`<animate attributeName="visibility" calcMode="discrete" dur="6s" repeatCount="indefinite" keyTimes="${times.join(';')}" values="${states.join(';')}"/>`:'';
    const animation=animate?`<animateTransform attributeName="transform" type="translate" dur="6s" repeatCount="indefinite" values="${coords.map(p=>p.join(' ')).join(';')}"/>`:'';
-   markup+=`<circle r="4.1" stroke="${ink}" stroke-width="1.1" fill="${color}" transform="translate(${p.join(' ')})">${animation}</circle>`;
+   markup+=`<circle${hidden?' visibility="hidden"':''} r="4.1" stroke="${ink}" stroke-width="1.1" fill="${color}" transform="translate(${p.join(' ')})">${animation}${visibility}</circle>`;
   }
   return {svg:base.slice(0,-6)+markup+'</svg>',points};
  };

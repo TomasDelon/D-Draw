@@ -18,7 +18,7 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
  check(source.length<=8192,'Space source too long');
  const referencedPlanes=new Set(),dependencies=[],slopes=new Map(),squareSolids=new Map(),hits=new Map();
  const objects=new Map(),parts=[],points={},observations={points};
- let extent=0,section,slide,view,count=0,seconds=6;
+ let extent=0,section,slide,adjust,view,count=0,seconds=6;
  const value=s=>{const n=number(s);check(Math.abs(n)<=100,'Coordinate exceeds 100');return n};
  const positive=s=>{const n=value(s);check(n>=.001,'Expected a positive size');return n};
  const take=(id,type)=>{
@@ -59,12 +59,20 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
  }
  function command(c){
   const {id,args,op,mods}=c,[a,b,d]=args;
-  if(['style','label','symbol','hide','show','time','names','view','slide'].includes(op)){
+  if(['style','label','symbol','hide','show','time','names','view','slide','adjust'].includes(op)){
    check(!id&&!mods.length,'Unexpected assignment or modifier');
    if(op==='time'){arity(c,1);seconds=value(a);check(seconds>=.5&&seconds<=30,'Use time from .5 to 30');return}
+   if(op==='adjust'){
+    arity(c,6);check(!section&&!slide&&!adjust,'Use one spatial control per scene');
+    const target=take(a,'point');check(!dependencies.some(dep=>dep.p===target),'Adjust requires a fixed point');
+    const direction=args.slice(1,4).map(value),lo=value(args[4]),hi=value(args[5]);
+    unit(direction);check(lo<=0&&hi>=0&&hi-lo>=.001,'Adjust bounds must contain zero and increase by at least .001');
+    for(const t of [lo,hi])check(add(target.at,mul(direction,t)).every(x=>Math.abs(x)<=100),'Adjusted point exceeds ±100 coordinates');
+    adjust={target:a,direction,bounds:[lo,hi]};target.adjustable=true;return;
+   }
    if(op==='slide'){
     arity(c,3);
-    check(!section&&!slide,'Use one sliding plane per scene');
+    check(!section&&!slide&&!adjust,'Use one spatial control per scene');
     const h=take(a,'plane'),lo=value(b),hi=value(d);
     check(hi-lo>=.001,'Slide bounds must increase by at least .001');
     check(h.offset>=lo&&h.offset<=hi,'Initial plane lies outside slide bounds');
@@ -112,9 +120,11 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
     return;
    }
    case 'foot':{
-    arity(c,2);const p=get(a),h=take(b,'plane');
-    const foot=point(id,add(p,mul(h.n,h.offset-dot(p,h.n))),attrs);
-    dependencies.push({op,p:foot,id,path:[p],plane:h});
+    arity(c,2);const p=get(a),h=objects.get(b);
+    check(h&&(h.type==='plane'||h.type==='line'),'Expected a previously defined plane or line named '+b);
+    const at=h.type==='plane'?add(p,mul(h.n,h.offset-dot(p,h.n))):add(h.origin,mul(h.direction,dot(sub(p,h.origin),h.direction)));
+    const foot=point(id,at,attrs);
+    dependencies.push({op,p:foot,id,path:[p],plane:h.type==='plane'?h:null,line:h.type==='line'?h:null});
     return;
    }
    case 'plane':{
@@ -145,7 +155,7 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
    case 'sphere':arity(c,1);return put({type:op,r:positive(a),...attrs},id);
    case 'cut':{
     arity(c,2,4);check(args.length!==3,'Use cut(solid,plane) or cut(solid,plane,minimum,maximum)');
-    check(!section&&!slide,'Use one sliding plane per scene');
+    check(!section&&!slide&&!adjust,'Use one spatial control per scene');
     const solid=objects.get(a),square=squareSolids.get(solid),h=take(b,'plane');
     check(solid?.type==='sphere'||square,'Expected a previously defined sphere, cube or pyramid named '+a);
     if(square){
@@ -169,10 +179,10 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
     const gate=op==='segment'&&d?hits.get(d):null;
     if(op==='segment'&&d)check(gate&&path[0]!==path[1]&&path.every(v=>gate.ends.includes(v)),'Expected a line-plane hit for the same segment');
     if(op==='line'){
-     dependencies.push({op,path});
      const direction=unit(sub(path[1],path[0]));
      const origin=sub(path[0],mul(direction,dot(direction,path[0])));
-     return put({type:op,origin,direction,...attrs},id);
+     const line=put({type:op,origin,direction,...attrs},id);
+     dependencies.push({op,p:line,path});return line;
     }
     const p=put({type:op,path,...attrs},id);
     dependencies.push({op,p,path,gate});
@@ -227,6 +237,35 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
    catch(e){throw TypeError('Space line '+(i+1)+': '+e.message)}
   }
  }
+ if(adjust){
+  const target=take(adjust.target,'point'),moving=new Set([target.at]),movingLines=new Set();
+  for(const dep of dependencies){
+   const affected=dep.path.some(p=>moving.has(p))||movingLines.has(dep.line);
+   if(!affected)continue;
+   check(['line','foot','mid','segment','vector','face'].includes(dep.op),'Unsupported dependency on adjusted point: '+dep.op);
+   if(dep.op==='line'){
+    check(!dep.path.every(p=>moving.has(p)),'Line endpoints cannot both move');
+    const fixed=dep.path.find(p=>!moving.has(p)),start=dep.path.find(p=>moving.has(p));
+    check(start===target.at,'Adjusted line requires a direct endpoint');
+    const v=sub(start,fixed),d=adjust.direction,t=Math.max(adjust.bounds[0],Math.min(adjust.bounds[1],-dot(v,d)/dot(d,d)));
+    check(length(add(v,mul(d,t)))>1e-8,'Adjusted line becomes degenerate');
+    movingLines.add(dep.p);dep.p.dynamicPath=dep.path;
+   }else if(dep.op==='foot'){
+    check(dep.line&&movingLines.has(dep.line)&&!moving.has(dep.path[0]),'Adjusted projection requires a fixed source and moving line');
+    dep.p.dynamicFoot={point:dep.path[0],line:dep.line};moving.add(dep.p.at);
+   }else if(dep.op==='mid'){dep.p.dynamicMid=dep.path;moving.add(dep.p.at)}
+   else dep.p.dynamicPath=dep.path;
+  }
+  const nameOf=at=>Object.keys(points).find(k=>points[k]===at);
+  for(const p of parts){
+   if(p.type==='point')p.pointName=nameOf(p.at);
+   if(p.dynamicPath)p.dynamicPath=p.dynamicPath.map(nameOf);
+   if(p.dynamicMid)p.dynamicMid=p.dynamicMid.map(nameOf);
+   if(p.dynamicFoot)p.dynamicFoot={point:nameOf(p.dynamicFoot.point),line:p.dynamicFoot.line.dynamicPath};
+  }
+  extent=Math.max(extent,...Object.values(points).map(p=>3*length(p)));
+  for(const t of adjust.bounds)extent=Math.max(extent,length(add(target.at,mul(adjust.direction,t))));
+ }
  const controller=section||slide;
  if(slide)extent=Math.max(...slide.bounds.map(Math.abs));
  for(const {p,gate} of dependencies)if(gate)p.gate={t:gate.t,slope:gate.plane.moving?gate.slope:0};
@@ -244,7 +283,7 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
    let slope;
    if(op==='mid')slope=mul(add(u,v),.5);
    else if(hit)slope=mul(sub(path[1],path[0]),hit.slope);
-   else slope=add(u,mul(plane.n,Number(!!plane.moving)-dot(u,plane.n)));
+   else {check(plane,'Line projection cannot depend on a moving plane point');slope=add(u,mul(plane.n,Number(!!plane.moving)-dot(u,plane.n)))}
    slopes.set(p.at,slope);
    p.slope=slope;
    p.pointName=id;
@@ -266,6 +305,6 @@ function spatialModel(source,{parseStatement,number,arity,style,identifier,reser
  check(parts.filter(p=>p.symbol).length<=24,'Use up to 24 symbols');
  check(size<=740,'Reduce spatial sampling complexity');
  check(parts.some(p=>p.visible!==false),'Define visible geometry after space()');
- return {spec:{kind:'space',parts,extent:Math.max(extent,.001),observations,...(view?{view}:{}),...(slide?{slide}:{})},seconds};
+ return {spec:{kind:'space',parts,extent:Math.max(extent,.001),observations,...(view?{view}:{}),...(slide?{slide}:{}),...(adjust?{adjust}:{})},seconds};
 }
 module.exports={spatialModel};

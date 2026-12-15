@@ -1,0 +1,1 @@
+A=(0,0);B=(3,0);L=(-3,1).hide;R=(5,1).hide;P=slide(L,R,.5);Q=nearest(P,A,B);segment(L,R).muted.dash;segment(A,B);segment(P,Q).secondary;distance(P,Q);names(A,B,P,Q);view(-4,6,-1,4)

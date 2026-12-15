@@ -76,7 +76,7 @@ function parseSpatial(source,resolve,resolveObject){
  if(!head||source.length>1024)throw TypeError('Expected a spatial expression up to 1024 characters');
  const kind=head[1],lines=[];
  const camera={...defaultCamera};
- let material,view=false,model;
+ let material,view=false,model,projection=false,lit=false;
  const parts=source.split(/\.(?=[a-z])/);
  const args=parts.shift().slice(head[0].length);
  const number=t=>boundedNumber(t,resolve);
@@ -118,6 +118,25 @@ function parseSpatial(source,resolve,resolveObject){
   if(name==='view'&&!view&&raw&&fieldsOf(raw).length===2){
    const [az,el]=fieldsOf(raw).map(number);
    camera.azimuth=az*Math.PI/180;camera.elevation=el*Math.PI/180;view=true;
+  }else if(model.v&&name==='mesh'&&raw&&!model.mesh){
+   const counts=fieldsOf(raw).map(number);
+   if(counts.length!==2||counts.some(n=>!Number.isInteger(n)||n<2||n>128)||counts[0]*counts[1]>8192)
+    throw RangeError('Expected mesh dimensions from 2 to 128 and at most 8192 cells');
+   model.mesh=counts;
+  }else if(model.v&&name==='triangles'&&raw===undefined&&!model.triangles){
+   model.triangles=true;
+  }else if(model.v&&name==='adaptive'&&raw&&!model.adaptive){
+   const tolerance=number(raw);
+   if(tolerance<=0)throw RangeError('Expected positive adaptive tolerance');
+   model.adaptive={tolerance,maxFaces:8192};
+  }else if(name==='perspective'&&!projection&&raw&&fieldsOf(raw).length===2){
+   const [distance,near]=fieldsOf(raw).map(number);
+   if(!(distance>0&&near>0&&near<distance))throw RangeError('Expected camera distance > near > 0');
+   camera.projection='perspective';camera.distance=distance;camera.near=near;projection=true;
+  }else if(name==='light'&&!lit&&raw&&fieldsOf(raw).length===5){
+   const [x,y,z,ambient,diffuse]=fieldsOf(raw).map(number);
+   if(Math.hypot(x,y,z)<1e-12||ambient<0||diffuse<0||ambient>1||diffuse>1)throw RangeError('Expected nonzero light direction and ambient and diffuse in [0,1]');
+   camera.lighting={direction:[x,y,z],ambient,diffuse};lit=true;
   }else if(kind==='curve3'&&name==='tube'&&raw&&model.tubeRadius===undefined){
    const radius=number(raw);
    if(radius<=0)throw RangeError('Expected positive tube radius');
@@ -140,7 +159,7 @@ function parseSpatial(source,resolve,resolveObject){
  }
  const state={geometry:{kind,...model,lines},camera,zoom:1,material:material||(lines.length||model.radii?'translucent':'shaded')};
  if(resolve)Object.defineProperties(state.geometry,{
-  preferredCamera:{value:view?camera:undefined},
+  preferredCamera:{value:view||projection||lit?camera:undefined},
   preferredMaterial:{value:material}
  });
  return state;

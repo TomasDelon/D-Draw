@@ -391,7 +391,7 @@ const points = [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]];
 const n = cross(sub(points[1], points[0]), sub(points[3], points[0]));
 const n2 = cross(sub(points[2], points[1]), sub(points[0], points[1]));
 const n3 = norm(n) > 1e-10 ? n : n2;
-if (norm(n3) < 1e-10)
+if (!o.triangles && norm(n3) < 1e-10)
 continue;
 const edges = [];
 if (mv > 0 && j % mv === 0)
@@ -406,6 +406,21 @@ const alternateEdges = mu === 0 && mv === 0 ? [...j % 3 === 0 ? [0] : [], ...i %
 const band = (u, v) => [...j % v === 0 ? [0] : [], ...i === nu - 1 ? [1] : [], ...j === nv - 1 ? [2] : [], ...i % u === 0 ? [3] : []];
 const sparseEdges = band(Math.max(2, 2 * (mu || 12)), Math.max(2, 2 * (mv || 3)));
 const denseEdges = band(Math.max(1, Math.floor((mu || 12) / 2)), Math.max(1, Math.floor((mv || 3) / 2)));
+if (o.triangles) {
+for (const [indices, drawEdges] of [
+[[0, 1, 2], [0, ...(i === nu - 1 ? [1] : []), 2]],
+[[0, 2, 3], [...(j === nv - 1 ? [1] : []), 2]]
+]) {
+const tri = indices.map(k => points[k]);
+const normal = cross(sub(tri[1], tri[0]), sub(tri[2], tri[0]));
+if (norm(normal) < 1e-10)
+continue;
+this.faces.push({ points: tri, normal: unit(normal), edges: drawEdges,
+alternateEdges: drawEdges, sparseEdges: drawEdges, denseEdges: drawEdges,
+palette: o.palette ?? "blue", opacity: o.opacity ?? 1, material: o.material });
+}
+continue;
+}
 this.faces.push({ points, normal: unit(n3), edges, alternateEdges, sparseEdges, denseEdges, palette: o.palette ?? "blue", opacity: o.opacity ?? 1, material: o.material, meshWidth: o.meshWidth, meshOpacity: o.meshOpacity });
 }
 this.sources.push({ fn, o });
@@ -481,45 +496,94 @@ cx = (xmin + xmax) / 2;
 cy = (ymin + ymax) / 2;
 s = Math.min(w / Math.max(1e-9, xmax - xmin), h / Math.max(1e-9, ymax - ymin));
 }
+const perspective = c.projection === "perspective";
+const center = options.frame?.center ?? [0, 0, 0];
+const radius = options.frame?.radius ?? 1;
+const targetDepth = dot(center, cam.toward);
+const distance = c.distance * radius, near = c.near * radius;
+const cameraDepth = p => distance + targetDepth - dot(p, cam.toward);
+const clipSegment = (a, b) => {
+if (!perspective)
+return [a, b];
+const da = cameraDepth(a), db = cameraDepth(b);
+if (da < near && db < near)
+return null;
+if (da < near || db < near) {
+const t = (near - da) / (db - da);
+const intersection = add(a, mul(sub(b, a), t));
+return da < near ? [intersection, b] : [a, intersection];
+}
+return [a, b];
+};
+const clipFace = points => {
+if (!perspective)
+return points;
+const result = [];
+for (let i = 0; i < points.length; i++) {
+const a = points[i], b = points[(i + 1) % points.length];
+const da = cameraDepth(a), db = cameraDepth(b);
+if (da >= near)
+result.push(a);
+if ((da < near) !== (db < near))
+result.push(add(a, mul(sub(b, a), (near - da) / (db - da))));
+}
+return result;
+};
 const project = (p) => {
 const a = cam.coordinates(p);
-return [round(x + w / 2 + (a[0] - cx) * s), round(y + h / 2 + (a[1] - cy) * s)];
+const factor = perspective ? distance / Math.max(near, cameraDepth(p)) : 1;
+return [round(x + w / 2 + (a[0] - cx) * s * factor), round(y + h / 2 + (a[1] - cy) * s * factor)];
 };
+const illumination = c.lighting;
+const lightDirection = illumination ? unit(illumination.direction) : light;
 const depth = (p) => dot(p, cam.toward);
 const draw = [];
 for (const f of this.faces) {
-const pts = f.points.map(project), d = pts.map(([x2, y2], i) => (i ? "L" : "M") + x2 + " " + y2).join(" ") + " Z";
+const clipped = clipFace(f.points);
+if (clipped.length < 3)
+continue;
+const pts = clipped.map(project), d = pts.map(([x2, y2], i) => (i ? "L" : "M") + x2 + " " + y2).join(" ") + " Z";
 const mode = options.material ?? f.material ?? "legacy";
 const palette = palettes[f.palette] ?? palettes.blue;
 const facing = dot(f.normal, cam.toward) < 0 ? mul(f.normal, -1) : f.normal;
-const intensity = 0.36 + 0.64 * Math.max(0, dot(facing, light));
+const intensity = 0.36 + 0.64 * Math.max(0, dot(facing, lightDirection));
 const nodes = [];
 if (mode === "legacy") {
 const color = palette[Math.min(palette.length - 1, Math.floor(intensity * palette.length))];
 nodes.push((0, core_js_1.path)(d, { fill: color, stroke: color, "stroke-width": 0.65, "fill-opacity": f.opacity, "stroke-opacity": f.opacity }));
-for (const i of f.edges)
-nodes.push((0, core_js_1.line)(...pts[i], ...pts[(i + 1) % 4], { stroke: "#233c49", "stroke-width": 0.6, "stroke-opacity": 0.43 * f.opacity }));
+for (const i of f.edges) {
+const edge = clipSegment(f.points[i], f.points[(i + 1) % f.points.length]);
+if (edge)
+nodes.push((0, core_js_1.line)(...project(edge[0]), ...project(edge[1]), { stroke: "#233c49", "stroke-width": 0.6, "stroke-opacity": 0.43 * f.opacity }));
+}
 }
 else {
-const lambert = Math.max(0, dot(facing, light));
-const color = tone(f.palette, 0.5 + 0.82 * lambert);
+const lambert = Math.max(0, dot(facing, lightDirection));
+const color = tone(f.palette, illumination ? illumination.ambient + illumination.diffuse * lambert : 0.5 + 0.82 * lambert);
 const opacity = Math.max(0, Math.min(1, f.opacity * (options.opacity ?? (mode === "translucent" ? 0.24 : 1))));
 if (mode !== "wireframe")
 nodes.push((0, core_js_1.path)(d, { fill: color, stroke: mode === "translucent" ? "none" : color, "stroke-width": mode === "translucent" ? 0 : 0.42, "fill-opacity": opacity, "stroke-opacity": opacity, "data-material": mode }));
 const meshColor = mode === "shaded" ? "#192d3a" : tone(f.palette, 1.24);
 const meshOpacity = options.meshOpacity ?? f.meshOpacity ?? (mode === "shaded" ? 0.48 : mode === "translucent" ? 0.78 : 0.86);
 const meshWidth = options.meshWidth ?? f.meshWidth ?? (mode === "shaded" ? 0.62 : 0.87);
-for (const i of mode === "shaded" ? f.edges : f.alternateEdges)
-nodes.push((0, core_js_1.line)(...pts[i], ...pts[(i + 1) % 4], { stroke: meshColor, "stroke-width": meshWidth, "stroke-opacity": meshOpacity, "data-mesh": "true" }));
+for (const i of mode === "shaded" ? f.edges : f.alternateEdges) {
+const edge = clipSegment(f.points[i], f.points[(i + 1) % f.points.length]);
+if (edge)
+nodes.push((0, core_js_1.line)(...project(edge[0]), ...project(edge[1]), { stroke: meshColor, "stroke-width": meshWidth, "stroke-opacity": meshOpacity, "data-mesh": "true" }));
+}
 }
 draw.push({ z: depth(mean(f.points)), nodes });
 }
-for (const l of this.segments)
-draw.push({ z: depth(mean([l.a, l.b])) + l.bias, nodes: [(0, core_js_1.line)(...project(l.a), ...project(l.b), l.attrs)] });
+for (const l of this.segments) {
+const edge = clipSegment(l.a, l.b);
+if (edge)
+draw.push({ z: depth(mean(edge)) + l.bias, nodes: [(0, core_js_1.line)(...project(edge[0]), ...project(edge[1]), l.attrs)] });
+}
 for (const p of this.dots)
+if (!perspective || cameraDepth(p.p) >= near)
 draw.push({ z: depth(p.p) + 5e-3, nodes: [(0, core_js_1.circle)(...project(p.p), p.r, p.attrs)] });
 draw.sort((a, b) => a.z - b.z);
-return { nodes: draw.flatMap((item) => item.nodes), project, scale: s, camera: cam };
+return { nodes: draw.flatMap((item) => item.nodes), project, scale: s, camera: cam, clearance: perspective ? p => cameraDepth(p) - near : null };
 }
 }
 exports.Scene3D = Scene3D;
@@ -685,7 +749,7 @@ if (!head || source.length > 1024)
 throw TypeError('Expected a spatial expression up to 1024 characters');
 const kind = head[1], lines = [];
 const camera = { ...defaultCamera };
-let material, view = false, model;
+let material, view = false, model, projection = false, lit = false;
 const parts = source.split(/\.(?=[a-z])/);
 const args = parts.shift().slice(head[0].length);
 const number = t => boundedNumber(t, resolve);
@@ -745,6 +809,37 @@ camera.azimuth = az * Math.PI / 180;
 camera.elevation = el * Math.PI / 180;
 view = true;
 }
+else if (model.v && name === 'mesh' && raw && !model.mesh) {
+const counts = fieldsOf(raw).map(number);
+if (counts.length !== 2 || counts.some(n => !Number.isInteger(n) || n < 2 || n > 128) || counts[0] * counts[1] > 8192)
+throw RangeError('Expected mesh dimensions from 2 to 128 and at most 8192 cells');
+model.mesh = counts;
+}
+else if (model.v && name === 'triangles' && raw === undefined && !model.triangles) {
+model.triangles = true;
+}
+else if (model.v && name === 'adaptive' && raw && !model.adaptive) {
+const tolerance = number(raw);
+if (tolerance <= 0)
+throw RangeError('Expected positive adaptive tolerance');
+model.adaptive = { tolerance, maxFaces: 8192 };
+}
+else if (name === 'perspective' && !projection && raw && fieldsOf(raw).length === 2) {
+const [distance, near] = fieldsOf(raw).map(number);
+if (!(distance > 0 && near > 0 && near < distance))
+throw RangeError('Expected camera distance > near > 0');
+camera.projection = 'perspective';
+camera.distance = distance;
+camera.near = near;
+projection = true;
+}
+else if (name === 'light' && !lit && raw && fieldsOf(raw).length === 5) {
+const [x, y, z, ambient, diffuse] = fieldsOf(raw).map(number);
+if (Math.hypot(x, y, z) < 1e-12 || ambient < 0 || diffuse < 0 || ambient > 1 || diffuse > 1)
+throw RangeError('Expected nonzero light direction and ambient and diffuse in [0,1]');
+camera.lighting = { direction: [x, y, z], ambient, diffuse };
+lit = true;
+}
 else if (kind === 'curve3' && name === 'tube' && raw && model.tubeRadius === undefined) {
 const radius = number(raw);
 if (radius <= 0)
@@ -776,7 +871,7 @@ model.constants = Object.fromEntries(entries);
 const state = { geometry: { kind, ...model, lines }, camera, zoom: 1, material: material || (lines.length || model.radii ? 'translucent' : 'shaded') };
 if (resolve)
 Object.defineProperties(state.geometry, {
-preferredCamera: { value: view ? camera : undefined },
+preferredCamera: { value: view || projection || lit ? camera : undefined },
 preferredMaterial: { value: material }
 });
 return state;
@@ -1032,7 +1127,10 @@ return;
 const fn = (0, equations_js_1.parameterization)(object);
 if (v) {
 const faceCount = mesh.faces.length;
-mesh.addSurface(fn, { u, v, nu: radii ? 60 : 36, nv: radii ? 32 : 24, meshU: 5, meshV: 4, palette: 'blue' });
+const [nu, nv] = object.mesh || [radii ? 60 : 36, radii ? 32 : 24];
+const dense = object.mesh || object.triangles;
+mesh.addSurface(fn, { u, v, nu, nv, meshU: dense ? 1 : 5, meshV: dense ? 1 : 4, palette: 'blue',
+triangles: object.triangles, adaptive: object.adaptive });
 if (mesh.faces.length === faceCount)
 throw RangeError('Degenerate surface');
 for (const [axis, value] of lines) {
@@ -1078,7 +1176,7 @@ const size = 264 * state.zoom;
 const result = mesh.render(state.camera, [260 - size / 2, 150 - size / 2, size, size], { material: state.material, frame });
 if (state.tracks)
 for (const { points, color } of tracks)
-state.tracks.push({ points: points.map(result.project), color });
+state.tracks.push({ points: points.map(result.project), color, clearance: result.clearance && points.map(result.clearance) });
 return (0, core_js_1.renderDiagram)({ viewBox: [0, 0, 520, 300], title: id, attrs: { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, children: result.nodes });
 }
 draw.parse = equations_js_1.parseEquation;

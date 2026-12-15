@@ -1,0 +1,1 @@
+A=(0,1).hide;B=(1,2).hide;L=(-2,0).hide;R=(4,0).hide;Q=slide(L,R,0);T=reflect(Q,A,B);M=mid(Q,T);line(A,B).muted;segment(Q,T).secondary;right(B,M,Q);symbol(T,Q_1,above);names(Q,M);move(Q,4,0);during(Q,0,1,linear);once();time(3);view(-4,5,-2,6)

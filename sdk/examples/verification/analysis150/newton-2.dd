@@ -1,0 +1,1 @@
+fn(x^2-2,-6,6).tangent(1.5).symbols()

@@ -177,6 +177,7 @@ function sliderProgram(source,spec){
   .replace(/\/\*slider\*\/[\s\S]*?\/\*end slider\*\//g,'');
 }
 function legacyProgram(source,spec){
+ if(!spec.points.some(p=>p.domain?.rules))source=source.replace('q=>move(n,q,g,p[n.id])','q=>move(n,q,g)').replace('M.constrain(p,domain,arguments[3]||n.initial,true)','M.constrain(p,domain,n.initial)');
  if(!spec.points.some(p=>p.type==='contact'))source=source.replace("n.type==='contact'||n.type==='line-circle-intersection'","n.type==='line-circle-intersection'");
  if(!spec.shapes.some(s=>s.through))source=source.replace(/^ +\/\/ BEGIN moving radius[\s\S]*? +\/\/ END moving radius\n/gm,'').replace('(n.radius??seg[2])*u','n.radius*u');
  source=sliderProgram(source,spec);
@@ -192,6 +193,8 @@ function legacyProgram(source,spec){
 }
 // Older editable files verify their exact embedded model, including whitespace.
 function modelProgram(source,spec){
+ if(!spec.points.some(p=>p.finite))source=source.replace(/^ +\/\/ BEGIN finite segments[\s\S]*? +\/\/ END finite segments\n/gm,'');
+ if(!spec.points.some(p=>p.domain?.rules))source=source.replace(/^ +\/\/ BEGIN restrictions[\s\S]*? +\/\/ END restrictions\n/gm,'');
  if(!spec.points.some(p=>p.type==='contact'))source=source.replace("['contact','meet',","['meet',").replace(/^ +\/\/ BEGIN circle contact[\s\S]*? +\/\/ END circle contact\n/gm,'');
  if(!spec.points.some(p=>p.type==='incenter'||p.type==='nearest'))source=source.replace(/^ +\/\/ BEGIN triangle centers[\s\S]*? +\/\/ END triangle centers\n/gm,'');
  source=sliderProgram(source,spec);

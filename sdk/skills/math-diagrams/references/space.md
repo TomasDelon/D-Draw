@@ -28,3 +28,15 @@ on the rim through rotation, including when the section shrinks to a point.
 The layout samples the orbit and slide range to choose an offset. An explicit
 side constrains that choice. Read the
 [planar symbol syntax](drawings.md#mathematical-symbols) for notation examples.
+
+A point can be projected onto a named infinite line with `F=foot(P,L)`, where
+`L=line(A,B)`. For a changing line, `adjust(B,dx,dy,dz,lo,hi)` lets B move
+along the given direction by a parameter in `[lo,hi]`, which must contain zero.
+Drag B along its projected direction (vertically when that direction is nearly
+edge-on), or use the up and down arrow keys; Home
+resets it and Shift-drag orbits. Playback sweeps the same range. One adjustment,
+slide, or cut is allowed per scene. The adjusted point must be an original fixed
+point; a changing line must have that point as one endpoint and a fixed point as
+the other, and must remain nondegenerate throughout the range. A foot on that
+line requires a fixed source point. Midpoints and segments, vectors and faces
+may follow the result. Other dependencies on the adjusted point are rejected.

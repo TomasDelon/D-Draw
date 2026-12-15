@@ -66,7 +66,7 @@ function registerConstruction(s,ranges){
   let p=inverse(q),domain=n.domain;
   // Snap to declared geometric anchors, never to the keyboard step grid.
   if(n.snap.length){for(const a of n.snap)if(M.norm(M.sub(a,p))*u*g.zoom<8){p=[g.snap(p[0],[a[0]],8/(u*g.zoom)),g.snap(p[1],[a[1]],8/(u*g.zoom))];break}}
-  const v=M.constrain(p,domain,n.initial);return {[n.id+'X']:v[0],[n.id+'Y']:v[1]};
+  const v=M.constrain(p,domain,arguments[3]||n.initial,true);return {[n.id+'X']:v[0],[n.id+'Y']:v[1]};
  }
  add({id:s.id,title:s.title,group:'Construction',initial,presets:s.presets,spec:s,smoothSnap:true,
   observe(params){const {points,quantities}=evaluate(params);return {points,quantities}},
@@ -84,7 +84,7 @@ function registerConstruction(s,ranges){
   draw(params,g){const {points:p,quantities,shapes}=evaluate(params);
    for(const n of s.shapes){if(n.showWhen&&params.reveal!==n.showWhen)continue;if(!n.static)shape(n,shapes[n.id],g);g.link(n.id,n.id,n.type==='right-angle'?'Perpendicular directions':'Mathematical '+n.type)}
    for(const n of s.points){if(n.dependencies.length)point(n,p[n.id],g,p);if(n.visible)g.link(n.id,n.label??n.id,n.type==='free'/*slider*/||n.type==='slider'/*end slider*/?'Movable constrained point':'Point defined by '+n.type);
-    if(!n.visible)continue;if(n.type==='free')g.handle(n.id,P(p[n.id]),'Move '+(n.label??n.id),q=>move(n,q,g));
+    if(!n.visible)continue;if(n.type==='free')g.handle(n.id,P(p[n.id]),'Move '+(n.label??n.id),q=>move(n,q,g,p[n.id]));
     // BEGIN moving slider
     else if(n.type==='slider'){
      const [a,b]=n.points.map(id=>p[id]),v=M.sub(b,a),d=M.dot(v,v);

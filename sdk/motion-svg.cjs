@@ -100,7 +100,7 @@ function motionSVG(drawing,study){
  }).join('');
  if(!content.includes('<animate'))throw Error('Motion does not affect visible geometry');
  const svg=study.header+content+'</g></svg>';
- return svg;
+ return drawing.once?svg.replaceAll('repeatCount="indefinite"','repeatCount="1" fill="freeze"'):svg;
 }
 module.exports={motionSVG};
 

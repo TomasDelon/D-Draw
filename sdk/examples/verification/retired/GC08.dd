@@ -1,0 +1,9 @@
+A=(0,0);B=(6,0);C=(2,4)
+L=(-1,0).hide;R=(7,0).hide;P=slide(L,R,.4)
+V=shift(P,0,5).hide
+Q=meetSegments(P,V,A,C).hide
+T=meetSegments(P,V,C,B).hide
+polygon(A,B,C).fill
+line(P,V).muted.dash
+segment(P,Q).secondary;segment(P,T).secondary
+view(-1.5,7.5,-.5,4.7)

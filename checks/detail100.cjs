@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('../sdk/node_modules/playwright');
-const sdk=require('../output/100/build/package');
+const sdk=require(process.env.DDRAW_SDK||'../output/100/build/package');
 const cases=['sphere(1)','torus(2,.7).u(0)','surface(x*y)','curve3(cos(t),sin(t),t).tube(.05)','gallery(trefoil)','cut(sphere(5),plane(2,1,2,9)).linked','cut(torus(2,.7),.38).linked','space();A=(1,2,3);B=(0,0,0);segment(A,B);names()','frenet(2*cos(t),2*sin(t),t,0,2*pi,0)'];
 (async()=>{
  const browser=await chromium.launch();

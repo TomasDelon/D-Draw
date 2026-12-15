@@ -1,0 +1,1 @@
+r=.7; S=torus(2,r); K=curve3((2+r*cos(3*t))*cos(2*t),(2+r*cos(3*t))*sin(2*t),r*sin(3*t),0,2*pi); show(S,K)

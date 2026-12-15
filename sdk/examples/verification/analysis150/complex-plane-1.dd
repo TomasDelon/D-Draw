@@ -1,0 +1,1 @@
+O=(0,0);A=(2,0);B=(0,1.5);Z=(2,1.5);segment(O,Z);segment(A,Z);segment(B,Z);names(O,A,B,Z)

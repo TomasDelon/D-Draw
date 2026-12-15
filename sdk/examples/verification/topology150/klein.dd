@@ -1,0 +1,1 @@
+s=1; surface(s*(2.2+cos(u/2)*sin(v)-sin(u/2)*sin(2*v))*cos(u),s*(2.2+cos(u/2)*sin(v)-sin(u/2)*sin(2*v))*sin(u),s*(sin(u/2)*sin(v)+cos(u/2)*sin(2*v)),0,2*pi,0,2*pi)

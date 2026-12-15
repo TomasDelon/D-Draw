@@ -73,13 +73,15 @@ function study(command){
 
 function expandDefinitions(source){return require('./definitions.cjs')(source,parseStatement)}
 function expandDrawing(source,classic=false){
+ if(typeof source==='string'&&/^\s*(style|paint)\(/.test(source))source=require('./paint.cjs')(source).source;
+ source=require('./formulas.cjs')(source);
  const figure=require('./figure.cjs').parseFigure(source);
  if(figure)return classic?{...figure,classic}:figure;
  if(typeof source==='string'&&source.startsWith('space()'))return require('./space-model.cjs').spatialModel(source,{parseStatement,number,arity,style,identifier,reserved});
  check(typeof source==='string'&&source.length<=8192,'Drawing source must be at most 8192 characters');
  const points=[],shapes=[],readouts=[],tracks=[],traces=[],by=new Map();
  const fixedSlides=new Map(),symbols=[],plots=[],names=new Set(),objects=new Map(),arcStarts=new Map();
- let locked=false,fit=false,spec,viewport,seconds=6,coordinates='geometry',count=0,internal=0;
+ let once=false,locked=false,fit=false,spec,viewport,seconds=6,coordinates='geometry',count=0,internal=0;
  const ref=id=>{check(by.has(id),'Unknown point '+id+' (define it first)');return id};
  function movingPoints(){
   const moving=new Set();
@@ -133,6 +135,7 @@ function expandDrawing(source,classic=false){
   const [a,b,d]=args;
   switch(op){
    case 'point':arity(c,2);return {type:'fixed',at:args.map(number)};
+   case 'meetSegments':arity(c,4);return {type:'meet',points:args.map(ref),finite:true};
    case 'meet':{
     arity(c,4);const ids=args.map(ref),moving=movingPoints();
     if(ids.some(id=>moving.has(id)))return {type:'meet',points:ids};
@@ -287,7 +290,7 @@ function expandDrawing(source,classic=false){
   if(typeof node==='string')return node;
   const {id,op,args,mods}=node;
   check(!id&&!mods.length,'Name a point separately to style it');
-  check(['point','mid','foot','nearest','meet','incenter','circum','contact','intersect','intersectLine','ortho','mix','sum','diff',
+  check(['point','mid','foot','nearest','meet','meetSegments','incenter','circum','contact','intersect','intersectLine','ortho','mix','sum','diff',
    'centroid','reflect','local','vertex','rotate','scale','translate','shift','map'].includes(op),
    'Expected a point expression, got '+op+' (name draggable points separately)');
   const inputs=args.map(lower);
@@ -397,6 +400,25 @@ function expandDrawing(source,classic=false){
    check(count===1&&!mods.length,'Start a separate drawing for '+op);
    spec=study(c);return;
   }
+  if(!id&&['inside','outside','halfplane','distanceBand'].includes(op)){
+   arity(c,op==='inside'||op==='outside'?3:4);
+   const target=by.get(ref(a));
+   check(!mods.length&&target.domain?.type==='box','Apply constraints to a named drag point');
+   const rules=target.domain.rules??=[];
+   check(rules.length<8,'At most eight constraints per control');
+   if(op==='halfplane'){
+    const [x,y,k]=args.slice(1).map(number);
+    check(Math.hypot(x,y)>1e-8,'Half-plane normal must be nonzero');
+    rules.push({normal:[x,y],offset:k});
+   }else{
+    const center=fixed(b),r=number(args[2]);
+    const min=op==='inside'?0:r,max=op==='outside'?null:op==='distanceBand'?number(args[3]):r;
+    check(r>0&&(max===null||max>min),'Expected positive constraint radii in increasing order');
+    rules.push({center,min,max});
+   }
+   check(math.norm(math.sub(math.constrain(target.initial,target.domain,target.initial),target.initial))<1e-8,'Initial point violates constraint');
+   return;
+  }
   if(!id&&Object.hasOwn(motions,op)){
    check(!mods.length,'Motion has no style modifiers');
    const target=spec?null:by.get(ref(a));
@@ -427,6 +449,19 @@ function expandDrawing(source,classic=false){
    check(!locked&&!mods.length,'Use lock() once without modifiers');
    check(tracks.length&&spec?.kind!=='projection','Put lock() after construction or curve motion');
    locked=true;return;
+  }
+  if(!id&&op==='once'){
+   check(!args.length&&!mods.length&&!once,'Use once() once per animation');
+   once=true;return;
+  }
+  if(!id&&op==='during'){
+   arity(c,3,4);
+   const track=tracks.find(t=>t.id===a);
+   check(track&&!track.timing&&!mods.length,'Place during after its motion, once per control');
+   const start=number(b),end=number(args[2]),ease=args[3]||'smooth';
+   check(start>=0&&start<end&&end<=1,'Expected an increasing interval within [0,1]');
+   check(['smooth','linear'].includes(ease),'Use smooth or linear easing');
+   track.timing={start,end,ease};return;
   }
   if(!id&&op==='time'){
    arity(c,1);seconds=number(a);check(!mods.length&&seconds>=.5&&seconds<=30,'Use time(seconds) from 0.5 to 30');return;
@@ -563,7 +598,11 @@ function expandDrawing(source,classic=false){
   check(points.some(p=>p.visible!==false&&(tracked.has(p.id)||p.draggable&&tracked.has(p.point))),
    'lock() requires a visible tracked handle');
  }
- const drawing={spec,tracks,seconds,...(locked?{locked:true}:{})};
+ for(const t of tracks)check(!by.get(t.id)?.domain?.rules,'Automatic motion on a restricted point requires a feasible path');
+ if(once||tracks.some(t=>t.timing)){
+  check(once&&tracks.length&&spec.kind==='construction','Use once() with planar motion for scheduled tracks');
+ }
+ const drawing={spec,tracks,seconds,...(once?{once:true}:{}),...(locked?{locked:true}:{})};
  prepareTracks(drawing,traces,arcStarts);
  if(plots.length){
   check(plots.length+traces.length<=4,'At most four plots and traces');

@@ -582,14 +582,13 @@ equation('klein','partial','The editable immersion has the reversed seam and a s
     near(hypot(...p(0,0)),2.2*s);
   });
 
-entry('triangulated-sphere','partial','An editable sphere and one diagonal connect adjacent sampled vertices at two radii. The complete historical triangular mesh is not reconstructed.',
-  [1,1.4].map(r=>[`r=${r}; S=sphere(r); A=point(S,0,0); B=point(S,pi/12,pi/12); D=chord(A,B); show(S,D)`,r]),
+entry('triangulated-sphere','verified','A 16 by 8 triangular sphere has 224 nondegenerate faces at both radii. checks/topology150.cjs checks edge pairing and Euler characteristic.',
+  [1,1.4].map(r=>[`r=${r}; S=sphere(r).mesh(16,8).triangles.wireframe; show(S)`,r]),
   (observe,input,r,parameterization)=>{
-    const [surface,diagonal]=observe(0).geometry.objects;
+    const [surface]=observe(0).geometry.objects;
+    assert.deepEqual(surface.mesh,[16,8]);assert.equal(surface.triangles,true);
     const p=parameterization(surface);
-    vector(diagonal.points[0],p(0,0));
-    vector(diagonal.points[1],p(PI/12,PI/12));
-    diagonal.points.forEach(point=>near(hypot(...point),r));
+    for(let i=0;i<=16;i++)for(let j=0;j<=8;j++)near(hypot(...p(i*PI/8,j*PI/8-PI/2)),r);
   });
 
 const remaining = {

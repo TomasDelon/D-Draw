@@ -33,7 +33,7 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
  };
  const points=arr(s.points,1,48,'points').map(located(n=>{
   const common=['id','type','label','color','labelSide','visible'];
-  const allowed={fixed:['at'],free:['initial','domain','snap'],slider:['points','fraction','limits'],nearest:['points'],incenter:['points'],orthocenter:['points'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset','radialBounds'],contact:['points','radii','side'],meet:['points'],'line-circle-intersection':['points','radii','side'],'circle-intersection':['points','radii','side']};
+  const allowed={fixed:['at'],free:['initial','domain','snap'],slider:['points','fraction','limits'],nearest:['points'],incenter:['points'],orthocenter:['points'],midpoint:['points'],projection:['point','line'],inversion:['point','center','radius','draggable'],affine:['point','matrix','offset','radialBounds'],contact:['points','radii','side'],meet:['points','finite'],'line-circle-intersection':['points','radii','side'],'circle-intersection':['points','radii','side']};
   check(Object.hasOwn(allowed,n?.type),'Unsupported point operator');record(n,[...common,...allowed[n.type]],'point');
   const key=claim(n.id),label=n.label===null?null:text(n.label??key,'point label',24),labelSide=n.labelSide??'above';check(['above','below','left','right','upperLeft','upperRight','lowerLeft','lowerRight'].includes(labelSide)||labelSide==='chord'&&n.type==='line-circle-intersection','Invalid label side');
   check(n.visible===undefined||typeof n.visible==='boolean','Invalid point visibility');
@@ -42,7 +42,19 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
   if(n.type==='fixed'){o.at=pair(n.at);o.bounds=fixed(o.at)}
   if(n.type==='free'){
    const d=n.domain;check(d&&['box','annulus','circle','arc','segment'].includes(d.type),'Unknown point domain');
-   if(d.type==='box'){record(d,['type','x','y'],'box');o.domain={type:d.type,x:range(d.x),y:range(d.y)};o.bounds=[o.domain.x,o.domain.y]}
+   if(d.type==='box'){record(d,['type','x','y','rules'],'box');o.domain={type:d.type,x:range(d.x),y:range(d.y)};o.bounds=[o.domain.x,o.domain.y];
+    if(d.rules)o.domain.rules=arr(d.rules,1,8,'constraints').map(rule=>{
+     if(rule.normal){
+      record(rule,['normal','offset'],'half-plane');
+      const normal=pair(rule.normal);check(M.norm(normal)>1e-8,'Invalid normal');
+      return {normal,offset:num(rule.offset)};
+     }
+     record(rule,['center','min','max'],'distance constraint');
+     const min=num(rule.min),max=rule.max===null?null:num(rule.max);
+     check(min>=0&&(max===null||max>min),'Invalid distance constraint');
+     return {center:pair(rule.center),min,max};
+    });
+   }
    else if(d.type==='segment'){
     record(d,['type','start','end'],'segment domain');
     const start=pair(d.start),end=pair(d.end);
@@ -91,6 +103,7 @@ function validateConstruction(s,profile,allowFixed=false,tight=false){
    dependencies=refs(n.points,n.type==='meet'?4:n.type==='line-circle-intersection'?3:2);
    o.points=n.points.slice();
    if(n.type==='meet'){
+    if(n.finite!==undefined){check(n.finite===true,'Expected finite segment flag');o.finite=true}
     o.window=[viewport.x,viewport.y];
     o.bounds=o.window;
    }else{

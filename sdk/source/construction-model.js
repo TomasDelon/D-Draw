@@ -6,6 +6,41 @@ const constructionMath=(()=>{
  const inv=(p,c,r)=>{const u=sub(p,c),d=dot(u,u);if(!(d>1e-14))throw RangeError('Inversion at its center');return add(c,mul(u,r*r/d))};
  function constrain(p,domain,fallback){
   if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite))throw TypeError('Expected finite point');
+  // BEGIN restrictions
+  if(domain.rules){
+   const q=[clamp(p[0],...domain.x),clamp(p[1],...domain.y)];
+   const valid=x=>domain.rules.every(r=>{
+    if(r.normal)return dot(r.normal,x)>=r.offset-1e-10;
+    const d=norm(sub(x,r.center));
+    return d>=r.min-1e-10&&(r.max===null||d<=r.max+1e-10);
+   });
+   if(!valid(fallback))throw RangeError('Initial point violates constraint');
+   if(!arguments[3]&&valid(q))return q;
+   // Stop at the first contact along the pointer step, even if a large
+   // step across an excluded disk ends at another feasible point.
+   const v=sub(q,fallback),vv=dot(v,v);
+   if(vv<1e-20)return fallback;
+   let t=1;
+   for(const r of domain.rules){
+    if(r.normal){
+     const speed=dot(r.normal,v);
+     if(speed<0)t=Math.min(t,(r.offset-dot(r.normal,fallback))/speed);
+     continue;
+    }
+    const w=sub(fallback,r.center),b=dot(w,v);
+    function contact(radius,sign){
+     const disc=b*b-vv*(dot(w,w)-radius*radius);
+     if(disc<0||(!disc&&sign<0))return;
+     const root=(-b+sign*Math.sqrt(disc))/vv;
+     if(root>=-1e-8)t=Math.min(t,root);
+    }
+    if(r.min&&b<0)contact(r.min,-1);
+    if(r.max!==null)contact(r.max,1);
+   }
+   const next=add(fallback,mul(v,clamp(t,0,1)));
+   return valid(next)?next:fallback;
+  }
+  // END restrictions
   if(domain.type==='box')return [clamp(p[0],...domain.x),clamp(p[1],...domain.y)];
   // BEGIN extended geometry
   if(domain.type==='segment'){
@@ -38,6 +73,12 @@ const constructionMath=(()=>{
     const sameLine=Math.abs(cross(between,u))<=1e-12*length*Math.max(1,norm(between));
     return {status:sameLine?'coincident':'parallel'};
    }
+   // BEGIN finite segments
+   if(n.finite){
+    const t=cross(between,v)/det,s=cross(between,u)/det;
+    if(Math.min(t,s)<-1e-10||Math.max(t,s)>1+1e-10)return {status:'outside'};
+   }
+   // END finite segments
    const point=add(a,mul(u,cross(between,v)/det));
    if(n.window&&point.some((value,i)=>value<n.window[i][0]||value>n.window[i][1]))return {status:'out of view'};
    return {point};

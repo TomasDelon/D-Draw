@@ -2,6 +2,7 @@
 function parseFigure(source){
  if(typeof source!=='string')return;
  if(source.length>8192)throw TypeError('Drawing source must be at most 8192 characters');
+ if(source.startsWith('field3('))return require('./field3.cjs').parse(source);
  const family=require('./drawing-family.cjs');
  const experiment=require('./lab.cjs').parse(source);if(experiment)return experiment;
  if(family.section(source))return require('./section.cjs').parse(source);
@@ -56,7 +57,7 @@ function figureRenderer(drawing,design,poster,previous=false,previousCanvas=fals
  if(!previous&&!previousCanvas&&['section','equation'].includes(drawing.spec.kind))
   renderer=require('./publication.cjs').projected(renderer,design);
  const {spec}=drawing;
- if(!renderer||!['lab','section','space','equation','gallery'].includes(spec.kind))return renderer;
+ if(!renderer||!['lab','section','space','equation','gallery','field3'].includes(spec.kind))return renderer;
  const linked=spec.kind==='gallery'&&Object.keys(spec.state.params).length>0;
  const flat=spec.kind==='gallery'&&!linked&&!spec.state.camera;
  if(flat&&old===true)return renderer;
@@ -66,6 +67,7 @@ function familyRenderer(drawing,design,poster,previous,priorHandles,previousView
  const colors=design.palette[design.theme],zoom=design.interaction.zoom;
  const {spec}=drawing;
  switch(spec.kind){
+  case 'field3':return require('./field3.cjs').renderer(spec,design.theme,zoom);
   case 'lab':return require('./lab.cjs').renderer(spec,design,previous,priorHandles,!old&&priorCues!==true,priorCues==='science');
   case 'section':return strokeProfile(require('./section.cjs').renderer(spec,design.theme,zoom),drawing.classic?1:design.geometry.strokeScale);
   case 'equation':return strokeProfile(require('./equation.cjs').renderer(spec,design.theme,zoom,previousView,old),drawing.classic?1:design.geometry.strokeScale);

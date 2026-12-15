@@ -5,6 +5,7 @@ description: Create, edit or verify scientific SVGs, interactive geometry, anima
 
 From the SDK with Node 20+, run `node generate-cli.cjs help`, then `help <topic>` using that CLI. Read only the relevant guide section if needed. [Other routes](references/routes.md).
 
+For named functions, styles, constraints, scheduled motion and exterior squares see [composition](references/composition.md). Use the slider itself in every dependent shape.
 List the required relationships, motion and edits. Use equal scales and sparse symbols. Add numbers and grids on request.
 Copy the runnable examples in `help geometry` for incircles and tangent pairs or `help physics` for odd harmonics. Use `help constraints` for sliders. Prefer names().joint when several points move. For a reflecting mirror use optics(1,1,30,60,1,mirror). Check the sampled slope whenever a tangent is requested.
 

@@ -4,12 +4,14 @@ const motions={
  move:{domain:'box',arity:3},ellipse:{domain:'box',arity:3},wave:{domain:'box',arity:5},
  flight:{domain:'box',arity:4},spin:{domain:'circle',arity:1},swing:{domain:'circle',arity:2}
 };
-function parameters({tracks,spec},initial,phase){
+function parameters({tracks,spec,once},initial,phase){
  if(!Number.isFinite(phase)||phase<0||phase>1)throw RangeError('Expected phase in [0,1]');
  const p={...initial};
- if(phase===0||phase===1)return p;
- const t=2*Math.PI*phase,k=(1-Math.cos(t))/2;
- for(const {id,op,values:[a,b,c,d]} of tracks){
+ if(phase===0||!once&&phase===1)return p;
+ for(const {id,op,values:[a,b,c,d],timing} of tracks){
+  const u=timing?Math.max(0,Math.min(1,(phase-timing.start)/(timing.end-timing.start))):phase;
+  const k=once?(timing?.ease==='linear'?u:u*u*(3-2*u)):(1-Math.cos(2*Math.PI*u))/2;
+  const t=2*Math.PI*(once?k:u);
   if(spec.kind==='curve'){p[id]+=(a-p[id])*k;continue}
   if(spec.kind==='projection'){p.angle+=(a*Math.PI/180-p.angle)*k;continue}
   const x=id+'X',y=id+'Y';
@@ -19,7 +21,7 @@ function parameters({tracks,spec},initial,phase){
    case 'ellipse':p[x]+=a*(Math.cos(t)-1);p[y]+=b*Math.sin(t);break;
    case 'wave':p[x]+=a*Math.sin(c*t);p[y]+=b*Math.sin(d*t);break;
    case 'flight':{
-    const u=1-Math.abs(2*phase-1);
+    const u=once?k:1-Math.abs(2*phase-1);
     p[x]+=(a-p[x])*u;p[y]+=(b-p[y])*u+4*c*u*(1-u);break;
    }
    case 'spin':case 'swing':{

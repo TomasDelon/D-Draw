@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('../sdk/node_modules/playwright');
-const sdk=require('../output/100/build/package');
+const sdk=require(process.env.DDRAW_SDK||'../output/100/build/package');
 const {execFileSync}=require('node:child_process');
 const source=require('../sdk/studies.cjs').readStudy('twisted-band');
 (async()=>{

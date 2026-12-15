@@ -34,6 +34,11 @@ const dd=(()=>{
   if(!['static-svg','animated-svg','interactive-svg'].includes(format)||!['light','dark'].includes(theme))throw Error('Unknown output settings');
   const {design:current,priorFonts,programs}=data.themes[theme];
   const design=legacyOutput?{...current,fonts:priorFonts}:current;
+  const paint=__load('sdk/paint.cjs')(input,design.colors);
+  if(paint){
+   const result=render(paint.source,format,theme,authored?undefined:phase,legacyOutput,priorBranches,previousCanvas,previousView,old,priorCues);
+   return {...result,svg:paint.apply(result.svg)};
+  }
   if(family.compactCut(input)){
    const {cut,observations}=sectionAt(input,phase);
    const result=cutSVG(cut,{format,theme,profile:design});

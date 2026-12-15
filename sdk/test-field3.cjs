@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+const {parse,renderer}=require('./field3.cjs');
+const render=(s,theme='light')=>renderer(parse(s).spec,theme).render('static-svg');
+const constant=render('field3(1,0,0).domain(-1,1,-1,1,-1,1).grid(3).seed(0,0,0).trace(.1,50)');
+assert.equal((constant.svg.match(/data-field-arrow/g)||[]).length,27);
+assert.equal(constant.observations.traces[0][0].reason,'domain');
+assert.equal(constant.observations.traces[0][1].reason,'domain');
+for(const side of constant.observations.traces[0])for(const p of side.points)assert(p.every(v=>v>=-1&&v<=1));
+const rotation=render('field3(-y,x,0).seed(1,0,0).trace(.03,100)');
+for(const side of rotation.observations.traces[0])for(const [x,y,z] of side.points){assert(Math.abs(Math.hypot(x,y)-1)<.001);assert.equal(z,0)}
+const singular=render('field3(1/x,0,0).grid(3).seed(0,0,0)');
+assert.equal((singular.svg.match(/data-field-arrow/g)||[]).length,18);
+assert.equal(singular.observations.traces[0][0].reason,'singularity');
+assert.doesNotMatch(singular.svg,/NaN|Infinity/);
+assert.notEqual(render('field3(1,0,0)').svg,render('field3(1,0,0).view(30,40)').svg);
+assert.match(render('field3(1,0,0)','dark').svg,/#101010/);
+for(const s of ['field3(x,y)', 'field3(process.exit(),0,0)', 'field3(x,y,z).grid(100)', 'field3(x,y,z).domain(1,-1,-1,1,-1,1)', 'field3(x,y,z).seed(3,0,0)', 'field3(x,y,z).trace(0,2)', 'field3(x,y,z).view(1,2).view(3,4)'])assert.throws(()=>parse(s),s);
+assert.throws(()=>renderer(parse('field3(1,0,0)').spec).render('static-svg',2),/phase/);
+console.log('field3 tests passed');
+const barrier='field3(1/(x-.125)^2,0,0).grid(3).seed(0,0,0).trace(.2,10)';
+assert.equal(require('./index.cjs').sampleDrawing(barrier,0).observations.traces[0][1].reason,'singularity');

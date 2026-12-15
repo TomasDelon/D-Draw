@@ -1,0 +1,1 @@
+fn(sin(x),-2,2).taylor(3).symbols()

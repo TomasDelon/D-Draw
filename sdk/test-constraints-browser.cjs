@@ -63,6 +63,18 @@ async function run(){
   await page.keyboard.press('Escape');
   assert.deepEqual(await observe(),original);
 
+  const rigid='M=drag(0,0,-3,3,-3,3);A=shift(M,-2,-1);B=shift(M,2,1);N=mid(A,B);segment(A,B);view(-6,6,-5,5)';
+  await load(rigid);
+  const startRigid=(await observe()).points;
+  const [rx,ry]=await center('.halo[data-link="M"]');
+  await drag([rx,ry],[rx+60,ry-35]);
+  const movedRigid=(await observe()).points;
+  assert.notDeepEqual(movedRigid.M,startRigid.M);
+  near(movedRigid.B[0]-movedRigid.A[0],4);
+  near(movedRigid.B[1]-movedRigid.A[1],2);
+  near(movedRigid.N[0],movedRigid.M[0]);
+  near(movedRigid.N[1],movedRigid.M[1]);
+
   await load(arc);
   const arcStart=(await observe()).points.P;
   near(arcStart[0],0);near(arcStart[1],2);

@@ -54,3 +54,13 @@ assert.deepEqual(points(spatialEdit.manifest.source.input,0).F,[1,2,0]);
 assert.deepEqual(points(spatialEdit.manifest.source.input,0).M,[1,2,1.5]);
 assert.deepEqual(recoverRevision(shareRevision(spatialEdit.manifest,spatialEdit.artifact)),spatialEdit);
 console.log('PASS revised plane offset, spatial projection, midpoint, and recovery');
+
+// A free midpoint can drive a rigid translation when both endpoints are
+// explicitly defined as offsets. The ordinary mid(A,B) remains derived.
+const rigid='M=drag(0,0,-3,3,-3,3);A=shift(M,-2,-1);B=shift(M,2,1);N=mid(A,B);segment(A,B);move(M,2,1);view(-6,6,-5,5)';
+for(const phase of [0,.125,.25,.5,.75,1]){
+ const {M,A,B,N}=points(rigid,phase);
+ near(N[0],M[0]);near(N[1],M[1]);
+ near(B[0]-A[0],4);near(B[1]-A[1],2);
+}
+console.log('PASS explicit midpoint-driven rigid translation');

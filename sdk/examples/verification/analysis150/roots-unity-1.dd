@@ -1,0 +1,1 @@
+N=6;V=repeat(N,point(1,0),2*pi/N);G=polygon(V);show(G)

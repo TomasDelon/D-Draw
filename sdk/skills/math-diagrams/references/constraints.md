@@ -30,3 +30,12 @@ move(B,7,1);move(P,.82);time(8);fit()
 Drag B to transform both triangles while preserving the fraction OP/OB. Drag P independently between 20% and 86%. Q follows P, so PQ stays parallel to BC. Append `lock()` to restrict the two controls to their shared timeline. If the endpoints coincide, the slider collapses to that point and keeps its fraction until they separate. For a moving segment, the parameter for P is PT. Fixed segments keep PX and PY.
 
 Use `{"onSegment":["P","O","B",0.2,0.86]}` with the [check command](geometry.md). It measures world distance from the allowed subsegment. Equal limits test an exact fraction. At coincidence only the common endpoint can pass. Pair this with a known phase to test whether P moved as planned.
+
+## Translating a segment by its midpoint
+
+```text
+M=drag(0,0,-3,3,-3,3);A=shift(M,-2,-1);B=shift(M,2,1)
+segment(A,B);names(M,A,B);move(M,2,1);view(-6,6,-5,5)
+```
+
+Here M is the independent control and the endpoints are fixed offsets from it. Moving M translates the segment without changing its length or direction. This is an explicit construction policy: `M=mid(A,B)` instead defines a derived point and does not make the midpoint draggable or move its endpoints.

@@ -1,0 +1,1 @@
+r=1; S=sphere(r).mesh(16,8).triangles.wireframe; show(S)

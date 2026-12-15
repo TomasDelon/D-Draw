@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {chromium}=require('../sdk/node_modules/playwright');
 const {pathToFileURL}=require('node:url');
-const sdk=require('../output/100/build/package');
+const sdk=require(process.env.DDRAW_SDK||'../output/100/build/package');
 (async()=>{
  const browser=await chromium.launch();
  try{

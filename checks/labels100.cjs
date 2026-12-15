@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('../sdk/node_modules/playwright');
-const sdk=require('../output/100/build/package');
+const sdk=require(process.env.DDRAW_SDK||'../output/100/build/package');
 const sweep='O=(0,0);A=on(O,2,0);B=rotate(A,90);circle(O,2);R=segment(O,A);C=segment(A,B);symbol(R,r);symbol(C,c);spin(A);time(6)';
 const contact='O=(0,0);X=(0,0);Y=(0,4);A=slide(X,Y,0);B=shift(A,1,0).hide;circle(O,3);line(A,B);L=intersectLine(A,B,O,3,-1);R=intersectLine(A,B,O,3,1);names(L,R);move(A,0,4);time(6)';
 (async()=>{

@@ -29,12 +29,12 @@ function interactiveTemplate(source,profile){
 const themes={};
 for(const theme of ['light','dark']){
  const profile=resolveProfile({theme});
- const construction='B=(-2,0);C=(2,0);A=slide(B,C);Y=slide(A,C);O=(0,0);X=intersectLine(B,C,O,1,1);I=incenter(B,C,A);T=contact(C,O,1,1);circle(O,A);circle(O,1);circle(O,2);line(B,C);names(B,X)';
+ const construction='B=(-2,0);C=(2,0);A=slide(B,C);Y=slide(A,C);O=(0,0);X=intersectLine(B,C,O,1,1);I=incenter(B,C,A);T=contact(C,O,1,1);circle(O,A);circle(O,1);circle(O,2);line(B,C);names(B,X);Z=drag(2,2);outside(Z,O,1);W=meetSegments(Z,O,B,C).hide';
  const fixtures={projection:'project(3,4,1,0)',curve:'tangent(sin,0)',construction,trace:construction+';move(A,1,0);trace(A)'};
  const programs=Object.fromEntries(Object.entries(fixtures).map(([k,source])=>[k,interactiveTemplate(source,profile)]));
  themes[theme]={design:runtimeProfile(profile,theme,true),priorFonts:runtimeProfile(profile,theme).fonts,profileHash:digest(profile),programs};
 }
-const modules=collect(['space-svg.cjs','path-lock.cjs','drawing-document.cjs','cut-svg.cjs','drawing.cjs','motion-svg.cjs','validate-construction.cjs','validate-projection.cjs','validate.cjs','svg-markup.cjs','trace-layer.cjs'].map(x=>'sdk/'+x),true);
+const modules=collect(['paint.cjs','space-svg.cjs','path-lock.cjs','drawing-document.cjs','cut-svg.cjs','drawing.cjs','motion-svg.cjs','validate-construction.cjs','validate-projection.cjs','validate.cjs','svg-markup.cjs','trace-layer.cjs'].map(x=>'sdk/'+x),true);
 // Preserve whitespace of emitted functions because it contributes to revision digests.
 for(const [id,module] of modules)module.out=fs.readFileSync(path.join(root,id),'utf8');
 const data={version:require('../package.json').version,themes,studies};

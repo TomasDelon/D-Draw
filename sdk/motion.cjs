@@ -15,6 +15,11 @@ function prepare(drawing,context,classic,previousView){
 function drawingSampler(input,options={}){
  const profile=resolveProfile(options.profile,options.theme?{theme:options.theme}:undefined);
  const context=profileDescription(profile,options.hostTheme);
+ const paint=require('./paint.cjs')(input,require('./profiles.cjs').runtimeProfile(profile,context.theme).colors);
+ if(paint){
+  const inner=drawingSampler(paint.source,options);
+  return {...inner,sample(phase){const r=inner.sample(phase);return {...r,svg:paint.apply(r.svg)}}};
+ }
  if(require('./drawing-family.cjs').compactCut(input))return require('./cut.cjs').sectionSampler(input,context);
  const drawing=expandDrawing(input,options.classic===true);
  const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(profile,context.theme,!options.classic),

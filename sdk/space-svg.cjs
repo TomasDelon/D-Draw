@@ -81,7 +81,7 @@ function project(model,camera,placeLabels){
    case 'point':{
     const [cx,cy]=screen(p.at);
     dots.push([cx,cy]);
-    emit('circle',{cx,cy,r:3.3,fill:colors[p.color||'ink']});
+    emit('circle',{cx,cy,r:p.adjustable?6:3.3,fill:colors[p.color||'ink'],...(p.adjustable?{'data-adjust':'true'}:{})});
     if(p.label&&!p.symbol){
      const [dx,dy]=model.offsets[p.labelSide||p.autoSide||'above'];
      const half=Math.min(210,8*p.label.length+3);
@@ -164,7 +164,7 @@ function interact(model,initial,project,limit,zoomable){
  root.onpointerdown=e=>{
   if(drag||e.button!==0)return;
   root.focus();e.preventDefault();root.setPointerCapture(e.pointerId);
-  drag={...state,id:e.pointerId,x:e.clientX,y:e.clientY,scale:root.getScreenCTM().a,axis:!e.shiftKey&&e.target.closest('[data-plane]')&&normal};
+  drag={...state,id:e.pointerId,x:e.clientX,y:e.clientY,scale:root.getScreenCTM().a,axis:!e.shiftKey&&e.target.closest('[data-plane], [data-adjust]')&&normal};
  };
  root.onlostpointercapture=()=>{drag=null};
  root.onpointermove=e=>{
@@ -200,7 +200,26 @@ function spatialProjection(model,state,project){
  const move=(at,slope)=>at.map((v,i)=>v+shift*slope[i]);
  const points={...model.points},colors={...model.colors},paintOverrides=new Map();
  let square;
+ const dynamicPoints={...points};
+ if(model.adjust){
+  const {target,direction}=model.adjust;dynamicPoints[target]=move(points[target],direction);points[target]=dynamicPoints[target];
+  for(const p of model.parts){
+   if(p.dynamicFoot){
+    const [a,b]=p.dynamicFoot.line.map(n=>dynamicPoints[n]),q=dynamicPoints[p.dynamicFoot.point];
+    const v=b.map((x,i)=>x-a[i]),den=v.reduce((sum,x)=>sum+x*x,0),t=v.reduce((sum,x,i)=>sum+x*(q[i]-a[i]),0)/den;
+    dynamicPoints[p.pointName]=a.map((x,i)=>x+t*v[i]);points[p.pointName]=dynamicPoints[p.pointName];
+   }else if(p.dynamicMid){
+    const [a,b]=p.dynamicMid.map(n=>dynamicPoints[n]);dynamicPoints[p.pointName]=a.map((x,i)=>(x+b[i])/2);points[p.pointName]=dynamicPoints[p.pointName];
+   }
+  }
+ }
  const parts=model.parts.flatMap((p,i)=>{
+  if(p.adjustable||p.dynamicFoot||p.dynamicMid)return {...p,at:dynamicPoints[p.pointName]};
+  if(p.dynamicPath){
+   const path=p.dynamicPath.map(n=>dynamicPoints[n]);
+   if(p.type==='line'){const v=path[1].map((x,i)=>x-path[0][i]),len=Math.hypot(...v),direction=v.map(x=>x/len),t=direction.reduce((s,x,i)=>s+x*path[0][i],0);return {...p,direction,origin:path[0].map((x,i)=>x-t*direction[i])}}
+   return {...p,path};
+  }
   if(p.gate){
    const paint='segmentGate'+i,t=p.gate.t+shift*p.gate.slope;
    paintOverrides.set(paint,{opacity:Number(t>=-1e-10&&t<=1+1e-10),stroke:colors[p.color||'primary']});
@@ -247,6 +266,7 @@ function spatialProjection(model,state,project){
   return p;
  });
  const frame=project({...model,parts,colors},state);
+ if(model.adjust){const {direction}=model.adjust,{az,el,zoom}=state,scale=model.size*zoom/model.extent;frame.normal=[scale*(direction[1]*Math.cos(az)-direction[0]*Math.sin(az)),scale*((direction[0]*Math.cos(az)+direction[1]*Math.sin(az))*Math.sin(el)-direction[2]*Math.cos(el))]}
  for(const {attrs} of frame.nodes){
   const paint=paintOverrides.get(attrs.stroke);
   if(paint)Object.assign(attrs,paint);
@@ -281,9 +301,9 @@ function interactSpatial(model,initial,project,limit,zoomable,move,interact){
 function spaceRenderer(drawing,colors,zoom=true){
  const {spec,seconds}=drawing;
  const layers={sphere:0,plane:1,face:2,point:5,cut:4};
- const parts=spec.parts.slice().sort((a,b)=>(layers[a.type]??3)-(layers[b.type]??3));
+ const parts=spec.parts.slice().sort((a,b)=>(layers[a.type]??3)-(layers[b.type]??3)||(Number(!!a.adjustable)-Number(!!b.adjustable)));
  const section=parts.find(p=>p.type==='cut');
- const controller=section||spec.slide;
+ const controller=section||spec.slide||(spec.adjust?{bounds:spec.adjust.bounds,plane:{offset:0}}:null);
  const [lo,hi]=controller?.bounds||[-(section?.r||0),section?.r||0];
  const limit=(hi-lo)/2,offsetCenter=(lo+hi)/2;
  const initial={az:.29,el:.42,zoom:1,h:controller?Math.max(lo,Math.min(hi,controller.plane.offset))-offsetCenter:0,...spec.view};
@@ -291,13 +311,14 @@ function spaceRenderer(drawing,colors,zoom=true){
  const size=controller?92:parts.some(p=>p.type==='plane'&&p.visible!==false||p.type==='line')?108:134;
  const model=JSON.parse(JSON.stringify({parts,extent:spec.extent,colors,size,offsets:{above:[0,-16],below:[0,16],left:[-17,0],right:[17,0]}},(_,v)=>typeof v==='number'?+v.toFixed(12):v));
  // Choose a side once, so labels follow the point continuously through rotations.
- const extended=parts.some(p=>p.slope||p.gate)||!!(spec.view||spec.slide||section?.square||section?.bounds||section?.depth);
+ const extended=parts.some(p=>p.slope||p.gate)||!!(spec.view||spec.slide||spec.adjust||section?.square||section?.bounds||section?.depth);
  if(extended){
   model.startOffset=controller?.plane.offset||0;
   model.offsetCenter=offsetCenter;
   model.points=spec.observations.points;
   if(section)model.section={n:section.plane.n,r:section.r};
   if(spec.slide)model.slide=spec.slide.plane.n;
+  if(spec.adjust)model.adjust=spec.adjust;
  }
  const smart=parts.some(p=>p.symbol);
  const projector=smart?((m,state)=>project(m,state,placeSpaceLabels)):project;
@@ -348,6 +369,7 @@ function spaceRenderer(drawing,colors,zoom=true){
   const body=nodes.map(n=>{
    const markup=node(n);
    const id=n.attrs['data-label-id'];
+   if(n.attrs['data-adjust'])return markup.replace('<circle ','<circle data-adjust="true" ');
    if(id)return markup.replace('<text ','<text data-label-id="'+escape(id)+'" ');
    return markup.replace(/^<polygon /,n.attrs['data-plane']?'<polygon data-plane="true" ':'<polygon ');
   }).join('');
@@ -355,7 +377,14 @@ function spaceRenderer(drawing,colors,zoom=true){
   if(live){
    const program=smart?'((project,place)=>(model,state)=>project(model,state,place))('+project+','+placeSpaceLabels+')':legacyProject;
    const args=json(model)+','+json(initial)+','+program+','+limit+','+zoom;
-   const setup=extended?'('+interactSpatial+')('+args+','+spatialProjection+','+interact+')':'('+interact+')('+args+')';
+   let setup=extended?'('+interactSpatial+')('+args+','+spatialProjection+','+interact+')':'('+interact+')('+args+')';
+   // Keep the original program bytes for revisions without adjustable points.
+   if(!spec.adjust)setup=setup
+    .replace("r:p.adjustable?6:3.3,fill:colors[p.color||'ink'],...(p.adjustable?{'data-adjust':'true'}:{})","r:3.3,fill:colors[p.color||'ink']")
+    .replace('[data-plane], [data-adjust]','[data-plane]')
+    .replace(/ const dynamicPoints=[\s\S]*?(?= const parts=model.parts.flatMap)/,'')
+    .replace(/  if\(p.adjustable\|\|[\s\S]*?(?=  if\(p.gate\))/,'')
+    .replace(/ if\(model.adjust\)\{const \{direction\}=model.adjust,.*\n/,'');
    script='<script>'+cdata(';'+setup)+'</script>';
   }
   return {id,title,observations,svg:header+body+hit+'</g>'+script+'</svg>'};

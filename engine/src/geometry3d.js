@@ -69,7 +69,7 @@ class Scene3D {
       const n = cross(sub(points[1], points[0]), sub(points[3], points[0]));
       const n2 = cross(sub(points[2], points[1]), sub(points[0], points[1]));
       const n3 = norm(n) > 1e-10 ? n : n2;
-      if (norm(n3) < 1e-10) continue;
+      if (!o.triangles && norm(n3) < 1e-10) continue;
       const edges = [];
       if (mv > 0 && j % mv === 0) edges.push(0);
       if (mu > 0 && i === nu - 1) edges.push(1);
@@ -79,6 +79,22 @@ class Scene3D {
       const band = (u, v) => [...j % v === 0 ? [0] : [], ...i === nu - 1 ? [1] : [], ...j === nv - 1 ? [2] : [], ...i % u === 0 ? [3] : []];
       const sparseEdges = band(Math.max(2, 2 * (mu || 12)), Math.max(2, 2 * (mv || 3)));
       const denseEdges = band(Math.max(1, Math.floor((mu || 12) / 2)), Math.max(1, Math.floor((mv || 3) / 2)));
+      if (o.triangles) {
+        // Pair adjacent cells through shared grid vertices. Skip polar caps'
+        // zero-area halves and assign each interior diagonal to one face.
+        for (const [indices, drawEdges] of [
+          [[0, 1, 2], [0, ...(i === nu - 1 ? [1] : []), 2]],
+          [[0, 2, 3], [...(j === nv - 1 ? [1] : []), 2]]
+        ]) {
+          const tri = indices.map(k => points[k]);
+          const normal = cross(sub(tri[1], tri[0]), sub(tri[2], tri[0]));
+          if (norm(normal) < 1e-10) continue;
+          this.faces.push({ points: tri, normal: unit(normal), edges: drawEdges,
+            alternateEdges: drawEdges, sparseEdges: drawEdges, denseEdges: drawEdges,
+            palette: o.palette ?? "blue", opacity: o.opacity ?? 1, material: o.material });
+        }
+        continue;
+      }
       this.faces.push({ points, normal: unit(n3), edges, alternateEdges, sparseEdges, denseEdges, palette: o.palette ?? "blue", opacity: o.opacity ?? 1, material: o.material, meshWidth: o.meshWidth, meshOpacity: o.meshOpacity });
     }
     this.sources.push({ fn, o });
@@ -151,39 +167,72 @@ class Scene3D {
       cx=(xmin+xmax)/2;cy=(ymin+ymax)/2;
       s=Math.min(w/Math.max(1e-9,xmax-xmin),h/Math.max(1e-9,ymax-ymin));
     }
+    const perspective = c.projection === "perspective";
+    const center = options.frame?.center ?? [0, 0, 0];
+    const radius = options.frame?.radius ?? 1;
+    const targetDepth = dot(center, cam.toward);
+    const distance = c.distance * radius, near = c.near * radius;
+    const cameraDepth = p => distance + targetDepth - dot(p, cam.toward);
+    const clipSegment = (a, b) => {
+      if (!perspective) return [a, b];
+      const da = cameraDepth(a), db = cameraDepth(b);
+      if (da < near && db < near) return null;
+      if (da < near || db < near) {
+        const t = (near - da) / (db - da);
+        const intersection = add(a, mul(sub(b, a), t));
+        return da < near ? [intersection, b] : [a, intersection];
+      }
+      return [a, b];
+    };
+    const clipFace = points => {
+      if (!perspective) return points;
+      const result = [];
+      for (let i = 0; i < points.length; i++) {
+        const a = points[i], b = points[(i + 1) % points.length];
+        const da = cameraDepth(a), db = cameraDepth(b);
+        if (da >= near) result.push(a);
+        if ((da < near) !== (db < near)) result.push(add(a, mul(sub(b, a), (near - da) / (db - da))));
+      }
+      return result;
+    };
     const project = (p) => {
       const a = cam.coordinates(p);
-      return [round(x + w / 2 + (a[0] - cx) * s), round(y + h / 2 + (a[1] - cy) * s)];
+      const factor = perspective ? distance / Math.max(near, cameraDepth(p)) : 1;
+      return [round(x + w / 2 + (a[0] - cx) * s * factor), round(y + h / 2 + (a[1] - cy) * s * factor)];
     };
+    const illumination = c.lighting;
+    const lightDirection = illumination ? unit(illumination.direction) : light;
     const depth = (p) => dot(p, cam.toward);
     const draw = [];
     for (const f of this.faces) {
-      const pts = f.points.map(project), d = pts.map(([x2, y2], i) => (i ? "L" : "M") + x2 + " " + y2).join(" ") + " Z";
+      const clipped = clipFace(f.points);
+      if (clipped.length < 3) continue;
+      const pts = clipped.map(project), d = pts.map(([x2, y2], i) => (i ? "L" : "M") + x2 + " " + y2).join(" ") + " Z";
       const mode = options.material ?? f.material ?? "legacy";
       const palette = palettes[f.palette] ?? palettes.blue;
       const facing = dot(f.normal, cam.toward) < 0 ? mul(f.normal, -1) : f.normal;
-      const intensity = 0.36 + 0.64 * Math.max(0, dot(facing, light));
+      const intensity = 0.36 + 0.64 * Math.max(0, dot(facing, lightDirection));
       const nodes = [];
       if (mode === "legacy") {
         const color = palette[Math.min(palette.length - 1, Math.floor(intensity * palette.length))];
         nodes.push(path(d, { fill: color, stroke: color, "stroke-width": 0.65, "fill-opacity": f.opacity, "stroke-opacity": f.opacity }));
-        for (const i of f.edges) nodes.push(line(...pts[i], ...pts[(i + 1) % 4], { stroke: "#233c49", "stroke-width": 0.6, "stroke-opacity": 0.43 * f.opacity }));
+        for (const i of f.edges) { const edge = clipSegment(f.points[i], f.points[(i + 1) % f.points.length]); if (edge) nodes.push(line(...project(edge[0]), ...project(edge[1]), { stroke: "#233c49", "stroke-width": 0.6, "stroke-opacity": 0.43 * f.opacity })); }
       } else {
-        const lambert = Math.max(0, dot(facing, light));
-        const color = tone(f.palette, 0.5 + 0.82 * lambert);
+        const lambert = Math.max(0, dot(facing, lightDirection));
+        const color = tone(f.palette, illumination ? illumination.ambient + illumination.diffuse * lambert : 0.5 + 0.82 * lambert);
         const opacity = Math.max(0, Math.min(1, f.opacity * (options.opacity ?? (mode === "translucent" ? 0.24 : 1))));
         if (mode !== "wireframe") nodes.push(path(d, { fill: color, stroke: mode === "translucent" ? "none" : color, "stroke-width": mode === "translucent" ? 0 : 0.42, "fill-opacity": opacity, "stroke-opacity": opacity, "data-material": mode }));
         const meshColor = mode === "shaded" ? "#192d3a" : tone(f.palette, 1.24);
         const meshOpacity = options.meshOpacity ?? f.meshOpacity ?? (mode === "shaded" ? 0.48 : mode === "translucent" ? 0.78 : 0.86);
         const meshWidth = options.meshWidth ?? f.meshWidth ?? (mode === "shaded" ? 0.62 : 0.87);
-        for (const i of mode === "shaded" ? f.edges : f.alternateEdges) nodes.push(line(...pts[i], ...pts[(i + 1) % 4], { stroke: meshColor, "stroke-width": meshWidth, "stroke-opacity": meshOpacity, "data-mesh": "true" }));
+        for (const i of mode === "shaded" ? f.edges : f.alternateEdges) { const edge = clipSegment(f.points[i], f.points[(i + 1) % f.points.length]); if (edge) nodes.push(line(...project(edge[0]), ...project(edge[1]), { stroke: meshColor, "stroke-width": meshWidth, "stroke-opacity": meshOpacity, "data-mesh": "true" })); }
       }
       draw.push({ z: depth(mean(f.points)), nodes });
     }
-    for (const l of this.segments) draw.push({ z: depth(mean([l.a, l.b])) + l.bias, nodes: [line(...project(l.a), ...project(l.b), l.attrs)] });
-    for (const p of this.dots) draw.push({ z: depth(p.p) + 5e-3, nodes: [circle(...project(p.p), p.r, p.attrs)] });
+    for (const l of this.segments) { const edge = clipSegment(l.a, l.b); if (edge) draw.push({ z: depth(mean(edge)) + l.bias, nodes: [line(...project(edge[0]), ...project(edge[1]), l.attrs)] }); }
+    for (const p of this.dots) if (!perspective || cameraDepth(p.p) >= near) draw.push({ z: depth(p.p) + 5e-3, nodes: [circle(...project(p.p), p.r, p.attrs)] });
     draw.sort((a, b) => a.z - b.z);
-    return { nodes: draw.flatMap((item) => item.nodes), project, scale: s, camera: cam };
+    return { nodes: draw.flatMap((item) => item.nodes), project, scale: s, camera: cam, clearance: perspective ? p => cameraDepth(p) - near : null };
   }
 }
 const torus = (R = 2, r = 0.7) => (u, v) => [(R + r * Math.cos(v)) * Math.cos(u), (R + r * Math.cos(v)) * Math.sin(u), r * Math.sin(v)];

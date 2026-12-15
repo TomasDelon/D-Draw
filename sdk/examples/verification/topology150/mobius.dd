@@ -1,0 +1,1 @@
+R=2; w=1; S=surface((R+v*cos(u/2))*cos(u),(R+v*cos(u/2))*sin(u),v*sin(u/2),0,2*pi,-w,w).translucent; E=curve3((R+w*cos(t/2))*cos(t),(R+w*cos(t/2))*sin(t),w*sin(t/2),0,4*pi); show(S,E)

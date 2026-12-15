@@ -6,7 +6,7 @@ const {chromium}=require('../sdk/node_modules/playwright');
  try{
   const page=await browser.newPage({offline:true,viewport:{width:720,height:405}});
   for(const [name,id,x0,x1,y0,y1] of [['Tangents','P',-5,5,-3,3],['Euler','C',-3.6,3.6,2.4,6],['Incircle','C',-5,5,1,6],['medians','C',-5.5,5.5,.6,6],['similar','B',6,9,-1,1]]){
-   const svg=name===name.toLowerCase()?Buffer.from(require('../output/100/build/package').createRevision(fs.readFileSync('sdk/examples/verification/'+name+'.dd','utf8'),{format:'interactive-svg'}).artifact):fs.readFileSync('output/100/'+name+'-interactive.svg');
+   const svg=name===name.toLowerCase()?Buffer.from(require(process.env.DDRAW_SDK||'../output/100/build/package').createRevision(fs.readFileSync('sdk/examples/verification/'+name+'.dd','utf8'),{format:'interactive-svg'}).artifact):fs.readFileSync('output/100/'+name+'-interactive.svg');
    await page.goto('data:image/svg+xml;base64,'+svg.toString('base64'));
    const vb=()=>page.evaluate(()=>1/document.documentElement.mathDiagram.snapshot().viewport.zoom);
    const initial=await vb();

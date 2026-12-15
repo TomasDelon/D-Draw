@@ -74,3 +74,22 @@ show(K,C)
 ```
 
 The helper reports the conic type. The author supplies the parameterization and finite bounds. A draggable cone plane is still outside the cut command.
+
+## Perspective and lighting
+
+Append `.perspective(distance,near)` to select a perspective camera. Both values are relative to the radius of the scene's world-space bounding sphere: the camera is `distance` radii from its center, and `near` is the minimum distance from the camera. Require `distance > near > 0`. Without this modifier the camera remains orthographic. `.view(azimuth,elevation)` controls the orientation in either projection. Faces, mesh edges, curves and points are clipped at the near plane. Perspective can enlarge geometry near that plane beyond the drawing frame.
+
+Append `.light(x,y,z,ambient,diffuse)` to select a world-space direction towards a directional light, and ambient and diffuse strengths in [0,1]. The direction must be nonzero. Shaded and translucent faces use their geometric normals; wireframe lines keep their existing legibility. Without the modifier the existing light and colors are preserved. In a named construction, the first shown object with a camera or lighting modifier selects both for the scene. The selected light does not follow camera orbit.
+
+```text
+surface(x*y,-1,1).view(30,25).perspective(3,.1).light(1,-1,2,.4,.7).shaded
+```
+
+Perspective trace markers are hidden beyond the near plane. Visibility changes interpolate the signed depth of successive samples. Surface depth ordering remains a painter's approximation, especially for intersecting or translucent surfaces.
+
+Use `.mesh(16,8)` to specify the number of cells in each parameter direction. Add `.triangles` to split each cell into triangles. Add `.adaptive(.02)` for a world-space error target with a maximum of 8192 cells. A refinement budget can stop refinement before reaching the target.
+
+```text
+sphere(1).mesh(16,8).triangles.wireframe
+surface(x^2+y^2).mesh(4,4).adaptive(.02).shaded
+```
