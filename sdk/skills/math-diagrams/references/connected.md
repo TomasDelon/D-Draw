@@ -17,7 +17,7 @@ Z=circuit(source(A,E,9),wire(A,B),resistor(B,C,u),resistor(C,D,4000),resistor(C,
 Q=reading(Z,C,voltage,u);show(Z,C);panel(Q);handle(Q)
 ```
 
-The solver uses one ideal DC voltage source and positive resistances, or a statically determinate planar truss. A dedicated reading panel fits its horizontal and vertical scales independently. Use sampled observations for physical values. The response has 49 samples with gaps at detected singularities. For a mechanism that can lose stability, attach the handle to a persistent input point. Voltage is relative to the negative source terminal. A sample sweep represents parameter variation, without implied physical elapsed time.
+The solver uses ideal DC sources and positive resistances, or a statically determinate planar truss. A dedicated reading panel fits its horizontal and vertical scales independently. Use sampled observations for physical values. The response has 49 samples in a linked view or 193 in a single continuous plot with gaps at detected singularities. For a mechanism that can lose stability, attach the handle to a persistent input point. Voltage is relative to ground or the negative terminal of the first voltage source. A sample sweep represents parameter variation, without implied physical elapsed time.
 
 ## Units
 

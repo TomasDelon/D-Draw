@@ -29,8 +29,9 @@ module.exports=function network(op,a,{get,number}){
    const k=field===undefined?1:number(field)
    if(!(k>0))throw RangeError('Use positive reaction scale')
    if(T.status==='unstable')return {flat:true,status:T.status,lines:[]}
-   const force=T.reactions[id],arrow=force.some(Boolean)
-   return {flat:true,force,arrow,lines:arrow?[[[p.x,p.y,0],[p.x+k*force[0],p.y+k*force[1],0]]]:[]}
+   // A zero-length butt-capped arrow keeps the same SVG topology through reversal.
+   const force=T.reactions[id]
+   return {flat:true,force,arrow:true,lines:[[[p.x,p.y,0],[p.x+k*force[0],p.y+k*force[1],0]]]}
   }
   if(a.length!==4||!(T.family==='circuit'?field==='voltage':['horizontal','vertical'].includes(field)&&T.supports.some(s=>s.a===id)))
    throw TypeError('Use reading(network,site,voltage|horizontal|vertical,input)')

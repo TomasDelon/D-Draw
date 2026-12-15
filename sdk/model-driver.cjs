@@ -11,12 +11,16 @@ function parse(source,sampled=false,memo){
  let driver,handle,camera,light,smooth=false
  const options={},traces=[]
  for(const row of rows){
-  const m=/^([a-z]\w*)\s*=\s*(parameter|time)\((.*)\)$/.exec(row)
+  const m=/^([a-z]\w*)\s*=\s*(parameter|time|steps)\((.*)\)$/.exec(row)
   if(m){
    if(driver||body.length||['x','y','z','e','pi'].includes(m[1]))throw TypeError('Use one leading driver with a distinct name')
    const values=args(m[3]).map(numeric),clock=m[2]==='time'
    const [start,lo,hi,seconds=6]=clock?[values[0],...values]:values
    if(values.length<3||values.length>(clock?3:4)||!(lo<hi&&start>=lo&&start<=hi&&seconds>=.1&&seconds<=120))throw RangeError('Check driver bounds and duration')
+   if(m[2]==='steps'){
+    if(![start,lo,hi].every(Number.isSafeInteger)||hi-lo>256)throw RangeError('Choose integer driver values spanning at most 256 steps')
+    options.discrete=true
+   }
    driver={name:m[1],clock,start,lo,hi,seconds}
    continue
   }
@@ -24,7 +28,7 @@ function parse(source,sampled=false,memo){
   if(row==='cycle()'){options.cycle=true;continue}
   if(row==='paintOrder(split)'){options.splitMesh=true;continue}
   if(row==='ease(smooth)'){smooth=true;continue}
-  const action=/^(light|show|panel|trace|handle|material|use|label|reveal|fade|orbitCamera)\((.*)\)$/.exec(row)
+  const action=/^(light|show|panel|inset|trace|handle|material|use|label|reveal|fade|orbitCamera)\((.*)\)$/.exec(row)
   if(!action){body.push(row);continue}
   const [,op,s]=action,a=args(s),[name,...rest]=a
   if(op==='light'){
@@ -38,7 +42,15 @@ function parse(source,sampled=false,memo){
    camera=a.map(numeric);continue
   }
   if(!['show','panel'].includes(op)&&!named.test(name))throw TypeError('Expected an object or material name')
-  if(op==='show'||op==='panel'){
+  if(op==='inset'){
+   const [r,...names]=rest,radius=numeric(r)
+   if(!(radius>=1e-6&&radius<=1e8))throw RangeError('Use a positive inset radius from 1e-6 to 1e8')
+   if(!panels.length||panels.length>=3||!panels.flat().includes(name)||!names.length||!names.every(id=>panels.flat().includes(id)))
+    throw TypeError('Use inset(point,radius,objects...) after showing the original objects')
+   const index=panels.length
+   ;(options.insets??={})[index]={focus:name,radius,clip:'detail-'+index}
+   panels.push([...new Set(names)])
+  }else if(op==='show'||op==='panel'){
    for(let i=0;i<a.length;i++)if(/^[a-z]\w*\(.*\)$/.test(a[i])){
     const id='View'+panels.length+'Item'+i
     body.push(id+'='+a[i])
@@ -71,6 +83,7 @@ function parse(source,sampled=false,memo){
   }
  }
  if(!panels.length||handle&&!driver)throw TypeError('Declare a driver for a handle and select objects with show')
+ if(options.discrete&&(smooth||options.cycle||camera||stages.length))throw TypeError('Use reversible steps without easing, stages or camera sweeps')
  const selected=[...new Set(panels.flat())]
  for(const key of [...traces,...Object.keys(labels),...Object.keys(paint),...stages.map(s=>s.name),...handle?[handle]:[]])
   if(!selected.includes(key))throw TypeError('Show the target '+key)
@@ -99,6 +112,13 @@ function renderer(spec,design,legacy){
   }
  }
  const frame=t=>{
+  if(spec.discrete){
+   const count=driver.hi-driver.lo
+   const i=Math.floor(t*count*2+1e-10)
+   const k=Math.min(i,2*count-i)
+   if(!cache.has(k))cache.set(k,evaluate(spec,driver.lo+k,memo))
+   return cache.get(k)
+  }
   const phase=spec.cycle?t:1-Math.abs(1-2*t)
   const u=spec.smooth?phase*phase*(3-2*phase):phase
   if(!driver)return spec

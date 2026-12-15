@@ -179,7 +179,13 @@ function prepare(spec,states,design){
     radius=Math.max(radius,(p[0]-center[0])**2+(p[1]-center[1])**2+(p[2]-center[2])**2)
    if(radius)scale=174/Math.sqrt(radius)
   }
-  return {names,flat,center,scale,cx:width*(i+.5)}
+  const detail=spec.insets?.[i]
+  if(detail){
+   if(!flat||!spec.objects[detail.focus]?.flat||spec.objects[detail.focus].points?.length!==1||!spec.objects[detail.focus].dots)
+    throw TypeError('An inset needs a planar focus point and planar objects')
+   defs+='<clipPath id="'+detail.clip+'"><rect x="'+(width*i+38)+'" y="28" width="324" height="324"/></clipPath>'
+  }
+  return {names,flat,center,scale,cx:width*(i+.5),...detail?{detail}:{}}
  })
  return {views,styles,defs,width:width*views.length,bg:palette.bg,labels:spec.labels,stages:spec.stages,handle:spec.handle}
 }
@@ -199,7 +205,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const capture=state=>Object.fromEntries(state.layers.map(({name,lines,faces,dots,arrow,caption})=>[name,{lines:previous?lines:lines.map(require('./model-curves.cjs').refine),faces,dots,arrow,caption}]))
  // Spend extra samples on lightweight traces without multiplying dense mesh work.
  const simpleTrace=!previous&&spec.traces.length&&spec.layers.every(l=>!l.faces.length&&!l.lines.length)
- const state=capture(current),steps=simpleTrace?288:spec.layers.length===1&&spec.objects[spec.layers[0].name]?.reading?192:48,states=prepared.states||[]
+ const state=capture(current),steps=spec.discrete?driver.hi-driver.lo:simpleTrace?288:spec.layers.length===1&&spec.objects[spec.layers[0].name]?.reading?192:48,states=prepared.states||[]
  let weight=0
  if(driver&&!prepared.states)for(let i=0;i<=steps;i++){
   const sample=capture(frame(i/steps/(spec.cycle?1:2)))
@@ -238,7 +244,9 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const mesh=spec.splitMesh&&require("./model-mesh-paint.cjs")
  const geometry=split?wrap(mesh?mesh(raw,visibility,queries):raw,visibility,queries,paint):raw
  const layout=spec.layout&&require('./model-layout.cjs')
- const project=layout?arrange(geometry,layout):geometry
+ const inset=spec.insets&&require('./model-inset.cjs')
+ const views=inset?inset(geometry):geometry
+ const project=layout?arrange(views,layout):views
  const meshDepth=optics||Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth-v2.cjs')):null
  const sphereDepth=!previous&&!frontier&&data.balls?require('./model-sphere-depth.cjs'):null
  const depth=sphereDepth?sphereDepth(meshDepth,data.balls):meshDepth
@@ -259,7 +267,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const signature=shapes=>JSON.stringify(shapes.map(({tag,attrs,text})=>[
    tag,attrs['data-object'],text,attrs.d?.match(/[MLZ]/g)?.join('')]))
   const first=signature(keys[0])
-  if(!legacy&&(split||depth||keys.some(row=>signature(row)!==first))){
+  if(!legacy&&(spec.discrete||split||depth||keys.some(row=>signature(row)!==first))){
    body=require('./model-frames.cjs')(keys,seconds,markup,!previous&&!frontier&&!!optics,spec.cycle)
   }else{
    // Historical trace lengths depended on the rounded reverse phase.
@@ -296,7 +304,8 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const source=optics?"("+optics+")("+base+")":raw
   const ordered=mesh?'('+mesh+')('+source+','+visibility+','+queries+')':source
   const projected=split?'('+wrap+')('+ordered+','+visibility+','+queries+','+paint+')':source
-  const projector=layout?'('+arrange+')('+projected+','+layout+')':projected
+  const views=inset?'('+inset+')('+projected+')':projected
+  const projector=layout?'('+arrange+')('+views+','+layout+')':views
   const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]
   if(reuse.length)args[2]='((rows,original)=>{for(const r of rows)for(const k of '+json(reuse)+')if(r[k])r[k].lines=r[k].lines.map(l=>Number.isInteger(l)?original[k].lines[l]:l);return rows})('+args[2]+','+args[1]+')'
   script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+ (legacy?require('./model-live-v1.cjs'):frontier||!optics?require('./model-live-v2.cjs'):require('./model-live.cjs')) +')('+args.join(',')+');]]></script>'

@@ -9,6 +9,7 @@ From the SDK with Node 20+, run `node generate-cli.cjs help`, then `help <topic>
 
 Use `help networks` for [automata, routes, molecules, circuits, trusses and force vectors](references/networks.md).
 For [linked reactions and voltages](references/connected.md), [graph executions](references/graph.md), [molecules](references/molecules.md), [kinematics](references/kinematics.md), [dynamic systems](references/response.md), [logic](references/logic.md) or [triangulations](references/complexes.md), open only the relevant reference.
+See [conics, inversion and 4D](references/coordinates.md), [outlines and insets](references/outlines.md) for graphics, [bases and probability](references/model-algebra.md) for linear maps and discrete steps.
 For moving tangents, constrained points, mesh intersections and one-way loops use [model examples](references/foundation.md). Run `audit-drawing source.dd` before delivery.
 For named functions, styles, constraints, scheduled motion and exterior squares see [composition](references/composition.md). Use the slider itself in every dependent shape.
 List the required relationships, motion and edits. Use equal scales and sparse symbols. Add numbers and grids on request.

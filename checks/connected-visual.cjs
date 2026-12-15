@@ -22,10 +22,25 @@ const examples=JSON.parse(fs.readFileSync('output/dd/guides.json'))
     return {width:bounds.width,collisions,clipped:boxes.some(a=>a.left<bounds.left-1||a.top<bounds.top-1||a.right>bounds.right+1||a.bottom>bounds.bottom+1)}
    }))
    metrics.forEach((m,i)=>{assert.equal(m.width,width);rows.push({width,i,...m});if(m.collisions.length||m.clipped)console.log(width,i,m)})
+   if(width===365)await p.screenshot({path:'output/dd/outlines.png',clip:{x:0,y:0,width:1095,height:480}})
    await p.screenshot({path:'output/dd/sheet'+width+'.png',fullPage:true})
   }
   fs.writeFileSync('output/dd/layout.json',JSON.stringify(rows))
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  await p.setViewportSize({width:365,height:720})
+  await p.goto('file://'+require('node:path').resolve('output/dd/Science.html'))
+  const frames=p.locator('iframe')
+  assert.equal(await frames.count(),examples.length)
+  for(let i=0;i<examples.length;i++){
+   await frames.nth(i).scrollIntoViewIfNeeded()
+   const svg=p.frameLocator('iframe').nth(i).locator('svg').first()
+   await svg.waitFor({state:'visible',timeout:5000})
+   assert.ok(await svg.locator('path,polygon,line,circle,rect').count(),examples[i].source)
+  }
+  assert.deepEqual(errors,[])
   assert.deepEqual(requests,[])
+  console.log(examples.length+' offline frames loaded, '+rows.length+' static layout checks')
   assert.ok(rows.every(r=>!r.clipped&&!r.collisions.length))
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

@@ -53,7 +53,7 @@ function parse(source,memo,sampled=false){
      }
      if(out.length>=3)faces.push(out)
     }
-    return {faces,implicit:!!A.field||A.implicit}
+    return {faces,...A.flat?{flat:true}:{},implicit:!!A.field||A.implicit}
    }
    case 'geodesic':{
     count(7)
@@ -253,7 +253,7 @@ function parse(source,memo,sampled=false){
     if(op==='tangent'&&a.length===2&&['circle','point','empty'].includes(get(a[0]).type))
      return require('./model-solids.cjs').circleTangent(get(a[0]),get(a[1]),a[0])
     const context={number,get,resolution,bounds,mesh}
-    for(const extension of [require('./model-response.cjs'),require('./model-complexes.cjs'),require('./model-kinematics.cjs'),require('./model-logic.cjs'),require('./model-network.cjs'),require('./model-constraints.cjs'),require('./model-signals.cjs'),require('./model-transport.cjs'),require('./model-surface.cjs'),require('./model-analysis.cjs'),require('./model-annotations.cjs'),require('./model-functions.cjs'),require('./model-process.cjs'),require('./model-spaces.cjs'),require('./model-fields.cjs')]){
+    for(const extension of [require('./model-coordinates.cjs'),require('./model-algebra.cjs'),require('./model-outlines.cjs'),require('./model-response.cjs'),require('./model-complexes.cjs'),require('./model-kinematics.cjs'),require('./model-logic.cjs'),require('./model-network.cjs'),require('./model-constraints.cjs'),require('./model-signals.cjs'),require('./model-transport.cjs'),require('./model-surface.cjs'),require('./model-analysis.cjs'),require('./model-annotations.cjs'),require('./model-functions.cjs'),require('./model-process.cjs'),require('./model-spaces.cjs'),require('./model-fields.cjs')]){
      const result=extension(op,a,context)
      if(result)return result
     }
