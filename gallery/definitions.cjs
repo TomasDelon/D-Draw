@@ -79,10 +79,24 @@ function drawDefinition(kind,d,state,convention){
   const end=(left,closed=false)=>closed?(left?'lb':'rb'):convention==='fr'?(left?'rb':'lb'):(left?'lp':'rp')
   const Xp=X(p),Yp=Y(d.f(p)),Y0=Y(L)
   let under='',over='',controls=''
+  // Keep the ordinate exact. Move only the label horizontally when rows approach.
+  const imageLabel=(id,height,color,rows=[])=>{
+    let offset=0
+    for(const [row,width] of rows){
+      const separation=Math.abs(row-height)
+      const u=Math.max(0,Math.min(1,(32-separation)/14))
+      offset=Math.max(offset,(width+6)*u*u*(3-2*u))
+    }
+    return label(id,a-17-offset,height,color)
+  }
+  const rows=[]
   let curve='',caps=''
   const axes=line(a,h,a,t-12,ink,1.2)+line(a-5,axis,b+14,axis,ink,1.2)+
     `<path d="M${a-4} ${t-4}l4 -8 4 8 M${b+6} ${axis-4}l8 4 -8 4" fill="none" stroke="${ink}" stroke-width="1.2"/>`
   if(lip){
+    rows.push([Y0,29])
+    over+=imageLabel('fx',Y0,blue)
+    under+=line(a,Y0,X(x),Y0,blue,.9,true)
     const R=witness*Math.abs(p-center)
     for(const z of [0,d.xmax]){
       const e=witness*Math.abs(z-center)
@@ -105,7 +119,8 @@ function drawDefinition(kind,d,state,convention){
     over+=line(a,top,a,bottom,blue,weight)+label(end(true),a,bottom,blue,-90)+label(end(false),a,top,blue,-90)
     for(const [id,y,z] of [[ref+'plus',Y0-gap,top],[ref,Y0,Y0],[ref+'minus',Y0+gap,bottom]]){
       if(Math.abs(y-z)>1)over+=line(a-14,y,a-5,z,blue,.8)
-      over+=label(id,a-17,y,id===ref?ink:blue)
+      rows.push([y,(ref==='L'?7:29)+(id===ref?0:26)])
+      over+=label(id,a-17,y,id===ref?(uniform?blue:ink):blue)
     }
     controls+=resize(top,bottom)
     over+=`<g data-interval="${convention}" data-witness="${witness}">`
@@ -153,7 +168,9 @@ function drawDefinition(kind,d,state,convention){
   }
   const hole=limit&&p===center
   if(!hole){
-    under+=line(Xp,axis,Xp,Yp,gold,1,true)
+    under+=line(Xp,axis,Xp,Yp,gold,1,true)+line(a,Yp,Xp,Yp,gold,.9,true)
+    over+=imageLabel(seq?'un':pair?'fy':'fx',Yp,gold,rows)
+    over+=line(a-3,Yp,a+3,Yp,gold,1.35)
     if(!seq&&(pair||p!==center))curve+=dot(Xp,Yp,1.8,gold)
   }
   const key=seq?'n':pair?'y':'x'
@@ -233,7 +250,7 @@ function renderDefinition(kind,convention,glyphs,create,draw,bind){
   const d=create(kind)
   const cursor=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26"><path d="M2 2v17l5-5h8Z" fill="white" stroke="black"/><path d="M14 16v-4a4 4 0 0 1 8 0v4" stroke="white" stroke-width="2" fill="none"/><rect x="11" y="14" width="14" height="11" rx="2" fill="#e4b780" stroke="black"/><path stroke="black" stroke-width="2" d="M18 18v4"/></svg>')
   const script=`(${bind})(document.currentScript.ownerSVGElement,"${kind}",${create},${draw},"${convention}")`
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 362" aria-label="${d.title}" style="background:#101010;touch-action:none">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 0 398 362" aria-label="${d.title}" style="background:#101010;touch-action:none">
   <title>${d.title}</title>
   <desc>Drag a universal variable or use its arrow keys. The existential witness is computed.</desc>
   <style>
@@ -257,9 +274,9 @@ const {renderMath}=require('../engine/src/mathjax.js')
 const symbols={
   x:'x',y:'y',n:'n',c:'c',N:'N',K:'K',zero:'0',four:'4',
   cLo:'c-\\delta',cHi:'c+\\delta',xLo:'x-\\delta',xHi:'x+\\delta',
-  lb:'[',rb:']',lp:'(',rp:')'
+  un:'u_n',fy:'f(y)',lb:'[',rb:']',lp:'(',rp:')'
 }
-for(const [id,tex] of Object.entries({L:'L',fc:'f(c)',fx:'f(x)'})){
+for(const [id,tex] of Object.entries({L:'\\ell',fc:'f(c)',fx:'f(x)'})){
   symbols[id]=tex
   symbols[id+'plus']=tex+'+\\varepsilon'
   symbols[id+'minus']=tex+'-\\varepsilon'
@@ -268,7 +285,7 @@ const glyphs=Object.entries(symbols).map(([id,tex])=>{
  const m=renderMath(tex),cap=['lb','rb','lp','rp'].includes(id)
  const size=cap?11:15
  const w=m.width*size
- const x=/^(L|fc|fx)/.test(id)?-w:-w/2
+ const x=/^(L|fc|fx|fy|un)/.test(id)?-w:-w/2
  let body=m.svg.slice(m.svg.indexOf('>')+1,-6)
  // The TeX font's square stems are 40 units wide and the curved ones 73.
  // Match the stroke of the interval itself at the cap's actual scale.

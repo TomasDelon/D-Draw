@@ -89,7 +89,7 @@ test('both conventions preserve the same witness and puncture at the limit', () 
 test('the tolerance span is symmetric and the input interval sits on the horizontal axis', () => {
   for(const {svg} of definitions.slice(0,4)){
     const drawing=svg.split('<g data-definition-content="">')[1].split('<script')[0]
-    const positions=[...drawing.matchAll(/href="#mj-(?:L|fx|fc)(?:plus|minus)?" color="[^"]+" transform="translate\([^ ]+ ([^)]+)\)/g)].map(m=>Number(m[1]))
+    const positions=[...drawing.split('<g data-interval')[0].matchAll(/href="#mj-(?:L|fx|fc)(?:plus|minus)?" color="[^"]+" transform="translate\([^ ]+ ([^)]+)\)/g)].map(m=>Number(m[1]))
     assert.equal(positions.length,3)
     const [upper,middle,lower]=positions
     assert.ok(upper<middle&&middle<lower)
@@ -130,5 +130,18 @@ test('independent variables are on the input axis and the graphic omits logical 
     assert.match(drawing,/href="#mj-cLo".*href="#mj-cHi"/)
     assert.match(svg,/data-tex="c-\\delta"/)
     assert.match(svg,/data-tex="c\+\\delta"/)
+  }
+})
+
+test('each input has a MathJax image and limit neighborhoods use cursive ell',()=>{
+  const images=[['un'],['fx'],['fx'],['fx','fy'],['fx','fy']]
+  for(const [i,{svg}] of definitions.entries()){
+    const drawing=svg.split('<g data-definition-content="">')[1].split('<script')[0]
+    for(const id of images[i])assert.equal(drawing.split('href="#mj-'+id+'"').length,2,id)
+    if(i<2){
+      for(const suffix of ['','+\\varepsilon','-\\varepsilon']){
+        assert.ok(svg.includes('data-tex="\\ell'+suffix+'"'))
+      }
+    }
   }
 })

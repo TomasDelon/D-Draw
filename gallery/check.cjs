@@ -37,11 +37,25 @@ async function test(){
   await page.mouse.move(edgeBox.x+40,edgeBox.y)
   await page.mouse.up()
   assert.equal(await snapshot(),locked)
+  const verifyImage=async()=>{
+    const x=Number(await limit.locator('[data-bind="x"]').getAttribute('aria-valuenow'))
+    const image=limit.locator('use[href="#mj-fx"]')
+    if(x===1)return assert.equal(await image.count(),0)
+    const height=await image.evaluate(el=>el.transform.baseVal.getItem(0).matrix.f)
+    assert.ok(Math.abs(height-(307-(x*x+.36)*265/4.56))<.001)
+    const box=await image.boundingBox()
+    for(const id of ['L','Lminus','Lplus']){
+      const ref=await limit.locator('use[href="#mj-'+id+'"]').boundingBox()
+      assert.ok(box.x+box.width<=ref.x||box.y+box.height<=ref.y||ref.y+ref.height<=box.y)
+    }
+  }
+  await verifyImage()
   const axisPoint=await ring.boundingBox()
   await page.mouse.move(axisPoint.x+axisPoint.width/2,axisPoint.y+axisPoint.height/2)
   await page.mouse.down()
   await page.mouse.move(axisPoint.x+60,axisPoint.y)
   assert.ok(Number(await limit.locator('[data-bind="x"]').getAttribute('aria-valuenow'))>1.3)
+  await verifyImage()
   await page.mouse.move(axisPoint.x+axisPoint.width/2,axisPoint.y+axisPoint.height/2)
   await page.mouse.up()
   await limit.locator('[data-bind="x"]').press('ArrowRight')
@@ -63,6 +77,10 @@ async function test(){
   await limit.locator('[data-bind="x"]').press('ArrowLeft')
   const labels=await Promise.all(['cLo','cHi'].map(id=>limit.locator('use[href="#mj-'+id+'"]').boundingBox()))
   assert.ok(labels[0].x+labels[0].width<labels[1].x)
+  for(let i=0;i<24;i++){
+   await verifyImage()
+   await limit.locator('[data-bind="x"]').press('ArrowLeft')
+  }
   for(const [group,width] of [['Definitions',1250],['Automata',1150],['Definitions',390],['Chemistry',960],['Surfaces and curves',1150]]){
    await page.setViewportSize({width,height:900})
    await page.selectOption('#section',group)
