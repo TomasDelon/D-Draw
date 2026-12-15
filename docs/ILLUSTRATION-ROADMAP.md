@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 111 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 139 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 125 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 125 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -58,7 +58,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-005** Classify every animation. A bond highlight never claims elapsed chemical time.
 - [x] **DD-006** Separate physical scale from page layout. A distant branch preserves local geometry or offers an inset.
 - [x] **DD-007** Harden the default test command. A deliberate network regression fails the standard contributor check.
-- [ ] **DD-008** Inventory compiler exceptions. Identify all fixed examples and the operations needed to express each.
+- [x] **DD-008** Inventory compiler exceptions. Identify all fixed examples and the operations needed to express each.
 - [x] **DD-009** Freeze visual references. Record original and regenerated SVGs with source, theme and intended size.
 - [ ] **DD-010** Inventory supported output paths. Verify requirements in an offline environment for each advertised format.
 
@@ -181,29 +181,29 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 ## 101 · Differential equations, numerics and optimization (P1)
 
-- [ ] **DD-101** Link direction fields and solutions. A dragged seed changes only its own trajectory.
+- [x] **DD-101** Link direction fields and solutions. A dragged seed changes only its own trajectory.
 - [x] **DD-102** Add equilibrium and stability marks. Verify classifications for a saddle, center and sink.
 - [x] **DD-103** Show bifurcation diagrams. Separate attracting branches from transient samples.
 - [x] **DD-104** Display numerical integration error. Compare step sizes with an analytic oscillator.
 - [x] **DD-105** Support boundary-value studies. Check endpoint conditions and spatial convergence.
 - [x] **DD-106** Visualize PDE evolution. Flag unstable discretization and show prescribed boundary conditions.
-- [ ] **DD-107** Show root-finding iterations. Handle zero derivative, divergence and bracket loss.
-- [ ] **DD-108** Expose interpolation and approximation. Compare spline and polynomial residuals at control sites.
-- [ ] **DD-109** Illustrate constrained optimization. Match feasible sets, active constraints and optima.
-- [ ] **DD-110** Visualize iterative solvers. A change of conditioning changes convergence while preserving the solution.
+- [x] **DD-107** Show root-finding iterations. Handle zero derivative, divergence and bracket loss.
+- [x] **DD-108** Expose interpolation and approximation. Compare spline and polynomial residuals at control sites.
+- [x] **DD-109** Illustrate constrained optimization. Match feasible sets, active constraints and optima.
+- [x] **DD-110** Visualize iterative solvers. A change of conditioning changes convergence while preserving the solution.
 
 ## 111 · Probability, statistics and data (P1)
 
-- [ ] **DD-111** Represent finite sample spaces. Counts and probability masses sum correctly.
+- [x] **DD-111** Represent finite sample spaces. Counts and probability masses sum correctly.
 - [x] **DD-112** Show conditional probability. Recompute normalized branches after changing a prior.
-- [ ] **DD-113** Link density, cumulative probability and quantiles. Shaded mass agrees with the CDF difference.
-- [ ] **DD-114** Represent discrete and mixed laws. Mark jumps and atoms separately from density.
-- [ ] **DD-115** Explain sampling distributions. Reproduce repeated samples with a fixed seed.
-- [ ] **DD-116** Visualize uncertainty. Distinguish confidence, prediction and credible intervals explicitly.
-- [ ] **DD-117** Support regression diagnostics. Match fitted values and residuals under a moved observation.
-- [ ] **DD-118** Represent multivariate distributions. Align covariance axes with a scatter cloud.
+- [x] **DD-113** Link density, cumulative probability and quantiles. Shaded mass agrees with the CDF difference.
+- [x] **DD-114** Represent discrete and mixed laws. Mark jumps and atoms separately from density.
+- [x] **DD-115** Explain sampling distributions. Reproduce repeated samples with a fixed seed.
+- [x] **DD-116** Visualize uncertainty. Distinguish confidence, prediction and credible intervals explicitly.
+- [x] **DD-117** Support regression diagnostics. Match fitted values and residuals under a moved observation.
+- [x] **DD-118** Represent multivariate distributions. Align covariance axes with a scatter cloud.
 - [x] **DD-119** Animate Markov processes. Preserve total probability and flag nonstochastic rows.
-- [ ] **DD-120** Show stochastic paths. Reproduce increments, stopping conditions and ensembles independently.
+- [x] **DD-120** Show stochastic paths. Reproduce increments, stopping conditions and ensembles independently.
 
 ## 121 · Graphs, combinatorics and algorithms (P1)
 

@@ -1,8 +1,11 @@
 const root=process.env.DDRAW_SDK||require('node:path').resolve('sdk')
 const sdk=require(root),assert=require('node:assert/strict')
 const {chromium}=require('../sdk/node_modules/playwright')
-const sources=Array.from(require('node:fs').readFileSync(root+'/skills/math-diagrams/references/branches.md','utf8').matchAll(/```text\n([\s\S]*?)\n```/g),m=>m[1])
+const examples=name=>Array.from(require('node:fs').readFileSync(root+'/skills/math-diagrams/references/'+name+'.md','utf8').matchAll(/```text\n([\s\S]*?)\n```/g),m=>m[1])
+const sources=examples('branches')
 assert.equal(sources.length,5)
+const regression=examples('methods').find(s=>s.includes('leastSquares('))
+assert.ok(regression)
 ;(async()=>{
  const b=await chromium.launch()
  try{
@@ -10,8 +13,8 @@ assert.equal(sources.length,5)
    const page=await b.newPage({offline:true,viewport:{width,height:600}})
    const errors=[]
    page.on('pageerror',e=>errors.push(e.message))
-   for(const [index,s] of sources.slice(0,2).entries()){
-    const moving=index?'[data-object="B"][d]':'[data-endpoint="closed"]'
+   for(const [index,s] of [...sources.slice(0,2),regression,examples('methods').at(-1)].entries()){
+    const moving=index===3?'[data-object="A"][d]':index===2?'[data-object="F"][d]':index?'[data-object="B"][d]':'[data-endpoint="closed"]'
     for(const format of ['interactive-svg','animated-svg']){
      const {artifact}=sdk.createRevision(s,{format,theme})
      await page.goto('data:image/svg+xml;base64,'+Buffer.from(artifact).toString('base64'))
@@ -23,14 +26,19 @@ assert.equal(sources.length,5)
       await page.evaluate(()=>{document.documentElement.pauseAnimations();document.documentElement.setCurrentTime(0)})
      }
      const [x,y]=await pos(),initial=await measure()
+     const axes=page.locator(index===3?'path[data-object="B"]':'path[data-object="C"]')
+     const before=index>=2?await axes.first().boundingBox():null
+     const direction=index>=2&&format==='interactive-svg'?1:-1
      if(format==='interactive-svg'){
       await page.mouse.move(x,y);await page.mouse.down()
-      await page.mouse.move(x,y-48,{steps:5});await page.mouse.up()
+      await page.mouse.move(x,y+direction*48,{steps:5});await page.mouse.up()
       await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
      }else await page.evaluate(()=>document.documentElement.setCurrentTime(3))
      const result=await pos(),updated=await measure()
-     assert.ok(result[1]<y-3,JSON.stringify({result,y,errors,index,format}))
+     assert.ok(direction*(result[1]-y)>3,JSON.stringify({result,y,errors,index,format}))
      assert.notDeepEqual(initial,updated)
+     if(index===3)assert.deepEqual(before,await axes.first().boundingBox())
+     if(index===2)assert.notDeepEqual(before,await axes.first().boundingBox())
      if(!index){
       const open=page.locator('[data-endpoint="open"]')
       assert.equal(await open.count(),1)
@@ -43,6 +51,6 @@ assert.equal(sources.length,5)
    assert.deepEqual(errors,[])
    await page.close()
   }
-  console.log('Piece endpoints and limit bands passed 8 drag and playback checks')
+  console.log('Piece endpoints, limit bands linked regression and seed isolation passed 16 drag and playback checks')
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

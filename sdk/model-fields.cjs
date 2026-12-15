@@ -3,6 +3,31 @@ module.exports=function(op,a,{number,get,resolution,bounds}){
  const count=n=>{if(a.length!==n)throw TypeError(op+' expects '+n+' arguments')}
  const finite=p=>{if(!p.every(Number.isFinite))throw RangeError('Undefined field or coordinate');return p}
  const compile=ss=>ss.map(s=>expr(s,['x','y','z']))
+ if(op==='directions'){
+  count(6)
+  const [left,right,bottom,top,n]=a.slice(1).map(number)
+  if(!(left<right&&bottom<top&&Number.isInteger(n)&&n>=2&&n<=32))throw RangeError('Use increasing bounds and 2 to 32 samples')
+  const f=expr(a[0],['x','y']),lines=[]
+  const dx=(right-left)/(n-1),dy=(top-bottom)/(n-1)
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+   const x=left+dx*i,y=bottom+dy*j,m=f(x,y)
+   if(!Number.isFinite(m))continue
+   const h=.29*Math.min(dx,dy)/Math.hypot(1,m)
+   lines.push([finite([x-h,y-m*h,0]),finite([x+h,y+m*h,0])])
+  }
+  if(!lines.length)throw RangeError('No finite slopes')
+  return {flat:true,lines,slope:a[0],window:[left,right,bottom,top]}
+ }
+ if(op==='solution'){
+  count(3)
+  const field=get(a[0]),seed=get(a[1])
+  if(!field.window||!seed.flat||seed.points?.length!==1)throw TypeError('Use a direction field and a single planar seed')
+  const [left,right,bottom,top]=field.window,[x,y]=seed.points[0]
+  if(x<left||x>=right||y<bottom||y>top)throw RangeError('Choose a seed in the field before its right edge')
+  const r=require('./ode.cjs').solve(['1',field.slope,'0'],[x,y,0],x,right,number(a[2]))
+  if(r.diagnostic)throw RangeError('Integration stopped at step '+r.stepsCompleted)
+  return {flat:true,lines:[r.points],maxError:r.maxError}
+ }
  if(op==='lineIntegral'||op==='flux'){
   count(5)
   return integrate(compile(a.slice(1,4)),get(a[0]),op==='flux',number(a[4]))

@@ -2,7 +2,7 @@
 function parseFigure(source,sampled=false,memo){
  if(typeof source!=='string')return;
  if(source.length>8192)throw TypeError('Drawing source must be at most 8192 characters');
- if(source.startsWith('model()')&&/\b(?:pieces|layout|paintOrder|contourPath|stamp|place|cycle|parameter|steps|time|panel|inset|handle|material|use|label|reveal|fade|orbitCamera|measure|angle|fieldArrows)\(/.test(source))return require('./model-driver.cjs').parse(source,sampled,memo);
+ if(source.startsWith('model()')&&/\b(?:cdf|pieces|layout|paintOrder|contourPath|stamp|place|cycle|parameter|steps|time|panel|inset|handle|material|use|label|reveal|fade|orbitCamera|measure|angle|fieldArrows)\(/.test(source))return require('./model-driver.cjs').parse(source,sampled,memo);
  if(/^model\(\)/.test(source))return require('./model.cjs').parse(source,memo,sampled);
  if(source.startsWith('field3('))return require('./field3.cjs').parse(source);
  // A level set uses the existing linked section solver and its own domain checks.

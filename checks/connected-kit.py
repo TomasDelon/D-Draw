@@ -8,7 +8,7 @@ out = Path('output/dd')
 files = {}
 for name in ['Science.html', 'Connected.html', 'release-checks.log', 'suites-final.log', 'edits.log', 'pixels.log', 'cache.log', 'restore.log', 'layout.json']:
     files[name] = out / name
-for name in ['DELIVERY-250.md', 'ILLUSTRATION-ROADMAP.md']:
+for name in ['DELIVERY-250.md', 'ILLUSTRATION-ROADMAP.md', 'COMPILER-EXCEPTIONS.md', 'SCIENTIFIC-PARITY-150.md']:
     files['docs/' + name] = Path('docs') / name
 archive, = (out / 'release').glob('*.tgz')
 files[archive.name] = archive
