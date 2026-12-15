@@ -1,0 +1,14 @@
+# Force and measurement conventions
+
+Identify the body, instant and question. Keep assumptions in the editable source and accessible description.
+
+- Anchor a force tail at its physical application point. Use the center of mass for uniform gravity, the attachment for a pull and the resultant contact point for a support. For a point mass all forces share its position. Keep the whole shaft visible. Move a label if necessary, never the force.
+- Draw a vector with one head. Use a common force scale, shorten the head with short shafts and omit zero vectors.
+- Check the rendered endpoints after screen transforms. For tension, the shaft must be collinear with the string and point toward the support. Test both sides of vertical.
+- For a scalar separation, join the two projected landmarks with a thin double-headed dimension arrow. Center its MathJax symbol beside it. Use matching dashed guides all the way to the landmarks. Omit the number line unless coordinates matter. Use an arc between the defining rays for an angle.
+- Keep a reference pose faint and dashed when it clarifies a comparison. Prefer local symbols to equations, legends or instructions. Hide drag cues until hover. Allow temporary label crossings during manipulation.
+- Check the initial view without its title. Change one input. Verify the fixed quantities, moving anchors, force directions and limiting case independently. Show one draft and wait for approval before adding it to the selection.
+
+## Approved example
+
+In the horizontal spring, the restoring force starts at the spring attachment, weight at the block center and the normal at the floor contact midpoint. The green dimension between the dashed equilibrium and current center projections measures separation. When the block crosses equilibrium the force reverses. At equilibrium the force and dimension disappear. The double arrow encodes magnitude alone.

@@ -7,6 +7,8 @@ Identify the relationship a reader should recognize without the title. Compose o
 
 Omit legends, explanatory captions and numerical readouts unless explicitly requested. Prefer bare geometry or short mathematical symbols next to their objects.
 
+For mechanics, read [force and measurement conventions](references/force-diagrams.md) before drawing. After review, turn each correction into a reusable rule and a check. Keep unapproved drafts outside the selected gallery.
+
 For definition drawings, place inputs on the horizontal axis and their images on the curve. Label the corresponding output on the vertical axis with f(x), f(y) or u_n. Use \ell for limits. Typeset these and both interval ends with MathJax. Omit quantifier prefixes. Keep endpoint labels close to their brackets on the same row as the center. Prevent overlap in the initial view and between fixed labels. Allow temporary overlap during dragging so labels stay anchored. Keep computed witnesses locked and drag cues hidden at rest.
 
 From the SDK with Node 20+, run `node generate-cli.cjs help`, then `help <topic>` using that CLI. Read only the relevant guide section if needed. [Nine tested starting points and model grammar](references/start.md). [Other routes](references/routes.md).
