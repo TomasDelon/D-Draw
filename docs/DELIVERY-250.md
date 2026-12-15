@@ -22,6 +22,9 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 055 | checks/depth-pixels.cjs compares the raster against a second render with the segment removed. Elevations ±90° and ±8°, opposite segment slopes, two themes and four materials give 64 samples. This catches a swapped front and rear even when metadata claims the correct order. |
 | 061, 062, 064 | sdk/test-outlines.cjs checks tangent continuity, winding and parameterized instances. Science studies 14–15 cover the arc and clipped ring. |
 | 082, 084, 086, 088–090, 102, 112, 119 | sdk/test-coordinate-geometry.cjs and sdk/test-model-algebra.cjs check sampled conics, polar coordinates, oblique bases, real and complex spectra, SVD, 4D sections, Bayes and discrete Markov updates. See studies 10–13 and 17–18. |
+| 081, 083, 087 | sdk/test-branches.cjs checks perpendicular feet and equal circumradii through obtuse configurations, clips a segment crossing a projective horizon and checks rank collapse. sdk/test-coordinate-geometry.cjs checks circle inversion through its pole. sdk/test-lab-map.cjs rejects inverse motion at collapse. The separate checks/gesture-audit.cjs run on 32 local orbit fixtures passed all 64 viewport combinations, including the rank-one inverse drag. |
+| 091, 092, 094, 145 | Studies 70–74. sdk/test-branches.cjs validates interval membership, derivative bounds, area reversal and missing intervals, and real branches of factored y^2 equations across edits. checks/branches-browser.cjs checks both moving studies by drag and by seeking script-free playback. Integrals use the visible interpolant, with partial coverage reported. |
+| 096, 098, 099 | sdk/test-branches.cjs compares the gradient, normal and directional slope on a saddle and both square-root continuation windings at 33 phases. Tests inspect the sampled reciprocal, square-root and logarithm grids for forbidden connections. Off-grid singularities remain subject to numerical sampling limits. |
 | 093, 095, 100 | sdk/test-series.cjs checks the sine approximation and its derivative at four centers, geometric series error at every truncation and the sign of a circular integral around a simple pole. See studies 66–68. |
 | 124, 126, 127, 131–134, 140 | sdk/test-graph-execution.cjs, sdk/test-networks.cjs and sdk/test-graph-table.cjs check traversal, tree weight, conservation, cut, cursor, table and reachable sets. The connected DFA edit changes one transition. Studies 37–40 include editable network executions. |
 | 130, 141–144 | Studies 50–56 use the existing graph renderer. sdk/test-discrete.cjs checks prime products, signed residues, all cells for addition and multiplication modulo 5, 6, 8 and 11, and inverse and zero-product witnesses. It checks permutation and partition counts, rotation and reflection classes and a dihedral action including identity, closure, inverses and stabilizers. The word figures show representatives. The full orbits are in observations.collection. The field examples cover prime moduli only. |
@@ -69,6 +72,7 @@ export DDRAW_SDK="$PWD/output/dd/release/package"
  node checks/graph-clearance.cjs
  node checks/automata-browser.cjs
  node checks/languages-browser.cjs
+ node checks/branches-browser.cjs
  node checks/independent-controls.cjs
  node checks/networks.cjs
  node checks/domain-coverage.cjs
@@ -81,7 +85,7 @@ python3 checks/connected-kit.py
 
 The accumulation in partials now evaluates each term once per sample. For x^n with n from 0 to 64 and 513 sample positions in [0,.95], this cuts expression evaluations from 1,100,385 to 33,345. All coordinates matched the previous implementation. Five warm local trials gave median kernel times of 85.9 ms before and 6.4 ms after. This measurement excludes SVG serialization and browser painting.
 
-checks/connected-legacy.cjs rebuilds 24 earlier network revisions and five additional pinned artifacts for wire crossings and self loops. The guide checks loaded 69 frames, including 30 with animated exports, tested static text boxes at 365 and 800 pixels, and reproduced 168 changed artifacts. checks/connected-motion.cjs compared 32 phases in Chromium. Text boxes cannot detect every line collision, occlusion, aesthetic issue or transient artifact. The test scripts use DDRAW_SDK where supported. Unit tests run against the checkout. The archive includes checksums, the output logs and the compiled package.
+checks/connected-legacy.cjs rebuilds 24 earlier network revisions and five additional pinned artifacts for wire crossings and self loops. The guide checks loaded 74 frames, including 32 with animated exports, tested static text boxes at 365 and 800 pixels, and reproduced 180 changed artifacts. checks/connected-motion.cjs compared 32 phases in Chromium. Text boxes cannot detect every line collision, occlusion, aesthetic issue or transient artifact. The test scripts use DDRAW_SDK where supported. Unit tests run against the checkout. The archive includes checksums, the output logs and the compiled package.
 
 ## Remaining scope
 

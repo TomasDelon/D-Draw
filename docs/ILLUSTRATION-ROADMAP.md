@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 96 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 154 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 106 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 144 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -155,28 +155,28 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 ## 081 · Geometry, trigonometry and linear algebra (P1)
 
-- [ ] **DD-081** Generalize Euclidean constructions. Preserve perpendicularity and equal lengths under obtuse configurations.
+- [x] **DD-081** Generalize Euclidean constructions. Preserve perpendicularity and equal lengths under obtuse configurations.
 - [x] **DD-082** Support conic definitions. Recover the focus-directrix ratio at sampled points.
-- [ ] **DD-083** Add inversion and projective constructions. Map a circle through the pole to a line with an explicit excluded point.
+- [x] **DD-083** Add inversion and projective constructions. Map a circle through the pole to a line with an explicit excluded point.
 - [x] **DD-084** Link polar, Cartesian and parametric views. A shared angle drives the unit circle and sine trace.
 - [ ] **DD-085** Generalize loci and envelopes. Show distinct branches at a cusp or tangent limit.
 - [x] **DD-086** Expose basis and coordinate changes. Reconstruct the same vector in two oblique bases.
-- [ ] **DD-087** Visualize linear maps and rank loss. A circle can collapse to a segment with inverse motion disabled.
+- [x] **DD-087** Visualize linear maps and rank loss. A circle can collapse to a segment with inverse motion disabled.
 - [x] **DD-088** Link eigenvectors and eigenspaces. Handle repeated and complex eigenvalues without invented real axes.
 - [x] **DD-089** Show decompositions. Recompose an SVD and bound the reconstruction residual.
 - [x] **DD-090** Represent higher-dimensional projections. Slice a tesseract and distinguish projected crossings from adjacency.
 
 ## 091 · Analysis, calculus and complex variables (P1)
 
-- [ ] **DD-091** Compose piecewise definitions. Show open and closed endpoints without connecting jumps.
-- [ ] **DD-092** Teach limits and continuity. Link epsilon and delta bands to a valid local interval.
+- [x] **DD-091** Compose piecewise definitions. Show open and closed endpoints without connecting jumps.
+- [x] **DD-092** Teach limits and continuity. Link epsilon and delta bands to a valid local interval.
 - [x] **DD-093** Generate derivatives and local approximations. Recenter a Taylor polynomial and check value and slope.
-- [ ] **DD-094** Show integration and signed area. Split at roots and undefined intervals and retain orientation.
+- [x] **DD-094** Show integration and signed area. Split at roots and undefined intervals and retain orientation.
 - [x] **DD-095** Visualize convergence. Compare partial sums with a pointwise or uniform error measure.
-- [ ] **DD-096** Link multivariable derivatives. Match gradient, tangent plane and directional section.
+- [x] **DD-096** Link multivariable derivatives. Match gradient, tangent plane and directional section.
 - [ ] **DD-097** Support line and surface integrals. Reversing orientation changes the signed contribution.
-- [ ] **DD-098** Map complex curves and grids. Preserve poles and principal branch cuts.
-- [ ] **DD-099** Represent analytic continuation. A winding of square root exchanges sheets correctly.
+- [x] **DD-098** Map complex curves and grids. Preserve poles and principal branch cuts.
+- [x] **DD-099** Represent analytic continuation. A winding of square root exchanges sheets correctly.
 - [x] **DD-100** Draw residues and contours. Compare opposite contour orientations around a simple pole.
 
 ## 101 · Differential equations, numerics and optimization (P1)
@@ -237,7 +237,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-142** Represent modular arithmetic. Align congruence classes with a residue wheel.
 - [x] **DD-143** Visualize groups and actions. Verify identity, inverse, orbit and stabilizer counts for a finite action.
 - [x] **DD-144** Show rings and finite fields. Distinguish units and zero divisors with checked operation tables.
-- [ ] **DD-145** Draw algebraic curves. Preserve singularities and real branches through parameter edits.
+- [x] **DD-145** Draw algebraic curves. Preserve singularities and real branches through parameter edits.
 - [x] **DD-146** Support category diagrams. Check composable arrows and distinguish asserted from verified commutativity.
 - [x] **DD-147** Represent sets and relations. Verify membership in set differences and overlapping regions.
 - [x] **DD-148** Illustrate propositional and predicate logic. Link a formula to evaluated rows under explicit interpretations.

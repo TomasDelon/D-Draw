@@ -5,6 +5,38 @@ module.exports=function analysis(op,a,{number,get}){
  const val=s=>{const x=number(s);if(!Number.isFinite(x))throw RangeError('Expected finite number');return x}
  const integer=(s,min,max)=>{const n=val(s);if(!Number.isInteger(n)||n<min||n>max)throw RangeError('Expected integer from '+min+' to '+max);return n}
  const interval=(l,h)=>{l=val(l);h=val(h);if(!(h>l))throw RangeError('Expected increasing interval');return [l,h]}
+ if(op==='area'){
+  if(a.length!==3&&a.length!==4)throw TypeError('Use area(plot,start,end[,side])')
+  return require('./model-branches.cjs').area(get(a[0]),val(a[1]),val(a[2]),a[3]||'both')
+ }
+ if(op==='limitBand'){
+  count(3)
+  return require('./model-branches.cjs').limitBand(get(a[0]),val(a[1]),val(a[2]))
+ }
+ if(op==='radical'){
+  const [lo,hi,c,...roots]=a.map(val)
+  return require('./model-branches.cjs').radical(lo,hi,c,roots)
+ }
+ if(op==='pieces'){
+  if(!a.length||a.length%4||a.length>64)throw TypeError('Use up to 16 expression, start, end, closure groups')
+  const points=[],endpoints=[],triples=[]
+  let last=-Infinity
+  for(let i=0;i<a.length;i+=4){
+   const [lo,hi]=interval(a[i+1],a[i+2]),closure=a[i+3]
+   if(!/^[co]{2}$/.test(closure))throw TypeError('Use cc, co, oc or oo for closed and open ends')
+   if(lo<last||lo===last&&endpoints.at(-1)&&closure[0]==='c')throw RangeError('Branches overlap. Order intervals and open one shared end')
+   const f=expr(a[i],['x'])
+   for(const [j,x] of [lo,hi].entries()){
+    const y=f(x)
+    if(!Number.isFinite(y))throw RangeError('Declare finite endpoint values')
+    points.push([x,y,0])
+    endpoints.push(closure[j]==='c')
+   }
+   triples.push(...a.slice(i,i+3))
+   last=hi
+  }
+  return {...analysis('piecewise',triples,{number,get}),points,endpoints,dots:true}
+ }
  if(op==='piecewise'){
   if(!a.length||a.length%3)throw TypeError('Expected expression, start, end triples')
   const lines=[],gaps=[]

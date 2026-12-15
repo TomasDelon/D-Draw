@@ -151,6 +151,7 @@ function prepare(spec,states,design){
   const style={color:colors[i%4],width:1.8,opacity:.18,fill:'solid',...spec.paint[name]}
   const color=palette[style.color]
   styles[name]={...style,color}
+  if(spec.objects[name]?.endpoints)styles[name].endpoints=spec.objects[name].endpoints
   if(style.fill==='hatch')defs+='<pattern id="paint-'+name+'" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7L7 0" stroke="'+color+'"/></pattern>'
   if(['linear','radial'].includes(style.fill)){
    const tag=style.fill+'Gradient'
@@ -250,7 +251,9 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const layout=spec.layout&&require('./model-layout.cjs')
  const inset=spec.insets&&require('./model-inset.cjs')
  const views=inset?inset(geometry):geometry
- const project=layout?arrange(views,layout):views
+ const markers=Object.values(data.styles).some(s=>s.endpoints)&&require('./model-endpoints.cjs')
+ const arranged=layout?arrange(views,layout):views
+ const project=markers?markers(arranged):arranged
  const meshDepth=optics||Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth-v2.cjs')):null
  const sphereDepth=!previous&&!frontier&&data.balls?require('./model-sphere-depth.cjs'):null
  const depth=sphereDepth?sphereDepth(meshDepth,data.balls):meshDepth
@@ -312,7 +315,8 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const ordered=mesh?'('+mesh+')('+source+','+visibility+','+queries+')':source
   const projected=split?'('+wrap+')('+ordered+','+visibility+','+queries+','+paint+')':source
   const views=inset?'('+inset+')('+projected+')':projected
-  const projector=layout?'('+arrange+')('+views+','+layout+')':views
+  const arranged=layout?'('+arrange+')('+views+','+layout+')':views
+  const projector=markers?'('+markers+')('+arranged+')':arranged
   const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]
   if(reuse.length)args[2]='((rows,original)=>{for(const r of rows)for(const k of '+json(reuse)+')if(r[k])r[k].lines=r[k].lines.map(l=>Number.isInteger(l)?original[k].lines[l]:l);return rows})('+args[2]+','+args[1]+')'
   script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+ (legacy?require('./model-live-v1.cjs'):frontier||!optics?require('./model-live-v2.cjs'):require('./model-live.cjs')) +')('+args.join(',')+');]]></script>'

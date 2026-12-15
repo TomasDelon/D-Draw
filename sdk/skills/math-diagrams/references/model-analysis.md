@@ -4,6 +4,8 @@ These commands sample numerical values; finite sampling is not a proof of contin
 
 ## Piecewise graphs
 
+For explicit open and closed endpoints use [pieces](branches.md). The same guide covers signed area, limit bands, real algebraic branches and projective clipping.
+
 ```text
 model()
 A=piecewise(-1,-2,0,1,0,2)

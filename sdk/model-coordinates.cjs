@@ -49,6 +49,7 @@ module.exports=function coordinates(op,a,{get,number,resolution}){
   count(2)
   return {...mark(number(a[1]),point(a[0])[1]),reading:true}
  }
+ if(op==='projective'){count(3);return projective(get(a[0]).matrix,get(a[1]),number(a[2]))}
  if(op==='invert'){
   count(3)
   const source=get(a[0]),[x,y]=point(a[1]),radius=number(a[2])
@@ -87,4 +88,48 @@ module.exports=function coordinates(op,a,{get,number,resolution}){
   }))
  }
  return {flat:true,lines,eccentricity:e,focus:[x,y,0]}
+}
+
+// Clip each homogeneous segment against the two cones above and below W=0.
+// Dividing first would connect rays on opposite sides of the horizon.
+function projective(matrix,source,limit){
+ if(matrix?.length!==3||!source.flat||source.faces?.length||!(limit>0))throw TypeError('Use a 3×3 matrix, planar strokes or dots and a positive clip radius')
+ const norm=Math.max(...matrix.flat().map(Math.abs))
+ if(!norm)throw RangeError('Singular projective matrix')
+ const M=matrix.map(row=>row.map(x=>x/norm))
+ if(Math.abs(require('./matrix.cjs').determinant(M))<1e-13)throw RangeError('Singular or poorly conditioned projective matrix')
+ const lift=([x,y])=>M.map(([a,b,c])=>a*x+b*y+c)
+ const plane=([x,y,w])=>[x/w,y/w,0]
+ const mix=(p,q,t)=>p.map((x,i)=>x+(q[i]-x)*t)
+ const lines=[],points=[],excluded=[]
+ for(const p of source.dots?source.points:[]){
+  const h=lift(p)
+  if(!h[2])excluded.push({point:p,direction:h})
+  else if(Math.max(Math.abs(h[0]),Math.abs(h[1]))<=limit*Math.abs(h[2]))points.push(plane(h))
+ }
+ for(const path of source.lines||[]){
+  const lifted=path.map(lift)
+  for(const sign of [1,-1]){
+   let run
+   for(let i=1;i<lifted.length;i++){
+    const a=lifted[i-1],b=lifted[i]
+    let lo=0,hi=1
+    for(const axis of [0,1])for(const side of [1,-1]){
+     const p=limit*sign*a[2]+side*a[axis],q=limit*sign*b[2]+side*b[axis]
+     if(p<0&&q<0)hi=-1
+     else if(p<0)lo=Math.max(lo,p/(p-q))
+     else if(q<0)hi=Math.min(hi,p/(p-q))
+    }
+    if(lo>=hi){run=null;continue}
+    if(!run||lo>0){
+     run=[plane(mix(a,b,lo))]
+     lines.push(run)
+    }
+    run.push(plane(mix(a,b,hi)))
+    if(hi<1)run=null
+   }
+  }
+ }
+ if(lines.some(l=>l.some(p=>!p.every(Number.isFinite))))throw RangeError('Rescale geometry near the horizon')
+ return {flat:true,points,dots:!!points.length,lines,excluded}
 }
