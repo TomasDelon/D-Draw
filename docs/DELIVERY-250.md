@@ -62,6 +62,9 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 215, 216 | checks/mechanism-motion.cjs checks the two slider branches at 193 positions each, gear clearance at sampled vertices, signed ratios and pulley tangency. It seeks 291 browser frames including between SMIL samples. The pitch circles impose ideal rolling. Sinusoidal teeth illustrate motion without modeling contact forces or machining tolerances. The mechanism sources are ordinary compositions in checks/fixtures/mechanisms. |
 | 026 | checks/marker-roles.cjs follows a selected accepting state across three DFA and NFA steps in both themes. The inner acceptance ring contrasts with the fill and activity uses an outer ring. checks/handle-contract.cjs separately checks hover and drag cues. |
 | 027 | sdk/test-quiet.cjs checks twelve scientific constructions and six charts in both themes. Numerical scales and statistical legends require explicit commands. To replay 24 historical SDK and Studio revisions, extract the sdk directory from 4a7ab58 and pass its path to checks/marker-roles.cjs after building Studio. |
+| 030 | [Blind visual baseline](VISUAL-BASELINE.md) covers 12 drawings at 365, 640 and 1024 px. It records weaknesses including the tangent label at the vertical axis. |
+| 238 | checks/author-comparison.cjs replays two independent responses to [six frozen briefs](../checks/author-briefs.md) and checks the rendered endpoints of each dependency. |
+| 245 | sdk/test-motion-preference.cjs and checks/motion-preference.cjs verify reduced-motion stills, HTML media selection, live keys and earlier revision recovery. |
 | 080 | checks/paint-comparison.cjs compares SVG and Canvas at three mesh densities in three offline browsers. See [the rendering decision](ENGINE-TRADEOFFS.md) for timings and pixel checks. |
 | 246 | checks/orca-equation.cjs verifies real focus and Orca speech output in Firefox for standalone SVG and inline HTML. See the host notes below. |
 | 045, 059 | checks/family-cost.cjs measures 24 representative drawings across standalone families. All 22 interactive cases reached 0.5× and 4×, panned and returned to their original center and scale on a background double click. Data and panel posters were measured as static. See family-cost.json for the raw trials. |
@@ -257,3 +260,33 @@ and checks subsequent Tab order, activation, focus transfer and speech
 generator output. This host used Xvfb and a local session bus adapter for
 the AT-SPI address. No audible synthesis or physical device was tested.
 The headed WebKit GTK trial failed to open the test document.
+
+
+### Authoring syntax experiment
+
+Two separate Terra Low sessions received the same six exercises in
+checks/author-briefs.md. They wrote one arm each without compiler feedback.
+Both produced all six correct originals and six correct edits on the first
+attempt, with zero repairs or omissions. Each edit only appended a segment.
+The verification script recovers each source, checks for three visible
+points and compares both endpoints to independent formulas for ten poses
+per version, including both opposite corners of the allowed drag rectangle.
+
+Inline originals used 291 drawing-language tokens in total, versus 333
+for named points. Adding a second segment cost 93 versus 42 tokens. The
+tokenizer counts identifiers, numeric literals and individual punctuation
+marks. These are language tokens. Model billing tokenizers can differ.
+Prefer inline expressions for one use and names for shared dependencies.
+This small controlled comparison provides no estimate for unseen domains
+or a different model.
+
+### Motion preferences
+
+Run checks/motion-preference.cjs with the path to the SDK from 9a73f6e.
+Repeat with STUDIO_BROWSER set to chromium, firefox and webkit. The seven
+documents were captured at two times with reduced motion and compared to
+static renderings. Each HTML picture stayed still and selected the animation
+when the preference changed. The linked equation remained keyboard operable.
+All three engines passed. Chromium and Firefox also checked Studio recovery.
+A bare image embed may ignore the enclosing document preference. Use the
+motionPicture helper for HTML. Embedded static posters increase file size.

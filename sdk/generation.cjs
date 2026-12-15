@@ -58,7 +58,16 @@ function acceptDirect(input,options={}){
  return {status:'ready',mode:'direct',id:input.id,title:validation.title,format:c.format,theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution,svg:input.svg,validation,metrics:{bytes:Buffer.byteLength(input.svg),sha256:hash(input.svg)}};
 }
 function generateDiagram(input,options={}){
- const result=generateWith(input,options,generateDiagram);
+ const result=originalMotion(input,options);
+ if(result.format==='animated-svg'&&result.svg&&result.mode==='compiled'&&typeof input==='string'){
+  const still=originalMotion(input,{...options,compress:undefined,format:'static-svg'});
+  const svg=require('./motion-preference.cjs')(result.svg,still.svg);
+  return {...result,svg,metrics:{...result.metrics,bytes:Buffer.byteLength(svg),sha256:hash(svg)}};
+ }
+ return result;
+}
+function originalMotion(input,options){
+ const result=generateWith(input,options,originalMotion);
  if(result.format==='animated-svg'&&result.svg&&!result.timeline)
   result.timeline={meaning:result.mode==='compiled'?'construction':'unspecified',clock:'playback'};
  return result;
@@ -178,3 +187,18 @@ Object.defineProperty(module.exports,'previousStage',{value:(input,options)=>gen
 Object.defineProperty(module.exports,'previousNotation',{value:function notation(input,options){return generateWith(input,options,notation,false,false,false,false,false,'notation')}});
 Object.defineProperty(module.exports,'previousPositions',{value:function positions(input,options){return generateWith(input,options,positions,false,false,false,false,false,'positions')}});
 Object.defineProperty(module.exports,'previousMarkers',{value:function markers(input,options){return generateWith(input,options,markers,false,false,false,false,false,'markers')}});
+
+Object.defineProperty(module.exports,'originalMotion',{value:originalMotion});
+
+// Image documents can use the browser's default media preferences. Let
+// the enclosing HTML document select the animation, with a still fallback.
+module.exports.motionPicture=function motionPicture(input,{alt,...options}={}){
+ if(typeof alt!=='string')throw TypeError('Provide alternative text for the illustration')
+ if(typeof input!=='string')throw TypeError('Expected drawing source')
+ const animated=originalMotion(input,{...options,format:'animated-svg'})
+ const still=originalMotion(input,{...options,format:'static-svg',compress:undefined})
+ if(!animated.svg||!still.svg)throw Error('Expected animated and static SVG output')
+ const url=svg=>'data:image/svg+xml;base64,'+Buffer.from(svg).toString('base64')
+ const text=alt.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+ return '<picture><source media="(prefers-reduced-motion: no-preference)" srcset="'+url(animated.svg)+'"><img style="max-width:100%;height:auto" width="100%" alt="'+text+'" src="'+url(still.svg)+'"></picture>'
+}

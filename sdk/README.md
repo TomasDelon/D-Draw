@@ -72,3 +72,24 @@ Use `generateBatch` for independent figures. It runs sequentially by default and
 ## Reproduce the functional beta
 
 From a source checkout run `node scripts/section-gallery.cjs` in the SDK directory. Open `output/section-gallery/index.html` offline. The gallery embeds the actual portable exports and includes two traditional JSON edits. For validation run `node test-cut.cjs`, `node test-cut-browser.cjs` with Chromium installed, and `node test-package.cjs` for a clean offline consumer. The optional measurement script `node scripts/measure-sections.cjs` uses js-tiktoken from a separate development environment. The installed package needs no runtime npm dependencies.
+
+### Reduced motion
+
+When opened as a document, an animated SVG uses the static export for
+viewers who prefer reduced motion. The poster is an embedded SVG and
+requires no JavaScript. Switching the preference restores normal playback.
+The underlying SVG animation clock may continue while hidden.
+
+For HTML image embeds, use the page's media preferences. A bare `<img>`
+can animate even when the enclosing page requests reduced motion.
+
+```js
+const {motionPicture} = require('./index.cjs')
+const html = motionPicture('O=(0,0);P=on(O,3,0);segment(O,P);spin(P)', {
+  alt: 'A radius rotates around O.'
+})
+```
+
+This returns a standalone HTML `<picture>` fragment with embedded SVG
+sources. The still is the fallback. The host must allow data images.
+For interactive keyboard controls, open an interactive SVG as a document.

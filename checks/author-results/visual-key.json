@@ -1,0 +1,74 @@
+[
+  {
+    "code": "pair-01",
+    "label": "Parity",
+    "current": "left",
+    "identical": true
+  },
+  {
+    "code": "pair-02",
+    "label": "Route",
+    "current": "right",
+    "identical": true
+  },
+  {
+    "code": "pair-03",
+    "label": "Forces",
+    "current": "left",
+    "identical": true
+  },
+  {
+    "code": "pair-04",
+    "label": "Truss",
+    "current": "left",
+    "identical": false
+  },
+  {
+    "code": "pair-05",
+    "label": "Divider",
+    "current": "left",
+    "identical": false
+  },
+  {
+    "code": "pair-06",
+    "label": "Ring",
+    "current": "left",
+    "identical": true
+  },
+  {
+    "code": "pair-07",
+    "label": "Carbonyl",
+    "current": "left",
+    "identical": true
+  },
+  {
+    "code": "pair-08",
+    "label": "Bridge",
+    "current": "left",
+    "identical": true
+  },
+  {
+    "code": "pair-09",
+    "label": "Section",
+    "current": "left",
+    "identical": true
+  },
+  {
+    "code": "pair-10",
+    "label": "Helix",
+    "current": "left",
+    "identical": true
+  },
+  {
+    "code": "pair-11",
+    "label": "Surface",
+    "current": "left",
+    "identical": true
+  },
+  {
+    "code": "pair-12",
+    "label": "Tangent",
+    "current": "right",
+    "identical": true
+  }
+]

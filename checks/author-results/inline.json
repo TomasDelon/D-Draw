@@ -1,0 +1,26 @@
+[
+  {
+    "first": "A=(0,0);B=(8,0);C=drag(2,5,-4,12,1,7);segment(A,mid(C,mid(A,B)))",
+    "edit": "A=(0,0);B=(8,0);C=drag(2,5,-4,12,1,7);segment(A,mid(C,mid(A,B)));segment(B,mid(C,mid(A,B)))"
+  },
+  {
+    "first": "A=(0,0);B=(8,0);C=drag(2,5,-4,12,1,7);segment(A,mix(C,A,0.75))",
+    "edit": "A=(0,0);B=(8,0);C=drag(2,5,-4,12,1,7);segment(A,mix(C,A,0.75));segment(B,mix(C,A,0.75))"
+  },
+  {
+    "first": "A=(0,0);B=(8,0);C=drag(2,5,-4,12,1,7);segment(A,foot(C,A,B))",
+    "edit": "A=(0,0);B=(8,0);C=drag(2,5,-4,12,1,7);segment(A,foot(C,A,B));segment(B,foot(C,A,B))"
+  },
+  {
+    "first": "A=(0,0);B=(8,0);C=drag(2,5,-4,12,1,7);segment(A,rotate(C,90,B))",
+    "edit": "A=(0,0);B=(8,0);C=drag(2,5,-4,12,1,7);segment(A,rotate(C,90,B));segment(B,rotate(C,90,B))"
+  },
+  {
+    "first": "A=(0,0);B=(8,0);C=drag(2,5,-4,12,1,7);segment(A,centroid(A,B,C))",
+    "edit": "A=(0,0);B=(8,0);C=drag(2,5,-4,12,1,7);segment(A,centroid(A,B,C));segment(B,centroid(A,B,C))"
+  },
+  {
+    "first": "A=(0,0);B=(8,0);C=drag(2,5,-4,12,1,7);segment(A,shift(mid(B,C),2,-1))",
+    "edit": "A=(0,0);B=(8,0);C=drag(2,5,-4,12,1,7);segment(A,shift(mid(B,C),2,-1));segment(B,shift(mid(B,C),2,-1))"
+  }
+]

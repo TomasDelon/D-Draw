@@ -93,8 +93,12 @@ const dd=(()=>{
   const revisionId=await hash(canonical(manifest));
   return embed({...manifest,revisionId},svg);
  }
+ function preferred(input,format,theme,svg){
+  return format==='animated-svg'?__load('sdk/motion-preference.cjs')(svg,render(input,'static-svg',theme).svg):svg;
+ }
  async function compile(input,format,theme,parentRevisionId=null){
-  const {svg,id,locked=false,warnings=[]}=render(input,format,theme);
+  const {svg:original,id,locked=false,warnings=[]}=render(input,format,theme);
+  const svg=preferred(input,format,theme,original);
   const options={format,theme,mode:'compiled'};
   if(!family.compactCut(input)&&format==='interactive-svg')options.compress=false;
   const portable=globalThis.crypto?.subtle?await share(svg,id,{input,options},parentRevisionId):null;
@@ -137,6 +141,7 @@ const dd=(()=>{
   const matches=svg=>artifact===svg||compressed&&matchesCompressed(artifact,svg);
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
+     !(format==='animated-svg'&&await matches(preferred(input,format,theme,result.svg)))&&
      !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'positions').svg))&&
      !(typeof input==='string'&&/(?:graph|data)\s*\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'markers').svg))&&
      !(format==='static-svg'&&['graph','circuit','truss','molecule'].includes(result.id)&&await matches(render(input,format,theme,0,false,false,false,false,false,'notation').svg))&&

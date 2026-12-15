@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 243 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 7 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 246 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 4 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -86,7 +86,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-027** Restore quiet defaults. No unsolicited legends, long labels, values, controls or decoration.
 - [x] **DD-028** Select material by purpose. Compare a solid exterior with a transparent section of the same object.
 - [x] **DD-029** Provide reusable profile overrides. One change updates labels and arrows in three families.
-- [ ] **DD-030** Approve a blind visual baseline. Record preferences and defects at mobile, document and presentation sizes.
+- [x] **DD-030** Approve a blind visual baseline. Record preferences and defects at mobile, document and presentation sizes.
 
 ## 031 · Layout and annotation (P0)
 
@@ -357,7 +357,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-235** Explain degrees of freedom. Inspection names free variables, constraints and dependent objects.
 - [x] **DD-236** Expose semantic edits across families. Rename a node or change one bond without text substitution.
 - [x] **DD-237** Provide progressive disclosure. One short example runs and links to detailed limits.
-- [ ] **DD-238** Compare alternate syntax empirically. Measure first-pass accuracy, tokens, repair turns and edit locality.
+- [x] **DD-238** Compare alternate syntax empirically. Measure first-pass accuracy, tokens, repair turns and edit locality.
 - [ ] **DD-239** Grade low-cost authoring independently. Freeze unseen briefs and distinguish omissions from incorrect output.
 - [x] **DD-240** Retire redundant spellings safely. Preserve legacy reading and offer reversible source upgrades.
 
@@ -367,7 +367,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-242** Publish a format matrix. Explain supported viewing contexts, scripts, fonts and optional tools.
 - [x] **DD-243** Keep static output publication ready. Check transparent and paper backgrounds and scaled PDF placement.
 - [ ] **DD-244** Provide accessible descriptions. Expose state, relationships and controls without visible legends.
-- [ ] **DD-245** Respect reduced motion. Preserve a meaningful still and keyboard access when motion is suppressed.
+- [x] **DD-245** Respect reduced motion. Preserve a meaningful still and keyboard access when motion is suppressed.
 - [x] **DD-246** Test assistive technology. Verify focus order and announcements on real host combinations.
 - [x] **DD-247** Bound computational cost. Reject oversized expressions, meshes, timelines and unstable systems with remedies.
 - [x] **DD-248** Reuse unchanged work. Compare cold and incremental output byte for byte after edits.
