@@ -132,3 +132,20 @@ The full standalone comparison again matched 848 marks in 206 SVGs. Run `node ga
 `advance(1,set(a,u),set(b,b+1))` used to mark both values as dependent on u. Inspection now follows each update separately. For `set(b,a)`, b only receives the new dependency on the following round. An earlier point keeps the inputs it read even when the value is overwritten later. This affects inspection only. The SVG evaluator already applied simultaneous writes.
 
 Run `node --test sdk/test-intent*.cjs`, `node gallery/check-dependencies.cjs` and `node gallery/check-dependency-edits.cjs`. The latter changes authored non-clock driver initial values to their endpoints, leaving the other drivers alone. It compares expanded objects and values at the authored initial pose. A phase-zero sample can instead select the start of playback. The run covered 401 endpoint edits and 3,360 changed object or value observations. Every observed change had a reported dependency. Endpoints cannot detect all interior effects. Computed iteration counts and list updates can overestimate dependencies.
+
+## Split surface visibility
+
+The earlier split renderer drew a polygonal shell but queried an ideal glass sphere for points and curves. At resolution 4 the point (0.36, 0.91, 0) fell outside the visible octagon and was incorrectly marked rear. A second issue appeared at resolution 5, where nearly collapsed triangles at a pole could send a pivot down its own partition branch. The current partition ignores numerically collapsed triangles, keeps the pivot in its own plane and bisects large groups before using facet planes. Existing work and fragment limits still apply.
+
+The [depth checks](../sdk/test-split-visibility.cjs) compare the projected equator against regular polygon support lines at three resolutions from above and below. A tilted plane and a sphere provide independent samples of three possible layer orders. The test deliberately skips rays too close to the theoretical shell to infer depth from its inner and outer bounds. A resolution sweep checks that bounded work still permits the tested scenes. The [browser check](../checks/split-visibility.cjs) compares the ordered shapes after a pointer release to a fresh still at the corresponding angles in both themes. Rebuild Studio first. Both SDK and Studio recovered a pre-change revision in each SVG mode.
+
+The portable renderer keeps exact mesh vertices, indexed locally per pose. In the interactive dark volume example this cut the SVG from 1,259,706 to 1,037,564 bytes and gzip from 155,906 to 140,792 bytes. Full precision without indexing used 2,236,498 bytes. Only volume changed in the 249-card build. A two-width pointer test exercises its radius and camera independently. These results apply to the model split renderer. They do not establish visibility in arbitrary dense meshes or other projection engines.
+
+```sh
+node sdk/scripts/studio-build.cjs
+node checks/split-visibility.cjs
+node sdk/test-split-visibility.cjs
+(cd sdk && npm run test:depth)
+node gallery/publish.cjs --relations
+node gallery/check-relations.cjs
+```

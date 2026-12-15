@@ -1,6 +1,6 @@
 # Publication evidence
 
-Snapshot `c052d176b9857843f5c5a3067ed6db343145c14c894994e85fe696dedcfc2a9d`
+Snapshot `04ea45f679d5c2a81b621c83a57f919cda67f550ac7763e88272a6432015511c`
 
 Rebuild with `node gallery/review-evidence.cjs --write` after publication. Run without the flag to check the snapshot. See the [reading tasks and controls](REVIEW.md). Each fingerprint is the first 12 hexadecimal digits of SHA-256. A changed SVG requires a new review.
 
@@ -81,7 +81,7 @@ Source means the compiler matched the published source and SVG bytes. A linked m
 | [convolution](studies/constructions/convolution.dd) | 8566c668326a | 517e25629541 | matched | [test-constructions](test-constructions.cjs) | unknown | sampled | unknown | unknown |
 | [eigen](studies/relations/eigen.dd) | d85bcf85d377 | 7b865c1fa043 | matched | [test-relations](test-relations.cjs) | unknown | sampled | unknown | unknown |
 | [uniform](studies/relations/uniform.dd) | 5d97a506620f | d2cbf3fc26c2 | matched | [test-relations](test-relations.cjs) | unknown | sampled | unknown | unknown |
-| [volume](studies/relations/volume.dd) | c0c2586fa78c | aa611a1b448e | matched | [test-relations](test-relations.cjs) | unknown | sampled | unknown | unknown |
+| [volume](studies/relations/volume.dd) | c0c2586fa78c | 58dfb26002d0 | matched | [test-relations](test-relations.cjs) | unknown | sampled | unknown | unknown |
 | [product](studies/relations/product.dd) | 959cf9fb88c5 | 5c4f590480f0 | matched | [test-relations](test-relations.cjs) | unknown | sampled | unknown | unknown |
 | [M06-C](studies/atlas/M06-C.dd) | 63810d60bd03 | 5ed46486613a | matched | [test-atlas](test-atlas.cjs) | drag | sampled | unknown | unknown |
 | [M10-B](studies/atlas/M10-B.dd) | 4ec7d3d6c548 | 754f0cd845cf | matched | [test-atlas](test-atlas.cjs) | drag | sampled | unknown | unknown |

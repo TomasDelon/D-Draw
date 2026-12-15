@@ -106,6 +106,10 @@ function reproduce(source,parent,id){
   if(markers.manifest.revisionId===id)return markers;
  }
  if(result.manifest.revisionId!==id&&result.manifest.artifact.id==='model'){
+  if(/paintOrder\s*\(\s*split/.test(source.input)){
+   const facets=compile(source,parent,{generateDiagram:require('./generation.cjs').previousFacetVisibility});
+   if(facets.manifest.revisionId===id)return facets;
+  }
   const panels=compile(source,parent,{generateDiagram:require('./generation.cjs').previousPanelOffsets});
   if(panels.manifest.revisionId===id)return panels;
   const positions=compile(source,parent,{generateDiagram:require('./generation.cjs').previousPositions});

@@ -89,7 +89,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
   const paint=require('./paint.cjs')(input,require('./profiles.cjs').runtimeProfile(c.profile,c.theme).colors);
   const result=generatePart(paint.source,options);
   if(!result.svg)throw TypeError('Paint requires SVG output');
-  const svg=paint.apply(result.svg,!!(old||priorCues&&priorCues!=='panelOffsets'&&priorCues!=='positions'&&priorCues!=='markers'&&priorCues!=='stateColors'&&priorCues!=='wideStates'));
+  const svg=paint.apply(result.svg,!!(old||priorCues&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'&&priorCues!=='positions'&&priorCues!=='markers'&&priorCues!=='stateColors'&&priorCues!=='wideStates'));
   return {...result,svg,metrics:{...result.metrics,bytes:Buffer.byteLength(svg),sha256:hash(svg)}};
  }
  if(cut&&['compiled','auto'].includes(c.mode)){
@@ -111,7 +111,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
   const compact=isDrawing(input);
   if(compact){
    if(options.preset!==undefined||options.variant!==undefined)throw TypeError('Drawing expressions have no preset or variant');
-   const drawing=require('./drawing.cjs').expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues),!!(old||priorCues&&priorCues!=='panelOffsets'));
+   const drawing=require('./drawing.cjs').expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues),!!(old||priorCues&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'));
    if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
    const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(c.profile,c.theme,!legacyOutput),
     source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme,classic:!!legacyOutput}),priorBranches||legacyOutput,previousCanvas,previousView,old,priorCues);
@@ -186,6 +186,7 @@ Object.defineProperty(module.exports,'previousOrbit',{value:(input,options)=>gen
 Object.defineProperty(module.exports,'previousStage',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'stage')});
 
 Object.defineProperty(module.exports,'previousNotation',{value:function notation(input,options){return generateWith(input,options,notation,false,false,false,false,false,'notation')}});
+Object.defineProperty(module.exports,'previousFacetVisibility',{value:(input,options)=>withPoster(input,options,function facetVisibility(source,settings){return generateWith(source,settings,facetVisibility,false,false,false,false,false,'facetVisibility')})});
 Object.defineProperty(module.exports,'previousPanelOffsets',{value:(input,options)=>withPoster(input,options,function panelOffsets(source,settings){return generateWith(source,settings,panelOffsets,false,false,false,false,false,'panelOffsets')})});
 Object.defineProperty(module.exports,'previousPositions',{value:function positions(input,options){return generateWith(input,options,positions,false,false,false,false,false,'positions')}});
 Object.defineProperty(module.exports,'wideStates',{value:function wide(input,options){return generateWith(input,options,wide,false,false,false,false,false,'wideStates')}});

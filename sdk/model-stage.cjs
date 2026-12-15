@@ -1,4 +1,35 @@
 // The compiler samples each driver once. Every panel projects the same state.
+// Split paint draws triangles when at least two meshes share this view.
+// Query those same triangles. In a single-mesh view optics still paints
+// a smooth glass sphere, even if a different panel uses split paint.
+function splitVisibility(visibility){
+ return (depth,meshes,balls,project)=>visibility(depth,meshes,meshes.length>1?null:balls,project)
+}
+// Keep partition vertices exact. Local indices repeat across driver poses,
+// which preserves compression even when every vertex changes position.
+function packGeometry(value,json,compact,spatial){
+ const frames=[],rows=Array.isArray(value)?value:[value]
+ const packed=rows.map(row=>{
+  const points=[],ids=new Map()
+  frames.push(points)
+  const encode=p=>{
+   const key=p.join(',')
+   if(!ids.has(key)){ids.set(key,points.length);points.push(p)}
+   return ids.get(key)
+  }
+  return Object.fromEntries(Object.entries(row).map(([id,l])=>
+   [id,l.faces?.length&&spatial.has(id)?{...l,faces:l.faces.map(f=>f.map(encode))}:l]))
+ })
+ if(frames.every(points=>!points.length))return compact(value)
+ function expand(rows,frames){
+  for(const [k,row] of rows.entries())for(const layer of Object.values(row))
+   if(typeof layer.faces?.[0]?.[0]==='number')layer.faces=layer.faces.map(face=>face.map(i=>frames[k][i]))
+  return rows
+ }
+ const encoded='('+expand+')('+compact(packed)+','+json(frames)+')'+(Array.isArray(value)?'':'[0]')
+ const literal=json(value)
+ return encoded.length<literal.length?encoded:literal
+}
 function projectCurrent(data,state,camera,phase,depth){
  const shapes=[]
  const round=v=>+v.toFixed(2)
@@ -340,8 +371,11 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const wrap=split&&(prior.stage||require('./model-stage-depth.cjs')),visibility=split&&(prior.visibility||require('./model-visibility.cjs'))
  const queries=split&&require('./model-depth.cjs')
  const paint=planes&&require('./model-plane-paint.cjs')
- const mesh=spec.splitMesh&&require("./model-mesh-paint.cjs")
- const geometry=split?wrap(mesh?mesh(raw,visibility,queries):raw,visibility,queries,paint):raw
+ const priorMesh=design.priorFacetVisibility||design.priorPlacement||!currentDepth
+ const mesh=spec.splitMesh&&(priorMesh?require('./model-mesh-paint-v1.cjs'):require('./model-mesh-paint.cjs'))
+ const facets=mesh&&data.balls&&!priorMesh
+ const sight=facets?splitVisibility(visibility):visibility
+ const geometry=split?wrap(mesh?mesh(raw,visibility,queries):raw,sight,queries,paint):raw
  const reading=spec.layers.some(l=>l.caption&&spec.objects[l.name]?.reading)
  const tracked=!design.priorPlacement&&(Object.keys(spec.labels).length>0||reading)&&require('./model-tracked.cjs')
  const stepped=tracked&&spec.discrete&&reading
@@ -444,7 +478,8 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   }
   const source=optics?"("+optics+")("+base+")":raw
   const ordered=mesh?'('+mesh+')('+source+','+visibility+','+queries+')':source
-  const projected=split?'('+wrap+')('+ordered+','+visibility+','+queries+','+paint+')':source
+  const sightSource=facets?'('+splitVisibility+')('+visibility+')':visibility
+  const projected=split?'('+wrap+')('+ordered+','+sightSource+','+queries+','+paint+')':source
   const painted=paintField?'('+paintField+')('+projected+')':projected
   const views=inset?'('+inset+')('+painted+')':painted
   const tracker=tracked&&!pinned?String(tracked).replace('   if(data.pinned?.includes(id))continue\n',''):tracked
@@ -453,7 +488,11 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const outlined=pin?'('+pin+')('+marked+')':marked
   const shifted=screen?'('+screenLabels+')('+outlined+')':outlined
   const projector=integers?'('+integerLabels+')('+shifted+')':shifted
-  const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':meshDepth||"null"]
+  // A rounded facet can move a vertex across a partition plane. Preserve
+  // the exact mesh for both the initial orbit and subsequent driver poses.
+  const spatial=mesh&&!priorMesh&&new Set(data.views.flatMap(v=>v.flat?[]:v.names))
+  const geometryJSON=spatial?value=>packGeometry(value,json,compact,spatial):compact
+  const args=[json(data),geometryJSON(state),geometryJSON(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':meshDepth||"null"]
   if(fans.length)args[2]='((rows,links,initial)=>{for(const r of rows)for(const [id,path] of links)if(r[id])r[id].faces[0].push(...(r[path]||initial[path]).lines[0]);return rows})('+args[2]+','+json(fans)+','+compact(Object.fromEntries(fans.filter(([,id])=>!dynamic.has(id)).map(([,id])=>[id,state[id]])))+')'
   if(reuse.length)args[2]='((rows,original)=>{for(const r of rows)for(const k of '+json(reuse)+')if(r[k])r[k].lines=r[k].lines.map(l=>Number.isInteger(l)?original[k].lines[l]:l);return rows})('+args[2]+','+args[1]+')'
   const panels=data.views.filter(v=>v.flat).map(v=>v.cx)

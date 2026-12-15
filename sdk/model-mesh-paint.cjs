@@ -13,16 +13,33 @@ module.exports=function meshPaint(base,visibility,depth){
     const p=face[0],q=face[j-1],r=face[j]
     const [a,b,c]=sub(q,p),[x,y,z]=sub(r,p)
     const n=[b*z-c*y,c*x-a*z,a*y-b*x],length=Math.hypot(...n)
-    if(length)items.push({name,points:[p,q,r],normal:n.map(k=>k/length)})
+    // A collapsed pole can have a tiny nonzero area due to trig rounding.
+    // Its unstable normal can classify the pivot outside its own plane.
+    const span=Math.max(Math.hypot(a,b,c),Math.hypot(x,y,z))
+    if(length>span*span*1e-12)items.push({name,points:[p,q,r],normal:n.map(k=>k/length)})
    }
   }
   function build(items,level){
    if(!items.length)return
    if(level>180||(work+=items.length)>250000)throw RangeError('Split paint complexity exceeded. Reduce mesh resolution')
-   const pivot=items[items.length>>1],n=pivot.normal,p=pivot.points[0]
+   const pivot=items[items.length>>1]
+   let n=pivot.normal,p=pivot.points[0]
+   // A convex shell has only supporting planes. Repeated facet pivots
+   // would peel off one face per level. Bisect large groups in space.
+   const bisect=items.length>64&&level<12
+   if(bisect){
+    const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity]
+    for(const item of items)for(const q of item.points)for(let k=0;k<3;k++){
+     lo[k]=Math.min(lo[k],q[k]);hi[k]=Math.max(hi[k],q[k])
+    }
+    const widths=sub(hi,lo),axis=widths.indexOf(Math.max(...widths))
+    n=[0,0,0];n[axis]=1
+    p=lo.map((v,k)=>(v+hi[k])/2)
+   }
    const positive=[],negative=[],same=[]
    for(const item of items){
-    const ps=item.points,ds=ps.map(q=>dot(n,sub(q,p)))
+    if(!bisect&&item===pivot){same.push(item);continue}
+    const ps=item.points,ds=ps.map(q=>dot(n,sub(q,p))).map(d=>Math.abs(d)<1e-9?0:d)
     const hi=Math.max(...ds)>1e-9,lo=Math.min(...ds)<-1e-9
     if(!hi||!lo){(hi?positive:lo?negative:same).push(item);continue}
     if(++count>8192)throw RangeError('Split paint exceeds 8192 pieces')

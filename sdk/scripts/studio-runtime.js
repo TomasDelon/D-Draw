@@ -37,14 +37,14 @@ const dd=(()=>{
   const paint=__load('sdk/paint.cjs')(input,design.colors);
   if(paint){
    const result=render(paint.source,format,theme,authored?undefined:phase,legacyOutput,priorBranches,previousCanvas,previousView,old,priorCues,priorAxis);
-   return {...result,svg:paint.apply(result.svg,!!(old||priorCues&&priorCues!=='panelOffsets'&&priorCues!=='positions'&&priorCues!=='markers'&&priorCues!=='stateColors'&&priorCues!=='wideStates'))};
+   return {...result,svg:paint.apply(result.svg,!!(old||priorCues&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'&&priorCues!=='positions'&&priorCues!=='markers'&&priorCues!=='stateColors'&&priorCues!=='wideStates'))};
   }
   if(family.compactCut(input)){
    const {cut,observations}=sectionAt(input,phase);
    const result=cutSVG(cut,{format,theme,profile:design});
    return {...(__load('sdk/navigation.cjs').attach(result,format,design.interaction.zoom,false,legacyOutput||priorBranches,previousCanvas,old)),observations};
   }
-  const drawing=expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues),!!(old||priorCues&&priorCues!=='panelOffsets'));
+  const drawing=expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues),!!(old||priorCues&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'));
   if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
   const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design,
    source=>render(source,'static-svg',theme,0,legacyOutput),legacyOutput||priorBranches,previousCanvas,previousView,old,priorCues);
@@ -150,6 +150,7 @@ const dd=(()=>{
      !await matches(result.svg)&&
      !(format==='animated-svg'&&await matches(preferred(input,format,theme,result.svg)))&&
      !await formerPresentation()&&
+     !(result.id==='model'&&await formerPresentation('facetVisibility'))&&
      !(result.id==='model'&&await formerPresentation('panelOffsets'))&&
      !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'positions').svg))&&
      !(typeof input==='string'&&/(?:graph)\s*\(/.test(input)&&(await formerPresentation('wideStates')||await formerPresentation('stateColors')))&&
