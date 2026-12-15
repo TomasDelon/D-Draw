@@ -38,7 +38,10 @@ function select(titles){
  })
 }
 write('Inventory.html',rows,'Test inventory')
-write('D-Draw.html',select(Object.keys(require('./selection.json'))),'Study drafts')
+const approved=select(Object.keys(require('./selection.json')))
+write('Approved.html',approved,'Approved studies')
+const drafts=require('./collection.cjs')().map(({svg,...rest})=>({...rest,svg:pack(svg),format:'interactive-svg',language:'JavaScript'}))
+write('D-Draw.html',[...approved,...drafts],'Scientific atlas')
 write('Emission.html',select(['Photon emission']),'Study draft')
 fs.writeFileSync(out+'Spring.svg',require('./displacement.cjs')[0].svg)
 fs.writeFileSync(out+'Release.svg',require('./release.cjs')[0].svg)
