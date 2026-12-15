@@ -1,16 +1,21 @@
 model()
-n=steps(1,0,2)
+n=steps(1,0,1)
 A=dot(0,1)
-B=dot(1.6,1)
-C=dot(0,-.75)
-D=dot(1.6,-.75)
-P=waypoint(n,0,-1.22,1.6,-1.22,0,-1.22)
-H=waypoint(n,0,1,1.6,1,0,1)
-swatch(tint,teal,1.8,.18,solid)
+B=dot(1.8,1)
+C=dot(0,-1)
+D=dot(1.8,-1)
+P=dot(1.8*n,-1.5)
+H=dot(1.8*n,1)
+G=dot(1.8*n,-1)
 U=shiftBy(A,.34,0)
 V=shiftBy(C,.38,0)
+T=shiftBy(A,0,.49)
+L=shiftBy(D,0,.53)
+swatch(tint,teal,0.1,.28,solid)
 show(circle(A,.34).ink,circle(B,.34).ink,circle(C,.38).ink,circle(D,.38).ink,
  tag(A,a,0,0).ink,tag(B,b,0,0).ink,tag(C,a,0,0).ink,tag(D,ab,0,0).ink,
- push(U,.92,0).ink,push(V,.84,0).ink,circle(A,.43).tint,circle(H,.43).tint,tag(A,x,.8,.18).ink,tag(C,x,.8,.18).ink,
- tag(P,S,0,-.23).focus,P.focus)
+ arcArrow(T,.2,-2.62,-4.18).ink,arcArrow(L,.2,-2.62,-4.18).ink,
+ push(U,1.12,0).ink,push(V,1.04,0).ink,disk(A,.335).tint,disk(H,.335*n).tint,disk(G,.375).tint,
+ tag(A,x,.9,.16).ink,tag(C,x,.9,.16).ink,tag(T,x,.36,.1).ink,tag(L,x,.36,.1).ink,
+ P.focus)
 handle(P)

@@ -11,6 +11,9 @@ for(const code of ['M','F','I','C']){
  const group=entries.filter(row=>row.folder==='atlas'&&row.id.startsWith(code))
  for(let i=0;i<group.length;i+=4)batches[code+(i?i/4+1:'')]=group.slice(i,i+4)
 }
+batches.pilot=['F06-A','M02-B','C01-A','C02-C'].map(id=>entries.find(r=>r.id===id))
+batches.trace=['C05-A','C05-B','C05-C','C06-B'].map(id=>entries.find(r=>r.id===id))
+batches.discrete=['C01-B','C02-B','I10-A','I08-C'].map(id=>entries.find(r=>r.id===id))
 const review=process.argv[2]?.slice(2)
 if(review&&!Object.hasOwn(batches,review))throw Error('Unknown batch '+review)
 const rows=review?batches[review].map(({id,title,folder})=>compile({

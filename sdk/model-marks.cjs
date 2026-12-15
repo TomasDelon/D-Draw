@@ -1,9 +1,9 @@
 // Planar drafting primitives. Endpoints live in model coordinates, including
 // the head lengths, so a change of view cannot move a force off its anchor.
 module.exports=function marks(op,a,{get,number}){
- const arity={interval:3,directed:3,coil:4,support:3,block:3,shiftBy:3,span:2,push:3,screenTag:4,tag:4,arcFrom:4,polarAt:3}
+ const arity={disk:2,trimEnds:3,interval:3,directed:3,coil:4,support:3,block:3,shiftBy:3,span:2,push:3,integerTag:4,screenTag:4,tag:4,arcArrow:4,arcFrom:4,polarAt:3}
  if(!Object.hasOwn(arity,op))return
- if(a.length!==arity[op]&&!(op==='interval'&&a.length===4&&['fr','us'].includes(a[3]))&&!(op==='tag'&&a.length===5)&&!(op==='block'&&a.length===4))throw TypeError(op+' expects '+arity[op]+' arguments')
+ if(a.length!==arity[op]&&!(op==='interval'&&a.length===4&&['fr','us'].includes(a[3]))&&!(['tag','integerTag'].includes(op)&&a.length===5)&&!(op==='block'&&a.length===4))throw TypeError(op+' expects '+arity[op]+' arguments')
  function point(name){
   const obj=get(name)
   if(obj.points?.length!==1||op!=='screenTag'&&obj.points[0][2]!==0)throw TypeError('Expected a planar point for '+op)
@@ -12,11 +12,28 @@ module.exports=function marks(op,a,{get,number}){
  const A=point(a[0]),at=(dx,dy)=>[A[0]+dx,A[1]+dy,0]
  const shape=lines=>({flat:true,lines})
  const polar=(r,u)=>at(r*Math.cos(u),r*Math.sin(u))
+ if(op==='disk'){
+  const r=number(a[1])
+  if(r<0)throw RangeError('Choose a nonnegative disk radius')
+  return r?{flat:true,faces:[Array.from({length:96},(_,i)=>polar(r,2*Math.PI*i/96))]}:shape([])
+ }
  if(op==='polarAt')return {flat:true,dots:true,points:[polar(number(a[1]),number(a[2]))]}
- if(op==='arcFrom'){
+ if(op==='arcFrom'||op==='arcArrow'){
   const r=number(a[1]),start=number(a[2]),sweep=number(a[3])
   if(!(r>0)||Math.abs(sweep)>2*Math.PI+1e-10)throw RangeError('Choose a positive radius and at most one turn')
-  return shape([Array.from({length:65},(_,i)=>polar(r,start+sweep*i/64))])
+  const arc=Array.from({length:65},(_,i)=>polar(r,start+sweep*i/64))
+  if(op==='arcFrom')return shape([arc])
+  const t=start+sweep,len=Math.min(.14,.55*r,.25*r*Math.abs(sweep))
+  if(!len)return shape([])
+  const tangent=[-Math.sin(t)*Math.sign(sweep),Math.cos(t)*Math.sign(sweep)]
+  const tip=arc[64]
+  const wing=sign=>tip.map((v,i)=>i===2?0:v+len*(-tangent[i]+sign*.42*(i?-1:1)*tangent[1-i]))
+  return shape([arc,[wing(-1),tip,wing(1)]])
+ }
+ if(op==='integerTag'){
+  const n=number(a[1])
+  if(!Number.isInteger(n)||Math.abs(n)>9999)throw RangeError('Choose an integer within ±9999')
+  return {...shape([]),caption:{point:at(number(a[2]),number(a[3])),text:String(n),integer:true,hidden:a.length===5&&!number(a[4])},pinned:String(n)}
  }
  if(op==='tag'||op==='screenTag'){
   if(!/^-?[0-9]{1,4}$/.test(a[1])&&!/^[A-Za-z](?:_[A-Za-z0-9])?\^[0-9]$/.test(a[1])&&!/^(?:[A-Za-z](?:\([A-Za-z]\))?[+-](?:delta|epsilon|[A-Za-z])|(?:[A-Za-z]\([A-Za-z](?:[+-][A-Za-z])?\)){1,2})$/.test(a[1])&&!/^(?:[A-Za-z]?vec_[A-Za-z]|[A-Za-z][A-Za-z0-9]{0,9})(?:_[A-Za-z0-9]{1,3})?$/.test(a[1]))throw TypeError('Use a short symbol')
@@ -42,6 +59,11 @@ module.exports=function marks(op,a,{get,number}){
  const B=op==='push'?at(number(a[1]),number(a[2])):point(a[1])
  const dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)
  const local=(u,v)=>at((dx*u-dy*v)/d,(dy*u+dx*v)/d)
+ if(op==="trimEnds"){
+  const r=number(a[2])
+  if(r<0)throw RangeError("Choose a nonnegative endpoint radius")
+  return shape(d<=2*r?[]:[[local(r,0),local(d-r,0)]])
+ }
  if(op==='interval'){
   const h=number(a[2])
   if(!(h>0))throw RangeError('Choose a positive bracket height')

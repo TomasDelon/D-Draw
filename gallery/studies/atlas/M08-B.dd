@@ -1,6 +1,6 @@
 model()
 n=steps(1,0,1)
-P=waypoint(n,0,.35,1,.35)
+P=dot(n,.35)
 A=dot(0,0)
 B=dot(1,0)
 C=dot(2,0)

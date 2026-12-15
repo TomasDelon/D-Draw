@@ -122,3 +122,43 @@ handle(P)
 ## Labels that follow the camera
 
 Use `N=screenTag(P,n,18,-16)` and include `N` in `show(...)` to keep a short MathJax symbol 18 SVG units right and 16 above the projected point P. This works for spatial and planar points. Positive offsets go right and down. Both offsets must stay within ±100. The offset stays fixed during orbit, so check the label against other objects at several camera angles. Use `tag(P,n,dx,dy)` for offsets in planar model coordinates.
+
+## Derived values and finite states
+
+Use lowercase names for numeric bindings and uppercase names for geometry. Put the driver first. Derive values before drawing. Only the compiled geometric states enter interactive SVG.
+
+```
+model()
+n=steps(2,0,4)
+data=list(2,4,1,3)
+s=calc(0)
+idx=calc(0)
+advance(n,set(s,s+item(data,idx)),set(idx,idx+1))
+P=dot(n,s)
+O=dot(0,0)
+show(segment(O,P).construction,P.focus,integerTag(P,s,0,.4).ink)
+handle(P)
+```
+
+All updates in a round read the previous state. Use swap(data,i,j) for an exchange. Lists hold 1 to 128 numbers. Indices start at zero. Use size(data), total(data), floor, ceil, least(a,b), greatest(a,b), equal(a,b), less(a,b) and lazy choose(condition,yes,no) inside calc or updates. Up to 256 rounds, 16 simultaneous updates and 48 bindings. Use integerTag for changing integers within ±9999 with steps. A tag names a fixed symbol.
+
+```
+model()
+u=parameter(2,1,4)
+a=root(x^2-u,0,3)
+P=dot(a,u)
+F=plot(x^2,0,2.1)
+show(F.ink,P.focus,tag(P,P,.15,.1).ink)
+handle(P)
+```
+
+Use a continuous function with one sign change. Bisection checks the bracket and residual, but cannot prove uniqueness. Use fan(O,U) to close a single sampled planar path U to a point O. The polygon follows the sampled vertices.
+
+For independent discrete inputs, start with steps or choice and follow it with up to two choice(start,lo,hi) declarations. Use handle(P,n) and handle(Q,k) for distinct visible points. Keep the product of the axis sizes within 512. Playback sweeps the first axis with others at their starting values. Left and right change the first, up and down the second, Shift and arrows the third. Home restores the start.
+
+
+## Local marks and boundaries
+
+Use `fan(O,U)` to close one planar path U to a point O. Draw U again for an outline that follows the exact same samples. Keep the path ordered and avoid self-intersections. Use `disk(O,r)` for a filled circular region and `trimEnds(A,B,r)` to stop a segment at two equal circular boundaries. The trimmed segment disappears when the disks touch or overlap.
+
+Use `arcArrow(O,r,start,sweep)` for a directed turn in radians. A negative sweep runs clockwise. A zero sweep has no head. Use `integerTag(P,value,dx,dy,visible)` to omit a changing integer when the underlying index is undefined. The final argument is optional and zero hides the mark. Use short symbols beside the geometry. Keep derived thresholds locked and let the reader choose the tolerance.

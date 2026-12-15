@@ -7,7 +7,7 @@ const {read}=require('./language.cjs')
 async function run(){
  const browser=await chromium.launch()
  try{
-  for(const width of [1120,375]){
+  for(const width of process.env.ATLAS_WIDTH?[Number(process.env.ATLAS_WIDTH)]:[1120,375]){
    const page=await browser.newPage({offline:true,viewport:{width,height:820}})
    page.setDefaultTimeout(4500)
    const errors=[]

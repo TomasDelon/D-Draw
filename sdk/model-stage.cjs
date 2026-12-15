@@ -204,6 +204,20 @@ function screenLabels(project){
   return shapes
  }
 }
+// Keep the original screenLabels source stable for portable revisions.
+function integerLabels(project){
+ return (data,state,...args)=>{
+  const shapes=project(data,state,...args)
+  for(const {tag,attrs} of shapes){
+   const caption=state[attrs['data-object']]?.caption
+   if(tag==='use'&&caption?.integer){
+    attrs.href='#dd-mark-Number-'+caption.text
+    if(caption.hidden)attrs.opacity=0
+   }
+  }
+  return shapes
+ }
+}
 function arrange(project,layout){
  const offsets={}
  return (data,...args)=>layout(project(data,...args),data.width,offsets)
@@ -263,18 +277,34 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   states.push(sample)
  }
  prepared.states=states
+ if(spec.grid&&live&&!prepared.combinations){
+  prepared.combinations=Array.from({length:spec.grid.size},(_,i)=>{
+   const row=capture(prepared.combination(i))
+   for(const l of Object.values(row))weight+=l.faces.reduce((n,f)=>n+f.length,0)+l.dots.length+l.lines.reduce((a,b)=>a+b.length,0)
+   if(weight>350000)throw RangeError('Control sampling exceeds 350000 vertices')
+   return row
+  })
+ }
  const initialState=prepared.data?null:capture(spec)
  if(driver&&spec.layers.some(l=>spec.objects[l.name]?.reading))
   require('./model-plots.cjs').fit(spec,prepared,state,initialState,dynamic)
  const stack=spec.panels.length>1&&spec.objects[spec.panels[0][0]]?.beam&&require("./model-beam.cjs").stack(spec,prepared,state,initialState)
- const data=prepared.data??=prepare(spec,[initialState,...states],design)
+ const data=prepared.data??=prepare(spec,[initialState,...states,...prepared.combinations||[]],design)
  for(const [i,view] of data.views.entries())for(const name of view.names)if(spec.objects[name]?.pinned){
   data.offsets??={}
   data.offsets[i+"-"+name]=[0,0]
  }
  if(pinned&&!data.pinned){
   data.pinned=spec.layers.map(l=>l.name).filter(name=>spec.objects[name].pinned)
-  for(const name of data.pinned)data.defs+=require('./model-mark-type.cjs')(spec.objects[name].pinned,name)
+  const glyphs=new Set()
+  for(const name of data.pinned){
+   if(spec.objects[name].caption?.integer){
+    if(!spec.discrete)throw TypeError('Use integerTag with steps')
+    for(const row of [initialState,...states,...prepared.combinations||[]])glyphs.add(row[name].caption.text)
+   }else data.defs+=require('./model-mark-type.cjs')(spec.objects[name].pinned,name)
+  }
+  if(glyphs.size>256)throw RangeError('Too many distinct integer labels')
+  for(const text of glyphs)data.defs+=require('./model-mark-type.cjs')(text,'Number-'+text)
   for(const v of data.views)for(const name of v.names){
    const grip=spec.objects[name].grip
    if(grip&&grip.center===spec.handle)data.grip=Math.max(15,grip.radius*v.scale)
@@ -320,8 +350,10 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const marked=markers?markers(arranged):arranged
  const pin=pinned&&require('./model-mark-project.cjs')
  const screen=pinned&&spec.layers.some(l=>l.caption?.screenOffset)
+ const integers=pinned&&spec.layers.some(l=>l.caption?.integer)
  const outlined=pin?pin(marked):marked
- const project=screen?screenLabels(outlined):outlined
+ const shifted=screen?screenLabels(outlined):outlined
+ const project=integers?integerLabels(shifted):shifted
  const meshDepth=optics||Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth-v2.cjs')):null
  const sphereDepth=!previous&&!frontier&&data.balls?require('./model-sphere-depth.cjs'):null
  const depth=sphereDepth?sphereDepth(meshDepth,data.balls):meshDepth
@@ -359,6 +391,11 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
    }):spec.cycle?keys:keys.concat(keys.slice(0,-1).reverse())
    body=markup(frames[0],frames,seconds)
   }
+ }else if(live&&spec.grid){
+  const add=shapes=>require('./model-independent.cjs').targets(shapes,spec.grid.names)
+  const rows=prepared.combinations.map(row=>add(project(data,row,angle(0),1,depth)))
+  body=markup(add(shapes))
+  script=require('./model-grid-controls.cjs').script(spec.grid,rows,markup)
  }else if(live&&dual){
   body=markup(dual.targets(shapes,spec.controls.names))
   script=dual.script(spec.controls,data,base,markup,currentDepth&&!priorDepth)
@@ -372,6 +409,16 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const changes=states.map(row=>Object.fromEntries(Object.entries(row).filter(([k,v])=>dynamic.has(k))))
   // Network values may change while the projected symbols remain fixed.
   // Reference unchanged strokes in the initial layer, before serializing frames.
+  // The closing fan and its visible arc share their sampled vertices.
+  const fans=[]
+  for(const [name,value] of Object.entries(spec.objects)){
+   if(!value.fanPath||!state[value.fanPath]||!dynamic.has(name)||!state[name])continue
+   fans.push([name,value.fanPath])
+   for(const row of changes){
+    const l=row[name]
+    if(l)row[name]={...l,faces:[[l.faces[0][0]]]}
+   }
+  }
   const reuse=[]
   for(const [name,value] of Object.entries(spec.objects)){
    if(!value.sites||!dynamic.has(name)||!state[name])continue
@@ -395,8 +442,10 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const arranged=stepped?'('+stepLayout+')('+tracker+','+views+')':tracked?'('+tracker+')('+views+')':layout?'('+arrange+')('+views+','+layout+')':views
   const marked=markers?'('+markers+')('+arranged+')':arranged
   const outlined=pin?'('+pin+')('+marked+')':marked
-  const projector=screen?'('+screenLabels+')('+outlined+')':outlined
+  const shifted=screen?'('+screenLabels+')('+outlined+')':outlined
+  const projector=integers?'('+integerLabels+')('+shifted+')':shifted
   const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]
+  if(fans.length)args[2]='((rows,links,initial)=>{for(const r of rows)for(const [id,path] of links)if(r[id])r[id].faces[0].push(...(r[path]||initial[path]).lines[0]);return rows})('+args[2]+','+json(fans)+','+compact(Object.fromEntries(fans.filter(([,id])=>!dynamic.has(id)).map(([,id])=>[id,state[id]])))+')'
   if(reuse.length)args[2]='((rows,original)=>{for(const r of rows)for(const k of '+json(reuse)+')if(r[k])r[k].lines=r[k].lines.map(l=>Number.isInteger(l)?original[k].lines[l]:l);return rows})('+args[2]+','+args[1]+')'
   const panels=data.views.filter(v=>v.flat).map(v=>v.cx)
   const guard=currentDepth&&!priorDepth&&data.handle&&panels.length?'('+restrictEdits+')('+json(panels)+','+data.width/data.views.length+');':''

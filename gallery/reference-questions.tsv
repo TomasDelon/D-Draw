@@ -1,0 +1,57 @@
+unit-circle-projections	Do the two projections keep their signs across the axes?
+triangle-altitude	Does the altitude meet the extended base when the apex moves outside?
+varignon-s-parallelogram	Are opposite midpoint edges parallel after a vertex moves?
+angle-in-a-semicircle	Does the inscribed angle stay right away from the endpoints?
+bisecting-a-chord	Does the normal through the center bisect a nonzero chord?
+area-preserving-shear	Does a shear preserve the base and perpendicular height?
+incircle-contacts	Do all three contact radii meet their sides at right angles?
+constant-area	Does the area stay fixed as the aspect ratio changes?
+pythagorean-squares	Are all three squares external and attached to their own sides?
+from-a-chord-to-tangency	Do the two intersections coalesce into one tangent point?
+orthogonal-decomposition	Do the two perpendicular components add to the original vector?
+rank-one-map	Does the entire image lie on one line after collapse?
+roots-of-unity	Are consecutive arguments equally spaced without a duplicate endpoint?
+mo-bius-band	Does a full trip reverse the transverse direction at the seam?
+saddle	Are the curvatures along the two principal sections of opposite sign?
+catenoid	Does the horizontal waist have the smallest radius?
+circular-helix	Does one full turn advance by one pitch?
+viviani-s-curve	Does the curve stay on both defining surfaces at the crossing?
+trefoil-knot	Can each overpass be distinguished from its underpass after rotation?
+torus-and-fundamental-cycles	Can the meridian and longitude be followed separately?
+klein-bottle	Is the self-intersection readable without implying a boundary?
+great-circle-geodesic	Does the geodesic lie in a plane through the center?
+oblique-sphere-section	Is the circle centered at the perpendicular foot on the cutting plane?
+cube-diagonal	Does the diagonal join opposite vertices through the interior?
+spatial-projection	Does the residual meet the projection plane normally?
+tilted-cutting-plane	Do the plane and section move together as the tilt changes?
+two-circles-in-a-torus	Do both circles share a center before the tangent height?
+horizontal-section-of-a-helicoid	Does the horizontal line rotate with the cutting height?
+rolling-contact	Is the contact velocity zero under rolling without slip?
+pendulum-and-phase-portrait	Do the turning points correspond to zero angular velocity?
+damped-pendulum	Does the phase portrait move inward as energy is dissipated?
+velocity-and-acceleration-in-circular-motion	Is acceleration radial while velocity remains tangent?
+reflection-at-a-mirror	Are both angles measured from the normal at the same incidence point?
+critical-angle	Does the transmitted ray become tangent at critical incidence?
+refraction-into-the-denser-medium	Does the ray bend toward the normal when entering the denser medium?
+moving-load	Do the support reactions sum to the applied load at both ends?
+voltage-divider	Does the output equal the drop across the selected resistor?
+meshing-gears	Are the pitch velocities equal and rotations opposite?
+slider-crank	Does the piston remain on its rail through both dead centers?
+even-parity	Does a second one restore even parity?
+binary-suffix	Does the accepting state match the suffix including short inputs?
+skeletal-and-explicit-views	Are atom and bond identities preserved across views?
+fused-rings	Is the common edge counted once in the fused pair?
+stereochemistry	Is the distinction between forward and rear bonds visible?
+tangent-to-a-parabola	Does the tangent pass through its contact with the correct slope?
+secant-limit	Does the limiting slope persist when the sample points coincide?
+signed-area-between-crossing-curves	Does the area change sign at each crossing?
+frenet-frame-on-a-helix	Is the frame orthogonal and right handed along the helix?
+which-way-is-steepest-on-a-saddle-	Does the gradient point toward increasing height away from the saddle?
+spring	Do both displacement guides start at the block centers, with forces at their own origins?
+pendulum	Does the weight stay vertical while the tension follows the string?
+incline	Are the normal and tangential force components perpendicular?
+rolling	Does the material point velocity vanish at contact?
+eigen	Does the image stay collinear with an eigenvector even for a negative eigenvalue?
+uniform	Does the same tolerance work when both inputs move independently?
+volume	Does each cross section correspond to the same height in both views?
+product	Does the product fill meet the curve while the convolution marker moves?

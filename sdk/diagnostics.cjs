@@ -163,6 +163,13 @@ function diagnoseDrawing(source) {
         if (item) result.span={start:item.start,end:item.start+item.text.length};
       }
     }
+    if(statement&&/^Model statement /.test(detail)){
+      const call=/^\w+\s*=\s*((?:calc|list|root)\(.*\))$/.exec(statement.text)
+      if(call){
+        result.span=tokenSpan(call[1],statement)
+        result.code=/bracket|residual/.test(detail)?'ROOT_BRACKET':/index/.test(detail)?'LIST_INDEX':'MODEL_VALUE'
+      }
+    }
     return result;
   }
 }

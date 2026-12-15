@@ -1,13 +1,19 @@
 'use strict'
 const {expr}=require('./lab-api.cjs')('light')
 module.exports=function(op,a,{get,number}){
- const known=['waypoint','phasePath','statePoint','trajectory','position','velocity','acceleration','rolling','spring','displacement','coupled']
+ const known=['fan','waypoint','phasePath','statePoint','trajectory','position','velocity','acceleration','rolling','spring','displacement','coupled']
  if(!known.includes(op))return
  const count=n=>{if(a.length!==n)throw TypeError(op+' expects '+n+' arguments')}
  const val=x=>{const n=number(x);if(!Number.isFinite(n))throw RangeError('Expected finite number');return n}
  const finite=x=>{if(!Number.isFinite(x))throw RangeError('Non-finite kinematics result');return x}
  const dot=p=>({points:[[...p,0]],dots:true,flat:true})
  // A finite, authored sequence of planar positions, with zero-based indexing.
+ if(op==='fan'){
+  count(2)
+  const [center,path]=a.map(get)
+  if(center.points?.length!==1||!center.flat||!path.flat||path.lines?.length!==1||path.lines[0].length<2)throw TypeError('Use fan(center,planarPath)')
+  return {flat:true,fanPath:path.kinematics?a[1]:undefined,faces:[[center.points[0],...path.lines[0]]]}
+ }
  if(op==='waypoint'){
   const index=val(a[0]),n=(a.length-1)/2
   if(!Number.isInteger(n)||n<1||n>257||!Number.isInteger(index)||index<0||index>=n)throw RangeError('Choose an integer index in 1 to 257 coordinate pairs, starting at zero')

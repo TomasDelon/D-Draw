@@ -8,17 +8,24 @@ const named=/^[A-Z]\w*$/
 function parse(source,sampled=false,memo){
  const rows=source.split(/[;\n]/).slice(1).map(s=>s.trim()).filter(Boolean)
  const body=[],panels=[],styles={},paint={},labels={},stages=[]
- const handles=Object.create(null)
+ const handles=Object.create(null),extra=[]
  let other,driver,handle,camera,light,smooth=false
  const options={},traces=[]
  for(const row of rows){
-  const m=/^([a-z]\w*)\s*=\s*(parameter|time|steps)\((.*)\)$/.exec(row)
+  const axis=/^([a-z]\w*)\s*=\s*choice\((.*)\)$/.exec(row)
+  if(axis&&driver){
+   const [start,lo,hi,...rest]=args(axis[2]).map(numeric),name=axis[1]
+   if(!options.discrete||body.length||extra.length>=2||rest.length||[driver.name,'x','y','z','e','pi',...extra.map(d=>d.name)].includes(name)||![start,lo,hi].every(Number.isSafeInteger)||!(lo<hi&&start>=lo&&start<=hi))throw TypeError('Use distinct integer choice(start,lo,hi) after steps')
+   extra.push({name,start,lo,hi})
+   continue
+  }
+  const m=/^([a-z]\w*)\s*=\s*(parameter|time|steps|choice)\((.*)\)$/.exec(row)
   if(m){
    if(other||driver&&(m[2]!=='parameter'||driver.clock||options.discrete||m[1]===driver.name)||body.length||['x','y','z','e','pi'].includes(m[1]))throw TypeError('Use one leading driver or two distinct planar parameters')
    const values=args(m[3]).map(numeric),clock=m[2]==='time'
    const [start,lo,hi,seconds=6]=clock?[values[0],...values]:values
    if(values.length<3||values.length>(clock?3:4)||!(lo<hi&&start>=lo&&start<=hi&&seconds>=.1&&seconds<=120))throw RangeError('Check driver bounds and duration')
-   if(m[2]==='steps'){
+   if(m[2]==='steps'||m[2]==='choice'){
     if(![start,lo,hi].every(Number.isSafeInteger)||hi-lo>256)throw RangeError('Choose integer driver values spanning at most 256 steps')
     options.discrete=true
    }
@@ -73,8 +80,8 @@ function parse(source,sampled=false,memo){
    if(!driver||rest.length)throw TypeError('Trace one point with a driver')
    traces.push(name)
   }else if(op==='handle'){
-   if(other){
-    if(rest.length!==1||![driver.name,other.name].includes(rest[0])||handles[rest[0]])throw TypeError('Use one handle(point,control) per control')
+   if(other||extra.length){
+    if(rest.length!==1||![driver.name,other?.name,...extra.map(d=>d.name)].includes(rest[0])||handles[rest[0]])throw TypeError('Use one handle(point,control) per control')
     handles[rest[0]]=name
     continue
    }
@@ -107,6 +114,13 @@ function parse(source,sampled=false,memo){
   if(panels.length!==1||handle||camera||stages.length||traces.length||options.insets||Object.keys(labels).length||options.layout)throw TypeError('Use two handles in one planar view without labels or stages')
   options.controls=require('./model-independent.cjs').plan(body,[driver,other],handles,selected)
  }
+ if(extra.length){
+  const axes=[driver,...extra].map(d=>({...d,count:d.hi-d.lo+1}))
+  const names=axes.map(d=>handles[d.name])
+  const size=axes.reduce((n,d)=>n*d.count,1)
+  if(size>512||panels.length!==1||traces.length||new Set(names).size!==names.length||names.some(n=>!selected.includes(n)))throw TypeError('Use one distinct shown handle per axis in one view with at most 512 combinations')
+  options.grid={axes,names,size}
+ }
  const template='model();'+body.join(';')+';show('+selected.join(',')+')'
  const spec={...options,kind:'model',scene:true,...(sampled?{sampled}:{}),traces,smooth,template,panels,driver,handle,camera,light,paint,labels,stages}
  for(const row of spec.equations||[])for(const {object} of row){
@@ -117,16 +131,26 @@ function parse(source,sampled=false,memo){
   const link=initial.objects[name]
   if(link.terminals&&["control","execution"].includes(link.portType))paint[name]={color:"purple",...paint[name],fill:"dash"}
  }
+ if(options.grid&&(initial.layers.some(l=>!l.flat)||options.grid.names.some(n=>initial.objects[n].points?.length!==1)))throw TypeError('Choose planar points for discrete handles')
  if(handle&&initial.layers.find(l=>l.name===handle)?.dots.length!==1)throw TypeError('Handle requires one visible point')
  return {spec:{...spec,...initial,kind:'model'},seconds:driver?.seconds||6}
 }
-function evaluate({driver,template,sampled,controls},value,memo,phase){
+// A tag's second argument is a literal symbol even if a driver shares its name.
+function bind(template,name,value){
+ return template.replace(/[A-Za-z_]\w*/g,(id,i)=>id===name&&template[i+id.length]!=='('&&!/\b(?:tag|screenTag)\([^,;]+,\s*$/.test(template.slice(0,i))?'('+value+')':id)
+}
+function evaluate({driver,template,sampled,controls,grid},value,memo,phase,indices){
+ if(grid)for(const [i,d] of grid.axes.entries())if(i)template=bind(template,d.name,indices?indices[i]:d.start)
  if(controls){
   const d=controls.drivers[1]
   const x=phase===undefined?d.start:d.lo+phase*(d.hi-d.lo)
-  template=template.replace(/[A-Za-z_]\w*/g,id=>id===d.name?'('+x.toFixed(12)+')':id)
+  template=bind(template,d.name,x.toFixed(12))
  }
- const source=driver?template.replace(/[A-Za-z_]\w*/g,id=>id===driver.name?'('+value.toFixed(12)+')':id):template
+ const source=driver?bind(template,driver.name,value.toFixed(12)):template
+ if(/;[a-z]\w*\s*=\s*(calc|list|root)\(/.test(source)){
+  const result=require('./model-values.cjs')(source)
+  return {...require('./model.cjs').parse(result.source,memo,sampled).spec,values:result.values}
+ }
  return require('./model.cjs').parse(source,memo,sampled).spec
 }
 function renderer(spec,design,legacy){
@@ -138,6 +162,10 @@ function renderer(spec,design,legacy){
  let boxChanges=false
  for(const row of spec.template.split(';')){
   const tokens=row.match(/[A-Za-z_]\w*/g)||[]
+  if(spec.grid)for(const d of spec.grid.axes)memo.dynamic.add(d.name)
+  if(tokens[0]==='advance'){
+   for(const m of row.matchAll(/(?:set|swap)\(\s*(\w+)/g))memo.dynamic.add(m[1])
+  }
   if(boxChanges||tokens.some(id=>memo.dynamic.has(id))){
    if(tokens[0]==='box')boxChanges=true
    memo.dynamic.add(tokens[0])
@@ -160,10 +188,14 @@ function renderer(spec,design,legacy){
   return result
  }
  const prepared={}
+ if(spec.grid)prepared.combination=index=>{
+  const values=spec.grid.axes.map(d=>{const v=d.lo+index%d.count;index=Math.floor(index/d.count);return v})
+  return evaluate(spec,values[0],memo,undefined,values)
+ }
  const seconds=driver?.seconds||6
  function render(format,phase){
   const state=phase===undefined?spec:frame(phase)
-  const observations={objects:state.objects}
+  const observations={objects:state.objects,...state.values&&{values:state.values}}
   const svg=require('./model-stage.cjs')(spec,design,format,phase,state,frame,prepared,memo.dynamic,legacy,observations)
   return {svg,observations,title:'Mathematical model',id:'model'}
  }

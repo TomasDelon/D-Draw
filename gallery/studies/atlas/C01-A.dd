@@ -1,18 +1,37 @@
 model()
-n=steps(1,0,2)
+n=steps(1,0,3)
+key=choice(9,0,14)
+data=list(1,3,5,7,9,11,13)
+lo=calc(0)
+hi=calc(size(data)-1)
+advance(n,set(lo,choose(less(hi,lo),lo,choose(less(item(data,floor((lo+hi)/2)),key),floor((lo+hi)/2)+1,lo))),set(hi,choose(less(hi,lo),hi,choose(less(key,item(data,floor((lo+hi)/2))),floor((lo+hi)/2)-1,hi))))
+mid=calc(floor((lo+hi)/2))
+gap=calc(less(hi,lo))
+v0=calc(item(data,0))
 A=dot(0,0)
+v1=calc(item(data,1))
 B=dot(1,0)
+v2=calc(item(data,2))
 C=dot(2,0)
+v3=calc(item(data,3))
 D=dot(3,0)
+v4=calc(item(data,4))
 E=dot(4,0)
+v5=calc(item(data,5))
 F=dot(5,0)
+v6=calc(item(data,6))
 G=dot(6,0)
-P=waypoint(n,3,0.52,5,0.52,4,0.52)
-L=waypoint(n,0,-0.45,4,-0.45,4,-0.45)
-R=waypoint(n,6,-0.45,6,-0.45,4,-0.45)
-swatch(tint,teal,1.8,.18,solid)
-show(segment(L,R).tint,L.tint,R.tint,push(P,0,-.25).focus,
- tag(P,9,0,.32).focus,tag(L,l,0,-.3).tint,tag(R,r,.18,-.3).tint,tag(A,1,0,0).ink,
- tag(B,3,0,0).ink,tag(C,5,0,0).ink,tag(D,7,0,0).ink,tag(E,9,0,0).ink,
- tag(F,11,0,0).ink,tag(G,13,0,0).ink,P.focus)
-handle(P)
+K=dot((key-1)/2,1.42)
+P=dot(mid+.5*gap,.49+n*.16)
+L=dot(lo-.33,-.48)
+R=dot(hi+.33,-.48)
+I=dot((lo+hi)/2,0)
+swatch(tint,teal,1.6,.16,solid)
+show(block(I,hi-lo+.86+.14*gap,.65).tint,
+ integerTag(A,v0,0,0).ink,integerTag(B,v1,0,0).ink,integerTag(C,v2,0,0).ink,integerTag(D,v3,0,0).ink,
+ integerTag(E,v4,0,0).ink,integerTag(F,v5,0,0).ink,integerTag(G,v6,0,0).ink,
+ segment(L,R).tint,tag(L,l,0,-.24).tint,tag(R,r,0,-.24).tint,
+ tag(K,k,-.16,.25).construction,integerTag(K,key,.18,.25).construction,
+ push(P,0,-.24-.16*n).focus,tag(P,m,-.24,0,1-gap).focus,P.focus,K.construction)
+handle(P,n)
+handle(K,key)

@@ -84,18 +84,24 @@ compiled drawing at its starting pose.
 
 ## Scope of the examples
 
-A proposal link means that the illustration exercises its subject. It
-does not certify every interaction in the original proposal. For example,
-the binary search traces the key 9, the two-pointer trace targets 12,
-the partition uses pivot 4, and the BFS layers start at A. The heap
-example follows the tree. The automata show short state traces.
-Changing the input to an authored trace requires updating its steps.
-These studies use editable positions, edges and mathematical labels.
-No example ID is needed to compile them.
+The [review index](REVIEW.md) links each source to its controls, symbols,
+test and content fingerprint. See [measurements and limits](IMPROVEMENT-RESULTS.md)
+for the scope of the checks. Regenerate the focused batches with these commands.
 
-The quantitative examples include both computed and approximate models.
-The Kepler example approximates the far eccentric anomaly over the
-displayed range and checks equal areas numerically. The induction diagram
+```sh
+node gallery/publish.cjs --pilot
+node gallery/publish.cjs --discrete
+node gallery/publish.cjs --trace
+```
+
+Binary search, pair sums, three-way partition and breadth-first distances
+now recompute from a movable key, target, pivot or origin. Their layouts
+still use small fixed input sizes. The heap links a four-element array
+and tree through one extraction. Some traces illustrate a specific order
+of events. See the trace column before changing their inputs.
+
+The Kepler example solves for the second eccentric anomaly by bisection
+and fills both sectors using the sampled orbital arcs. The induction diagram
 smooths the field boundary. Gear outlines show pitch and relative angular
 speed, without modeling involute tooth contact. Spatial sections use
 a finite mesh. The double pendulum integrates an ideal conservative system

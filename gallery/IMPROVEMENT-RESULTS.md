@@ -1,0 +1,68 @@
+# Compiler and atlas review
+
+The [plan](IMPROVEMENT-PLAN.md) is the baseline. The [review index](REVIEW.md) links 249 editable sources, reading tasks, available symbols, controls and tests. The 192 proposal briefs describe intended coverage. The 57 other entries have individual [review questions](reference-questions.tsv). Read the brief and the implementation separately. In particular M02-B now lets the reader change tolerance and derives the threshold. Prior approval of a visual reference does not approve any new version.
+
+## Evidence by batch
+
+| Source | Reader action and dependent result | Evidence and limits |
+|---|---|---|
+| F06-A | Change the near arc. The opposite arc uses a bracketed solve for equal time. The focus closes both fills. | Two shoelace areas checked against the ellipse integral, convergence from 64 to 128 segments and a solve at three eccentricities. The highlights encode a shared elapsed time. |
+| M02-B | Change ε, then pick two indices in the alternating tail. N is derived. | For each integer tolerance 1 through 5, the first valid threshold is at most 8. The extrema occur at N and N+1 because the magnitudes decrease and signs alternate. The diameter is 4/N + 4/(N+1). Equality requires advancing again. Seven equality tests include distant indices. The drawing shows only 13 terms. Coincident handles can be separated with the keyboard. |
+| C01-A | Change the key or step. Discarded halves follow the current comparison. | All 15 keys on the displayed row, including exterior misses. The same recurrence without the fixed seven-slot layout was checked at lengths 1, 2, 4, 6, 8 and 17 for termination and shrinkage. |
+| C02-C | Move through extraction, exchange and sift. Tree and array share one list. | Four input heaps include tied children and repeated maxima. Only the four-slot layout and a single descent are implemented. Values alone cannot distinguish equal-key identities. Singleton and one-child layouts remain open. |
+| C01-B, C02-B, I10-A, I08-C | Change a target, pivot or discrete input independently of the other control. | 19 targets and nine pivots include misses, duplicate values and empty partitions. See the SDK and touch checks for control behavior. |
+| C05-A, C05-B, C05-C, C06-B | Inspect distance layers, competing routes, edge choices and transitions. | Four origins checked on a connected graph. C05-B compares two route costs. C05-C still uses an authored order. This batch does not certify arbitrary disconnected graphs or arbitrary automata. |
+
+Twenty of the baseline 37 waypoint sources no longer use that primitive. The review index records reasons to inspect each of the 17 remaining uses. A lookup can still be appropriate for a fixed path or vertex position. A formula tied to one small graph does not establish a general graph algorithm.
+
+## Reproduction
+
+Run from the repository root with the local browser environment and SDK development dependencies installed.
+
+```sh
+node sdk/test-model-values.cjs
+node gallery/test-computed.cjs
+node gallery/test-atlas.cjs
+node gallery/test-relations.cjs
+node gallery/test-constructions.cjs
+node gallery/test-mechanics-language.cjs
+node gallery/review-index.cjs
+node gallery/publish.cjs
+node gallery/check-collection.cjs
+node gallery/check-atlas.cjs
+node gallery/check-spatial-labels.cjs
+node gallery/capture-references.cjs
+node sdk/scripts/studio-build.cjs
+node gallery/check-computed.cjs
+node gallery/test-author-trial.cjs
+(cd sdk && npm run test:depth)
+node checks/depth-pixels.cjs
+node gallery/measure-interaction.cjs
+```
+
+- **Recovery.** All 249 published sources rebuilt and recovered through the compiler. The collection check matched the published bytes and ran 168 numerical checks and 16 gestures. The atlas suite sampled 174 studies at 21 phases per study. These are selected invariants.
+- **Interaction.** The offline Studio comparison covers ten sources in both themes and three SVG modes, with simulated tablet touch and reset on interactive output. The spatial label test uses pointer capture and 72 local movement events for each of five complete orbits. It checks visibility, stability relative to the projected anchor and return to the start.
+- **Reference images.** The reference script records 12 standalone renders in output/gallery/references. Inspect the zero spring extension, rolling contact, coincident inputs and aligned Gaussian centers. At rolling contact the rim velocity must vanish. At equilibrium the spring should have neither a force arrow nor a nonzero dimension.
+- **Authoring.** Terra Low used 123, 175 and 123 bytes on the three originals. Luna Low used 121, 165 and 124. Each edit retained its original byte count. Terra compiled all three. Luna used choice for the first axis, which originally failed on the third brief and its edit. Accepting that spelling fixed both without changing the submissions. All 12 now pass source recovery, sampled numerical checks, keyboard movement and reset. This is a replay after one compiler correction. The authors did not independently grade visual quality.
+
+## Remaining scope
+
+The compiler routes model statements by anchored calls and protects literal tag symbols during driver substitution. A unified typed parser, complete public dependency inspection, automatic detection of multiple interior roots and a single visibility implementation across all renderers are still open. Root finding assumes a continuous function and an appropriate bracket. Discrete interaction is bounded to three axes and 512 poses in a single planar panel. Playback sweeps the primary axis.
+
+A full title-hidden human review, per-version user approval, manual classification of every exceptional pose and a full device, theme and animation matrix remain open. The browser checks test visible marks at rest separately from moving labels. They cannot establish that an unfamiliar reader understands a drawing.
+
+## Performance and publication
+
+All 249 cards passed at 1120 and 375 CSS pixels. Seven SVGs changed when separating integer labels from the earlier screen label runtime. Those seven were checked again at both widths, along with all five orbit checks and full source reproduction.
+
+The final measurement used linux arm64 and headless Chromium 149.0.7827.0 after stopping concurrent suites. Each row gives the range over three runs. Cold compile includes SDK loading in a fresh Node process. The frame intervals are measured with requestAnimationFrame after synthetic motion. Dispatch to frame is a proxy for responsiveness and excludes display presentation. No mesh resolution changes during drag.
+
+| ID | SVG bytes | Cold ms | Median frame ms | p95 frame ms | p95 dispatch to frame ms |
+|---|---|---|---|---|---|
+| spring | 798083 | 224.6–232.1 | 16.6–16.7 | 16.9–17.0 | 16.9–17.0 |
+| F07-C | 272211 | 263.1–266.4 | 16.7–16.7 | 16.8–16.9 | 16.8–16.9 |
+| M12-A | 110086 | 125.5–131.1 | 16.6–16.6 | 17.6–17.9 | 18.1–19.7 |
+| M12-C | 160875 | 152.3–159.0 | 16.3–16.6 | 19.8–20.9 | 19.8–25.1 |
+| C01-A | 61411 | 160.4–168.9 | 16.7–16.7 | 16.9–17.0 | 16.9–17.0 |
+
+The reference targets are a 16.7 ms median and 33.3 ms p95. Earlier concurrent measurements of the linked torus M12-C reached 121 ms p95 in one trial and 25–46 ms in a different three-run set. Timing is sensitive to competing work. The isolated run cannot establish the same performance under load or on a physical phone.

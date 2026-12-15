@@ -1,0 +1,113 @@
+'use strict'
+// A bounded, simultaneous recurrence over numbers and immutable lists.
+// All expressions use the same arithmetic grammar as plotted functions.
+const {expr,args}=require('./lab-api.cjs')()
+const finite=x=>{
+ if(!Number.isFinite(x)||Math.abs(x)>1e12)throw RangeError('Expected finite value within 1e12')
+ return x
+}
+const integer=(x,min,max,label)=>{
+ if(!Number.isSafeInteger(x)||x<min||x>max)throw RangeError(label+' must be an integer in '+min+'..'+max)
+ return x
+}
+function solve(f,l,r){
+ if(!(l<r))throw RangeError('Choose an increasing bracket')
+ let a=finite(f(l)),b=finite(f(r))
+ if(!a&&!b)throw RangeError('Ambiguous bracket endpoints')
+ if(!a)return l
+ if(!b)return r
+ if(Math.sign(a)===Math.sign(b))throw RangeError('Choose a sign-changing bracket')
+ for(let i=0;i<64;i++){
+  const m=l+(r-l)/2,v=finite(f(m))
+  if(!v)return m
+  if(Math.sign(v)===Math.sign(a))l=m
+  else r=m
+ }
+ const x=(l+r)/2
+ if(Math.abs(finite(f(x)))>1e-8)throw RangeError('Root residual exceeds 1e-8')
+ return x
+}
+const extra={item:2,total:1,size:1,floor:1,ceil:1,less:2,equal:2,choose:3,least:2,greatest:2}
+function expression(source,env,depth=0){
+ if(/\b__\d+\b/.test(source))throw TypeError('Internal numeric placeholders are reserved')
+ if(depth>16)throw RangeError('Too many nested calls')
+ const calls=[]
+ const out=source
+ let body='',start=0
+ const rx=/\b(item|total|size|floor|ceil|less|equal|choose|least|greatest)\(/g
+ for(let m;m=rx.exec(out);){
+  let j=rx.lastIndex,level=1
+  for(;level&&j<out.length;j++)level+=Number(out[j]==='(')-Number(out[j]===')')
+  if(level)throw TypeError('Missing )')
+  const op=m[1],a=args(out.slice(rx.lastIndex,j-1))
+  if(a.length!==extra[op])throw TypeError(op+' expects '+extra[op]+' arguments')
+  const list=['total','size','item'].includes(op)?a.shift():null
+  if(list!==null&&!Array.isArray(env[list]))throw TypeError('Expected an earlier list')
+  const f=a.map(s=>expression(s,env,depth+1))
+  body+=out.slice(start,m.index)+'__'+calls.length
+  calls.push(()=>{
+   if(op==='choose')return f[0]()?f[1]():f[2]()
+   if(list!==null){
+    const v=env[list]
+    if(op==='total')return v.reduce((x,y)=>x+y,0)
+    if(op==='size')return v.length
+    return v[integer(f[0](),0,v.length-1,'List index')]
+   }
+   const x=f[0](),y=f[1]?.()
+   return op==='floor'?Math.floor(x):op==='ceil'?Math.ceil(x):op==='less'?+(x<y):op==='equal'?+(x===y):op==='least'?Math.min(x,y):Math.max(x,y)
+  })
+  start=rx.lastIndex=j
+ }
+ body+=out.slice(start)
+ const names=Object.keys(env).filter(k=>typeof env[k]==='number')
+ const evaluate=expr(body,[...names,...calls.map((_,i)=>'__'+i)])
+ return ()=>finite(evaluate(...names.map(k=>env[k]),...calls.map(f=>f())))
+}
+module.exports=function lower(source){
+ const env=Object.create(null),output=[]
+ let work=0
+ const parse=s=>expression(s,env)
+ const literal=n=>Number.isInteger(n)?String(n):n.toFixed(15).replace(/0+$/,'').replace(/\.$/,'')
+ for(const [i,row] of source.split(';').entries()){
+  try{
+   const match=/^(?:([a-z]\w*)\s*=\s*(calc|list|root)|(advance))\((.*)\)$/.exec(row)
+   if(!match){
+    output.push(row.replace(/[A-Za-z_]\w*/g,(id,j)=>Object.hasOwn(env,id)&&typeof env[id]==='number'&&row[j+id.length]!=='('&&!/(?:tag|screenTag)\([^,]+,\s*$/.test(row.slice(0,j))? '('+literal(env[id])+')':id))
+    continue
+   }
+   const [,name,op,,body]=match,a=args(body)
+   if(!name){
+    const count=integer(parse(a.shift())(),0,256,'Iteration count')
+    if(!a.length||a.length>16||(work+=count*body.length)>262144)throw RangeError('Use 1–16 updates within the recurrence budget')
+    const seen=new Set()
+    const updates=a.map(s=>{
+     const action=/^(set|swap)\((.*)\)$/.exec(s)
+     if(!action)throw TypeError('Use set(name,value) or swap(list,i,j)')
+     const [key,...v]=args(action[2]),swap=action[1]==='swap'
+     if(seen.has(key)||!Object.hasOwn(env,key)||swap!==Array.isArray(env[key])||v.length!==(swap?2:1))throw TypeError('Invalid or repeated update for '+key)
+     seen.add(key)
+     const f=v.map(parse)
+     return ()=>{if(!swap)return [key,f[0]()]
+      const copy=env[key].slice(),[i,j]=f.map(g=>integer(g(),0,copy.length-1,'Swap index'))
+      ;[copy[i],copy[j]]=[copy[j],copy[i]]
+      return [key,copy]}
+    })
+    for(let k=0;k<count;k++)Object.assign(env,Object.fromEntries(updates.map(f=>f())))
+   }else{
+    if(Object.hasOwn(env,name)||['pi','e','x','y','z'].includes(name)||Object.keys(env).length>=48)throw TypeError('Use up to 48 unique nonreserved values')
+    if(op==='list'){
+     if(a.length>128)throw RangeError('List exceeds 128 values')
+     env[name]=a.map(s=>parse(s)())
+    }else if(op==='root'&&a.length===3){
+     const l=parse(a[1])(),r=parse(a[2])()
+     env.x=0
+     const f=parse(a[0])
+     env[name]=solve(x=>{env.x=x;return f()},l,r)
+     delete env.x
+    }else if(op==='calc'&&a.length===1)env[name]=parse(a[0])()
+    else throw TypeError('Use calc(expression) or root(expression,lo,hi)')
+   }
+  }catch(e){throw Object.assign(TypeError('Model statement '+(i+1)+' ('+row+'): '+e.message),{binding:/^(\w+)\s*=/.exec(row)?.[1]})}
+ }
+ return {source:output.join(';'),values:env}
+}

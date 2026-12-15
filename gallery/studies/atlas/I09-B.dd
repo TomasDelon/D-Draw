@@ -9,7 +9,10 @@ R=dot(1.6,0)
 H=dot(0,1.6)
 J=dot(0,-1.6)
 P=dot(1.32*cos(pi/8+n*pi/4),1.32*sin(pi/8+n*pi/4))
-Q=waypoint(n,1,1,1,1,-1,1,-1,1,-1,-1,-1,-1,1,-1,1,-1)
+angle=calc(pi/8+n*pi/4)
+re=calc(1-2*less(cos(angle),0))
+im=calc(1-2*less(sin(angle),0))
+Q=dot(re,im)
 swatch(tint,teal,1.8,.18,solid)
 show(vector(L,R).ink,vector(J,H).ink,A.construction,B.construction,
  C.construction,D.construction,circle(Q,.22).tint,segment(P,Q).auxiliary,

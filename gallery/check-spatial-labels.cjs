@@ -26,10 +26,15 @@ async function run(){
    })
    const box=await root.boundingBox(),before=await measure()
    await page.mouse.move(box.x+box.width*.16,box.y+box.height*.52)
+   await root.evaluate(el=>el.addEventListener('pointerdown',e=>el._start=[e.clientX,e.clientY,e.pointerId],{once:true}))
    await page.mouse.down()
-   let prior=before
-   for(let j=1;j<=12;j++){
-    await page.mouse.move(box.x+box.width*(.16+.15*j/12),box.y+box.height*(.52+.11*j/12))
+   let prior=before,travel=0
+   for(let j=1;j<=72;j++){
+    // The iframe can be scaled by the card. The camera reads local CSS pixels.
+    await root.evaluate((el,t)=>{
+     const [x,y,pointerId]=el._start
+     el.dispatchEvent(new PointerEvent('pointermove',{pointerId,buttons:1,clientX:x+110*t,clientY:y+16*Math.sin(t)}))
+    },2*Math.PI*j/72)
     await root.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))))
     const now=await measure()
     assert(now[4]>0&&now[6]>0,id+' missing glyph')
@@ -38,10 +43,12 @@ async function run(){
     const delta=axis=>now[axis+2]-now[axis]-prior[axis+2]+prior[axis]
     const shift=Math.hypot(delta(0),delta(1))/now[5]
     assert(shift<.1,id+' label moved '+shift+' units in one step')
+    travel+=Math.hypot(now[0]-prior[0],now[1]-prior[1])
     prior=now
    }
    await page.mouse.up()
-   assert(Math.hypot(prior[0]-before[0],prior[1]-before[1])>1,id+' orbit')
+   assert(travel>10,id+' orbit')
+   assert(Math.hypot(prior[0]-before[0],prior[1]-before[1])<2,id+' orbit closure')
    console.log(id,'projected label follows orbit')
   }
   assert.deepEqual(errors,[])

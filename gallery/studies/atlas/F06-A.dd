@@ -1,14 +1,20 @@
 model()
-u=parameter(.93,.4,1.5)
-O=dot(1,0)
-P=dot(2*cos(u),sqrt(3)*sin(u))
-R=dot(2*cos(u),-sqrt(3)*sin(u))
-Q=dot(-2*cos(-0.00001912300+0.33352322452*u^1-0.00078753953*u^2+0.05938464687*u^3-0.00234037285*u^4+0.00010005152*u^5-0.00077733521*u^6+0.00034912989*u^7),sqrt(3)*sin(-0.00001912300+0.33352322452*u^1-0.00078753953*u^2+0.05938464687*u^3-0.00234037285*u^4+0.00010005152*u^5-0.00077733521*u^6+0.00034912989*u^7))
-S=dot(-2*cos(-0.00001912300+0.33352322452*u^1-0.00078753953*u^2+0.05938464687*u^3-0.00234037285*u^4+0.00010005152*u^5-0.00077733521*u^6+0.00034912989*u^7),-sqrt(3)*sin(-0.00001912300+0.33352322452*u^1-0.00078753953*u^2+0.05938464687*u^3-0.00234037285*u^4+0.00010005152*u^5-0.00077733521*u^6+0.00034912989*u^7))
-F=trajectory(2*cos(t),sqrt(3)*sin(t),0,2*pi,240)
-swatch(tint,teal,1.8,.18,solid)
-show(F.ink,segment(O,P).tint,segment(O,R).tint,segment(O,Q).construction,
- segment(O,S).construction,P.focus,R.tint,Q.construction,
- S.construction,O.ink,tag(O,F,0,-.26).ink,tag(P,P,.18,.18).focus,
- tag(Q,Q,-.18,.18).construction)
+u=parameter(1.18,.4,1.5)
+ecc=calc(.5)
+height=calc(2*sqrt(1-ecc^2))
+elapsed=calc(u-ecc*sin(u))
+far=root(x+ecc*sin(x)-elapsed,0,pi)
+O=dot(2*ecc,0)
+F=trajectory(2*cos(t),height*sin(t),0,2*pi,240)
+U=trajectory(2*cos(t),height*sin(t),-u,u,128)
+V=trajectory(-2*cos(t),height*sin(t),-far,far,128)
+P=position(U,u)
+R=position(U,-u)
+Q=position(V,far)
+S=position(V,-far)
+swatch(area,teal,1.8,.26,solid)
+show(fan(O,U).area,fan(O,V).area,F.ink,U.area,V.area,
+ segment(O,P).area,segment(O,R).area,segment(O,Q).area,segment(O,S).area,
+ P.focus,R.area,Q.area,S.area,O.ink,tag(O,F,0,-.26).ink,tag(P,P,.12,.19).focus,
+ tag(Q,Q,-.16,.16).area)
 handle(P)

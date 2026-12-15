@@ -7,18 +7,18 @@ const near=(a,b)=>assert(Math.abs(a-b)<1e-7,a+' != '+b)
 for(const {id,folder} of entries){
  const source=read(id,folder)
  for(let i=0;i<=20;i++){
-  const {objects:o}=sampleDrawing(source,i/40).observations
+  const {objects:o,values:v}=sampleDrawing(source,i/40).observations
   const p=k=>o[k].points[0],x=k=>p(k)[0],y=k=>p(k)[1]
   const d=(a,b)=>Math.hypot(x(a)-x(b),y(a)-y(b))
   switch(id){
    case 'C01-A': {
     assert(x("L")<=4&&x("R")>=4)
-    near(x("P"),Math.floor((x("L")+x("R"))/2))
+    near(x("P"),Math.floor((v.lo+v.hi)/2))
     break
    }
    case 'C01-B': {
     const numbers=[1,2,4,6,8,13]
-    near(numbers[x("P")]+numbers[x("Q")],[14,9,10,12][x("T")])
+    near(numbers[x("P")]+numbers[x("Q")],[14,9,10,12,12,12][x("U")])
     break
    }
    case 'C01-C': {
@@ -32,12 +32,14 @@ for(const {id,folder} of entries){
     break
    }
    case 'C02-B': {
-    assert(x("L")<=2&&x("R")>=3)
+    assert(v.data.slice(0,v.lo).every(a=>a<4))
+    assert(v.data.slice(v.lo,v.scan).every(a=>a===4))
+    assert(v.data.slice(v.hi+1).every(a=>a>4))
     break
    }
    case 'C02-C': {
-    near(d("P","D"),.35)
-    assert(y("B")>=y("C"))
+    assert.deepEqual(v.data,[[9,7,5,2],[2,7,5,9],[7,2,5,9]][Math.floor(i/10)])
+    near(x('P'),x(['H','E','F'][Math.floor(i/10)]))
     break
    }
    case 'C03-A': {
@@ -74,7 +76,8 @@ for(const {id,folder} of entries){
     break
    }
    case 'C05-B': {
-    near(y("Q")===1?x("P")+2:4,Math.min(x("P")+2,4))
+    const w=Math.round((x("P")-1.43)/.09)
+    near(y("Q")===1?w+1:4,Math.min(w+1,4))
     break
    }
    case 'C05-C': {
@@ -508,7 +511,13 @@ for(const {id,folder} of entries){
    }
    case 'F06-A': {
     const a=Math.atan2(y("P")/Math.sqrt(3),x("P")/2),b=Math.atan2(y("Q")/Math.sqrt(3),-x("Q")/2)
-    assert(Math.abs(a-.5*Math.sin(a)-b-.5*Math.sin(b))<.00002)
+    near(a-.5*Math.sin(a),b+.5*Math.sin(b))
+    const areas=Object.values(o).filter(l=>l.faces).map(l=>{
+     const f=l.faces[0]
+     return Math.abs(f.reduce((s,[x,y],j)=>s+x*f[(j+1)%f.length][1]-y*f[(j+1)%f.length][0],0))/2
+    })
+    assert.equal(areas.length,2)
+    for(const area of areas)assert(Math.abs(area/(2*Math.sqrt(3)*v.elapsed)-1)<.00025)
     break
    }
    case 'F09-B': {
@@ -544,6 +553,10 @@ for(const {id,folder} of entries){
     assert.deepEqual(o.F.endpoints,[true,false,false,true]);break
    case 'M02-B':
     near(x('B'),x('A')+1)
+    assert(Math.abs(y('A')-y('B'))<v.eps)
+    assert(v.n===1||4/(v.n-1)+4/v.n>=v.eps)
+    near(y('E')-y('G'),v.eps)
+    assert(x('C')>=x('A')&&x('D')>=x('A'))
     for(const [j,v] of o.S.points)if(j>=x('A'))assert((v-y('A'))*(v-y('B'))<1e-8)
     break
    case 'M03-C':{
