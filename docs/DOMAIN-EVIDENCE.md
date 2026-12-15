@@ -1,5 +1,7 @@
 # Domain evidence: DD-081–120, DD-141–190
 
+This baseline predates the connected studies. See [the updated evidence](DELIVERY-250.md) for subsequent coverage.
+
 Run `node checks/domain-coverage.cjs` from the repository root (or pass an SDK directory as its first argument). This uses the public SDK entry point and runs `checks/science-cycle.cjs`, which creates, edits, verifies and recovers revisions and samples both original and changed sources. The binomial and Euler checks independently calculate expected values for multiple inputs. Passing is evidence for the examples below, not completion of a roadmap ticket. Numerical samples do not establish interactive behavior or visual correctness in a browser.
 
 | Roadmap ID | Evidence and remaining gap |

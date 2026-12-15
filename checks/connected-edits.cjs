@@ -1,0 +1,31 @@
+const assert=require('node:assert/strict'),fs=require('node:fs')
+const sdk=require(process.env.DDRAW_SDK||require('node:path').resolve('sdk'))
+const studies=JSON.parse(fs.readFileSync('output/dd/guides.json'))
+const edits=[
+ ['6,u,7','6,u,10'],['-3,4','-2,2'],['-1,1','1,1'],['cos(t)','sin(t)'],['1,1,u','1,.6,u'],
+ ['4,3,4,1','3,4,3,1'],['20,2,2','20,2,4'],['2,3,4','2,2,4'],['.5,-.65','-.4,-.65'],
+ ['B,1,7','B,.8,7'],['O,2','O,3'],['drag(1','drag(2'],['1,1,1,1,0','1,1,1,1,1'],
+ ['smooth(.6','smooth(1'],['.8,0','1.1,0'],['x^2','x^2/2'],['2,1,1,3','3,2,1,3'],['.25,.75','.5,.5'],
+ ['u,4','u,5'],['drag(1000','drag(2000'],['cos(t)','2*cos(t)'],['2,3,1','2,3,.6'],['.2,1','.8,1'],
+ ['1,1,2','1,1,3'],['relaxation(1,1)','relaxation(.5,1)'],['000001,5','000002,5'],
+ ['xor','or'],['b,4,1','b,6,1'],['N1,1','N1,-1'],['1,0','1,1'],['2,0','2,.5'],['C3,1','C3,0'],
+ ['C2,C3','C1,C3'],['C9,C10','C9'],['13','14'],['final(E)','final(O)'],['"4"','"1"'],['"3"','"5"'],['A--D','B--D'],['nfa("ab")','nfa("aa")']
+]
+assert.equal(edits.length,studies.length)
+let count=0
+for(const [i,[from,to]] of edits.entries()){
+ const {source,svg}=studies[i],edited=source.replace(from,to)
+ try{
+  assert.notEqual(source,edited)
+  for(const format of ['static-svg','interactive-svg','animated-svg']){
+   if(format==='animated-svg'&&!studies[i].moving)continue
+   const r=sdk.createRevision(edited,{format,theme:'dark'})
+   if(format==='static-svg')assert.ok(svg!==r.artifact,'unchanged static output')
+   if(format==='animated-svg')assert.doesNotMatch(r.artifact,/<script/)
+   assert.equal(sdk.recoverRevision(sdk.shareRevision(r.manifest,r.artifact)).manifest.source.input,edited)
+   assert.ok(sdk.rebuildRevision(r.manifest).artifact===r.artifact)
+   count++
+  }
+ }catch(e){console.error(i+1,e.message.slice(0,100));process.exitCode=1}
+}
+console.log(count+' edited artifacts recovered and reproduced')

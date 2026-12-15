@@ -1,0 +1,40 @@
+"""Pack only outputs listed by the current guide run. Run from repository root."""
+from pathlib import Path
+import hashlib
+import json
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+out = Path('output/dd')
+files = {}
+for name in ['Science.html', 'Connected.html', 'release-checks.log', 'suites-final.log', 'edits.log', 'layout.json']:
+    files[name] = out / name
+for name in ['DELIVERY-250.md', 'ILLUSTRATION-ROADMAP.md']:
+    files['docs/' + name] = Path('docs') / name
+archive, = (out / 'release').glob('*.tgz')
+files[archive.name] = archive
+files['connected.json'] = Path('sdk/examples/verification/connected.json')
+for name in json.loads(files['connected.json'].read_text()):
+    for version in ['edit', 'original']:
+        for mode in ['static', 'interactive', 'animated']:
+            path = f'{name}-{version}-{mode}-svg.svg'
+            files['connected/' + path] = out / path
+studies = json.loads((out / 'guides.json').read_text())
+for item in studies:
+    base = 'science/' + item['id']
+    for suffix in ['.dd', '.svg'] + (['-animated.svg'] if item['moving'] else []):
+        files[base + suffix] = out / (base + suffix)
+    assert files[base+'.dd'].read_text() == item['source']
+dest = out / 'D-Draw-offline.zip'
+with ZipFile(dest, 'w') as package:
+    hashes = []
+    for name, path in sorted(files.items()):
+        data = path.read_bytes()
+        hashes.append(hashlib.sha256(data).hexdigest() + '  ' + name)
+        package.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
+    package.writestr(ZipInfo('SHA256SUMS'), '\n'.join(hashes)+'\n')
+with ZipFile(dest) as package:
+    assert package.testzip() is None
+    for line in package.read('SHA256SUMS').decode().splitlines():
+        digest, name = line.split('  ', 1)
+        assert hashlib.sha256(package.read(name)).hexdigest() == digest
+print(len(files), 'files verified', dest)

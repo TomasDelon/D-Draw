@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. Every entry is open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 59 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 191 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -51,29 +51,29 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 ## 001 · Trust and baseline (P0)
 
-- [ ] **DD-001** Reproduce the two-terminal circuit collision. Separate source and resistor routes while retaining 9 mA.
-- [ ] **DD-002** Correct circular graph fitting. Give 64 state circles clearance or a useful density diagnostic.
-- [ ] **DD-003** Separate chemical symbols from placeholders. Reject Xx as an element and allow an explicit generic site.
-- [ ] **DD-004** Expose solver validity. A singular bridge clears stale forces and explains the failure.
+- [x] **DD-001** Reproduce the two-terminal circuit collision. Separate source and resistor routes while retaining 9 mA.
+- [x] **DD-002** Correct circular graph fitting. Give 64 state circles clearance or a useful density diagnostic.
+- [x] **DD-003** Separate chemical symbols from placeholders. Reject Xx as an element and allow an explicit generic site.
+- [x] **DD-004** Expose solver validity. A singular bridge clears stale forces and explains the failure.
 - [ ] **DD-005** Classify every animation. A bond highlight never claims elapsed chemical time.
-- [ ] **DD-006** Separate physical scale from page layout. A distant branch preserves local geometry or offers an inset.
-- [ ] **DD-007** Harden the default test command. A deliberate network regression fails the standard contributor check.
+- [x] **DD-006** Separate physical scale from page layout. A distant branch preserves local geometry or offers an inset.
+- [x] **DD-007** Harden the default test command. A deliberate network regression fails the standard contributor check.
 - [ ] **DD-008** Inventory compiler exceptions. Identify all fixed examples and the operations needed to express each.
 - [ ] **DD-009** Freeze visual references. Record original and regenerated SVGs with source, theme and intended size.
 - [ ] **DD-010** Inventory supported output paths. Verify requirements in an offline environment for each advertised format.
 
 ## 011 · Shared objects and compiler (P0)
 
-- [ ] **DD-011** Share named points across families. A force originates at a truss joint without repeated coordinates.
-- [ ] **DD-012** Expose scalar results as inputs. A voltage probe feeds a plot without copying a number.
-- [ ] **DD-013** Share directed vectors. A reaction and a geometric arrow use the same endpoint.
+- [x] **DD-011** Share named points across families. A force originates at a truss joint without repeated coordinates.
+- [x] **DD-012** Expose scalar results as inputs. A voltage probe feeds a plot without copying a number.
+- [x] **DD-013** Share directed vectors. A reaction and a geometric arrow use the same endpoint.
 - [ ] **DD-014** Preserve source identity. Reordering declarations keeps surviving selectable objects identifiable.
 - [ ] **DD-015** Track dependencies. Moving an apex updates incident bars and reactions once.
 - [ ] **DD-016** Separate physical objects from projected marks. Rerouting a wire leaves electrical nodes unchanged.
 - [ ] **DD-017** Represent validity explicitly. Empty, tangent, multiple and uncertain solutions remain distinguishable.
-- [ ] **DD-018** Check dimensions. Reject adding a length and a duration while accepting cm plus m.
+- [x] **DD-018** Check dimensions. Reject adding a length and a duration while accepting cm plus m.
 - [ ] **DD-019** Centralize family selection. Adding a plot cannot silently switch the surrounding parser.
-- [ ] **DD-020** Retain old readers. Rebuild pinned legacy sources byte for byte or offer a named migration.
+- [x] **DD-020** Retain old readers. Rebuild pinned legacy sources byte for byte or offer a named migration.
 
 ## 021 · Mathematical visual identity (P0)
 
@@ -99,7 +99,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [ ] **DD-037** Distinguish crossings from junctions. Moving a wire across another cannot create a connection.
 - [ ] **DD-038** Fit diagrams responsively. Preserve aspect ratio and minimum readable glyph size without stretching.
 - [ ] **DD-039** Provide local layout hints. Pin one label or bend and leave other decisions automatic.
-- [ ] **DD-040** Support magnified detail views. An inset follows a selected region without duplicating its model.
+- [x] **DD-040** Support magnified detail views. An inset follows a selected region without duplicating its model.
 
 ## 041 · Interaction, motion and editing (P0)
 
@@ -111,13 +111,13 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [ ] **DD-046** Preserve full detail while dragging. No tessellation or resolution change on press, movement or release.
 - [ ] **DD-047** Share one timeline. Compare direct samples, scrubbing and playback at the same declared times.
 - [ ] **DD-048** Choose an honest loop. Use a continuous cycle, reversible return or explicit hold for nonclosing motion.
-- [ ] **DD-049** Expose structured inspection. All eight network studies list objects, dependencies and editable properties.
-- [ ] **DD-050** Make revisions local and reversible. Change one resistance, detect conflicts and recover the exact parent.
+- [x] **DD-049** Expose structured inspection. All eight network studies list objects, dependencies and editable properties.
+- [x] **DD-050** Make revisions local and reversible. Change one resistance, detect conflicts and recover the exact parent.
 
 ## 051 · Scientific and visual verification (P0)
 
 - [ ] **DD-051** Check the displayed result against the solver. Verify rendered arrow direction, endpoints and units.
-- [ ] **DD-052** Check topology from drawing geometry. Detect the superposed battery and resistor automatically.
+- [x] **DD-052** Check topology from drawing geometry. Detect the superposed battery and resistor automatically.
 - [ ] **DD-053** Test physical invariants. Check balance, conservation and dimensional consistency across sampled states.
 - [ ] **DD-054** Test discontinuities. Never bridge known poles, cuts, missing samples or excluded boundaries.
 - [ ] **DD-055** Check occlusion independently. Pixel-test crossings from front, back and grazing directions.
@@ -129,10 +129,10 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 ## 061 · General illustration vocabulary (P1)
 
-- [ ] **DD-061** Compose open and closed paths. Join lines, arcs and Bézier segments with tangent continuity.
-- [ ] **DD-062** Support compound regions. A hole remains empty after reflection and clipping.
+- [x] **DD-061** Compose open and closed paths. Join lines, arcs and Bézier segments with tangent continuity.
+- [x] **DD-062** Support compound regions. A hole remains empty after reflection and clipping.
 - [ ] **DD-063** Add local coordinate frames. Rotate a group without rotating upright symbols.
-- [ ] **DD-064** Provide safe reusable symbols. Instances share geometry and retain independent parameters.
+- [x] **DD-064** Provide safe reusable symbols. Instances share geometry and retain independent parameters.
 - [ ] **DD-065** Support repetition over named sets. Generate a lattice with a declared expansion limit.
 - [ ] **DD-066** Resolve constraints across groups. Shared boundaries remain coincident during edits.
 - [ ] **DD-067** Offer masks and clipping. Cut a hatch at a moving boundary without visible spill.
@@ -156,15 +156,15 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 ## 081 · Geometry, trigonometry and linear algebra (P1)
 
 - [ ] **DD-081** Generalize Euclidean constructions. Preserve perpendicularity and equal lengths under obtuse configurations.
-- [ ] **DD-082** Support conic definitions. Recover the focus-directrix ratio at sampled points.
+- [x] **DD-082** Support conic definitions. Recover the focus-directrix ratio at sampled points.
 - [ ] **DD-083** Add inversion and projective constructions. Map a circle through the pole to a line with an explicit excluded point.
-- [ ] **DD-084** Link polar, Cartesian and parametric views. A shared angle drives the unit circle and sine trace.
+- [x] **DD-084** Link polar, Cartesian and parametric views. A shared angle drives the unit circle and sine trace.
 - [ ] **DD-085** Generalize loci and envelopes. Show distinct branches at a cusp or tangent limit.
-- [ ] **DD-086** Expose basis and coordinate changes. Reconstruct the same vector in two oblique bases.
+- [x] **DD-086** Expose basis and coordinate changes. Reconstruct the same vector in two oblique bases.
 - [ ] **DD-087** Visualize linear maps and rank loss. A circle can collapse to a segment with inverse motion disabled.
-- [ ] **DD-088** Link eigenvectors and eigenspaces. Handle repeated and complex eigenvalues without invented real axes.
-- [ ] **DD-089** Show decompositions. Recompose an SVD and bound the reconstruction residual.
-- [ ] **DD-090** Represent higher-dimensional projections. Slice a tesseract and distinguish projected crossings from adjacency.
+- [x] **DD-088** Link eigenvectors and eigenspaces. Handle repeated and complex eigenvalues without invented real axes.
+- [x] **DD-089** Show decompositions. Recompose an SVD and bound the reconstruction residual.
+- [x] **DD-090** Represent higher-dimensional projections. Slice a tesseract and distinguish projected crossings from adjacency.
 
 ## 091 · Analysis, calculus and complex variables (P1)
 
@@ -182,7 +182,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 ## 101 · Differential equations, numerics and optimization (P1)
 
 - [ ] **DD-101** Link direction fields and solutions. A dragged seed changes only its own trajectory.
-- [ ] **DD-102** Add equilibrium and stability marks. Verify classifications for a saddle, center and sink.
+- [x] **DD-102** Add equilibrium and stability marks. Verify classifications for a saddle, center and sink.
 - [ ] **DD-103** Show bifurcation diagrams. Separate attracting branches from transient samples.
 - [ ] **DD-104** Display numerical integration error. Compare step sizes with an analytic oscillator.
 - [ ] **DD-105** Support boundary-value studies. Check endpoint conditions and spatial convergence.
@@ -195,14 +195,14 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 ## 111 · Probability, statistics and data (P1)
 
 - [ ] **DD-111** Represent finite sample spaces. Counts and probability masses sum correctly.
-- [ ] **DD-112** Show conditional probability. Recompute normalized branches after changing a prior.
+- [x] **DD-112** Show conditional probability. Recompute normalized branches after changing a prior.
 - [ ] **DD-113** Link density, cumulative probability and quantiles. Shaded mass agrees with the CDF difference.
 - [ ] **DD-114** Represent discrete and mixed laws. Mark jumps and atoms separately from density.
 - [ ] **DD-115** Explain sampling distributions. Reproduce repeated samples with a fixed seed.
 - [ ] **DD-116** Visualize uncertainty. Distinguish confidence, prediction and credible intervals explicitly.
 - [ ] **DD-117** Support regression diagnostics. Match fitted values and residuals under a moved observation.
 - [ ] **DD-118** Represent multivariate distributions. Align covariance axes with a scatter cloud.
-- [ ] **DD-119** Animate Markov processes. Preserve total probability and flag nonstochastic rows.
+- [x] **DD-119** Animate Markov processes. Preserve total probability and flag nonstochastic rows.
 - [ ] **DD-120** Show stochastic paths. Reproduce increments, stopping conditions and ensembles independently.
 
 ## 121 · Graphs, combinatorics and algorithms (P1)
@@ -210,26 +210,26 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [ ] **DD-121** Decouple graph topology and layout. Redraw the same graph as a tree, layer diagram or circle when applicable.
 - [ ] **DD-122** Expose stable vertex and edge identities. A selected parallel edge survives a label edit.
 - [ ] **DD-123** Support automatic layout with constraints. Preserve fixed vertices while reducing crossings elsewhere.
-- [ ] **DD-124** Add traversal traces. Compare BFS and DFS discovery order on the same cyclic graph.
+- [x] **DD-124** Add traversal traces. Compare BFS and DFS discovery order on the same cyclic graph.
 - [ ] **DD-125** Show weighted path algorithms. Validate zero weights, ties, disconnected nodes and negative-edge diagnostics.
-- [ ] **DD-126** Represent spanning trees and cuts. Check edge count and total weight against a known optimum.
-- [ ] **DD-127** Visualize network flow. Verify capacity, conservation and the final cut.
+- [x] **DD-126** Represent spanning trees and cuts. Check edge count and total weight against a known optimum.
+- [x] **DD-127** Visualize network flow. Verify capacity, conservation and the final cut.
 - [ ] **DD-128** Support bipartite matching. Highlight a valid augmenting path and update the matching.
 - [ ] **DD-129** Draw hypergraphs, posets and lattices. Remove transitive Hasse edges without changing reachability.
 - [ ] **DD-130** Show combinatorial generation. Count permutations, partitions and symmetry classes without duplicate objects.
 
 ## 131 · Automata, formal languages and computation (P1)
 
-- [ ] **DD-131** Expose the input cursor. Match consumed prefix, active state and highlighted transition at every step.
-- [ ] **DD-132** Validate deterministic machines. Check duplicate symbols, missing edges and declared alphabet.
-- [ ] **DD-133** Represent nondeterminism. Highlight every reachable state after a symbol.
-- [ ] **DD-134** Support epsilon closure. Resolve silent cycles without infinite playback.
+- [x] **DD-131** Expose the input cursor. Match consumed prefix, active state and highlighted transition at every step.
+- [x] **DD-132** Validate deterministic machines. Check duplicate symbols, missing edges and declared alphabet.
+- [x] **DD-133** Represent nondeterminism. Highlight every reachable state after a symbol.
+- [x] **DD-134** Support epsilon closure. Resolve silent cycles without infinite playback.
 - [ ] **DD-135** Illustrate determinization. Relate each subset state to the original graph.
 - [ ] **DD-136** Show minimization. Check language equivalence on bounded words and distinguishable pairs.
 - [ ] **DD-137** Connect regular expressions to machines. Compare matching examples with accepted words.
 - [ ] **DD-138** Visualize grammars and parsing. Link derivations, parse trees and token spans including ambiguity.
 - [ ] **DD-139** Model stack and tape machines. Show push, pop, head position and bounded nontermination.
-- [ ] **DD-140** Link transition tables and diagrams. Editing one transition updates both forms and the execution trace.
+- [x] **DD-140** Link transition tables and diagrams. Editing one transition updates both forms and the execution trace.
 
 ## 141 · Algebra, number theory, logic and foundations (P2)
 
@@ -247,7 +247,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 ## 151 · Topology, manifolds and advanced mathematics (P2)
 
 - [ ] **DD-151** Represent identifications and quotient spaces. Edge arrows match the gluing map of a torus or Möbius band.
-- [ ] **DD-152** Support triangulated complexes. Compute Euler characteristic with shared edge identities.
+- [x] **DD-152** Support triangulated complexes. Compute Euler characteristic with shared edge identities.
 - [ ] **DD-153** Draw knots and links. Preserve overcrossings under changes of projection.
 - [ ] **DD-154** Show homology representatives. Check cycle boundaries and distinguish a filled hole.
 - [ ] **DD-155** Link surface charts and tangent spaces. Verify chart transitions on an overlap.
@@ -262,7 +262,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [ ] **DD-161** Separate body geometry from applied forces. Isolate one body and preserve all external force anchors.
 - [ ] **DD-162** Resolve force components. The projected components reconstruct the original vector.
 - [ ] **DD-163** Generalize force couples and moments. Opposite forces can yield zero resultant and nonzero torque.
-- [ ] **DD-164** Draw kinematics. Match velocity and acceleration to trajectory derivatives.
+- [x] **DD-164** Draw kinematics. Match velocity and acceleration to trajectory derivatives.
 - [ ] **DD-165** Link rigid-body rotation to motion. A rolling contact has zero instantaneous ground velocity.
 - [ ] **DD-166** Support springs, damping and coupled modes. Verify limiting cases and phase relationships.
 - [ ] **DD-167** Illustrate collisions. Compare momentum and kinetic energy before and after impact.
@@ -274,33 +274,33 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 - [ ] **DD-171** Compose charge and field sources. Equal opposite sources give the expected symmetry.
 - [ ] **DD-172** Show potential and equipotentials. Sample field orthogonality where the gradient is nonzero.
-- [ ] **DD-173** Represent magnetic fields. Reverse current and verify the direction of circulation.
-- [ ] **DD-174** Link flux and induction. Confirm polarity change when the flux derivative reverses.
+- [x] **DD-173** Represent magnetic fields. Reverse current and verify the direction of circulation.
+- [x] **DD-174** Link flux and induction. Confirm polarity change when the flux derivative reverses.
 - [ ] **DD-175** Support multi-interface ray optics. Check refraction, critical incidence and total reflection.
 - [ ] **DD-176** Draw lenses and image construction. Preserve virtual rays and handle an image at infinity.
 - [ ] **DD-177** Illustrate interference and diffraction. Fringe spacing follows wavelength and aperture.
-- [ ] **DD-178** Represent polarization and wave superposition. Check linear and circular limiting cases.
-- [ ] **DD-179** Link thermodynamic state diagrams. Match signed cycle area to work under the declared convention.
-- [ ] **DD-180** Represent heat transfer and transport. Verify boundary flux and energy balance in a simple slab.
+- [x] **DD-178** Represent polarization and wave superposition. Check linear and circular limiting cases.
+- [x] **DD-179** Link thermodynamic state diagrams. Match signed cycle area to work under the declared convention.
+- [x] **DD-180** Represent heat transfer and transport. Verify boundary flux and energy balance in a simple slab.
 
 ## 181 · Modern physics and astronomy (P2)
 
-- [ ] **DD-181** Generate spacetime diagrams. Preserve light cones under a change of inertial frame.
+- [x] **DD-181** Generate spacetime diagrams. Preserve light cones under a change of inertial frame.
 - [ ] **DD-182** Show relativistic simultaneity. Label events consistently across frames.
 - [ ] **DD-183** Visualize wavefunctions and densities. Distinguish complex phase from normalized probability.
 - [ ] **DD-184** Represent quantum states and operators. Check Bloch vector length and orthogonal states.
 - [ ] **DD-185** Illustrate spectra and transitions. Match energy differences to displayed frequencies.
 - [ ] **DD-186** Draw orbitals and nodal surfaces. Preserve sign and nodes at a declared isovalue.
 - [ ] **DD-187** Represent periodic solids and bands. Link real and reciprocal lattice directions.
-- [ ] **DD-188** Visualize statistical ensembles. Normalize populations and expose limiting behavior.
+- [x] **DD-188** Visualize statistical ensembles. Normalize populations and expose limiting behavior.
 - [ ] **DD-189** Link celestial projections. Maintain coordinate transformations across sky and orbital views.
 - [ ] **DD-190** Draw light curves and transits. Align ingress, egress and projected overlap.
 
 ## 191 · Chemistry and materials (P1)
 
-- [ ] **DD-191** Validate atom identity and charge. Differentiate elements, isotopes, placeholders and formal charges.
-- [ ] **DD-192** Check common valence rules. Flag unsupported cases and preserve explicit hydrogen counts.
-- [ ] **DD-193** Generate 2D coordinates from connectivity. Draw an unseen branched molecule without authored coordinates.
+- [x] **DD-191** Validate atom identity and charge. Differentiate elements, isotopes, placeholders and formal charges.
+- [x] **DD-192** Check common valence rules. Flag unsupported cases and preserve explicit hydrogen counts.
+- [x] **DD-193** Generate 2D coordinates from connectivity. Draw an unseen branched molecule without authored coordinates.
 - [ ] **DD-194** Support fused and bridged rings. Shared atoms retain one identity and readable angles.
 - [ ] **DD-195** Add stereochemical marks. Wedge and dash orientation survives reflection with declared semantics.
 - [ ] **DD-196** Represent resonance and electron bookkeeping. Track lone pairs and total formal charge.
@@ -313,21 +313,21 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 - [ ] **DD-201** Separate electrical nets and wire routes. Corners and crossings cannot silently merge terminals.
 - [ ] **DD-202** Add reusable oriented component symbols. Rotating a source preserves terminal polarity.
-- [ ] **DD-203** Extend DC analysis. Verify multiple sources, current sources and reference nodes.
-- [ ] **DD-204** Support transient RC and RL circuits. Match analytic charging and decay time constants.
-- [ ] **DD-205** Link sinusoidal steady state and phasors. Compare magnitude and phase to an impedance calculation.
-- [ ] **DD-206** Draw digital logic and timing. Match truth tables and declared propagation delays.
+- [x] **DD-203** Extend DC analysis. Verify multiple sources, current sources and reference nodes.
+- [x] **DD-204** Support transient RC and RL circuits. Match analytic charging and decay time constants.
+- [x] **DD-205** Link sinusoidal steady state and phasors. Compare magnitude and phase to an impedance calculation.
+- [x] **DD-206** Draw digital logic and timing. Match truth tables and declared propagation delays.
 - [ ] **DD-207** Compose feedback block diagrams. Check summing signs and closed-loop transfer conditions.
-- [ ] **DD-208** Show frequency response. Link a selected frequency across Bode and complex-plane views.
+- [x] **DD-208** Show frequency response. Link a selected frequency across Bode and complex-plane views.
 - [ ] **DD-209** Illustrate sampling, convolution and filtering. Verify alias frequencies and impulse responses.
 - [ ] **DD-210** Represent state space and stability. Match eigenvalues, trajectories and pole locations.
 
 ## 211 · Mechanical, civil and process engineering (P1)
 
-- [ ] **DD-211** Link supports, loads and reactions. A moved joint propagates through the force balance.
-- [ ] **DD-212** Add distributed loading. Match equivalent force and centroid.
-- [ ] **DD-213** Generate shear and bending diagrams. Verify jumps, boundary values and derivative relationships.
-- [ ] **DD-214** Illustrate stress and strain. Check principal directions and Mohr circle invariants.
+- [x] **DD-211** Link supports, loads and reactions. A moved joint propagates through the force balance.
+- [x] **DD-212** Add distributed loading. Match equivalent force and centroid.
+- [x] **DD-213** Generate shear and bending diagrams. Verify jumps, boundary values and derivative relationships.
+- [x] **DD-214** Illustrate stress and strain. Check principal directions and Mohr circle invariants.
 - [ ] **DD-215** Represent mechanisms and linkages. Maintain rigid lengths and branch continuity at toggles.
 - [ ] **DD-216** Draw gears, belts and pulleys. Preserve signed speed ratios and no-slip constraints.
 - [ ] **DD-217** Support orthographic and sectional drawings. Match projected edges, hatching and dimensions across views.
@@ -355,7 +355,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [ ] **DD-233** Preserve source locations through lowering. A failed expansion points to the exact author statement.
 - [ ] **DD-234** Offer verified repairs. A suggested correction compiles and preserves the intended relationship.
 - [ ] **DD-235** Explain degrees of freedom. Inspection names free variables, constraints and dependent objects.
-- [ ] **DD-236** Expose semantic edits across families. Rename a node or change one bond without text substitution.
+- [x] **DD-236** Expose semantic edits across families. Rename a node or change one bond without text substitution.
 - [ ] **DD-237** Provide progressive disclosure. One short example runs and links to detailed limits.
 - [ ] **DD-238** Compare alternate syntax empirically. Measure first-pass accuracy, tokens, repair turns and edit locality.
 - [ ] **DD-239** Grade low-cost authoring independently. Freeze unseen briefs and distinguish omissions from incorrect output.
@@ -363,8 +363,8 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 ## 241 · Packaging, accessibility and maintenance (P1)
 
-- [ ] **DD-241** Preserve the offline contract. Verify no network requests from exported drawings or documentation examples.
-- [ ] **DD-242** Publish a format matrix. Explain supported viewing contexts, scripts, fonts and optional tools.
+- [x] **DD-241** Preserve the offline contract. Verify no network requests from exported drawings or documentation examples.
+- [x] **DD-242** Publish a format matrix. Explain supported viewing contexts, scripts, fonts and optional tools.
 - [ ] **DD-243** Keep static output publication ready. Check transparent and paper backgrounds and scaled PDF placement.
 - [ ] **DD-244** Provide accessible descriptions. Expose state, relationships and controls without visible legends.
 - [ ] **DD-245** Respect reduced motion. Preserve a meaningful still and keyboard access when motion is suppressed.

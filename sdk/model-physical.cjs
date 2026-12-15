@@ -28,7 +28,8 @@ module.exports=function physical(op,a,{number,get}){
   const lines=points.map(([v,p],i)=>{
    const next=points[(i+1)%points.length]
    work+=(next[0]-v)*(p+next[1])/2
-   return [[points[i],[v/2+next[0]/2,p/2+next[1]/2]],[[v/2+next[0]/2,p/2+next[1]/2],next]]
+   const middle=pt((v+next[0])/2,(p+next[1])/2)
+   return [[points[i],middle],[middle,next]]
   })
   return {flat:true,lines:lines.flat(),arrow:true,work}
  }

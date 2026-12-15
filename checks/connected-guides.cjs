@@ -29,7 +29,7 @@ for(const name of ['mechanics','physical','coordinates','outlines','model-algebr
      fs.writeFileSync(out+'/'+id+'-animated.svg',sdk.shareRevision(movie.manifest,movie.artifact))
     }
     html.push('<iframe loading="lazy" title="'+id+'" style="aspect-ratio:'+w+'/'+h+'" src="data:image/svg+xml;base64,'+Buffer.from(embedded).toString('base64')+'"></iframe>')
-    examples.push({name,source:s,svg:rev.artifact})
+    examples.push({id,moving,name,source:s,svg:rev.artifact})
    }catch(e){console.error(name,s.slice(0,90),e.message);process.exitCode=1}
   }
  }

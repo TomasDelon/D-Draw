@@ -14,6 +14,8 @@ test('Jones components, signed work and canonical populations',()=>{
  const {L,C,W,R,P,U}=sample('L=polarization(1,1,0);C=polarization(1,1,pi/2);W=pvCycle(1,1,1,3,4,3,4,1);R=pvCycle(1,1,4,1,4,3,1,3);P=boltzmann(0,1,0,0);U=boltzmann(100000000,1,0,0);show(C)')
  for(const [x,y] of L.lines[0])near(x,y)
  for(const [x,y] of C.lines[0])near(Math.hypot(x,y),1)
+ assert.ok(W.lines.flat().every(p=>p.length===3))
+ sample("W=pvCycle(1,1,1,3,4,3,4,1);show(W)")
  near(W.work,6);near(R.work,-6)
  assert.deepEqual(P.probabilities,[0,.5,.5])
  U.probabilities.forEach(x=>near(x,1/3))
