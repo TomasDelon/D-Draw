@@ -1,6 +1,6 @@
 'use strict'
 const {renderMath}=require('../engine/src/mathjax.js')
-const symbols={m:'m',k:'k',zero:'0',position:'x(t)',f:'\\vec{F}_{s}',n:'\\vec{N}',g:'m\\vec{g}'}
+const symbols={m:'m',k:'k',distance:'x',f:'\\vec{F}_{s}',n:'\\vec{N}',g:'m\\vec{g}'}
 const glyphs=Object.entries(symbols).map(([id,tex])=>{
   const m=renderMath(tex)
   return `<g id="${id}" transform="translate(${-9.5*m.width} ${9.5*(m.height-m.depth)}) scale(.019)">${m.svg.slice(m.svg.indexOf('>')+1,-6)}</g>`
@@ -9,12 +9,15 @@ const glyphs=Object.entries(symbols).map(([id,tex])=>{
 // This study lives in the gallery. Its source runs with Node and embeds its own glyphs.
 function spring(glyphs,initial=76){
   const origin=205
-  const arrow=(x,y,u,v)=>{
+  const arrow=(x,y,u,v,both=false)=>{
     const length=Math.hypot(u-x,v-y)
     if(!length)return ''
     const dx=(u-x)/length,dy=(v-y)/length,h=Math.min(8,length/4)
-    const wing=sign=>[u-h*dx+sign*.43*h*dy,v-h*dy-sign*.43*h*dx].join(' ')
-    return 'M'+x+' '+y+'L'+u+' '+v+'M'+wing(1)+'L'+u+' '+v+'L'+wing(-1)
+    const head=(a,b,direction)=>{
+      const wing=sign=>[a-direction*h*dx+sign*.43*h*dy,b-direction*h*dy-sign*.43*h*dx].join(' ')
+      return 'M'+wing(1)+'L'+a+' '+b+'L'+wing(-1)
+    }
+    return 'M'+x+' '+y+'L'+u+' '+v+head(u,v,1)+(both?head(x,y,-1):'')
   }
   function geometry(d,origin,arrow){
     const x=origin+d,attachment=x-24,force=-1.24*d
@@ -28,9 +31,9 @@ function spring(glyphs,initial=76){
       mass:{transform:'translate('+x+' 0)','aria-valuenow':d},
       spring:{d:coil+'H'+attachment},
       stiffness:{x:(40+attachment)/2},
-      span:{x1:origin,x2:x},
+      span:{d:arrow(origin,284,x,284,true),'stroke-width':Math.min(1.9,Math.abs(d)/7)},
       current:{transform:'translate('+x+' 0)'},
-      positionLabel:{display:d?'inline':'none'},
+      distanceLabel:{x:origin+d/2,display:d?'inline':'none'},
       restoring:{display:d?'inline':'none'},
       force:{d:arrow(-24,190,-24+force,190),'stroke-width':Math.min(2.4,Math.abs(force)/7)},
       forceLabel:{x:-24+force*.58}
@@ -74,17 +77,12 @@ function spring(glyphs,initial=76){
 <path d="${hatches}" stroke="#89949a"/>
 <path d="M40 155V214H355" stroke="currentColor" stroke-width="2"/>
 <rect id="equilibrium" x="${origin-24}" y="166" width="48" height="48" fill="#8099aa" fill-opacity=".08" stroke="#92a0a9" stroke-dasharray="4 4"/>
-<line id="reference" class="projection" x1="${origin}" y1="190" x2="${origin}" y2="292"/>
+<line id="reference" class="projection" x1="${origin}" y1="190" x2="${origin}" y2="284"/>
 <path ${attrs('spring')} stroke="#89bce6" stroke-width="1.6" opacity=".58"/>
 <use ${attrs('stiffness')} href="#k" y="155" color="#89bce6"/>
-<path d="${arrow(58,292,350,292)}M${origin} 286v12" stroke="#a8b2b9" stroke-width="1.25"/>
-<use href="#zero" x="${origin}" y="314"/>
-<line ${attrs('span')} y1="292" y2="292" stroke="#74c8b0" stroke-width="2"/>
-<g ${attrs('current')} color="#74c8b0">
-  <line class="projection" y1="271" y2="291"/>
-  <circle cy="292" r="3" fill="currentColor"/>
-  <use ${attrs('positionLabel')} href="#position" y="314"/>
-</g>
+<g ${attrs('current')}><line class="projection" y1="269" y2="284"/></g>
+<path ${attrs('span')} stroke="#74c8b0"/>
+<use ${attrs('distanceLabel')} href="#distance" y="270" color="#74c8b0"/>
 <g ${attrs('mass')} role="slider" aria-label="Displacement" aria-valuemin="-90" aria-valuemax="100" tabindex="0">
   <rect x="-24" y="166" width="48" height="48" fill="#192024" stroke="currentColor" stroke-width="1.5" rx="1.5"/>
   <use href="#m" x="13" y="177"/>

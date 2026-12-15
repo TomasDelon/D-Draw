@@ -22,17 +22,26 @@ async function test(){
     await drawing.locator('#reference').evaluate(guide=>{
       const svg=guide.ownerSVGElement
       const box=svg.querySelector('#equilibrium').getBBox()
-      const axis=svg.querySelector('#span')
-      const at=(node,attr)=>node[attr].baseVal.value
-      if(at(guide,'x1')!==box.x+box.width/2 || at(guide,'y1')!==box.y+box.height/2 ||
-         at(guide,'x2')!==at(axis,'x1') || at(guide,'y2')!==at(axis,'y1'))
-        throw Error('The zero guide must join the equilibrium center to the axis origin')
+      const span=svg.querySelector('#span')
+      const label=svg.querySelector('#distanceLabel')
       const moving=svg.querySelector('#current .projection')
+      const at=(node,attr)=>node[attr].baseVal.value
+      const center=box.x+box.width/2,y=at(guide,'y2')
+      const x=svg.querySelector('#mass').transform.baseVal.getItem(0).matrix.e
+      if(at(guide,'x1')!==center || at(guide,'y1')!==box.y+box.height/2 || at(guide,'x2')!==center)
+        throw Error('The reference guide must start at the equilibrium center')
+      if(moving.parentNode.transform.baseVal.getItem(0).matrix.e!==x || at(moving,'y2')!==y)
+        throw Error('The moving guide must follow the mass')
+      const [shaft,end,start]=span.getAttribute('d').split('M').slice(1)
+      if(shaft!==`${center} ${y}L${x} ${y}` || end.split('L')[1]!==`${x} ${y}` || start.split('L')[1]!==`${center} ${y}`)
+        throw Error('Both arrowheads must meet their guides')
+      if(at(label,'x')!==(center+x)/2 || at(label,'y')>=y || label.getAttribute('display')!=='inline')
+        throw Error('Displacement must be centered above the arrow')
       for(const key of ['stroke','strokeWidth','strokeDasharray']){
         if(getComputedStyle(guide)[key]!==getComputedStyle(moving)[key])throw Error('Mismatched guide '+key)
       }
     })
-    assert.equal(await drawing.locator('use[href="#zero"]').getAttribute('x'),'205')
+    assert.equal(await drawing.locator('#zero,#position').count(),0)
   }
   await stable()
   const block=await mass.locator('rect').boundingBox()
@@ -46,7 +55,8 @@ async function test(){
   await stable()
   await mass.press('Home')
   assert.equal(await drawing.locator('#restoring').getAttribute('display'),'none')
-  assert.equal(await drawing.locator('#span').getAttribute('x2'),'205')
+  assert.equal(await drawing.locator('#span').getAttribute('d'),'')
+  assert.equal(await drawing.locator('#distanceLabel').getAttribute('display'),'none')
   await mass.press('ArrowRight')
   assert.equal(await drawing.locator('#restoring').getAttribute('display'),'inline')
   assert.ok(Number((await drawing.locator('#force').getAttribute('d')).split('L')[1].split(' ')[0])<-24)
