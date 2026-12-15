@@ -1,1 +1,1 @@
-cut(helicoid(2,1.6,2),.36).linked
+cut(helicoid(2,1.6,2),.36).linked.symbols()

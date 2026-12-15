@@ -7,5 +7,11 @@ X=dot(u,0)
 P=at(F,u)
 Q=dot(u,.85+.22*u)
 swatch(gap,teal,2.4,0,solid)
-show(H.auxiliary,F.ink,segment(A,B).focus,segment(X,P).construction,segment(P,Q).gap,A,B,Q.focus,P.gap,X)
+show(H.auxiliary,F.ink,segment(A,B).focus,segment(X,P).construction,segment(P,Q).gap,A,B,Q.focus,P.gap,X,
+ tag(A,A,-.09,0).ink,
+ tag(B,B,.095,0).ink,
+ tag(X,x,0,-.08).ink,
+ tag(P,P,.09,-.04).gap,
+ tag(Q,Q,0,.1).focus
+)
 handle(X)

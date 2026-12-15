@@ -8,5 +8,5 @@ G=mid(C,D)
 H=mid(D,A)
 polygon(A,B,C,D).muted
 polygon(E,F,G,H).secondary.fill
-names(C)
+names(A,B,C,D,E,F,G,H)
 move(C,1.1,.2)

@@ -9,7 +9,9 @@ Before scaling an authoring task, check one example from each new family. State 
 
 Identify the relationship a reader should recognize without the title. Compose ordinary geometry, expressions and labels first. Keep teaching decisions in editable source. Vary one input and check the visible consequence. A passing fixture alone does not qualify as a study.
 
-Omit legends, explanatory captions and numerical readouts unless explicitly requested. Prefer bare geometry or short mathematical symbols next to their objects.
+Omit legends, explanatory captions and numerical readouts unless explicitly requested. Keep the local symbols that identify the construction. Hide the title and ask which point moves, what is being measured and which objects are compared. Name those objects directly. Place angles inside the matching arcs, vector symbols by the tips, and dimensions along their spans. Repeat the same symbol on linked axes. Omit a label when its object ceases to exist. Reserve bare geometry for a shape studied on its own or a conventional notation such as skeletal bonds.
+
+Use `tag(P,vec_F,dx,dy)` for a fixed offset, `names(A,B,C)` for planar vertices and `.symbols()` for optics, pendulum, area between curves and linked torus or helicoid sections. In optics identify both media, the normal and the incident, reflected and transmitted angles. In standing waves distinguish nodes from antinodes and measure a full wavelength between points in phase.
 
 Keep labels continuous during motion. Use a fixed offset from the object or a continuously rotating local frame. If placement must change, interpolate the offset. Never switch sides abruptly to avoid a temporary overlap. Check both directions across symmetry axes and reversals.
 

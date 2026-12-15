@@ -6,6 +6,7 @@ const {gunzipSync}=require('node:zlib')
 const sdk=require('../sdk')
 const url=require('node:url').pathToFileURL(__dirname+'/../output/gallery/D-Draw.html').href
 const entries=require('./sources.json')
+require('./test-local-symbols.cjs')
 const read=id=>source(id,entries.find(row=>row.id===id).folder)
 const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-6,x+' != '+y)
 for(let step=0;step<=20;step++){

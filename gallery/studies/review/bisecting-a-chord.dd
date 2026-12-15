@@ -6,6 +6,6 @@ circle(O,2).muted
 segment(A,B).primary
 segment(O,M).secondary
 right(O,M,A).secondary
-names(O,A,B)
+names(O,A,B,M)
 swing(B,114)
 lock()

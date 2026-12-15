@@ -245,8 +245,22 @@ module.exports = function level(source, api) {
         }
         const [left] = project([a, 0]);
         const [right] = project([b, 0]);
-        const text = hide ? '' : label(360, 332,
+        let text = hide ? '' : label(360, 332,
           `Signed integral ${fmt(signedArea)}   ·   Unsigned area ${fmt(area)}${sampled.gaps ? '   ·   Sampled gaps' : ''}`, ink);
+        // BEGIN local symbols
+        if (api.annotations === "symbols") {
+          text += label(left, 316, 'a', gold) + label(right, 316, 'b', gold);
+          for (const [fn, name, color] of [[f,'f',blue],[g,'g',purple]]) {
+            for (let j=0;j<=32;j++) {
+              const x=max-(max-min)*j/32, y=fn(x);
+              if (!Number.isFinite(y) || Math.abs(y)>.88*bound) continue;
+              const [px,py]=project([x,y]);
+              text += label(px+16,py-10,name,color);
+              break;
+            }
+          }
+        }
+        // END local symbols
         const svg = base + clip(fill) + clip(boundary)
           + line(left, 42, left, 291, gold, 1, '3 6') + line(right, 42, right, 291, gold, 1, '3 6')
           + handle(left, 293) + handle(right, 293) + text;

@@ -1,1 +1,1 @@
-tangentPlane((x^2-y^2)/2,-2,2,-2,2,1,1,45,2)
+tangentPlane((x^2-y^2)/2,-2,2,-2,2,1,1,45,2).symbols()

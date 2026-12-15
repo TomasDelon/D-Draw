@@ -41,3 +41,9 @@ Matching dashed guides project the equilibrium and moving block centers onto a g
 ## Mechanics reference check
 
 Run `node gallery/publish.cjs --mechanics` for the four compiled reference studies in `output/gallery/Mechanics.html`. Run `node --test gallery/test-mechanics-language.cjs` for the physical checks and `node gallery/check-mechanics.cjs` for offline gestures and source controls. These are review drafts. Keep the approved historical designs separate until the replacement compositions are accepted.
+
+### Local symbol review
+
+Run `node gallery/publish.cjs` and `node gallery/check-collection.cjs`. The latter checks the compiled posters, optical branches and plotted quantities alongside source identity and gestures. Run `node gallery/publish.cjs --optics` and `node gallery/check-optics.cjs` for the four-card interaction review.
+
+Inspect each card with the heading hidden. Check that the input, reference and consequence can be distinguished at rest and during motion. The inventory flags absent symbols. It cannot decide whether a symbol explains a relationship. Keep exceptions explicit for shape-only studies and standard skeletal notation.

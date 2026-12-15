@@ -1,18 +1,13 @@
-# Period 3 s. Arrow scales are 0.35 s and 0.12 s².
-# The factors below are 0.35(2π/3) and 1 − 0.12(2π/3)², respectively.
-O=(0,0).below
-P=on(O,2,0).ink
-T=rotate(P,90,O).hide
-Step=scale(T,.7330382858376184,O).hide
-Velocity=translate(P,O,Step).primary
-Acceleration=scale(P,.4736210986085676,O).secondary
-circle(O,2).muted
-segment(O,P).grid.dash
-vector(P,Velocity).primary
-vector(P,Acceleration).secondary
-symbol(Velocity,v)
-symbol(Acceleration,a)
-spin(P)
-time(3)
-lock()
-view(-3.05,3.05,-3.05,3.05)
+model()
+u=time(0,2*pi,3)
+O=dot(0,0)
+P=polarAt(O,2,u)
+V=shiftBy(P,-.35*4*pi*sin(u)/3,.35*4*pi*cos(u)/3)
+A=shiftBy(P,-.12*8*pi^2*cos(u)/9,-.12*8*pi^2*sin(u)/9)
+swatch(inward,teal,2.4,0,solid)
+show(circle(O,2).auxiliary,segment(O,P).auxiliary,
+ directed(P,V,1).construction,directed(P,A,1).inward,O.ink,P.ink,
+ tag(V,vec_v,-.32*sin(u),.32*cos(u)).construction,
+ tag(A,vec_a,.29*sin(u),-.29*cos(u)).inward,
+ tag(O,O,0,-.25).ink)
+cycle()

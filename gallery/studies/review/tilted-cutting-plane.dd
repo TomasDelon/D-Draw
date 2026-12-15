@@ -1,4 +1,9 @@
 space()
 S=sphere(2)
 H=plane(0,.6,.8,1)
-cut(S,H).radius
+O=(0,0,0)
+F=foot(O,H)
+K=cut(S,H).radius
+segment(O,F).dash
+names(O,F)
+symbol(K,K)

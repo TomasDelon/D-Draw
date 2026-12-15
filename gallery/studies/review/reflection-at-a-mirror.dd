@@ -1,11 +1,18 @@
-A=(-3,0).hide
-B=(3,0).hide
-O=(0,0)
-P=drag(-2,2)
-Q=scale(P,-1)
-C=reflect(Q,A,B)
-line(A,B)
-vectors(P,O,C)
-segment(O,Q).dash
-move(P,-1,3)
-fit()
+u=drag(.73,.2,1.3)
+O=dot(0,0)
+A=dot(-2.4,0)
+B=dot(2.4,0)
+N=dot(0,2.25)
+S=polarAt(O,2.2,pi/2+u)
+R=polarAt(O,2.2,pi/2-u)
+I=polarAt(O,.86,pi/2+u/2)
+J=polarAt(O,.86,pi/2-u/2)
+swatch(ray,teal,2.2,0,solid)
+show(
+ support(A,B,.13).ink,segment(O,N).auxiliary,
+ directed(S,O,.44).construction,directed(O,R,.66).ray,
+ arcFrom(O,.57,pi/2,u).construction,arcFrom(O,.57,pi/2,-u).ray,
+ S.focus,O.ink,tag(O,O,0,-.32).ink,tag(S,S,-.17,.09).focus,
+ tag(N,N,.18,0).ink,tag(I,i,0,0).construction,tag(J,r,0,0).ray
+)
+handle(S)

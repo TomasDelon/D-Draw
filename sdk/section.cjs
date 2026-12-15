@@ -46,7 +46,7 @@ function parse(source){
  const rawAxis=Math.abs(normal[2])>.99?[normal[2],0,-normal[0]]:[-normal[1],normal[0],0];
  const axis=rawAxis.map(x=>x/Math.hypot(...rawAxis));
  const spec={axis,kind:'section',solid,normal,h,lo:-limit,hi:limit,az:-.92,el:.42,linked:false,inverse:false};
- const steps=[],flags=new Set(),suffix=/\.(linked|marker|inverse|radius|range|view|detail|measure|orbit|sweep|hold|once|loop)(?:\(([^()]*)\))?/y;
+ const steps=[],flags=new Set(),suffix=/\.(linked|symbols|marker|inverse|radius|range|view|detail|measure|orbit|sweep|hold|once|loop)(?:\(([^()]*)\))?/y;
  for(let pos=0;pos<match[3].length;){
   suffix.lastIndex=pos;
   const option=suffix.exec(match[3]);
@@ -60,6 +60,7 @@ function parse(source){
    steps.push({kind:key,args});continue;
   }
   flags.add(key);
+  if(key==='symbols'){if(raw!=='')fail('Use .symbols()');spec.symbols=true;continue;}
   if(key==='marker'){
    const angle=value(raw??'');
    if(solid.kind!=='sphere'||!Number.isFinite(angle))fail('Use .marker(degrees) on a sphere');
@@ -107,6 +108,7 @@ function parse(source){
   spec.az=Math.atan2(eye[1],eye[0]);
   spec.el=Math.asin(eye[2]);
  }
+ if(spec.symbols&&(!spec.linked||solid.kind==='sphere'))fail('Use .symbols() with a linked torus or helicoid');
  if(flags.has('marker')&&!spec.linked)fail('Use .linked with .marker(degrees)');
  if(spec.measure||spec.detail||spec.units){
   if(!spec.linked)fail('Add .linked to show the true section beside the sphere');

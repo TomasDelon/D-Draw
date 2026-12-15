@@ -1,1 +1,1 @@
-O=(0,0);P=on(O,1,37);U=map(P,1,0,0,0).secondary;V=map(P,0,0,0,1).tertiary;axes();circle(O,1);segment(U,P).muted.dash;segment(V,P).muted.dash;segment(O,P);segment(O,U).secondary;segment(O,V).tertiary;view(-1.36,1.36,-1.36,1.36);spin(P)
+O=(0,0);P=on(O,1,37);U=map(P,1,0,0,0).secondary;V=map(P,0,0,0,1).tertiary;axes();circle(O,1);segment(U,P).muted.dash;segment(V,P).muted.dash;segment(O,P);segment(O,U).secondary;segment(O,V).tertiary;view(-1.36,1.36,-1.36,1.36);names(P,U,V);spin(P)

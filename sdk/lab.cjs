@@ -200,6 +200,7 @@ function playback(model,initial,repeat,reverse){
 function renderer({name,source,annotations,accessible,once},design,previous=false,priorHandles=false,hints=true,priorScience=false,priorPlayback=false){
  const settings=[design.theme,design.palette[design.theme],design.geometry.strokeScale,design.typography.scale,annotations];
  const legacy=previous||priorHandles;
+ if(annotations==='symbols'&&['optics','pendulum','region','frenet','tangentPlane'].includes(name))settings[3]*=name==='optics'?1.55:1.35;
  const make=name==='sweep3'&&priorScience?require('./prior-sweep.cjs'):name==='fn'&&(priorScience||legacy||!hints)?require('./prior-plot.cjs'):factory(name),api=tools(...settings);
  if(legacy)api.legacy=true;
  const symbolic=name==='sliceBox'?require('./solid-sections.cjs').boxPlaneSection:
@@ -234,9 +235,11 @@ function renderer({name,source,annotations,accessible,once},design,previous=fals
   const runtime=model.seek?require('./lab-seek.cjs'):model.seekOnDrag?
    controls.toString().replace('/6000','/'+(1000*(model.seconds??6))).replace("const local=name===", "const local=model.seekOnDrag||name==="):
    controls.toString().replace(/^  if\(state.seekPhase!==undefined\).*\n/m,'');
-  const emitter=live&&name==='gaussian'&&!source.endsWith('.ticks()')?
+  let emitter=live&&name==='gaussian'&&!source.endsWith('.ticks()')?
    factorySource.toString().replace(/^ +\/\/ BEGIN ticks[\s\S]*? +\/\/ END ticks\n/gm,''):live&&['region','implicit','level3'].includes(name)&&!/intersections|pin\(/.test(source)?
    factorySource.toString().replace(/^ +\/\/ BEGIN overlays[\s\S]*? +\/\/ END overlays\n/gm,''):factorySource;
+  if(live&&annotations!=='symbols'&&['optics','pendulum','flow','waves','region','implicit','level3'].includes(name))
+   emitter=emitter.toString().replace(/^ +\/\/ BEGIN local symbols[\s\S]*? +\/\/ END local symbols\n/gm,'').replace('let text = hide ?', 'const text = hide ?');
   const program=live?';('+runtime+')('+JSON.stringify(source)+','+JSON.stringify(settings)+','+emitter+','+arithmetic+');':'';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" role="'+(live?'group':'img')+'"'+
    (live?' tabindex="0" style="touch-action:none;cursor:grab;user-select:none"':'')+'><title>'+title+'</title>'+

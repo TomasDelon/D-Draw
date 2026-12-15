@@ -5,6 +5,6 @@ Q=map(P,1,1,0,1).secondary
 polygon(O,A,P).primary.fill
 polygon(O,A,Q).secondary.fill
 segment(P,Q).dash.muted
-names(P,Q)
+names(O,A,P,Q)
 view(-.6,4.2,-.5,3)
 move(P,.7,.7)

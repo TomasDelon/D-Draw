@@ -1,10 +1,21 @@
-u=drag(.72,-1,1)
-F=plot(u*sin(3*pi*x/6),0,6)
+u=drag(.83,-1,1)
+F=plot(u*sin(pi*x/2),0,6)
 H=plot(0,0,6)
 A=dot(0,0)
 B=dot(2,0)
 C=dot(4,0)
 D=dot(6,0)
 P=dot(1,u)
-show(H.auxiliary,F,A.ink,B.ink,C.ink,D.ink,P.focus)
+L=dot(1,-1.4)
+R=dot(5,-1.4)
+U=dot(1,0)
+V=dot(5,0)
+swatch(wave,blue,2.4,0,solid)
+swatch(measure,teal,1.6,0,solid)
+show(H.auxiliary,F.wave,A.ink,B.ink,C.ink,D.ink,
+ segment(U,P).focus,P.focus,tag(P,V_1,0,.2).focus,
+ tag(A,N_0,0,-.22).ink,tag(B,N_1,.15,.23).ink,
+ tag(C,N_2,.15,-.23).ink,tag(D,N_3,0,.22).ink,
+ segment(L,U).auxiliary,segment(R,V).auxiliary,
+ span(L,R).measure,tag(L,lambda,2,-.22).measure)
 handle(P)

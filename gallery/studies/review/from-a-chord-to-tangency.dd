@@ -1,1 +1,1 @@
-O=(0,0);H=(0,0).hide;I=(0,4).hide;A=slide(H,I,.25);B=shift(A,1,0).hide;circle(O,3);line(A,B);L=intersectLine(A,B,O,3,-1);R=intersectLine(A,B,O,3,1);segment(O,L).warning;segment(O,R).tertiary;names(L,R);view(-5,5,-5,5);move(A,0,4)
+O=(0,0);H=(0,0).hide;I=(0,4).hide;A=slide(H,I,.25);B=shift(A,1,0).hide;circle(O,3);line(A,B);L=intersectLine(A,B,O,3,-1);R=intersectLine(A,B,O,3,1);segment(O,L).warning;segment(O,R).tertiary;names(O,L,R);view(-5,5,-5,5);move(A,0,4)

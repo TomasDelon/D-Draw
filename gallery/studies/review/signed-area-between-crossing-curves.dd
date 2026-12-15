@@ -1,1 +1,1 @@
-region(between,x,0.35*sin(2*x),-1.6,0.65,-2,2,2,1.8)
+region(between,x,0.35*sin(2*x),-1.6,0.65,-2,2,2,1.8).symbols()

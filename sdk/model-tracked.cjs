@@ -30,6 +30,7 @@ module.exports=function track(project){
   for(const shape of shapes){
    if(shape.tag!=='text')continue
    const a=shape.attrs,{x,y}=a,id=a['data-object']
+   if(data.pinned?.includes(id))continue
    const panel=data.views.reduce((v,p)=>Math.abs(p.cx-x)<Math.abs(v.cx-x)?p:v)
    const left=panel.cx-data.width/data.views.length/2,right=2*panel.cx-left
    const key=panel.cx+':'+panel.names.join(',')+':'+id,old=history.get(key)

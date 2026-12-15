@@ -258,6 +258,14 @@ module.exports = function physics(source, api) {
       }
       svg += label(360, 330, 'L = ' + fmt(length) + ' m  ·  g = ' + fmt(gravity)
         + ' m/s²  ·  damping = ' + fmt(damping) + ' per s', muted);
+      // BEGIN local symbols
+      if (api.annotations === 'symbols') {
+        svg += label(center + 121, 186, 'θ', ink) + label(center + 14, 63, 'ω', ink)
+          + label(bob[0]+22*Math.sin(angle), bob[1]+22*Math.cos(angle), 'm', gold)
+          + label(pivot[0]-14, pivot[1]-12, 'O', ink);
+        if (showEnergy) svg += label(566, 263, 'K', teal) + label(631, 263, 'U', purple);
+      }
+      // END local symbols
       return { svg, observations: { time: phase * duration, angle, velocity, energy, kinetic, potential,
         loopCloses: false,
         length, gravity, damping, period, smallAnglePeriod, initialEnergy, largestGain, energyDrift,
@@ -341,6 +349,20 @@ module.exports = function physics(source, api) {
         + (mirror ? '' : label(579, 322, transmitted === null ? 'Total internal reflection'
           : 'Transmission ' + fmt(Math.abs(transmitted / degrees), 1) + '°', transmitted === null ? red : teal));
       if (criticalAngle !== null) svg += label(360, 340, 'Critical angle ' + fmt(criticalAngle / degrees, 2) + '°', muted);
+      // BEGIN local symbols
+      if (api.annotations === 'symbols') {
+        svg += label(x + 16, level - 130, 'N', ink);
+        if (!mirror) svg += label(212, level - 25, 'n_1', ink) + label(212, level + 25, 'n_2', ink);
+        // Keep symbols inside their sectors. Suppress collapsed angles.
+        function sector(a, side, name, color) {
+          if (!arcs || Math.abs(a) < .24) return '';
+          const r = Math.max(77, 12/Math.sin(Math.abs(a)/2));
+          return label(x + r*Math.sin(a/2), level + side*r*Math.cos(a/2), name, color);
+        }
+        svg += sector(-angle,-1,'i',blue) + sector(angle,-1,'r',purple);
+        if (transmitted !== null) svg += sector(transmitted,1,'t',teal);
+      }
+      // END local symbols
       return { svg, observations: { thetaIncident: angle, thetaReflected: angle,
         thetaTransmitted: transmitted, criticalAngle, impactX: x, n1, n2 } };
     }

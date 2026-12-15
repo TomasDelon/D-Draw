@@ -1,1 +1,1 @@
-cut(torus(2,.7),.38).range(-.88,.88).linked
+cut(torus(2,.7),.38).range(-.88,.88).linked.symbols()

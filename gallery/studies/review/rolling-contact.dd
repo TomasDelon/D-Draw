@@ -1,1 +1,2 @@
-model();u=time(0,6.28318530718,6);W=rolling(1,1,u);A=dot(-1,0);B=dot(2*pi+1,0);G=segment(A,B);show(G,W)
+model();u=time(0,6.28318530718,6);W=rolling(1,1,u);A=dot(-1,0);B=dot(2*pi+1,0);G=segment(A,B);C=dot(u,1);I=dot(u,0);H=trajectory(t-sin(t),1-cos(t),0,2*pi,180)
+show(G.ink,H.auxiliary,W,C.ink,I.ink,tag(C,C,0,.24).ink,tag(I,I,.31,-.27).ink,tag(W,P,-.12-.28*sin(u),-.28*cos(u)).focus)

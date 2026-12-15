@@ -4,5 +4,9 @@ P=dot(2*cos(u),sin(u))
 N=dot(2.5*cos(u),2*sin(u))
 A=dot(2*cos(u)-sin(u),sin(u)+.5*cos(u))
 B=dot(2*cos(u)+sin(u),sin(u)-.5*cos(u))
-show(C,segment(A,B).ink,vector(P,N).focus,P)
+show(C,segment(A,B).ink,vector(P,N).focus,P,
+ tag(P,P,-.28*cos(u),-.25*sin(u)).ink,
+ tag(N,vec_n,.31*cos(u),.28*sin(u)).focus,
+ tag(A,T,-.23*sin(u),.22*cos(u)).ink
+)
 handle(P)

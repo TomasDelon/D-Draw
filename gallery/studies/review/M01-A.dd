@@ -1,4 +1,4 @@
-u=drag(.72,-1,1)
+u=drag(.87,-1,1)
 U=plot(.65*x^2,-1,1)
 L=plot(-.65*x^2,-1,1)
 F=plot(.65*x^2*sin(14*x),-1,1)
@@ -9,5 +9,10 @@ B=at(L,u)
 P=at(F,u)
 swatch(bound,blue,1.6,0,solid)
 swatch(mark,teal,2.4,0,solid)
-show(H.auxiliary,U.bound,L.bound,segment(A,B).construction,F.mark,A.bound,B.bound,P.mark,X.focus)
+show(H.auxiliary,U.bound,L.bound,segment(A,B).construction,F.mark,A.bound,B.bound,P.mark,X.focus,
+ tag(X,x,-.08,-.09).focus,
+ tag(A,g,.08,.08).bound,
+ tag(B,h,.08,-.08).bound,
+ tag(P,f,.085,0).mark
+)
 handle(X)

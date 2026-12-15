@@ -9,5 +9,9 @@ R=segment(A,B)
 S=dot(.8,0)
 E=dot(3.2,0)
 D=segment(S,E)
-show(C,D,L,R,O,A,B)
+show(C.auxiliary,D.auxiliary,block(B,.47,.23).focus,L,R,O,A,B,
+ tag(O,O,-.14,-.12).ink,
+ tag(A,A,.16*cos(u),.16*sin(u)).ink,
+ tag(B,B,0,-.21).focus
+)
 cycle()

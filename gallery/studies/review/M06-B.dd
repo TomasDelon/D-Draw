@@ -6,5 +6,9 @@ A=dot(-1.85*cos(u),-1.85*sin(u))
 B=dot(1.85*cos(u),1.85*sin(u))
 C=circle(O,1)
 E=trajectory(1.7*cos(t),.5*sin(t),0,2*pi,180)
-show(C.auxiliary,E,segment(A,B).auxiliary,vector(O,Q).focus,vector(O,P).ink,P.ink,Q.focus)
+show(C.auxiliary,E,segment(A,B).auxiliary,vector(O,Q).focus,vector(O,P).ink,P.ink,Q.focus,
+ tag(O,O,-.12,-.1).ink,
+ tag(P,v,.14*cos(u),.14*sin(u)).ink,
+ tag(Q,Av,.2*cos(u),.14*sin(u)).focus
+)
 handle(P)

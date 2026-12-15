@@ -4,5 +4,9 @@ A=at(F,-u)
 B=at(F,u)
 C=at(F,0)
 swatch(pair,teal,2,0,solid)
-show(F,segment(A,B).pair,plot(0,-.52,.52).pair,C.pair,A,B.focus)
+show(F,segment(A,B).pair,plot(0,-.52,.52).pair,C.pair,A,B.focus,
+ tag(A,A,-.09,.02).ink,
+ tag(B,B,.09,.02).focus,
+ tag(C,C,0,-.084).pair
+)
 handle(B)

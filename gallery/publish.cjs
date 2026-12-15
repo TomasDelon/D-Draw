@@ -3,12 +3,13 @@ const fs=require('node:fs')
 const {glyphs,mount}=require('./math-labels.cjs')
 const {compile,collection,read}=require('./language.cjs')
 const batches={
+ optics:require('./sources.json').filter(row=>row.group==='Ondas y óptica').map(row=>({...row,folder:'review'})),
  mechanics:require('./sources.json').filter(row=>row.folder==='mechanics'),
  constructions:Object.entries({curvature:'Círculo osculador',mirror:'Imagen virtual',robot:'Cinemática inversa',convolution:'Convolución de pulsos'}).map(([id,title])=>({id,title}))
 }
 const review=Object.keys(batches).find(key=>process.argv.includes('--'+key))
-const rows=review?batches[review].map(({id,title})=>compile({
- id,title,group:'Drafts',source:read(id,review)
+const rows=review?batches[review].map(({id,title,folder})=>compile({
+ id,title,group:'Drafts',source:read(id,folder||review)
 })):collection()
 const palette=require('../sdk/profiles.cjs').defaultProfile().palette.dark
 const data=JSON.stringify({rows,palette,library:glyphs(rows)}).replaceAll('<','\\u003c')

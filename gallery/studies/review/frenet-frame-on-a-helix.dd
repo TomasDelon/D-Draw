@@ -1,1 +1,1 @@
-frenet(2*cos(t),2*sin(t),t,0,2*pi,0)
+frenet(2*cos(t),2*sin(t),t,0,2*pi,0).symbols()

@@ -8,5 +8,10 @@ L=segment(O,A)
 R=segment(P,B)
 X=trajectory((.992+.055*cos(16*t))*cos(t+2*u),(.992+.055*cos(16*t))*sin(t+2*u),0,2*pi,320)
 Y=trajectory(3+(1.992-.055*cos(32*t))*cos(t-u),(1.992-.055*cos(32*t))*sin(t-u),0,2*pi,640)
-show(X,Y,L,R,O,P,A,B)
+show(X,Y,L,R,O,P,A,B,
+ tag(O,O_1,-.28,-.18).ink,
+ tag(P,O_2,-.28,-.18).ink,
+ tag(A,A,.24*cos(2*u),.24*sin(2*u)).ink,
+ tag(B,B,.24*cos(u),-.24*sin(u)).ink
+)
 cycle()

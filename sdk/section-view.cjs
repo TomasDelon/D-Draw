@@ -164,6 +164,7 @@ module.exports=function renderer(spec,theme,allowZoom,solve,priorPlayback){
  if(spec.detail||spec.measure)wrap(decorate);
  if(spec.units)wrap(measured);
  if(spec.bearing!==undefined)wrap(require('./section-marker.cjs').decorate);
+ if(spec.symbols)wrap(require('./section-symbols.cjs').decorate);
  const view=create(spec,theme,factory(),stable);
  function layers(state,observations,frames){
   return ['<svg width="412" height="360" overflow="hidden"><g transform="translate(206 180)" data-body="">'+view.surface(state)+'</g></svg>',
@@ -181,6 +182,7 @@ module.exports=function renderer(spec,theme,allowZoom,solve,priorPlayback){
   const script=live?require('./section-controls.cjs')({spec,theme,initial,allowZoom},program,factory,stable,solve):'';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+view.width+' 360" role="'+(live?'group':'img')+'"'+
    (live?' tabindex="0" style="touch-action:none;cursor:grab;user-select:none"':'')+'><title>'+title+'</title>'+
+   (spec.symbols?require('./section-symbols.cjs').defs(spec):'')+
    '<rect width="100%" height="100%" fill="'+view.paper+'"/>'+
    (motion&&(spec.motion||extra)?sequence.animated(spec,t=>{
     const state=spec.motion?sequence.at(spec,t):{...initial,h:clock(spec,t)};
