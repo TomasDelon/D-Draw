@@ -186,3 +186,25 @@ The example moves the first item across its neighbors. `indices(data)` gives eac
 - The expansion is flat and bounded to 192 repeated terms. The model accepts 96 objects, including at most 32 operations outside the lightweight mark set. The 8192-character expanded source, 48 value bindings and vertex limits can bind earlier.
 - `size(data)` in a step or choice bound can refer to a list declared below it. Use `floor`, `ceil`, `least` and `greatest` for integer bounds. For a singleton, make sure the control still has distinct bounds or omit it.
 - `let(name,expression)` at the start of an `advance` round reads the prior state and earlier local names. Its binding expires after the round. One round allows up to 16 local bindings and updates combined. Guard an absent child with `choose` before using `item`. Multiplying an invalid access by zero still evaluates it.
+
+### Editable state and selections
+
+Choose a quantity the reader can change. Identify what must follow it before drawing anything. For example, show how one write changes a sequence while preserving the other entries.
+
+```text
+model()
+n=steps(1,0,3)
+data=list(2,1,3)
+k=calc(0)
+advance(n,put(data,k,0),set(k,k+1))
+each(i,data,v_i=calc(item(data,i)),P_i=dot(i,v_i))
+H=dot(n,-.4)
+show(each(i,data,P_i,integerTag(P_i,v_i,0,.2)),H.focus)
+handle(H)
+```
+
+- A round reads the prior state. Write each target once. Use `put(data,index,value)` for one slot and `replace(data,old,new)` for every matching entry. Check `find(data,value)` for −1 before indexing. It returns the first matching index. `orderBy(data)` lists indices by ascending value, keeping equal entries in input order.
+- Use `ensure(less(low,high))` to reject unsupported edits. Test a boundary, a tie and a change of order. An authored list of answers can conceal an incorrect rule.
+- `pickPoint(k,A,B,C)` selects a zero-based point from the combined point lists. `meanPoint(K)` averages the points, useful when a supporting line meets a whole edge. A centroid need not belong to a nonconvex set.
+- `interval(A,B,.08,closed)` includes both endpoints. Use `fr` or `us` for open intervals. The endpoint treatment should agree with the actual comparison.
+- `symbolTag(P,k,0,.2,A,B,C)` selects a literal single letter or short integer by index. The palette has at most 32 entries. For a changing numeric value use `integerTag`.

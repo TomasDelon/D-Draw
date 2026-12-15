@@ -3,10 +3,10 @@ n=steps(1,0,1)
 A=dot(0,2)
 B=dot(0,1)
 C=dot(-1,0)
-D=waypoint(n,0,1,1,0)
-P=waypoint(n,0,1.4,1,0.4)
+D=dot(n,1-n)
+P=shiftBy(D,0,.4)
 swatch(tint,teal,1.8,.18,solid)
-show(segment(A,B).auxiliary,segment(B,C).auxiliary,segment(B,D).tint,circle(A,.25).tint,
- circle(B,.25).tint,circle(C,.25).tint,circle(D,.25).tint,tag(A,c,0,0).ink,
+show(trimEnds(A,B,.25).auxiliary,trimEnds(B,C,.25).auxiliary,trimEnds(B,D,.25).tint,circle(A,.25).tint,
+ circle(B,.25).tint,circle(C,.25).tint,disk(D,.25*n).tint,tag(A,c,0,0).ink,
  tag(B,a,0,0).ink,tag(C,t,0,0).ink,tag(D,r,0,0,n).ink,P.focus)
 handle(P)

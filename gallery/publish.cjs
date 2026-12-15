@@ -11,6 +11,10 @@ for(const code of ['M','F','I','C']){
  const group=entries.filter(row=>row.folder==='atlas'&&row.id.startsWith(code))
  for(let i=0;i<group.length;i+=4)batches[code+(i?i/4+1:'')]=group.slice(i,i+4)
 }
+batches.trees=['C04-A','C04-B','C04-C','C07-A'].map(id=>entries.find(r=>r.id===id))
+batches.paths=['C05-C','C07-C','C08-C','I06-C'].map(id=>entries.find(r=>r.id===id))
+batches.memory=['C03-B','C03-C','C13-B','C05-A'].map(id=>entries.find(r=>r.id===id))
+batches.cases=['M07-C','M08-A','M16-B','M19-B'].map(id=>entries.find(r=>r.id===id))
 batches.lists=['C01-A','C02-A','C02-B','C02-C'].map(id=>entries.find(r=>r.id===id))
 batches.pilot=['F06-A','M02-B','C01-A','C02-C'].map(id=>entries.find(r=>r.id===id))
 batches.trace=['C05-A','C05-B','C05-C','C06-B'].map(id=>entries.find(r=>r.id===id))

@@ -28,7 +28,7 @@ module.exports=function expand(rows){
    if(!layer&&!/^\w+\s*=/.test(item))throw TypeError('Each expects indexed declarations outside show')
    const suffix='_'+index
    out.push(item.replace(/[A-Za-z_]\w*/g,(id,j)=>{
-    if(item[j+id.length]==='('||item[j-1]==='.'||/\b(?:tag|screenTag)\([^,]+,\s*$/.test(item.slice(0,j)))return id
+    if(item[j+id.length]==='('||item[j-1]==='.'||require('./model-values.cjs').isLabel(item,j))return id
     if(id===index)return String(i)
     return id.endsWith(suffix)?id.slice(0,-index.length)+i:id
    }))

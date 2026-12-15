@@ -7,6 +7,8 @@ For computed sequences and inverse problems, see [derived values and finite stat
 
 For D Draw gallery work, deliver editable D Draw source first. Never substitute JavaScript, raw SVG, HTML, or a gallery lookup for a construction. Keep host controls outside the figure. If the language cannot express a relationship, write a failing example and extend a reusable operation before publishing it.
 
+For algorithms, [derive displayed state from editable inputs](references/composition.md#editable-state-and-selections). A changed weight must change the edge decision when appropriate. Replaying a fixed sequence of highlighted edges fails that test. Use a fixed layout only where its scope is explicit.
+
 Before scaling an authoring task, check one example from each new family. State which quantity is free, which quantities follow and what must remain true at an extreme. Prefer dragging the actual object. Use discrete steps for discrete choices. Use a slider only for a meaningful independent parameter with no natural geometric handle. Inspect the compiled still and operate the actual handle. Check that the source shown in the gallery regenerates the artifact.
 
 Identify the relationship a reader should recognize without the title. Compose ordinary geometry, expressions and labels first. Keep teaching decisions in editable source. Vary one input and check the visible consequence. A passing fixture alone does not qualify as a study.

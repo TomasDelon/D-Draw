@@ -1,7 +1,7 @@
 // Report authored coordinates and domains. Inequalities can reduce the
 // feasible set further, so this is not a numerical rank calculation.
 module.exports=function motion(spec,family,objects,declarations){
- const variables=[],constraints={},dependents={}
+ const variables=[],constraints={},dependents={},panels={}
  function dependentsOf(id){
   const reached=new Set([id])
   for(const item of objects){
@@ -11,10 +11,32 @@ module.exports=function motion(spec,family,objects,declarations){
   dependents[id]=[...reached]
  }
  if(family==='model'){
-  const drivers=spec.controls?.drivers??(spec.driver?[spec.driver]:[])
+  const drivers=spec.grid?.axes??spec.controls?.drivers??(spec.driver?[spec.driver]:[])
+  // Use the same expanded declarations as the renderer, including each and
+  // inline layers. A recurrence may pass a value across several rounds.
+  const inputs=new Map()
+  const label=require('./model-values.cjs').isLabel
+  for(const row of (spec.template||'').split(';')){
+   const declaration=/^(\w+)\s*=/.exec(row)
+   const targets=declaration?[declaration[1]]:row.startsWith('advance(')?
+    [...row.matchAll(/\b(?:set|swap|put|replace)\(\s*(\w+)/g)].map(m=>m[1]):[]
+   if(!targets.length)continue
+   const refs=[...row.matchAll(/[A-Za-z_]\w*/g)].filter(m=>row[m.index+m[0].length]!=='('&&!label(row,m.index)).map(m=>m[0])
+   for(const name of targets){
+    if(!inputs.has(name))inputs.set(name,new Set())
+    for(const ref of refs)if(name!==ref)inputs.get(name).add(ref)
+   }
+  }
   for(const [i,d] of drivers.entries()){
-   variables.push({name:d.name,bounds:[d.lo,d.hi],initial:d.start,handle:spec.controls?.names[i]??spec.handle??null})
-   dependentsOf(d.name)
+   variables.push({name:d.name,bounds:[d.lo,d.hi],initial:d.start,handle:spec.grid?.names[i]??spec.controls?.names[i]??spec.handle??null})
+   if(!inputs.size){dependentsOf(d.name);continue}
+   const affected=new Set([d.name])
+   for(let size=0;size!==affected.size;){
+    size=affected.size
+    for(const [id,refs] of inputs)for(const ref of refs)if(affected.has(ref)){affected.add(id);break}
+   }
+   dependents[d.name]=[...inputs.keys()].filter(id=>affected.has(id))
+   panels[d.name]=(spec.panels||[]).flatMap((ids,j)=>ids.some(id=>affected.has(id))?[j]:[])
   }
   for(const o of objects)if(o.kind==='solvePoint')constraints[o.id]=o.args.slice(1)
  }else if(family==='construction'){
@@ -39,5 +61,5 @@ module.exports=function motion(spec,family,objects,declarations){
    dependentsOf(p.id)
   }
  }else return
- return {variables,constraints,dependents}
+ return {variables,constraints,dependents,...(family==="model"?{panels}:{})}
 }

@@ -1,16 +1,28 @@
 model()
-n=steps(2,0,3)
-P=dot(n,.44)
-L=waypoint(n,0,-.17,1,-.17,1,-.17,0,-.17)
-R=waypoint(n,0,-.17,1,-.17,2,-.17,3,-.17)
-H=waypoint(n,0,-0.6,1,-0.6,2,-0.6,3,-0.6)
-J=waypoint(n,0,-0.6,1,-0.6,1,-0.6,0,-0.6)
-A=dot(0,0)
-B=dot(1,0)
-C=dot(2,0)
-D=dot(3,0)
+n=steps(2,0,size(word)-1)
+word=list(1,1,-1,-1)
+stack=indices(word)
+k=calc(0)
+depth=calc(0)
+match=calc(0)
+advance(n+1,let(open,less(0,item(word,k))),let(at,depth-1+open),
+ set(match,choose(open,k,item(stack,at))),put(stack,at,choose(open,k,-1)),
+ set(depth,depth+item(word,k)),set(k,k+1))
+width=calc(size(word))
+each(i,word,s_i=calc(item(word,i)),Cell_i=dot(i,0),
+ level_i=calc(less(i,depth)),entry_i=calc(item(stack,i)),Slot_i=dot(width+.25,-.78+.48*i))
+Wall=dot(width-.12,.78)
+Base=dot(width-.12,-1.02)
+End=dot(width+.62,-1.02)
+Edge=dot(width+.62,.78)
+P=dot(n,.4)
+L=dot(match,-.2)
+R=dot(n,-.2)
+J=dot(match,-.44-.13*(n-match))
+H=dot(n,-.44-.13*(n-match))
 swatch(tint,teal,1.8,.18,solid)
-show(tag(A,openParen,0,0).construction,tag(B,openParen,0,0).construction,tag(C,closeParen,0,0).tint,tag(D,closeParen,0,0).tint,
- tag(P,k,0,.25).focus,segment(L,J).ink,segment(J,H).ink,segment(H,R).ink,
- P.focus)
+show(each(i,word,tag(Cell_i,openParen,0,0,1+s_i).construction,tag(Cell_i,closeParen,0,0,1-s_i).tint),
+ segment(Wall,Base).ink,segment(Base,End).ink,segment(End,Edge).ink,
+ each(i,word,block(Slot_i,.74,.48*level_i).construction,integerTag(Slot_i,entry_i,0,0,level_i).ink,integerTag(Cell_i,i,0,.91).ink),
+ tag(P,k,.22,.07).focus,trimEnds(L,J,0).ink,trimEnds(J,H,0).ink,trimEnds(H,R,0).ink,P.focus)
 handle(P)

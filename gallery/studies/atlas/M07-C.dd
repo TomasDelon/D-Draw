@@ -1,12 +1,24 @@
 model()
-n=steps(2,0,5)
+n=steps(2,0,6)
+perm=list(1,2,0,4,3)
+ensure(equal(item(perm,3),4)*equal(item(perm,4),3))
+seen=list(0,0,0,0,0)
+cur=calc(0)
+advance(n,let(done,item(seen,cur)),let(next,choose(done,find(seen,0),item(perm,cur))),put(seen,cur,1),set(cur,next))
+ensure(equal(item(perm,item(perm,item(perm,0))),0)*less(0,item(perm,0)))
 A=dot(0,0)
-B=dot(1,1)
+B=dot(1,1.35)
 C=dot(2,0)
-D=dot(3,0)
-E=dot(4,1)
-P=waypoint(n,0,0,1,1,2,0,0,0,3,0,4,1)
-show(vector(A,B).ink,vector(B,C).ink,vector(C,A).ink,vector(D,E).construction,
- vector(E,D).construction,tag(A,1,0,-.28).ink,tag(B,2,0,.28).ink,tag(C,3,0,-.28).ink,
- tag(D,4,0,-.28).ink,tag(E,5,0,.28).ink,P.focus)
+D=dot(3.2,.65)
+E=dot(4.7,.65)
+U=shiftBy(D,0,.09)
+V=shiftBy(E,0,.09)
+W=shiftBy(E,0,-.09)
+X=shiftBy(D,0,-.09)
+P=pickPoint(cur,A,B,C,D,E)
+each(i,perm,k_i=calc(item(perm,i)),Target_i=pickPoint(k_i,A,B,C,D,E))
+show(directed(A,Target_0,.86).ink,directed(B,Target_1,.86).ink,directed(C,Target_2,.88).ink,
+ directed(U,V,.88).construction,directed(W,X,.88).construction,
+ tag(A,1,0,-.28).ink,tag(B,2,0,.28).ink,tag(C,3,0,-.28).ink,
+ tag(D,4,0,.32).ink,tag(E,5,0,.32).ink,A.ink,B.ink,C.ink,D.ink,E.ink,P.focus)
 handle(P)

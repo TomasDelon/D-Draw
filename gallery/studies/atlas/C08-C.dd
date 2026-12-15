@@ -1,18 +1,24 @@
 model()
-n=steps(1,0,2)
-A=dot(0,1)
-B=dot(1,1)
-C=dot(2,1)
-D=dot(3,1)
-E=dot(0,-1)
-F=dot(1,-1)
-G=dot(2,-1)
-H=dot(3,-1)
-P=waypoint(n,0,0.65,2,0.65,3,0.65)
-Q=waypoint(n,1,-0.65,2,-0.65,3,-0.65)
-swatch(tint,teal,1.8,.18,solid)
-show(segment(P,Q).construction,Q.tint,segment(A,F).auxiliary,segment(C,G).auxiliary,
- segment(D,H).auxiliary,tag(A,A,0,0).ink,tag(B,B,0,0).ink,tag(C,C,0,0).ink,
- tag(D,D,0,0).ink,tag(E,B,0,0).ink,tag(F,A,0,0).ink,tag(G,C,0,0).ink,
- tag(H,D,0,0).ink,P.focus)
+n=steps(2,0,3)
+first=list(0,1,2,3)
+second=list(1,0,2,3)
+table=list(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0)
+k=calc(0)
+advance(16,let(i,floor(k/4)),let(j,k-4*i),let(cell,6+i*5+j),
+ let(same,equal(item(first,i),item(second,j))),
+ put(table,cell,choose(same,1+item(table,cell-6),greatest(item(table,cell-1),item(table,cell-5)))),set(k,k+1))
+match=list(-1,-1,-1,-1)
+r=calc(4)
+c=calc(4)
+advance(8,let(valid,less(0,r)*less(0,c)),let(slot,5*r+c),
+ let(same,choose(valid,equal(item(first,r-1),item(second,c-1)),0)),
+ let(up,choose(valid,1-less(item(table,slot-5),item(table,slot-1)),0)),
+ let(index,greatest(0,r-1)),put(match,index,choose(same,c-1,item(match,index))),
+ set(r,r-valid*greatest(same,up)),set(c,c-valid*greatest(same,1-up)))
+each(i,first,a_i=calc(item(first,i)),b_i=calc(item(second,i)),m_i=calc(item(match,i)),
+ active_i=calc(less(-1,m_i)*less(i,n+1)),A_i=dot(i,.88),B_i=dot(i,-.88),
+ U_i=dot(i,.64),V_i=dot(i+active_i*(m_i-i),.64-1.28*active_i))
+P=dot(n,1.35)
+show(each(i,first,symbolTag(A_i,a_i,0,0,A,B,C,D).ink,symbolTag(B_i,b_i,0,0,A,B,C,D).ink,
+ trimEnds(U_i,V_i,0).construction),P.focus)
 handle(P)

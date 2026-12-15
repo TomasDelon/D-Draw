@@ -93,6 +93,12 @@ node gallery/publish.cjs --pilot
 node gallery/publish.cjs --lists
 node gallery/publish.cjs --discrete
 node gallery/publish.cjs --trace
+node gallery/publish.cjs --memory
+node gallery/publish.cjs --trees
+node gallery/publish.cjs --paths
+node gallery/publish.cjs --cases
+node gallery/test-traces.cjs
+node gallery/check-dependencies.cjs
 ```
 
 Binary search, pair sums, three-way partition and breadth-first distances

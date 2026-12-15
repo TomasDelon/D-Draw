@@ -1,9 +1,30 @@
 // Planar drafting primitives. Endpoints live in model coordinates, including
 // the head lengths, so a change of view cannot move a force off its anchor.
 module.exports=function marks(op,a,{get,number}){
+ if(op==='pickPoint'||op==='meanPoint'){
+  const points=a.slice(op==='pickPoint'?1:0).flatMap(name=>{
+   const g=get(name)
+   if(!g.points?.length)throw TypeError('Expected points in '+name)
+   return g.points
+  })
+  if(!points.length||points.length>4096)throw RangeError('Choose 1 to 4096 points')
+  const index=op==='pickPoint'?number(a[0]):0
+  if(!Number.isInteger(index)||index<0||index>=points.length)throw RangeError('Point index outside selection')
+  const p=op==='pickPoint'?points[index]:[0,1,2].map(j=>points.reduce((s,q)=>s+q[j],0)/points.length)
+  return {flat:points.every(q=>q[2]===0),dots:true,points:[p.slice()]}
+ }
+ if(op==='symbolTag'){
+  const index=number(a[1]),symbols=a.slice(4)
+  if(!Number.isInteger(index)||index<0||index>=symbols.length||symbols.length>32)throw RangeError('Choose a zero-based symbol index in a palette of up to 32 entries')
+  if(!symbols.every(s=>/^[A-Za-z]$|^-?\d{1,4}$/.test(s)))throw TypeError('Use single letters or integers in a symbol palette')
+  const tag=marks('tag',[a[0],symbols[index],a[2],a[3]],{get,number})
+  // Share the discrete glyph table and its pose-specific href selection.
+  tag.caption.integer=true
+  return tag
+ }
  const arity={disk:2,trimEnds:3,interval:3,directed:3,coil:4,support:3,block:3,shiftBy:3,span:2,push:3,integerTag:4,screenTag:4,tag:4,arcArrow:4,arcFrom:4,polarAt:3}
  if(!Object.hasOwn(arity,op))return
- if(a.length!==arity[op]&&!(op==='interval'&&a.length===4&&['fr','us'].includes(a[3]))&&!(['tag','integerTag'].includes(op)&&a.length===5)&&!(op==='block'&&a.length===4))throw TypeError(op+' expects '+arity[op]+' arguments')
+ if(a.length!==arity[op]&&!(op==='interval'&&a.length===4&&['fr','us','closed'].includes(a[3]))&&!(['tag','integerTag'].includes(op)&&a.length===5)&&!(op==='block'&&a.length===4))throw TypeError(op+' expects '+arity[op]+' arguments')
  function point(name){
   const obj=get(name)
   if(obj.points?.length!==1||op!=='screenTag'&&obj.points[0][2]!==0)throw TypeError('Expected a planar point for '+op)
@@ -74,7 +95,8 @@ module.exports=function marks(op,a,{get,number}){
     const t=i/6-1
     return local(u+(u===0?1:-1)*lip*t*t,t*h)
    })
-   const v=u===0?-lip:d+lip
+   const sign=a[3]==='closed'?1:-1
+   const v=u===0?sign*lip:d-sign*lip
    return [local(v,h),local(u,h),local(u,-h),local(v,-h)]
   })])
  }

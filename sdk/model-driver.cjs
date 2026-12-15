@@ -137,7 +137,7 @@ function parse(source,sampled=false,memo){
 }
 // A tag's second argument is a literal symbol even if a driver shares its name.
 function bind(template,name,value){
- return template.replace(/[A-Za-z_]\w*/g,(id,i)=>id===name&&template[i+id.length]!=='('&&!/\b(?:tag|screenTag)\([^,;]+,\s*$/.test(template.slice(0,i))?'('+value+')':id)
+ return template.replace(/[A-Za-z_]\w*/g,(id,i)=>id===name&&template[i+id.length]!=='('&&!require('./model-values.cjs').isLabel(template,i)?'('+value+')':id)
 }
 function evaluate({driver,template,sampled,controls,grid},value,memo,phase,indices){
  if(grid)for(const [i,d] of grid.axes.entries())if(i)template=bind(template,d.name,indices?indices[i]:d.start)
@@ -147,7 +147,7 @@ function evaluate({driver,template,sampled,controls,grid},value,memo,phase,indic
   template=bind(template,d.name,x.toFixed(12))
  }
  const source=driver?bind(template,driver.name,value.toFixed(12)):template
- if(/;[a-z]\w*\s*=\s*(calc|list|root)\(/.test(source)){
+ if(/;(?:ensure|[a-z]\w*\s*=\s*(?:calc|list|root))\(/.test(source)){
   const result=require('./model-values.cjs')(source)
   return {...require('./model.cjs').parse(result.source,memo,sampled).spec,values:result.values}
  }
@@ -164,7 +164,7 @@ function renderer(spec,design,legacy){
   const tokens=row.match(/[A-Za-z_]\w*/g)||[]
   if(spec.grid)for(const d of spec.grid.axes)memo.dynamic.add(d.name)
   if(tokens[0]==='advance'){
-   for(const m of row.matchAll(/(?:set|swap)\(\s*(\w+)/g))memo.dynamic.add(m[1])
+   for(const m of row.matchAll(/(?:set|swap|put|replace)\(\s*(\w+)/g))memo.dynamic.add(m[1])
   }
   if(boxChanges||tokens.some(id=>memo.dynamic.has(id))){
    if(tokens[0]==='box')boxChanges=true

@@ -89,3 +89,5 @@ node generate-cli.cjs undo new.svg old.svg restored.svg
 ```
 
 Use `node generate-cli.cjs diagnose-drawing source.dd` to locate failing instances and shared definition commands before editing.
+
+For a model, inspectDrawing(source,{details:true}).motion exposes the variables, their handles and bounds, dependents by variable name, and panels by variable name (zero-based). This describes potential dependencies in the expanded template. Generated names may appear in dependents. Author edits against original declarations. Simultaneous updates share a conservative set of inputs across rounds. Membership does not guarantee visible movement in every pose. The panel list tracks geometry references, not camera changes or automatic framing.

@@ -15,14 +15,14 @@ B=dot(1,1)
 C=dot(1,-1)
 D=dot(2,0)
 P=dot(n,-1.78)
-S=waypoint(start,0,0,1,1,1,-1,2,0)
+S=pickPoint(start,A,B,C,D)
 L=dot(0,-1.78)
 R=dot(2,-1.78)
 swatch(tint,teal,1.8,.18,solid)
 show(segment(A,B).auxiliary,segment(A,C).auxiliary,segment(B,D).auxiliary,segment(C,D).auxiliary,
- tag(A,A,-.24,0).ink,tag(B,B,0,.27).ink,tag(C,C,0,-.23).ink,tag(D,D,.24,0).ink,
+ tag(A,A,-.34,0).ink,tag(B,B,0,.34).ink,tag(C,C,0,-.34).ink,tag(D,D,.34,0).ink,
  A.ink,B.ink,C.ink,D.ink,circle(S,.16).construction,S.construction,segment(L,R).auxiliary,
- integerTag(A,a,.26,0,sa).tint,integerTag(B,b,0,-.26,sb).tint,integerTag(C,c,0,.26,sc).tint,integerTag(D,d,-.26,0,sd).tint,
+ integerTag(A,a,.33,0,sa).tint,integerTag(B,b,0,-.33,sb).tint,integerTag(C,c,0,.33,sc).tint,integerTag(D,d,-.33,0,sd).tint,
  tag(P,k,-.2,-.25).focus,integerTag(P,n,.16,-.25).focus,P.focus)
 handle(P,n)
 handle(S,start)

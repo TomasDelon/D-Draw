@@ -117,7 +117,9 @@ module.exports=function methods(op,a,{number,get}){
   const feasible=hull(s.points.map(p=>p.slice(0,2)))
   const scores=feasible.map(([x,y])=>u*x+v*y),value=Math.max(...scores)
   if(!scores.every(Number.isFinite))throw RangeError('Rescale the objective')
-  const points=feasible.filter((p,i)=>scores[i]===value).map(point)
+  // Allow roundoff in both products, including cardinal directions from sin/cos.
+  const scale=feasible.reduce((m,[x,y])=>Math.max(m,Math.abs(u*x),Math.abs(v*y)),0)
+  const points=feasible.filter((p,i)=>value-scores[i]<=8*Number.EPSILON*scale).map(point)
   return {flat:true,value,points,dots:true,lines:points.length>1?[points]:[]}
  }
  const args=a.slice(1).map(number),steps=args.at(-1)

@@ -27,21 +27,21 @@ function solve(f,l,r){
  if(Math.abs(finite(f(x)))>1e-8)throw RangeError('Root residual exceeds 1e-8')
  return x
 }
-const extra={item:2,total:1,size:1,floor:1,ceil:1,less:2,equal:2,choose:3,least:2,greatest:2}
+const extra={find:2,item:2,total:1,size:1,floor:1,ceil:1,less:2,equal:2,choose:3,least:2,greatest:2}
 function expression(source,env,depth=0){
  if(/\b__\d+\b/.test(source))throw TypeError('Internal numeric placeholders are reserved')
  if(depth>16)throw RangeError('Too many nested calls')
  const calls=[]
  const out=source
  let body='',start=0
- const rx=/\b(item|total|size|floor|ceil|less|equal|choose|least|greatest)\(/g
+ const rx=/\b(find|item|total|size|floor|ceil|less|equal|choose|least|greatest)\(/g
  for(let m;m=rx.exec(out);){
   let j=rx.lastIndex,level=1
   for(;level&&j<out.length;j++)level+=Number(out[j]==='(')-Number(out[j]===')')
   if(level)throw TypeError('Missing )')
   const op=m[1],a=args(out.slice(rx.lastIndex,j-1))
   if(a.length!==extra[op])throw TypeError(op+' expects '+extra[op]+' arguments')
-  const list=['total','size','item'].includes(op)?a.shift():null
+  const list=['find','total','size','item'].includes(op)?a.shift():null
   if(list!==null&&!Array.isArray(env[list]))throw TypeError('Expected an earlier list')
   const f=a.map(s=>expression(s,env,depth+1))
   body+=out.slice(start,m.index)+'__'+calls.length
@@ -49,6 +49,7 @@ function expression(source,env,depth=0){
    if(op==='choose')return f[0]()?f[1]():f[2]()
    if(list!==null){
     const v=env[list]
+    if(op==='find')return v.indexOf(f[0]())
     if(op==='total')return v.reduce((x,y)=>x+y,0)
     if(op==='size')return v.length
     return v[integer(f[0](),0,v.length-1,'List index')]
@@ -70,9 +71,14 @@ module.exports=function lower(source){
  const literal=n=>Number.isInteger(n)?String(n):n.toFixed(15).replace(/0+$/,'').replace(/\.$/,'')
  for(const [i,row] of source.split(';').entries()){
   try{
-   const match=/^(?:([a-z]\w*)\s*=\s*(calc|list|indices|root)|(advance))\((.*)\)$/.exec(row)
+   const condition=/^ensure\((.*)\)$/.exec(row)
+   if(condition){
+    if(!parse(condition[1])())throw RangeError('Condition failed')
+    continue
+   }
+   const match=/^(?:([a-z]\w*)\s*=\s*(calc|list|indices|orderBy|root)|(advance))\((.*)\)$/.exec(row)
    if(!match){
-    output.push(row.replace(/[A-Za-z_]\w*/g,(id,j)=>Object.hasOwn(env,id)&&typeof env[id]==='number'&&row[j+id.length]!=='('&&!/(?:tag|screenTag)\([^,]+,\s*$/.test(row.slice(0,j))? '('+literal(env[id])+')':id))
+    output.push(row.replace(/[A-Za-z_]\w*/g,(id,j)=>Object.hasOwn(env,id)&&typeof env[id]==='number'&&row[j+id.length]!=='('&&!module.exports.isLabel(row,j)? '('+literal(env[id])+')':id))
     continue
    }
    const [,name,op,,body]=match,a=args(body)
@@ -89,15 +95,25 @@ module.exports=function lower(source){
     }
     if(!a.length)throw TypeError('Expected an update after let')
     const updates=a.map(s=>{
-     const action=/^(set|swap)\((.*)\)$/.exec(s)
-     if(!action)throw TypeError('Use set(name,value) or swap(list,i,j)')
-     const [key,...v]=args(action[2]),swap=action[1]==='swap'
-     if(seen.has(key)||!Object.hasOwn(env,key)||swap!==Array.isArray(env[key])||v.length!==(swap?2:1))throw TypeError('Invalid or repeated update for '+key)
+     const action=/^(set|swap|put|replace)\((.*)\)$/.exec(s)
+     if(!action)throw TypeError('Use set(name,value) or swap(list,i,j) or put(list,i,value) or replace(list,old,new)')
+     const [key,...v]=args(action[2]),list=action[1]!=='set'
+     if(seen.has(key)||!Object.hasOwn(env,key)||list!==Array.isArray(env[key])||v.length!==(list?2:1))throw TypeError('Invalid or repeated update for '+key)
      seen.add(key)
      const f=v.map(parse)
-     return ()=>{if(!swap)return [key,f[0]()]
-      const copy=env[key].slice(),[i,j]=f.map(g=>integer(g(),0,copy.length-1,'Swap index'))
-      ;[copy[i],copy[j]]=[copy[j],copy[i]]
+     return ()=>{if(!list)return [key,f[0]()]
+      if(action[1]==='replace'){
+       const [from,to]=f.map(g=>g())
+       return [key,env[key].map(v=>v===from?to:v)]
+      }
+      const copy=env[key].slice()
+      const index=g=>integer(g(),0,copy.length-1,action[1]==='swap'?'Swap index':'Write index')
+      const i=index(f[0])
+      if(action[1]==='put')copy[i]=f[1]()
+      else{
+       const j=index(f[1])
+       ;[copy[i],copy[j]]=[copy[j],copy[i]]
+      }
       return [key,copy]}
     })
     for(let k=0;k<count;k++){
@@ -107,9 +123,10 @@ module.exports=function lower(source){
     for(const [key] of locals)delete env[key]
    }else{
     if(Object.hasOwn(env,name)||['pi','e','x','y','z'].includes(name)||Object.keys(env).length>=48)throw TypeError('Use up to 48 unique nonreserved values')
-    if(op==='indices'){
-     if(a.length!==1||!Array.isArray(env[a[0]]))throw TypeError('Use indices(listName)')
+    if(op==='indices'||op==='orderBy'){
+     if(a.length!==1||!Array.isArray(env[a[0]]))throw TypeError('Use '+op+'(listName)')
      env[name]=Array.from(env[a[0]].keys())
+     if(op==='orderBy')env[name].sort((i,j)=>env[a[0]][i]-env[a[0]][j])
     }else if(op==='list'){
      if(a.length>128)throw RangeError('List exceeds 128 values')
      env[name]=a.map(s=>parse(s)())
@@ -125,4 +142,20 @@ module.exports=function lower(source){
   }catch(e){throw Object.assign(TypeError('Model statement '+(i+1)+' ('+row+'): '+e.message),{binding:/^(\w+)\s*=/.exec(row)?.[1]})}
  }
  return {source:output.join(';'),values:env}
+}
+
+// A literal palette may share names with numeric controls or derived values.
+// Count only direct arguments, even when an offset contains a nested call.
+module.exports.isLabel=function isLabel(source,index){
+ const prefix=source.slice(0,index)
+ if(/\b(?:tag|screenTag)\([^,;]+,\s*$/.test(prefix))return true
+ const start=prefix.lastIndexOf('symbolTag(')
+ if(start<0||start<prefix.lastIndexOf(';'))return false
+ let depth=0,argument=0
+ for(let i=start+10;i<index;i++){
+  if(source[i]==='(')depth++
+  if(source[i]===')'&&--depth<0)return false
+  if(depth===0&&source[i]===',')argument++
+ }
+ return depth===0&&argument>=4
 }

@@ -1,16 +1,32 @@
 model()
-n=steps(1,0,3)
+n=steps(2,0,size(weights)-1)
+weights=list(1,2,3,4,5)
+from=list(0,0,1,2,1)
+to=list(1,2,2,3,3)
+order=orderBy(weights)
+group=list(0,1,2,3)
+chosen=list(0,0,0,0,0)
+k=calc(0)
+cost=calc(0)
+advance(n+1,let(edge,item(order,k)),let(a,item(group,item(from,edge))),let(b,item(group,item(to,edge))),
+ let(add,1-equal(a,b)),replace(group,b,a),put(chosen,edge,add),set(k,k+1),set(cost,cost+add*item(weights,edge)))
 A=dot(0,0)
-B=dot(1,1)
-C=dot(1,-1)
-D=dot(2,0)
-P=waypoint(n,.5,.5,.5,-.5,1,0,1.5,-.5)
-Q=waypoint(n,0,0,1,-1,1,-1,1,-1)
-R=waypoint(n,1,1,1,-1,1,-1,2,0)
-V=waypoint(n,0,0,1,-1,1,1,1,-1)
-show(segment(A,B).auxiliary,segment(A,C).auxiliary,segment(B,D).auxiliary,segment(C,D).auxiliary,
- tag(A,A,-.21,0).ink,tag(B,B,0,.22).ink,tag(C,C,0,-.22).ink,tag(D,D,.21,0).ink,
- segment(B,C).auxiliary,segment(A,B).construction,segment(A,Q).construction,segment(V,Q).focus,segment(Q,R).construction,
- tag(A,1,.25,.56).ink,tag(A,2,.25,-.56).ink,tag(B,3,.21,-1).ink,tag(C,4,.75,.35).ink,
- tag(B,5,.75,-.35).ink,P.focus)
+B=dot(1.4,1.3)
+C=dot(1.4,-1.3)
+D=dot(2.8,0)
+each(i,weights,j_i=calc(item(from,i)),k_i=calc(item(to,i)),v_i=calc(item(weights,i)),
+ flag_i=calc(item(chosen,i)),U_i=pickPoint(j_i,A,B,C,D),V_i=pickPoint(k_i,A,B,C,D),T_i=pickPoint(flag_i,U_i,V_i))
+now=calc(item(order,n))
+keep=calc(item(chosen,now))
+L=pickPoint(now,U_0,U_1,U_2,U_3,U_4)
+R=pickPoint(now,V_0,V_1,V_2,V_3,V_4)
+P=meanPoint(L,R)
+Q=pickPoint(keep,R,L)
+swatch(tree,teal,2.4,.15,solid)
+swatch(skip,red,2,.1,dash)
+show(each(i,weights,segment(U_i,V_i).auxiliary,trimEnds(U_i,T_i,0).tree),
+ trimEnds(L,Q,0).skip,A.ink,B.ink,C.ink,D.ink,
+ tag(A,A,-.21,0).ink,tag(B,B,0,.24).ink,tag(C,C,0,-.24).ink,tag(D,D,.21,0).ink,
+ integerTag(A,v_0,.54,.79).ink,integerTag(A,v_1,.54,-.79).ink,integerTag(B,v_2,.19,-1.3).ink,
+ integerTag(D,v_3,-.54,-.79).ink,integerTag(D,v_4,-.54,.79).ink,P.focus)
 handle(P)

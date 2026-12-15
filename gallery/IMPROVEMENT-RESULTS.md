@@ -12,15 +12,25 @@ The [plan](IMPROVEMENT-PLAN.md) is the baseline. The [review index](REVIEW.md) l
 | C02-C | Move through extraction, exchange and sift. Tree and array share one list. | Seven heaps cover a singleton, one remaining child, tied children, repeated maxima and two descents. The order list tracks identities through each exchange. Both sets of captions are compared with the list. The visible numerals alone cannot distinguish equal keys. The input must be a max heap. The tested layout spans one through seven entries under the model expansion budgets. |
 | C02-A | Lift the final item, exchange it with larger neighbors, then lower it. | Six lists include a singleton, equal keys, a new minimum and an already sorted row. Identity follows the inserted item and ties retain their order. |
 | C01-B, C02-B, I10-A, I08-C | Change a target, pivot or discrete input independently of the other control. | 19 targets and nine pivots include misses, duplicate values and empty partitions. See the SDK and touch checks for control behavior. |
-| C05-A, C05-B, C05-C, C06-B | Inspect distance layers, competing routes, edge choices and transitions. | Four origins checked on a connected graph. C05-B compares two route costs. C05-C still uses an authored order. This batch does not certify arbitrary disconnected graphs or arbitrary automata. |
+| C05-A, C05-B, C05-C, C06-B | Inspect distance layers, competing routes, edge choices and transitions. | Four origins checked on a connected graph. C05-B compares two route costs. C05-C sorts weights and merges connected components. Its cost matches exhaustive spanning-tree enumeration in four weight configurations. This batch does not certify arbitrary disconnected graphs or arbitrary automata. |
+| C03-B, C03-C, C13-B | Follow opening indices on the stack, the two list heads and the evicted page. | Three balanced words, both list chains at every step and two input streams. The cache has two slots. |
+| C04-A, C04-B, C04-C, C07-A | Compare roots, shared prefixes, a promoted median and operator grouping. | Fixed layouts for selected structural changes. Four edits place the new key on either side of the promoted median. |
+| C07-C, C08-C, I06-C | Move between nested scopes, trace matched letters and reverse the input across switching thresholds. | Two nested rectangles, two four-letter sequences and a two-threshold relay. |
+| M07-C, M08-A, M16-B, M19-B | Follow permutation cycles, tile a rectangle, check mean coverage and rotate the objective. | Two orientations of the three-cycle, six rectangle tilings checked cell by cell, inclusive endpoints and four tied optima. The tile list must have exactly the required length. |
 
-Twenty-one of the baseline 37 waypoint sources no longer use that primitive. The review index records reasons to inspect each of the 16 remaining uses. A lookup can still be appropriate for a fixed path or vertex position. A formula tied to one small graph does not establish a general graph algorithm.
+None of the 249 sources now calls `waypoint`. The [trace tests](test-traces.cjs) check mathematical properties after edits. Fixed examples such as a single tree rotation remain deliberately scoped. Removing a command alone cannot certify a construction.
+
+Detailed dependency inspection covered 212 models with 215 variables. Every reported handle appeared in the dependency set and had an affected panel. The [focused checks](../sdk/test-intent-dependencies.cjs) include the tolerance witness, expanded lists and both support reactions. Dependencies are conservative across simultaneous updates.
 
 ## Reproduction
 
 Run from the repository root with the local browser environment and SDK development dependencies installed.
 
 ```sh
+node sdk/test-model-state.cjs
+node sdk/test-intent-dependencies.cjs
+node gallery/check-dependencies.cjs
+node gallery/test-traces.cjs
 node sdk/test-model-values.cjs
 node sdk/test-model-each.cjs
 node gallery/test-list-layout.cjs
@@ -44,7 +54,7 @@ node gallery/measure-interaction.cjs
 ```
 
 - **Recovery.** All 249 published sources rebuilt and recovered through the compiler. The collection check matched the published bytes and ran 168 numerical checks and 16 gestures. The atlas suite sampled 174 studies at 21 phases per study. These are selected invariants.
-- **Interaction.** The offline Studio comparison covers eleven sources in both themes and three SVG modes, with simulated tablet touch and reset on interactive output. The spatial label test uses pointer capture and 72 local movement events for each of five complete orbits. It checks visibility, stability relative to the projected anchor and return to the start.
+- **Interaction.** The offline Studio comparison covers 26 sources in both themes and three SVG modes, with simulated tablet touch and reset on interactive output. The spatial label test uses pointer capture and 72 local movement events for each of five complete orbits. It checks visibility, stability relative to the projected anchor and return to the start.
 - **Reference images.** The reference script records 12 standalone renders in output/gallery/references. Inspect the zero spring extension, rolling contact, coincident inputs and aligned Gaussian centers. At rolling contact the rim velocity must vanish. At equilibrium the spring should have neither a force arrow nor a nonzero dimension.
 - **Authoring.** Terra Low used 123, 175 and 123 bytes on the three originals. Luna Low used 121, 165 and 124. Each edit retained its original byte count. Terra compiled all three. Luna used choice for the first axis, which originally failed on the third brief and its edit. Accepting that spelling fixed both without changing the submissions. All 12 now pass source recovery, sampled numerical checks, keyboard movement and reset. This is a replay after one compiler correction. The authors did not independently grade visual quality.
 
@@ -56,7 +66,7 @@ A full title-hidden human review, per-version user approval, manual classificati
 
 ## Performance and publication
 
-All 249 cards passed at 1120 and 375 CSS pixels. Seven SVGs changed when separating integer labels from the earlier screen label runtime. Those seven were checked again at both widths, along with all five orbit checks and full source reproduction.
+The trace pass rechecked 18 cards at both widths, including all 16 reviewed sources. All 249 cards passed at 1120 and 375 CSS pixels. Seven SVGs changed when separating integer labels from the earlier screen label runtime. Those seven were checked again at both widths, along with all five orbit checks and full source reproduction.
 
 The final measurement used linux arm64 and headless Chromium 149.0.7827.0 after stopping concurrent suites. Each row gives the range over three runs. Cold compile includes SDK loading in a fresh Node process. The frame intervals are measured with requestAnimationFrame after synthetic motion. Dispatch to frame is a proxy for responsiveness and excludes display presentation. No mesh resolution changes during drag.
 

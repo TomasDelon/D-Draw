@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 const {read}=require('./language.cjs')
 const sdk=require('../sdk')
 const file=require('node:url').pathToFileURL(__dirname+'/../sdk/output/studio/index.html').href
-const ids=['C01-A','C01-B','C02-A','C02-B','C02-C','C05-A','C06-B','M02-B','F06-A','I10-A','I08-C']
+const ids=process.argv.length>2?process.argv.slice(2):['C01-A','C01-B','C02-A','C02-B','C02-C','C05-A','C06-B','M02-B','F06-A','I10-A','I08-C','M07-C','M08-A','M16-B','M19-B','I06-C','C03-B','C03-C','C04-A','C04-B','C04-C','C05-C','C07-A','C07-C','C08-C','C13-B']
 async function run(){
  const browser=await chromium.launch()
  try{
@@ -25,6 +25,7 @@ async function run(){
     if(format!=='interactive-svg')continue
     await touch.setContent(result.svg)
     const handles=touch.locator('[data-handle]')
+    assert(await handles.count()>0,id)
     const coordinates=h=>h.evaluate(n=>[n.getAttribute('cx'),n.getAttribute('cy')])
     for(let i=0;i<await handles.count();i++){
      const h=handles.nth(i),before=await coordinates(h),box=await h.boundingBox()

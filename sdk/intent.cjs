@@ -24,14 +24,16 @@ function declaration(part){
 }
 function modelObjects(input,spec){
  const declarations=new Map()
- for(const part of statements(input,false)){
+ // Preserve offsets while ignoring continuation newlines within a model call.
+ const joined=input.replace(/([,(])[ \t]*\r?\n\s*|\r?\n[ \t]*(?=\))/g,m=>m.replace(/[\r\n]/g,' '))
+ for(const part of statements(joined,false)){
   const match=/^(\w+)\s*=\s*(\w+)\((.*)\)$/.exec(part.text)
   if(!match)continue
   const [,id,kind,args]=match
-  const parents=[...new Set((args.match(/[a-zA-Z_]\w*/g)||[]).filter(n=>declarations.has(n)))]
-  const object={id,role:kind,kind,parents,editable:kind==='parameter'||kind==='time'||id===spec.handle||!!spec.controls?.names.includes(id)||!!spec.objects[id]?.graph,
+  const parents=[...new Set([...part.text.matchAll(/[A-Za-z_]\w*/g)].filter(m=>m.index>0&&declarations.has(m[0])&&part.text[m.index+m[0].length]!=='('&&!require('./model-values.cjs').isLabel(part.text,m.index)).map(m=>m[0]))]
+  const object={id,role:kind,kind,parents,editable:['drag','steps','choice','parameter','time'].includes(kind)||spec.grid?.names.includes(id)===true||id===spec.handle||!!spec.controls?.names.includes(id)||!!spec.objects[id]?.graph,
    visible:spec.layers.some(l=>l.name===id),material:spec.paint?.[id],args:require('./lab-api.cjs')().args(args)}
-  declarations.set(id,{part,object})
+  declarations.set(id,{part:{...part,text:input.slice(part.start,part.end)},object})
  }
  return declarations
 }

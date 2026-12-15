@@ -54,7 +54,8 @@ for(const {id,folder} of entries){
     break
    }
    case 'C03-C': {
-    for(let j=0;j<3;j++)assert.equal(x("Y"+j)<x("X"+j),j<x("P"))
+    for(let j=0;j<4;j++)assert.equal(v.links[j],j<x("P")?j-1:j===3?-1:j+1)
+    near(x('Q'),x('P')-1)
     break
    }
    case 'C04-A': {
@@ -67,7 +68,8 @@ for(const {id,folder} of entries){
     break
    }
    case 'C04-C': {
-    near(d("P","B"),.34)
+    near(x("P"),1.4*(Math.floor(i/10)-1))
+    near(y("B"),i>=10?1.3:0)
     assert(x("A")<x("B")&&x("B")<x("C"))
     break
    }
@@ -83,7 +85,8 @@ for(const {id,folder} of entries){
    }
    case 'C05-C': {
     near(d("A","B"),d("A","C"))
-    assert(y("Q")<=0)
+    assert.deepEqual(v.chosen,[1,2,99,4,99].map(k=>+(k<=v.k)))
+    near(d("Q","L"),v.keep?0:d("L","R"))
     break
    }
    case 'C06-B': {
@@ -104,7 +107,7 @@ for(const {id,folder} of entries){
     break
    }
    case 'C07-C': {
-    near(x("Q"),x("P")===.87?.15:-1.55)
+    near(x("Q"),Math.abs(x("P")-.6)<.775?.15:-1.55)
     break
    }
    case 'C08-A': {
@@ -117,7 +120,8 @@ for(const {id,folder} of entries){
     break
    }
    case 'C08-C': {
-    near(x("Q"),x("P")||1)
+    assert.deepEqual(v.match,[1,-1,2,3])
+    for(let j=0;j<4;j++)near(y('V_'+j),j<=x('P')&&v.match[j]>=0?-.64:.64)
     break
    }
    case 'C10-C': {
@@ -157,8 +161,9 @@ for(const {id,folder} of entries){
     break
    }
    case "C13-B": {
-    near(x("ABAC"[x("P")]),0)
-    near(y("B"),x("P")===3?-1:0)
+    near(v.a,v.requests[v.k-1])
+    near(v.b,[-1,1,2,1,3,3,2][v.k-1])
+    near(v.evicted,[-1,-1,-1,2,1,-1,3][v.k-1])
     break
    }
    case 'C13-C': {
@@ -212,12 +217,12 @@ for(const {id,folder} of entries){
     break
    }
    case 'M07-C': {
-    near(x("P"),[0,1,2,0,3,4][Math.floor(i/4)])
+    near(d("P","ABCADED"[Math.floor(i*6/20)]),0)
     break
    }
    case 'M08-A': {
-    near(5**2+3**2+2**2+1+1,8*5)
-    near(d("P","ABCDE"[Math.floor(i/5)]),0)
+    near(v.cuts.reduce((sum,s)=>sum+s*s,0),v.w*v.h)
+    near(d("T","C_"+Math.floor(i/5)),0)
     break
    }
    case 'M08-B': {
