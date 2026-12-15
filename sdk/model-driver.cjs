@@ -75,7 +75,7 @@ function evaluate({driver,template},value,memo){
  const source=driver?template.replace(/[A-Za-z_]\w*/g,id=>id===driver.name?'('+value.toFixed(12)+')':id):template
  return require('./model.cjs').parse(source,memo).spec
 }
-function renderer(spec,design){
+function renderer(spec,design,legacy){
  const {driver}=spec
  const cache=new Map()
  const memo={dynamic:new Set([driver?.name]),fixed:new Map()}
@@ -102,7 +102,7 @@ function renderer(spec,design){
  const seconds=driver?.seconds||6
  function render(format,phase){
   const state=phase===undefined?spec:frame(phase)
-  const svg=require('./model-stage.cjs')(spec,design,format,phase,state,frame,prepared,memo.dynamic)
+  const svg=require('./model-stage.cjs')(spec,design,format,phase,state,frame,prepared,memo.dynamic,legacy)
   return {svg,observations:{objects:state.objects},title:'Mathematical model',id:'model'}
  }
  return {seconds,moving:!!(driver||spec.stages.length||spec.camera),render,sample:t=>render('static-svg',t)}

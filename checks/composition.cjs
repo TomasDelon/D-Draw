@@ -1,8 +1,9 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const sdk=require(process.env.DDRAW_SDK||'../sdk')
-const examples=require('../sdk/examples/verification/composition.json')
+const changing=require('../sdk/examples/verification/changing-scenes.json')
+const examples={...changing,...require('../sdk/examples/verification/composition.json')}
 const {chromium}=require('../sdk/node_modules/playwright')
-const out=path.resolve('output/composition')
+const out=path.resolve(process.env.DDRAW_OUT||'output/composition')
 fs.mkdirSync(out,{recursive:true})
 async function run(){
  const browser=await chromium.launch()
@@ -14,8 +15,14 @@ async function run(){
   page.on('pageerror',e=>errors.push(e.message))
   const settle=()=>page.evaluate(()=>new Promise(res=>requestAnimationFrame(()=>requestAnimationFrame(res))))
   for(const [name,source] of Object.entries(examples)){
-   const animated=['Material','Projection','Descent','Spiral','Morph'].includes(name)
+   const animated=Object.hasOwn(changing,name)||['Material','Projection','Descent','Spiral','Morph'].includes(name)
    const format=animated?'animated-svg':'interactive-svg'
+   if(process.env.DDRAW_REFERENCE&&['Depth','Spiral','Linked'].includes(name)){
+    const old=require(process.env.DDRAW_REFERENCE)
+    const previous=old.createRevision(source,{format,theme:'dark'})
+    const archived=old.shareRevision(previous.manifest,previous.artifact)
+    assert.equal(await studio.evaluate(async text=>(await window.dd.recover(text)).input,archived),source,name)
+   }
    const r=sdk.createRevision(source,{format,theme:'dark'})
    const svg=sdk.shareRevision(r.manifest,r.artifact)
    const recovered=await studio.evaluate(async text=>(await window.dd.recover(text)).input,svg)
@@ -46,6 +53,7 @@ async function run(){
     const seek=t=>page.evaluate(t=>{
      const root=document.documentElement
      root.pauseAnimations();root.setCurrentTime(t)
+     if(document.querySelector('[data-frame]'))return Array.from(document.querySelectorAll('[data-frame]'),el=>getComputedStyle(el).display)
      return Array.from(document.querySelectorAll('path,circle'),el=>{
       const b=el.getBBox()
       return [b.x,b.y,b.width,b.height,getComputedStyle(el).strokeDashoffset,el.tagName==='path'?el.getPointAtLength(1).x:0]
@@ -53,7 +61,7 @@ async function run(){
     },t)
     const start=await seek(0)
     assert.notDeepEqual(await seek(2),start)
-    assert.deepEqual(await seek(name==='Spiral'?8:6),start)
+    assert.deepEqual(await seek(name==='Spiral'?8:['distance','crossing'].includes(name)?4:6),start)
    }
    if(name==='Linked'||name==='Contact'||name==='Section'){
     const linked=name!=='Contact'

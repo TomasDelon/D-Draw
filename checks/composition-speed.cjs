@@ -24,7 +24,7 @@ async function run(){
    await page.evaluate(()=>{
     const group=document.querySelector('[data-stage],[data-field]')
     window.times=[]
-    new MutationObserver(()=>window.times.push(performance.now())).observe(group,{childList:true})
+    new MutationObserver(()=>window.times.push(performance.now())).observe(group,{childList:true,attributes:true,subtree:true})
    })
    for(let i=1;i<=55;i++)await page.mouse.move(x-i*2,y+Math.sin(i/15)*42)
    await page.mouse.up()

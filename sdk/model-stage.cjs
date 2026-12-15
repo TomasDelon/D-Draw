@@ -139,7 +139,7 @@ function prepare(spec,states,design){
  })
  return {views,styles,defs,width:width*views.length,bg:palette.bg,labels:spec.labels,stages:spec.stages,handle:spec.handle}
 }
-module.exports=function stage(spec,design,format,phase,current,frame,prepared,dynamic){
+module.exports=function stage(spec,design,format,phase,current,frame,prepared,dynamic,legacy){
  const live=format==='interactive-svg',motion=format==='animated-svg'
  const {driver,camera}=spec
  const capture=state=>Object.fromEntries(state.layers.map(({name,lines,faces,dots,arrow,caption})=>[name,{lines,faces,dots,arrow,caption}]))
@@ -159,31 +159,42 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   return row[name].dots[0]
  })]))
  const angle=t=>camera?[(camera[0]+t*(camera[1]-camera[0]))*Math.PI/180,camera[2]*Math.PI/180]:[-.92,.42]
- const depth=Object.values(data.styles).some(s=>s.fill==='hidden')?require('./model-depth.cjs'):null
- if(motion&&depth)throw TypeError('Use interactive or static output for hidden edges')
- const initial=driver?(driver.start-driver.lo)/(driver.hi-driver.lo):1
+ const depth=Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth.cjs')):null
+ const fraction=driver?(driver.start-driver.lo)/(driver.hi-driver.lo):1
+ // Invert smoothstep so the first gesture starts at the authored value.
+ const initial=live&&!legacy&&spec.smooth&&fraction>0&&fraction<1 ? .5-Math.sin(Math.asin(1-2*fraction)/3) : fraction
  const shapes=project(data,state,angle(phase===undefined?0:1-Math.abs(1-2*phase)),phase===undefined?initial:1-Math.abs(1-2*phase),depth)
  const seconds=driver?.seconds||6
  let body=markup(shapes),script=''
  if(motion){
   if(!driver&&!camera&&!data.stages.length)throw TypeError('Add a driver, camera path or stage to animate')
-  const frames=Array.from({length:steps*2+1},(_,i)=>{
-   const t=i/(steps*2),u=1-Math.abs(1-2*t)
-   const sample=driver?states[Math.min(i,steps*2-i)]:state
-   return project(data,sample,angle(u),u)
+  const keys=Array.from({length:steps+1},(_,i)=>{
+   const u=i/steps
+   return project(data,driver?states[i]:state,angle(u),u,depth)
   })
-  for(const sample of frames)if(sample.length!==frames[0].length||sample.some((s,i)=>s.tag!==frames[0][i].tag||s.text!==frames[0][i].text))
-   throw TypeError('Animation requires stable shape counts and labels. Hide changing readouts.')
-  body=markup(frames[0],frames,seconds)
+  const signature=shapes=>JSON.stringify(shapes.map(({tag,attrs,text})=>[
+   tag,attrs['data-object'],text,attrs.d?.match(/[MLZ]/g)?.join('')]))
+  const first=signature(keys[0])
+  if(!legacy&&(depth||keys.some(row=>signature(row)!==first))){
+   body=require('./model-frames.cjs')(keys,seconds,markup)
+  }else{
+   // Historical trace lengths depended on the rounded reverse phase.
+   const frames=legacy?Array.from({length:steps*2+1},(_,i)=>{
+    const u=1-Math.abs(1-2*(i/(steps*2)))
+    return project(data,driver?states[Math.min(i,steps*2-i)]:state,angle(u),u,depth)
+   }):keys.concat(keys.slice(0,-1).reverse())
+   body=markup(frames[0],frames,seconds)
+  }
  }else if(live){
-  data.start=driver?Math.round(steps*(driver.start-driver.lo)/(driver.hi-driver.lo)):0
+  if(!legacy)data.initialPhase=initial
+  data.start=driver?Math.round(steps*initial):0
   const json=v=>JSON.stringify(v).replaceAll('<','\\u003c')
   // Quantize only portable playback coordinates, within 0.0001 SVG units.
   const digits=Math.max(0,Math.ceil(Math.log10(Math.max(...data.views.map(v=>v.scale))))+4)
   const compact=value=>JSON.stringify(value,(_,v)=>typeof v==='number'?+v.toFixed(Math.min(100,digits)):v).replaceAll('<','\\u003c')
   const changes=states.map(row=>Object.fromEntries(Object.entries(row).filter(([k,v])=>dynamic.has(k))))
   const args=[json(data),compact(state),compact(changes),json(angle(0)),project,markup,depth||"null"]
-  script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+require('./model-live.cjs')+')('+args.join(',')+');]]></script>'
+  script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+ (legacy?require('./model-live-v1.cjs'):require('./model-live.cjs')) +')('+args.join(',')+');]]></script>'
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+data.width+' 380" tabindex="0" style="touch-action:none"><title>Mathematical model</title><defs>'+data.defs+'</defs><rect width="'+data.width+'" height="380" fill="'+data.bg+'"/><g data-stage="" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>'+script+'</svg>'
 }

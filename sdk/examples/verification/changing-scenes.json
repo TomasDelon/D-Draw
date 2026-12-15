@@ -1,0 +1,5 @@
+{
+  "distance": "model();a=time(1,3,4);A=dot(0,0);B=dot(a,0);M=measure(A,B);L=segment(A,B);show(A,B,L,M)",
+  "crossing": "model();a=time(-1,1,4);G=graph(x^2+y^2,-1,1);L=sectionMesh(G,0,0,1,a);show(G,L)",
+  "shell": "model();box(-2,2,-2,2,-2,2,8);S=patch((2+.7*cos(v))*cos(u),(2+.7*cos(v))*sin(u),.7*sin(v),0,2*pi,0,2*pi);material(Shell,blue,1.3,.14,hidden);use(S,Shell);show(S);orbitCamera(0,100,24)"
+}

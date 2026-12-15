@@ -78,6 +78,10 @@ function reviseRevision(previous,operations,session){
 }
 function reproduce(source,parent,id){
  const result=compile(source,parent);
+ if(result.manifest.revisionId!==id&&typeof source.input==='string'&&source.input.includes('model()')&&['interactive-svg','animated-svg'].includes(result.manifest.artifact.format)){
+  const legacy=compile(source,parent,{generateDiagram:require('./generation.cjs').previousStage});
+  if(legacy.manifest.revisionId===id)return legacy;
+ }
  if(result.manifest.revisionId!==id&&typeof source.input==='string'&&(require('./lab.cjs').parse(source.input)||require('./drawing-family.cjs').equation(source.input)||require('./drawing-family.cjs').section(source.input))){
    if(result.manifest.artifact.format==='animated-svg'){
     const held=compile(source,parent,{generateDiagram:require('./generation.cjs').previousPlayback});

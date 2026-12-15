@@ -39,6 +39,10 @@ if os.environ.get("DDRAW_COMPOSITION"):
     assets["composition.json"] = Path("sdk/examples/verification/composition.json").read_bytes()
     assets["domains.json"] = Path("sdk/examples/verification/domains.json").read_bytes()
     assets["AUTHORING-MODELS.md"] = Path("sdk/skills/math-diagrams/references/model.md").read_bytes()
+if os.environ.get("DDRAW_ORBIT"):
+    for name in ("distance", "crossing", "shell"):
+        for suffix in (".dd", "-animated.svg"):
+            assets[name+suffix] = (out/(name+(".dd" if suffix==".dd" else ".svg"))).read_bytes()
 assets["SHA256SUMS"] = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n"
                               for name,data in sorted(assets.items())).encode()
 archive = out/"D-Draw-Science.zip"

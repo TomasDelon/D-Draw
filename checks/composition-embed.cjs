@@ -1,13 +1,14 @@
 const {chromium}=require('../sdk/node_modules/playwright')
 const assert=require('node:assert/strict')
-const examples=require('../sdk/examples/verification/composition.json')
+const changing=require('../sdk/examples/verification/changing-scenes.json')
+const examples={...changing,...require('../sdk/examples/verification/composition.json')}
 ;(async()=>{
  const b=await chromium.launch()
  try{
   const p=await b.newPage({offline:true})
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
-  await p.goto(require('node:url').pathToFileURL('output/composition/Composition.html').href)
+  await p.goto(require('node:url').pathToFileURL(require('node:path').resolve(process.env.DDRAW_OUT||'output/composition','Composition.html')).href)
   for(const width of [365,900]){
    await p.setViewportSize({width,height:720})
    for(const name of Object.keys(examples)){

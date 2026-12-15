@@ -131,6 +131,7 @@ const dd=(()=>{
   const matches=svg=>artifact===svg||compressed&&matchesCompressed(artifact,svg);
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
+     !(typeof input==='string'&&input.includes('model()')&&['interactive-svg','animated-svg'].includes(format)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'stage').svg))&&
      !(typeof input==='string'&&input.includes('model()')&&await matches(render(input,format,theme,0).svg))&&
      !(format==='animated-svg'&&(__load('sdk/lab.cjs').parse(input)||family.section(input))&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'playback').svg))&&
      !((__load('sdk/lab.cjs').parse(input)||family.equation(input))&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'science').svg))&&

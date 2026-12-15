@@ -1,29 +1,50 @@
-// Orthographic visibility on a triangulated mesh. Each triangle clips an edge
-// against three half-planes and one linear depth inequality.
+// Orthographic visibility on a triangulated mesh. Mesh connectivity survives
+// rotation. Depth, projected positions and visibility are camera-dependent.
 module.exports=function depth(meshes,project){
- const bins=new Map(),edges=new Map()
+ const cache=depth.cache??=new WeakMap()
+ const bins=[],edges=new Map()
  const cross=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])
- function cells(points,visit){
-  const x=points.map(p=>Math.floor(p[0]/24)),y=points.map(p=>Math.floor(p[1]/24))
-  for(let i=Math.min(...x);i<=Math.max(...x);i++)for(let j=Math.min(...y);j<=Math.max(...y);j++)visit(i*64+j)
+ const cell=v=>Math.floor(v/24)
+ function index(faces){
+  const vertices=[],ids=new Map()
+  const polygons=faces.map(face=>face.map(p=>{
+   const key=p.join(',')
+   if(!ids.has(key)){ids.set(key,vertices.length);vertices.push(p)}
+   return ids.get(key)
+  }))
+  const mesh={vertices,polygons}
+  cache.set(faces,mesh)
+  return mesh
  }
  for(const [name,faces] of meshes){
-  const list=new Map()
+  const {vertices,polygons}=cache.get(faces)||index(faces)
+  const list=new Map(),canonical=new Map(),stride=vertices.length
   edges.set(name,list)
-  for(const face of faces){
-   const ps=face.map(point=>project(point).map(v=>+v.toFixed(8)))
+  const points=vertices.map((vertex,i)=>{
+   const p=project(vertex)
+   for(let j=0;j<3;j++)p[j]=+p[j].toFixed(8)
+   // Near-identical seam vertices can coincide after projection rounding.
+   const key=p.join(',')
+   if(canonical.has(key))return canonical.get(key)
+   canonical.set(key,p)
+   p.id=i
+   p.xy=+p[0].toFixed(2)+' '+(+p[1].toFixed(2))
+   return p
+  })
+  for(const polygon of polygons){
+   const ps=polygon.map(id=>points[id])
    for(let i=0;i<ps.length;i++){
     const p=ps[i],q=ps[(i+1)%ps.length]
-    if(!list.has(q+'|'+p))list.set(p+'|'+q,[p,q])
+    if(!list.has(q.id*stride+p.id))list.set(p.id*stride+q.id,[p,q])
    }
    for(let i=2;i<ps.length;i++){
     const a=ps[0],b=ps[i-1],c=ps[i],area=cross(a,b,c)
     if(Math.abs(area)<1e-8)continue
-    const tri={a,b,c,area,max:Math.max(a[2],b[2],c[2])}
-    cells([a,b,c],key=>{
-     if(!bins.has(key))bins.set(key,[])
-     bins.get(key).push(tri)
-    })
+    const x0=Math.min(a[0],b[0],c[0]),x1=Math.max(a[0],b[0],c[0])
+    const y0=Math.min(a[1],b[1],c[1]),y1=Math.max(a[1],b[1],c[1])
+    const tri={a,b,c,area,max:Math.max(a[2],b[2],c[2]),x0,x1,y0,y1,seen:0}
+    for(let x=cell(x0);x<=cell(x1);x++)for(let y=cell(y0);y<=cell(y1);y++)
+     (bins[x*64+y]??=[]).push(tri)
    }
   }
  }
@@ -42,23 +63,32 @@ module.exports=function depth(meshes,project){
   const delta=(x,y,r)=>x*a[2]+y*b[2]+(1-x-y)*c[2]-r[2]-1e-6
   if(bound(delta(u,v,p),delta(U,V,q)))return [lo,hi]
  }
- let probes=0
+ let probes=0,stamp=0
  return name=>{
   const paths={front:'',rear:''}
   for(const [p,q] of edges.get(name).values()){
-   const intervals=[],seen=new Set(),min=Math.min(p[2],q[2])
-   cells([p,q],key=>{
-    for(const tri of bins.get(key)||[]){
-     if(tri.max<=min||seen.has(tri))continue
+   stamp++
+   const intervals=[],min=Math.min(p[2],q[2])
+   const left=Math.min(p[0],q[0]),right=Math.max(p[0],q[0])
+   const top=Math.min(p[1],q[1]),bottom=Math.max(p[1],q[1])
+   for(let x=cell(left);x<=cell(right);x++)for(let y=cell(top);y<=cell(bottom);y++){
+    const bin=bins[x*64+y]
+    if(!bin)continue
+    for(const tri of bin){
+     if(tri.seen===stamp||tri.max<=min)continue
+     tri.seen=stamp
+     if(tri.x1<left-1e-7||tri.x0>right+1e-7||tri.y1<top-1e-7||tri.y0>bottom+1e-7)continue
      if(++probes>4000000)throw RangeError('Reduce hidden mesh resolution')
-     seen.add(tri)
      const pair=occlusion(tri,p,q)
      if(pair)intervals.push(pair)
     }
-   })
-   const point=t=>[0,1].map(i=>+(p[i]+t*(q[i]-p[i])).toFixed(2)).join(' ')
+   }
+   const point=t=>t===0?p.xy:t===1?q.xy:
+    +(p[0]+t*(q[0]-p[0])).toFixed(2)+' '+(+(p[1]+t*(q[1]-p[1])).toFixed(2))
    function draw(key,l,r){
-    if(r-l>1e-7&&point(l)!==point(r))paths[key]+='M'+point(l)+'L'+point(r)
+    if(r-l<=1e-7)return
+    const a=point(l),b=point(r)
+    if(a!==b)paths[key]+='M'+a+'L'+b
    }
    let end=0
    for(const [l,r] of intervals.sort((a,b)=>a[0]-b[0])){

@@ -36,7 +36,7 @@
     "test:media": "node test-drawing-media.cjs",
     "test:studio": "npm run build:studio && node test-studio.cjs && node test-studio-playback.cjs && node test-lock-browser.cjs && node test-problems.cjs && node test-spatial-browser.cjs",
     "test:models": "node test-ode.cjs && node test-matrix.cjs && node test-complex-grid.cjs && node test-complex-surface.cjs && node test-planar-geometry.cjs && node test-isosurface.cjs && node test-pde.cjs && node test-path-surface.cjs && node test-mesh-analysis.cjs && node test-math-note.cjs && node test-math-note-extended.cjs && node test-model.cjs && npm run test:composition",
-    "test:composition": "node test-algebra.cjs && node test-driver.cjs && node test-model-analysis.cjs && node test-model-annotations.cjs && node test-model-audit.cjs && node test-model-composition.cjs && node test-model-fields.cjs && node test-model-guides.cjs && node test-model-process.cjs && node test-model-signals.cjs && node test-model-spaces.cjs && node test-model-surface.cjs && node test-model-transport.cjs"
+    "test:composition": "node test-changing-scenes.cjs && node test-algebra.cjs && node test-driver.cjs && node test-model-analysis.cjs && node test-model-annotations.cjs && node test-model-audit.cjs && node test-model-composition.cjs && node test-model-fields.cjs && node test-model-guides.cjs && node test-model-process.cjs && node test-model-signals.cjs && node test-model-spaces.cjs && node test-model-surface.cjs && node test-model-transport.cjs"
   },
   "exports": {
     ".": "./index.cjs",
