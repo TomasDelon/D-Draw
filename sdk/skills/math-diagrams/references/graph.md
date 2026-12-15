@@ -109,3 +109,19 @@ hyper(X,A,B,C) creates an incidence vertex X connected to members A, B and C. De
 ## Animation meaning
 
 For animated SVG, generateDiagram and freshly compiled revisions provide timeline.meaning and timeline.clock outside the artifact. The clock describes playback. Graph traces use execution, network connection highlights use selection, the pendulum uses simulation and proof stages use derivation. Other constructed motion uses construction by default. Unclassified artwork uses unspecified. Obtain physical time from the model observations when available. A bond highlight indicates selection only.
+
+## Finite collections
+
+```text
+graph();factor(60)
+graph();residues(7,-2,5,12,8)
+graph();residues(6);operation(multiply)
+graph();partitions(5)
+graph();permutations("aab")
+graph();necklaces("aabb")
+graph();bracelets("abcd")
+```
+
+factor accepts integers from 2 through 1000000. Prime leaves are filled. residues accepts a modulus from 2 through 64 and marks the classes of up to 128 signed representatives. operation(add) or operation(multiply) adds a table through modulus 12. The secondary color marks units and the warning color marks nonzero zero divisors. Sample observations.collection for each inverse or zero-product witness. This arithmetic is modulo n. Only prime moduli produce fields.
+
+partitions lists positive summands in descending order. permutations lists distinct arrangements. necklaces identifies rotations, and bracelets also identifies reversals. Use up to eight ASCII letters or digits and at most 64 distinct results. Sampling exposes collection.items and, for words, the action permutations, the orbit of each representative and indices of transformations fixing it. Edit the generating statement by name to recompute the collection.

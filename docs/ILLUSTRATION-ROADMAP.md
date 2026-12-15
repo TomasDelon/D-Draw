@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 84 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 166 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 89 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 161 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -216,7 +216,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-127** Visualize network flow. Verify capacity, conservation and the final cut.
 - [x] **DD-128** Support bipartite matching. Highlight a valid augmenting path and update the matching.
 - [x] **DD-129** Draw hypergraphs, posets and lattices. Remove transitive Hasse edges without changing reachability.
-- [ ] **DD-130** Show combinatorial generation. Count permutations, partitions and symmetry classes without duplicate objects.
+- [x] **DD-130** Show combinatorial generation. Count permutations, partitions and symmetry classes without duplicate objects.
 
 ## 131 · Automata, formal languages and computation (P1)
 
@@ -233,10 +233,10 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 ## 141 · Algebra, number theory, logic and foundations (P2)
 
-- [ ] **DD-141** Illustrate divisibility and factorization. A prime factor tree multiplies back to its input.
-- [ ] **DD-142** Represent modular arithmetic. Align congruence classes with a residue wheel.
-- [ ] **DD-143** Visualize groups and actions. Verify identity, inverse, orbit and stabilizer counts for a finite action.
-- [ ] **DD-144** Show rings and finite fields. Distinguish units and zero divisors with checked operation tables.
+- [x] **DD-141** Illustrate divisibility and factorization. A prime factor tree multiplies back to its input.
+- [x] **DD-142** Represent modular arithmetic. Align congruence classes with a residue wheel.
+- [x] **DD-143** Visualize groups and actions. Verify identity, inverse, orbit and stabilizer counts for a finite action.
+- [x] **DD-144** Show rings and finite fields. Distinguish units and zero divisors with checked operation tables.
 - [ ] **DD-145** Draw algebraic curves. Preserve singularities and real branches through parameter edits.
 - [ ] **DD-146** Support category diagrams. Check composable arrows and distinguish asserted from verified commutativity.
 - [ ] **DD-147** Represent sets and relations. Verify membership in set differences and overlapping regions.

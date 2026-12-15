@@ -110,6 +110,14 @@ function parseGraph(source) {
         if (known.size > 64) throw RangeError('Graph supports at most 64 nodes');
         spec.layers.push(args);
         break;
+      case 'factor': case 'residues': case 'permutations': case 'partitions': case 'necklaces': case 'bracelets':
+        if(spec.generator)throw SyntaxError('Use one finite collection')
+        spec.generator={name,args}
+        break
+      case 'operation':
+        if(spec.operation||args.length!==1||!['add','multiply'].includes(args[0]))throw SyntaxError('Use operation(add) or operation(multiply)')
+        spec.operation=args[0]
+        break
       case 'hasse':
         if(spec.hasse||args.length)throw SyntaxError('Use hasse() once')
         spec.hasse=true
@@ -199,6 +207,27 @@ function parseGraph(source) {
     }
   }
 
+  if(spec.operation&&(spec.generator?.name!=='residues'||spec.query))
+    throw TypeError('Use operation on residues without execution')
+  if(spec.generator){
+    if(known.size||spec.edges.length||spec.pattern!==undefined||spec.hyperedges||spec.hasse)
+      throw TypeError('Generated graphs define their own vertices and edges')
+    const {name,args}=spec.generator
+    const g=require('./discrete.cjs')(name,args,readLabel)
+    spec.collection=g.collection
+    if(spec.operation)require('./discrete.cjs').modular(spec.collection,spec.operation)
+    spec.layers=g.layers
+    spec.edges=g.edges
+    spec.layout=g.layout
+    for(const {id,label,selected:active} of g.nodes){
+      known.add(id)
+      if(active)selected.add(id)
+      if(!styled.has(id)){
+        const role=spec.operation?(id==='r0'?'muted':g.collection.units.some(([a])=>'r'+a===id)?'secondary':'warning'):'primary'
+        styled.set(id,{label,role})
+      }
+    }
+  }
   if(spec.pattern!==undefined){
     if(known.size||spec.edges.length||initial!==null||accepting.size||spec.query?.algorithm!=='nfa')
       throw TypeError('Use regex with nfa and no explicit states or edges')
@@ -431,14 +460,15 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
   // Increase the drawing area when fixed-size nodes would consume the route.
   const longest = Math.max(...spec.layers.map(layer => layer.length));
   const across = spec.layout === 'right';
-  const columns = across ? spec.layers.length : longest;
+  const columns = spec.generator?.name==='factor'?spec.collection.primes.length:across ? spec.layers.length : longest;
   const rows = across ? longest : spec.layers.length;
   const span = Math.max(44,...spec.nodes.map(n => n.label.length > 3 ? boxWidth(n.label) : 44));
   const count = spec.nodes.length;
   const circleSize = spec.layout === 'circle' && count > 1
     ? Math.ceil((span+24)/Math.sin(Math.PI/count)+110) : 0;
-  const width = Math.max(520,circleSize,Math.max(174,span+24)+(columns-1)*(span+24));
-  const height = Math.max(300,circleSize,(across ? 122 : 98)+(rows-1)*68);
+  const width = spec.operation?Math.max(300,circleSize):Math.max(520,circleSize,Math.max(174,span+24)+(columns-1)*(span+24));
+  const cell=32*scale,extra=spec.operation?(count+2)*cell:0
+  const height = Math.max(300,extra,circleSize,(across ? 122 : 98)+(rows-1)*68);
   const inset=Math.max(0,(span+24-174)/2);
   if(spec.fixed&&!['up','down','right'].includes(spec.layout))throw TypeError('arrange needs a layered layout')
   const arrangement=spec.fixed&&require('./graph-order.cjs')(spec)
@@ -597,14 +627,15 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
     return halo+text(edge.label,at,size,colors[edge.role],'id="'+spec.id+'-label-'+escape(edge.id)+'"'+fit);
   });
   const annotationBodies = (spec.annotations ?? []).map((a,i) => text(a.label,[width/2,a.where === 'top' ? 16+i*20 : height-16-i*20],15*scale,colors[a.role], 'id="'+spec.id+'-annotation-'+i+'"'));
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" role="img"><title>'+
+  const panelMarks=spec.operation?require('./discrete.cjs').panel(spec.collection,width+cell,height,cell,text,colors):''
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(width+extra)+' '+height+'" role="img"><title>'+
     escape(spec.title)+'</title><g font-family="'+escape(font)+'">'+edgeBodies.join('')+nodeBodies.join('')+
-    edgeLabels.join('')+annotationBodies.join('')+'</g></svg>';
-  const observations = {nodes:nodes.map(({r,w,h,...node}) => node),edges:spec.edges,...spec.hyperedges?{hyperedges:spec.hyperedges}:{}};
+    edgeLabels.join('')+annotationBodies.join('')+panelMarks+'</g></svg>';
+  const observations = {nodes:nodes.map(({r,w,h,...node}) => node),edges:spec.edges,...spec.collection?{collection:spec.collection}:{},...spec.hyperedges?{hyperedges:spec.hyperedges}:{}};
   if(arrangement)observations.crossings={before:arrangement.before,after:arrangement.after};
   if(layoutWarnings.length)observations.layoutWarnings=layoutWarnings;
   if (spec.annotations) observations.annotations = spec.annotations;
-  let framed=svg.replace('<svg ','<svg style="background:'+colors.paper+';touch-action:none" ').replace('</title>',()=>'</title><rect width="'+width+'" height="'+height+'" fill="'+colors.paper+'"/>')
+  let framed=svg.replace('<svg ','<svg style="background:'+colors.paper+';touch-action:none" ').replace('</title>',()=>'</title><rect width="'+(width+extra)+'" height="'+height+'" fill="'+colors.paper+'"/>')
   if(spec.walk){
     const walk=spec.walk
     const symbols = spec.alphabet||[...new Set(spec.edges.map(e => e.label))];

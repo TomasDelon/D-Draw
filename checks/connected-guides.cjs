@@ -36,5 +36,5 @@ for(const name of ['mechanics','physical','coordinates','outlines','model-algebr
 }
 console.log(examples.length+' static guide sources exported and recovered')
 fs.writeFileSync('output/dd/Science.html',html.join(''))
-if(examples.length<53)throw Error('Missing examples')
+if(examples.length<60)throw Error('Missing examples')
 fs.writeFileSync('output/dd/guides.json',JSON.stringify(examples))

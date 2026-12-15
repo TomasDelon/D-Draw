@@ -2,15 +2,16 @@
 function objects(source,spec){
  const parts=Array.from(source.matchAll(/(?:"(?:\\.|[^"\\])*"|[^;"\r\n])+/g),m=>({text:m[0].trim(),start:m.index+m[0].length-m[0].trimStart().length,end:m.index+m[0].trimEnd().length}));
  const out=[];
+ const generator=spec.pattern!==undefined?'regex':spec.generator?.name
  const sites=spec.kind==='graph'?spec.nodes:spec.sites;
- for(const site of sites) out.push({id:site.id,role:spec.kind==='graph'?'node':'site',kind:spec.kind==='graph'?'node':'site',parents:[],...site,...(spec.pattern!==undefined?{generated:true,parents:['regex']}:{})});
+ for(const site of sites) out.push({id:site.id,role:spec.kind==='graph'?'node':'site',kind:spec.kind==='graph'?'node':'site',parents:[],...site,...(generator?{generated:true,parents:[generator]}:{})});
  const counts={};
  for(const part of parts){
   const edge=/^(?:(\w+)\s*:\s*)?(\w+)\s*(->|--)\s*(\w+)\s*(?:\((.*)\))?$/.exec(part.text);
   const call=/^(\w+)\((.*)\)$/.exec(part.text);
   if(edge){const id=edge[1]||spec.edges.find(e=>e.from===edge[2]&&e.to===edge[4]&& !out.some(o=>o.id===e.id))?.id; if(id)out.push({id,role:'edge',kind:'edge',parents:[edge[2],edge[4]],part,open:part.text.indexOf('(')});}
-  else if(call&&spec.kind==='graph'&&call[1]==='regex'){
-   out.push({id:'regex',kind:'regex',role:'pattern',parents:[],part,open:part.text.indexOf('(')})
+  else if(call&&spec.kind==='graph'&&call[1]===generator){
+   out.push({id:generator,kind:generator,role:generator==='regex'?'pattern':'generator',parents:[],part,open:part.text.indexOf('(')})
   }else if(call&&spec.kind==='graph'&&call[1]==='pin'){
    const [id]=call[2].split(',')
    out.push({id:'pin:'+id.trim(),kind:'placement',role:'placement',parents:[id.trim()],part,open:part.text.indexOf('(')})
