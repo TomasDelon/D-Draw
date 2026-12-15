@@ -24,7 +24,7 @@
     "test:alpha17": "node test-alpha17.cjs && python3 test-alpha17-browser.py && python3 test-compatible-browser.py && node benchmarks/varignon/test.cjs",
     "build:index": "node scripts/build-index.cjs",
     "test:infrastructure": "node test-revision.cjs && node test-components.cjs && node test-hybrid.cjs && node test-incremental.cjs && node test-composition.cjs",
-    "test:depth": "node test-shared-depth.cjs && node test-split-visibility.cjs && node test-depth-runs.cjs && node ../checks/vector-playback.cjs && node ../checks/mesh-orbit.cjs && node test-object-depth.cjs && node test-glass-depth.cjs && node ../checks/depth-equivalence.cjs && node ../checks/spatial-depth150.cjs && node ../checks/projection-quality.cjs && node ../checks/object-depth.cjs && node ../checks/mesh-crossing.cjs",
+    "test:depth": "node test-mixed-depth.cjs && node ../checks/mixed-orbit.cjs && node test-shared-depth.cjs && node test-split-visibility.cjs && node test-depth-runs.cjs && node ../checks/vector-playback.cjs && node ../checks/mesh-orbit.cjs && node test-object-depth.cjs && node test-glass-depth.cjs && node ../checks/depth-equivalence.cjs && node ../checks/spatial-depth150.cjs && node ../checks/projection-quality.cjs && node ../checks/object-depth.cjs && node ../checks/mesh-crossing.cjs",
     "test:composition-browser": "node test-components-browser.mjs && node test-hybrid-browser.mjs",
     "test:revision": "node test-revision.cjs",
     "test:core": "npm run test:drawings && node test-cut.cjs && node test-short.cjs && node test-compiler.cjs && node test-portable.cjs && node test-inline.cjs && node test-dual.cjs && node test-alpha17.cjs && node test-engine.cjs && npm run test:infrastructure && node test-package.cjs",

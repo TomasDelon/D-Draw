@@ -362,8 +362,14 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   (data.balls??={})[name]=o.ball
  const optics=Object.values(data.styles).some(s=>s.fill==='glass'||s.fill==='shaded')?require('./model-optics.cjs'):null
  const raw=optics?optics(base):base
+ const mixed=!spec.splitMesh&&currentDepth&&!priorDepth&&!design.priorPlacement&&!design.priorFacetVisibility&&!design.priorMixed&&
+  !data.stages.length&&data.views.some(v=>{
+   if(v.flat)return false
+   const kinds=v.names.filter(n=>state[n].faces.length).map(n=>data.styles[n].fill)
+   return kinds.includes('glass')&&kinds.includes('shaded')&&kinds.every(k=>['solid','glass','wire','shaded'].includes(k))
+  })&&require('./model-mixed.cjs')
  const planes=!spec.splitMesh&&currentDepth&&data.views.some(v=>!v.flat&&v.names.filter(n=>state[n].faces.length===1).length>1)
- const split=spec.splitMesh||planes||currentDepth&&data.views.some(v=>!v.flat&&v.names.some(n=>state[n].faces.length)&&
+ const split=mixed||spec.splitMesh||planes||currentDepth&&data.views.some(v=>!v.flat&&v.names.some(n=>state[n].faces.length)&&
   v.names.some(n=>state[n].lines.length||state[n].dots.length||dynamic.has(n)))
  if(split)for(const [name,o] of Object.entries(spec.objects))if(o.parent&&spec.objects[o.parent]?.expression)
   (data.hosts??={})[name]=o.parent
@@ -379,7 +385,8 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const mesh=spec.splitMesh&&(priorMesh?require('./model-mesh-paint-v1.cjs'):require('./model-mesh-paint.cjs'))
  const facets=mesh&&data.balls&&!priorMesh
  const sight=facets?splitVisibility(visibility):visibility
- const geometry=split?wrap(mesh?mesh(raw,visibility,queries):raw,sight,queries,paint):raw
+ const partition=mixed&&require('./model-mesh-paint.cjs')
+ const geometry=mixed?mixed(wrap,raw,partition,visibility,queries,paint):split?wrap(mesh?mesh(raw,visibility,queries):raw,sight,queries,paint):raw
  const reading=spec.layers.some(l=>l.caption&&spec.objects[l.name]?.reading)
  const tracked=!design.priorPlacement&&(Object.keys(spec.labels).length>0||reading)&&require('./model-tracked.cjs')
  const stepped=tracked&&spec.discrete&&reading
@@ -504,7 +511,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const source=optics?"("+optics+")("+base+")":raw
   const ordered=mesh?'('+mesh+')('+source+','+visibility+','+queries+')':source
   const sightSource=facets?'('+splitVisibility+')('+visibility+')':visibility
-  const projected=shared?'('+require('./model-glass-stage.cjs')+')('+wrap+','+base+','+visibility+','+require('./model-shared-depth.cjs')+','+paint+')':split?'('+wrap+')('+ordered+','+sightSource+','+queries+','+paint+')':source
+  const projected=mixed?'('+mixed+')('+wrap+','+source+','+partition+','+visibility+','+queries+','+paint+')':shared?'('+require('./model-glass-stage.cjs')+')('+wrap+','+base+','+visibility+','+require('./model-shared-depth.cjs')+','+paint+')':split?'('+wrap+')('+ordered+','+sightSource+','+queries+','+paint+')':source
   const painted=paintField?'('+paintField+')('+projected+')':projected
   const views=inset?'('+inset+')('+painted+')':painted
   const tracker=tracked&&!pinned?String(tracked).replace('   if(data.pinned?.includes(id))continue\n',''):tracked
@@ -515,7 +522,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const projector=integers?'('+integerLabels+')('+shifted+')':shifted
   // A rounded facet can move a vertex across a partition plane. Preserve
   // the exact mesh for both the initial orbit and subsequent driver poses.
-  const spatial=mesh&&!priorMesh&&new Set(data.views.flatMap(v=>v.flat?[]:v.names))
+  const spatial=(mixed||mesh)&&!priorMesh&&new Set(data.views.flatMap(v=>v.flat?[]:v.names))
   const geometryJSON=spatial?value=>packGeometry(value,json,compact,spatial):compact
   const pack=spec.cycleSamples&&data.views.every(v=>v.flat)&&!fans.length&&!reuse.length&&require('./model-rotation.cjs').pack(changes,Math.max(...data.views.map(v=>v.scale)))
   const args=[json(data),geometryJSON(state),geometryJSON(changes),json(angle(0)),projector,markup,shared?'null':sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':meshDepth||"null"]

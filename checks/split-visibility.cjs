@@ -16,6 +16,14 @@ async function run(){
    const saved=await page.evaluate(text=>window.dd.recover(text),sdk.shareRevision(old.manifest,old.artifact))
    assert.equal(saved.revisionId,old.manifest.revisionId)
   }
+  const mixed='model();P=graph(1,-2,2);G=graph(0,-1,1);A=dot(-.8,0,0);B=dot(.8,0,0);L=segment(A,B);show(P.shaded,G.glass,L);orbitCamera(0,0,90)'
+  for(const format of ['static-svg','interactive-svg','animated-svg']){
+   const old=sdk.createRevision(mixed,{format,theme:'dark'},{generateDiagram:require('../sdk/generation.cjs').previousMixedOrder})
+   const saved=await page.evaluate(text=>window.dd.recover(text),sdk.shareRevision(old.manifest,old.artifact))
+   assert.equal(saved.revisionId,old.manifest.revisionId)
+   const live=await page.evaluate(([input,f])=>window.dd.compile(input,f,'dark'),[mixed,format])
+   assert.ok(live.svg===sdk.createRevision(mixed,live.options).artifact,'Studio mismatch for mixed '+format)
+  }
   for(const theme of ['light','dark'])for(const sign of [-1,1]){
    const src=scene(0,sign*90)
    const {artifact}=sdk.createRevision(src,{format:'interactive-svg',theme})
@@ -51,7 +59,7 @@ async function run(){
    assert.deepEqual(reset.map(r=>r.slice(0,2)),initial.map(r=>r.slice(0,2)))
   }
   assert.deepEqual(errors,[])
-  console.log('Both sides and themes match static depth after orbit. Studio recovered all three prior exports.')
+  console.log('Both sides and themes match static depth after orbit. Studio recovered six prior exports and matched three new mixed exports.')
  }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

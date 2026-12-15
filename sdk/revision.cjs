@@ -106,6 +106,10 @@ function reproduce(source,parent,id){
   if(markers.manifest.revisionId===id)return markers;
  }
  if(result.manifest.revisionId!==id&&result.manifest.artifact.id==='model'){
+  if(typeof source.input==='string'&&source.input.includes('shaded')){
+   const mixed=compile(source,parent,{generateDiagram:require('./generation.cjs').previousMixedOrder});
+   if(mixed.manifest.revisionId===id)return mixed;
+  }
   if(source.options.format==='interactive-svg'||/paintOrder\s*\(\s*split/.test(source.input)){
    const facets=compile(source,parent,{generateDiagram:require('./generation.cjs').previousFacetVisibility});
    if(facets.manifest.revisionId===id)return facets;

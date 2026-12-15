@@ -78,12 +78,17 @@ for(const [display,eligible] of [
  ['material(G,blue,1,.2,glass);use(S,G);use(T,G);show(S,A);panel(T,A)',true],
  ['show(S.glass,T.glass,A)',true],
  ['show(S.glass,T.faint,A)',false],
- ['show(S.glass,T.shaded,A)',false]
+ ['show(S.glass,T.shaded,A)','mixed']
 ]){
  const input=model+display
  const opts={theme:'dark',format:'interactive-svg'}
  const prior=previous(input,opts).svg
  const current=sdk.generateDiagram(input,opts).svg
+ if(eligible==='mixed'){
+  assert.match(current.split('<script')[0],/data-facet=/)
+  assert.doesNotMatch(prior.split('<script')[0],/data-facet=/)
+  continue
+ }
  assert.equal(prior.split('<script')[0],current.split('<script')[0])
  assert.equal(prior!==current,eligible)
 }

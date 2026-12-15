@@ -28,6 +28,8 @@ Use one driver. Animated SVG runs animate from start to finish and loops. Pick m
 box(-2,2,-2,2,-2,2,7);G=graph(.38*(x^2-y^2));H=graph(.22*x);show(G.glass,H.faint);orbitCamera(-50,60,28);paintOrder(split)
 ```
 
+When one spatial view combines glass and shaded meshes without staged reveals, the compiler automatically partitions the facets within the limits below. A glass sphere in that view uses its sampled mesh for visibility. Rotate through the back and check a line crossing the surface. If a mixed partition exceeds its budget, wire, point and curve visibility still use the meshes, but fill order can be approximate. Use `paintOrder(split)` to require an error on overflow. Avoid placing two identical faces on top of each other.
+
 For small intersecting meshes, paintOrder(split) cuts triangulated faces and sorts the pieces from the current viewpoint. It works on solid, glass and shaded surfaces without surface reveal stages. It limits each view to 2,048 input triangles, 8,192 fragments and bounded partition work. It uses the sampled facets. Coplanar overlaps have no unique order. Dense animated files may exceed the portable limit. The regular renderer remains available for large scenes.
 
 Use `node generate-cli.cjs audit-drawing source.dd` for a sampled check. For loops use `sdk.auditDrawing(source,{loop:true})`. Check the [audit limits](audit-drawing.md). In Node, keep one `const session = sdk.createModelSession({theme:'dark'})` per drawing. Call `session.update(source,phase)` for a sampled SVG and a list of reused declarations. Changing a box invalidates geometry. A failed edit leaves the previous successful snapshot available. Use createRevision for portable final output.
