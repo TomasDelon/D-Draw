@@ -7,7 +7,7 @@ const near=(a,b)=>assert(Math.abs(a-b)<1e-7,a+' != '+b)
 for(const {id,folder} of entries){
  const source=read(id,folder)
  for(let i=0;i<=20;i++){
-  const {objects:o,values:v}=sampleDrawing(source,i/40).observations
+  const {observations:{objects:o,values:v},svg}=sampleDrawing(source,i/40)
   const p=k=>o[k].points[0],x=k=>p(k)[0],y=k=>p(k)[1]
   const d=(a,b)=>Math.hypot(x(a)-x(b),y(a)-y(b))
   switch(id){
@@ -127,6 +127,22 @@ for(const {id,folder} of entries){
    case 'C10-C': {
     near(x("P"),p("P")[2])
     near(p("F")[2]-x("P"),p("P")[2])
+    // At azimuth -90 the scan coordinates increase to the right.
+    // On either side of I the larger z wins until the other sheet ends.
+    if(i>0&&i<20){
+     const [,cx,cy]=svg.match(/<circle data-object="P" cx="([.\d]+)" cy="([.\d]+)"/)
+     const distanceToMark=point=>{const [u,w]=point.split(' ');return Math.hypot(u-cx,w-cy)}
+     const paths=[...svg.matchAll(/<path data-object="Inline([12])" data-depth="(front|rear)" d="([^"]+)"/g)]
+     for(const line of ['1','2'])for(const side of ['front','rear']){
+      const sign=(line==='1')===(side==='front')?1:-1
+      const runs=paths.filter(m=>m[1]===line&&m[2]===side).flatMap(m=>m[3].split('M').slice(1))
+      assert(runs.some(run=>{
+       const points=run.split('L')
+       const [at,other]=sign>0?[points[0],points.at(-1)]:[points.at(-1),points[0]]
+       return distanceToMark(at)<.02&&sign*(Number(other.split(' ')[0])-Number(cx))>0
+      }),[i,line,side].join(' '))
+     }
+    }
     break
    }
    case 'C11-A': {

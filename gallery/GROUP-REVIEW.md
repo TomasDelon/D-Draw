@@ -64,7 +64,7 @@ This is an author review at thumbnail scale, with titles hidden and the code clo
 | 56 | The suffix and promoted key are hard to identify from the first frame alone. Distances and weights need distinct placement relative to nodes and links. |
 | 57 | Preserve weights at accepted edges, the subset comparison and the paired states. Operator order is clearer from the tree than from the root label alone. |
 | 58 | Derivation and binding depend on the highlighted occurrence. The cost path needs both sequences. Selection requires the capacity reference. |
-| 59 | Matched letters need connecting lines. The two crossing sheets in C10-C appear nearly edge-on. Orbit is important for reading the triangle extents. Time and visit order need separate marks. |
+| 59 | Matched letters need connecting lines. In C10-C one sheet originally appeared nearly edge-on. The revised opening separates the two triangle extents and ties each scan to its sheet by color. Time and visit order need separate marks. |
 | 60 | Connectivity carries the balance. Cache and pipeline diagrams need adjacent steps. The signed clock needs its wrap boundary. |
 | 61 | The schedule needs a time origin. Replacement and contiguous free space need neighboring states. The cycle needs resource and process labels. |
 | 62 | Concurrent writes and receives require event order. The queue needs the service boundary. The neighborhood radius needs the entire point set. |

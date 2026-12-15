@@ -1,12 +1,12 @@
 # Publication evidence
 
-Snapshot `d2403dc3b7412011287ca9aaf91126bf69f83fb9d6b92346a58a446e00660256`
+Snapshot `28286b54a72e5541431783e419983dbe2c5454ccfa4c1ec679bf7e595bafb1ee`
 
 Rebuild with `node gallery/review-evidence.cjs --write` after publication. Run without the flag to check the snapshot. See the [reading tasks and controls](REVIEW.md). Each fingerprint is the first 12 hexadecimal digits of SHA-256. A changed SVG requires a new review.
 
 Source means the compiler matched the published source and SVG bytes. A linked math check covers selected invariants. Zoom covers wheel enlargement, both scale limits and background reset at two widths. Drag adds a first-handle move after enlargement with zoom preserved. Standalone pinch and keyboard zoom cover both themes at three widths. For cards with model handles each handle also moves by touch and keyboard and resets. Playback checks position and vector directions across two cycles. Layout checks SVG presence, selected local mark bounds and the code toggle at 375, 768 and 1120 pixels. Neither proves readability. Unknown means this run assigns no grade. A static export has no drag task. No user approval is inferred.
 
-Browser checks repeated for uniform. Other interactive rows matched snapshot `d2198365abb2631c7673cf6f099c5b16c6f80d50bbd333cb8f92321b79c1cd3d` byte for byte. The host, shared assets and card order matched. Mathematical suites and the source comparison ran on the entire collection.
+Browser checks repeated for C10-C. Other interactive rows matched snapshot `d2403dc3b7412011287ca9aaf91126bf69f83fb9d6b92346a58a446e00660256` byte for byte. The host, shared assets and card order matched. Mathematical suites and the source comparison ran on the entire collection.
 
 | Drawing | Source SHA | SVG SHA | Reproduction | Mathematics | Interaction | Layout | Title-hidden reading | User approval |
 |---|---|---|---|---|---|---|---|---|
@@ -243,7 +243,7 @@ Browser checks repeated for uniform. Other interactive rows matched snapshot `d2
 | [C08-A](studies/atlas/C08-A.dd) | b56ecd558de4 | f53024f027ca | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C08-B](studies/atlas/C08-B.dd) | 53cd31bc8f9d | 39429360c734 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C08-C](studies/atlas/C08-C.dd) | 9bd914f35c7a | a3826f9f2262 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
-| [C10-C](studies/atlas/C10-C.dd) | 0ea42813647d | 45be03fbe7e3 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
+| [C10-C](studies/atlas/C10-C.dd) | 5423086c653b | 81a015f09fcb | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C11-A](studies/atlas/C11-A.dd) | d5fb4017a6ee | 9d5a03181f32 | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C11-B](studies/atlas/C11-B.dd) | 8e65b2efa0a2 | 35246a1d3f6a | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
 | [C11-C](studies/atlas/C11-C.dd) | 5fe4521988ba | 0ef03adad9ee | matched | [test-atlas](test-atlas.cjs) | zoom + drag | sampled | unknown | unknown |
