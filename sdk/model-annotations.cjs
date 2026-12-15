@@ -5,6 +5,8 @@ module.exports=function(op,a,{get,resolution}){
   const O=origin.points[0],sum=[0,0,0],moment=[0,0,0]
   for(const name of a.slice(1)){
    const F=get(name)
+   if(F.status==="unstable")return {status:F.status,lines:[],flat:true}
+   if(F.force&&!F.force.some(Boolean))continue
    if(!F.arrow||F.lines.length!==1||F.lines[0].length!==2)throw TypeError('Expected a single force vector')
    const [P,Q]=F.lines[0],r=P.map((x,i)=>x-O[i]),v=Q.map((x,i)=>x-P[i])
    for(let i=0;i<3;i++){

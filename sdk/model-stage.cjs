@@ -199,7 +199,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const capture=state=>Object.fromEntries(state.layers.map(({name,lines,faces,dots,arrow,caption})=>[name,{lines:previous?lines:lines.map(require('./model-curves.cjs').refine),faces,dots,arrow,caption}]))
  // Spend extra samples on lightweight traces without multiplying dense mesh work.
  const simpleTrace=!previous&&spec.traces.length&&spec.layers.every(l=>!l.faces.length&&!l.lines.length)
- const state=capture(current),steps=simpleTrace?288:48,states=prepared.states||[]
+ const state=capture(current),steps=simpleTrace?288:spec.layers.length===1&&spec.objects[spec.layers[0].name]?.reading?192:48,states=prepared.states||[]
  let weight=0
  if(driver&&!prepared.states)for(let i=0;i<=steps;i++){
   const sample=capture(frame(i/steps/(spec.cycle?1:2)))
@@ -209,7 +209,14 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   states.push(sample)
  }
  prepared.states=states
- const data=prepared.data??=prepare(spec,[capture(spec),...states],design)
+ const initialState=prepared.data?null:capture(spec)
+ if(driver&&spec.layers.some(l=>spec.objects[l.name]?.reading))
+  require('./model-plots.cjs').fit(spec,prepared,state,initialState,dynamic)
+ const data=prepared.data??=prepare(spec,[initialState,...states],design)
+ if(prepared.responses){
+  prepared.plot??=require('./model-plots.cjs').render(prepared,data,design)
+  for(const name in prepared.responses)state[name].lines=[]
+ }
  if(!data.tracks)data.tracks=Object.fromEntries(spec.traces.map(name=>[name,states.map(row=>{
   if(row[name].dots.length!==1)throw TypeError('Trace requires one point')
   return row[name].dots[0]
@@ -270,12 +277,29 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const digits=Math.max(0,Math.ceil(Math.log10(Math.max(...data.views.map(v=>v.scale))))+4)
   const compact=value=>JSON.stringify(value,(_,v)=>typeof v==='number'?+v.toFixed(Math.min(100,digits)):v).replaceAll('<','\\u003c')
   const changes=states.map(row=>Object.fromEntries(Object.entries(row).filter(([k,v])=>dynamic.has(k))))
+  // Network values may change while the projected symbols remain fixed.
+  // Reference unchanged strokes in the initial layer, before serializing frames.
+  const reuse=[]
+  for(const [name,value] of Object.entries(spec.objects)){
+   if(!value.sites||!dynamic.has(name)||!state[name])continue
+   const baseLines=state[name].lines.map(line=>compact(line))
+   for(const row of changes){
+    const layer=row[name]
+    if(compact(layer)===compact(state[name])){delete row[name];continue}
+    const lines=layer.lines.map((line,i)=>baseLines[i]===compact(line)?i:line)
+    if(lines.some(Number.isInteger)){
+     if(!reuse.includes(name))reuse.push(name)
+     row[name]={...layer,lines}
+    }
+   }
+  }
   const source=optics?"("+optics+")("+base+")":raw
   const ordered=mesh?'('+mesh+')('+source+','+visibility+','+queries+')':source
   const projected=split?'('+wrap+')('+ordered+','+visibility+','+queries+','+paint+')':source
   const projector=layout?'('+arrange+')('+projected+','+layout+')':projected
   const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]
+  if(reuse.length)args[2]='((rows,original)=>{for(const r of rows)for(const k of '+json(reuse)+')if(r[k])r[k].lines=r[k].lines.map(l=>Number.isInteger(l)?original[k].lines[l]:l);return rows})('+args[2]+','+args[1]+')'
   script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+ (legacy?require('./model-live-v1.cjs'):frontier||!optics?require('./model-live-v2.cjs'):require('./model-live.cjs')) +')('+args.join(',')+');]]></script>'
  }
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+data.width+' 380" tabindex="0" style="touch-action:none"><title>Mathematical model</title><defs>'+data.defs+'</defs><rect width="'+data.width+'" height="380" fill="'+data.bg+'"/><g data-stage="" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>'+script+'</svg>'
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+data.width+' 380" tabindex="0" style="touch-action:none"><title>Mathematical model</title><defs>'+data.defs+'</defs><rect width="'+data.width+'" height="380" fill="'+data.bg+'"/>'+(prepared.plot||'')+'<g data-stage="" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>'+script+'</svg>'
 }

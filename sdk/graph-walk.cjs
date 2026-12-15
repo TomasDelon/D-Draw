@@ -8,6 +8,10 @@ function run(spec,word){
   if(transitions.has(key))throw TypeError('ambiguous transition (input '+key+')')
   transitions.set(key,e)
  }
+ if(spec.alphabet){
+  if([...word,...spec.edges.map(e=>e.label)].some(c=>!spec.alphabet.includes(c)))throw TypeError('Symbol outside alphabet')
+  for(const n of spec.nodes)for(const c of spec.alphabet)if(!transitions.has(n.id+':'+c))throw TypeError('Missing transition at '+n.id+' for '+c)
+ }
  const vertices=[start.id],edges=[]
  for(const symbol of word){
   const edge=transitions.get(vertices.at(-1)+':'+symbol)

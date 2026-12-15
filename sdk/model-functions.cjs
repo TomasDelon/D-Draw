@@ -2,6 +2,22 @@ const calculus=require('./calculus.cjs')
 module.exports=function functions(op,a,{number,get}){
  const count=n=>{if(a.length!==n)throw TypeError(op+' expects '+n+' arguments')}
  const dots=points=>({points,dots:true,flat:true})
+ if(['quantity','coordinate','total'].includes(op)){
+  const units={m:['length',1],cm:['length',.01],mm:['length',.001],km:['length',1000],s:['time',1],ms:['time',.001],min:['time',60],kg:['mass',1],g:['mass',.001],N:['force',1],kN:['force',1000],V:['voltage',1],mV:['voltage',.001],A:['current',1],mA:['current',.001],ohm:['resistance',1],kohm:['resistance',1000]}
+  const unit=a.at(-1)
+  if(op!=='total'&&!Object.hasOwn(units,unit))throw TypeError('Unknown unit '+unit)
+  if(op==='quantity'){
+   count(2)
+   return {dimension:units[unit][0],si:number(a[0])*units[unit][1]}
+  }
+  if(op==='coordinate')count(3)
+  if(a.length<2)throw TypeError('Expected two or more quantities')
+  const quantities=(op==='total'?a:a.slice(0,2)).map(get)
+  const dimension=op==='total'?quantities[0].dimension:units[unit][0]
+  if(!dimension||quantities.some(q=>q.dimension!==dimension))throw TypeError('Incompatible dimensions')
+  if(op==='coordinate')return dots([[...quantities.map(q=>q.si/units[unit][1]),0]])
+  return {dimension,si:quantities.reduce((sum,q)=>sum+q.si,0)}
+ }
  if(op==='dot'){
   if(![2,3].includes(a.length))throw TypeError('Expected dot(x,y) or dot(x,y,z)')
   const p=a.map(number)

@@ -22,6 +22,10 @@ function auditDrawing(input, options = {}) {
       const [v, path] = stack.pop()
       if (typeof v === 'number' && !Number.isFinite(v)) warn('nonfinite-observation', 'Repair the calculation producing this value.', { phase, path })
       else if (v && typeof v === 'object') {
+        if (v.status === 'unstable' && v.diagnostic) warn('unstable-network', v.diagnostic, {phase, path})
+        if (path === 'observations' && Array.isArray(v.diagnostics)) {
+          for (const d of v.diagnostics) if (d?.site && d.message) warn('site-diagnostic', d.message, {phase, ids:[d.site]})
+        }
         const entries = Object.entries(v)
         for (let i = Math.min(entries.length, 20000) - 1; i >= 0; i--) stack.push([entries[i][1], path + '.' + entries[i][0]])
       }

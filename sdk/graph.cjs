@@ -120,6 +120,15 @@ function parseGraph(source) {
         if (annotations.length > 8) throw RangeError('Graph supports at most 8 annotations');
         break;
       }
+      case 'alphabet':
+        if(spec.alphabet||args.length!==1)throw SyntaxError('Use alphabet("ab") once')
+        spec.alphabet=[...readLabel(args[0],32)]
+        if(!spec.alphabet.length||new Set(spec.alphabet).size!==spec.alphabet.length||spec.alphabet.includes('ε'))throw TypeError('Use unique alphabet symbols excluding ε')
+        break
+      case 'nfa': case 'bfs': case 'dfs': case 'matching': case 'flow': case 'spanning':
+        if(spec.query||args.length!==({nfa:1,bfs:1,dfs:1,matching:0,flow:2,spanning:0})[name])throw SyntaxError('Check arguments for '+name+' and use one execution')
+        spec.query={algorithm:name,args:name==='nfa'?[readLabel(args[0],64)]:args.map(checkId)}
+        break
       case 'shortest':
         if(spec.query||args.length!==2)throw SyntaxError('Use one shortest(start,end)')
         spec.query={route:args.map(checkId)}
@@ -128,6 +137,10 @@ function parseGraph(source) {
         if(spec.query||args.length!==1)throw SyntaxError('Use one run("word")')
         spec.query={word:readLabel(args[0],64)}
         break
+      case 'table':
+        if (args.length || spec.table) throw SyntaxError('Use one table()');
+        spec.table = true;
+        break;
       case 'initial': initial = checkId(args[0]); break;
       case 'final':
         if (!args.length) throw SyntaxError('Expected accepting states');
@@ -169,7 +182,9 @@ function parseGraph(source) {
     }
     if (spec.layers[0].length !== 1 || parents.size !== known.size-1) throw RangeError('Tree requires one root and one parent per other node');
   }
-  if(spec.query)spec.walk=spec.query.route?require('./graph-walk.cjs').shortest(spec,...spec.query.route):require('./graph-walk.cjs').run(spec,spec.query.word)
+  if (spec.table && (!spec.query || spec.query.word === undefined)) throw SyntaxError('table() requires run("word")');
+  if(spec.alphabet&&spec.query?.word===undefined&&spec.query?.algorithm!=='nfa')throw TypeError('Use alphabet with run or nfa')
+  if(spec.query)spec.walk=spec.query.algorithm?require('./graph-execution.cjs')(spec):spec.query.route?require('./graph-walk.cjs').shortest(spec,...spec.query.route):require('./graph-walk.cjs').run(spec,spec.query.word)
   return spec;
 }
 
@@ -334,8 +349,11 @@ function graphRenderer(spec, colors, design, classic=false) {
   const columns = across ? spec.layers.length : longest;
   const rows = across ? longest : spec.layers.length;
   const span = Math.max(44,...spec.nodes.map(n => n.label.length > 3 ? boxWidth(n.label) : 44));
-  const width = Math.max(520,Math.max(174,span+24)+(columns-1)*(span+24));
-  const height = Math.max(300,(across ? 122 : 98)+(rows-1)*68);
+  const count = spec.nodes.length;
+  const circleSize = spec.layout === 'circle' && count > 1
+    ? Math.ceil((span+24)/Math.sin(Math.PI/count)+110) : 0;
+  const width = Math.max(520,circleSize,Math.max(174,span+24)+(columns-1)*(span+24));
+  const height = Math.max(300,circleSize,(across ? 122 : 98)+(rows-1)*68);
   const inset=Math.max(0,(span+24-174)/2);
   let positions;
   if (spec.layout === 'circle') {
@@ -448,23 +466,91 @@ function graphRenderer(spec, colors, design, classic=false) {
     edgeLabels.join('')+annotationBodies.join('')+'</g></svg>';
   const observations = {nodes:nodes.map(({r,w,h,...node}) => node),edges:spec.edges};
   if (spec.annotations) observations.annotations = spec.annotations;
-  const framed=svg.replace('<svg ','<svg style="background:'+colors.paper+';touch-action:none" ').replace('</title>',()=>'</title><rect width="'+width+'" height="'+height+'" fill="'+colors.paper+'"/>')
+  let framed=svg.replace('<svg ','<svg style="background:'+colors.paper+';touch-action:none" ').replace('</title>',()=>'</title><rect width="'+width+'" height="'+height+'" fill="'+colors.paper+'"/>')
   if(spec.walk){
     const walk=spec.walk
+    const symbols = spec.alphabet||[...new Set(spec.edges.map(e => e.label))];
+    const word = [...(walk.word ?? '')];
+    let tableData;
+    if (spec.table) {
+      const graphBottom=spec.layout==='compact'&&!spec.annotations?219:height
+      const cell=Math.max(60,...nodes.map(n=>n.id.length*12*scale+24)),row=32
+      const panelWidth=Math.max(width,cell*(symbols.length+1)+32,60+word.length*26)
+      const left=(panelWidth-cell*(symbols.length-1))/2,top=graphBottom+60
+      const traceTop=top+row*(spec.nodes.length+1)+12
+      const stride=Math.max(90,cell+36),columns=Math.min(walk.vertices.length,Math.max(1,Math.floor((panelWidth-20)/stride)))
+      const tx=(panelWidth-stride*(columns-1))/2,ix=(panelWidth-26*(word.length-1))/2
+      const panelHeight=traceTop+Math.ceil(walk.vertices.length/columns)*34
+      const panelText=(value,x,y,extra='')=>text(value,[x,y],17*scale,colors.ink,extra)
+      let panel=panelText('δ',left-cell/2,top)
+      panel+='<path stroke="'+colors.muted+'" opacity=".65" fill="none" d="M'+left+' '+(top-14)+'v'+(row*(spec.nodes.length+1))+'M'+(left-cell+4)+' '+(top+16)+'h'+(cell*(symbols.length+1)-8)+'"/>'
+      word.forEach((symbol,i)=>{panel+=panelText(symbol,ix+i*26,graphBottom+14,'id="'+spec.id+'-input-'+i+'" data-part="'+i+'" style="cursor:pointer"')})
+      if(!word.length)panel+=panelText('ε',panelWidth/2,graphBottom+14)
+      symbols.forEach((symbol,i)=>{panel+=panelText(symbol,left+cell*i+cell/2,top)})
+      tableData=spec.nodes.map((node,r)=>({state:node.id, transitions:symbols.map(symbol=>{
+        const edge=spec.edges.find(e=>e.from===node.id&&e.label===symbol);
+        return edge ? {symbol,to:edge.to,edge:edge.id} : {symbol,to:null,edge:null};
+      })}));
+      tableData.forEach((entry,r)=>{
+        panel+=panelText(entry.state,left-cell/2,top+row*(r+1));
+        entry.transitions.forEach((transition,c)=>{panel+=panelText(transition.to ?? '—',left+cell*c+cell/2,top+row*(r+1),'id="'+spec.id+'-table-'+r+'-'+c+'"');});
+      });
+
+      walk.vertices.forEach((id,i)=>{const x=tx+(i%columns)*stride,y=traceTop+Math.floor(i/columns)*34;
+        panel+=panelText((i ? word[i-1]+' → ' : '')+id,x,y,'id="'+spec.id+'-trace-'+i+'" data-part="'+i+'" style="cursor:pointer"');
+      });
+      framed=framed.replace('viewBox="0 0 '+width+' '+height+'"','viewBox="0 0 '+panelWidth+' '+panelHeight+'"')
+        .replace('<rect width="'+width+'" height="'+height+'"', '<rect width="'+panelWidth+'" height="'+panelHeight+'"')
+        .replace('</svg>',()=>'<g font-family="'+escape(font)+'">'+panel+'</g></svg>');
+      observations.table={symbols,rows:tableData};
+      observations.input=word;
+      observations.trace=walk.vertices.map((state,i)=>({state,edge:i ? walk.edges[i-1] : null,symbol:i ? word[i-1] : null}));
+      observations.panel={left,top,cell,row,traceTop,columns,tx,ix,stride,graphBottom};
+    }
+    if(walk.steps){
+      const ids=new Map(spec.edges.map((e,i)=>[e.id,i]))
+      const frames=walk.steps.map(({states,edges},i)=>{
+        const color=i===walk.steps.length-1&&walk.accepted===false?colors.warning:colors.secondary
+        return edges.map(key=>stroke(geometry[ids.get(key)],colors.tertiary,2.7,false)).join('')+
+          states.map(id=>{
+            const n=nodes.find(n=>n.id===id),[x,y]=n.at
+            const mark=n.w?'<rect x="'+(x-n.w/2-3)+'" y="'+(y-n.h/2-3)+'" width="'+(n.w+6)+'" height="'+(n.h+6)+'" rx="8"':'<circle cx="'+x+'" cy="'+y+'" r="'+n.r+'"'
+            return mark+' stroke="'+color+'" stroke-width="3" fill="'+color+'" fill-opacity=".16"/>'
+          }).join('')
+      })
+      function render(format,phase=format==='static-svg'?1:0){
+        const step=Math.min(frames.length-1,Math.floor(phase*frames.length))
+        const {states:activeStates,edges:activeEdges}=walk.steps[step]
+        return {svg:require('./steps.cjs')(framed,frames,format,step),observations:structuredClone({...observations,step,walk,activeStates,activeEdges}),id:spec.id,title:spec.title}
+      }
+      return {moving:frames.length>1,seconds:.8*frames.length,render,sample:t=>render('static-svg',t)}
+    }
     const frames=walk.vertices.map((id,i)=>{
       const node=nodes.find(n=>n.id===id),[x,y]=node.at
       const color=i===walk.edges.length&&walk.accepted===false?colors.warning:colors.secondary
       const marker=node.w?'<rect x="'+(x-node.w/2-3)+'" y="'+(y-node.h/2-3)+'" width="'+(node.w+6)+'" height="'+(node.h+6)+'" rx="8"':
         '<circle cx="'+x+'" cy="'+y+'" r="'+node.r+'"'
       const edges=walk.word===undefined?walk.edges.slice(0,i):walk.edges.slice(Math.max(0,i-1),i)
-      return edges.map(key=>stroke(geometry[spec.edges.findIndex(e=>e.id===key)],colors.tertiary,2.7,false)).join('')+
+      let linked='';
+      if (spec.table) {
+        const {left,top,cell,row,traceTop,columns,tx,ix,stride,graphBottom}=observations.panel;
+        const mark=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3" fill="'+colors.secondary+'" fill-opacity=".2" stroke="'+colors.secondary+'"/>';
+        if (i < word.length) linked+=mark(ix+i*26-11,graphBottom,22,28);
+        const cx=tx+(i%columns)*stride,ty=traceTop+Math.floor(i/columns)*34;
+        linked+=mark(cx-stride/2+5,ty-14,stride-10,28);
+        if (i>0) {
+          const r=spec.nodes.findIndex(n=>n.id===walk.vertices[i-1]),c=symbols.indexOf(word[i-1]);
+          linked+=mark(left+cell*c+3,top+row*(r+1)-14,cell-6,28);
+        }
+      }
+      return linked+edges.map(key=>stroke(geometry[spec.edges.findIndex(e=>e.id===key)],colors.tertiary,2.7,false)).join('')+
         marker+' stroke="'+color+'" stroke-width="3" fill="'+color+'" fill-opacity=".16"/>'
     })
     function render(format,phase=format==='static-svg'?1:0){
       if(!Number.isFinite(phase)||phase<0||phase>1)throw RangeError('Use phase 0 to 1')
       const step=Math.min(frames.length-1,Math.floor(phase*frames.length))
       return {svg:require('./steps.cjs')(framed,frames,format,step),
-        observations:structuredClone({...observations,walk,step,active:walk.vertices[step]}),id:spec.id,title:spec.title}
+        observations:structuredClone({...observations,walk,step,active:walk.vertices[step],...(spec.table?{cursor:step,transition:step ? {from:walk.vertices[step-1],to:walk.vertices[step],symbol:word[step-1],edge:walk.edges[step-1]} : null}: {})}),id:spec.id,title:spec.title}
     }
     return {moving:frames.length>1,seconds:.8*frames.length,render,sample:t=>render('static-svg',t)}
   }

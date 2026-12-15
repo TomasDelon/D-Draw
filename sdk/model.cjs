@@ -253,7 +253,7 @@ function parse(source,memo,sampled=false){
     if(op==='tangent'&&a.length===2&&['circle','point','empty'].includes(get(a[0]).type))
      return require('./model-solids.cjs').circleTangent(get(a[0]),get(a[1]),a[0])
     const context={number,get,resolution,bounds,mesh}
-    for(const extension of [require('./model-constraints.cjs'),require('./model-signals.cjs'),require('./model-transport.cjs'),require('./model-surface.cjs'),require('./model-analysis.cjs'),require('./model-annotations.cjs'),require('./model-functions.cjs'),require('./model-process.cjs'),require('./model-spaces.cjs'),require('./model-fields.cjs')]){
+    for(const extension of [require('./model-response.cjs'),require('./model-complexes.cjs'),require('./model-kinematics.cjs'),require('./model-logic.cjs'),require('./model-network.cjs'),require('./model-constraints.cjs'),require('./model-signals.cjs'),require('./model-transport.cjs'),require('./model-surface.cjs'),require('./model-analysis.cjs'),require('./model-annotations.cjs'),require('./model-functions.cjs'),require('./model-process.cjs'),require('./model-spaces.cjs'),require('./model-fields.cjs')]){
      const result=extension(op,a,context)
      if(result)return result
     }
@@ -295,7 +295,7 @@ function parse(source,memo,sampled=false){
   if(!o.lines&&!o.faces&&!o.dots)throw TypeError('Show geometry, or apply the matrix to geometry first')
   return {name,caption:o.caption,relation:['normal','contactCurve'].includes(o.relation)?o.relation:undefined,graph:o.graph,anchor:o.anchor,implicit:!!o.field||o.implicit,frames:o.frames,arrow:o.arrow,colors:o.colors,lines:o.lines||[],faces:o.faces||[],dots:o.dots?o.points:[],flat:!!o.flat}
  })
- const observations=Object.fromEntries([...objects].map(([k,{field,f,...o}])=>[k,o]))
+ const observations=Object.fromEntries([...objects].map(([k,{field,f,evaluate,...o}])=>[k,o]))
  return {spec:{kind:'model',layers,objects:observations},seconds:6}
 }
 module.exports={parse}

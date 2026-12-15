@@ -31,7 +31,7 @@ Each line is a separate drawing. An atom name uses a capital letter, an optional
 circuit();A(0,2);B(3,2);C(3,1);D(3,0);E(0,0);source(A,E,9);wire(A,B);resistor(B,C,1000);resistor(C,D,2000);wire(D,E);values();probe(C)
 ```
 
-The first source terminal is positive and the second is the zero reference. Use one ideal voltage source in volts, wires and positive resistances in ohms. The sample reports voltage by site and signed component currents in amperes from the first site to the second. Wires merge nodes. No individual wire current is inferred. This example gives 6 V at C. Set the lower resistance to 1000 for 4.5 V. Use values() to show inputs and probe(C) for a computed voltage. Crossings connect only at shared named junctions. Keep components on separate segments.
+The source voltage is the first terminal potential minus the second. Use ideal voltage sources in volts, wires and positive resistances in ohms. The second terminal of the first voltage source defaults to zero. Use `ground(B)` to change the reference, or to define it for current-only excitation. `current(A,B,.002)` delivers 2 mA from A to B. The total count of non-reference bus voltages and voltage source currents cannot exceed 32. The sample reports voltage by site and signed component currents in amperes from the first site to the second. Wires merge nodes. No individual wire current is inferred. This example gives 6 V at C. Set the lower resistance to 1000 for 4.5 V. Use values() to show inputs and probe(C) for a computed voltage. Crossings connect only at shared named junctions. Up to five parallel components can share two terminals if there is sufficient routing space.
 
 ## Structural statics
 

@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict')
+const build=require('./model-complexes.cjs')
+const points={A:[0,0,0],B:[3,0,0],C:[3,3,0],D:[0,3,0],E:[1,1,0],F:[2,1,0],G:[2,2,0],H:[1,2,0]}
+const objects=Object.fromEntries(Object.entries(points).map(([k,p])=>[k,{points:[p],dots:true}]))
+const env={get:k=>objects[k],number:Number}
+assert.equal(build('unknown',[],env),undefined)
+objects.disk=build('simplicialComplex',['triangle(A,B,C)','triangle(A,C,D)'],env)
+assert.equal(objects.disk.euler,1)
+const disk=build('complexBoundary',['disk'],env)
+assert.equal(disk.lines.length,4);assert.equal(disk.isCycle,true);assert.equal(disk.isBoundary,true)
+objects.ring=build('simplicialComplex',['triangle(A,B,F)','triangle(A,F,E)','triangle(B,C,G)','triangle(B,G,F)','triangle(C,D,H)','triangle(C,H,G)','triangle(D,A,E)','triangle(D,E,H)'],env)
+assert.equal(objects.ring.euler,0)
+const hole=build('complexCycle',['ring','edge(E,F)','edge(F,G)','edge(G,H)','edge(H,E)'],env)
+assert.equal(hole.isCycle,true);assert.equal(hole.isBoundary,false)
+assert.equal(build('complexCycle',['disk','edge(A,B)'],env).isCycle,false)
+assert.throws(()=>build('simplicialComplex',['triangle(A,B,C)','triangle(C,B,A)'],env))
+assert.throws(()=>build('complexCycle',['disk','edge(B,D)'],env))

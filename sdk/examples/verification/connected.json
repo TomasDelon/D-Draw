@@ -1,0 +1,6 @@
+{
+  "truss": "u=drag(3,0,6);A=dot(0,0);B=dot(6,0);C=dot(u,4);T=truss(pin(A),roller(B),bar(A,C),bar(B,C),bar(A,B),load(C,0,-8));F=reaction(T,A,.24);G=reaction(T,B,.24);R=resultant(A,F,G);Q=reading(T,B,vertical,u);swatch(bearing,teal,2.4);show(T,F.bearing,G.bearing,C);handle(C);panel(Q)",
+  "divider": "u=drag(1000,250,4000);A=dot(0,4);B=dot(4,4);C=dot(4,2);D=dot(4,0);E=dot(0,0);Z=circuit(source(A,E,9),wire(A,B),resistor(B,C,u),resistor(C,D,4000),resistor(C,D,4000),wire(D,E));Q=reading(Z,C,voltage,u);show(Z,C);panel(Q);handle(Q)",
+  "dfa": "graph();layout(compact);layer(E);layer(O);initial(E);final(E);z:E->E(\"0\");a:E->O(\"1\");b:O->O(\"0\");c:O->E(\"1\");run(\"101\");table()",
+  "molecule": "molecule();ring(N1,C1,C2,C3,C4,C5);charge(N1,1);bond(N1,C1,2);bond(C2,C3,2);bond(C4,C5,2);hydrogens(N1,1);hydrogens(C1,1);hydrogens(C2,1);hydrogens(C3,1);hydrogens(C4,1);hydrogens(C5,1);views()"
+}

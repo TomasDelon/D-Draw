@@ -5,6 +5,7 @@ const math=require('./source/construction-model.js');
 const {clone,sha}=require('./json-data.cjs');
 const {recoverRevision,verifyRevision,reviseRevision,rebuildRevision}=require('./revision.cjs');
 
+const network=require('./intent-network.cjs');
 const name=/^[A-Za-z][A-Za-z0-9_]{0,29}$/;
 const relations={foot:3,mid:2,median:3,altitude:3};
 const span=(text,start)=>({text:text.trim(),start:start+text.length-text.trimStart().length,end:start+text.trimEnd().length});
@@ -60,6 +61,7 @@ function model(input){
  if(typeof input!=='string')fail('INTENT_INPUT','Expected drawing source text');
  try{
   const {spec}=expandDrawing(input);
+  if(spec.kind==='graph'||spec.kind==='schematic')return {spec,family:spec.kind};
   if(spec.kind==='model')return {spec,family:'model',declarations:modelObjects(input,spec)}
   if(spec.kind==='section'&&spec.solid.kind==='sphere')return {spec,family:'sphere-section'};
   if(spec.kind==='construction'){
@@ -117,9 +119,9 @@ function select(objects,target){
   matches.length?'Target matches several objects. Use an unambiguous object ID.':'Unknown object target');
  return matches[0];
 }
-function inspectDrawing(input,{target}={}){
+function inspectDrawing(input,{target,details=false}={}){
  const {spec,family,declarations}=model(input);
- const objects=family==='model'?[...declarations.values()].map(d=>d.object):family==='sphere-section'?sphereObjects(spec):constructionObjects(spec,declarations);
+ const objects=(family==='graph'||family==='schematic')?network.objects(input,spec).map(network.clean):family==='model'?[...declarations.values()].map(d=>d.object):family==='sphere-section'?sphereObjects(spec):constructionObjects(spec,declarations);
  const warnings=[...(spec.warnings??[])];
  if(family==='sphere-section'){
   if(objects[3].kind==='empty')warnings.push('SECTION_EMPTY');
@@ -127,7 +129,7 @@ function inspectDrawing(input,{target}={}){
   if(objects[3].inverse?.branch==='undetermined')warnings.push('INVERSE_BRANCH_UNDETERMINED');
  }
  const result={family,sourceHash:sha(input),warnings};
- if(target===undefined)return {...result,objects:objects.map(({id,role,kind})=>({id,role,kind}))};
+ if(target===undefined)return {...result,objects:details?objects:objects.map(({id,role,kind})=>({id,role,kind}))};
  const object=select(objects,target);
  return {...result,object,parents:object.parents.map(id=>objects.find(parent=>parent.id===id)).filter(Boolean)};
 }
@@ -237,6 +239,38 @@ function editConstruction(input,edit,spec,declarations){
  const start=d.part.text.indexOf(d.op,d.part.text.indexOf('=')+1);
  return splice(input,d.part,d.part.text.slice(0,start)+relationship+d.suffix);
 }
+function editNetwork(input,edit,spec){
+ const objects=network.objects(input,spec), object=objects.find(o=>o.bondId&&'bond:'+o.bondId===edit.target)||select(objects,edit.target);
+ if(edit.op==='rename'){
+  if(!['node','site'].includes(object.kind)||!name.test(edit.id??''))fail('INTENT_EDIT','Expected a node or site and a valid new ID');
+  if(spec.family==='molecule'&&!object.placeholder&&edit.id.replace(/\d+$/,'')!==object.symbol)fail('INTENT_EDIT','A rename must preserve the element')
+  if(objects.some(o=>o.id===edit.id))fail('INTENT_CONFLICT','The ID is already in use');
+  return input.replace(/"(?:\\.|[^"\\])*"|#[^\r\n]*|[A-Za-z][A-Za-z0-9_]*/g,word=>word===object.id?edit.id:word);
+ }
+ if(edit.op==='set-argument'){
+  if(object.kind==='node'){
+   if(edit.index!==0||typeof edit.value!=='string'||typeof JSON.parse(edit.value)!=='string')fail('INTENT_EDIT','Provide one quoted node label at index zero')
+   const label=JSON.stringify(JSON.parse(edit.value))
+   if(!object.part)return input+';node('+object.id+','+label+')'
+   const p=object.part
+   return splice(input,p,p.text.replace(/"(?:\\.|[^"\\])*"/,()=>label))
+  }
+  if(object.kind==='bond'&&edit.index===2){
+   if(![1,2,3].includes(edit.value))fail('INTENT_EDIT','Use bond order 1, 2 or 3')
+   if(object.generated)return input+';bond('+object.parents.join(',')+','+edit.value+')'
+   const p=object.part
+   if(argumentSpans(p.text,object.open+1,p.text.lastIndexOf(')')).length===2)
+    return splice(input,p,p.text.slice(0,-1)+','+edit.value+')')
+  }
+  if(!object.part||object.open<0)fail('INTENT_EDIT','Object has no authored arguments');
+  const part=object.part, close=part.text.lastIndexOf(')'), spans=argumentSpans(part.text,object.open+1,close), selected=spans[edit.index];
+  if(!Number.isInteger(edit.index)||!selected)fail('INTENT_EDIT','Expected an argument index starting at zero');
+  const value=typeof edit.value==='number'?decimal(edit.value):edit.value;
+  if(typeof value!=='string'||!value||/[;\r\n]/.test(value)||require('./lab-api.cjs')().args(value).length!==1)fail('INTENT_EDIT','Expected one expression');
+  return splice(input,part,part.text.slice(0,selected[0])+value+part.text.slice(selected[1]));
+ }
+ fail('INTENT_EDIT','Use set-argument or rename');
+}
 function editDrawing(input,edit){
  edit=clone(edit);
  if(!edit||Array.isArray(edit)||typeof edit!=='object')fail('INTENT_EDIT','Expected a JSON edit object');
@@ -244,7 +278,7 @@ function editDrawing(input,edit){
  if(family==='construction'&&['replace-relationship','set-fraction','replace-nested'].includes(edit.op)&&expandDefinitions(input)!==input)
   fail('INTENT_EDIT','Edit the definition or its use arguments directly to preserve instance bindings');
  if(edit.sourceHash!==undefined&&edit.sourceHash!==sha(input))fail('INTENT_STALE','Source changed since inspection');
- const next=family==='model'?editModel(input,edit,declarations):family==='sphere-section'?editSphere(input,edit):editConstruction(input,edit,spec,declarations);
+ const next=(family==='graph'||family==='schematic')?editNetwork(input,edit,spec):family==='model'?editModel(input,edit,declarations):family==='sphere-section'?editSphere(input,edit):editConstruction(input,edit,spec,declarations);
  if(next===input)fail('INTENT_NO_CHANGE','Edit leaves the source unchanged');
  model(next);
  return next;

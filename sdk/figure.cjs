@@ -15,7 +15,7 @@ function parseFigure(source,sampled=false,memo){
  if(source.startsWith('molecule()')||source.startsWith('circuit()')||source.startsWith('truss()'))return require('./schematic.cjs').parse(source);
  if(source.startsWith('graph()')){
   const spec=require('./graph.cjs').parseGraph(source)
-  return {spec,seconds:spec.walk ? spec.walk.vertices.length*.8 : 0}
+  return {spec,seconds:spec.walk ? (spec.walk.steps||spec.walk.vertices).length*.8 : 0}
  }
  if(source.startsWith('data()'))return {spec:require('./data-figure.cjs').parseData(source),seconds:0};
  if(source.startsWith('panels()')){

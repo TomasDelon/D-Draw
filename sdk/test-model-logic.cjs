@@ -1,0 +1,18 @@
+'use strict'
+const assert=require('node:assert/strict')
+const logic=require('./model-logic.cjs')
+const run=(op,...a)=>logic(op,a,{number:Number,get:()=>{}})
+assert.equal(run('other'),undefined)
+const net=['input(a,0)','input(b,0)','gate(s,xor,1,a,b)','gate(c,and,2,a,b)']
+const table=run('logictruth',...net)
+assert.deepEqual(table.rows.map(r=>[r.a,r.b,r.s,r.c]),[[0,0,0,0],[0,1,1,0],[1,0,1,0],[1,1,0,1]])
+const t=run('logictiming','10',...net,'change(a,1,1)','change(b,4,1)')
+assert.deepEqual(t.traces.s,[[0,0],[2,1],[5,0]])
+assert.deepEqual(t.traces.c,[[0,0],[6,1]])
+const pulse=run('logictiming','6','input(a,0)','gate(y,buf,2,a)','change(a,1,1)','change(a,2,0)')
+assert.deepEqual(pulse.traces.y,[[0,0],[3,1],[4,0]])
+assert.throws(()=>run('logictruth','input(a,0)','gate(x,and,0,a,x)'),TypeError)
+assert.throws(()=>run('logictruth','input(a,2)','gate(x,not,0,a)'),RangeError)
+assert.throws(()=>run('logictiming','3',...net,'change(a,1,1)','change(a,1,0)'),TypeError)
+assert.throws(()=>run('logictruth',...Array.from({length:11},(_,i)=>`input(i${i},0)`),'gate(x,not,0,i0)'),RangeError)
+console.log('model logic tests passed')

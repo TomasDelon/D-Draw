@@ -23,3 +23,14 @@ assert.match(probability.svg, /B  0\.42/);
 assert.match(probability.svg, /Bᶜ  0\.18/);
 assert.throws(() => draw('graph(); layout(tree); layer(A); layer(B,C); A--B'), /one parent/);
 console.log('Graph layouts passed');
+// A dense circular graph expands to preserve room for its states.
+for (const count of [16, 64]) {
+  const ids = Array.from({length: count}, (_, i) => 'N'+i);
+  const result = draw(`graph(); layout(circle); layer(${ids.join(',')})`);
+  const nodes = [...result.svg.matchAll(/id="graph-node-N\d+"[^>]*><circle cx="([\d.]+)" cy="([\d.]+)"/g)].map(m => ({at:[+m[1],+m[2]]}));
+  assert.equal(nodes.length, ids.length);
+  for (let i=0; i<nodes.length; i++) {
+    const a=nodes[i].at, b=nodes[(i+1)%nodes.length].at;
+    assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1]) >= 64);
+  }
+}

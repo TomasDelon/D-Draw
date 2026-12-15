@@ -34,3 +34,29 @@ Append `layer(S); E->S("X"); O->S("X"); S->S("0,1,X")` for a rejecting sink. Com
 Nodes and named edges use up to 32 ASCII letters, digits and underscores. A figure ID starts with a letter and also permits hyphens. The 8,192-character source limit applies alongside the limits of 64 nodes and 256 edges. Large layers expand the viewBox. Node, edge and title labels are limited to 36, 48 and 100 characters respectively. Layered layout preserves the order you supply. Inspect crowded figures and adjust the order, labels or bends as needed.
 
 See the [graph studies](../../../examples/studies/cycle-graph.json) for a causal diagram, a weighted route, relay coverage, parallel feedback channels and a divisor lattice.
+
+## Linked DFA table and trace
+
+Append `run("101"); table()` to a deterministic directed graph with an initial state. The drawing adds an input cursor, a transition table keyed by state ID and symbol, and the complete state trace. Playback highlights the current state and next input symbol; after each transition it also highlights the table cell used and the corresponding trace entry. The cursor moves past the input at the final step. `run(""); table()` shows the initial state and an empty input (ε). Missing transitions appear as em dashes in the table; a run still requires a transition for every input symbol. State IDs in the table and trace remain distinct from custom node labels.
+
+Use `sampleDrawing(source, phase)` for a particular step, or `createRevision(source, {format})` with `static-svg`, `animated-svg`, or `interactive-svg`. The sampled observations include `cursor` (number of consumed Unicode symbols), `transition` (the transition just taken, or null initially), `table`, and `trace` alongside `walk` and `active`.
+
+## Executions
+
+Choose one execution after defining edges. Each discovery, augmentation or consumed symbol selects one snapshot. The final snapshot is the static export. Use the arrow keys to step in the interactive SVG.
+
+```
+graph();layer(A);layer(B,C);layer(D);A--B("4");A--C("0");B--D("2");C--D("1");B--C("2");spanning()
+```
+
+Replace the last command with `bfs(A)`, `dfs(A)` or `shortest(A,D)`. Discovery breaks ties by source order. Spanning requires a connected undirected graph with nonnegative integer weights. Shortest accepts nonnegative decimals. An unlabeled edge costs one.
+
+```
+graph();layer(A);layer(B,C);layer(D);A->B("3");A->C("2");B->C("1");B->D("2");C->D("3");flow(A,D)
+graph();layer(A,B);layer(C,D);A--C;A--D;B--C;matching()
+graph();layer(A);layer(B);layer(C);initial(A);final(C);A->B("ε");B->A("ε");B->B("a");B->C("a");alphabet("ab");nfa("ab")
+```
+
+Use integer capacities up to 10^12. Flow marks positive-flow edges and the final reachable side of the cut. Matching requires two layers with undirected edges between them. The observations include the augmenting path and updated selected edges. At most 255 augmentations are allowed.
+
+For a total deterministic machine, declare `alphabet("01")` before `run("101")`. A nondeterministic machine uses `nfa("word")` with ε for silent edges. Its active set starts at the initial closure. The sampled walk includes up to 128 reachable subsets, their transition indices in alphabet order, and a minimized class per subset. These are inspection data. The drawing highlights the original states. Only deterministic runs support `table()`.

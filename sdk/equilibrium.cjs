@@ -17,16 +17,22 @@ function solve(rows,rhs,message){
 function circuit({sites,commands,pair,number,get}){
  const bus=new Map(sites.map(p=>[p.id,p.id]))
  const components=[],probes=[]
- let source
+ let source,ground
  for(const [kind,a,b,v,...extra] of commands){
+  if(kind==='ground'&&b===undefined){
+   get(a)
+   if(ground)throw TypeError('Use one ground reference')
+   ground=a
+   continue
+  }
   if(kind==='probe'&&b===undefined){
    get(a)
    if(probes.includes(a))throw TypeError('Duplicate probe '+a)
    probes.push(a)
    continue
   }
-  if(!['source','resistor','wire'].includes(kind)||extra.length||(kind==='wire')!==(v===undefined))
-   throw SyntaxError('Use wire(A,B), resistor(A,B,ohms) or source(plus,minus,volts)')
+  if(!['source','current','resistor','wire'].includes(kind)||extra.length||(kind==='wire')!==(v===undefined))
+   throw SyntaxError('Use current(A,B,amps), wire(A,B), resistor(A,B,ohms) or source(plus,minus,volts)')
   pair(a,b)
   const part={kind,a,b}
   if(kind==='wire'){
@@ -35,37 +41,45 @@ function circuit({sites,commands,pair,number,get}){
   }else{
    part.value=number(v)
    if(kind==='source'){
-    if(source)throw TypeError('Use one voltage source')
-    source=part
-   }else if(part.value<1e-6)throw RangeError('Resistance must be at least 0.000001 ohms')
+    source??=part
+   }else if(kind==='current')part.current=part.value
+   else if(part.value<1e-6)throw RangeError('Resistance must be at least 0.000001 ohms')
   }
   components.push(part)
  }
- if(!source)throw TypeError('Provide a voltage source')
- const high=bus.get(source.a),low=bus.get(source.b)
- if(high===low)throw RangeError('Wire short across the voltage source')
- const voltage=new Map([[high,source.value],[low,0]])
- const unknown=[...new Set(bus.values())].filter(k=>!voltage.has(k))
- const rows=unknown.map(()=>unknown.map(()=>0)),rhs=unknown.map(()=>0)
- const resistors=components.filter(c=>c.kind==='resistor')
- for(const {a,b,value} of resistors){
-  for(const [p,q] of [[a,b],[b,a]]){
-   const i=unknown.indexOf(bus.get(p)),j=unknown.indexOf(bus.get(q))
-   if(i<0)continue
-   rows[i][i]+=1/value
-   if(j<0)rhs[i]+=voltage.get(bus.get(q))/value
-   else rows[i][j]-=1/value
+ if(!source&&!ground)throw TypeError('Provide a voltage source or ground reference')
+ // Modified nodal analysis. Each ideal voltage source adds a current unknown
+ // and one signed potential constraint. Wires already share a bus.
+ const ref=bus.get(ground||source.b)
+ const nodes=[...new Set(bus.values())].filter(k=>k!==ref)
+ const sources=components.filter(c=>c.kind==='source')
+ const n=nodes.length+sources.length
+ if(n>32)throw RangeError('Use at most 32 unknown node voltages and source currents')
+ const rows=Array.from({length:n},()=>Array(n).fill(0)),rhs=Array(n).fill(0)
+ const index=id=>nodes.indexOf(bus.get(id))
+ for(const part of components){
+  const i=index(part.a),j=index(part.b)
+  if(part.kind==='source'){
+   if(i===j)throw RangeError('Wire short across the voltage source')
+   const k=nodes.length+sources.indexOf(part)
+   if(i>=0)rows[i][k]=rows[k][i]=1
+   if(j>=0)rows[j][k]=rows[k][j]=-1
+   rhs[k]=part.value
+  }else if(part.kind==='current'){
+   if(i>=0)rhs[i]-=part.value
+   if(j>=0)rhs[j]+=part.value
+  }else if(part.kind==='resistor'){
+   for(const [p,q] of [[i,j],[j,i]])if(p>=0){
+    rows[p][p]+=1/part.value
+    if(q>=0)rows[p][q]-=1/part.value
+   }
   }
  }
- solve(rows,rhs,'Circuit has a floating or ill-conditioned node').forEach((v,i)=>voltage.set(unknown[i],v))
- const potentials=Object.fromEntries(sites.map(p=>[p.id,voltage.get(bus.get(p.id))]))
- source.current=0
- for(const r of resistors){
-  r.current=(potentials[r.a]-potentials[r.b])/r.value
-  if(bus.get(r.a)===high)source.current-=r.current
-  if(bus.get(r.b)===high)source.current+=r.current
- }
- return {parts:components,components,probes,voltage:potentials}
+ const solution=solve(rows,rhs,'Circuit has a floating or ill-conditioned node or inconsistent sources')
+ const potentials=Object.fromEntries(sites.map(p=>[p.id,index(p.id)<0?0:solution[index(p.id)]]))
+ sources.forEach((s,i)=>s.current=solution[nodes.length+i])
+ for(const p of components)if(p.kind==='resistor')p.current=(potentials[p.a]-potentials[p.b])/p.value
+ return {parts:components,components,probes,voltage:potentials,...ground?{ground}:{}}
 }
 module.exports={circuit}
 

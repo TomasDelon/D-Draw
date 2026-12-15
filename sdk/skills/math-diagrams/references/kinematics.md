@@ -1,0 +1,32 @@
+# Kinematics
+
+Expressions use the existing real expression language and the variable `t`.
+
+```text
+model()
+P=trajectory(cos(t),sin(t),0,6.28,200)
+Q=position(P,1)
+V=velocity(P,1)
+A=acceleration(P,1)
+show(P,Q,V,A)
+```
+
+`trajectory(x,y,start,end,samples)` samples a parametric path into a flat line. The interval must increase and samples must be an integer from 2 through 4096. `position(path,t)` returns a point; `velocity(path,t)` and `acceleration(path,t)` return arrows from the position with their components in `vector`. Time must lie in the declared interval. Derivatives use finite differences with a step of one ten-thousandth of the interval; endpoint derivatives use one-sided samples. Accuracy depends on scale and smoothness, and discontinuities or rapid oscillations can give misleading results. Nonfinite sampled values fail; finite sampling cannot detect every singularity.
+
+```text
+model()
+P=rolling(2,3,1)
+show(P)
+```
+
+`rolling(radius,speed,time)` gives the point initially at the ground contact of a circle rolling to the right without slipping. Radius must be positive; speed is signed. The result also records `center`, instantaneous `contact`, and angular displacement `angle` in radians. The ground is the x-axis.
+
+Use `spring(mass,damping,stiffness,initialPosition,initialVelocity)` for the unforced oscillator. Use `displacement` to select a sample and expose position, velocity and acceleration. Mass and stiffness must be positive. Damping and time must be nonnegative. The solution uses the underdamped, critically damped or overdamped formula. Extreme inputs may exceed floating point range.
+
+```text
+u=drag(1,0,10)
+S=spring(1,.2,1,2,0)
+P=displacement(S,u)
+show(P)
+handle(P)
+```
