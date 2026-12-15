@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 189 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 61 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 190 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 60 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -143,7 +143,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 ## 071 · Spatial geometry and rendering (P1)
 
 - [x] **DD-071** Unify camera coordinates. A model point and a mesh vertex coincide through a full rotation.
-- [ ] **DD-072** Support orthographic and perspective views. Check parallel lines and near-plane clipping of traces.
+- [x] **DD-072** Support orthographic and perspective views. Check parallel lines and near-plane clipping of traces.
 - [x] **DD-073** Choose mesh density by projected error. Smooth a tight spiral without changing detail during drag.
 - [x] **DD-074** Resolve intersecting surfaces. Compare opaque and translucent layers under viewpoint reversal.
 - [x] **DD-075** Classify hidden paths and points. Split at silhouettes with continuous dash phase.

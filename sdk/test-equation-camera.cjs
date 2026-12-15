@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {generateDiagram,sampleDrawing}=require('./index.cjs');
+const {generateDiagram,sampleDrawing}=require(process.env.DDRAW_SDK||'./index.cjs');
 const render=s=>generateDiagram(s,{format:'static-svg'}).svg;
 const ortho=render('surface(0,-1,1).view(0,0).shaded');
 const perspective=render('surface(0,-1,1).view(0,0).perspective(3,.1).shaded');
@@ -20,3 +20,20 @@ const through='curve3(t,t/4,0,-1,1).perspective(.5,.1).view(0,0)';
 assert.equal(sampleDrawing(through,.5).observations.points[0],null);
 assert.ok(sampleDrawing(through,0).observations.points[0]);
 assert.match(generateDiagram(through,{format:'animated-svg'}).svg,/attributeName="visibility"/);
+
+// Two world-space parallels at z = ±1. The camera looks along x.
+// Their screen separation is constant in orthographic projection and
+// proportional to 1 / (4√3 - x) at four scene radii. Each endpoint has norm √3.
+for(const projection of ['','.perspective(4,.2)']){
+ const source='A=curve3(t,t,-1,-1,1).view(0,0)'+projection+';B=curve3(t,t,1,-1,1);show(A,B)';
+ const separation=phase=>{
+  const [a,b]=sampleDrawing(source,phase).observations.points;
+  assert.equal(a[0],b[0]);
+  return a[1]-b[1];
+ };
+ const far=separation(0),near=separation(.5);
+ assert.ok(far>0);
+ assert.ok(Math.abs(near/far-(projection?(4*Math.sqrt(3)+1)/(4*Math.sqrt(3)-1):1))<.0001);
+ assert.equal(separation(1),far);
+}
+console.log('Parallel projection, perspective convergence and near-plane trace clipping passed');

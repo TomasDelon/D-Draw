@@ -46,6 +46,7 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 182–184 | A Lorentz boost preserves two intervals and gives the predicted time difference. Browser ink checks find exactly two copies each of A and B. Tests compare a complex phase winding against constant normalized density, check opposite unit Bloch vectors for orthogonal states and apply each Pauli operator twice. Wave normalization uses finite-interval trapezoidal quadrature. |
 | 185–187 | Tests check transition signs and frequencies against three measured SVG line positions. Isovalue samples of x exp(−x²−y²−z²) preserve signs and the nodal plane within the tested box, with residual below 0.04. A skew lattice satisfies the reciprocal dot products and the illustrated one-dimensional band has the predicted midpoint and endpoint energies. |
 | 189, 190 | The sky projection check recovers the orbital coordinates at three inclination and node pairs. Uniform-disk overlap distinguishes foreground, background, partial, central and tangent cases, including samples on either side of ingress and egress. Offline Chromium checks the planet position, projected width and flux marker at 97 synchronized poses. No limb darkening or stellar variability is modeled. |
+| 072 | sdk/test-equation-camera.cjs checks constant orthographic separation and perspective convergence at four bounding radii, near-plane clipping of sites and trace markers, and animated visibility. The comparison uses the projected endpoint separation and the independently calculated bounding radius √3. |
 | 151, 154, 155 | checks/topology-connected.cjs checks the paired directed edges of torus and Möbius fundamental domains, a cycle over F₂ before and after filling a hole, and the same tangent frame across overlapping charts at 25 states. |
 | 153 | sdk/test-spatial-parity.cjs compares projected tangent directions with the last painted tube face at trefoil crossings and both crossings of a Hopf link. The link reverses depth when viewed from below at both 0° and 37° azimuth. Coverage is limited to the tested projections. |
 | 156–158 | checks/topology-connected.cjs measures absolute quarter-circle path error falling from 0.0401 to 0.000631 between resolutions 4 and 32. It compares paraboloid curvature to its analytical value, checks π/2 holonomy and preserved length around an octant, and verifies boundary orthogonality in the disk model. |
@@ -125,6 +126,7 @@ export DDRAW_SDK="$PWD/output/dd/release/package"
  git archive a5ec654 sdk | tar xf - -C output/dd/prior-world
  node checks/topology-connected.cjs output/dd/prior-world/sdk
  node sdk/test-spatial-parity.cjs
+ node sdk/test-equation-camera.cjs
  node checks/fields-light.cjs
  node checks/mechanics-browser.cjs
  node checks/label-motion.cjs
