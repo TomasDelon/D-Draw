@@ -76,6 +76,12 @@ async function load(card){
  if(fig.childElementCount||card.busy||card.classList.contains('code'))return
  card.busy=true
  try{
+ if(r.format==='interactive-html'){
+  const frame=el('iframe',fig);frame.title=r.title
+  frame.setAttribute('sandbox','allow-scripts')
+  frame.srcdoc=r.source
+  return
+ }
  const raw=Uint8Array.from(atob(r.us&&$('#interval').value==='us'?r.us:r.svg),c=>c.charCodeAt(0))
  const content=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
  if(!card.visible||card.classList.contains('code'))return
@@ -130,7 +136,7 @@ function filter(){
  for(const g of groups){
   if(group&&group!==g&&!(group.startsWith('@')&&topics[group.slice(1)].includes(g)))continue
   const topic=Object.keys(topics).find(t=>topics[t].includes(g))
-  const list=rows.filter(r=>r.group===g&&(!mode||r.format===mode)&&(!q||(topic+' '+g+' '+r.title+' '+r.source).toLowerCase().includes(q)))
+  const list=rows.filter(r=>r.group===g&&(!mode||r.format===mode||(mode==="interactive-svg"&&r.format==="interactive-html"))&&(!q||(topic+' '+g+' '+r.title+' '+r.source).toLowerCase().includes(q)))
   if(!list.length)continue
   const section=el('section',$('main'));el('small',el('h2',section,g),String(list.length))
   const grid=el('div',section,null,'grid')

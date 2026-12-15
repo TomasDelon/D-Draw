@@ -25,5 +25,9 @@
   "Stable merging of two runs": "How do equal elements retain their order during merging?",
   "Area under shear": "What stays fixed when the upper edge slides horizontally?",
   "From secant to tangent": "Which line remains when the points coincide?",
-  "Tetrahedral methane": "Which bonds point toward the viewer?"
+  "Tetrahedral methane": "Which bonds point toward the viewer?",
+  "Formic acid dimer polarization": "How does electron density shift when the field reverses?",
+  "Caffeine polarization": "How does electron density shift when the field reverses?",
+  "Dimethylamino-nitrostilbene polarization": "How does electron density shift when the field reverses?",
+  "Lithium and 12-crown-4 polarization": "How does electron density shift when the field reverses?"
 }

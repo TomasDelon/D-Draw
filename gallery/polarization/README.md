@@ -25,3 +25,5 @@ node gallery/polarization/check.cjs
 ```
 
 The output is output/gallery/Polarization.html. The prototype uses Canvas for depth-buffered surface rendering and a MathJax SVG field label. No solver or external assets are needed at viewing time.
+
+Gallery builds use the packed response grids and geometries in `gallery/polarization/data` when no locally generated mist files are present. The four interactive HTML tiles run offline in sandboxed frames. Each source toggle exposes a standalone HTML document including its data.

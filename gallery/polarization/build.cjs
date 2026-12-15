@@ -290,8 +290,9 @@ function mount(card,data,grids,index){
 }
 const m=renderMath('\\vec E')
 const glyph=m.svg.slice(m.svg.indexOf('>')+1,-6)
+const fields=fs.existsSync(out+"fields/1.mist")?out+"fields/":__dirname+"/data/"
 const cards=names.map((name,j)=>{
- const i=j+1,data=fs.readFileSync(out+'fields/'+i+'.json','utf8'),read=ext=>fs.readFileSync(out+'fields/'+i+ext).toString('base64')
+ const i=j+1,data=fs.readFileSync(fields+i+'.json','utf8'),read=ext=>fs.readFileSync(fields+i+ext).toString('base64')
  const cloud=JSON.stringify({mist:read('.mist'),surface:read('.grid')})
  return `<section aria-label="${name}"><span>${i}</span><canvas width="840" height="620" aria-label="${name}"></canvas>
  <svg class="field" viewBox="0 0 200 39" role="slider" aria-label="Electric field" aria-valuemin="-1" aria-valuemax="1" tabindex="0">
@@ -299,5 +300,10 @@ const cards=names.map((name,j)=>{
  <svg class="symbol" viewBox="0 0 30 30" color="#74cbb5"><g transform="translate(6 24) scale(.019)">${glyph}</g></svg>
  <script>(${mount})(document.currentScript.parentElement,${data},${cloud},${i})</script></section>`
 })
-fs.writeFileSync(out+'Polarization.html',`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Molecular polarization</title>
-<style>body{margin:0;background:#050505}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;max-width:1080px;margin:auto}section{position:relative;background:#101010}span{font:14px Georgia;color:#999;position:absolute;left:12px;top:10px;pointer-events:none}canvas{display:block;width:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}.field{width:48%;display:block;margin:auto;touch-action:none;cursor:ew-resize}.symbol{position:absolute;width:6%;bottom:.6%;left:47%;transform:translateY(-85%);pointer-events:none}@media(max-width:620px){main{grid-template-columns:1fr}}</style><main>${cards.join('')}</main>`)
+const template=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Molecular polarization</title>
+<style>body{margin:0;background:#050505}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;max-width:1080px;margin:auto}section{position:relative;background:#101010}span{font:14px Georgia;color:#999;position:absolute;left:12px;top:10px;pointer-events:none}canvas{display:block;width:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}.field{width:48%;display:block;margin:auto;touch-action:none;cursor:ew-resize}.symbol{position:absolute;width:6%;bottom:.6%;left:47%;transform:translateY(-85%);pointer-events:none}@media(max-width:620px){main{grid-template-columns:1fr}}</style><main></main>`
+module.exports=cards.map((card,i)=>({
+ title:names[i]+' polarization',
+ source:template.replace('</main>',card+'</main><style>main{display:block;width:min(100vw,120vh)}span{display:none}body{display:grid;align-items:center;height:100vh;background:#101010}</style>')
+}))
+if(require.main===module)fs.writeFileSync(out+'Polarization.html',template.replace('</main>',cards.join('')+'</main>'))
