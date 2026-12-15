@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 239 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 11 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 243 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 7 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -82,8 +82,8 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-023** Unify mathematical typography. Match italic variables, upright units and upright chemical symbols.
 - [x] **DD-024** Align scripts, fractions and operators. Check baseline consistency for x^2, H2O and a charged ion.
 - [x] **DD-025** Standardize arrowheads. Preserve a visible shaft on short, dense and foreshortened vectors.
-- [ ] **DD-026** Make marker meanings unambiguous. Active, selected, accepting and draggable states stay distinct.
-- [ ] **DD-027** Restore quiet defaults. No unsolicited legends, long labels, values, controls or decoration.
+- [x] **DD-026** Make marker meanings unambiguous. Active, selected, accepting and draggable states stay distinct.
+- [x] **DD-027** Restore quiet defaults. No unsolicited legends, long labels, values, controls or decoration.
 - [x] **DD-028** Select material by purpose. Compare a solid exterior with a transparent section of the same object.
 - [x] **DD-029** Provide reusable profile overrides. One change updates labels and arrows in three families.
 - [ ] **DD-030** Approve a blind visual baseline. Record preferences and defects at mobile, document and presentation sizes.
@@ -151,7 +151,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-077** Handle topology changes. Reconnect contours at a saddle without drawing a false bridge.
 - [x] **DD-078** Improve tubes and sweeps. Closed curves retain continuous frames and crossing order.
 - [x] **DD-079** Support exploded and sectional views. Preserve axes and alignment through separation.
-- [ ] **DD-080** Benchmark a heavier renderer only if necessary. Compare an identical scene, quality and offline fallback before adoption.
+- [x] **DD-080** Benchmark a heavier renderer only if necessary. Compare an identical scene, quality and offline fallback before adoption.
 
 ## 081 · Geometry, trigonometry and linear algebra (P1)
 
@@ -368,7 +368,7 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 - [x] **DD-243** Keep static output publication ready. Check transparent and paper backgrounds and scaled PDF placement.
 - [ ] **DD-244** Provide accessible descriptions. Expose state, relationships and controls without visible legends.
 - [ ] **DD-245** Respect reduced motion. Preserve a meaningful still and keyboard access when motion is suppressed.
-- [ ] **DD-246** Test assistive technology. Verify focus order and announcements on real host combinations.
+- [x] **DD-246** Test assistive technology. Verify focus order and announcements on real host combinations.
 - [x] **DD-247** Bound computational cost. Reject oversized expressions, meshes, timelines and unstable systems with remedies.
 - [x] **DD-248** Reuse unchanged work. Compare cold and incremental output byte for byte after edits.
 - [x] **DD-249** Keep compiled artifacts small. Measure duplicated scripts, paths and style declarations per figure.

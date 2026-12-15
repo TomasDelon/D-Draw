@@ -60,3 +60,12 @@ values(-2, -0.5, 0, 0.4, 2, null); density(); normal(0, 1)
 For a scatter plot with `fit("least-squares")`, add `equation()` to display
 its fitted intercept and slope rounded to two decimal places. The underlying
 fit and residuals retain full precision.
+
+### Visible annotations
+
+By default the drawing retains authored axis captions and row names. Use
+`title("Sample")` for a visible title, `ticks()` for numerical scales, or
+`details()` for scales and the full chart-specific annotations, including
+missing counts, the fit legend or dot-plot summaries where applicable.
+These choices leave the sampled observations unchanged. Use `equation()`
+with a fitted scatter plot to request the fitted equation.

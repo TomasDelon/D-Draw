@@ -60,6 +60,10 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 201, 202 | sdk/test-routed-wire.cjs checks two bends and a crossing exactly at a corner without changing the solved nets. The long source plate stays on the positive side at 16 orientations. Routed wires reject third terminals and collinear overlaps. Authors still route around other component symbols. |
 | 207, 209, 210 | sdk/test-control-systems.cjs checks summing signs, singular feedback, signed aliases, discrete convolution with impulse and rectangular inputs, complex poles, a repeated real pole and separated decay rates. checks/control-browser.cjs compares visible labels and conjugate poles at two widths. State trajectories use a constant real two-by-two matrix. |
 | 215, 216 | checks/mechanism-motion.cjs checks the two slider branches at 193 positions each, gear clearance at sampled vertices, signed ratios and pulley tangency. It seeks 291 browser frames including between SMIL samples. The pitch circles impose ideal rolling. Sinusoidal teeth illustrate motion without modeling contact forces or machining tolerances. The mechanism sources are ordinary compositions in checks/fixtures/mechanisms. |
+| 026 | checks/marker-roles.cjs follows a selected accepting state across three DFA and NFA steps in both themes. The inner acceptance ring contrasts with the fill and activity uses an outer ring. checks/handle-contract.cjs separately checks hover and drag cues. |
+| 027 | sdk/test-quiet.cjs checks twelve scientific constructions and six charts in both themes. Numerical scales and statistical legends require explicit commands. To replay 24 historical SDK and Studio revisions, extract the sdk directory from 4a7ab58 and pass its path to checks/marker-roles.cjs after building Studio. |
+| 080 | checks/paint-comparison.cjs compares SVG and Canvas at three mesh densities in three offline browsers. See [the rendering decision](ENGINE-TRADEOFFS.md) for timings and pixel checks. |
+| 246 | checks/orca-equation.cjs verifies real focus and Orca speech output in Firefox for standalone SVG and inline HTML. See the host notes below. |
 | 045, 059 | checks/family-cost.cjs measures 24 representative drawings across standalone families. All 22 interactive cases reached 0.5× and 4×, panned and returned to their original center and scale on a background double click. Data and panel posters were measured as static. See family-cost.json for the raw trials. |
 | 047, 056 | checks/echo-profile.cjs compares projected positions to the public sampler at 97 backward seeks and live browser frames crossing six seconds. It checks both ray endpoints within 0.02 drawing units, the depth within 0.13 and the delay marker within 0.16. checks/vector-playback.cjs checks visibility through both seams. checks/label-motion.cjs bounds label offsets during camera motion and playback. |
 | 048 | checks/loop-default.cjs checks the visible frame index before and after the return for a derivative, a damped pendulum and a square-root continuation. Each returns through the same states by default. An explicit .once() holds the last frame. Reverse playback represents replay, not forward physical evolution. |
@@ -225,7 +229,7 @@ checks/connected-legacy.cjs rebuilds 24 earlier network revisions and five addit
 
 ## Cost of representative drawings
 
-Three fresh Node processes per case measured package loading plus creation of a revision and a subsequent source replacement. The first figure in each case includes loading the SDK after loading the two small fixture files. Startup of the Node executable is excluded. On this host the median cold cost per case ranged from 5.75 to 151.95 ms. The median edit cost ranged from 2.16 to 139.98 ms. Peak process memory includes Node and the loaded SDK. Per-case medians ranged from 59,588 to 130,896 KiB. The smallest raw SVG was 1,717 bytes and the largest was 991,887 bytes. Gzip sizes ranged from 534 to 137,453 bytes.
+Measurements use the package built for 4a7ab58. Three fresh Node processes per case measured package loading plus creation of a revision and a subsequent source replacement. The first figure in each case includes loading the SDK after loading the two small fixture files. Startup of the Node executable is excluded. On this host the median cold cost per case ranged from 5.75 to 151.95 ms. The median edit cost ranged from 2.16 to 139.98 ms. Peak process memory includes Node and the loaded SDK. Per-case medians ranged from 59,588 to 130,896 KiB. The smallest raw SVG was 1,717 bytes and the largest was 991,887 bytes. Gzip sizes ranged from 534 to 137,453 bytes.
 
 In headless Chromium at 720 by 420 CSS pixels, a 48-move camera pan at maximum zoom produced p95 animation frame intervals of 16.7–16.8 ms. This measures camera translation. Orbit, solver updates, physical touch latency and expensive redraws can take longer. The recipe case replaces one named recipe with another. The remaining cases change drawing input. This sample covers the public drawing families, with no claim about every possible source.
 
@@ -234,3 +238,22 @@ In headless Chromium at 720 by 420 CSS pixels, a 48-move camera pan at maximum z
 The open rows remain the work queue. Some have partial implementations, including fused rings, visual homology, signal processing and camera access. The graph and molecule front ends still have separate object models. Two independent parameters currently cover a single planar view of Cartesian points, polar points, vectors and segments. Other model scenes have one independent driver. A 2D charge drawing cannot establish a spatial conformation. The beam model assumes simple supports and a linear load envelope. A general multi-driver solver, full chemical semantics, arbitrary mesh occlusion, and all-domain accessibility have not been verified.
 
 Terra Low supplied three connected originals and revisions. The recorded trial does not substitute for a fresh Luna Low run, a blind aesthetic decision or a screen reader on physical hardware. The package is a development build. No publication is implied.
+
+
+### Screen-reader host check
+
+Run in a dedicated Linux X11 test display with an isolated D-Bus session,
+AT-SPI registry, xdotool and Orca. Start Orca with
+`orca --debug-file "$PWD/orca.log"`. Once it is running, use
+`DDRAW_ISOLATED_X11=1 ORCA_LOG="$PWD/orca.log" node checks/orca-equation.cjs`.
+The check sends native X11 key events to the foreground window, so keep
+personal applications outside that display.
+
+Orca 46.1 with Firefox 151 announced Highlight A and Highlight B as unpressed
+toggle buttons. It announced pressed after each Return, then Next equation,
+step 1 of 2 and step 2 of 2 as push buttons. Both dark standalone SVG and
+light inline HTML passed. The test focuses the first term programmatically
+and checks subsequent Tab order, activation, focus transfer and speech
+generator output. This host used Xvfb and a local session bus adapter for
+the AT-SPI address. No audible synthesis or physical device was tested.
+The headed WebKit GTK trial failed to open the test document.

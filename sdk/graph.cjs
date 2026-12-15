@@ -524,7 +524,17 @@ function nearEdge(route,halfWidth,halfHeight,occupied,samples,width,height,onCon
   return best.slice(0,2);
 }
 
-function graphRenderer(spec, colors, design, classic=false, previous=false) {
+function graphRenderer(spec, colors, design, classic=false, previous=false, oldMarkers=false) {
+  const separate=!oldMarkers&&!previous&&!classic;
+  // A selected state already has a solid fill. Keep acceptance inside
+  // its boundary and activity outside it, even with a monochrome palette.
+  function activity(node,marker,color){
+    if(separate&&node.selected&&!node.w){
+      const [x,y]=node.at;
+      return '<circle cx="'+x+'" cy="'+y+'" r="'+(node.r+4)+'" stroke="'+color+'" stroke-width="2.5" fill="none"/>';
+    }
+    return marker+' stroke="'+color+'" stroke-width="3" fill="'+color+'" fill-opacity=".16"/>';
+  }
   const scale=design?.typography.scale??1, strokeScale=design?.geometry.strokeScale??1;
   const font=design?.fonts.text??'system-ui, sans-serif';
   const mono=font.includes('monospace');
@@ -658,7 +668,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
     const shape = node.w&&!classic&&!node.selected?'':node.w
       ? '<rect x="'+(x-node.w/2)+'" y="'+(y-node.h/2)+'" width="'+node.w+'" height="'+node.h+'" rx="7"'+fill+'/>'
       : '<circle cx="'+x+'" cy="'+y+'" r="'+node.r+'"'+fill+'/>';
-    const ring = node.final ? '<circle cx="'+x+'" cy="'+y+'" r="17" fill="none" stroke="'+color+'" stroke-width="'+1.5*strokeScale+'"/>' : '';
+    const ring = node.final ? '<circle cx="'+x+'" cy="'+y+'" r="17" fill="none" stroke="'+(separate&&node.selected?colors.paper:color)+'" stroke-width="'+1.5*strokeScale+'"/>' : '';
     let start = '';
     if (node.initial) {
       const extent = node.w ? node.w/2 : node.r;
@@ -788,7 +798,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
           states.map(id=>{
             const n=nodes.find(n=>n.id===id),[x,y]=n.at
             const mark=n.w?'<rect x="'+(x-n.w/2-3)+'" y="'+(y-n.h/2-3)+'" width="'+(n.w+6)+'" height="'+(n.h+6)+'" rx="8"':'<circle cx="'+x+'" cy="'+y+'" r="'+n.r+'"'
-            return mark+' stroke="'+color+'" stroke-width="3" fill="'+color+'" fill-opacity=".16"/>'
+            return activity(n,mark,color)
           }).join('')
       })
       function render(format,phase=format==='static-svg'?1:0){
@@ -817,7 +827,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false) {
         }
       }
       return linked+edges.map(key=>stroke(geometry[spec.edges.findIndex(e=>e.id===key)],colors.tertiary,2.7,false)).join('')+
-        marker+' stroke="'+color+'" stroke-width="3" fill="'+color+'" fill-opacity=".16"/>'
+        activity(node,marker,color)
     })
     function render(format,phase=format==='static-svg'?1:0){
       if(!Number.isFinite(phase)||phase<0||phase>1)throw RangeError('Use phase 0 to 1')

@@ -3,7 +3,7 @@
 const limit = 512;
 const magnitude = 1e12;
 const chartNames = ['histogram', 'paired', 'scatter', 'box', 'dots', 'cdf'];
-const fieldNames = ['title', 'x', 'y', 'bins', 'values', 'row', 'fit', 'sweep', 'density', 'normal', 'equation'];
+const fieldNames = ['title', 'x', 'y', 'bins', 'values', 'row', 'fit', 'sweep', 'density', 'normal', 'equation', 'details', 'ticks'];
 const escapeXml = value => String(value).replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]);
 const number = value => Number.isFinite(value) && Math.abs(value) <= magnitude;
@@ -66,7 +66,14 @@ function parseData(source) {
     }
   }
   const spec = { kind: 'data', chart, title: chart };
+  for (const name of ['details', 'ticks']) {
+    if (fields[name]) {
+      requireData(fields[name].length === 0, name + ' takes no arguments');
+      spec[name] = true;
+    }
+  }
   if (fields.title) {
+    spec.authoredTitle = true;
     requireData(fields.title.length === 1 && label(fields.title[0]), 'title requires one short string');
     spec.title = fields.title[0];
   }
@@ -78,7 +85,7 @@ function parseData(source) {
     dots: ['x', 'values'],
     cdf: ['x', 'values', 'sweep']
   }[chart];
-  for (const name of [...Object.keys(fields).filter(name => name !== 'title'), ...(rows.length ? ['row'] : [])]) {
+  for (const name of [...Object.keys(fields).filter(name => !['title', 'details', 'ticks'].includes(name)), ...(rows.length ? ['row'] : [])]) {
     requireData(allowed.includes(name), `${name} is unavailable for ${chart}`);
   }
   if (allowed.includes('x')) spec.x = axis(fields.x, 'x');
@@ -201,7 +208,7 @@ function svgPlot(spec, colors, observations, draw) {
     const x = map(axis, left, right);
     line(left, bottom, right, bottom);
     const labels = tickLabels(values);
-    values.forEach((value, i) => {
+    if (spec.details || spec.ticks) values.forEach((value, i) => {
       line(x(value), bottom, x(value), bottom + 5);
       text(x(value), bottom + 21, labels[i]);
     });
@@ -212,16 +219,16 @@ function svgPlot(spec, colors, observations, draw) {
     const y = map(axis, bottom, top);
     line(left, bottom, left, top);
     const labels = tickLabels(values);
-    values.forEach((value, i) => {
+    if (spec.details || spec.ticks) values.forEach((value, i) => {
       line(left - 5, y(value), left, y(value));
       text(left - 10, y(value) + 4, labels[i], { 'text-anchor': 'end' });
     });
-    text(24, (top + bottom) / 2, caption(axis), { transform: 'rotate(-90 24 210)', 'font-size': 14 });
+    if (spec.details || axis === spec.y) text(24, (top + bottom) / 2, caption(axis), { transform: 'rotate(-90 24 210)', 'font-size': 14 });
     return y;
   };
   emit('title', {}, spec.title);
   emit('rect', { width: 660, height: 440, fill: paper });
-  text(330, 32, spec.title, { 'font-size': 20, 'font-weight': 600 });
+  if (spec.authoredTitle || spec.details) text(330, 32, spec.title, { 'font-size': 20, 'font-weight': 600 });
   draw({ emit, line, text, horizontal, vertical, left, right, top, bottom, ink, primary, secondary });
   return {
     svg: `<svg xmlns="http://www.w3.org/2000/svg" width="660" height="440" viewBox="0 0 660 440" role="img" aria-label="${escapeXml(spec.title)}" font-family="${escapeXml(font)}" font-size="${12*scale}" fill="${escapeXml(ink)}">${elements.join('')}</svg>`,
@@ -278,7 +285,7 @@ function histogram(spec, colors) {
       emit('polyline', { points: points.map(value => `${formatNumber(x(value))},${formatNumber(y(normal(value)))}`).join(' '),
         fill: 'none', stroke: plot.secondary, 'stroke-width': 2, 'aria-label': 'Normal density' });
     }
-    if (missing) text(right, top - 8, `${missing} missing`, { 'text-anchor': 'end' });
+    if (spec.details && missing) text(right, top - 8, `${missing} missing`, { 'text-anchor': 'end' });
   });
 }
 
@@ -293,8 +300,8 @@ function paired(spec, colors) {
     const { vertical, line, text, left, right, bottom, primary } = plot;
     const y = vertical(spec.y);
     const columns = [left + 122, right - 122];
-    text(columns[0], bottom + 32, 'Before');
-    text(columns[1], bottom + 32, 'After');
+    if (spec.details) text(columns[0], bottom + 32, 'Before');
+    if (spec.details) text(columns[1], bottom + 32, 'After');
     const readings = [[], []];
     spec.rows.forEach(([name, before, after], i) => {
       if (before !== null && after !== null) line(columns[0], y(before), columns[1], y(after), primary, {
@@ -314,7 +321,7 @@ function paired(spec, colors) {
         labelY = Math.max(labelY + 14, Math.min(cy, bottom - 14 * (column.length - 1 - i)));
         point(plot, x, cy);
         line(x + direction * 5, cy, x + direction * 14, labelY, plot.ink, { opacity: 0.5 });
-        text(x + direction * 18, labelY + 4, reading.name + (reading.missing ? ' *' : ''),
+        text(x + direction * 18, labelY + 4, reading.name + (spec.details && reading.missing ? ' *' : ''),
           { 'text-anchor': index ? 'start' : 'end' });
       });
     });
@@ -322,7 +329,7 @@ function paired(spec, colors) {
       before === null && after === null ? [name + ': both missing'] :
         before === null ? [name + ': missing before'] : after === null ? [name + ': missing after'] : []);
     if (missing.length) {
-      text(330, 417, `* ${missing.length === 1 ? missing[0] : missing.length + ' incomplete rows'}`);
+      if (spec.details) text(330, 417, `* ${missing.length === 1 ? missing[0] : missing.length + ' incomplete rows'}`);
       plot.emit('desc', {}, missing.join(', '));
     }
   });
@@ -370,14 +377,14 @@ function scatter(spec, colors) {
       for (const [a, b] of complete) {
         line(x(a), y(b), x(a), y(fitY(fit.predict(a))), ink, { 'stroke-dasharray': '3 3' });
       }
-      text(plot.left, top - 8, 'Solid: least-squares fit · dashed: residuals', { 'text-anchor': 'start' });
+      if (spec.details) text(plot.left, top - 8, spec.legacy ? 'Solid: least-squares fit · dashed: residuals' : 'Solid fit, dashed residuals', { 'text-anchor': 'start' });
       if (spec.equation) {
         const fixed = value => (Math.abs(value) < 0.005 ? 0 : value).toFixed(2);
         text(right, top + 18, `ŷ = ${fixed(fit.intercept)} ${fit.slope < -0.005 ? '−' : '+'} ${fixed(Math.abs(fit.slope))}x`, { 'text-anchor': 'end' });
       }
     }
     for (const [a, b] of complete) point(plot, x(a), y(b));
-    if (missing) text(right, top - 8, `${missing} incomplete`, { 'text-anchor': 'end' });
+    if (spec.details && missing) text(right, top - 8, `${missing} incomplete`, { 'text-anchor': 'end' });
   });
 }
 
@@ -423,7 +430,7 @@ function dots(spec, colors) {
           r: Math.min(4, gap / 2.4), fill: primary });
       }
     }
-    [['Mean', mean, primary], ['Median', median, secondary]].forEach(([name, value, color], index) => {
+    if (spec.details) [['Mean', mean, primary], ['Median', median, secondary]].forEach(([name, value, color], index) => {
       if (value === null) return;
       const y = top + 18 + index * 36;
       plot.line(left, y, right, y, color, { opacity: 0.38 });
@@ -431,7 +438,7 @@ function dots(spec, colors) {
       const rounded = +value.toPrecision(4);
       text(left, y - 8, `${name} ${rounded===value?'=':'≈'} ${rounded}`, { 'text-anchor': 'start' });
     });
-    if (missing) text(right, top - 8, `${missing} missing`, { 'text-anchor': 'end' });
+    if (spec.details && missing) text(right, top - 8, `${missing} missing`, { 'text-anchor': 'end' });
   });
 }
 
@@ -486,7 +493,7 @@ function cdf(spec, colors, phase, animate) {
           values: levels.join(';'), keyTimes: times.join(';') });
       });
     }
-    if (missing) text(right, top - 8, `${missing} missing`, { 'text-anchor': 'end' });
+    if (spec.details && missing) text(right, top - 8, `${missing} missing`, { 'text-anchor': 'end' });
   });
 }
 

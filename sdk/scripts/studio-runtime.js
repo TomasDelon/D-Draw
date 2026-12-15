@@ -37,7 +37,7 @@ const dd=(()=>{
   const paint=__load('sdk/paint.cjs')(input,design.colors);
   if(paint){
    const result=render(paint.source,format,theme,authored?undefined:phase,legacyOutput,priorBranches,previousCanvas,previousView,old,priorCues);
-   return {...result,svg:paint.apply(result.svg,!!(old||priorCues&&priorCues!=='positions'))};
+   return {...result,svg:paint.apply(result.svg,!!(old||priorCues&&priorCues!=='positions'&&priorCues!=='markers'))};
   }
   if(family.compactCut(input)){
    const {cut,observations}=sectionAt(input,phase);
@@ -138,6 +138,7 @@ const dd=(()=>{
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
      !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'positions').svg))&&
+     !(typeof input==='string'&&/(?:graph|data)\s*\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'markers').svg))&&
      !(format==='static-svg'&&['graph','circuit','truss','molecule'].includes(result.id)&&await matches(render(input,format,theme,0,false,false,false,false,false,'notation').svg))&&
      !(typeof input==='string'&&/\b(?:math|graph|circuit|truss)\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'notation').svg))&&
      !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'targets').svg))&&

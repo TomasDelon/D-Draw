@@ -38,3 +38,31 @@ A dependency can run offline if its exact distribution and transitive dependenci
 ### Proposed algebra experiment
 
 Pin candidate versions in an isolated offline fixture and compare against `node sdk/test-algebra.cjs` and representative `sdk/model-functions.cjs` inputs. Include precedence and right-associative powers, decimals and exact fractions, derivatives of products and compositions, singularities such as `x/x` at zero and `sqrt(x)` at zero, unsupported variable exponents, malformed inputs and current size limits. Compare derivative values to dual numbers and independently derived cases away from singularities; check domain and error behavior separately, not string equality alone. Measure cold start, p50/p95 latency, peak memory, worst-case termination, installed and bundled bytes, and generated SVG size with and without the library. Test Node 20 and target browsers offline with network blocked, and verify export/reopen and reproducible builds. Record failures and version/license data. Accept a candidate only for a stated capability gap and only after it preserves the bounded existing contract or exposes a clearly separate opt-in contract; no candidate has yet passed this evaluation.
+
+### Measured decision for DD-080
+
+Keep the native SVG stage. The optional Canvas 2D layer did not justify
+shipping a second renderer. Reproduce with `node checks/paint-comparison.cjs`
+after installing the existing Playwright browsers. The trial runs offline
+with a 640 × 380 translucent saddle, three paths, 24 camera positions and
+8, 16 or 32 subdivisions per axis. The two paths alternate in ABBA order
+with four warm-up positions per pass. The unmodified static SVG is the
+fallback. Five camera positions per mesh and browser matched that fallback
+with no RGB channel differing by more than eight levels. An initial run
+without explicit image dimensions showed a Firefox discrepancy. Giving
+the comparison image the same intrinsic size as the canvas removed it.
+
+Measured at 32 subdivisions, in milliseconds, on this shared Linux host.
+
+| Browser | SVG submission p95 | Canvas submission p95 | SVG frame interval p95 | Canvas frame interval p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium 149 | 0.1 | 1.2 | 16.8 | 16.7 |
+| Firefox 151 | 1 | 6 | 17.14 | 17.12 |
+| WebKit 26.5 | 2 | 3 | 18 | 76 |
+
+The comparison isolates paint submission for already projected geometry.
+Frame intervals include browser scheduling. Results exclude pointer input,
+scene construction and projection. The WebKit tail is a reason to investigate
+before adopting Canvas. It is a single host measurement. This experiment
+cannot establish GPU performance or rule out a different bottleneck in
+intersecting meshes. Revisit WebGL if a specific production scene needs it.
