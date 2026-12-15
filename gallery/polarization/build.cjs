@@ -3,7 +3,9 @@ const fs=require('node:fs')
 const {renderMath}=require('../../engine/src/mathjax.js')
 const out=__dirname+'/../../output/gallery/'
 const names=['Formic acid dimer','Caffeine','Dimethylamino-nitrostilbene','Lithium and 12-crown-4']
-function mount(card,data,encoded,index){
+function mount(card,data,grids,index){
+ const surface=new URLSearchParams(location.search).get('cloud')==='surface'
+ const encoded=surface?grids.surface:grids.mist
  const canvas=card.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false})
  const W=canvas.width,H=canvas.height,size=W*H
  const frame=ctx.createImageData(W,H),pix=frame.data,depth=new Float32Array(size)
@@ -22,7 +24,7 @@ function mount(card,data,encoded,index){
        const q=raw.getInt8(offset++)
        response[3*i+j]=q*Math.abs(q)*.004/(127*127)
      }
-     if(Math.hypot(response[3*i],response[3*i+1],response[3*i+2])>=level)
+     if(surface&&Math.hypot(response[3*i],response[3*i+1],response[3*i+2])>=level)
        for(const delta of corners)cellIds[i-delta]=1
    }
  }
@@ -37,7 +39,7 @@ function mount(card,data,encoded,index){
    }
    return list
  })
- const layers=[1,-1].map(()=>({depth:new Float32Array(size),shade:new Float32Array(size)}))
+ const layers=(surface?[1,-1]:[]).map(()=>({depth:new Float32Array(size),shade:new Float32Array(size)}))
  let nearest,shade
  function blend(i,t,positive){
     const p=4*i,alpha=(depth[i]===-Infinity?1:.48)*Math.min(.94,t)
@@ -71,6 +73,76 @@ function mount(card,data,encoded,index){
  const radii={O:.306,H:.208,C:.323,N:.316,Li:.42}
  const base=[0,76,59,39,65][index],roll=[0,-.20,-.26,-.32,.17][index]
  let yaw=[0,.18,.36,-.25,-.28][index],pitch=[0,-.48,.46,-.44,-.68][index],zoom=1,field=.86
+ // Reconstruct column densities with a continuous footprint in molecular units.
+ // Separate signs until compositing to avoid cancelling overlapping lobes.
+ function makeMist(){
+   const w=W/4,h=H/4,n=w*h
+   const positive=new Float32Array(n),negative=new Float32Array(n),temp=new Float32Array(n)
+   const coords=new Float32Array(active.length*3)
+   for(let j=0;j<active.length;j++){
+     const i=active[j]
+     coords[3*j]=(i%nx-(nx-1)/2)/perAngstrom
+     coords[3*j+1]=(Math.floor(i/nx)%ny-(ny-1)/2)/perAngstrom
+     coords[3*j+2]=(Math.floor(i/plane)-(nz-1)/2)/perAngstrom
+   }
+   function spread(src,r){
+     const inv=1/(2*r+1)
+     for(let row=0;row<n;row+=w){
+       let sum=0
+       for(let x=-r;x<w;x++){
+         if(x+r<w)sum+=src[row+x+r]
+         if(x>r)sum-=src[row+x-r-1]
+         if(x>=0)temp[row+x]=sum*inv
+       }
+     }
+     for(let x=0;x<w;x++){
+       let sum=0
+       for(let y=-r;y<h;y++){
+         if(y+r<h)sum+=temp[(y+r)*w+x]
+         if(y>r)sum-=temp[(y-r-1)*w+x]
+         if(y>=0)src[y*w+x]=Math.max(0,sum*inv)
+       }
+     }
+   }
+   return function mist(a,b,c,d,e,f,g,hz,k,unit,D){
+     positive.fill(0);negative.fill(0)
+     for(let j=0;j<active.length;j++){
+       const i=active[j]*3,x=coords[j*3],y=coords[j*3+1],z=coords[j*3+2]
+       const Z=base*(g*x+hz*y+k*z),scale=unit*D/(D-Z)
+       const px=(w-1)/2+(a*x+b*y+c*z)*scale/4,py=(h-1)/2+(d*x+e*y+f*z)*scale/4
+       if(px<0||py<0||px>=w-1||py>=h-1)continue
+       const density=field*(a*response[i]+b*response[i+1]+c*response[i+2])
+       const dst=density>0?positive:negative
+       const X=Math.floor(px),Y=Math.floor(py),u=px-X,v=py-Y,q=Y*w+X
+       // Account for perspective and the volume represented by each lattice site.
+       const mass=Math.sqrt(Math.abs(density))*scale*scale/(16*perAngstrom**3)
+       const m=Z>depth[Math.round(py*4+1.5)*W+Math.round(px*4+1.5)]?mass:0
+       dst[q]+=m*(1-u)*(1-v);dst[q+1]+=m*u*(1-v)
+       dst[q+w]+=m*(1-u)*v;dst[q+w+1]+=m*u*v
+     }
+     const radius=Math.max(1,Math.round(unit*.115/4-.5))
+     for(const layer of [positive,negative]){
+       spread(layer,radius);spread(layer,radius);spread(layer,radius)
+     }
+     for(let y=2;y<H-2;y++){
+       const row=(y-1.5)/4,j=Math.floor(row),v=row-j
+       for(let x=2;x<W-2;x++){
+         const col=(x-1.5)/4,m=Math.floor(col),u=col-m,q=j*w+m
+         const tl=(1-u)*(1-v),tr=u*(1-v),bl=(1-u)*v,br=u*v
+         const pos=tl*positive[q]+tr*positive[q+1]+bl*positive[q+w]+br*positive[q+w+1]
+         const neg=tl*negative[q]+tr*negative[q+1]+bl*negative[q+w]+br*negative[q+w+1]
+         const total=pos+neg
+         if(total<.00002)continue
+         const i=y*W+x,p=4*i,t=pos/total
+         const opacity=(depth[i]===-Infinity ? .85 : .29)*(1-Math.exp(-total*68))
+         pix[p]+=(223-166*t-pix[p])*opacity
+         pix[p+1]+=(146+36*t-pix[p+1])*opacity
+         pix[p+2]+=(74+163*t-pix[p+2])*opacity
+       }
+     }
+   }
+ }
+ const mist=surface?null:makeMist()
  function draw(){
   depth.fill(-Infinity)
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),cr=Math.cos(roll),sr=Math.sin(roll)
@@ -122,7 +194,8 @@ function mount(card,data,encoded,index){
     if(depth[i]===-Infinity)pix[p]=pix[p+1]=pix[p+2]=16
     pix[p+3]=255
   }
-  if(field){
+  if(field&&mist)mist(a,b,c,d,e,f,g,h,k,unit,D)
+  else if(field){
    for(const i of active)rho[i]=field*(a*response[3*i]+b*response[3*i+1]+c*response[3*i+2])
    const val=new Float32Array(8)
    // Surface nets. A signed level crossing gives one vertex in each incident cell.
@@ -218,12 +291,13 @@ function mount(card,data,encoded,index){
 const m=renderMath('\\vec E')
 const glyph=m.svg.slice(m.svg.indexOf('>')+1,-6)
 const cards=names.map((name,j)=>{
- const i=j+1,data=fs.readFileSync(out+'fields/'+i+'.json','utf8'),cloud=fs.readFileSync(out+'fields/'+i+'.grid').toString('base64')
+ const i=j+1,data=fs.readFileSync(out+'fields/'+i+'.json','utf8'),read=ext=>fs.readFileSync(out+'fields/'+i+ext).toString('base64')
+ const cloud=JSON.stringify({mist:read('.mist'),surface:read('.grid')})
  return `<section aria-label="${name}"><span>${i}</span><canvas width="840" height="620" aria-label="${name}"></canvas>
  <svg class="field" viewBox="0 0 200 39" role="slider" aria-label="Electric field" aria-valuemin="-1" aria-valuemax="1" tabindex="0">
  <path stroke="#74cbb5" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="18" r="2.5" fill="#74cbb5"/></svg>
  <svg class="symbol" viewBox="0 0 30 30" color="#74cbb5"><g transform="translate(6 24) scale(.019)">${glyph}</g></svg>
- <script>(${mount})(document.currentScript.parentElement,${data},"${cloud}",${i})</script></section>`
+ <script>(${mount})(document.currentScript.parentElement,${data},${cloud},${i})</script></section>`
 })
 fs.writeFileSync(out+'Polarization.html',`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Molecular polarization</title>
 <style>body{margin:0;background:#050505}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;max-width:1080px;margin:auto}section{position:relative;background:#101010}span{font:14px Georgia;color:#999;position:absolute;left:12px;top:10px;pointer-events:none}canvas{display:block;width:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}.field{width:48%;display:block;margin:auto;touch-action:none;cursor:ew-resize}.symbol{position:absolute;width:6%;bottom:.6%;left:47%;transform:translateY(-85%);pointer-events:none}@media(max-width:620px){main{grid-template-columns:1fr}}</style><main>${cards.join('')}</main>`)

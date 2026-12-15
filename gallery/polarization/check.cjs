@@ -4,11 +4,11 @@ const {pathToFileURL}=require('node:url')
 ;(async()=>{
  const b=await chromium.launch()
  try{
-  for(const width of [990,375]){
+  for(const mode of ['mist','surface'])for(const width of [990,375]){
    const page=await b.newPage({viewport:{width,height:1700},offline:true})
    const errors=[]
    page.on('pageerror',e=>errors.push(e.message))
-   await page.goto(pathToFileURL(__dirname+'/../../output/gallery/Polarization.html').href)
+   await page.goto(pathToFileURL(__dirname+'/../../output/gallery/Polarization.html').href+(mode==='surface'?'?cloud=surface':''))
    const tick=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
    await tick()
    for(const tile of await page.locator('section').all()){
@@ -41,7 +41,8 @@ const {pathToFileURL}=require('node:url')
     assert.equal(zero.coverage,0)
     for(const result of [plus,minus]){
       assert.ok(result.coverage>3000,'missing density surfaces')
-      assert.ok(result.edges>150,'indistinct surface boundaries')
+      if(mode==='surface')assert.ok(result.edges>150,'indistinct surface boundaries')
+      else assert.ok(result.edges<10,'abrupt mist boundaries')
     }
     assert.deepEqual(await read(0),zero)
     const area=await canvas.boundingBox(),cx=area.x+area.width/2,cy=area.y+area.height/2
@@ -52,11 +53,16 @@ const {pathToFileURL}=require('node:url')
     await page.mouse.move(cx,cy);await page.mouse.wheel(0,-420)
     await tick()
     assert.notEqual((await read(0)).hash,rotated.hash)
+    if(mode==='mist'){
+      const enlarged=await read(1)
+      assert.ok(enlarged.coverage>3000&&enlarged.edges<10,'rough or missing mist at zoom')
+      await read(0)
+    }
     await page.mouse.dblclick(cx,cy)
     assert.deepEqual(await read(0),rotated)
    }
    assert.deepEqual(errors,[])
-   console.log(width,'passed')
+   console.log(mode,width,'passed')
    await page.close()
   }
  }finally{await b.close()}
