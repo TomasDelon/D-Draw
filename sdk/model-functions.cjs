@@ -40,6 +40,33 @@ module.exports=function functions(op,a,{number,get}){
   return {flat:true,expression,domain,lines,gaps:analysis.gaps}
  }
  if(op==='plot'){count(3);return plot(a[0],number(a[1]),number(a[2]))}
+ function seriesPlot(coefficients,center,domain){
+  const decimal=x=>{
+   if(Math.abs(x)>=1e15||!Number.isFinite(x)||x!==0&&Math.abs(x)<1e-60)throw RangeError('Rescale Taylor coefficients')
+   const [mantissa,exponent]=String(Math.abs(x)).split('e-')
+   return exponent?(x<0?'-':'')+'0.'+'0'.repeat(+exponent-1)+mantissa.replace('.',''):String(x)
+  }
+  const shift='(x-('+decimal(center)+'))'
+  const polynomial=coefficients.map((v,i)=>'('+decimal(v)+')'+(i?'*'+shift+(i>1?'^'+i:''):'')).join('+')
+  return {...plot(polynomial,...domain),center,coefficients}
+ }
+ if(op==='taylor'){
+  count(3)
+  const F=get(a[0]),center=number(a[1]),degree=number(a[2])
+  if(!F.domain||!F.expression||center<F.domain[0]||center>F.domain[1])throw RangeError('Choose a center in the plot domain')
+  if(!Number.isInteger(degree)||degree<0||degree>6)throw RangeError('Use degree 0 to 6')
+  const {differentiate,dual}=require('./algebra.cjs')
+  let source=F.expression,factorial=1
+  const coefficients=[]
+  for(let i=0;i<=degree;i++){
+   const value=i===degree?calculus(source,F.domain,{samples:128}).evaluate(center):dual(source,{x:center}).value
+   if(value===null)throw RangeError('Undefined value at Taylor center')
+   coefficients.push(value/factorial)
+   if(i<degree)source=differentiate(source)
+   factorial*=i+1
+  }
+  return seriesPlot(coefficients,center,F.domain)
+ }
  if(!['at','tangent','perpendicular','roots','extrema','derivative','integral','simplify','exactRoots'].includes(op))return
  count(['roots','extrema','derivative','simplify','exactRoots'].includes(op)?1:2)
  const F=get(a[0])
@@ -54,6 +81,10 @@ module.exports=function functions(op,a,{number,get}){
  if(op==='exactRoots'){const roots=require('./polynomial.cjs').roots(F.expression).filter(r=>r.value>=lo&&r.value<=hi);return {...dots(roots.map(r=>[r.value,0,0])),exact:roots.map(r=>r.exact)}}
  if(op==='roots')return dots(f.roots().values.map(x=>[x,0,0]))
  if(op==='extrema')return dots(f.extrema().map(({x,y})=>[x,y,0]))
+ if(op==='derivative'&&F.coefficients){
+  const derived=F.coefficients.slice(1).map((c,i)=>c*(i+1))
+  return seriesPlot(derived.length?derived:[0],F.center,F.domain)
+ }
  if(op==='derivative')return plot(require('./algebra.cjs').differentiate(F.expression),lo,hi)
  if(op==='integral'){
   const origin=number(a[1])

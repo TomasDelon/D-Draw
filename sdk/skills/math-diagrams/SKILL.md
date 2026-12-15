@@ -5,7 +5,7 @@ description: Create, edit or verify scientific SVGs, interactive geometry, anima
 
 Omit legends, explanatory captions and numerical readouts unless explicitly requested. Prefer bare geometry or short mathematical symbols next to their objects.
 
-From the SDK with Node 20+, run `node generate-cli.cjs help`, then `help <topic>` using that CLI. Read only the relevant guide section if needed. [Other routes](references/routes.md).
+From the SDK with Node 20+, run `node generate-cli.cjs help`, then `help <topic>` using that CLI. Read only the relevant guide section if needed. [Nine tested starting points and model grammar](references/start.md). [Other routes](references/routes.md).
 
 Use `help networks` for [automata, routes, molecules, circuits, trusses and force vectors](references/networks.md).
 For [linked reactions and voltages](references/connected.md), [graph executions](references/graph.md), [molecules](references/molecules.md), [kinematics](references/kinematics.md), [dynamic systems](references/response.md), [logic](references/logic.md) or [triangulations](references/complexes.md), open only the relevant reference.
@@ -27,3 +27,4 @@ Use `help model` for named surfaces, Boolean solids, differential equations, com
 
 See [mechanics](references/mechanics.md) for aligned distributed load, shear and bending views or plane stress.
 See [fields and spacetime](references/physical.md) for wire fields, induction, polarization, thermal models and Lorentz boosts.
+For Taylor approximation, convergence and contour orientation see [series](references/series.md).

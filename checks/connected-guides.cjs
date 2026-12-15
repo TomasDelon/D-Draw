@@ -6,7 +6,7 @@ const out='output/dd/science'
 fs.mkdirSync(out,{recursive:true})
 const html=['<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>D Draw · Scientific studies</title><style>body{background:#101010;max-width:900px;margin:auto}iframe{display:block;max-height:80vh;width:100%;margin:1rem auto;border:0}</style>']
 
-for(const name of ['mechanics','physical','coordinates','outlines','model-algebra','connected','kinematics','complexes','response','logic','molecules','graph']){
+for(const name of ['mechanics','physical','coordinates','outlines','model-algebra','connected','kinematics','complexes','response','logic','molecules','graph','series']){
  const doc=fs.readFileSync(root+'/skills/math-diagrams/references/'+name+'.md','utf8')
  for(const match of doc.matchAll(/```(?:text)?\n([\s\S]*?)\n```/g)){
   const lines=match[1].trim().split(/\n(?=(?:graph|molecule)\(\))/)
@@ -36,5 +36,5 @@ for(const name of ['mechanics','physical','coordinates','outlines','model-algebr
 }
 console.log(examples.length+' static guide sources exported and recovered')
 fs.writeFileSync('output/dd/Science.html',html.join(''))
-if(examples.length<40)throw Error('Missing examples')
+if(examples.length<43)throw Error('Missing examples')
 fs.writeFileSync('output/dd/guides.json',JSON.stringify(examples))

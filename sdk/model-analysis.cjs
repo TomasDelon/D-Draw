@@ -1,6 +1,6 @@
 const {expr}=require('./lab-api.cjs')('light')
 const calculus=require('./calculus.cjs')
-module.exports=function analysis(op,a,{number}){
+module.exports=function analysis(op,a,{number,get}){
  const count=n=>{if(a.length!==n)throw TypeError(op+' expects '+n+' arguments')}
  const val=s=>{const x=number(s);if(!Number.isFinite(x))throw RangeError('Expected finite number');return x}
  const integer=(s,min,max)=>{const n=val(s);if(!Number.isInteger(n)||n<min||n>max)throw RangeError('Expected integer from '+min+' to '+max);return n}
@@ -12,11 +12,29 @@ module.exports=function analysis(op,a,{number}){
    for(let j=0;j<=128;j++){const x=lo+(hi-lo)*j/128,y=f.evaluate(x);if(y===null||f.gaps.some(g=>g.x>=x-(hi-lo)/128&&g.x<=x)){if(line.length>1)lines.push(line);line=[];continue}line.push([x,y,0])}if(line.length>1)lines.push(line);gaps.push(...f.gaps)
   }return {lines,gaps,flat:true}
  }
+ if(op==='errors'){
+  count(2)
+  const family=get(a[0]),target=expr(a[1],['x'])
+  if(!family.series||family.gaps.length)throw TypeError('Expected finite family or partial sums')
+  const rms=[],points=[]
+  for(const [i,line] of family.lines.entries()){
+   let worst=0,total=0
+   for(const [x,y] of line){
+    const error=Math.abs(target(x)-y)
+    total+=error*error
+    if(!Number.isFinite(total))throw RangeError('Expected finite errors')
+    worst=Math.max(worst,error)
+   }
+   rms.push(Math.sqrt(total/line.length))
+   points.push([family.series.first+i,worst,0])
+  }
+  return {flat:true,points,dots:true,rms,lines:[points]}
+ }
  if(op==='family'||op==='partials'){
   count(6);const f=expr(a[0],['x','n']),first=integer(a[1],0,256),last=integer(a[2],0,256),[lo,hi]=interval(a[3],a[4]),samples=integer(a[5],1,512);if(last<first||last-first>64)throw RangeError('Expected at most 65 increasing indices')
-  const lines=[],gaps=[]
-  for(let n=first;n<=last;n++){let line=[];for(let i=0;i<=samples;i++){const x=lo+(hi-lo)*i/samples;let y=0;if(op==='family')y=f(x,n);else for(let k=first;k<=n;k++)y+=f(x,k)
-   if(!Number.isFinite(y)){if(line.length>1)lines.push(line);line=[];gaps.push({x,n});continue}line.push([x,y,0])}if(line.length>1)lines.push(line)}return {lines,gaps,flat:true}
+  const lines=[],gaps=[],sums=new Float64Array(samples+1)
+  for(let n=first;n<=last;n++){let line=[];for(let i=0;i<=samples;i++){const x=lo+(hi-lo)*i/samples;let y=0;if(op==='family')y=f(x,n);else y=(sums[i]+=f(x,n))
+   if(!Number.isFinite(y)){if(line.length>1)lines.push(line);line=[];gaps.push({x,n});continue}line.push([x,y,0])}if(line.length>1)lines.push(line)}return {lines,gaps,flat:true,series:{first,last}}
  }
  if(op==='epsilon'){
   count(4);const x=val(a[0]),y=val(a[1]),e=val(a[2]),d=val(a[3]);if(!(e>0&&d>0))throw RangeError('Expected positive epsilon and delta')
