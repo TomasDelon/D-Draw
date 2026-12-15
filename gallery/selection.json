@@ -9,6 +9,7 @@
   "Even parity": "Why does reading a one change the state while reading a zero does not?",
   "Spring displacement": "How does the restoring force change as the mass crosses equilibrium?",
   "Pendulum at release": "How does the tension at release depend on the initial angle?",
+  "Frictionless incline": "How does the normal force change as the supporting plane tilts?",
   "Physical systems/Harmonic oscillator": "How do position and scaled velocity follow two projections of circular motion?",
   "Physical systems/Coupled springs": "How does the amplitude move between two coupled masses?",
   "Photon emission": "How does a downward transition set the energy of the emitted photon?"
