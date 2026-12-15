@@ -20,3 +20,5 @@ For the approved frictionless incline, the weight remains vertical at the centro
 For the approved projectile, draw instantaneous velocity tangent to the path at the particle. Derive it from position with respect to time. Use one scale for velocities and an independent scale for acceleration. At the apex the vertical velocity vanishes while the horizontal component remains and gravity still points down.
 
 For the approved rolling wheel, both velocities use the ground frame and the same scale even when the camera tracks the wheel. Check the derivative of the rim position relative to the ground. The rim speed is zero at contact and twice the center speed at the top. Hide the arrowhead at zero.
+
+For the approved slider-crank, derive the slider position from the rigid rod and rail constraint. Draw links to their actual pins. Verify rod length and compare both velocities with position differences through a whole turn. Check both reversals and keep the labels continuous across the angle wrap.
