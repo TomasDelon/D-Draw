@@ -113,3 +113,22 @@ test('only draggable points have rings and the tolerance has two resize targets'
     assert.match(tolerance,/data-edge="lower"/)
   }
 })
+
+test('independent variables are on the input axis and the graphic omits logical prose',()=>{
+  for(const {svg} of definitions){
+    const poster=svg.split('<script>')[0]
+    assert.doesNotMatch(poster,/\\forall|\\exists/)
+    const axis=Number(poster.match(/M82 ([^L]+)L355 /)[1])
+    assert.match(poster,/data-bind="[xyn]"/)
+    for(const [,key,cy] of poster.matchAll(/data-bind="([xyn])"[^>]*><circle cx="[^"]+" cy="([^"]+)"/g)){
+      assert.equal(Number(cy),axis,key)
+    }
+    assert.match(poster,/data-locked=/)
+  }
+  for(const {svg} of definitions.slice(1,3)){
+    const drawing=svg.split('<script>')[0]
+    assert.match(drawing,/href="#mj-cLo".*href="#mj-cHi"/)
+    assert.match(svg,/data-tex="c-\\delta"/)
+    assert.match(svg,/data-tex="c\+\\delta"/)
+  }
+})

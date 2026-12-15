@@ -67,8 +67,9 @@ function drawDefinition(kind,d,state,convention){
   }
   const grip=(key,x,y,col,extra='',missing=false)=>slider(key,
     `<circle cx="${x}" cy="${y}" r="12" fill="transparent"/>`+
-    `<circle data-ring="" cx="${x}" cy="${y}" r="4.1" fill="${paper}" stroke="${col}" stroke-width=".85" stroke-opacity="${missing?0:.74}"/>`+
-    (missing?dot(x,y,2.4,ink,true):dot(x,y,1.25,col))+extra)
+    `<circle data-ring="" cx="${x}" cy="${y}" r="4.1" fill="none" stroke="${col}" stroke-width=".85" stroke-opacity="0"/>`+
+    (missing?'':dot(x,y,1.65,col))+extra)
+  const lock=path=>`<path data-locked="" d="${path}" fill="none" stroke="transparent" stroke-width="12" pointer-events="stroke"/>`
   const resize=(top,bottom)=>{
     const edge=(name,z)=>`<rect data-edge="${name}" x="${a-10}" y="${z-9}" width="${b-a+12}" height="18" fill="transparent"/>`
     return slider('eps',edge('upper',top)+edge('lower',bottom)+
@@ -78,7 +79,7 @@ function drawDefinition(kind,d,state,convention){
   const end=(left,closed=false)=>closed?(left?'lb':'rb'):convention==='fr'?(left?'rb':'lb'):(left?'lp':'rp')
   const Xp=X(p),Yp=Y(d.f(p)),Y0=Y(L)
   let under='',over='',controls=''
-  let curve=''
+  let curve='',caps=''
   const axes=line(a,h,a,t-12,ink,1.2)+line(a-5,axis,b+14,axis,ink,1.2)+
     `<path d="M${a-4} ${t-4}l4 -8 4 8 M${b+6} ${axis-4}l8 4 -8 4" fill="none" stroke="${ink}" stroke-width="1.2"/>`
   if(lip){
@@ -88,7 +89,8 @@ function drawDefinition(kind,d,state,convention){
       under+=`<path d="M${X(center)} ${Y0}L${X(z)} ${Y(L+e)}V${Y(L-e)}Z" fill="${green}" fill-opacity=".09"/>`
       for(const sign of [-1,1])under+=line(X(center),Y0,X(z),Y(L+sign*e),green,1.25,true)
     }
-    over+=line(Xp,Y(L-R),Xp,Y(L+R),green,2)+label('K',245,337,green)
+    over+=`<g data-locked="">${line(Xp,Y(L-R),Xp,Y(L+R),green,2)}${label('K',X(1.7),Y(L+witness*Math.abs(1.7-center))-13,green)}</g>`
+    controls+=lock(`M${Xp} ${Y(L-R)}V${Y(L+R)}`)
   }else{
     const top=Y(L+eps),bottom=Y(L-eps)
     const lo=seq?witness:Math.max(d.xmin,center-witness)
@@ -105,20 +107,28 @@ function drawDefinition(kind,d,state,convention){
       if(Math.abs(y-z)>1)over+=line(a-14,y,a-5,z,blue,.8)
       over+=label(id,a-17,y,id===ref?ink:blue)
     }
-    over+=label('epsilon',a-40,Math.max(14,Y0-gap-25),blue)
     controls+=resize(top,bottom)
     over+=`<g data-interval="${convention}" data-witness="${witness}">`
     over+=line(l,axis,r,axis,green,weight)
+    controls+=lock(`M${l} ${axis}H${r}`)
     if(seq){
-      over+=dot(l,axis,1.85,green)+label('N',l,axis+22,green)
+      over+=dot(l,axis,1.85,green)+label('N',l,axis+37,green)
       if(l!==Xp)under+=line(l,axis,l,top,green,1,true)
     }else{
       const leftClosed=lo>center-witness+1e-12,rightClosed=hi<center+witness-1e-12
+      const spread=Math.max(24,(r-l)/2)
+      const mid=Math.min(b+14-spread,Math.max(a-12+spread,(l+r)/2))
       for(const [pos,isLeft,closed] of [[l,true,leftClosed],[r,false,rightClosed]]){
         over+=label(end(isLeft,closed),pos,axis,green)
         under+=line(pos,axis,pos,top,green,.85,true)
+        const id=closed?(isLeft?'zero':'four'):(uniform?'x':'c')+(isLeft?'Lo':'Hi')
+        const tx=mid+(isLeft?-spread:spread)
+        if(Math.abs(tx-pos)>1)over+=line(pos,axis+6,tx,axis+27,green,.65,true)
+        over+=label(id,tx,axis+37,green)
+        // At small tolerances a broad point target can cover a locked cap.
+        const clearance=Math.min(Math.abs(pos-Xp),pair?Math.abs(pos-X(x)):Infinity)
+        if(clearance>3)caps+=`<rect data-locked="" x="${pos-3}" y="${axis-7}" width="6" height="14" fill="transparent"/>`
       }
-      over+=label('delta',(l+r)/2,axis+41,green)
       if(!uniform){
         over+=label('c',X(center),axis+19)
         over+=dot(X(center),axis,1.9,green,limit)
@@ -127,7 +137,7 @@ function drawDefinition(kind,d,state,convention){
     over+='</g>'
   }
   if(seq){
-    for(let i=1;i<=d.xmax;i++)curve+=dot(X(i),Y(d.f(i)),2.1,i>=witness?green:ink)
+    for(let i=1;i<=d.xmax;i++)curve+=dot(X(i),Y(d.f(i)),2.1,i===p?gold:i>=witness?green:ink)
   }else{
     const pts=Array.from({length:161},(_,i)=>d.xmax*(uniform?(i/160)**2:i/160))
     curve=`<path d="M${pts.map(z=>X(z)+' '+Y(d.f(z))).join('L')}" stroke="${ink}" stroke-width="1.6" fill="none"/>`
@@ -138,19 +148,19 @@ function drawDefinition(kind,d,state,convention){
   }
   if(pair){
     under+=line(X(center),axis,X(center),Y0,blue,1,true)
-    controls+=grip('x',X(x),Y0,blue,label('x',X(x)+(x<d.xmax*.13?13:-16),Y0-21,blue))
+    curve+=dot(X(x),Y0,1.8,blue)
+    controls+=grip('x',X(x),axis,blue,label('x',X(x),axis+17,blue))
   }
-  under+=line(Xp,axis,Xp,Yp,gold,1,true)
   const hole=limit&&p===center
+  if(!hole){
+    under+=line(Xp,axis,Xp,Yp,gold,1,true)
+    if(!seq&&(pair||p!==center))curve+=dot(Xp,Yp,1.8,gold)
+  }
   const key=seq?'n':pair?'y':'x'
-  const onAxis=pair
-  const gripY=onAxis?axis:Yp
-  if(pair)curve+=dot(Xp,Yp,1.85,gold)
-  const leftward=!seq&&!onAxis&&(limit||p>=center)
-  const labelX=pair?Xp:Xp+(leftward?-18:18)
-  const labelY=seq?(Yp<Y0||Yp>axis-26?Yp-17:Yp+19):onAxis?axis+17:Yp-15
-  controls+=grip(key,Xp,gripY,gold,label(key,labelX,labelY,gold),hole)
-  return `<g clip-path="url(#plot)">${under}${curve}</g>${axes}${over}${controls}`
+  // Separate coincident labels continuously without shifting the actual points.
+  const shift=seq?0:16*Math.exp(-Math.pow((Xp-X(center))/11,2))
+  controls+=grip(key,Xp,axis,gold,label(key,Xp,axis+16+shift,gold),hole)
+  return `<g clip-path="url(#plot)">${under}${curve}</g>${axes}${over}${controls}${caps}`
 }
 function bindDefinition(svg, kind, create, draw, convention) {
   const definition = create(kind);
@@ -182,13 +192,13 @@ function bindDefinition(svg, kind, create, draw, convention) {
       const change=(active.y-local.y)*(definition.ymax-definition.ymin)/(307-42);
       set('eps',active.start+change*active.sign);
     } else {
-      set(active.key, definition.xmin + (local.x - 87) / (341 - 87) * (definition.xmax - definition.xmin));
+      set(active.key, active.start + (local.x - active.x) / (341 - 87) * (definition.xmax - definition.xmin));
     }
   }
   svg.addEventListener('pointerdown', event => {
     const handle = event.target.closest('[data-bind]');
     if (!handle || active || event.button !== 0) return;
-    active = { key: handle.dataset.bind, id: event.pointerId };
+    active = { key: handle.dataset.bind, id: event.pointerId, x:coords(event).x, start:state[handle.dataset.bind] };
     if(active.key==='eps'){
       const y=coords(event).y;
       const center=kind==='uniform'?definition.f(state.x):definition.target;
@@ -221,6 +231,7 @@ function bindDefinition(svg, kind, create, draw, convention) {
 
 function renderDefinition(kind,convention,glyphs,create,draw,bind){
   const d=create(kind)
+  const cursor=encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26"><path d="M2 2v17l5-5h8Z" fill="white" stroke="black"/><path d="M14 16v-4a4 4 0 0 1 8 0v4" stroke="white" stroke-width="2" fill="none"/><rect x="11" y="14" width="14" height="11" rx="2" fill="#e4b780" stroke="black"/><path stroke="black" stroke-width="2" d="M18 18v4"/></svg>')
   const script=`(${bind})(document.currentScript.ownerSVGElement,"${kind}",${create},${draw},"${convention}")`
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 362" aria-label="${d.title}" style="background:#101010;touch-action:none">
   <title>${d.title}</title>
@@ -231,7 +242,11 @@ function renderDefinition(kind,convention,glyphs,create,draw,bind){
     .interval-grip,svg[data-drag="eps"]{cursor:ns-resize}
     .cue{opacity:0;transition:opacity .12s}
     .interval-grip:focus-visible .cue,svg:not([data-drag]) .interval-grip:hover .cue,svg[data-drag="eps"] .cue{opacity:.52}
-    .point-grip:focus-visible [data-ring],svg:not([data-drag]) .point-grip:hover [data-ring]{stroke-width:1.35;stroke-opacity:1}
+    [data-locked],[data-interval]{cursor:url("data:image/svg+xml,${cursor}") 2 2,not-allowed}
+    @media (hover:hover){svg:not([data-drag]):hover [data-ring]{stroke-opacity:.55}}
+    svg:not([data-drag]) .point-grip:is(:focus-visible,:hover) [data-ring],
+    svg[data-drag="x"] [data-bind="x"] [data-ring],svg[data-drag="n"] [data-bind="n"] [data-ring],
+    svg[data-drag="y"] [data-bind="y"] [data-ring]{stroke-opacity:1}
   </style>
   <defs><clipPath id="plot"><rect x="83" y="38" width="262" height="273"/></clipPath>${glyphs}</defs>
   <g data-definition-content="">${draw(kind,d,d.initial,convention)}</g>
@@ -240,8 +255,8 @@ function renderDefinition(kind,convention,glyphs,create,draw,bind){
 
 const {renderMath}=require('../engine/src/mathjax.js')
 const symbols={
-  x:'\\forall x',y:'\\forall y',n:'\\forall n',epsilon:'\\forall\\varepsilon',
-  c:'c',delta:'\\exists\\delta',N:'\\exists N',K:'\\exists K',
+  x:'x',y:'y',n:'n',c:'c',N:'N',K:'K',zero:'0',four:'4',
+  cLo:'c-\\delta',cHi:'c+\\delta',xLo:'x-\\delta',xHi:'x+\\delta',
   lb:'[',rb:']',lp:'(',rp:')'
 }
 for(const [id,tex] of Object.entries({L:'L',fc:'f(c)',fx:'f(x)'})){
