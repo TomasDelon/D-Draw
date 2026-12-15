@@ -145,3 +145,16 @@ test('each input has a MathJax image and limit neighborhoods use cursive ell',()
     }
   }
 })
+
+test('limit and continuity endpoints sit under their brackets on the center label row',()=>{
+  for(const {svg} of definitions.slice(1,3)){
+    const drawing=svg.split('<script>')[0]
+    const positions=new Map([...drawing.matchAll(/href="#mj-(\w+)" color="[^"]+" transform="translate\(([^ ]+) ([^)]+)\)/g)].map(([,id,x,y])=>[id,[Number(x),Number(y)]]))
+    const axis=Number(drawing.match(/M82 ([^L]+)L355 /)[1])
+    const baseline=positions.get('c')[1]
+    assert.ok(baseline-axis<=19)
+    for(const [id,cap] of [['cLo','rb'],['cHi','lb']]){
+      assert.deepEqual(positions.get(id),[positions.get(cap)[0],baseline])
+    }
+  }
+})

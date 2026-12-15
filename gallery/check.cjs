@@ -40,14 +40,15 @@ async function test(){
   const verifyImage=async()=>{
     const x=Number(await limit.locator('[data-bind="x"]').getAttribute('aria-valuenow'))
     const image=limit.locator('use[href="#mj-fx"]')
+    const row=await limit.locator('use[href="#mj-x"],use[href="#mj-c"],use[href="#mj-cLo"],use[href="#mj-cHi"]').evaluateAll(els=>els.map(el=>el.transform.baseVal.getItem(0).matrix.f))
+    assert.equal(row.length,4)
+    assert.equal(new Set(row).size,1)
     if(x===1)return assert.equal(await image.count(),0)
     const height=await image.evaluate(el=>el.transform.baseVal.getItem(0).matrix.f)
     assert.ok(Math.abs(height-(307-(x*x+.36)*265/4.56))<.001)
-    const box=await image.boundingBox()
-    for(const id of ['L','Lminus','Lplus']){
-      const ref=await limit.locator('use[href="#mj-'+id+'"]').boundingBox()
-      assert.ok(box.x+box.width<=ref.x||box.y+box.height<=ref.y||ref.y+ref.height<=box.y)
-    }
+    const origin=await image.evaluate(el=>el.transform.baseVal.getItem(0).matrix.e)
+    const reference=await limit.locator('use[href="#mj-L"]').evaluate(el=>el.transform.baseVal.getItem(0).matrix.e)
+    assert.equal(origin,reference)
   }
   await verifyImage()
   const axisPoint=await ring.boundingBox()

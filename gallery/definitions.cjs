@@ -26,7 +26,7 @@ function createDefinition(kind) {
     },
     uniform: {
       title: 'Uniform continuity',
-      initial: { eps: .75, x: 1.25, y: 1.68 }, bounds: { eps: [.23, 1.15], x: [0, 4], y: [0, 4] },
+      initial: { eps: 1.08, x: 1.25, y: 2.05 }, bounds: { eps: [.23, 1.15], x: [0, 4], y: [0, 4] },
       xmin: 0, xmax: 4, ymin: -1.2, ymax: 3.35,
       f: x => Math.sqrt(x),
       witness: ({ eps }) => eps ** 2,
@@ -79,23 +79,13 @@ function drawDefinition(kind,d,state,convention){
   const end=(left,closed=false)=>closed?(left?'lb':'rb'):convention==='fr'?(left?'rb':'lb'):(left?'lp':'rp')
   const Xp=X(p),Yp=Y(d.f(p)),Y0=Y(L)
   let under='',over='',controls=''
-  // Keep the ordinate exact. Move only the label horizontally when rows approach.
-  const imageLabel=(id,height,color,rows=[])=>{
-    let offset=0
-    for(const [row,width] of rows){
-      const separation=Math.abs(row-height)
-      const u=Math.max(0,Math.min(1,(32-separation)/14))
-      offset=Math.max(offset,(width+6)*u*u*(3-2*u))
-    }
-    return label(id,a-17-offset,height,color)
-  }
-  const rows=[]
+  // Moving values may cross other labels. Keep their projections stable.
+  const baseline=axis+18
   let curve='',caps=''
   const axes=line(a,h,a,t-12,ink,1.2)+line(a-5,axis,b+14,axis,ink,1.2)+
     `<path d="M${a-4} ${t-4}l4 -8 4 8 M${b+6} ${axis-4}l8 4 -8 4" fill="none" stroke="${ink}" stroke-width="1.2"/>`
   if(lip){
-    rows.push([Y0,29])
-    over+=imageLabel('fx',Y0,blue)
+    over+=label('fx',a-17,Y0,blue)
     under+=line(a,Y0,X(x),Y0,blue,.9,true)
     const R=witness*Math.abs(p-center)
     for(const z of [0,d.xmax]){
@@ -119,7 +109,6 @@ function drawDefinition(kind,d,state,convention){
     over+=line(a,top,a,bottom,blue,weight)+label(end(true),a,bottom,blue,-90)+label(end(false),a,top,blue,-90)
     for(const [id,y,z] of [[ref+'plus',Y0-gap,top],[ref,Y0,Y0],[ref+'minus',Y0+gap,bottom]]){
       if(Math.abs(y-z)>1)over+=line(a-14,y,a-5,z,blue,.8)
-      rows.push([y,(ref==='L'?7:29)+(id===ref?0:26)])
       over+=label(id,a-17,y,id===ref?(uniform?blue:ink):blue)
     }
     controls+=resize(top,bottom)
@@ -127,25 +116,26 @@ function drawDefinition(kind,d,state,convention){
     over+=line(l,axis,r,axis,green,weight)
     controls+=lock(`M${l} ${axis}H${r}`)
     if(seq){
-      over+=dot(l,axis,1.85,green)+label('N',l,axis+37,green)
+      over+=dot(l,axis,1.85,green)+label('N',l,baseline,green)
       if(l!==Xp)under+=line(l,axis,l,top,green,1,true)
     }else{
       const leftClosed=lo>center-witness+1e-12,rightClosed=hi<center+witness-1e-12
-      const spread=Math.max(24,(r-l)/2)
-      const mid=Math.min(b+14-spread,Math.max(a-12+spread,(l+r)/2))
+      // Preserve clearance between structural labels only at narrow widths.
+      const centerX=X(center)
       for(const [pos,isLeft,closed] of [[l,true,leftClosed],[r,false,rightClosed]]){
         over+=label(end(isLeft,closed),pos,axis,green)
         under+=line(pos,axis,pos,top,green,.85,true)
         const id=closed?(isLeft?'zero':'four'):(uniform?'x':'c')+(isLeft?'Lo':'Hi')
-        const tx=mid+(isLeft?-spread:spread)
-        if(Math.abs(tx-pos)>1)over+=line(pos,axis+6,tx,axis+27,green,.65,true)
-        over+=label(id,tx,axis+37,green)
+        const clearanceToCenter=closed?13:26
+        const tx=isLeft?Math.min(pos,centerX-clearanceToCenter)
+          :Math.min(b+11,Math.max(pos,centerX+clearanceToCenter))
+        over+=label(id,tx,baseline,green)
         // At small tolerances a broad point target can cover a locked cap.
         const clearance=Math.min(Math.abs(pos-Xp),pair?Math.abs(pos-X(x)):Infinity)
         if(clearance>3)caps+=`<rect data-locked="" x="${pos-3}" y="${axis-7}" width="6" height="14" fill="transparent"/>`
       }
       if(!uniform){
-        over+=label('c',X(center),axis+19)
+        over+=label('c',X(center),baseline)
         over+=dot(X(center),axis,1.9,green,limit)
       }
     }
@@ -164,19 +154,17 @@ function drawDefinition(kind,d,state,convention){
   if(pair){
     under+=line(X(center),axis,X(center),Y0,blue,1,true)
     curve+=dot(X(x),Y0,1.8,blue)
-    controls+=grip('x',X(x),axis,blue,label('x',X(x),axis+17,blue))
+    controls+=grip('x',X(x),axis,blue,label('x',X(x),baseline,blue))
   }
   const hole=limit&&p===center
   if(!hole){
     under+=line(Xp,axis,Xp,Yp,gold,1,true)+line(a,Yp,Xp,Yp,gold,.9,true)
-    over+=imageLabel(seq?'un':pair?'fy':'fx',Yp,gold,rows)
+    over+=label(seq?'un':pair?'fy':'fx',a-17,Yp,gold)
     over+=line(a-3,Yp,a+3,Yp,gold,1.35)
     if(!seq&&(pair||p!==center))curve+=dot(Xp,Yp,1.8,gold)
   }
   const key=seq?'n':pair?'y':'x'
-  // Separate coincident labels continuously without shifting the actual points.
-  const shift=seq?0:16*Math.exp(-Math.pow((Xp-X(center))/11,2))
-  controls+=grip(key,Xp,axis,gold,label(key,Xp,axis+16+shift,gold),hole)
+  controls+=grip(key,Xp,axis,gold,label(key,Xp,baseline,gold),hole)
   return `<g clip-path="url(#plot)">${under}${curve}</g>${axes}${over}${controls}${caps}`
 }
 function bindDefinition(svg, kind, create, draw, convention) {
