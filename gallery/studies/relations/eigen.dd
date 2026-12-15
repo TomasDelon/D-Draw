@@ -1,0 +1,20 @@
+u=drag(.46,-.25,.85)
+G=grid(2)
+H=warp(G,x-.5*y,.5*x+y)
+W=warp(G,(1+u)*(x-.5*y),(1-u)*(x*.5+y))
+O=dot(0,0)
+A=dot(2.5,0)
+B=dot(0,2.5)
+P=dot(2.5*(1+u),0)
+Q=dot(0,2.5*(1-u))
+L=dot(-4.65,0)
+M=dot(0,-3.3)
+swatch(old,ink,.45,0,dash)
+swatch(net,blue,1.65,0,solid)
+swatch(first,teal,3,0,solid)
+swatch(second,gold,3,0,solid)
+show(H.old,W.net,segment(L,O).auxiliary,segment(M,O).auxiliary,
+ vector(O,P).first,vector(O,Q).second,O.ink,A.ink,B.ink,P.first,Q.second,
+ tag(A,v_1,.27,-.55).ink,tag(B,v_2,-.39,.24).ink,
+ tag(P,Av_1,.1,.79).first,tag(Q,Av_2,.23,.49).second)
+handle(P)

@@ -1,7 +1,7 @@
 // Planar drafting primitives. Endpoints live in model coordinates, including
 // the head lengths, so a change of view cannot move a force off its anchor.
 module.exports=function marks(op,a,{get,number}){
- const arity={directed:3,coil:4,support:3,block:3,shiftBy:3,span:2,push:3,tag:4,arcFrom:4,polarAt:3}
+ const arity={interval:3,directed:3,coil:4,support:3,block:3,shiftBy:3,span:2,push:3,tag:4,arcFrom:4,polarAt:3}
  if(!Object.hasOwn(arity,op))return
  if(a.length!==arity[op]&&!(op==='tag'&&a.length===5)&&!(op==='block'&&a.length===4))throw TypeError(op+' expects '+arity[op]+' arguments')
  function point(name){
@@ -19,7 +19,7 @@ module.exports=function marks(op,a,{get,number}){
   return shape([Array.from({length:65},(_,i)=>polar(r,start+sweep*i/64))])
  }
  if(op==='tag'){
-  if(!/^(?:[A-Za-z]?vec_[A-Za-z]|[A-Za-z][A-Za-z0-9]{0,9})(?:_[A-Za-z0-9]{1,3})?$/.test(a[1]))throw TypeError('Use a short symbol')
+  if(!/^[A-Za-z]\([A-Za-z]\)$/.test(a[1])&&!/^(?:[A-Za-z]?vec_[A-Za-z]|[A-Za-z][A-Za-z0-9]{0,9})(?:_[A-Za-z0-9]{1,3})?$/.test(a[1]))throw TypeError('Use a short symbol')
   if(a.length===5&&Math.abs(number(a[4]))<1e-9)return {...shape([]),pinned:a[1]}
   const anchor=at(number(a[2]),number(a[3]))
   return {...shape([]),caption:{point:anchor,text:a[1]},pinned:a[1]}
@@ -36,13 +36,23 @@ module.exports=function marks(op,a,{get,number}){
  }
  const B=op==='push'?at(number(a[1]),number(a[2])):point(a[1])
  const dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy)
+ const local=(u,v)=>at((dx*u-dy*v)/d,(dy*u+dx*v)/d)
+ if(op==='interval'){
+  const h=number(a[2])
+  if(!(h>0))throw RangeError('Choose a positive bracket height')
+  if(d<1e-10)return shape([])
+  const lip=Math.min(h*.75,d/4)
+  return shape([[A,B],...[0,d].map(u=>{
+   const v=u===0?-lip:d+lip
+   return [local(v,h),local(u,h),local(u,-h),local(v,-h)]
+  })])
+ }
  const fraction=op==='directed'?number(a[2]):1
  if(!(fraction>0&&fraction<=1))throw RangeError('Choose an arrow fraction in (0,1]')
  if(d<1e-10){
   if(op==='push'||op==='span'||op==='directed')return shape([])
   throw RangeError('Separate the endpoints of '+op)
  }
- const local=(u,v)=>at((dx*u-dy*v)/d,(dy*u+dx*v)/d)
  if(op==='coil'){
   const turns=number(a[2]),r=number(a[3])
   if(!Number.isInteger(turns)||turns<1||turns>32||!(r>0))throw RangeError('Use 1–32 turns and positive radius')

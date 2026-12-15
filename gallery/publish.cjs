@@ -3,6 +3,7 @@ const fs=require('node:fs')
 const {glyphs,mount}=require('./math-labels.cjs')
 const {compile,collection,read}=require('./language.cjs')
 const batches={
+ relations:Object.entries({eigen:'Transformación lineal y vectores propios',uniform:'Continuidad uniforme',volume:'Integral doble sobre un disco',product:'Convolución de gaussianas'}).map(([id,title])=>({id,title})),
  optics:require('./sources.json').filter(row=>row.group==='Ondas y óptica').map(row=>({...row,folder:'review'})),
  mechanics:require('./sources.json').filter(row=>row.folder==='mechanics'),
  constructions:Object.entries({curvature:'Círculo osculador',mirror:'Imagen virtual',robot:'Cinemática inversa',convolution:'Convolución de pulsos'}).map(([id,title])=>({id,title}))

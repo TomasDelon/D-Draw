@@ -21,12 +21,51 @@ function compile(plan,expr){
   return state
  }
 }
+// Keep fixed plots out of the inverse search and reuse the drafting primitives.
+function withMarks(compile,marks){
+ return (plan,expr)=>{
+  const vars=plan.drivers.map(d=>d.name)
+  const run=compile(plan,expr)
+  const draw=plan.marks.map(([name,op,args])=>{
+   const offset=op==='interval'||op==='tag'?2:1
+   const numbers=new Map(args.slice(offset).map(s=>[s,expr(s,vars)]))
+   return (state,values)=>{
+    const shape=marks(op,args,{get:id=>({points:state[id].dots}),number:s=>numbers.get(s)(...values)})
+    state[name]={dots:[],lines:shape.lines,faces:shape.faces||[],caption:shape.caption}
+   }
+  })
+  return values=>{
+   const state=run(values)
+   Object.assign(state,plan.fixed)
+   for(const render of draw)render(state,values)
+   return state
+  }
+ }
+}
+function evaluator(model){
+ return model.marks?withMarks(compile,require('./model-marks.cjs')):compile
+}
 function plan(rows,drivers,handles,selected){
  const {args,expr}=require('./lab-api.cjs')()
- const ops=[],points=new Set()
+ const ops=[],points=new Set(),marks=[],fixed={}
  for(const row of rows){
+  const extra=/^([A-Z]\w*)\s*=\s*(plot|tag|block|push|interval)\((.*)\)$/.exec(row)
+  if(extra){
+   const [,name,op,body]=extra,a=args(body)
+   if(op==='plot'){
+    const ids=body.match(/[a-zA-Z_]\w*/g)||[]
+    if(drivers.some(d=>ids.includes(d.name)))throw TypeError('Use a fixed plot with two controls')
+    const plot=require('./model.cjs').parse('model();'+row+';show('+name+')').spec.layers[0]
+    fixed[name]={lines:plot.lines,dots:[],faces:[]}
+   }else{
+    if(!points.has(a[0])||op==='interval'&&!points.has(a[1]))throw TypeError('Reference earlier planar points')
+    if(op==='tag'&&a.length!==4)throw TypeError('Use an always visible tag with two controls')
+    marks.push([name,op,a])
+   }
+   continue
+  }
   const m=/^([A-Z]\w*)\s*=\s*(dot|polarPoint|segment|vector)\((.*)\)$/.exec(row)
-  if(!m)throw TypeError('Two controls support dot, polarPoint, segment and vector')
+  if(!m)throw TypeError('Two controls support dot, polarPoint, segment, vector, fixed plot, tag, block, push and interval')
   const [,name,op,body]=m,a=args(body)
   if(a.length!==(op==='polarPoint'?3:2))throw TypeError('Use planar arguments for '+op)
   if(op!=='dot'&&!a.slice(0,op==='polarPoint'?1:2).every(p=>points.has(p)))throw TypeError('Reference earlier planar points')
@@ -36,7 +75,8 @@ function plan(rows,drivers,handles,selected){
  const names=drivers.map(d=>handles[d.name])
  if(new Set(names).size!==2||names.some(n=>!selected.includes(n)||!points.has(n)))throw TypeError('Choose a distinct visible point for each control')
  const model={ops,drivers,names}
- const run=compile(model,expr)
+ if(marks.length||Object.keys(fixed).length)Object.assign(model,{marks,fixed})
+ const run=evaluator(model)(model,expr)
  for(const [i,d] of drivers.entries()){
   const at=v=>run(drivers.map((e,j)=>i===j?v:e.start))[names[i]].dots[0]
   const p=at(d.start)
@@ -45,13 +85,13 @@ function plan(rows,drivers,handles,selected){
  return model
 }
 function fit(data,model){
- const run=compile(model,require('./lab-api.cjs')().expr)
+ const run=evaluator(model)(model,require('./lab-api.cjs')().expr)
  const bounds=[Infinity,Infinity,-Infinity,-Infinity]
  for(let i=0;i<=24;i++)for(let j=0;j<=24;j++){
   const state=run(model.drivers.map((d,k)=>d.lo+(d.hi-d.lo)*(k?j:i)/24))
   for(const name of data.views[0].names){
    const layer=state[name]
-   for(const [x,y] of [...layer.dots,...layer.lines.flat()]){
+   for(const [x,y] of [...layer.dots,...layer.lines.flat(),...layer.faces.flat()]){
     bounds[0]=Math.min(bounds[0],x);bounds[1]=Math.min(bounds[1],y)
     bounds[2]=Math.max(bounds[2],x);bounds[3]=Math.max(bounds[3],y)
    }
@@ -141,7 +181,10 @@ function focusCue(){
 }
 function script(model,data,project,markup,active){
  const json=v=>JSON.stringify(v).replaceAll('<','\\u003c')
+ const runner=model.marks?'('+withMarks+')('+compile+','+require('./model-marks.cjs')+')':compile
+ const paint=data.pinned?'('+require('./model-mark-project.cjs')+')('+project+')':project
+ const runtime=data.pinned?String(live).replace("'cx','cy','d'","'cx','cy','d','x','y'"):live
  const cue=active?'svg[data-drag] [data-active-control]{fill-opacity:.18}':''
- return '<style>'+cue+'svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+live+')('+[json(model),compile,'('+require('./lab-api.cjs')+')().expr',json(data),project,targets,markup].join(',')+');'+(active?'('+focusCue+')();':'')+']]></script>'
+ return '<style>'+cue+'svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;('+runtime+')('+[json(model),runner,'('+require('./lab-api.cjs')+')().expr',json(data),paint,targets,markup].join(',')+');'+(active?'('+focusCue+')();':'')+']]></script>'
 }
 module.exports={plan,fit,targets,script}

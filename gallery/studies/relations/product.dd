@@ -1,0 +1,24 @@
+u=drag(.95,-2.4,2.4)
+F=plot(1.05+exp(-x^2),-3.5,3.5)
+G=plot(1.05+exp(-2*(u-x)^2),-3.5,3.5)
+A=plot(1.05,-3.5,3.5)
+B=plot(-1,-3.5,3.5)
+M=plot(exp(-x^2-2*(u-x)^2),-3.5,3.5)
+S=area(M,-3.5,3.5)
+K=warp(S,x,y+1.05)
+H=plot(sqrt(pi/3)*exp(-2*x^2/3)-1,-3.5,3.5)
+P=dot(u,2.05)
+Q=at(H,u)
+X=dot(u,-1)
+T=dot(0,2.05)
+L=dot(2*u/3,1.05)
+R=dot(3.45,1.05)
+swatch(fixed,blue,2.4,0,solid)
+swatch(shift,gold,2.4,0,solid)
+swatch(product,teal,2.2,.36,solid)
+show(A.auxiliary,B.auxiliary,K.product,F.fixed,G.shift,H.product,
+ segment(P,X).auxiliary,P.focus,Q.product,
+ tag(T,f,-.19,.18).fixed,tag(P,g,.18,.18).shift,
+ tag(Q,h,.18,.19).product,tag(X,x,0,-.2).focus,
+ tag(R,t,.12,-.18).ink,tag(L,fg,0,-.19).product)
+handle(P)
