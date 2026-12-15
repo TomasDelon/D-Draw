@@ -7,6 +7,16 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 out = Path('output/dd')
 files = {'Studio.html': Path('sdk/output/studio/index.html'),
          'visual-roles.json': Path('sdk/examples/verification/visual-roles.json')}
+files['Topology.html'] = out / 'Topology.html'
+for study in ['torus','mobius','cycles','charts','curvature','sphere','triangle','disk','intervals','basis']:
+    for suffix in ['.dd','.svg']:
+        name = 'topology/' + study + suffix
+        files[name] = out / name
+files['Light.html'] = out / 'Light.html'
+for study in ['dipole','refraction','internal','virtual','real','interference','simultaneity','wave','spin','spectrum','nodes','crystal','transit']:
+    for suffix in ['.dd','.svg']:
+        name = 'light/' + study + suffix
+        files[name] = out / name
 files['Mechanics.html'] = out / 'Mechanics.html'
 for study in ['components','couple','rolling','collision','springs','binary','volume','trajectories','linked']:
     for suffix in ['.dd','.svg']:

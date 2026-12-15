@@ -5,6 +5,36 @@ module.exports=function analysis(op,a,{number,get}){
  const val=s=>{const x=number(s);if(!Number.isFinite(x))throw RangeError('Expected finite number');return x}
  const integer=(s,min,max)=>{const n=val(s);if(!Number.isInteger(n)||n<min||n>max)throw RangeError('Expected integer from '+min+' to '+max);return n}
  const interval=(l,h)=>{l=val(l);h=val(h);if(!(h>l))throw RangeError('Expected increasing interval');return [l,h]}
+ if(op==='intervals'){
+  if(a.length<5||a.length>19||a.length%2!==1)throw TypeError('Expected endpoints, depth and 1 to 8 retained subintervals')
+  const [lo,hi]=interval(a[0],a[1]),depth=integer(a[2],0,16),parts=[]
+  for(let i=3;i<a.length;i+=2){
+   const [u,v]=interval(a[i],a[i+1])
+   if(u<(parts.at(-1)?.[1]??0)||v>1)throw RangeError('Use ordered disjoint interiors in [0,1]')
+   parts.push([u,v])
+  }
+  let row=[[lo,hi]]
+  const lines=[]
+  for(let k=0;k<=depth;k++){
+   const y=-k*(hi-lo)/10
+   if(!Number.isFinite(y))throw RangeError('Rescale interval')
+   for(const [x,z] of row)lines.push([[x,y,0],[z,y,0]])
+   if(k===depth)break
+   if(lines.length+row.length*parts.length>4096)throw RangeError('Refinement exceeds 4096 total intervals')
+   row=row.flatMap(([x,z])=>parts.map(([u,v])=>{
+    const left=x+u*(z-x),right=v===1?z:x+v*(z-x)
+    if(!(right>left))throw RangeError('Subinterval lost to rounding. Reduce depth')
+    return [left,right]
+   }))
+  }
+  return {flat:true,lines,depth,measure:row.reduce((s,[x,z])=>s+(z-x),0)}
+ }
+ if(op==='intervalMeasure'){
+  count(1)
+  const {depth,measure}=get(a[0])
+  if(!Number.isInteger(depth)||!Number.isFinite(measure))throw TypeError('Expected an interval refinement')
+  return {flat:true,dots:true,points:[[depth,measure,0]]}
+ }
  if(op==='errorTrace'){
   count(3)
   const solution=get(a[0]),axis=['x','y','z'].indexOf(a[1]),reference=expr(a[2],['t'])

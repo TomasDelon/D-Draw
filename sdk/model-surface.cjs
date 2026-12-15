@@ -46,9 +46,24 @@ module.exports=function(op,a,{number,get,resolution,mesh}){
   const [u0,u1,v0,v1]=P.parameterBounds
   return {points:[P.point(bounded(u,u0,u1),bounded(v,v0,v1))],dots:true}
  }
+ if(op==='levels'){
+  if(a.length<2||a.length>17)throw TypeError('Use 1 to 16 horizontal levels')
+  const levels=a.slice(1).map(number),lines=[]
+  const faces=mesh(get(a[0]))
+  if(levels.length*faces.length>100000)throw RangeError('Reduce level count or surface resolution')
+  for(const z of levels){
+   const cut=section(faces,0,0,1,z)
+   for(const segment of cut.lines)lines.push(segment.map(([x,y])=>[x,y,0]))
+  }
+  return {flat:true,lines,levels}
+ }
  if(op==='sectionMesh'){
   count(5);const faces=mesh(get(a[0])),[x,y,z,d]=a.slice(1).map(number),scale=Math.hypot(x,y,z)
   if(!scale)throw RangeError('Section plane needs a nonzero normal')
+  return section(faces,x,y,z,d)
+ }
+ function section(faces,x,y,z,d){
+  const scale=Math.hypot(x,y,z)
   const dist=p=>(x*p[0]+y*p[1]+z*p[2]-d)/scale,lines=[],seen=new Set(),eps=1e-9
   const key=p=>p.map(x=>Math.round(x/eps)).join(',')
   for(const face of faces){

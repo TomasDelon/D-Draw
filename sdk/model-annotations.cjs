@@ -1,4 +1,16 @@
 module.exports=function(op,a,{get,resolution}){
+ if(op==='directionMarks'){
+  if(a.length!==1)throw TypeError('Expected one piecewise linear path')
+  const path=get(a[0]),lines=[]
+  if(!path.lines)throw TypeError('Expected a path')
+  for(const vertices of path.lines)for(let i=1;i<vertices.length;i++){
+   if(lines.length>=256)throw RangeError('Choose a path with at most 256 segments')
+   const p=vertices[i-1],q=vertices[i]
+   const at=f=>p.map((x,j)=>x*(1-f)+q[j]*f)
+   lines.push([at(.32),at(.68)])
+  }
+  return {flat:path.flat,arrow:true,lines}
+ }
  if(op==='resultant'){
   const origin=get(a[0])
   if(a.length<2||origin.points?.length!==1)throw TypeError('Use resultant(origin,vector,...)')

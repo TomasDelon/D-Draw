@@ -15,12 +15,30 @@ module.exports=function(op,a,{number,get,resolution,bounds}){
   }
   return {flat:true,lines:[points],points}
  }
- if(op==='lattice'){
-  count(5);const [x,y,u,v,k]=n()
+ if(op==='lattice'||op==='reciprocal'){
+  count(op==='lattice'?5:1)
+  let [x,y,u,v,k]=op==='lattice'?n():[]
+  if(op==='reciprocal'){
+   const L=get(a[0])
+   if(!L.basis||!L.extent)throw TypeError('Expected a planar lattice')
+   const [[a1,a2],[b1,b2]]=L.basis,f=2*Math.PI/(a1*b2-a2*b1)
+   x=f*b2;y=-f*b1;u=-f*a2;v=f*a1;k=L.extent
+  }
   if(!Number.isInteger(k)||k<1||k>32||Math.abs(x*v-y*u)<1e-12)throw RangeError('Use independent lattice vectors and extent 1–32')
   const p=(i,j)=>[i*x+j*u,i*y+j*v,0],lines=[]
   for(let i=-k;i<=k;i++)lines.push([p(i,-k),p(i,k)],[p(-k,i),p(k,i)])
-  return {flat:true,lines}
+  return {flat:true,lines,basis:[[x,y],[u,v]],extent:k,reciprocal:op==='reciprocal'}
+ }
+ if(op==='band'){
+  count(4)
+  const G=get(a[0]),[index,hopping,center]=a.slice(1).map(number)
+  if(!G.reciprocal||![1,2].includes(index))throw TypeError('Use band(reciprocal lattice,1 or 2,hopping,center)')
+  const length=Math.hypot(...G.basis[index-1])
+  const curve=Array.from({length:257},(_,i)=>{
+   const u=(i-128)/256
+   return [length*u,center-2*hopping*Math.cos(2*Math.PI*u),0]
+  })
+  return {flat:true,lines:[curve]}
  }
  if(op==='torusKnot'){
   count(4);const [p,q,R,r]=n()

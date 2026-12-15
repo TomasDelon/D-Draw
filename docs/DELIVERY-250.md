@@ -1,5 +1,11 @@
 # Connected scientific drawings
 
+Open Topology.html for ten editable constructions. The last two animate the surviving length of a finite interval construction and the norm error of a Fourier approximation. The topology folder has each source and standalone SVG.
+
+Open Light.html for 13 offline drawings of fields, ray optics, relativity, quantum states, reciprocal lattices and orbital transits. Drag the phase curve, Bloch sphere or signed orbital to rotate. The light folder contains editable source and SVG files.
+
+For portable model views the compiler rounds serialized coordinate arrays according to projection scale. This reduced the tested sphere from 125488 to 95438 bytes. The topology check compares Studio and package output and recovers five pre-change interactive revisions. Other engines may differ in the last digits of transcendental calculations. Discrete readings refit when their step changes. Continuous camera motion retains label smoothing.
+
 Open Mechanics.html for nine self-contained examples. Drag the point on the first curve to update its linked height reading. Rotate the force couple by dragging the background. The mechanics folder includes the editable sources and individual portable SVGs.
 
 Open Roles.html for seven visual conventions and two views of a sphere. Studio.html is the offline editor. Open Connected.html for the four interactive acceptance studies. Drag the apex in the first drawing and the voltage marker in the second. Step the automaton with the arrow keys. Select an atom or a bond in the fourth. Science.html collects the executable reference examples. Both files embed their SVGs and can be copied individually. Open them as documents in a browser that permits scripts in SVG frames. The source for each study is in connected.json or the numbered science directory.
@@ -35,6 +41,15 @@ The checkboxes in ILLUSTRATION-ROADMAP.md refer to the specific acceptance examp
 | 165–167 | sdk/test-mechanics.cjs checks the rolling contact, signed speed and rim radius, then symmetric and antisymmetric spring modes, uncoupled damping limits and mechanical energy. An unequal-mass oblique elastic impact preserves both momentum components and kinetic energy. The disc selector exposes only the moving body. The coupled model assumes equal masses and equal grounded springs and damping. |
 | 168 | The same suite samples 513 barycentric positions with G=1. It checks period and ellipse membership, and sums signed triangles independently over each quarter period. The largest measured absolute area error was below 0.00023. This is a bound for this sample grid and eccentricity 0.6. High eccentricity requires finer sampling near periapsis. |
 | 169, 170 | The ports operation balances signed rates on a rectangular control volume, including reversal and zero flow. For velocity (1,t) the measured streamline, pathline and streakline satisfy y=2x, y=x^2/2 and y=2x−x^2/2. All three follow the same parabola for velocity (1,x). The bounded integrator reports detected singularities, with no guarantee between probes. |
+| 171, 172 | sdk/test-fields-light.cjs checks the potential and unscaled field of a softened dipole at 121 points against independent finite differences and symmetry. It checks normalized dot products below 0.13 on 96 interpolated contour segments at mesh resolution 24. checks/fields-light.cjs verifies both signs are visible, then drags named charges and checks the updated field. Arrow length is normalized for display. |
+| 175–177 | The field and light suite checks Snell’s law, critical incidence, total reflection and reverse passage, then real, virtual and infinite images, the carrier fringe period and diffraction minima. The browser check distinguishes dashed virtual extensions. The models assume planar parallel layers, a thin paraxial lens and small-angle Fraunhofer diffraction. |
+| 182–184 | A Lorentz boost preserves two intervals and gives the predicted time difference. Browser ink checks find exactly two copies each of A and B. Tests compare a complex phase winding against constant normalized density, check opposite unit Bloch vectors for orthogonal states and apply each Pauli operator twice. Wave normalization uses finite-interval trapezoidal quadrature. |
+| 185–187 | Tests check transition signs and frequencies against three measured SVG line positions. Isovalue samples of x exp(−x²−y²−z²) preserve signs and the nodal plane within the tested box, with residual below 0.04. A skew lattice satisfies the reciprocal dot products and the illustrated one-dimensional band has the predicted midpoint and endpoint energies. |
+| 189, 190 | The sky projection check recovers the orbital coordinates at three inclination and node pairs. Uniform-disk overlap distinguishes foreground, background, partial, central and tangent cases, including samples on either side of ingress and egress. Offline Chromium checks the planet position, projected width and flux marker at 97 synchronized poses. No limb darkening or stellar variability is modeled. |
+| 151, 154, 155 | checks/topology-connected.cjs checks the paired directed edges of torus and Möbius fundamental domains, a cycle over F₂ before and after filling a hole, and the same tangent frame across overlapping charts at 25 states. |
+| 153 | sdk/test-spatial-parity.cjs compares projected tangent directions with the last painted tube face at trefoil crossings and both crossings of a Hopf link. The link reverses depth when viewed from below at both 0° and 37° azimuth. Coverage is limited to the tested projections. |
+| 156–158 | checks/topology-connected.cjs measures absolute quarter-circle path error falling from 0.0401 to 0.000631 between resolutions 4 and 32. It compares paraboloid curvature to its analytical value, checks π/2 holonomy and preserved length around an octant, and verifies boundary orthogonality in the disk model. |
+| 159, 160 | The same check compares the sampled Fourier error against √(π(4−k)) and reads all six visible animation steps. sdk/test-intervals.cjs checks length and separation at each finite step. Chromium reads all ten forward and reverse measure frames. Refinement stops at the requested depth, with a 4096 interval limit. |
 | 008 | [Compiler exceptions](COMPILER-EXCEPTIONS.md) inventories both named proofs, the specialized locus and 69 historical keys. checks/compiler-exceptions.cjs verifies the catalog and replacement source index. |
 | 001, 004, 011–013, 052, 203, 211 | sdk/test-connected.cjs checks separated component paths in both orientations, signed 9 mA, truss positions, reaction sums, singular recovery, ground and multiple sources. checks/connected.cjs exercises the moving joint and divider in Chromium. |
 | 002, 003, 006, 191–193 | sdk/test-graph-layouts.cjs checks circle clearance at 16 and 64 nodes. sdk/test-molecule.cjs and sdk/test-domain-extensions.cjs check symbols, placeholders, explicit charge, isotope tags, valence warnings, trees, a distant branch and the extreme spacing diagnostic. Science studies 29–35 expose the edited cases. Chemistry diagnostics are conservative. |
@@ -106,6 +121,11 @@ export DDRAW_SDK="$PWD/output/dd/release/package"
  mkdir -p output/dd/prior-labels
  git archive 0205634 sdk | tar xf - -C output/dd/prior-labels
  node checks/previous-labels.cjs output/dd/prior-labels/sdk
+ mkdir -p output/dd/prior-world
+ git archive a5ec654 sdk | tar xf - -C output/dd/prior-world
+ node checks/topology-connected.cjs output/dd/prior-world/sdk
+ node sdk/test-spatial-parity.cjs
+ node checks/fields-light.cjs
  node checks/mechanics-browser.cjs
  node checks/label-motion.cjs
  mkdir -p output/dd/prior-notation
@@ -150,7 +170,7 @@ python3 checks/connected-kit.py
 
 The accumulation in partials now evaluates each term once per sample. For x^n with n from 0 to 64 and 513 sample positions in [0,.95], this cuts expression evaluations from 1,100,385 to 33,345. All coordinates matched the previous implementation. Five warm local trials gave median kernel times of 85.9 ms before and 6.4 ms after. This measurement excludes SVG serialization and browser painting.
 
-checks/connected-legacy.cjs rebuilds 24 earlier network revisions and five additional pinned artifacts for wire crossings and self loops. The guide checks loaded 97 frames, including 40 with animated exports, tested static text boxes at 365 and 800 pixels, and reproduced 234 changed artifacts. checks/connected-motion.cjs compared 32 phases in Chromium. Text boxes cannot detect every line collision, occlusion, aesthetic issue or transient artifact. The test scripts use DDRAW_SDK where supported. Unit tests run against the checkout. The archive includes checksums, the output logs and the compiled package.
+checks/connected-legacy.cjs rebuilds 24 earlier network revisions and five additional pinned artifacts for wire crossings and self loops. The guide checks loaded 110 frames, including 42 with animated exports, tested static text boxes at 365 and 800 pixels, and reproduced 262 changed artifacts. checks/connected-motion.cjs compared 32 phases in Chromium. Text boxes cannot detect every line collision, occlusion, aesthetic issue or transient artifact. The test scripts use DDRAW_SDK where supported. Unit tests run against the checkout. The archive includes checksums, the output logs and the compiled package.
 
 ## Remaining scope
 

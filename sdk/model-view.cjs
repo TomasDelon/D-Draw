@@ -127,7 +127,15 @@ module.exports=function renderer({layers,objects,short},design,previous){
   if(live){
    const orbit=require('./field3.cjs').orbit
    const runtime=split?'((visibility,depth)=>((data,camera)=>('+project+')(data,camera,visibility,depth)))('+visibility+','+depth+')':project
-   const args=[runtime,JSON.stringify({...data,layers:visible.map(({frames,...layer})=>layer)}).replaceAll('<','\\u003c'),JSON.stringify(camera)]
+   // Remove platform-dependent trig noise from live vertices only. Keep
+   // control domains and numeric observations at their original precision.
+   const digits=Math.min(100,Math.max(0,Math.ceil(Math.log10(scale))+6))
+   const encode=design.priorPlacement?undefined:function(key,value){
+    if(typeof value!=='number')return value
+    if(Array.isArray(this))return +value.toFixed(digits)
+    return key==='scale'?+value.toPrecision(13):value
+   }
+   const args=[runtime,JSON.stringify({...data,layers:visible.map(({frames,...layer})=>layer)},encode).replaceAll('<','\\u003c'),JSON.stringify(camera)]
    const pick=layers.some(l=>l.graph),local=layers.some(l=>l.relation)
    if(pick)args.unshift(orbit)
    if(pick)args.push(require('./lab-api.cjs'),require('./model-dependent.cjs'))

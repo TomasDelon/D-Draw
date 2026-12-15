@@ -1,6 +1,6 @@
 # D Draw illustration roadmap
 
-This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 167 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 83 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
+This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md) of c200d1c. It is separate from the historical 150 tasks. 189 acceptance checks are recorded in [the delivery report](DELIVERY-250.md). The other 61 entries remain open. Some involve extending or proving a capability that already works in narrower cases.
 
 **Goal.** An author specifies meaningful objects and relationships, the reader sees the science, and another AI can revise a single fact without redrawing the rest. An unfamiliar illustration should usually require a new source file. Add compiler behavior when a reusable mathematical operation, constraint, representation or interaction is genuinely missing.
 
@@ -246,16 +246,16 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 ## 151 · Topology, manifolds and advanced mathematics (P2)
 
-- [ ] **DD-151** Represent identifications and quotient spaces. Edge arrows match the gluing map of a torus or Möbius band.
+- [x] **DD-151** Represent identifications and quotient spaces. Edge arrows match the gluing map of a torus or Möbius band.
 - [x] **DD-152** Support triangulated complexes. Compute Euler characteristic with shared edge identities.
-- [ ] **DD-153** Draw knots and links. Preserve overcrossings under changes of projection.
-- [ ] **DD-154** Show homology representatives. Check cycle boundaries and distinguish a filled hole.
-- [ ] **DD-155** Link surface charts and tangent spaces. Verify chart transitions on an overlap.
-- [ ] **DD-156** Represent curvature and geodesics. Compare a great circle with a mesh approximation and report error.
-- [ ] **DD-157** Show parallel transport. Verify holonomy around a spherical triangle.
-- [ ] **DD-158** Represent non-Euclidean models. Preserve geodesic orthogonality at a disk boundary.
-- [ ] **DD-159** Illustrate functional analysis. Link basis truncation and norm error in a function space.
-- [ ] **DD-160** Visualize measure and fractal constructions. Show refinement depth and finite approximations explicitly.
+- [x] **DD-153** Draw knots and links. Preserve overcrossings under changes of projection.
+- [x] **DD-154** Show homology representatives. Check cycle boundaries and distinguish a filled hole.
+- [x] **DD-155** Link surface charts and tangent spaces. Verify chart transitions on an overlap.
+- [x] **DD-156** Represent curvature and geodesics. Compare a great circle with a mesh approximation and report error.
+- [x] **DD-157** Show parallel transport. Verify holonomy around a spherical triangle.
+- [x] **DD-158** Represent non-Euclidean models. Preserve geodesic orthogonality at a disk boundary.
+- [x] **DD-159** Illustrate functional analysis. Link basis truncation and norm error in a function space.
+- [x] **DD-160** Visualize measure and fractal constructions. Show refinement depth and finite approximations explicitly.
 
 ## 161 · Classical mechanics and fluids (P1)
 
@@ -272,13 +272,13 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 
 ## 171 · Electromagnetism, optics, waves and thermodynamics (P1)
 
-- [ ] **DD-171** Compose charge and field sources. Equal opposite sources give the expected symmetry.
-- [ ] **DD-172** Show potential and equipotentials. Sample field orthogonality where the gradient is nonzero.
+- [x] **DD-171** Compose charge and field sources. Equal opposite sources give the expected symmetry.
+- [x] **DD-172** Show potential and equipotentials. Sample field orthogonality where the gradient is nonzero.
 - [x] **DD-173** Represent magnetic fields. Reverse current and verify the direction of circulation.
 - [x] **DD-174** Link flux and induction. Confirm polarity change when the flux derivative reverses.
-- [ ] **DD-175** Support multi-interface ray optics. Check refraction, critical incidence and total reflection.
-- [ ] **DD-176** Draw lenses and image construction. Preserve virtual rays and handle an image at infinity.
-- [ ] **DD-177** Illustrate interference and diffraction. Fringe spacing follows wavelength and aperture.
+- [x] **DD-175** Support multi-interface ray optics. Check refraction, critical incidence and total reflection.
+- [x] **DD-176** Draw lenses and image construction. Preserve virtual rays and handle an image at infinity.
+- [x] **DD-177** Illustrate interference and diffraction. Fringe spacing follows wavelength and aperture.
 - [x] **DD-178** Represent polarization and wave superposition. Check linear and circular limiting cases.
 - [x] **DD-179** Link thermodynamic state diagrams. Match signed cycle area to work under the declared convention.
 - [x] **DD-180** Represent heat transfer and transport. Verify boundary flux and energy balance in a simple slab.
@@ -286,15 +286,15 @@ This proposed backlog follows the [compiler and visual audit](COMPILER-AUDIT.md)
 ## 181 · Modern physics and astronomy (P2)
 
 - [x] **DD-181** Generate spacetime diagrams. Preserve light cones under a change of inertial frame.
-- [ ] **DD-182** Show relativistic simultaneity. Label events consistently across frames.
-- [ ] **DD-183** Visualize wavefunctions and densities. Distinguish complex phase from normalized probability.
-- [ ] **DD-184** Represent quantum states and operators. Check Bloch vector length and orthogonal states.
-- [ ] **DD-185** Illustrate spectra and transitions. Match energy differences to displayed frequencies.
-- [ ] **DD-186** Draw orbitals and nodal surfaces. Preserve sign and nodes at a declared isovalue.
-- [ ] **DD-187** Represent periodic solids and bands. Link real and reciprocal lattice directions.
+- [x] **DD-182** Show relativistic simultaneity. Label events consistently across frames.
+- [x] **DD-183** Visualize wavefunctions and densities. Distinguish complex phase from normalized probability.
+- [x] **DD-184** Represent quantum states and operators. Check Bloch vector length and orthogonal states.
+- [x] **DD-185** Illustrate spectra and transitions. Match energy differences to displayed frequencies.
+- [x] **DD-186** Draw orbitals and nodal surfaces. Preserve sign and nodes at a declared isovalue.
+- [x] **DD-187** Represent periodic solids and bands. Link real and reciprocal lattice directions.
 - [x] **DD-188** Visualize statistical ensembles. Normalize populations and expose limiting behavior.
-- [ ] **DD-189** Link celestial projections. Maintain coordinate transformations across sky and orbital views.
-- [ ] **DD-190** Draw light curves and transits. Align ingress, egress and projected overlap.
+- [x] **DD-189** Link celestial projections. Maintain coordinate transformations across sky and orbital views.
+- [x] **DD-190** Draw light curves and transits. Align ingress, egress and projected overlap.
 
 ## 191 · Chemistry and materials (P1)
 

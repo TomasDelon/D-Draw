@@ -59,3 +59,13 @@ show(K)
 ```
 
 `torusKnot(p,q,majorRadius,minorRadius)` samples the closed curve with integer windings of magnitude at most 32 and major radius greater than positive minor radius. Coprime windings produce a knot; non-coprime windings retrace a component rather than drawing every component of a torus link.
+
+## Finite interval refinement
+
+`intervals(lo,hi,k,u1,v1,...)` starts at [lo, hi]. Each step keeps the indicated fractions of each surviving interval. Specify one to eight ordered subintervals of [0, 1] with disjoint interiors. Rows are spaced by one tenth of the original width. Depth is limited to 0–16 and the full drawing to 4096 intervals. Rescale if a retained interval collapses numerically.
+
+`intervalMeasure(C)` yields the point (depth, surviving length) for that finite step. For the middle-thirds construction the length is (2/3)^k.
+
+```text
+model();k=steps(2,0,5,8);C=intervals(0,1,k,0,1/3,2/3,1);P=intervalMeasure(C);N=ordinate(P,k,y,3);show(C);panel(N)
+```

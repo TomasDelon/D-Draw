@@ -205,6 +205,15 @@ function restrictEdits(panels,width){
   if(panels.some(cx=>Math.abs(p.x-cx)<=width/2))e.stopImmediatePropagation()
  })
 }
+// A discrete sample can move across an entire plot in one step. Reuse
+// offsets while orbiting a state, and refit them when its index changes.
+function stepLayout(track,project){
+ let phase,render
+ return (data,state,camera,t,depth)=>{
+  if(!render||t!==phase){phase=t;render=track(project)}
+  return render(data,state,camera,t,depth)
+ }
+}
 module.exports=function stage(spec,design,format,phase,current,frame,prepared,dynamic,previous){
  const priorDepth=previous==='targets'
  if(priorDepth)previous=false
@@ -262,12 +271,14 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const paint=planes&&require('./model-plane-paint.cjs')
  const mesh=spec.splitMesh&&require("./model-mesh-paint.cjs")
  const geometry=split?wrap(mesh?mesh(raw,visibility,queries):raw,visibility,queries,paint):raw
- const tracked=!design.priorPlacement&&(Object.keys(spec.labels).length>0||spec.layers.some(l=>l.caption&&spec.objects[l.name]?.reading))&&require('./model-tracked.cjs')
+ const reading=spec.layers.some(l=>l.caption&&spec.objects[l.name]?.reading)
+ const tracked=!design.priorPlacement&&(Object.keys(spec.labels).length>0||reading)&&require('./model-tracked.cjs')
+ const stepped=tracked&&spec.discrete&&reading
  const layout=!tracked&&spec.layout&&require('./model-layout.cjs')
  const inset=spec.insets&&require('./model-inset.cjs')
  const views=inset?inset(geometry):geometry
  const markers=Object.values(data.styles).some(s=>s.endpoints)&&require('./model-endpoints.cjs')
- const arranged=tracked?tracked(views):layout?arrange(views,layout):views
+ const arranged=stepped?stepLayout(tracked,views):tracked?tracked(views):layout?arrange(views,layout):views
  const project=markers?markers(arranged):arranged
  const meshDepth=optics||Object.values(data.styles).some(s=>s.fill==='hidden')?(legacy?require('./model-depth-v1.cjs'):require('./model-depth-v2.cjs')):null
  const sphereDepth=!previous&&!frontier&&data.balls?require('./model-sphere-depth.cjs'):null
@@ -331,7 +342,7 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const ordered=mesh?'('+mesh+')('+source+','+visibility+','+queries+')':source
   const projected=split?'('+wrap+')('+ordered+','+visibility+','+queries+','+paint+')':source
   const views=inset?'('+inset+')('+projected+')':projected
-  const arranged=tracked?'('+tracked+')('+views+')':layout?'('+arrange+')('+views+','+layout+')':views
+  const arranged=stepped?'('+stepLayout+')('+tracked+','+views+')':tracked?'('+tracked+')('+views+')':layout?'('+arrange+')('+views+','+layout+')':views
   const projector=markers?'('+markers+')('+arranged+')':arranged
   const args=[json(data),compact(state),compact(changes),json(angle(0)),projector,markup,sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':depth||"null"]
   if(reuse.length)args[2]='((rows,original)=>{for(const r of rows)for(const k of '+json(reuse)+')if(r[k])r[k].lines=r[k].lines.map(l=>Number.isInteger(l)?original[k].lines[l]:l);return rows})('+args[2]+','+args[1]+')'

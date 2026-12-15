@@ -50,7 +50,7 @@ module.exports=function mechanics(op,a,{get,number}){
   const b=axis*Math.sqrt(1-e*e)
   const at=(u,scale)=>point(scale*axis*(Math.cos(u)-e),scale*b*Math.sin(u))
   const weights=[-n/total,m/total]
-  return {flat:true,period,points:weights.map(w=>at((lo+hi)/2,w)),dots:true,
+  return {flat:true,period,time:t,points:weights.map(w=>at((lo+hi)/2,w)),dots:true,
    lines:weights.map(w=>Array.from({length:193},(_,i)=>at(turn*i/192,w)))}
  }
  if(op==='controlVolume'){

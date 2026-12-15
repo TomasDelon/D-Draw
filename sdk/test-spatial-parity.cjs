@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const sdk = require('./index.cjs');
+const sdk = require(process.env.DDRAW_SDK||'./index.cjs');
 
 const tube = 'curve3(0,0,t,-1,1).tube(.25).view(0,0)';
 const render = (source,format='static-svg') => sdk.generateDiagram(source,{format}).svg;
@@ -43,12 +43,15 @@ function covers(polygon,[x,y]){
  return inside;
 }
 
-function crossing(source,a,b,zA,zB){
+function crossing(source,a,b,zA,zB,second=0){
  for(const sign of [1,-1]){
-  const view=source.replace('.view(0,90)',`.view(0,${sign*90})`);
+  const view=source.replace(/\.view\((\d+),90\)/,`.view($1,${sign*90})`);
   const point=trace(view,a);
-  assert.ok(hypot(...difference(point,trace(view,b)))<.10,'Curve traces cross in the projection');
-  const directions=[a,b].map(t=>difference(trace(view,t+.03),trace(view,t-.03)));
+  assert.ok(hypot(...difference(point,sdk.sampleDrawing(view,b/tau).observations.points[second]))<.10,'Curve traces cross in the projection');
+  const directions=[a,b].map((t,index)=>{
+   const at=u=>sdk.sampleDrawing(view,u/tau).observations.points[index?second:0];
+   return difference(at(t+.03),at(t-.03));
+  });
   const polygons=faces(render(view));
   const probe=[point[0]+.13,point[1]+.09];
   const covering=polygons.filter(polygon=>covers(polygon,probe));
@@ -67,6 +70,15 @@ function crossing(source,a,b,zA,zB){
 
 async function families(){
  straightTube();
+ // The two orthogonal unit circles meet the other disk once each.
+ // At x=1/2 their projected crossings have opposite depth differences.
+ for(const angle of [0,37]){
+  const link='A=curve3(cos(t),sin(t)/sqrt(2),sin(t)/sqrt(2)).tube(.09).view(0,90);B=curve3(1+cos(t),sin(t)/sqrt(2),-sin(t)/sqrt(2)).tube(.09);show(A,B)';
+  for(const sign of [1,-1]){
+   const z=sign*Math.sqrt(3/8);
+   crossing(link.replace('.view(0,90)', '.view('+angle+',90)'),(3-2*sign)*PI/3,(3-sign)*PI/3,z,-z,1);
+  }
+ }
  const {parameterization}=await import('../engine/src/equations.js');
  const observe=input=>sdk.sampleDrawing(input,0).observations.geometry.objects;
  function exports(input,edited){

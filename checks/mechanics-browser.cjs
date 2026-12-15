@@ -2,9 +2,6 @@ const assert=require('node:assert/strict')
 const {chromium}=require('../sdk/node_modules/playwright')
 const sdk=require(process.env.DDRAW_SDK||'../sdk')
 const examples=require('../sdk/test-mechanics.cjs')
-const fs=require('node:fs'),path=require('node:path')
-const out=path.resolve('output/dd/mechanics')
-fs.mkdirSync(out,{recursive:true})
 function render(id,format,theme){
  const r=sdk.createRevision('model();'+examples[id],{format,theme})
  return sdk.shareRevision(r.manifest,r.artifact)
@@ -57,31 +54,8 @@ async function run(){
    assert.deepEqual(errors,[])
    await page.close()
   }
-  const studio=await browser.newPage({offline:true})
-  const url=file=>require('node:url').pathToFileURL(path.resolve(file)).href
-  await studio.goto(url('sdk/output/studio/index.html'))
   const titles={linked:'Position and height',binary:'Two-body motion',trajectories:'Unsteady flow',couple:'Force couple',components:'Force components',rolling:'Rolling contact',collision:'Elastic collision',springs:'Coupled displacement',volume:'Control volume'}
-  const frames=[]
-  for(const [id,title] of Object.entries(titles)){
-   const s=examples[id]
-   const format=id==='linked'||id==='couple'?'interactive-svg':s.includes('u=')?'animated-svg':'static-svg'
-   const svg=render(id,format,'dark')
-   const result=await studio.evaluate(([source,mode])=>window.dd.compile(source,mode,'dark'),['model();'+s,format])
-   assert.ok(result.svg===sdk.createRevision('model();'+s,result.options).artifact,id+' Studio disagreement')
-   fs.writeFileSync(path.join(out,id+'.svg'),svg)
-   const size=svg.match(/viewBox="0 0 (\d+) (\d+)"/)
-   const src='data:image/svg+xml;base64,'+Buffer.from(svg).toString('base64')
-   frames.push('<figure><iframe title="'+title+'" style="aspect-ratio:'+size[1]+'/'+size[2]+'" src="'+src+'"></iframe><figcaption>'+title+'</figcaption></figure>')
-   fs.writeFileSync(path.join(out,id+'.dd'),'model();'+s+'\n')
-  }
-  const sheet=path.join(out,'..','Mechanics.html')
-  fs.writeFileSync(sheet,`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>D Draw · Mechanics</title>
-<style>body{background:#101010;color:#ddd;margin:0 auto;max-width:1180px;padding:1.5vw}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:36px 18px}figure{margin:0;align-self:end}iframe{display:block;width:100%;border:0}figcaption{text-align:center;font:italic 17px Georgia,serif;padding:10px}</style>
-<main>${frames.join('')}</main></html>`)
-  await studio.goto(url(sheet))
-  assert.equal(studio.frames().length,10)
-  for(const f of studio.frames().slice(1))assert.equal(await f.locator('svg').count(),1)
-  console.log('Nine offline examples matched Studio and loaded in the sheet')
+  await require('./study-sheet.cjs')(browser,'Mechanics',examples,titles,(id,s)=>id==='linked'||id==='couple'?'interactive-svg':s.includes('u=')?'animated-svg':'static-svg')
   console.log('Linked trajectory, pointer drag, reset and 192 playback positions passed')
  }finally{await browser.close()}
 }
