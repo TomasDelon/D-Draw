@@ -13,6 +13,23 @@ for name in ("Euler", "Tangents", "Incircle", "Mirror", "Series"):
 const sdk=require('./build/package'),fs=require('fs');
 process.stdout.write(sdk.recoverRevision(fs.readFileSync(process.argv[1],'utf8')).manifest.source.input)
 """, name+"-interactive.svg"], cwd=out)
+if os.environ.get("DDRAW_SCIENCE"):
+    examples = Path("sdk/examples/verification")
+    for name, source in {
+        "Rotation": (examples/"lessons150/rotation.dd").read_text(),
+        "Helix": (examples/"retired/GC16.dd").read_text(),
+        "Section": (examples/"retired/GC17.dd").read_text(),
+        "Normal": "surface(x*y,-2,2).normal(1,.5,1.5).wireframe",
+    }.items():
+        assets[name+".dd"] = source.strip().encode()
+        for mode in ("static", "interactive", "animated"):
+            if name == "Normal" and mode == "animated":
+                continue
+            assets[name+"-"+mode+".svg"] = subprocess.check_output(["node","-e","""
+const sdk=require('./build/package')
+const r=sdk.createRevision(process.argv[1],{format:process.argv[2]+'-svg'})
+process.stdout.write(sdk.shareRevision(r.manifest,r.artifact))
+""",source.strip(),mode],cwd=out)
 assets["SHA256SUMS"] = "".join(f"{hashlib.sha256(data).hexdigest()}  {name}\n"
                               for name,data in sorted(assets.items())).encode()
 archive = out/"D-Draw-Science.zip"

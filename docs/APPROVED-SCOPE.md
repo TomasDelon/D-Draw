@@ -37,7 +37,7 @@ The [original 001–100](NEXT-100.md) remain in scope. This continuation separat
 - [ ] 125. Optimize label clearance and hierarchy across motion. Preserve designer overrides and sparse axes.
 
 ## Spatial mathematics and rendering
-- [ ] 126. Unify explicit, implicit and parametric surface inputs with editable parameter domains.
+- [x] 126. Unify explicit, implicit and parametric surface inputs with editable parameter domains.
 - [x] 127. Build parametric spatial curves, tubes and swept surfaces with stable frames.
 - [x] 128. Generate structured, triangulated and adaptive meshes with shared boundaries and seam checks.
 - [x] 129. Bridge compatible curves with ruled surfaces and verify boundary correspondence.

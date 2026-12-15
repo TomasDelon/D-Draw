@@ -26,3 +26,15 @@ for(const src of ['surface(x*y).normal(3,0,1)','curve3(t,t,t).tube(1,0)','sphere
   }
  }
 })().catch(e=>{console.error(e);process.exitCode=1})
+
+const implicit='surface(implicit,x^2+y^2+z^2,1,1.5,0,1).details()'
+const canonical=implicit.replace('surface(implicit,','level3(')
+for(const input of [implicit,implicit.replace('1.5,0,1','2,0,.7')]){
+ const sample=sdk.compileSampler(input),direct=sdk.compileSampler(input.replace('surface(implicit,','level3('))
+ for(const phase of [0,.25,.5,1])assert.deepEqual(sample(phase).observations,direct(phase).observations)
+}
+for(const format of ['static-svg','interactive-svg','animated-svg']){
+ const r=sdk.createRevision(implicit,{format})
+ assert.equal(r.artifact,sdk.createRevision(canonical,{format}).artifact)
+ assert.equal(sdk.recoverRevision(sdk.shareRevision(r.manifest,r.artifact)).manifest.source.input,implicit)
+}

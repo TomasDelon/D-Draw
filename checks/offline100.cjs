@@ -15,4 +15,4 @@ for(const [input,edit] of [
  assert.ok(sdk.rebuildRevision(next.manifest).artifact===next.artifact);
  assert.ok(sdk.undoDrawing(next.manifest,base.manifest).artifact===base.artifact);
 }
-console.log('15 portable sources and two offline edit, rebuild and undo cycles passed');
+console.log(fs.readdirSync('.').filter(f=>f.endsWith('.svg')).length,'portable sources and two offline edit, rebuild and undo cycles passed');

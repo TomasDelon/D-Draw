@@ -3,6 +3,8 @@ function parseFigure(source){
  if(typeof source!=='string')return;
  if(source.length>8192)throw TypeError('Drawing source must be at most 8192 characters');
  if(source.startsWith('field3('))return require('./field3.cjs').parse(source);
+ // A level set uses the existing linked section solver and its own domain checks.
+ source=source.replace(/^surface\(\s*implicit\s*,\s*/,'level3(');
  const family=require('./drawing-family.cjs');
  const experiment=require('./lab.cjs').parse(source);if(experiment)return experiment;
  if(family.section(source))return require('./section.cjs').parse(source);

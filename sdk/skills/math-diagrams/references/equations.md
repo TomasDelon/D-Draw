@@ -99,3 +99,7 @@ surface(x^2+y^2).mesh(4,4).adaptive(.02).shaded
 `curve3(cos(t),sin(t),.1*sin(3*t)).tube(.12,.05)` sweeps an elliptical profile with two positive semiaxes. Both axes use the transported normal frame. Closed loops distribute the residual frame rotation over the full curve. Use a smooth centerline without reversals and keep the profile small relative to the curvature radius.
 
 `surface(x*y,-2,2).normal(1,.5,1.5).wireframe` draws a normal segment from (1,0.5,0.5) to (0.5,−0.5,1.5). The order of the surface parameters determines orientation. Negate the length to reverse it. Up to 16 segments share the surface parameterization. Derivatives use finite differences clipped to the domain. Singular parameter positions can lack normals. Directional lighting remains independent.
+
+## Choose a surface representation
+
+Use `surface(x^2-y^2,-2,2)` for a height and `surface(u,v,u^2-v^2,-2,2,-2,2)` for the same patch with independently bounded parameters. For a level set with a moving horizontal section, write `surface(implicit,x^2+y^2+z^2,1,1.5,0,1).details()`. This uses the [level-set solver](lab-level.md) with level 1, symmetric domain bound 1.5 and heights from 0 to 1. It accepts the annotations and sampling limits of `level3`. Parametric mesh and material suffixes apply only to the first two representations.
