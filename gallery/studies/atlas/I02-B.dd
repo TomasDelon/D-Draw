@@ -1,0 +1,16 @@
+model()
+u=parameter(2,.1,4.7)
+A=dot(0,0)
+B=dot(4,0)
+P=dot(4+.4*cos(u),sin(u))
+S=dot(0,1)
+T=dot(4,1)
+L=dot(0,-1)
+R=dot(4,-1)
+U=trajectory(.4*cos(t),sin(t),0,2*pi,120)
+V=trajectory(4+.4*cos(t),sin(t),0,2*pi,120)
+W=trajectory(4*t+.4*cos(u*t),sin(u*t),0,1,160)
+show(segment(A,B).auxiliary,segment(S,T).ink,segment(L,R).ink,U.auxiliary,
+ V.ink,W.construction,tag(P,phi,.28,.18).focus,
+ tag(A,O,0,-.28).ink,P.focus)
+handle(P)

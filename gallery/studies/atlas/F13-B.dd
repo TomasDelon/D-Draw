@@ -1,0 +1,17 @@
+model()
+n=steps(1,0,1)
+O=dot(0,0)
+V=dot(4,0)
+T=dot(0,3)
+A=dot(1,.6)
+B=dot(3,.6)
+C=dot(3,2.4)
+D=dot(1,2.4)
+P=waypoint(n,1.5,2.4,2.5,2.4)
+G=dot(2,1.5)
+H=dot(1.5+n,.6)
+swatch(tint,teal,1.8,.18,solid)
+show(vector(O,V).ink,vector(O,T).ink,block(G,2,1.8).tint,
+ push(P,2*n-1,0).focus,push(H,1-2*n,0).construction,tag(V,V,.2,0).ink,tag(T,p,0,.2).ink,
+ tag(G,W,0,0).tint,P.focus)
+handle(P)

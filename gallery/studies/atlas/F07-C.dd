@@ -1,0 +1,17 @@
+model()
+u=parameter(2.3,0,6)
+O=dot(0,0)
+U=phasePath((-9.81*(2*sin(x)-cos(x-y)*sin(y))-sin(x-y)*(w^2+v^2*cos(x-y)))/(2-cos(x-y)^2),(2*sin(x-y)*v^2+sin(x-y)*cos(x-y)*w^2+19.62*(sin(x)*cos(x-y)-sin(y)))/(2-cos(x-y)^2),2.4,.3,0,0,6,1200)
+V=phasePath((-9.81*(2*sin(x)-cos(x-y)*sin(y))-sin(x-y)*(w^2+v^2*cos(x-y)))/(2-cos(x-y)^2),(2*sin(x-y)*v^2+sin(x-y)*cos(x-y)*w^2+19.62*(sin(x)*cos(x-y)-sin(y)))/(2-cos(x-y)^2),2.41,.3,0,0,6,1200)
+A=statePoint(U,u,sin(x),-cos(x))
+B=statePoint(U,u,sin(x)+sin(y),-cos(x)-cos(y))
+C=statePoint(V,u,sin(x),-cos(x))
+D=statePoint(V,u,sin(x)+sin(y),-cos(x)-cos(y))
+H=dot(-1.5,-2.16)
+P=dot(u/2-1.5,-2.16)
+swatch(tint,teal,1.8,.18,solid)
+show(circle(O,1).auxiliary,segment(O,A).construction,segment(A,B).construction,segment(O,C).tint,
+ segment(C,D).tint,A.construction,B.construction,C.tint,
+ D.tint,segment(H,P).auxiliary,O.ink,
+ tag(O,O,0,.22).ink,tag(B,B_1,-.22,-.13).construction,tag(D,B_2,.22,-.13).tint,tag(P,t,0,-.22).focus,P.focus)
+handle(P)

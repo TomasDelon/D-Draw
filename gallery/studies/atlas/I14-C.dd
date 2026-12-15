@@ -1,0 +1,13 @@
+model()
+u=parameter(2,.15,6.25)
+O=dot(0,0)
+P=polarAt(O,1,u)
+A=dot(1,0)
+B=dot(1+u,0)
+H=dot(1+u/2,-1)
+C=dot(1,-2)
+D=dot(1+u,-2)
+swatch(tint,teal,1.8,.18,solid)
+show(circle(O,1).auxiliary,arcFrom(O,1,0,u).construction,block(H,u,2).tint,segment(A,B).ink,
+ span(C,D).tint,tag(P,phi,.22,.15).focus,tag(C,s,u/2,-.25).tint,P.focus)
+handle(P)

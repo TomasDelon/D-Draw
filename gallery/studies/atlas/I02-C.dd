@@ -1,0 +1,17 @@
+model()
+u=parameter(.58,-1.45,1.45)
+A=dot(-2.4,0)
+P=polarAt(A,.75,u)
+O=dot(1,0)
+B=polarAt(O,1,2*u)
+C=polarAt(O,1,2*u+pi)
+H=dot(2.4,0)
+L=dot(-.4,0)
+V=dot(1,1.38)
+D=dot(1,-1.38)
+swatch(tint,teal,1.8,.18,solid)
+show(block(A,1.5,1.5,u).construction,segment(A,P).ink,tag(P,theta,.21,.2).focus,vector(L,H).ink,
+ vector(D,V).ink,circle(O,1).ink,segment(C,B).tint,B.tint,
+ C.tint,arcFrom(O,.44,0,2*u).focus,tag(V,tau,.21,0).ink,tag(H,sigma,0,-.21).ink,
+ tag(B,N,.15,.19).tint,P.focus)
+handle(P)

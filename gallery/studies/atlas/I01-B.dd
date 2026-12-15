@@ -1,0 +1,14 @@
+model()
+u=parameter(2.1,.4,5.6)
+A=dot(0,0)
+B=dot(6,0)
+P=dot(u,3)
+T=truss(pin(A),roller(B),bar(A,P),bar(B,P),bar(A,B),load(P,0,-8))
+F=reaction(T,A,.19)
+G=reaction(T,B,.19)
+swatch(tint,teal,1.8,.18,solid)
+show(T.ink,segment(A,B).tint,segment(A,P).construction,segment(P,B).construction,
+ push(P,0,-1.3).focus,F.tint,G.tint,tag(A,A,-.3,-.25).ink,
+ tag(B,B,.3,-.25).ink,tag(P,C,0,.32).focus,tag(A,T,3,-.3).tint,tag(A,C,u/2-.28,1.64).construction,
+ P.focus)
+handle(P)

@@ -70,6 +70,7 @@ const topics={
  'Graphs and automata':['Autómatas','Graphs','Automata']
 }
 for(const r of rows)if(r.discipline&&r.discipline!=="Mathematics"&&!topics[r.discipline].includes(r.group))topics[r.discipline].push(r.group)
+for(const r of rows){const t=({F:"Physics",I:"Engineering",C:"Computer science"})[r.id?.[0]];if(t&&/^[FIC]\d{2}-/.test(r.id)&&!Object.values(topics).flat().includes(r.group))topics[t].push(r.group)}
 topics.Mathematics=groups.filter(g=>!Object.values(topics).flat().includes(g))
 const topicsMenu=el('optgroup',$('#section'));topicsMenu.label='Disciplines'
 for(const name of Object.keys(topics))el('option',topicsMenu,name).value='@'+name

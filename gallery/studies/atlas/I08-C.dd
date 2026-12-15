@@ -1,0 +1,16 @@
+model()
+n=steps(2,0,4)
+A=dot(0,1)
+B=dot(1,2)
+C=dot(2,.5)
+D=dot(3,2)
+E=dot(4,1)
+P=dot(4-n,-.25)
+H=dot(4-n/2,1)
+Q=waypoint(n,4,1,4,1.5,4,1.166667,4,1.375,4,1.3)
+swatch(tint,teal,1.8,.18,solid)
+show(block(H,n+.6,2.4).tint,segment(A,B).ink,segment(B,C).ink,segment(C,D).ink,
+ segment(D,E).ink,A.ink,B.ink,C.ink,
+ D.ink,E.ink,Q.tint,tag(Q,y,.23,.17).tint,
+ tag(P,N,0,-.22).focus,P.focus)
+handle(P)

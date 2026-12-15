@@ -824,5 +824,281 @@
     "group": "Física moderna",
     "title": "Reloj de luz",
     "folder": "atlas"
+  },
+  {
+    "id": "F01-A",
+    "group": "Cinemática",
+    "title": "Velocidad relativa",
+    "folder": "atlas"
+  },
+  {
+    "id": "F01-C",
+    "group": "Cinemática",
+    "title": "Persecución",
+    "folder": "atlas"
+  },
+  {
+    "id": "F02-A",
+    "group": "Estática",
+    "title": "Balanza",
+    "folder": "atlas"
+  },
+  {
+    "id": "F03-B",
+    "group": "Dinámica",
+    "title": "Máquina de Atwood",
+    "folder": "atlas"
+  },
+  {
+    "id": "F04-A",
+    "group": "Colisiones",
+    "title": "Choque elástico",
+    "folder": "atlas"
+  },
+  {
+    "id": "F04-B",
+    "group": "Colisiones",
+    "title": "Choque inelástico",
+    "folder": "atlas"
+  },
+  {
+    "id": "F05-B",
+    "group": "Rotación",
+    "title": "Momento de inercia",
+    "folder": "atlas"
+  },
+  {
+    "id": "F06-A",
+    "group": "Gravitación",
+    "title": "Segunda ley de Kepler",
+    "folder": "atlas"
+  },
+  {
+    "id": "F06-C",
+    "group": "Gravitación",
+    "title": "Velocidad orbital",
+    "folder": "atlas"
+  },
+  {
+    "id": "F07-C",
+    "group": "Oscilaciones",
+    "title": "Doble péndulo",
+    "folder": "atlas"
+  },
+  {
+    "id": "F09-B",
+    "group": "Óptica",
+    "title": "Prisma",
+    "folder": "atlas"
+  },
+  {
+    "id": "F11-A",
+    "group": "Magnetismo e inducción",
+    "title": "Fuerza de Lorentz",
+    "folder": "atlas"
+  },
+  {
+    "id": "F11-B",
+    "group": "Magnetismo e inducción",
+    "title": "Flujo magnético",
+    "folder": "atlas"
+  },
+  {
+    "id": "F11-C",
+    "group": "Magnetismo e inducción",
+    "title": "Ley de Lenz",
+    "folder": "atlas"
+  },
+  {
+    "id": "F13-B",
+    "group": "Termodinámica",
+    "title": "Ciclo térmico",
+    "folder": "atlas"
+  },
+  {
+    "id": "I01-B",
+    "group": "Estructuras",
+    "title": "Cercha triangular",
+    "folder": "atlas"
+  },
+  {
+    "id": "I02-A",
+    "group": "Resistencia de materiales",
+    "title": "Flexión pura",
+    "folder": "atlas"
+  },
+  {
+    "id": "I02-B",
+    "group": "Resistencia de materiales",
+    "title": "Torsión",
+    "folder": "atlas"
+  },
+  {
+    "id": "I02-C",
+    "group": "Resistencia de materiales",
+    "title": "Círculo de Mohr",
+    "folder": "atlas"
+  },
+  {
+    "id": "I03-A",
+    "group": "Mecanismos",
+    "title": "Engranajes",
+    "folder": "atlas"
+  },
+  {
+    "id": "I03-B",
+    "group": "Mecanismos",
+    "title": "Piñón y cremallera",
+    "folder": "atlas"
+  },
+  {
+    "id": "I03-C",
+    "group": "Mecanismos",
+    "title": "Leva",
+    "folder": "atlas"
+  },
+  {
+    "id": "I04-B",
+    "group": "Robótica",
+    "title": "Espacio de trabajo",
+    "folder": "atlas"
+  },
+  {
+    "id": "I04-C",
+    "group": "Robótica",
+    "title": "Robot diferencial",
+    "folder": "atlas"
+  },
+  {
+    "id": "I05-A",
+    "group": "Circuitos",
+    "title": "Divisor de tensión",
+    "folder": "atlas"
+  },
+  {
+    "id": "I05-B",
+    "group": "Circuitos",
+    "title": "Carga RC",
+    "folder": "atlas"
+  },
+  {
+    "id": "I05-C",
+    "group": "Circuitos",
+    "title": "Puente de Wheatstone",
+    "folder": "atlas"
+  },
+  {
+    "id": "I06-A",
+    "group": "Electrónica",
+    "title": "Rectificación ideal",
+    "folder": "atlas"
+  },
+  {
+    "id": "I06-C",
+    "group": "Electrónica",
+    "title": "Disparador Schmitt",
+    "folder": "atlas"
+  },
+  {
+    "id": "I07-B",
+    "group": "Automática",
+    "title": "Realimentación",
+    "folder": "atlas"
+  },
+  {
+    "id": "I07-C",
+    "group": "Automática",
+    "title": "Estabilidad discreta",
+    "folder": "atlas"
+  },
+  {
+    "id": "I08-C",
+    "group": "Señales",
+    "title": "Filtro de media móvil",
+    "folder": "atlas"
+  },
+  {
+    "id": "I09-A",
+    "group": "Comunicaciones",
+    "title": "Modulación de amplitud",
+    "folder": "atlas"
+  },
+  {
+    "id": "I09-B",
+    "group": "Comunicaciones",
+    "title": "QPSK",
+    "folder": "atlas"
+  },
+  {
+    "id": "I09-C",
+    "group": "Comunicaciones",
+    "title": "Código de Hamming",
+    "folder": "atlas"
+  },
+  {
+    "id": "I10-A",
+    "group": "Lógica digital",
+    "title": "Sumador de un bit",
+    "folder": "atlas"
+  },
+  {
+    "id": "I10-B",
+    "group": "Lógica digital",
+    "title": "Biestable D",
+    "folder": "atlas"
+  },
+  {
+    "id": "I10-C",
+    "group": "Lógica digital",
+    "title": "Retardo",
+    "folder": "atlas"
+  },
+  {
+    "id": "I11-A",
+    "group": "Hidráulica",
+    "title": "Prensa hidráulica",
+    "folder": "atlas"
+  },
+  {
+    "id": "I11-B",
+    "group": "Hidráulica",
+    "title": "Venturi",
+    "folder": "atlas"
+  },
+  {
+    "id": "I11-C",
+    "group": "Hidráulica",
+    "title": "Depósito",
+    "folder": "atlas"
+  },
+  {
+    "id": "I12-C",
+    "group": "Transferencia de calor",
+    "title": "Intercambiador",
+    "folder": "atlas"
+  },
+  {
+    "id": "I13-A",
+    "group": "Instrumentación",
+    "title": "Cuantización",
+    "folder": "atlas"
+  },
+  {
+    "id": "I14-A",
+    "group": "Dibujo técnico",
+    "title": "Vistas ortogonales",
+    "folder": "atlas"
+  },
+  {
+    "id": "I14-B",
+    "group": "Dibujo técnico",
+    "title": "Corte de una pieza",
+    "folder": "atlas"
+  },
+  {
+    "id": "I14-C",
+    "group": "Dibujo técnico",
+    "title": "Desarrollo",
+    "folder": "atlas"
   }
 ]

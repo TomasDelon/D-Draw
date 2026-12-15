@@ -1,0 +1,13 @@
+model()
+u=parameter(1.56,.35,2)
+A=dot(1,2)
+B=dot(u,1)
+P=dot(u,1)
+H=dot((u+1)/2,0)
+L=dot(0,0)
+R=dot(3,0)
+swatch(tint,teal,1.8,.18,solid)
+show(segment(L,R).auxiliary,block(A,.03,.65).construction,block(B,.03,.65).tint,block(H,abs(u-1),.6).focus,
+ segment(A,H).auxiliary,segment(P,H).auxiliary,tag(A,t_1,-.33,0).ink,tag(P,t_2,.3,0).focus,
+ tag(R,t,.18,0).ink,P.focus)
+handle(P)

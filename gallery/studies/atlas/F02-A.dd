@@ -1,0 +1,17 @@
+model()
+u=parameter(2,.25,3)
+A=dot(-2,0)
+P=dot(u,0)
+L=dot(-3,0)
+R=dot(3,0)
+G=dot((u-4)/3,0)
+B=shiftBy(G,-.28,-.45)
+C=shiftBy(G,.28,-.45)
+H=dot(-2,.4)
+J=dot(u,.25)
+swatch(tint,teal,1.8,.18,solid)
+show(segment(L,R).ink,segment(G,B).ink,segment(G,C).ink,support(B,C,.1).ink,
+ block(H,.8,.8).construction,block(J,.5,.5).focus,push(A,0,-1.4).construction,push(P,0,-.7).focus,
+ G.tint,P.focus,tag(H,m_1,0,.7).construction,tag(J,m_2,0,.62).focus,
+ tag(G,G,0,.35).tint)
+handle(P)

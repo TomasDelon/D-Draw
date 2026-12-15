@@ -1,0 +1,10 @@
+model()
+u=parameter(1.18,.55,1.58)
+O=dot(0,0)
+P=dot(0,u)
+A=dot(0,0)
+S=dot(-1,0)
+F=trajectory(u^2*cos(t)/(1+(u^2-1)*cos(t))-1,u^2*sin(t)/(1+(u^2-1)*cos(t)),-1.51,1.51,240)
+show(circle(S,1).auxiliary,F.construction,S.ink,vector(A,P).focus,
+ P.focus,tag(S,F,0,-.22).ink,tag(P,vec_v,.23,.13).focus)
+handle(P)

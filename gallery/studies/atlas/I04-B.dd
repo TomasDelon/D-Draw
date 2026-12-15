@@ -1,0 +1,12 @@
+model()
+u=parameter(1.25,.25,1.99)
+O=dot(0,0)
+A=dot(2,0)
+P=dot(2,u)
+B=dot(2-u,0)
+E=dot(2+u,0)
+swatch(tint,teal,1.8,.18,solid)
+show(circle(O,2+u).tint,circle(O,2-u).ink,segment(O,A).ink,segment(A,P).construction,
+ O.ink,A.construction,tag(E,R,.21,.15).tint,tag(B,r,0,-.23).ink,
+ tag(P,l_2,.3,-u/2).focus,tag(O,l_1,1,.26).ink,P.focus)
+handle(P)

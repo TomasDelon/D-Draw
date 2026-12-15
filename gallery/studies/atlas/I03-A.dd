@@ -1,0 +1,14 @@
+model()
+u=parameter(.58,-2.8,2.8)
+A=dot(0,0)
+B=dot(3,0)
+P=polarAt(A,1,u)
+Q=polarAt(B,2,pi-u/2)
+C=dot(1,0)
+F=trajectory((1+.07*cos(12*t))*cos(t+u),(1+.07*cos(12*t))*sin(t+u),0,2*pi,300)
+G=trajectory(3+(2-.07*cos(24*t))*cos(t-u/2),(2-.07*cos(24*t))*sin(t-u/2),0,2*pi,600)
+swatch(tint,teal,1.8,.18,solid)
+show(circle(A,1).auxiliary,circle(B,2).auxiliary,F.construction,G.tint,
+ segment(A,P).ink,segment(B,Q).ink,Q.focus,tag(A,Z_1,0,-.35).ink,
+ tag(B,Z_2,0,-.35).ink,P.focus)
+handle(P)

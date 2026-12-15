@@ -1,0 +1,11 @@
+model()
+u=parameter(-.94,-2.1,2.1)
+O=dot(0,0)
+P=dot(u,.6)
+G=dot(u,0)
+A=dot(-1,0)
+B=dot(1,0)
+swatch(tint,teal,1.8,.18,solid)
+show(block(O,2,2.5).construction,block(G,1.2,1.2).ink,push(P,-.23*(atan(100*(u+1.6))-atan(100*(u+.4))-atan(100*(u-.4))+atan(100*(u-1.6))),0).tint,
+ push(G,.45,0).ink,tag(G,vec_v,.25,-.21).ink,tag(O,B,0,1.49).construction,tag(P,I,0,.3).focus,P.focus)
+handle(P)

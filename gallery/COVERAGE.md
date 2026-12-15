@@ -1,6 +1,6 @@
 # Plan de la galería científica
 
-El atlas incluye 139 dibujos. Hay 82 propuestas con fuente asociada de las 192 de [IDEAS](IDEAS.md). Quedan 110 sin asociación. Los otros 57 dibujos tienen objetivos propios o cubren solo parte de una propuesta. Una fuente asociada identifica una implementación, sin implicar aprobación del usuario.
+El atlas incluye 185 dibujos. Hay 128 propuestas con fuente asociada de las 192 de [IDEAS](IDEAS.md). Quedan 64 sin asociación. Los otros 57 dibujos tienen objetivos propios o cubren solo parte de una propuesta. Una fuente asociada identifica una implementación, sin implicar aprobación del usuario.
 
 ## Orden de trabajo
 
@@ -133,45 +133,45 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 
 ## F01 · Cinemática
 
-- F01-A · Pendiente · **Velocidad relativa.** Cambiar el marco de referencia entre el muelle y una barca que cruza un río con corriente.
+- F01-A · [Fuente](studies/atlas/F01-A.dd) · **Velocidad relativa.** Cambiar el marco de referencia entre el muelle y una barca que cruza un río con corriente.
 - F01-B · [Fuente](studies/atlas/F01-B.dd) · **Movimiento circular.** Aproximar dos instantes y ver la diferencia de velocidades apuntar hacia el centro en el límite.
-- F01-C · Pendiente · **Persecución.** Cambiar la velocidad de un móvil que apunta en todo momento a otro con trayectoria recta.
+- F01-C · [Fuente](studies/atlas/F01-C.dd) · **Persecución.** Cambiar la velocidad de un móvil que apunta en todo momento a otro con trayectoria recta.
 
 ## F02 · Estática
 
-- F02-A · Pendiente · **Balanza.** Desplazar una pesa y localizar el apoyo que anula el momento total.
+- F02-A · [Fuente](studies/atlas/F02-A.dd) · **Balanza.** Desplazar una pesa y localizar el apoyo que anula el momento total.
 - F02-B · [Fuente](studies/atlas/F02-B.dd) · **Cable en V.** Bajar el nudo y seguir las dos tensiones aplicadas en él bajo una carga fija.
 - F02-C · [Fuente](studies/atlas/F02-C.dd) · **Vuelco.** Inclinar la base y observar cuándo la vertical del centro de masa sale del apoyo.
 
 ## F03 · Dinámica
 
 - F03-A · [Fuente](studies/atlas/F03-A.dd) · **Rozamiento estático.** Aumentar una tracción horizontal y ver crecer la fricción opuesta hasta el umbral.
-- F03-B · Pendiente · **Máquina de Atwood.** Igualar dos masas y después invertir la aceleración al cambiar cuál pesa más.
+- F03-B · [Fuente](studies/atlas/F03-B.dd) · **Máquina de Atwood.** Igualar dos masas y después invertir la aceleración al cambiar cuál pesa más.
 - F03-C · [Fuente](studies/atlas/F03-C.dd) · **Curva peraltada.** Inclinar la pista y descomponer la normal en vertical y radial para la velocidad sin fricción.
 
 ## F04 · Colisiones
 
-- F04-A · Pendiente · **Choque elástico.** Hacer que dos masas iguales intercambien velocidades en un carril.
-- F04-B · Pendiente · **Choque inelástico.** Variar una masa y seguir el centro de masa antes y después de la unión.
+- F04-A · [Fuente](studies/atlas/F04-A.dd) · **Choque elástico.** Hacer que dos masas iguales intercambien velocidades en un carril.
+- F04-B · [Fuente](studies/atlas/F04-B.dd) · **Choque inelástico.** Variar una masa y seguir el centro de masa antes y después de la unión.
 - F04-C · [Fuente](studies/atlas/F04-C.dd) · **Billar.** Mover el punto de impacto entre discos iguales y separar las velocidades normal y tangencial.
 
 ## F05 · Rotación
 
 - F05-A · [Fuente](studies/atlas/F05-A.dd) · **Momento de una fuerza.** Girar la fuerza en una llave y medir la perpendicular al eje de acción.
-- F05-B · Pendiente · **Momento de inercia.** Acercar dos masas al eje y observar el giro con momento angular constante.
+- F05-B · [Fuente](studies/atlas/F05-B.dd) · **Momento de inercia.** Acercar dos masas al eje y observar el giro con momento angular constante.
 - F05-C · [Fuente](studies/atlas/F05-C.dd) · **Centro instantáneo.** Seguir las velocidades de los extremos de una escalera que desliza contra una pared.
 
 ## F06 · Gravitación
 
-- F06-A · Pendiente · **Segunda ley de Kepler.** Comparar los sectores barridos en tiempos iguales cerca y lejos del foco.
+- F06-A · [Fuente](studies/atlas/F06-A.dd) · **Segunda ley de Kepler.** Comparar los sectores barridos en tiempos iguales cerca y lejos del foco.
 - F06-B · [Fuente](studies/atlas/F06-B.dd) · **Baricentro.** Variar la razón de masas y observar las dos órbitas circulares alrededor del centro común.
-- F06-C · Pendiente · **Velocidad orbital.** Cambiar la velocidad tangencial inicial y seguir la transición entre órbitas ligadas y abiertas.
+- F06-C · [Fuente](studies/atlas/F06-C.dd) · **Velocidad orbital.** Cambiar la velocidad tangencial inicial y seguir la transición entre órbitas ligadas y abiertas.
 
 ## F07 · Oscilaciones
 
 - F07-A · [Fuente](studies/atlas/F07-A.dd) · **Amortiguamiento.** Aumentar la disipación hasta que la masa vuelva al equilibrio sin cruzarlo.
 - F07-B · [Fuente](studies/atlas/F07-B.dd) · **Resonancia.** Variar la frecuencia de excitación y seguir amplitud y desfase en régimen estacionario.
-- F07-C · Pendiente · **Doble péndulo.** Comparar dos lanzamientos con ángulos iniciales próximos durante un tiempo limitado.
+- F07-C · [Fuente](studies/atlas/F07-C.dd) · **Doble péndulo.** Comparar dos lanzamientos con ángulos iniciales próximos durante un tiempo limitado.
 
 ## F08 · Ondas y acústica
 
@@ -182,7 +182,7 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 ## F09 · Óptica
 
 - F09-A · [Fuente](studies/constructions/mirror.dd) · **Espejo plano.** Mover un objeto y prolongar dos rayos reflejados hasta su imagen virtual.
-- F09-B · Pendiente · **Prisma.** Girar el prisma y seguir dos colores con índices distintos hasta la salida.
+- F09-B · [Fuente](studies/atlas/F09-B.dd) · **Prisma.** Girar el prisma y seguir dos colores con índices distintos hasta la salida.
 - F09-C · [Fuente](studies/atlas/F09-C.dd) · **Polarización.** Girar el analizador y proyectar el campo eléctrico sobre su eje de transmisión.
 
 ## F10 · Electrostática
@@ -193,9 +193,9 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 
 ## F11 · Magnetismo e inducción
 
-- F11-A · Pendiente · **Fuerza de Lorentz.** Invertir el signo de la carga y seguir la curvatura opuesta con igual rapidez.
-- F11-B · Pendiente · **Flujo magnético.** Girar una espira y ver cambiar su área proyectada perpendicular al campo.
-- F11-C · Pendiente · **Ley de Lenz.** Deslizar una espira por una zona de campo y observar la corriente al entrar y salir.
+- F11-A · [Fuente](studies/atlas/F11-A.dd) · **Fuerza de Lorentz.** Invertir el signo de la carga y seguir la curvatura opuesta con igual rapidez.
+- F11-B · [Fuente](studies/atlas/F11-B.dd) · **Flujo magnético.** Girar una espira y ver cambiar su área proyectada perpendicular al campo.
+- F11-C · [Fuente](studies/atlas/F11-C.dd) · **Ley de Lenz.** Deslizar una espira por una zona de campo y observar la corriente al entrar y salir.
 
 ## F12 · Fluidos
 
@@ -206,7 +206,7 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 ## F13 · Termodinámica
 
 - F13-A · [Fuente](studies/atlas/F13-A.dd) · **Trabajo de un gas.** Mover un pistón en una expansión isobárica y barrer el área correspondiente en el plano presión-volumen.
-- F13-B · Pendiente · **Ciclo térmico.** Recorrer un lazo rectangular e invertir la orientación para cambiar el signo del trabajo.
+- F13-B · [Fuente](studies/atlas/F13-B.dd) · **Ciclo térmico.** Recorrer un lazo rectangular e invertir la orientación para cambiar el signo del trabajo.
 - F13-C · [Fuente](studies/atlas/F13-C.dd) · **Difusión térmica.** Avanzar el tiempo y ver cómo se suaviza un perfil inicial en una barra aislada.
 
 ## F14 · Física moderna
@@ -218,86 +218,86 @@ Se regenera con `node gallery/coverage.cjs --write`. El comando sin argumentos c
 ## I01 · Estructuras
 
 - I01-A · [Fuente](studies/review/I01-A.dd) · **Viga biapoyada.** Desplazar una carga puntual y seguir cómo se reparten las reacciones.
-- I01-B · Pendiente · **Cercha triangular.** Mover el nudo superior y distinguir barras traccionadas y comprimidas.
+- I01-B · [Fuente](studies/atlas/I01-B.dd) · **Cercha triangular.** Mover el nudo superior y distinguir barras traccionadas y comprimidas.
 - I01-C · [Fuente](studies/atlas/I01-C.dd) · **Voladizo.** Acercar el punto de carga al empotramiento y comparar la flecha de la punta.
 
 ## I02 · Resistencia de materiales
 
-- I02-A · Pendiente · **Flexión pura.** Curvar una viga y seguir fibras que se alargan y acortan alrededor del eje neutro.
-- I02-B · Pendiente · **Torsión.** Girar un extremo de un cilindro y seguir una generatriz que se vuelve hélice.
-- I02-C · Pendiente · **Círculo de Mohr.** Rotar un elemento y seguir el ángulo doble en el plano de tensiones.
+- I02-A · [Fuente](studies/atlas/I02-A.dd) · **Flexión pura.** Curvar una viga y seguir fibras que se alargan y acortan alrededor del eje neutro.
+- I02-B · [Fuente](studies/atlas/I02-B.dd) · **Torsión.** Girar un extremo de un cilindro y seguir una generatriz que se vuelve hélice.
+- I02-C · [Fuente](studies/atlas/I02-C.dd) · **Círculo de Mohr.** Rotar un elemento y seguir el ángulo doble en el plano de tensiones.
 
 ## I03 · Mecanismos
 
-- I03-A · Pendiente · **Engranajes.** Girar la rueda motriz y seguir dos dientes marcados con distinto número de dientes por rueda.
-- I03-B · Pendiente · **Piñón y cremallera.** Girar el piñón y medir el avance lineal como longitud de arco.
-- I03-C · Pendiente · **Leva.** Girar una excéntrica circular y seguir la altura del seguidor plano.
+- I03-A · [Fuente](studies/atlas/I03-A.dd) · **Engranajes.** Girar la rueda motriz y seguir dos dientes marcados con distinto número de dientes por rueda.
+- I03-B · [Fuente](studies/atlas/I03-B.dd) · **Piñón y cremallera.** Girar el piñón y medir el avance lineal como longitud de arco.
+- I03-C · [Fuente](studies/atlas/I03-C.dd) · **Leva.** Girar una excéntrica circular y seguir la altura del seguidor plano.
 
 ## I04 · Robótica
 
 - I04-A · [Fuente](studies/constructions/robot.dd) · **Brazo de dos eslabones.** Mover la muñeca y ver las dos soluciones de codo coincidir en el borde alcanzable.
-- I04-B · Pendiente · **Espacio de trabajo.** Variar la longitud de un brazo y ver abrirse el hueco central de la región alcanzable.
-- I04-C · Pendiente · **Robot diferencial.** Variar la velocidad de una rueda y seguir el centro instantáneo de giro.
+- I04-B · [Fuente](studies/atlas/I04-B.dd) · **Espacio de trabajo.** Variar la longitud de un brazo y ver abrirse el hueco central de la región alcanzable.
+- I04-C · [Fuente](studies/atlas/I04-C.dd) · **Robot diferencial.** Variar la velocidad de una rueda y seguir el centro instantáneo de giro.
 
 ## I05 · Circuitos
 
-- I05-A · Pendiente · **Divisor de tensión.** Deslizar el cursor de un potenciómetro ideal y ver el reparto de tensión.
-- I05-B · Pendiente · **Carga RC.** Conmutar entre carga y descarga y seguir la tensión continua en el condensador.
-- I05-C · Pendiente · **Puente de Wheatstone.** Variar una resistencia hasta igualar los potenciales de los nodos centrales.
+- I05-A · [Fuente](studies/atlas/I05-A.dd) · **Divisor de tensión.** Deslizar el cursor de un potenciómetro ideal y ver el reparto de tensión.
+- I05-B · [Fuente](studies/atlas/I05-B.dd) · **Carga RC.** Conmutar entre carga y descarga y seguir la tensión continua en el condensador.
+- I05-C · [Fuente](studies/atlas/I05-C.dd) · **Puente de Wheatstone.** Variar una resistencia hasta igualar los potenciales de los nodos centrales.
 
 ## I06 · Electrónica
 
-- I06-A · Pendiente · **Rectificación ideal.** Recorrer una onda y seguir el par de diodos que conduce en cada semiciclo.
+- I06-A · [Fuente](studies/atlas/I06-A.dd) · **Rectificación ideal.** Recorrer una onda y seguir el par de diodos que conduce en cada semiciclo.
 - I06-B · [Fuente](studies/atlas/I06-B.dd) · **Saturación.** Elevar la amplitud de entrada y observar el recorte al alcanzar los límites del amplificador.
-- I06-C · Pendiente · **Disparador Schmitt.** Recorrer la entrada en ambos sentidos y distinguir los dos umbrales de conmutación.
+- I06-C · [Fuente](studies/atlas/I06-C.dd) · **Disparador Schmitt.** Recorrer la entrada en ambos sentidos y distinguir los dos umbrales de conmutación.
 
 ## I07 · Automática
 
 - I07-A · [Fuente](studies/atlas/I07-A.dd) · **Respuesta al escalón.** Mover un par de polos complejos estables y comparar el sobreimpulso.
-- I07-B · Pendiente · **Realimentación.** Mover la referencia y seguir la diferencia que entra al controlador.
-- I07-C · Pendiente · **Estabilidad discreta.** Arrastrar un polo a través del círculo unidad y comparar las muestras sucesivas.
+- I07-B · [Fuente](studies/atlas/I07-B.dd) · **Realimentación.** Mover la referencia y seguir la diferencia que entra al controlador.
+- I07-C · [Fuente](studies/atlas/I07-C.dd) · **Estabilidad discreta.** Arrastrar un polo a través del círculo unidad y comparar las muestras sucesivas.
 
 ## I08 · Señales
 
 - I08-A · [Fuente](studies/atlas/I08-A.dd) · **Aliasing.** Variar la frecuencia de muestreo y superponer dos ondas que coinciden en todas las muestras.
 - I08-B · [Fuente](studies/constructions/convolution.dd) · **Convolución.** Deslizar un pulso rectangular sobre otro y seguir el área común que genera un triángulo.
-- I08-C · Pendiente · **Filtro de media móvil.** Ampliar una ventana sobre muestras ruidosas y seguir el valor filtrado.
+- I08-C · [Fuente](studies/atlas/I08-C.dd) · **Filtro de media móvil.** Ampliar una ventana sobre muestras ruidosas y seguir el valor filtrado.
 
 ## I09 · Comunicaciones
 
-- I09-A · Pendiente · **Modulación de amplitud.** Aumentar la profundidad y seguir el primer cruce por cero de la envolvente firmada.
-- I09-B · Pendiente · **QPSK.** Mover una muestra entre cuadrantes y destacar el símbolo más cercano.
-- I09-C · Pendiente · **Código de Hamming.** Invertir un bit y localizarlo por la intersección de las comprobaciones fallidas.
+- I09-A · [Fuente](studies/atlas/I09-A.dd) · **Modulación de amplitud.** Aumentar la profundidad y seguir el primer cruce por cero de la envolvente firmada.
+- I09-B · [Fuente](studies/atlas/I09-B.dd) · **QPSK.** Mover una muestra entre cuadrantes y destacar el símbolo más cercano.
+- I09-C · [Fuente](studies/atlas/I09-C.dd) · **Código de Hamming.** Invertir un bit y localizarlo por la intersección de las comprobaciones fallidas.
 
 ## I10 · Lógica digital
 
-- I10-A · Pendiente · **Sumador de un bit.** Alternar entradas y seguir por separado la suma y el acarreo.
-- I10-B · Pendiente · **Biestable D.** Desplazar un pulso de datos respecto al flanco de reloj y observar el valor capturado.
-- I10-C · Pendiente · **Retardo.** Variar la demora de dos caminos y ver aparecer un pulso espurio a la salida.
+- I10-A · [Fuente](studies/atlas/I10-A.dd) · **Sumador de un bit.** Alternar entradas y seguir por separado la suma y el acarreo.
+- I10-B · [Fuente](studies/atlas/I10-B.dd) · **Biestable D.** Desplazar un pulso de datos respecto al flanco de reloj y observar el valor capturado.
+- I10-C · [Fuente](studies/atlas/I10-C.dd) · **Retardo.** Variar la demora de dos caminos y ver aparecer un pulso espurio a la salida.
 
 ## I11 · Hidráulica
 
-- I11-A · Pendiente · **Prensa hidráulica.** Aumentar el área de un pistón y comparar el recorrido de ambos para el mismo volumen.
-- I11-B · Pendiente · **Venturi.** Variar el estrechamiento y seguir el desnivel de dos tubos piezométricos ideales.
-- I11-C · Pendiente · **Depósito.** Subir la salida y seguir la reducción de carga disponible y velocidad del chorro.
+- I11-A · [Fuente](studies/atlas/I11-A.dd) · **Prensa hidráulica.** Aumentar el área de un pistón y comparar el recorrido de ambos para el mismo volumen.
+- I11-B · [Fuente](studies/atlas/I11-B.dd) · **Venturi.** Variar el estrechamiento y seguir el desnivel de dos tubos piezométricos ideales.
+- I11-C · [Fuente](studies/atlas/I11-C.dd) · **Depósito.** Subir la salida y seguir la reducción de carga disponible y velocidad del chorro.
 
 ## I12 · Transferencia de calor
 
 - I12-A · [Fuente](studies/atlas/I12-A.dd) · **Muro compuesto.** Mover la interfaz y observar el cambio de pendiente térmica en cada material.
 - I12-B · [Fuente](studies/atlas/I12-B.dd) · **Resistencia de contacto.** Variar el contacto entre placas y observar el salto de temperatura.
-- I12-C · Pendiente · **Intercambiador.** Invertir el flujo frío y comparar los perfiles de temperatura a lo largo de los tubos.
+- I12-C · [Fuente](studies/atlas/I12-C.dd) · **Intercambiador.** Invertir el flujo frío y comparar los perfiles de temperatura a lo largo de los tubos.
 
 ## I13 · Instrumentación
 
-- I13-A · Pendiente · **Cuantización.** Desplazar una tensión continua entre dos umbrales y ver el error de redondeo.
+- I13-A · [Fuente](studies/atlas/I13-A.dd) · **Cuantización.** Desplazar una tensión continua entre dos umbrales y ver el error de redondeo.
 - I13-B · [Fuente](studies/atlas/I13-B.dd) · **Calibración.** Corregir por separado la pendiente y el desplazamiento de una recta de medida.
 - I13-C · [Fuente](studies/atlas/I13-C.dd) · **Paralaje.** Mover el ojo frente a una aguja separada de la escala y seguir la lectura aparente.
 
 ## I14 · Dibujo técnico
 
-- I14-A · Pendiente · **Vistas ortogonales.** Mover un vértice de una pieza y seguir sus proyecciones en planta y alzado.
-- I14-B · Pendiente · **Corte de una pieza.** Desplazar el plano de corte por un bloque perforado y rayar solo el material.
-- I14-C · Pendiente · **Desarrollo.** Desplegar lateralmente un cilindro y conservar la longitud de la circunferencia.
+- I14-A · [Fuente](studies/atlas/I14-A.dd) · **Vistas ortogonales.** Mover un vértice de una pieza y seguir sus proyecciones en planta y alzado.
+- I14-B · [Fuente](studies/atlas/I14-B.dd) · **Corte de una pieza.** Desplazar el plano de corte por un bloque perforado y rayar solo el material.
+- I14-C · [Fuente](studies/atlas/I14-C.dd) · **Desarrollo.** Desplegar lateralmente un cilindro y conservar la longitud de la circunferencia.
 
 ## C01 · Búsqueda
 

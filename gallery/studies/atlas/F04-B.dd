@@ -1,0 +1,15 @@
+model()
+u=parameter(1.5,.4,3)
+A=dot(-2,.7)
+B=dot(2,.7)
+P=dot(2+u/4,.7)
+G=dot((2*u-2)/(1+u),.7)
+K=shiftBy(G,0,-1.6)
+L=dot(-2,-.9)
+R=dot(3,-.9)
+swatch(tint,teal,1.8,.18,solid)
+show(circle(A,.25).construction,circle(B,u/4).tint,P.focus,push(A,2,0).construction,
+ segment(G,K).auxiliary,segment(L,R).ink,G.focus,K.focus,
+ block(K,.5+u/2,.45).construction,push(K,2/(1+u),0).focus,tag(A,m_1,0,.6).construction,tag(B,m_2,0,1).tint,
+ tag(G,G,0,-.32).focus,tag(K,vec_v,0,-.52).focus)
+handle(P)

@@ -1,12 +1,45 @@
 'use strict'
 const {expr}=require('./lab-api.cjs')('light')
 module.exports=function(op,a,{get,number}){
- const known=['trajectory','position','velocity','acceleration','rolling','spring','displacement','coupled']
+ const known=['waypoint','phasePath','statePoint','trajectory','position','velocity','acceleration','rolling','spring','displacement','coupled']
  if(!known.includes(op))return
  const count=n=>{if(a.length!==n)throw TypeError(op+' expects '+n+' arguments')}
  const val=x=>{const n=number(x);if(!Number.isFinite(n))throw RangeError('Expected finite number');return n}
  const finite=x=>{if(!Number.isFinite(x))throw RangeError('Non-finite kinematics result');return x}
  const dot=p=>({points:[[...p,0]],dots:true,flat:true})
+ // A finite, authored sequence of planar positions, with zero-based indexing.
+ if(op==='waypoint'){
+  const index=val(a[0]),n=(a.length-1)/2
+  if(!Number.isInteger(n)||n<1||n>257||!Number.isInteger(index)||index<0||index>=n)throw RangeError('Choose an integer index in 1 to 257 coordinate pairs, starting at zero')
+  const coords=a.slice(1).map(val)
+  return dot(coords.slice(index*2,index*2+2))
+ }
+ // Two second-order equations. Precompute once for all drawing samples.
+ if(op==='phasePath'){
+  count(8)
+  const [x,y,v,w,duration,n]=a.slice(2).map(val)
+  if(!(duration>0&&Number.isInteger(n)&&n>=2&&n<=2048))throw RangeError('Use positive duration and 2 to 2048 integration steps')
+  const [f,g]=a.slice(0,2).map(s=>expr(s,['x','y','v','w','t']))
+  const rate=([x,y,v,w],t)=>[v,w,finite(f(x,y,v,w,t)),finite(g(x,y,v,w,t))]
+  let q=[x,y,v,w]
+  const states=[q],h=duration/n
+  const advance=(k,s)=>q.map((x,j)=>finite(x+s*k[j]))
+  for(let i=0;i<n;i++){
+   const t=i*h,k=rate(q,t),l=rate(advance(k,h/2),t+h/2)
+   const m=rate(advance(l,h/2),t+h/2),r=rate(advance(m,h),t+h)
+   q=advance(k.map((x,j)=>x+2*l[j]+2*m[j]+r[j]),h/6)
+   states.push(q)
+  }
+  return {states,duration}
+ }
+ if(op==='statePoint'){
+  count(4)
+  const {states,duration}=get(a[0]),t=val(a[1])
+  if(!states||t<0||t>duration)throw RangeError('Sample a phasePath within its time domain')
+  const u=t/duration*(states.length-1),i=Math.min(Math.floor(u),states.length-2)
+  const q=states[i].map((x,j)=>x+(u-i)*(states[i+1][j]-x))
+  return dot(a.slice(2).map(s=>finite(expr(s,['x','y','v','w','t'])(...q,t))))
+ }
  if(op==='trajectory'){
   count(5);const x=expr(a[0],['t']),y=expr(a[1],['t']),lo=val(a[2]),hi=val(a[3]),n=val(a[4]);if(!(hi>lo)||!Number.isInteger(n)||n<2||n>4096)throw RangeError('Expected increasing interval and 2 to 4096 samples')
   const lines=[Array.from({length:n+1},(_,i)=>{const t=lo+(hi-lo)*i/n;return [finite(x(t)),finite(y(t)),0]})]

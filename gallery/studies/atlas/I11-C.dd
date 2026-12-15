@@ -1,0 +1,15 @@
+model()
+u=parameter(.8,.05,1.95)
+A=dot(-2,2)
+B=dot(0,2)
+C=dot(-2,0)
+D=dot(0,0)
+P=dot(0,u)
+H=dot(-1,1)
+J=dot(0,2)
+F=trajectory(2*sqrt(2-u)*t,u-t^2,0,sqrt(u),128)
+swatch(tint,teal,1.8,.18,solid)
+show(block(H,2,2).tint,segment(A,C).ink,segment(C,D).ink,segment(B,P).ink,
+ segment(P,D).ink,F.construction,push(P,sqrt(2-u),0).focus,segment(C,B).auxiliary,
+ tag(P,v,.45,.2).focus,tag(J,h,.18,0).ink,P.focus)
+handle(P)

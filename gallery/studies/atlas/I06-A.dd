@@ -1,0 +1,15 @@
+model()
+u=parameter(2,.1,6.18)
+A=dot(0,0)
+B=dot(2*pi,0)
+P=dot(u,sin(u))
+Q=dot(u,abs(sin(u))-2.3)
+C=dot(0,-2.3)
+D=dot(2*pi,-2.3)
+F=trajectory(t,sin(t),0,2*pi,160)
+G=trajectory(t,abs(sin(t))-2.3,0,2*pi,160)
+swatch(tint,teal,1.8,.18,solid)
+show(segment(A,B).auxiliary,segment(C,D).auxiliary,F.construction,G.tint,
+ segment(P,Q).auxiliary,Q.tint,tag(A,V_i,.03,-.35).construction,tag(C,V_o,.03,-.35).tint,
+ tag(P,D_1,.22,.33,(sin(u)+abs(sin(u)))),tag(P,D_3,.22,.33,sin(u)-abs(sin(u))).focus,tag(Q,D_2,.22,-.33,sin(u)+abs(sin(u))),tag(Q,D_4,.22,-.33,sin(u)-abs(sin(u))).tint,P.focus)
+handle(P)

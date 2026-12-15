@@ -1,0 +1,18 @@
+model()
+u=parameter(.89,.68,1.18)
+O=dot(0,0)
+A=polarAt(O,1.5,pi/2-u)
+B=polarAt(O,1.5,-pi/2-u)
+C=polarAt(A,3,-pi/6-u)
+P=polarAt(O,.65,-u)
+L=dot(-1.6,0)
+R=polarAt(O,1.5*sin(pi/3)/cos(pi/3-asin(sin(u)/1.5)),asin(sin(u)/1.5)-u)
+Re=polarAt(R,2,pi/3-u-asin(1.5*sin(pi/3-asin(sin(u)/1.5))))
+V=polarAt(O,1.5*sin(pi/3)/cos(pi/3-asin(sin(u)/1.56)),asin(sin(u)/1.56)-u)
+Ve=polarAt(V,2,pi/3-u-asin(1.56*sin(pi/3-asin(sin(u)/1.56))))
+swatch(tint,teal,1.8,.18,solid)
+show(segment(A,B).ink,segment(A,C).ink,segment(B,C).ink,segment(O,P).auxiliary,
+ P.focus,vector(L,O).ink,segment(O,V).construction,vector(V,Ve).construction,
+ segment(O,R).tint,vector(R,Re).tint,tag(A,A,.1,.23).ink,tag(Ve,V,0,-.22).construction,
+ tag(Re,R,.23,.04).tint)
+handle(P)

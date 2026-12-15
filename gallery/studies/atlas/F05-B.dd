@@ -1,0 +1,14 @@
+model()
+u=parameter(1.4,.65,2)
+O=dot(0,0)
+A=dot(u,0)
+B=dot(-u,0)
+P=dot(u,0)
+C=polarAt(O,u,1/u^2)
+D=polarAt(O,u,pi+1/u^2)
+swatch(tint,teal,1.8,.18,solid)
+show(circle(O,u).auxiliary,segment(A,B).auxiliary,segment(C,D).ink,arcFrom(O,u,0,1/u^2).construction,
+ arcFrom(O,u,pi,1/u^2).construction,push(C,-sin(1/u^2)/u,cos(1/u^2)/u).tint,push(D,sin(1/u^2)/u,-cos(1/u^2)/u).tint,O.ink,
+ P.focus,C.construction,D.construction,tag(P,r,.23,-.14).focus,
+ tag(O,O,0,-.24).ink,tag(C,m,.22,.21).construction,tag(D,m,-.22,-.21).construction)
+handle(P)

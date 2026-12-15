@@ -1,0 +1,18 @@
+model()
+n=steps(2,0,7)
+A=dot(1,1)
+B=dot(-1,1)
+C=dot(-1,-1)
+D=dot(1,-1)
+L=dot(-1.6,0)
+R=dot(1.6,0)
+H=dot(0,1.6)
+J=dot(0,-1.6)
+P=dot(1.32*cos(pi/8+n*pi/4),1.32*sin(pi/8+n*pi/4))
+Q=waypoint(n,1,1,1,1,-1,1,-1,1,-1,-1,-1,-1,1,-1,1,-1)
+swatch(tint,teal,1.8,.18,solid)
+show(vector(L,R).ink,vector(J,H).ink,A.construction,B.construction,
+ C.construction,D.construction,circle(Q,.22).tint,segment(P,Q).auxiliary,
+ tag(A,00,.24,.25).ink,tag(B,01,-.24,.25).ink,tag(C,11,-.24,-.25).ink,tag(D,10,.24,-.25).ink,
+ tag(H,Q,.16,0).ink,tag(R,I,0,-.16).ink,P.focus)
+handle(P)

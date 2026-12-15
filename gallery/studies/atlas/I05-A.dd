@@ -1,0 +1,15 @@
+model()
+u=parameter(1.8,.1,3.9)
+O=dot(0,0)
+A=dot(0,4)
+B=dot(2,4)
+C=dot(2,0)
+P=dot(2,u)
+D=dot(3.3,u)
+H=dot(3.3,0)
+G=dot(2,2)
+swatch(tint,teal,1.8,.18,solid)
+show(segment(O,A).ink,segment(A,B).ink,segment(O,C).ink,block(G,.29,4).construction,
+ vector(D,P).focus,span(H,D).tint,segment(C,H).auxiliary,tag(A,V_i,-.3,-2).ink,
+ tag(D,V_o,.32,-u/2).tint,tag(P,w,-.38,0).focus,P.focus)
+handle(P)

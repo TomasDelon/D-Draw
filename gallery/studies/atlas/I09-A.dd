@@ -1,0 +1,12 @@
+model()
+u=parameter(1.24,.15,1.8)
+P=dot(0,1+u)
+A=dot(0,0)
+B=dot(2*pi,0)
+F=trajectory(t,(1+u*cos(t))*cos(12*t),0,2*pi,512)
+U=trajectory(t,1+u*cos(t),0,2*pi,180)
+V=trajectory(t,-1-u*cos(t),0,2*pi,180)
+swatch(tint,teal,1.8,.18,solid)
+show(segment(A,B).auxiliary,F.construction,U.tint,V.tint,
+ tag(P,A,0,.32).focus,tag(B,t,.23,-.18).ink,P.focus)
+handle(P)

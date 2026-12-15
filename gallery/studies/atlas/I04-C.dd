@@ -1,0 +1,12 @@
+model()
+u=parameter(1.6,1.25,4)
+L=dot(-.5,0)
+R=dot(.5,0)
+P=dot(.5,u/2)
+O=dot(-.5-1/(u-1),0)
+H=dot(-.5,.5)
+swatch(tint,teal,1.8,.18,solid)
+show(segment(L,R).ink,segment(O,L).auxiliary,vector(L,H).construction,vector(R,P).tint,
+ O.ink,arcFrom(O,.5+1/(u-1),0,1.35).auxiliary,tag(O,I,0,-.24).ink,tag(H,vec_v_1,0,.25).construction,
+ tag(P,vec_v_2,0,.25).tint,P.focus)
+handle(P)

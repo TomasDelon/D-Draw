@@ -14,3 +14,14 @@ const roll=call('rolling',2,3,0);assert.deepEqual(roll.points[0],[0,0,0]);near(c
 for(const damping of [0,2,4]){const spring=call('spring',1,damping,1,2,3);near(spring.evaluate(0).position,2);near(spring.evaluate(0).velocity,3);near(spring.evaluate(0).acceleration,-2-3*damping)}
 assert.throws(()=>call('spring',0,1,1,1,0),RangeError)
 console.log('kinematics tests passed')
+
+{
+ const sample=require('./index.cjs').sampleDrawing
+ const at=s=>sample('model();'+s+';show(P)',0).observations.objects.P.points[0]
+ assert.deepEqual(at('P=waypoint(1,1,3,7,9)'),[7,9,0])
+ assert.throws(()=>at('P=waypoint(2,1,3,7,9)'),/index/)
+ const model='S=phasePath(-x,-4*y,1,1,0,0,pi,160);P='
+ const [a,b]=at(model+'statePoint(S,pi/2,x,y)')
+ assert(Math.abs(a)<1e-7&&Math.abs(b+1)<1e-7)
+ assert.throws(()=>at(model+'statePoint(S,4,x,y)'),/time domain/)
+}

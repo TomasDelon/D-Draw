@@ -1,0 +1,12 @@
+model()
+n=steps(1,0,5)
+L=dot(-2.6,0)
+R=dot(2.6,0)
+P=waypoint(n,-2,.36,-1.2,.36,-.36,.36,-.36,.36,-.36,.36,-.36,.36)
+Q=waypoint(n,.36,.36,.36,.36,.36,.36,.36,.36,1.2,.36,2,.36)
+A=waypoint(n,-2,.36,-1.2,.36,-.36,.36,.36,.36,1.2,.36,2,.36)
+swatch(tint,teal,1.8,.18,solid)
+show(support(L,R,.11).ink,circle(P,.36).construction,circle(Q,.36).tint,
+ push(A,.84,0).focus,tag(P,m_1,0,-.7).construction,
+ tag(Q,m_2,0,-.7).tint,tag(A,vec_v,.42,.55).focus,A.focus)
+handle(A)

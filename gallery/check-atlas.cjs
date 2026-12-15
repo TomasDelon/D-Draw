@@ -18,6 +18,7 @@ async function run(){
    assert.equal(new Set(ids).size,entries.length)
    for(const [i,id] of ids.entries()){
     const entry=entries.find(r=>r.id===id)
+    if(process.env.ATLAS_ONLY&&!new RegExp(process.env.ATLAS_ONLY).test(id))continue
     const card=cards.nth(i)
     try{
      await card.evaluate(c=>c.scrollIntoView({block:'center'}))
@@ -60,7 +61,7 @@ async function run(){
       const x=b.x+b.width/2,y=b.y+b.height/2
       await page.mouse.move(x,y)
       await page.mouse.down()
-      const [dx,dy]=id==='M02-B'?[34,-48]:id==='M04-B'?[-60,0]:id==='M01-C'?[0,32]:[-32,26]
+      const [dx,dy]=id==='F11-A'?[0,110]:id==='F13-B'?[-100,0]:id==='M02-B'?[34,-48]:id==='M04-B'?[-60,0]:id==='M01-C'?[0,32]:[-32,26]
       await page.mouse.move(x+dx,y+dy,{steps:5})
       await page.mouse.up()
       await page.waitForTimeout(70)
@@ -72,7 +73,7 @@ async function run(){
      await svg.waitFor()
     }catch(e){errors.push([width,id,e.message.slice(0,150)]);console.error(errors.at(-1))}
    }
-   console.log(width,ids.length,'cards checked')
+   console.log(width,process.env.ATLAS_ONLY||'full',ids.length,'cards checked')
    assert.deepEqual(errors,[])
    await page.close()
   }

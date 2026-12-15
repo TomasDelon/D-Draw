@@ -1,0 +1,12 @@
+model()
+u=parameter(.29,.05,.57)
+P=dot(0,.5+u)
+O=dot(0,u)
+L=dot(0,u-.5)
+T=trajectory((1/u+.5)*sin(u*t),u-1/u+(1/u+.5)*cos(u*t),-2,2,100)
+M=trajectory((1/u)*sin(u*t),u-1/u+(1/u)*cos(u*t),-2,2,100)
+B=trajectory((1/u-.5)*sin(u*t),u-1/u+(1/u-.5)*cos(u*t),-2,2,100)
+swatch(tint,teal,1.8,.18,solid)
+show(T.construction,M.auxiliary,B.tint,O.ink,
+ tag(P,sigma,0,.28).construction,tag(L,sigma,0,-.28).tint,tag(O,N,.25,.16).ink,P.focus)
+handle(P)
