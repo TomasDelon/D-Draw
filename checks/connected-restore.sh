@@ -19,6 +19,6 @@ git -C "$work/repo.git" archive HEAD | tar xf - -C "$work"
 cmp "$out"/release/*.tgz "$work"/*.tgz
 sha256sum "$out"/release/*.tgz
 tar xf "$work"/*.tgz -C "$work"
-DDRAW_SDK="$work/package" node checks/connected-legacy.cjs "$out/prior/sdk"
+DDRAW_SDK="$work/package/index.cjs" node checks/connected-legacy.cjs "$out/prior/sdk"
 mv "$work/D-Draw-full.bundle" "$out/"
 echo 'Full Git history restored and offline SDK rebuilt byte for byte'
