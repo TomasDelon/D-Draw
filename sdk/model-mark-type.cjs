@@ -12,8 +12,13 @@ module.exports=function markType(text,id){
   top=Math.max(top,h*scale*1000+shift+(accent?290:0))
   bottom=Math.max(bottom,d*scale*1000-shift)
  }
- const symbols=Object.hasOwn(glyphs,base)&&base!=='vec'?[base]:[...base]
- symbols.forEach((s,i)=>add(s,1,0,vector&&i===symbols.length-1))
+ const symbols=Object.hasOwn(glyphs,base)&&base!=='vec'?[base]:/[+-]/.test(base)?base.match(/epsilon|delta|./g):[...base]
+ symbols.forEach((s,i)=>{
+  const space=s==='+'||s==='-'?150:0
+  width+=space
+  add(s,1,0,vector&&i===symbols.length-1)
+  width+=space
+ })
  for(const s of index||'')add(s,.7,-210,false)
  return '<g id="dd-mark-'+id+'" fill="currentColor" transform="scale(.023 -.023) translate('+(-width/2)+' '+((bottom-top)/2)+')">'+paths+'</g>'
 }

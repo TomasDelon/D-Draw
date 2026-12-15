@@ -15,8 +15,8 @@ B=dot(0,.4+a^2/8-1)
 T=dot(0,.4+a^2/8+1)
 J=dot(a,1.3)
 K=dot(2,.4+a^2/8)
-swatch(input,teal,1.3,.09,solid)
-swatch(output,blue,1.3,.09,solid)
+swatch(input,teal,.15,.085,solid)
+swatch(output,blue,.15,.085,solid)
 swatch(limit,teal,3,0,solid)
 swatch(range,blue,3,0,solid)
 show(block(J,2,2.6).input,block(K,4,2).output,
@@ -25,8 +25,9 @@ show(block(J,2,2.6).input,block(K,4,2).output,
  segment(Y,Q).auxiliary,segment(Q,W).auxiliary,
  interval(L,R,.075).limit,interval(B,T,.075).range,
  X.limit,Y.focus,P.limit,Q.focus,U.limit,W.focus,
- tag(X,x,0,-.22).limit,tag(Y,y,0,-.22).focus,
- tag(U,f(x),-.38,0).limit,tag(W,f(y),-.38,0).focus,
- tag(R,delta,-.48,.21).limit,tag(T,epsilon,.23,-.19).range)
+ tag(X,x,0,-.22).limit,tag(Y,y,.15,.23).focus,
+ tag(U,f(x),-.42,0).limit,tag(W,f(y),-.42,0).focus,
+ tag(L,x-delta,0,-.22).limit,tag(R,x+delta,0,-.22).limit,
+ tag(B,f(x)-epsilon,-.76,0).range,tag(T,f(x)+epsilon,-.76,0).range)
 handle(X,a)
 handle(Y,b)

@@ -24,7 +24,7 @@ const url=require('node:url').pathToFileURL(__dirname+'/../output/gallery/Relati
      await page.mouse.up()
      await page.waitForTimeout(100)
     }
-    const key=['W','F','W','K'][i],initial=await path(key)
+    const key=['W','F','W','S'][i],initial=await path(key)
     for(let j=0;j<(i===1?2:1);j++){
      const [x,y]=await get(j)
      const fixed=i===1?await get(1-j):null

@@ -19,7 +19,7 @@ module.exports=function marks(op,a,{get,number}){
   return shape([Array.from({length:65},(_,i)=>polar(r,start+sweep*i/64))])
  }
  if(op==='tag'){
-  if(!/^[A-Za-z]\([A-Za-z]\)$/.test(a[1])&&!/^(?:[A-Za-z]?vec_[A-Za-z]|[A-Za-z][A-Za-z0-9]{0,9})(?:_[A-Za-z0-9]{1,3})?$/.test(a[1]))throw TypeError('Use a short symbol')
+  if(!/^(?:[A-Za-z](?:\([A-Za-z]\))?[+-](?:delta|epsilon|[A-Za-z])|(?:[A-Za-z]\([A-Za-z](?:[+-][A-Za-z])?\)){1,2})$/.test(a[1])&&!/^(?:[A-Za-z]?vec_[A-Za-z]|[A-Za-z][A-Za-z0-9]{0,9})(?:_[A-Za-z0-9]{1,3})?$/.test(a[1]))throw TypeError('Use a short symbol')
   if(a.length===5&&Math.abs(number(a[4]))<1e-9)return {...shape([]),pinned:a[1]}
   const anchor=at(number(a[2]),number(a[3]))
   return {...shape([]),caption:{point:anchor,text:a[1]},pinned:a[1]}

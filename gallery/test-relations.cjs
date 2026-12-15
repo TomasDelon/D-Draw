@@ -4,10 +4,15 @@ const sdk=require('../sdk')
 const {read}=require('./language.cjs')
 const near=(x,y,tol=1e-8)=>assert(Math.abs(x-y)<tol,x+' != '+y)
 const sample=(id,t)=>sdk.sampleDrawing(read(id,'relations'),t).observations.objects
-let maxError=0
+let maxError=0,maxVolumeError=0
 for(let i=0;i<=20;i++){
  const phase=i/40
- const {P,Q,H,W}=sample('eigen',phase)
+ const eigen=sample('eigen',phase)
+ const {P,Q,H,W,A,B,O}=eigen
+ const arrows=Object.values(eigen).filter(obj=>obj.arrow)
+ assert.equal(arrows.length,4)
+ for(const point of [A,B,P,Q])assert(arrows.some(obj=>
+  obj.lines[0][0].every((x,j)=>x===O.points[0][j])&&obj.lines[0][1].every((x,j)=>x===point.points[0][j])))
  const k=1-.25+1.1*i/20
  near(P.points[0][0],2.5*k)
  near(Q.points[0][1],2.5*(2-k))
@@ -16,7 +21,23 @@ for(let i=0;i<=20;i++){
   near(y,(2-k)*H.lines[j][l][1])
  }
  const disk=sample('volume',phase),r=disk.P.points[0][0]
- near(disk.U.area+disk.V.area,Math.PI*r*r,.001*Math.PI*r*r)
+ const boundary=disk.U.faces[0]
+ const twiceArea=boundary.reduce((sum,[x,y],j)=>{
+  const [a,b]=boundary[(j+1)%boundary.length]
+  near(Math.hypot(x,y),r)
+  return sum+x*b-y*a
+ },0)
+ near(Math.abs(twiceArea)/2,Math.PI*r*r,.001*Math.PI*r*r)
+ const base=new Set(disk.BaseDisk.faces.flat().map(p=>p.join(",")))
+ for(const face of disk.W.faces)for(const p of face)if(p[2]===0)assert(base.has(p.join(",")))
+ let volume=0
+ for(const [a,b,c,d] of disk.S.faces)for(const [p,q] of [[b,c],[c,d]]){
+  const area=Math.abs((p[0]-a[0])*(q[1]-a[1])-(p[1]-a[1])*(q[0]-a[0]))/2
+  volume+=area*(a[2]+p[2]+q[2])/3
+ }
+ const exact=Math.PI*r*r*(2.5-.16*r*r)
+ maxVolumeError=Math.max(maxVolumeError,Math.abs(volume/exact-1))
+ near(volume,exact,.025*exact)
  for(const face of disk.S.faces)for(const [x,y,z] of face){
   assert(Math.hypot(x,y)<=r+1e-8)
   near(z,2.5-.32*(x*x+y*y))
@@ -29,9 +50,12 @@ for(let i=0;i<=20;i++){
   assert(z>=0&&z<=2.5-.32*r*r+1e-8)
  }
  const product=sample('product',phase),[u,h]=product.Q.points[0]
- near(h+1,Math.sqrt(Math.PI/3)*Math.exp(-2*u*u/3))
- near(product.S.area,h+1,1e-7)
- maxError=Math.max(maxError,Math.abs(product.S.area-h-1))
+ near(h+1.65,Math.sqrt(Math.PI/3)*Math.exp(-2*u*u/3))
+ near(product.S.area,h+1.65,1e-7)
+ maxError=Math.max(maxError,Math.abs(product.S.area-h-1.65))
+ for(const [t,v] of product.S.faces[0])if(v!==0)near(v,Math.exp(-t*t)*Math.exp(-2*(u-t)**2))
+ for(const [t,v] of product.F.lines[0])near(v-1.65,Math.exp(-t*t))
+ for(const [t,v] of product.G.lines[0])near(v-1.65,Math.exp(-2*(u-t)**2))
  for(const [t,value] of product.M.lines[0])near(value,Math.exp(-t*t)*Math.exp(-2*(u-t)**2))
 }
 // Check the two parameters independently. Playback alone traverses the diagonal.
@@ -44,6 +68,8 @@ for(const x of [0,.5,2.55,3,4])for(const y of [0,.999,1,2.8,3.35,4]){
  const f=P.points[0][1],g=Q.points[0][1]
  near(f,.4+x*x/8);near(g,.4+y*y/8)
  near(B.points[0][1],f-1);near(T.points[0][1],f+1)
+ near(Math.abs(f-g),Math.abs(x-y)*(x+y)/8)
  if(Math.abs(x-y)<1)assert(Math.abs(f-g)<1)
 }
+console.log("Maximum mesh relative volume error",maxVolumeError)
 console.log('21 phases per single control and 30 independent pairs passed. Maximum Gaussian area error',maxError)
