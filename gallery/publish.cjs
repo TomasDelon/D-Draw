@@ -2,15 +2,19 @@
 const fs=require('node:fs')
 const {glyphs,mount}=require('./math-labels.cjs')
 const {compile,collection,read}=require('./language.cjs')
+const entries=require('./sources.json')
 const batches={
- relations:Object.entries({eigen:'Transformación lineal y vectores propios',uniform:'Continuidad uniforme',volume:'Integral doble sobre un disco',product:'Convolución de gaussianas'}).map(([id,title])=>({id,title})),
- optics:require('./sources.json').filter(row=>row.group==='Ondas y óptica').map(row=>({...row,folder:'review'})),
- mechanics:require('./sources.json').filter(row=>row.folder==='mechanics'),
- constructions:Object.entries({curvature:'Círculo osculador',mirror:'Imagen virtual',robot:'Cinemática inversa',convolution:'Convolución de pulsos'}).map(([id,title])=>({id,title}))
+ ...Object.fromEntries(['relations','mechanics','constructions'].map(folder=>[folder,entries.filter(row=>row.folder===folder)])),
+ optics:entries.filter(row=>row.group==='Ondas y óptica'&&!row.folder)
 }
-const review=Object.keys(batches).find(key=>process.argv.includes('--'+key))
+for(const code of ['M','F','I','C']){
+ const group=entries.filter(row=>row.folder==='atlas'&&row.id.startsWith(code))
+ for(let i=0;i<group.length;i+=4)batches[code+(i?i/4+1:'')]=group.slice(i,i+4)
+}
+const review=process.argv[2]?.slice(2)
+if(review&&!Object.hasOwn(batches,review))throw Error('Unknown batch '+review)
 const rows=review?batches[review].map(({id,title,folder})=>compile({
- id,title,group:'Drafts',source:read(id,folder||review)
+ id,title,group:'Drafts',source:read(id,folder)
 })):collection()
 const palette=require('../sdk/profiles.cjs').defaultProfile().palette.dark
 const data=JSON.stringify({rows,palette,library:glyphs(rows)}).replaceAll('<','\\u003c')

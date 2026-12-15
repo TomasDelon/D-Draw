@@ -1,4 +1,4 @@
-u=drag(3,.45,7.55)
+u=drag(3,0,8)
 A=dot(0,0)
 B=dot(8,0)
 C=dot(u,0)
@@ -10,7 +10,7 @@ E=dot(.28,-.45)
 S=dot(8,-.25)
 W=circle(S,.25)
 swatch(force,teal,2.2,0,solid)
-show(segment(A,B).ink,segment(A,D).ink,segment(A,E).ink,segment(D,E).ink,W.ink,vector(C,P).focus,vector(A,L).force,vector(B,R).force,C.focus,
+show(segment(A,B).ink,segment(A,D).ink,segment(A,E).ink,segment(D,E).ink,W.ink,vector(C,P).focus,push(A,0,2.5*(8-u)/8).force,push(B,0,2.5*u/8).force,C.focus,
  tag(L,vec_R_A,.44,0).force,
  tag(R,vec_R_B,-.44,0).force,
  tag(P,vec_F,.4,.12).focus,

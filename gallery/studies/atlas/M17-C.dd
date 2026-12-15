@@ -1,0 +1,8 @@
+u=drag(-.032,-.09,.043)
+C=trajectory(exp(u*t)*cos(t),exp(u*t)*sin(t),0,4*pi,360)
+P=position(C,4*pi)
+A=dot(1,0)
+O=dot(0,0)
+show(circle(O,1).auxiliary,C.construction,O.ink,A.ink,P.focus,
+ tag(O,O,-.17,-.16).ink,tag(A,P_0,.08,-.28).ink,tag(P,P,.05,.17).focus)
+handle(P)

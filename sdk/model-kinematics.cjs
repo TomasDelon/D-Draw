@@ -39,6 +39,15 @@ module.exports=function(op,a,{get,number}){
   return {...dot([x,y]),center:[cx,r],contact:[cx,0],angle,contactVelocity,lines:[rim,[[cx,r,0],[x,y,0]]]}
  }
  if(op==='displacement'){
+  if(a.length===4){
+   const s=get(a[0]),lo=val(a[1]),hi=val(a[2]),n=val(a[3])
+   if(!s.spring||lo<0||hi<=lo||!Number.isInteger(n)||n<2||n>4096)
+    throw RangeError('Use displacement(spring,start,end,steps) with increasing nonnegative times and 2–4096 steps')
+   return {flat:true,lines:[Array.from({length:n+1},(_,i)=>{
+    const t=lo+(hi-lo)*i/n
+    return [t,s.evaluate(t).position,0]
+   })]}
+  }
   count(2)
   const s=get(a[0]),t=val(a[1])
   if(!s.spring)throw TypeError('Expected spring parameters')

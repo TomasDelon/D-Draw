@@ -1,0 +1,17 @@
+model()
+u=steps(2,0,5)
+A=dot(0,0)
+B=dot(1,0)
+C=dot(2,0)
+D=dot(3,0)
+E=dot(4,0)
+F=dot(5,0)
+G=dot(6,0)
+H=dot(7,0)
+W=dot(u+1,0)
+P=dot(u,-.55)
+swatch(window,teal,2.6,.18,solid)
+show(block(W,3,1).window,tag(A,P_0,0,0).ink,tag(B,P_1,0,0).ink,tag(C,P_2,0,0).ink,
+ tag(D,P_3,0,0).ink,tag(E,P_4,0,0).ink,tag(F,P_5,0,0).ink,tag(G,P_6,0,0).ink,tag(H,P_7,0,0).ink,
+ P.focus,tag(P,b,0,-.25).focus)
+handle(P)

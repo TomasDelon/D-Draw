@@ -3,7 +3,7 @@
 module.exports=function marks(op,a,{get,number}){
  const arity={interval:3,directed:3,coil:4,support:3,block:3,shiftBy:3,span:2,push:3,tag:4,arcFrom:4,polarAt:3}
  if(!Object.hasOwn(arity,op))return
- if(a.length!==arity[op]&&!(op==='tag'&&a.length===5)&&!(op==='block'&&a.length===4))throw TypeError(op+' expects '+arity[op]+' arguments')
+ if(a.length!==arity[op]&&!(op==='interval'&&a.length===4&&['fr','us'].includes(a[3]))&&!(op==='tag'&&a.length===5)&&!(op==='block'&&a.length===4))throw TypeError(op+' expects '+arity[op]+' arguments')
  function point(name){
   const obj=get(name)
   if(obj.points?.length!==1||obj.points[0][2]!==0)throw TypeError('Expected a planar point for '+op)
@@ -19,7 +19,7 @@ module.exports=function marks(op,a,{get,number}){
   return shape([Array.from({length:65},(_,i)=>polar(r,start+sweep*i/64))])
  }
  if(op==='tag'){
-  if(!/^(?:[A-Za-z](?:\([A-Za-z]\))?[+-](?:delta|epsilon|[A-Za-z])|(?:[A-Za-z]\([A-Za-z](?:[+-][A-Za-z])?\)){1,2})$/.test(a[1])&&!/^(?:[A-Za-z]?vec_[A-Za-z]|[A-Za-z][A-Za-z0-9]{0,9})(?:_[A-Za-z0-9]{1,3})?$/.test(a[1]))throw TypeError('Use a short symbol')
+  if(!/^[A-Za-z](?:_[A-Za-z0-9])?\^[0-9]$/.test(a[1])&&!/^(?:[A-Za-z](?:\([A-Za-z]\))?[+-](?:delta|epsilon|[A-Za-z])|(?:[A-Za-z]\([A-Za-z](?:[+-][A-Za-z])?\)){1,2})$/.test(a[1])&&!/^(?:[A-Za-z]?vec_[A-Za-z]|[A-Za-z][A-Za-z0-9]{0,9})(?:_[A-Za-z0-9]{1,3})?$/.test(a[1]))throw TypeError('Use a short symbol')
   if(a.length===5&&Math.abs(number(a[4]))<1e-9)return {...shape([]),pinned:a[1]}
   const anchor=at(number(a[2]),number(a[3]))
   return {...shape([]),caption:{point:anchor,text:a[1]},pinned:a[1]}
@@ -43,6 +43,10 @@ module.exports=function marks(op,a,{get,number}){
   if(d<1e-10)return shape([])
   const lip=Math.min(h*.75,d/4)
   return shape([[A,B],...[0,d].map(u=>{
+   if(a[3]==='us')return Array.from({length:13},(_,i)=>{
+    const t=i/6-1
+    return local(u+(u===0?1:-1)*lip*t*t,t*h)
+   })
    const v=u===0?-lip:d+lip
    return [local(v,h),local(u,h),local(u,-h),local(v,-h)]
   })])

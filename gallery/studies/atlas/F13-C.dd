@@ -1,0 +1,11 @@
+u=drag(.49,0,2)
+F=plot(1.5+exp(-u)*cos(x)+.42*exp(-9*u)*cos(3*x),0,pi)
+G=plot(1.5+cos(x)+.42*cos(3*x),0,pi)
+H=plot(1.5,0,pi)
+P=at(F,0)
+A=dot(0,0)
+B=dot(pi,0)
+T=dot(pi,1.5)
+show(push(A,3.4,0).ink,push(A,0,3.14).ink,G.auxiliary,H.auxiliary,F.construction,P.focus,
+ tag(B,x,.12,-.25).ink,tag(P,T,-.17,0).focus,tag(T,T_m,.22,0).ink)
+handle(P)

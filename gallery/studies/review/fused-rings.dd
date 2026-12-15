@@ -1,1 +1,1 @@
-molecule();ring(C1,C2,C3,C4,C5,C6);skeletal();fuse(C1,C2,C7,C8,C9,C10)
+molecule();ring(C1,C2,C3,C4,C5,C6);skeletal();fuse(C1,C2,C7,C8,C9,C10);hydrogens(C1,1);hydrogens(C2,1);hydrogens(C3,2);hydrogens(C4,2);hydrogens(C5,2);hydrogens(C6,2);hydrogens(C7,2);hydrogens(C8,2);hydrogens(C9,2);hydrogens(C10,2)

@@ -1,0 +1,13 @@
+u=drag(3,.7,4.5)
+O=dot(0,0)
+A=dot(0,-1.4)
+P=dot(u,0)
+B=dot(u,-u)
+C=dot(u,-u-1.4)
+T=dot(0,-6.2)
+L=dot(u,-6.2)
+show(vector(O,T).ink,vector(P,L).ink,directed(O,B,.5).construction,directed(A,C,.5).focus,
+ O.ink,P.focus,A.focus,B.construction,C.focus,
+ tag(O,S,0,.3).ink,tag(P,R,0,.3).focus,tag(T,t,-.2,0).ink,tag(L,t,.2,0).ink,
+ tag(B,t_1,.32,0).construction,tag(C,t_2,.32,0).focus)
+handle(P)

@@ -1,0 +1,16 @@
+u=drag(2.5,.4,5.6)
+A=dot(0,4)
+B=dot(u,4-12*u/(2*u+6))
+C=dot(6,0)
+L=dot(u/2,2)
+R=dot(3+u/2,2)
+X=dot(u,0)
+O=dot(0,0)
+swatch(left,blue,1,.12,solid)
+swatch(right,teal,1,.12,solid)
+show(block(L,u,4).left,block(R,6-u,4).right,
+ push(O,6.45,0).ink,push(O,0,4.4).ink,
+ segment(A,B).ink,segment(B,C).ink,segment(B,X).auxiliary,B.focus,
+ tag(A,T_1,-.28,0).ink,tag(C,T_2,0,-.28).ink,tag(X,x,0,-.28).focus,
+ tag(L,k_1,0,1.58).construction,tag(R,k_2,0,1.58).ink)
+handle(B)

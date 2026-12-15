@@ -1,0 +1,14 @@
+u=drag(3.8,.4,4.98)
+A=dot(0,1)
+B=dot(0,-2.1)
+O=dot(0,0)
+C=dot(u,0)
+D=dot(5,0)
+E=dot(5,-u^2*(15-u)/150)
+P=dot(u,-.87)
+G=trajectory(t,-t^2*(3*u-t)/150,0,u,80)
+swatch(deflected,teal,2.8,0,solid)
+show(support(A,B,.13).ink,segment(O,D).auxiliary,G.deflected,
+ trajectory(t,-u^2*(3*t-u)/150,u,5,10).deflected,segment(D,E).auxiliary,vector(C,P).focus,
+ C.focus,E.ink,tag(C,vec_F,0,.32).focus,tag(E,d,.25,0).deflected,tag(O,O,-.3,0).ink)
+handle(C)

@@ -1,0 +1,11 @@
+u=drag(.78,.28,2.72)
+O=dot(0,0)
+A=dot(-u,0)
+B=dot(3-u,0)
+P=dot(-u,-.6*u)
+Q=dot(3-u,.6*(3-u))
+show(circle(O,u).auxiliary,circle(O,3-u).auxiliary,segment(A,B).ink,
+ vector(A,P).construction,vector(B,Q).focus,O.ink,A.construction,B.focus,
+ tag(O,G,0,-.27).ink,tag(A,m_1,-.28,.23).construction,tag(B,m_2,.28,-.23).focus,
+ tag(P,vec_v_1,-.32,0).construction,tag(Q,vec_v_2,.34,0).focus)
+handle(A)

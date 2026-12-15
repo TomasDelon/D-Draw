@@ -1,0 +1,16 @@
+u=drag(.55,0,pi)
+O=dot(0,0)
+P=polarAt(O,3,u)
+Q=polarAt(O,3,u+pi)
+A=dot(2,.8)
+B=dot(-2,-.8)
+C=dot(-.25,.75)
+D=dot(.25,-.75)
+E=dot((2*cos(u)+.8*sin(u))*cos(u),(2*cos(u)+.8*sin(u))*sin(u))
+F=dot(-(2*cos(u)+.8*sin(u))*cos(u),-(2*cos(u)+.8*sin(u))*sin(u))
+G=dot((-.25*cos(u)+.75*sin(u))*cos(u),(-.25*cos(u)+.75*sin(u))*sin(u))
+H=dot(-(-.25*cos(u)+.75*sin(u))*cos(u),-(-.25*cos(u)+.75*sin(u))*sin(u))
+show(segment(Q,P).construction,segment(A,E).auxiliary,segment(B,F).auxiliary,segment(C,G).auxiliary,segment(D,H).auxiliary,
+ A.ink,B.ink,C.ink,D.ink,E.construction,F.construction,G.construction,H.construction,P.focus,
+ tag(P,v,.2,.17).focus,tag(A,A,.18,-.21).ink,tag(E,p,-.23*sin(u),.23*cos(u)).construction)
+handle(P)

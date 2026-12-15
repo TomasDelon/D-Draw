@@ -1,0 +1,11 @@
+u=drag(1.72,.35,2.25)
+A=dot(-1.35,0)
+B=dot(0,-1.35)
+C=dot(1.35,0)
+P=dot(0,u)
+O=dot(0,0)
+D=sites(-1.35,0,0,-1.35,1.35,0,0,u)
+T=delaunay(D)
+show(circle(O,1.35).auxiliary,T.construction,A.ink,B.ink,C.ink,P.focus,
+ tag(A,A,-.21,0).ink,tag(B,B,0,-.21).ink,tag(C,C,.21,0).ink,tag(P,P,.2,.13).focus)
+handle(P)

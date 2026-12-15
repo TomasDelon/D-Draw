@@ -28,7 +28,7 @@ function withMarks(compile,marks){
   const run=compile(plan,expr)
   const draw=plan.marks.map(([name,op,args])=>{
    const offset=op==='interval'||op==='tag'?2:1
-   const numbers=new Map(args.slice(offset).map(s=>[s,expr(s,vars)]))
+   const numbers=new Map(args.slice(offset,op==='interval'?3:undefined).map(s=>[s,expr(s,vars)]))
    return (state,values)=>{
     const shape=marks(op,args,{get:id=>({points:state[id].dots}),number:s=>numbers.get(s)(...values)})
     state[name]={dots:[],lines:shape.lines,faces:shape.faces||[],caption:shape.caption}

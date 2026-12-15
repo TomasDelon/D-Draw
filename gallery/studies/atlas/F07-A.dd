@@ -1,0 +1,13 @@
+u=drag(.75,0,8)
+S=spring(1,u,4,2,0)
+C=spring(1,4,4,2,0)
+F=displacement(S,0,8,240)
+K=displacement(C,0,8,240)
+P=displacement(S,1)
+Q=displacement(C,1.9)
+H=plot(0,0,8)
+T=dot(8,0)
+O=dot(0,2.4)
+show(H.auxiliary,K.auxiliary,F.ink,P.focus,tag(T,t,.26,0).ink,tag(O,x,0,0).ink,
+ tag(P,x,.29,-.16).focus,tag(Q,x_c,.2,.29).ink)
+handle(P)

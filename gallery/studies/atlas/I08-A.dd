@@ -1,0 +1,13 @@
+u=drag(.92,.8,1.35)
+A=trajectory(t,sin(2.1*t),0,5*u,240)
+B=trajectory(t,-sin((2*pi/u-2.1)*t),0,5*u,240)
+S=sites(0,0,u,sin(2.1*u),2*u,sin(4.2*u),3*u,sin(6.3*u),4*u,sin(8.4*u))
+P=dot(5*u,sin(10.5*u))
+L=dot(0,-1.35)
+R=dot(u,-1.35)
+Q=dot(.748,1)
+W=dot(1.5*pi/(2*pi/u-2.1),1)
+swatch(alias,teal,2,0,dash)
+show(A.construction,B.alias,S.ink,P.focus,span(L,R).ink,tag(L,T_s,u/2,-.22).ink,
+ tag(Q,f,-.14,.2).construction,tag(W,g,.14,.2).alias)
+handle(P)

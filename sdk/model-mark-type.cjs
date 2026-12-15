@@ -1,8 +1,9 @@
 // Fixed local labels use MathJax outlines in standalone SVG and live playback.
 module.exports=function markType(text,id){
  const glyphs=require('./mark-tex.cjs')
- const vector=/^([A-Za-z]?)vec_([A-Za-z])(?:_([A-Za-z0-9]))?$/.exec(text)
- const [base,index]=vector?[vector[1]+vector[2],vector[3]]:text.split('_')
+ const [symbol,power]=text.split('^')
+ const vector=/^([A-Za-z]?)vec_([A-Za-z])(?:_([A-Za-z0-9]))?$/.exec(symbol)
+ const [base,index]=vector?[vector[1]+vector[2],vector[3]]:symbol.split('_')
  let width=0,top=0,bottom=0,paths=''
  function add(key,scale,shift,accent){
   const [w,h,d,path]=glyphs[key]
@@ -19,6 +20,13 @@ module.exports=function markType(text,id){
   add(s,1,0,vector&&i===symbols.length-1)
   width+=space
  })
+ const start=width
  for(const s of index||'')add(s,.7,-210,false)
+ if(power){
+  const end=width
+  width=start
+  add(power,.7,430,false)
+  width=Math.max(width,end)
+ }
  return '<g id="dd-mark-'+id+'" fill="currentColor" transform="scale(.023 -.023) translate('+(-width/2)+' '+((bottom-top)/2)+')">'+paths+'</g>'
 }

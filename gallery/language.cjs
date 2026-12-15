@@ -9,7 +9,13 @@ function compile({group,title,source,format='interactive-svg',id}){
  const portable=sdk.shareRevision(manifest,artifact)
  const restored=sdk.recoverRevision(portable)
  if(restored.manifest.source.input!==source||restored.artifact!==artifact||sdk.generateDiagram(source,options).svg!==artifact)throw Error('Source mismatch '+title)
- return {group,title,id,source,format,svg:gzipSync(artifact).toString('base64')}
+ const row={group,title,id,source,format,svg:gzipSync(artifact).toString('base64')}
+ const usSource=source.replace(/(\binterval\([^()]*,)fr\)/g,'$1us)')
+ if(usSource!==source){
+  row.usSource=usSource
+  row.us=compile({group,title,id,source:usSource,format}).svg
+ }
+ return row
 }
 function read(id,folder='review'){
  return fs.readFileSync(__dirname+'/studies/'+folder+'/'+id+'.dd','utf8').trim()

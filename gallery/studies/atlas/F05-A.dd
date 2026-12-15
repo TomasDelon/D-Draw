@@ -1,0 +1,15 @@
+u=drag(1.03,.22,pi-.22)
+O=dot(0,0)
+A=dot(3,0)
+P=polarAt(A,1.7,u)
+E=polarAt(A,3.3,u+pi)
+H=shiftBy(A,-3*cos(u)^2,-3*cos(u)*sin(u))
+B=polarAt(H,.15,u)
+C=polarAt(B,.15,u+pi/2)
+D=polarAt(H,.15,u+pi/2)
+swatch(arm,ink,6,0,solid)
+swatch(dist,teal,2.2,0,solid)
+show(segment(O,A).arm,segment(E,P).auxiliary,segment(O,H).dist,segment(B,C).ink,segment(C,D).ink,
+ vector(A,P).focus,O.ink,A.ink,P.focus,tag(O,O,-.23,-.17).ink,tag(P,vec_F,0,.33).focus,
+ tag(H,d,-1.5*sin(u)^2-.17*cos(u),1.5*cos(u)*sin(u)-.17*sin(u)).dist)
+handle(P)

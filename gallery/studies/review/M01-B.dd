@@ -1,14 +1,17 @@
 u=drag(.52,.002,1)
-L=plot(.36*x-.35,-1,-.002)
-R=plot(.36*x+.35,.002,1)
+L=plot(.36*x-.35,-1,0)
+R=plot(.36*x+.35,0,1)
 H=plot(0,-1.15,1.15)
 X=dot(-u,0)
 Y=dot(u,0)
 P=at(L,-u)
 Q=at(R,u)
+A=dot(0,-.35)
+B=dot(0,.35)
 show(H.auxiliary,L.ink,R.ink,segment(X,P).auxiliary,segment(Y,Q).auxiliary,P.focus,Q.focus,X,Y,
  tag(X,x_1,0,.1).ink,
  tag(Y,x_2,0,-.1).ink,
+ tag(A,ell_1,.13,-.04).ink,tag(B,ell_2,-.13,.04).ink,
  tag(P,P,0,-.11).focus,
  tag(Q,Q,0,.11).focus
 )

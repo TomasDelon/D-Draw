@@ -1,0 +1,8 @@
+u=drag(1.05,0,2*pi)
+E=trajectory(2*cos(t),1.2*sin(t),0,2*pi,240)
+K=trajectory(1.28*cos(t)^3,-(2.56/1.2)*sin(t)^3,0,2*pi,240)
+P=dot(2*cos(u),1.2*sin(u))
+C=dot(1.28*cos(u)^3,-(2.56/1.2)*sin(u)^3)
+show(E.ink,K.construction,segment(P,C).auxiliary,C.construction,P.focus,
+ tag(P,P,.22*cos(u),.22*sin(u)).focus,tag(C,C,.2*sin(u),-.2*cos(u)).construction)
+handle(P)

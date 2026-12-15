@@ -47,3 +47,36 @@ Run `node gallery/publish.cjs --mechanics` for the four compiled reference studi
 Run `node gallery/publish.cjs` and `node gallery/check-collection.cjs`. The latter checks the compiled posters, optical branches and plotted quantities alongside source identity and gestures. Run `node gallery/publish.cjs --optics` and `node gallery/check-optics.cjs` for the four-card interaction review.
 
 Inspect each card with the heading hidden. Check that the input, reference and consequence can be distinguished at rest and during motion. The inventory flags absent symbols. It cannot decide whether a symbol explains a relationship. Keep exceptions explicit for shape-only studies and standard skeletal notation.
+
+## Source atlas and review batches
+
+The source inventory includes review work. Inclusion does not record approval.
+Keep the historical approval list independent. See [coverage](COVERAGE.md)
+for individual proposal IDs. Regenerate it with `node gallery/coverage.cjs --write`.
+
+From the repository root, run these checks in order on the same checkout.
+
+```sh
+node gallery/coverage.cjs
+node gallery/test-atlas.cjs
+node gallery/test-relations.cjs
+node gallery/test-constructions.cjs
+node gallery/test-mechanics-language.cjs
+node gallery/publish.cjs
+node gallery/check-collection.cjs
+node gallery/check-atlas.cjs
+```
+
+The last two commands require the SDK's Playwright Chromium installation.
+The first browser check compares the embedded SVG bytes against a fresh
+compilation. The second visits every card offline in two viewport sizes,
+opens the source, returns to the drawing, checks interval variants and
+drags a handle in each new atlas study. It reports initial bounding-box
+intersections as review candidates. It cannot certify legibility at every
+pose or distinguish every intentional contact.
+
+Use `--M`, `--F`, `--I`, or `--C` on the publisher for a batch of four
+studies in mathematics, physics, engineering or computing. Append a batch
+number for later groups, for example `--F2`. The drawing language remains
+the source of all geometry. Changing the interval convention loads a new
+compiled drawing at its starting pose.

@@ -1,0 +1,13 @@
+u=drag(.85,-1.45,1.45)
+A=dot(-1.25,0)
+B=dot(1.25,0)
+P=dot(sqrt(1+u^2/.5625),u)
+L=trajectory(-sqrt(1+t^2/.5625),t,-1.5,1.5,160)
+R=trajectory(sqrt(1+t^2/.5625),t,-1.5,1.5,160)
+H=dot(-1.5,-1.92)
+J=dot(1.25*sqrt(1+u^2/.5625)-2.5,-1.92)
+K=shiftBy(J,2,0)
+show(L.ink,R.ink,segment(A,P).construction,segment(B,P).focus,
+ segment(H,K).construction,segment(H,J).focus,J.ink,K.ink,H.ink,tag(J,d,1,-.2).ink,A.ink,B.ink,P.focus,tag(A,F_1,-.2,-.16).ink,tag(B,F_2,.23,-.16).ink,
+ tag(P,P,.22,0).focus)
+handle(P)

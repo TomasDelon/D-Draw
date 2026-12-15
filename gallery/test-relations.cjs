@@ -73,3 +73,13 @@ for(const x of [0,.5,2.55,3,4])for(const y of [0,.999,1,2.8,3.35,4]){
 }
 console.log("Maximum mesh relative volume error",maxVolumeError)
 console.log('21 phases per single control and 30 independent pairs passed. Maximum Gaussian area error',maxError)
+const {compile}=require('./language.cjs')
+const row=compile({source,title:'Continuidad'})
+const unpack=payload=>require('node:zlib').gunzipSync(Buffer.from(payload,'base64')).toString()
+assert.notEqual(row.us,row.svg)
+assert.equal(unpack(row.us),sdk.generateDiagram(row.usSource,{format:'interactive-svg',theme:'dark'}).svg)
+for(const [input,n] of [[row.source,4],[row.usSource,13]]){
+ const marks=Object.values(sdk.sampleDrawing(input,.25).observations.objects).filter(o=>o.lines?.length===3)
+ assert.equal(marks.length,2)
+ for(const mark of marks)assert.equal(mark.lines[1].length,n)
+}

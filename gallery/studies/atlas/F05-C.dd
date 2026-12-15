@@ -1,0 +1,16 @@
+u=drag(.7,.2,1.37)
+O=dot(0,0)
+X=dot(4.5,0)
+Y=dot(0,4.5)
+A=dot(3.6*cos(u),0)
+B=dot(0,3.6*sin(u))
+I=dot(3.6*cos(u),3.6*sin(u))
+P=shiftBy(A,1.1*sin(u),0)
+Q=shiftBy(B,0,-1.1*cos(u))
+swatch(bar,ink,4,0,solid)
+swatch(velocity,blue,4.2,0,solid)
+show(support(O,X,.13).ink,support(Y,O,.13).ink,segment(A,B).bar,segment(A,I).auxiliary,segment(B,I).auxiliary,
+ vector(A,P).velocity,vector(B,Q).velocity,A.focus,B.ink,I.focus,
+ tag(I,I,.18,.18).focus,tag(P,vec_v_A,0,.32).velocity,tag(Q,vec_v_B,-.52,0).velocity,
+ tag(A,A,0,-.32).focus,tag(B,B,-.42,.15).ink)
+handle(A)

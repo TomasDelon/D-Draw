@@ -41,4 +41,24 @@ handle(Y,b)
 
 For uniform continuity, compare a fixed output tolerance with the same input tolerance everywhere. On the interval [0,4], the slope of this function lies between 0 and 1, so delta may equal epsilon. Test pairs on either side of the strict bound. A sample animation that moves both inputs together cannot establish this property.
 
-Use `interval(L,R,.075)` for a French open interval with outward brackets. Its last argument is the bracket half-height in model coordinates. A coincident pair gives the empty interval. Use `tag(U,f(x),-.35,0)` next to the projection on the vertical axis.
+Use `interval(L,R,.075)` for a French open interval with outward brackets. The third argument is the bracket half-height in model coordinates. An optional fourth argument selects outward brackets (fr) or parentheses (us), as in `interval(L,R,.075,us)`. Both exclude the endpoints. A coincident pair gives the empty interval. Use `tag(U,f(x),-.35,0)` next to the projection on the vertical axis.
+
+## Distinguish the quantities before adding symbols
+
+An area can look like the intersection of two sets even when its height is
+a product. If the outlines suggest a different operation, separate factors,
+pointwise product and accumulated value into aligned plots. Check a crossing
+with both heights strictly between zero and one. Verify the filled boundary
+against the product and its integral against the linked point.
+
+Use short local MathJax tags such as `ell_1`, `x-delta`, `f(x)+epsilon`,
+`g(x-t)`, `f(t)g(x-t)` and `d_1^2`. A squared deviation belongs inside
+its square. The distance itself belongs on the side. Use a single-letter
+base with an optional one-character index and a single digit for powers.
+
+Choose bounds that include the change of regime. Examples include a
+moving observation crossing the median, a force reaching either support,
+a point entering a hull and a source coming to rest. Check both endpoints
+and at least one value on each side of the change. Compare against an
+independent property such as sorted rank, torque balance or shared flux.
+A change of topology may be abrupt. A label offset must remain continuous.

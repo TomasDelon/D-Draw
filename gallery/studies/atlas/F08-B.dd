@@ -1,0 +1,12 @@
+u=drag(2.2,1.2,4.2)
+W=trajectory(t,cos(9*t)*cos(pi*t/(2*u)),-5,5,480)
+A=plot(cos(pi*x/(2*u)),-5,5)
+B=plot(-cos(pi*x/(2*u)),-5,5)
+P=dot(u,0)
+L=dot(-u,-1.45)
+R=dot(u,-1.45)
+Q=dot(-u,0)
+H=plot(0,-5,5)
+show(H.auxiliary,W.ink,A.construction,B.construction,segment(L,Q).auxiliary,segment(P,R).auxiliary,
+ span(L,R).focus,Q.ink,P.focus,tag(L,T_b,u,-.32).focus,tag(Q,t_1,0,.92).ink,tag(P,t_2,0,.92).focus)
+handle(P)

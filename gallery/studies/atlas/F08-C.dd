@@ -1,0 +1,17 @@
+u=drag(.56,0,.8)
+O=dot(0,0)
+A=dot(u,0)
+B=dot(2*u,0)
+C=dot(3*u,0)
+S=dot(4*u,0)
+L=dot(-4,0)
+M=dot(u-3,0)
+N=dot(3+u,0)
+R=dot(4,0)
+swatch(front,blue,1.8,0,solid)
+swatch(dist,teal,2.4,0,solid)
+show(circle(O,4).front,circle(A,3).front,circle(B,2).front,circle(C,1).front,
+ push(O,4*u,0).auxiliary,span(L,M).dist,span(N,R).dist,
+ tag(L,lambda_1,.5+.5*u,-.45).dist,tag(R,lambda_2,-.5+.5*u,-1.16).dist,
+ S.focus,tag(S,S,-.3,.48).focus)
+handle(S)

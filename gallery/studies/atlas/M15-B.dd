@@ -1,0 +1,12 @@
+u=drag(1.8,.42,2.4)
+H=plot(0,-2.8,2.8)
+A=dot(-u,0)
+B=dot(u,0)
+O=dot(0,0)
+L=dot(-u/2,u/2)
+R=dot(u/2,u/2)
+swatch(square,blue,1.8,.2,solid)
+show(block(L,u,u).square,block(R,u,u).square,H.ink,A.focus,B.focus,O.ink,
+ tag(A,x_1,0,-.24).focus,tag(B,x_2,0,-.24).focus,tag(O,mu,0,-.24).ink,
+ tag(L,d_1^2,0,0).square,tag(R,d_2^2,0,0).square)
+handle(B)

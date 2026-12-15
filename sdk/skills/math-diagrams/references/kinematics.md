@@ -32,3 +32,9 @@ handle(P)
 ```
 
 See [Motion and forces](motion-forces.md) for projected forces, coupled oscillators, two-body motion, flow and linked readings.
+
+Use `displacement(S,start,end,steps)` for the time graph of a spring S.
+The interval includes both ends. Use 2–4096 steps and nonnegative increasing
+times. Samples use the same analytic solution as `displacement(S,t)`.
+For direct manipulation, bind damping to a point on the curve at a fixed
+positive time where the height varies monotonically with damping.

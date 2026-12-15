@@ -1,0 +1,13 @@
+u=drag(4,2.2,6)
+O=dot(0,0)
+L=dot(1.5,-1.55)
+H=dot(1.5,1.55)
+A=dot(u,1.65)
+B=dot(u,-1)
+P=dot(1.5,2.475/u)
+Q=dot(1.5,-1.5/u)
+show(segment(L,H).auxiliary,segment(O,A).auxiliary,segment(O,B).auxiliary,
+ segment(A,B).ink,segment(P,Q).construction,O.ink,A.focus,B.ink,P.construction,Q.construction,
+ tag(O,O,-.2,0).ink,tag(A,A,.2,.1).focus,tag(B,B,.2,-.1).ink,
+ tag(P,A_i,-.23,.23).construction,tag(Q,B_i,-.23,-.23).construction)
+handle(A)

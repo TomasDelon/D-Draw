@@ -1,0 +1,11 @@
+u=drag(.72,0,pi)
+O=dot(0,0)
+A=dot(2,0)
+P=polarAt(O,2.45,u)
+Q=polarAt(O,2.45,u+pi)
+H=dot(2*cos(u)^2,2*cos(u)*sin(u))
+show(segment(P,Q).auxiliary,push(A,-2*sin(u)^2,2*cos(u)*sin(u)).auxiliary,
+ vector(O,A).ink,push(O,2*cos(u)^2,2*cos(u)*sin(u)).construction,P.focus,O.ink,
+ tag(A,vec_E,.21,0).ink,tag(P,n,.17,.13).focus,
+ tag(H,vec_E_p,-.23*sin(u),.24*cos(u),cos(u)).construction)
+handle(P)

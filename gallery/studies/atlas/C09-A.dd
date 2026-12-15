@@ -1,0 +1,10 @@
+u=drag(.43,-1.45,1.45)
+A=dot(-1.25,-.9)
+B=dot(1.25,-.9)
+P=dot(u,1)
+D=sites(-1.25,-.9,1.25,-.9,u,1)
+V=voronoi(D)
+O=dot(0,(u^2+1-1.25^2-.81)/3.8)
+show(V.construction,segment(A,O).auxiliary,segment(B,O).auxiliary,segment(P,O).auxiliary,
+ A.ink,B.ink,P.focus,O.ink,tag(A,A,-.18,-.21).ink,tag(B,B,.18,-.21).ink,tag(P,P,0,.24).focus,tag(O,O,-.18,-.22).ink)
+handle(P)

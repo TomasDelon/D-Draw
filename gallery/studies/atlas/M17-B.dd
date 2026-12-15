@@ -1,0 +1,11 @@
+u=drag(.37,.08,3.8)
+F=plot(2/(1+(2/u-1)*exp(-x)),0,6)
+H=plot(2,0,6)
+A=dot(0,0)
+P=at(F,0)
+T=dot(6,0)
+K=dot(6,2)
+Q=at(F,1)
+show(push(A,6,0).ink,push(A,0,4).ink,H.auxiliary,F.construction,P.focus,
+ tag(T,t,.21,0).ink,tag(K,K,.21,0).ink,tag(P,y_0,-.32,0).focus,tag(Q,y,0,.32).construction)
+handle(P)

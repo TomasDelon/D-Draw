@@ -1,0 +1,11 @@
+u=drag(1.7,-3,3)
+E=dot(u,3)
+N=dot(0,1)
+P=dot(-u/2,0)
+H=plot(0,-3,3)
+O=dot(0,0)
+L=dot(-3,0)
+R=dot(3,0)
+show(support(L,R,.18).ink,segment(O,N).ink,segment(E,N).construction,segment(N,P).auxiliary,
+ E.focus,N.ink,P.construction,tag(E,E,0,.29).focus,tag(N,N,-.25,0).ink,tag(P,x,-.1,-.37).construction,tag(O,O,.14,-.38).ink)
+handle(E)

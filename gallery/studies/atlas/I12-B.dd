@@ -1,0 +1,13 @@
+u=drag(2.4,0,6)
+A=dot(0,4)
+B=dot(3,4-12/(6+u))
+C=dot(3,12/(6+u))
+D=dot(6,0)
+X=dot(3.55,4-12/(6+u))
+Y=dot(3.55,12/(6+u))
+O=dot(0,0)
+show(push(O,6.4,0).ink,push(O,0,4.4).ink,
+ segment(A,B).construction,segment(C,D).construction,push(C,0,4-24/(6+u)).auxiliary,
+ segment(B,X).auxiliary,segment(C,Y).auxiliary,span(X,Y).focus,B.focus,C.ink,
+ tag(A,T_1,-.3,0).ink,tag(D,T_2,0,-.32).ink,tag(X,dT,.35,-2+12/(6+u),u).focus)
+handle(B)

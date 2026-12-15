@@ -1,0 +1,11 @@
+u=drag(1.65,-1.95,1.95)
+D=sites(-2,-1,2,-1,1.35,1,-1.35,1,.25,u)
+H=hull(D)
+P=dot(.25,u)
+A=dot(-1.35,1)
+B=dot(1.35,1)
+C=dot(-2,-1)
+E=dot(2,-1)
+show(segment(A,B).auxiliary,segment(C,E).auxiliary,H.construction,D.ink,P.focus,
+ tag(A,A,-.2,.15).ink,tag(B,B,.2,.15).ink,tag(C,C,-.18,-.19).ink,tag(E,D,.18,-.19).ink,tag(P,P,.22,0).focus)
+handle(P)

@@ -283,7 +283,8 @@
     "group": "Autómatas",
     "title": "Epsilon closure",
     "id": "epsilon-closure",
-    "format": "interactive-svg"
+    "format": "interactive-svg",
+    "idea": "C06-A"
   },
   {
     "group": "Autómatas",
@@ -387,5 +388,249 @@
     "group": "Mecánica",
     "title": "Velocidades en rodadura sin deslizamiento",
     "folder": "mechanics"
+  },
+  {
+    "id": "curvature",
+    "group": "Curvas y superficies",
+    "title": "Círculo osculador",
+    "folder": "constructions",
+    "idea": "M11-A"
+  },
+  {
+    "id": "mirror",
+    "group": "Ondas y óptica",
+    "title": "Imagen virtual",
+    "folder": "constructions",
+    "idea": "F09-A"
+  },
+  {
+    "id": "robot",
+    "group": "Ingeniería",
+    "title": "Cinemática inversa",
+    "folder": "constructions",
+    "idea": "I04-A"
+  },
+  {
+    "id": "convolution",
+    "group": "Ingeniería",
+    "title": "Convolución de pulsos",
+    "folder": "constructions",
+    "idea": "I08-B"
+  },
+  {
+    "id": "eigen",
+    "group": "Álgebra lineal",
+    "title": "Transformación lineal y vectores propios",
+    "folder": "relations"
+  },
+  {
+    "id": "uniform",
+    "group": "Análisis",
+    "title": "Continuidad uniforme",
+    "folder": "relations"
+  },
+  {
+    "id": "volume",
+    "group": "Cálculo",
+    "title": "Integral doble sobre un disco",
+    "folder": "relations"
+  },
+  {
+    "id": "product",
+    "group": "Cálculo",
+    "title": "Convolución de gaussianas",
+    "folder": "relations"
+  },
+  {
+    "id": "M06-C",
+    "group": "Álgebra lineal",
+    "title": "Gram–Schmidt",
+    "folder": "atlas"
+  },
+  {
+    "id": "M10-B",
+    "group": "Cónicas",
+    "title": "Hipérbola",
+    "folder": "atlas"
+  },
+  {
+    "id": "M13-B",
+    "group": "Análisis complejo",
+    "title": "Raíz cuadrada",
+    "folder": "atlas"
+  },
+  {
+    "id": "M13-C",
+    "group": "Análisis complejo",
+    "title": "Exponencial",
+    "folder": "atlas"
+  },
+  {
+    "id": "F06-B",
+    "group": "Gravitación",
+    "title": "Baricentro",
+    "folder": "atlas"
+  },
+  {
+    "id": "F07-A",
+    "group": "Oscilaciones",
+    "title": "Amortiguamiento",
+    "folder": "atlas"
+  },
+  {
+    "id": "F08-B",
+    "group": "Ondas y acústica",
+    "title": "Batidos",
+    "folder": "atlas"
+  },
+  {
+    "id": "F08-C",
+    "group": "Ondas y acústica",
+    "title": "Doppler",
+    "folder": "atlas"
+  },
+  {
+    "id": "I06-B",
+    "group": "Electrónica",
+    "title": "Saturación",
+    "folder": "atlas"
+  },
+  {
+    "id": "I12-A",
+    "group": "Transferencia de calor",
+    "title": "Muro compuesto",
+    "folder": "atlas"
+  },
+  {
+    "id": "I12-B",
+    "group": "Transferencia de calor",
+    "title": "Resistencia de contacto",
+    "folder": "atlas"
+  },
+  {
+    "id": "I13-C",
+    "group": "Instrumentación",
+    "title": "Paralaje",
+    "folder": "atlas"
+  },
+  {
+    "id": "C09-A",
+    "group": "Geometría computacional",
+    "title": "Voronoi",
+    "folder": "atlas"
+  },
+  {
+    "id": "C09-B",
+    "group": "Geometría computacional",
+    "title": "Envolvente convexa",
+    "folder": "atlas"
+  },
+  {
+    "id": "C09-C",
+    "group": "Geometría computacional",
+    "title": "Delaunay",
+    "folder": "atlas"
+  },
+  {
+    "id": "C10-B",
+    "group": "Gráficos por computador",
+    "title": "Perspectiva",
+    "folder": "atlas"
+  },
+  {
+    "id": "M11-B",
+    "group": "Geometría diferencial",
+    "title": "Evoluta",
+    "folder": "atlas"
+  },
+  {
+    "id": "M15-B",
+    "group": "Estadística descriptiva",
+    "title": "Varianza",
+    "folder": "atlas"
+  },
+  {
+    "id": "M17-B",
+    "group": "Ecuaciones diferenciales",
+    "title": "Equilibrio logístico",
+    "folder": "atlas"
+  },
+  {
+    "id": "M17-C",
+    "group": "Ecuaciones diferenciales",
+    "title": "Estabilidad",
+    "folder": "atlas"
+  },
+  {
+    "id": "F05-A",
+    "group": "Rotación",
+    "title": "Momento de una fuerza",
+    "folder": "atlas"
+  },
+  {
+    "id": "F05-C",
+    "group": "Rotación",
+    "title": "Centro instantáneo",
+    "folder": "atlas"
+  },
+  {
+    "id": "F09-C",
+    "group": "Óptica",
+    "title": "Polarización",
+    "folder": "atlas"
+  },
+  {
+    "id": "F13-C",
+    "group": "Termodinámica",
+    "title": "Difusión térmica",
+    "folder": "atlas"
+  },
+  {
+    "id": "I01-C",
+    "group": "Estructuras",
+    "title": "Voladizo",
+    "folder": "atlas"
+  },
+  {
+    "id": "I07-A",
+    "group": "Automática",
+    "title": "Respuesta al escalón",
+    "folder": "atlas"
+  },
+  {
+    "id": "I08-A",
+    "group": "Señales",
+    "title": "Aliasing",
+    "folder": "atlas"
+  },
+  {
+    "id": "I13-B",
+    "group": "Instrumentación",
+    "title": "Calibración",
+    "folder": "atlas"
+  },
+  {
+    "id": "C10-A",
+    "group": "Gráficos por computador",
+    "title": "Coordenadas baricéntricas",
+    "folder": "atlas"
+  },
+  {
+    "id": "C15-A",
+    "group": "Redes",
+    "title": "Ventana de transmisión",
+    "folder": "atlas"
+  },
+  {
+    "id": "C15-B",
+    "group": "Redes",
+    "title": "Propagación y transmisión",
+    "folder": "atlas"
+  },
+  {
+    "id": "C16-C",
+    "group": "Aprendizaje automático",
+    "title": "Componentes principales",
+    "folder": "atlas"
   }
 ]

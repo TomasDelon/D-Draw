@@ -1,0 +1,17 @@
+u=drag(2.15,.35,2.65)
+F=plot(u*sin(x),0,3*pi)
+G=trajectory(t,(abs(u*sin(t)+1)-abs(u*sin(t)-1))/2,0,3*pi,360)
+A=plot(1,0,3*pi)
+B=plot(-1,0,3*pi)
+H=plot(0,0,3*pi)
+P=dot(pi/2,u)
+Q=dot(5*pi/2,(abs(u+1)-abs(u-1))/2)
+L=dot(0,1)
+R=dot(0,-1)
+T=dot(3*pi,0)
+swatch(output,teal,3.8,0,solid)
+swatch(input,blue,2.4,0,dash)
+show(A.auxiliary,B.auxiliary,H.auxiliary,F.input,G.output,P.focus,
+ tag(P,V_i,0,.32).focus,tag(Q,V_o,0,-.34).output,
+ tag(L,V_H,-.42,0).ink,tag(R,V_L,-.42,0).ink,tag(T,t,.26,0).ink)
+handle(P)
