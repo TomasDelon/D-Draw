@@ -54,3 +54,12 @@ node checks/scene-build.cjs
 The match check compares 36 browser rasters at 640 × 470 on the same dark ground. It drives the original at neutral and both drag bounds, then samples the corresponding compiled geometry at four combustion and eight salt times. The expected differing pixel count is zero. This excludes the final 180 ms of each loop where the compiled flame cross-fades its periodic motion. The runtime check covers Studio and SDK parity, recovery, navigation, direct drag and nine sampled playback poses including particle visibility. It does not certify every intermediate frame or browser.
 
 The build writes six portable SVGs and a two-card viewer to `output/scenes`. The two independent transfer probes [relay](../../sdk/examples/scenes/relay.dd) and [focus](../../sdk/examples/scenes/focus.dd) are compiler tests outside the collection. See [scene authoring](../../sdk/skills/math-diagrams/references/scenes.md).
+
+## 02 · Water prototypes
+
+Run `node water.mjs` to regenerate the four independent SVGs and `02-water.html`. These studies await visual review. The compiler does not generate them.
+
+1. Horizontal drag moves the cart through its prescribed cycle. The acceleration follows the cart position with opposite sign. The sloshing modes have zero spatial mean and illustrative phase lag.
+2. Growth, pinch-off, accelerating free fall and damped ripples are illustrative. The pool level is fixed.
+3. Drag either piston. Circular bores have a diameter ratio of two. The large piston travels one quarter of the small piston stroke in the opposite direction. The motion is prescribed and the applied force arrow indicates the compression stroke only.
+4. A planar contraction of constant depth carries a steady flux. Tracers advance uniformly in cumulative cross-sectional area integrated along the pipe. The velocity arrows have a length ratio of 2.5. This model omits viscous boundary layers.

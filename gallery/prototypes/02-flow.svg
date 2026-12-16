@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-labelledby="name desc">
+<title id="name">Flujo en una contracción</title><desc id="desc">En un conducto plano, el caudal se conserva. Los trazadores se aceleran al atravesar la garganta.</desc>
+<defs>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#75dfef" stop-opacity=".73"/><stop offset=".09" stop-color="#3bbbe9" stop-opacity=".62"/><stop offset=".6" stop-color="#187fc3" stop-opacity=".5"/><stop offset="1" stop-color="#164983" stop-opacity=".44"/></linearGradient>
+<linearGradient id="metal"><stop stop-color="#586877"/><stop offset=".18" stop-color="#a1b5c3"/><stop offset=".35" stop-color="#e4eef0"/><stop offset=".64" stop-color="#8295a5"/><stop offset="1" stop-color="#435564"/></linearGradient>
+<linearGradient id="steel" x2="0" y2="1"><stop stop-color="#d2e0e6"/><stop offset=".23" stop-color="#a2b3bf"/><stop offset=".76" stop-color="#4f616f"/><stop offset="1" stop-color="#899eac"/></linearGradient>
+<radialGradient id="bead" cx=".35" cy=".29" r=".72"><stop stop-color="#adf5ff"/><stop offset=".29" stop-color="#4fb7e7"/><stop offset=".75" stop-color="#15659c"/><stop offset="1" stop-color="#81d4ea"/></radialGradient>
+<linearGradient id="veil"><stop stop-color="white" stop-opacity="0"/><stop offset=".16" stop-color="white"/><stop offset=".84" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<mask id="fade"><rect width="640" height="440" fill="url(#veil)"/></mask>
+<marker id="tip" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L10 6 1 11" fill="none" stroke="#ffbf70" stroke-width="2.4" stroke-linejoin="round"/></marker>
+</defs>
+
+<g mask="url(#fade)">
+<path id="pipe" fill="url(#water)"/>
+<path id="walls" stroke="#bacfd9" stroke-width="6" fill="none"/>
+<g id="lines" fill="none" stroke="#a7eaff" stroke-width="1.4" opacity=".42"></g>
+<g id="dots" fill="#b9f4ff"></g>
+</g>
+<g stroke="#ffbf70" fill="none" stroke-width="3" marker-end="url(#tip)"><path d="M96 233H138"/><path d="M285 233H390"/></g>
+<g color="#ffbf70" transform="translate(116 206) scale(.029) translate(-460.8 348)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mover"><g data-mml-node="mi"><path data-c="1D463" d="M173 380Q173 405 154 405Q130 405 104 376T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Q21 294 29 316T53 368T97 419T160 441Q202 441 225 417T249 361Q249 344 246 335Q246 329 231 291T200 202T182 113Q182 86 187 69Q200 26 250 26Q287 26 319 60T369 139T398 222T409 277Q409 300 401 317T383 343T365 361T357 383Q357 405 376 424T417 443Q436 443 451 425T467 367Q467 340 455 284T418 159T347 40T241 -11Q177 -11 139 22Q102 54 102 117Q102 148 110 181T151 298Q173 362 173 380Z"></path></g><g data-mml-node="mo" transform="translate(270.3,32) translate(-250 0)"><path data-c="20D7" d="M377 694Q377 702 382 708T397 714Q404 714 409 709Q414 705 419 690Q429 653 460 633Q471 626 471 615Q471 606 468 603T454 594Q411 572 379 531Q377 529 374 525T369 519T364 517T357 516Q350 516 344 521T337 536Q337 555 384 595H213L42 596Q29 605 29 615Q29 622 42 635H401Q377 673 377 694Z"></path></g></g></g><g data-mml-node="mn" transform="translate(518,-150) scale(0.707)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></g></g></g></g></g>
+<g color="#ffbf70" transform="translate(337 206) scale(.029) translate(-460.8 348)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mover"><g data-mml-node="mi"><path data-c="1D463" d="M173 380Q173 405 154 405Q130 405 104 376T61 287Q60 286 59 284T58 281T56 279T53 278T49 278T41 278H27Q21 284 21 287Q21 294 29 316T53 368T97 419T160 441Q202 441 225 417T249 361Q249 344 246 335Q246 329 231 291T200 202T182 113Q182 86 187 69Q200 26 250 26Q287 26 319 60T369 139T398 222T409 277Q409 300 401 317T383 343T365 361T357 383Q357 405 376 424T417 443Q436 443 451 425T467 367Q467 340 455 284T418 159T347 40T241 -11Q177 -11 139 22Q102 54 102 117Q102 148 110 181T151 298Q173 362 173 380Z"></path></g><g data-mml-node="mo" transform="translate(270.3,32) translate(-250 0)"><path data-c="20D7" d="M377 694Q377 702 382 708T397 714Q404 714 409 709Q414 705 419 690Q429 653 460 633Q471 626 471 615Q471 606 468 603T454 594Q411 572 379 531Q377 529 374 525T369 519T364 517T357 516Q350 516 344 521T337 536Q337 555 384 595H213L42 596Q29 605 29 615Q29 622 42 635H401Q377 673 377 694Z"></path></g></g></g><g data-mml-node="mn" transform="translate(518,-150) scale(0.707)"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g></g></g></g></g>
+<g fill="none" stroke="#99b7c5" stroke-dasharray="4 6" stroke-width="1.6"><path d="M96 100V340M285 172V268"/></g>
+<script><![CDATA[
+(()=>{
+const root=document.currentScript.ownerSVGElement
+const get=id=>root.getElementById(id)
+const attr=(id,k,v)=>get(id).setAttribute(k,v)
+const move=(id,x,y=0)=>attr(id,'transform','translate('+x+' '+y+')')
+const d=(id,path)=>attr(id,'d',path)
+const {PI,sin,cos,exp,min,max,sqrt,acos}=Math,turn=2*PI
+const clamp=x=>max(0,min(1,x))
+const draw=function(q){
+ if(!get('dots').children.length){
+  const area=[0],h=x=>120-72*(.5-.5*cos(PI*clamp((x-140)/140)))+72*(.5-.5*cos(PI*clamp((x-380)/180)))
+  const curve=(r,back=false)=>Array.from({length:321},(_,i)=>{const x=back?640-2*i:2*i;return x+' '+(220+r*h(x))}).join('L')
+  d('walls','M'+curve(-1)+'M'+curve(1))
+  d('pipe','M'+curve(-1)+'L'+curve(1,true)+'Z')
+  for(let x=1;x<=640;x++)area.push(area[x-1]+h(x-.5))
+  const add=(parent,tag)=>{const el=document.createElementNS(root.namespaceURI,tag);get(parent).append(el);return el}
+  const particles=[]
+  for(const [i,r] of [-.85,-.54,.54,.85].entries()){
+   add('lines','path').setAttribute('d','M'+curve(r))
+   for(let j=0;j<9;j++){
+    const dot=add('dots','circle')
+    dot.setAttribute('r',j===3?4.7:3)
+    particles.push({dot,r,offset:(j+(i*.39)%1)/9})
+   }
+  }
+  get('dots').paint=q=>{
+   for(const {dot,r,offset} of particles){
+    const target=((offset+q)%1)*area[640]
+    let lo=0,hi=640
+    while(hi-lo>1){let m=(hi+lo)>>1;if(area[m]<=target)lo=m;else hi=m}
+    const x=lo+(target-area[lo])/(area[hi]-area[lo])
+    dot.setAttribute('cx',x);dot.setAttribute('cy',220+r*h(x))
+   }
+  }
+ }
+ get('dots').paint(q)
+}
+let phase=0,last=performance.now(),grab
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function frame(now){
+ if(!grab){phase=(phase+max(0,now-last)/6000)%1;draw(phase)}
+ last=now
+ if(root.isConnected)requestAnimationFrame(frame)
+}
+
+draw(phase)
+if(!reduced)requestAnimationFrame(frame)
+})()
+]]></script></svg>

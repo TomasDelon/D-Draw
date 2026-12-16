@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-labelledby="name desc">
+<title id="name">Agua en movimiento</title><desc id="desc">El carro acelera de un lado al otro. La superficie se inclina y oscila. Arrastra el recipiente horizontalmente.</desc>
+<defs>
+<linearGradient id="water" x2="0" y2="1"><stop stop-color="#75dfef" stop-opacity=".73"/><stop offset=".09" stop-color="#3bbbe9" stop-opacity=".62"/><stop offset=".6" stop-color="#187fc3" stop-opacity=".5"/><stop offset="1" stop-color="#164983" stop-opacity=".44"/></linearGradient>
+<linearGradient id="metal"><stop stop-color="#586877"/><stop offset=".18" stop-color="#a1b5c3"/><stop offset=".35" stop-color="#e4eef0"/><stop offset=".64" stop-color="#8295a5"/><stop offset="1" stop-color="#435564"/></linearGradient>
+<linearGradient id="steel" x2="0" y2="1"><stop stop-color="#d2e0e6"/><stop offset=".23" stop-color="#a2b3bf"/><stop offset=".76" stop-color="#4f616f"/><stop offset="1" stop-color="#899eac"/></linearGradient>
+<radialGradient id="bead" cx=".35" cy=".29" r=".72"><stop stop-color="#adf5ff"/><stop offset=".29" stop-color="#4fb7e7"/><stop offset=".75" stop-color="#15659c"/><stop offset="1" stop-color="#81d4ea"/></radialGradient>
+<linearGradient id="veil"><stop stop-color="white" stop-opacity="0"/><stop offset=".16" stop-color="white"/><stop offset=".84" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<mask id="fade"><rect width="640" height="440" fill="url(#veil)"/></mask>
+<marker id="tip" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L10 6 1 11" fill="none" stroke="#ffbf70" stroke-width="2.4" stroke-linejoin="round"/></marker>
+</defs>
+
+<path d="M0 364H640" stroke="#a2b6bf" stroke-width="2" mask="url(#fade)"/>
+<g id="grab" style="cursor:ew-resize">
+<path d="M142 111V313H498V111" fill="#87cfee" fill-opacity=".034" stroke="#acc2cc" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="waterline" fill="url(#water)"/>
+<path id="surface" fill="none" stroke="#a3effc" stroke-width="3"/>
+<path d="M147 113V307H493V113" stroke="#ecfaff" stroke-width="1.5" opacity=".8" fill="none"/>
+<path d="M157 129V290M483 129V290" stroke="#d4f4ff" stroke-width="3" opacity=".18"/>
+<rect x="121" y="317" width="398" height="12" rx="4" fill="url(#steel)"/>
+<g transform="translate(196 346)"><circle r="17" stroke="#94a7b2" stroke-width="2" fill="#22303a"/><path id="wheel0" d="M-13 0H13M0 -13V13" stroke="#849ba8" stroke-width="2.8"/><circle r="5" fill="#d2dfe3"/></g><g transform="translate(444 346)"><circle r="17" stroke="#94a7b2" stroke-width="2" fill="#22303a"/><path id="wheel1" d="M-13 0H13M0 -13V13" stroke="#849ba8" stroke-width="2.8"/><circle r="5" fill="#d2dfe3"/></g>
+<g id="acc"><path id="arrow" fill="none" stroke="#ffbf70" stroke-width="3" marker-end="url(#tip)"/><g color="#ffbf70" transform="translate(320 48) scale(.029) translate(-264.5 417.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mover"><g data-mml-node="mi"><path data-c="1D44E" d="M33 157Q33 258 109 349T280 441Q331 441 370 392Q386 422 416 422Q429 422 439 414T449 394Q449 381 412 234T374 68Q374 43 381 35T402 26Q411 27 422 35Q443 55 463 131Q469 151 473 152Q475 153 483 153H487Q506 153 506 144Q506 138 501 117T481 63T449 13Q436 0 417 -8Q409 -10 393 -10Q359 -10 336 5T306 36L300 51Q299 52 296 50Q294 48 292 46Q233 -10 172 -10Q117 -10 75 30T33 157ZM351 328Q351 334 346 350T323 385T277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q217 26 254 59T298 110Q300 114 325 217T351 328Z"></path></g><g data-mml-node="mo" transform="translate(264.5,31) translate(-250 0)"><path data-c="20D7" d="M377 694Q377 702 382 708T397 714Q404 714 409 709Q414 705 419 690Q429 653 460 633Q471 626 471 615Q471 606 468 603T454 594Q411 572 379 531Q377 529 374 525T369 519T364 517T357 516Q350 516 344 521T337 536Q337 555 384 595H213L42 596Q29 605 29 615Q29 622 42 635H401Q377 673 377 694Z"></path></g></g></g></g></g></g></g>
+<rect x="138" y="108" width="364" height="220" fill="transparent"/>
+</g>
+<script><![CDATA[
+(()=>{
+const root=document.currentScript.ownerSVGElement
+const get=id=>root.getElementById(id)
+const attr=(id,k,v)=>get(id).setAttribute(k,v)
+const move=(id,x,y=0)=>attr(id,'transform','translate('+x+' '+y+')')
+const d=(id,path)=>attr(id,'d',path)
+const {PI,sin,cos,exp,min,max,sqrt,acos}=Math,turn=2*PI
+const clamp=x=>max(0,min(1,x))
+const draw=function(q){
+ const u=turn*q,x=88*cos(u),a=-cos(u)
+ move('grab',x)
+ for(let i=0;i<2;i++)attr('wheel'+i,'transform','rotate('+(x*180/(18*PI))+')')
+ d('arrow','M'+(320-57*a)+' 79h'+(114*a))
+ attr('acc','opacity',clamp((Math.abs(a)-.11)*6))
+ let path=''
+ for(let i=0;i<=100;i++){
+  const r=i/100-.5
+  const y=211-44*cos(u-.25)*sin(PI*r)+5*sin(2*u-.8)*cos(turn*r)-3*cos(3*u)*sin(3*PI*r)
+  path+=(i?'L':'M')+(320+350*r)+' '+y
+ }
+ d('waterline',path+'L495 310H145Z');d('surface',path)
+}
+let phase=0.41,last=performance.now(),grab
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+function frame(now){
+ if(!grab){phase=(phase+max(0,now-last)/4600)%1;draw(phase)}
+ last=now
+ if(root.isConnected)requestAnimationFrame(frame)
+}
+for(const hit of root.querySelectorAll('#grab,#lift,#load')){
+hit.style.touchAction='none'
+const local=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse())
+hit.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;grab={p:local(e),phase};hit.setPointerCapture(e.pointerId)}
+hit.onpointermove=e=>{if(!grab||!e.isPrimary)return
+ const p=local(e)
+ const x=cos(grab.phase*turn)+(p.x-grab.p.x)/88
+ const f=acos(max(-1,min(1,x)))/turn
+ phase=grab.phase>.5?1-f:f
+ draw(phase)}
+hit.onlostpointercapture=()=>grab=null}
+draw(phase)
+if(!reduced)requestAnimationFrame(frame)
+})()
+]]></script></svg>
