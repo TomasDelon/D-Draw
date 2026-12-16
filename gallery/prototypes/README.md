@@ -88,3 +88,18 @@ Run `node quartet.mjs` to recreate four standalone SVGs and `04-math.html`. Thes
 2. Circular mirror. Drag S. The reflected direction follows specular reflection at M. The gold envelope uses the derivative of the reflected ray family and includes only the portion before a second reflection. At the center the caustic degenerates to a point.
 3. Poincaré disk. Drag A, B or C. Geodesics are circular arcs orthogonal to the boundary or diameters. Local Euclidean tangent angles equal hyperbolic angles. Angle marks are drawn at a finite radius. The background is a finite subdivision of ideal triangles.
 4. Fixed circular membrane. The height is proportional to J₂(j₂₂ r) sin(2θ) cos(ωt) for unit radius. The two nodal diameters, interior ring at j₂₁/j₂₂ and fixed rim are drawn in gold. The vertical scale is exaggerated. Facets are sorted by mean depth, so grazing views can exhibit small ordering artifacts.
+
+## 05 · Automata
+
+Run `node automata.mjs` here to regenerate the eight standalone SVGs and `05-automata.html`. Run `node checks/automata-review.cjs` at the repository root to verify their 59 discrete poses, source toggles, narrow layout and playback smoke test. These are review prototypes outside the compiler. See the [TikZ automata library](https://tikz.dev/library-automata) for initial arrows, accepting rings and split states with output.
+
+Click to pause or resume. Left and right step through configurations. Home restores the start. Clicking an input symbol seeks to a configuration immediately after reading it. Repeated clicks cycle through matching configurations. The underlined symbol is the most recently consumed one. Silent transitions preserve that position. The traces demonstrate specific words, with no arbitrary input evaluator.
+
+1. Even parity of the number of ones. The double ring marks acceptance, independently of the current state tint.
+2. Silent branching to two loops. The initial epsilon closure includes the starting state. Both branches survive the prefix of a's. The last c selects the lower branch.
+3. Moore output counts ones modulo three, including the initial output before any symbols.
+4. Balanced parentheses. Labels give input, popped string and pushed string. The top of the stack is above the bottom marker. Final-state acceptance requires exhausting the input.
+5. Equal positive runs of a and b. The counter starts at zero and cannot decrement below zero.
+6. Response time. Event a resets the clock. Event b after three units is accepted, after five it is rejected. The highlighted interval includes both ends. Playback slows at events.
+7. Two paths labeled u and v compose through q. Intermediate states are suppressed. The initial and final sets are drawn disjoint for this example.
+8. Kleene star. The new start accepts the empty word. Silent paths enter the initial set, return from the final set for repetition or exit. The animation shows two traversals of a representative word.

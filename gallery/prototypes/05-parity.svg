@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 346" tabindex="0" role="img" aria-label="01 · Even number of ones" style="background:#101113;user-select:none;outline:none" stroke-linecap="round" stroke-linejoin="round">
+<title>01 · Even number of ones</title>
+<defs><marker id="tip" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L10 6 1 11" fill="none" stroke="#e6ebef" stroke-width="1.8"/></marker></defs>
+<path d="M96 184h45" stroke="#e6ebef" stroke-width="1.8" fill="none" id="start" marker-end="url(#tip)"/><circle cx="173" cy="184" r="30" stroke="#e6ebef" stroke-width="1.8" fill="#101113"/><circle cx="173" cy="184" r="25" stroke="#e6ebef" stroke-width="1.8" fill="none"/><circle id="s0" cx="173" cy="184" r="24" fill="#76ddca" opacity="0"/><g pointer-events="none" color="#e6ebef" transform="translate(173 184) scale(0.027) translate(-441.3 124)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><path data-c="1D45E" d="M33 157Q33 258 109 349T280 441Q340 441 372 389Q373 390 377 395T388 406T404 418Q438 442 450 442Q454 442 457 439T460 434Q460 425 391 149Q320 -135 320 -139Q320 -147 365 -148H390Q396 -156 396 -157T393 -175Q389 -188 383 -194H370Q339 -192 262 -192Q234 -192 211 -192T174 -192T157 -193Q143 -193 143 -185Q143 -182 145 -170Q149 -154 152 -151T172 -148Q220 -148 230 -141Q238 -136 258 -53T279 32Q279 33 272 29Q224 -10 172 -10Q117 -10 75 30T33 157ZM352 326Q329 405 277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q233 26 290 98L298 109L352 326Z"></path></g><g data-mml-node="mn" transform="translate(479,-150) scale(0.707)"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z"></path></g></g></g></g></g><circle cx="367" cy="184" r="30" stroke="#e6ebef" stroke-width="1.8" fill="#101113"/><circle id="s1" cx="367" cy="184" r="29" fill="#76ddca" opacity="0"/><g pointer-events="none" color="#e6ebef" transform="translate(367 184) scale(0.027) translate(-441.3 124)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><path data-c="1D45E" d="M33 157Q33 258 109 349T280 441Q340 441 372 389Q373 390 377 395T388 406T404 418Q438 442 450 442Q454 442 457 439T460 434Q460 425 391 149Q320 -135 320 -139Q320 -147 365 -148H390Q396 -156 396 -157T393 -175Q389 -188 383 -194H370Q339 -192 262 -192Q234 -192 211 -192T174 -192T157 -193Q143 -193 143 -185Q143 -182 145 -170Q149 -154 152 -151T172 -148Q220 -148 230 -141Q238 -136 258 -53T279 32Q279 33 272 29Q224 -10 172 -10Q117 -10 75 30T33 157ZM352 326Q329 405 277 405Q242 405 210 374T160 293Q131 214 119 129Q119 126 119 118T118 106Q118 61 136 44T179 26Q233 26 290 98L298 109L352 326Z"></path></g><g data-mml-node="mn" transform="translate(479,-150) scale(0.707)"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></g></g></g></g></g><path d="M158 158c-54 -68 84 -68 30 0" stroke="#e6ebef" stroke-width="1.8" fill="none" id="e00" marker-end="url(#tip)"/><g pointer-events="none" color="#e6ebef" transform="translate(173 88) scale(0.025) translate(-250 322)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z"></path></g></g></g></g><path d="M352 158c-54 -68 84 -68 30 0" stroke="#e6ebef" stroke-width="1.8" fill="none" id="e11" marker-end="url(#tip)"/><g pointer-events="none" color="#e6ebef" transform="translate(367 88) scale(0.025) translate(-250 322)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z"></path></g></g></g></g><path d="M199 168Q270 122 341 168" stroke="#e6ebef" stroke-width="1.8" fill="none" id="e01" marker-end="url(#tip)"/><g pointer-events="none" color="#e6ebef" transform="translate(270 124) scale(0.025) translate(-250 333)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></g></g></g></g><path d="M341 200Q270 246 199 200" stroke="#e6ebef" stroke-width="1.8" fill="none" id="e10" marker-end="url(#tip)"/><g pointer-events="none" color="#e6ebef" transform="translate(270 245) scale(0.025) translate(-250 333)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></g></g></g></g><g data-step="1" style="cursor:pointer"><rect x="156" y="272" width="38" height="44" fill="transparent"/><g pointer-events="none" color="#e6ebef" transform="translate(175 294) scale(0.025) translate(-250 333)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></g></g></g></g><path d="M165 313h20" stroke="#76ddca" stroke-width="2.7" fill="none" data-cursor="1" opacity="0"/></g><g data-step="2" style="cursor:pointer"><rect x="194" y="272" width="38" height="44" fill="transparent"/><g pointer-events="none" color="#e6ebef" transform="translate(213 294) scale(0.025) translate(-250 322)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z"></path></g></g></g></g><path d="M203 313h20" stroke="#76ddca" stroke-width="2.7" fill="none" data-cursor="2" opacity="0"/></g><g data-step="3" style="cursor:pointer"><rect x="232" y="272" width="38" height="44" fill="transparent"/><g pointer-events="none" color="#e6ebef" transform="translate(251 294) scale(0.025) translate(-250 333)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></g></g></g></g><path d="M241 313h20" stroke="#76ddca" stroke-width="2.7" fill="none" data-cursor="3" opacity="0"/></g><g data-step="4" style="cursor:pointer"><rect x="270" y="272" width="38" height="44" fill="transparent"/><g pointer-events="none" color="#e6ebef" transform="translate(289 294) scale(0.025) translate(-250 333)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></g></g></g></g><path d="M279 313h20" stroke="#76ddca" stroke-width="2.7" fill="none" data-cursor="4" opacity="0"/></g><g data-step="5" style="cursor:pointer"><rect x="308" y="272" width="38" height="44" fill="transparent"/><g pointer-events="none" color="#e6ebef" transform="translate(327 294) scale(0.025) translate(-250 322)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="30" d="M96 585Q152 666 249 666Q297 666 345 640T423 548Q460 465 460 320Q460 165 417 83Q397 41 362 16T301 -15T250 -22Q224 -22 198 -16T137 16T82 83Q39 165 39 320Q39 494 96 585ZM321 597Q291 629 250 629Q208 629 178 597Q153 571 145 525T137 333Q137 175 145 125T181 46Q209 16 250 16Q290 16 318 46Q347 76 354 130T362 333Q362 478 354 524T321 597Z"></path></g></g></g></g><path d="M317 313h20" stroke="#76ddca" stroke-width="2.7" fill="none" data-cursor="5" opacity="0"/></g><g data-step="6" style="cursor:pointer"><rect x="346" y="272" width="38" height="44" fill="transparent"/><g pointer-events="none" color="#e6ebef" transform="translate(365 294) scale(0.025) translate(-250 333)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mn"><path data-c="31" d="M213 578L200 573Q186 568 160 563T102 556H83V602H102Q149 604 189 617T245 641T273 663Q275 666 285 666Q294 666 302 660V361L303 61Q310 54 315 52T339 48T401 46H427V0H416Q395 3 257 3Q121 3 100 0H88V46H114Q136 46 152 46T177 47T193 50T201 52T207 57T213 61V578Z"></path></g></g></g></g><path d="M355 313h20" stroke="#76ddca" stroke-width="2.7" fill="none" data-cursor="6" opacity="0"/></g>
+<circle data-token="0" r="5" fill="#76ddca" opacity="0"/><circle data-token="1" r="5" fill="#76ddca" opacity="0"/>
+<script><![CDATA[;(function player({frames,period,poster}){
+ const svg=document.currentScript.ownerSVGElement
+ const find=s=>svg.querySelector(s),all=s=>[...svg.querySelectorAll(s)]
+ const states=all('circle[id^="s"]'),cursor=all('[data-cursor]'),values=all('[data-value]'),cells=all('[data-cell]')
+ const tokens=all('[data-token]'),needle=find('#needle'),band=find('#bar')
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+ let playing=!reduce,t=poster,prev=performance.now(),index=-1,pending=false
+ const paint=()=>{
+  const i=Math.floor(t),f=frames[i],next=frames[(i+1)%frames.length],fraction=t-i
+  const p=next.via?Math.max(0,Math.min(1,(fraction-.54)/.46)):0
+  if(i!==index){
+   index=i
+   states.forEach(el=>el.setAttribute('opacity',f.active.includes(el.id.slice(1)) ? .22 : 0))
+   cursor.forEach(el=>el.setAttribute('opacity',+el.dataset.cursor===f.read?1:0))
+   all('[data-output]').forEach(el=>el.setAttribute('opacity',+el.dataset.output<=f.read?1:0))
+   values.forEach(el=>el.setAttribute('opacity',+el.dataset.value===f.value?1:0))
+   cells.forEach(el=>el.setAttribute('opacity',+el.dataset.cell<=f.value?1:0))
+   if(band)band.setAttribute('height',f.value*26)
+  }
+  if(needle){
+   const v=f.value+(next.wait?fraction:0)
+   needle.setAttribute('transform','rotate('+(v*45)+' 424 167)')
+  }
+  tokens.forEach((token,j)=>{
+   const id=next.via?.[j]
+   if(f.at&&j===0&&(!id||p===0)){
+    token.setAttribute('opacity',1)
+    token.setAttribute('cx',f.at[0]);token.setAttribute('cy',f.at[1])
+    return
+   }
+   token.setAttribute('opacity',id&&p>0?1:0)
+   if(!id||p===0)return
+   const line=find('#'+id),pt=line.getPointAtLength(p*line.getTotalLength())
+   token.setAttribute('cx',pt.x);token.setAttribute('cy',pt.y)
+  })
+ }
+ function schedule(){if(playing&&!pending){pending=true;requestAnimationFrame(step)}}
+ function step(now){
+  pending=false
+  if(!playing)return
+  t=(t+Math.max(0,Math.min(100,now-prev))/period)%frames.length
+  prev=now;paint();schedule()
+ }
+ function seek(i){playing=false;t=(i+frames.length)%frames.length;paint()}
+ function toggle(){playing=!playing;prev=performance.now();schedule()}
+ svg.addEventListener('click',e=>{
+  const hit=e.target.closest('[data-step]')
+  if(hit){
+   const n=+hit.dataset.step
+   const candidates=frames.map((f,i)=>f.read===n?i:-1).filter(i=>i>=0)
+   seek(candidates.find(i=>i>index)??candidates[0])
+  }else toggle()
+ })
+ svg.addEventListener('keydown',e=>{
+  if(e.key===' ')toggle()
+  else if(e.key==='Home')seek(0)
+  else if(e.key==='ArrowRight')seek(index+1)
+  else if(e.key==='ArrowLeft')seek(index-1)
+  else return
+  e.preventDefault()
+ })
+ let zoom=1,left=0,top=0
+ function fit(){svg.setAttribute('viewBox',[left,top,540/zoom,346/zoom].join(' '))}
+ svg.addEventListener('wheel',e=>{
+  e.preventDefault()
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+  const k=Math.max(.65,Math.min(4,zoom*Math.exp(-.0015*e.deltaY)))
+  left=p.x-(p.x-left)*zoom/k;top=p.y-(p.y-top)*zoom/k;zoom=k;fit()
+ },{passive:false})
+ svg.addEventListener('dblclick',()=>{left=top=0;zoom=1;fit()})
+ paint();schedule()
+})({"frames":[{"active":["0"],"read":0,"via":null,"value":0},{"active":["1"],"read":1,"via":["e01"],"value":1},{"active":["1"],"read":2,"via":["e11"],"value":1},{"active":["0"],"read":3,"via":["e10"],"value":0},{"active":["1"],"read":4,"via":["e01"],"value":1},{"active":["1"],"read":5,"via":["e11"],"value":1},{"active":["0"],"read":6,"via":["e10"],"value":0}],"poster":0,"period":1250})]]></script></svg>
