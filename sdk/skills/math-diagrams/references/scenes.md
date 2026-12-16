@@ -72,3 +72,24 @@ circle(P.x,P.y,5,#edfcff)
 - For a planar handle use `handle(x,y,cx,cy,radius,gap)` around geometry and finish with `end()`. Declare x and y as separate drag coordinates with bounds covering the disk. The optional minimum separation applies to other paired handles. Use [the disk](../../../examples/scenes/disk.dd) for angle and arc construction. `A(rx,ry,rotation,large,sweep,x,y)` is an SVG elliptical arc. Use 0 or 1 for the flags and zero radius for a straight segment.
 - `trace(X,Y,valid)` starts a fresh stroke after every false sample. Guard every division before testing validity. Masking a result cannot repair a division by zero. See [the mirror](../../../examples/scenes/caustic.dd). `when(constant)` includes a block only for a nonzero constant. Always supply a terminating condition for recursive assets. Factorials accept constant integers 0 through 100.
 - Spatial scenes and top-level paired handles allow up to 4,096 entries per column and 40,000 sample statements. The additional capacity supports constant mesh data. Interactive playback reevaluates time-dependent registers and keeps static layers. Script-free playback caps projected surfaces at 32 poses per period and other extended scenes at 900 frames. For high temporal resolution use the interactive export. Portable script-free scene animations have a 6 MiB limit.
+
+## Mathematical anchors
+
+Use `tex("expression",P,size,ink)` for a point or `tex("expression",x,y,size,ink)` for coordinates. Use raw TeX inside quotes, including commas and semicolons. The centered MathJax outline follows the anchor. Use a constant expression and move the point or group for animation.
+
+```text
+scene(540,346,1)
+load(notation,drafting)
+ink=#e6ebef
+D=drafting(ink)
+A=twoEnds(328,173,182,108,ink)
+tex("I",A.L,28,ink)
+tex("F",A.R,28,ink)
+S=roundSite(70,173,24,0,ink)
+tex("s",S.center,26,ink)
+joinSites(point(8,173),S.center,0,26,ink,D.arrow)
+E=joinSites(S.right,A.left,0,-6,ink,D.arrow)
+tex("\varepsilon",E.mid.x,E.mid.y-22,24,ink)
+```
+
+The two ends denote disjoint sets. Use explicit states for overlapping sets. A round site has center, left, right, top and bottom points. Its fourth argument enables the inner ring. The connector shortens the segment at both ends along its direction, with negative trims extending it. Use distinct endpoints and a positive remaining span. The returned start, finish and mid points can anchor other geometry. Use `wavy(P,Q,ink,D.arrow)` independently wherever a word path is appropriate.

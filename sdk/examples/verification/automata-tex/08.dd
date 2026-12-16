@@ -1,0 +1,7 @@
+scene(540,346,1)
+rect(0,0,540,346,#101113)
+load(notation)
+ink=#e6ebef
+A=twoEnds(270,173,209,121,ink)
+tex("I",A.L,31,ink)
+tex("F",A.R,31,ink)

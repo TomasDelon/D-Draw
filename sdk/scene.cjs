@@ -5,7 +5,8 @@ const {args}=require('./lab-api.cjs')()
 const name=/^[A-Za-z]\w*$/
 function check(ok,message){if(!ok)throw TypeError(message)}
 function statements(source){
- const roots=[],stack=[roots]
+ const roots=[],stack=[roots],strings=[]
+ source=source.replace(/"(?:[^"\\\r\n]|\\.)*"/g,token=>'@'+(strings.push(token)-1)+'@')
  for(const [i,s] of source.split(/[;\n]/).entries()){
   const line=s.trim()
   if(!line||line.startsWith('//'))continue
@@ -21,6 +22,7 @@ function statements(source){
    }
   }
   const row={line:i+1,id,expr,op:call?.[1],args:call?.[2]?args(call[2]):[]}
+  if(row.op==='tex'&&/^@\d+@$/.test(row.args[0]))row.args[0]=strings[row.args[0].slice(1,-1)]
   stack.at(-1).push(row)
   if(['asset','when','each','samples','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol'].includes(row.op)){
    check(stack.length<20,'Too many nested groups')
@@ -205,7 +207,7 @@ function parse(source){
   check(depth<20,'Recursive asset or nesting limit')
   const exports=new Map()
   for(const row of rows){
-   if(numeric)check(++sampled<=(extended?40000:8192)&&row.id&&!row.children&&!['drag','observe','load','start','once','poster','stamp','label','mark','circle','rect','roundRect','ellipse','path'].includes(row.op),'Expected bounded sample expressions')
+   if(numeric)check(++sampled<=(extended?40000:8192)&&row.id&&!row.children&&!['drag','observe','load','start','once','poster','stamp','tex','label','mark','circle','rect','roundRect','ellipse','path'].includes(row.op),'Expected bounded sample expressions')
    else check(++work<=(extended?12000:4096),'Scene expansion limit')
    const {id,op,args:a,children}=row
    const value=s=>expression(s,env,emit)
@@ -358,6 +360,13 @@ function parse(source){
      }
      check(control>=0&&['x','y'].includes(a[1]),'Use handle(dragName,x or y)')
      group({'data-control':control,'data-axis':a[1],cursor:a[1]==='x'?'ew-resize':'ns-resize'})
+    }else if(op==='tex'){
+     check([4,5].includes(a.length)&&/^".+"$/.test(a[0]),'Use tex("expression",point,size,color) or tex("expression",x,y,size,color)')
+     const at=a.length===4?value(a[1]):emit('point',[value(a[1]),value(a[2])])
+     check(at instanceof Map&&at.has('x')&&at.has('y'),'Expected a TeX anchor point')
+     const scale=emit('/',[value(a.at(-2)),1000])
+     const el=node('g',{transform:emit('pose',[at.get('x'),at.get('y'),0,scale]),color:value(a.at(-1))})
+     el.glyph=require('./typeset.cjs')(a[0].slice(1,-1)).body
     }else if(op==='label'||op==='mark'){
      check(a.length===5&&/^[A-Za-z0-9_+^-]{1,32}$/.test(a[0]),'Use label(symbol,x,y,size,color)')
      const glyphs=op==='mark'?library.marks:library.labels

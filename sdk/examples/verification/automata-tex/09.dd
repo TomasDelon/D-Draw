@@ -1,0 +1,13 @@
+scene(540,346,1)
+rect(0,0,540,346,#101113)
+load(notation,drafting)
+ink=#e6ebef
+D=drafting(ink)
+A=twoEnds(328,173,182,108,ink)
+tex("I",A.L,28,ink)
+tex("F",A.R,28,ink)
+S=roundSite(70,173,24,0,ink)
+tex("s",S.center,26,ink)
+joinSites(point(8,173),S.center,0,26,ink,D.arrow)
+E=joinSites(S.right,A.left,0,-6,ink,D.arrow)
+tex("\varepsilon",E.mid.x,E.mid.y-22,24,ink)

@@ -1,7 +1,7 @@
 // One snapshot per discovery, augmentation or consumed symbol.
 function machine(spec,word){
- const start=spec.nodes.find(n=>n.initial)
- if(!start)throw TypeError('Declare an initial state')
+ const start=spec.nodes.filter(n=>n.initial)
+ if(!start.length)throw TypeError('Declare an initial state')
  if(spec.edges.some(e=>!e.directed||[...e.label].length!==1))throw TypeError('Use one symbol or ε per directed edge')
  const alphabet=spec.alphabet||[...new Set([...spec.edges.map(e=>e.label),...word].filter(s=>s!=='ε'))]
  if([...word].some(s=>!alphabet.includes(s))||spec.edges.some(e=>e.label!=='ε'&&!alphabet.includes(e.label)))throw RangeError('Symbol outside alphabet')
@@ -17,7 +17,7 @@ function machine(spec,word){
   for(const id of visited)for(const e of outgoing.get(id))if(e.label==='ε')take(e)
   return {states:[...visited].sort(),edges:[...edges]}
  }
- const steps=[advance([start.id])]
+ const steps=[advance(start.map(n=>n.id))]
  for(const s of word)steps.push(advance(steps.at(-1).states,s))
  const accepting=ids=>spec.nodes.some(n=>n.final&&ids.includes(n.id))
  const subsets=[],index=new Map()

@@ -2,6 +2,46 @@
 
 Start a `.dd` source with `graph()`. Write one statement per line or separate statements with semicolons. Use static or interactive SVG. Add `run("101")` or `shortest(A,B)` for [step playback](networks.md). Keep the `.dd` source for later edits.
 
+## Automata with MathJax
+
+Use `mathjax()` for new automata. Put raw TeX between double quotes in a .dd file, with one backslash per command. Use the same convention for states, arrows and graph annotations. Labels are measured and compiled to SVG outlines offline. A source without this setting preserves the original graph typography. Unsupported macros generate errors. Use the base and AMS math subset, with no external packages, markup, user macros or environments. Keep labels within 256 characters.
+
+```text
+graph()
+mathjax()
+layer(s)
+layer(q_0,q_1)
+layer(f)
+set(I,q_0,q_1)
+initial(s)
+final(f)
+s->I("\varepsilon")
+q_0->f("a")
+q_1->f("b")
+nfa("b")
+```
+
+A set names existing states. Use it as the argument of initial or final, or at either end of a transition. A set-to-set transition expands to all ordered pairs, up to 256 edges in total. The NFA closes all starts under silent transitions before reading the first symbol. A deterministic run needs a single start. Both \epsilon and \varepsilon denote the silent symbol in an NFA. Stack labels can use `"a,Z\to AZ"`. Keep a space after a command followed by letters.
+
+Use `node(A.q_0,"q_0^{(1)}")` for a local name. A.q_0 and B.q_0 are distinct IDs and display as q_0 until styled. A prefix alone creates no transitions or acceptance rules. Keep the underlying symbol of an executable transition simple. For a named edge `e:A->B("a")`, use `tex(e,"a_{1}")` to change only the displayed label. A visual guard never enforces a condition. Clock and counter sketches are illustrative.
+
+```text
+graph()
+mathjax()
+layer(p)
+layer(q)
+layer(r)
+initial(p)
+final(r)
+p~>q("x")
+q~>q("y")
+q~>r("z")
+```
+
+Use ~> for a word path of unspecified internal structure. It can connect explicit states or return to its source. Use -> for a transition. Expand word paths into individual transitions before requesting execution. For an opaque machine with disjoint end sets, use the [scene notation assets](scenes.md). Leave the middle empty unless the construction actually needs visible states.
+
+## Basic graph syntax
+
 ```text
 graph()
 id(parity)
@@ -37,7 +77,7 @@ See the [graph studies](../../../examples/studies/cycle-graph.json) for a causal
 
 ## Linked DFA table and trace
 
-Append `run("101"); table()` to a deterministic directed graph with an initial state. The drawing adds an input cursor, a transition table keyed by state ID and symbol, and the complete state trace. Playback highlights the current state and next input symbol; after each transition it also highlights the table cell used and the corresponding trace entry. The cursor moves past the input at the final step. `run(""); table()` shows the initial state and an empty input (ε). Missing transitions appear as em dashes in the table; a run still requires a transition for every input symbol. State IDs in the table and trace remain distinct from custom node labels.
+Append `run("101"); table()` to a deterministic directed graph with an initial state. The drawing adds an input cursor, a transition table keyed by state ID and symbol, and the complete state trace. Playback highlights the current state and next input symbol; after each transition it also highlights the table cell used and the corresponding trace entry. The cursor moves past the input at the final step. `run(""); table()` shows the initial state and an empty input (ε). Missing transitions appear as em dashes in the table; a run still requires a transition for every input symbol. With mathjax(), the table and trace display state labels while observations retain the original IDs.
 
 Use `sampleDrawing(source, phase)` for a particular step, or `createRevision(source, {format})` with `static-svg`, `animated-svg`, or `interactive-svg`. The sampled observations include `cursor` (number of consumed Unicode symbols), `transition` (the transition just taken, or null initially), `table`, and `trace` alongside `walk` and `active`.
 

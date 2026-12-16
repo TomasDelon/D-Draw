@@ -58,3 +58,11 @@ The same endpoint mechanism would express a word path from one named state to an
 - Regex elimination, language homomorphisms, prefixes, factors, residual languages and Myhill–Nerode use named paths, words and partitions. Preserve ε versus the empty language. A macro-path may expand into several edges and fresh states.
 - The existing tape and grammar facilities are starting points for Turing configurations, parse trees and CYK. Additional storage, LL/LR tables and ambiguity views require separate semantics and tests.
 - Probabilities, weights, Büchi acceptance, timed reachability, Petri nets and cellular automata need their own validity rules. A clock replay checks a timed word only. A Büchi witness needs a reachable accepting cycle, not a finite final-state verdict. A counter trace with a budget cannot decide an unbounded problem.
+
+## Implemented compiler pass
+
+The [sixteen editable sources](../sdk/examples/verification/automata-tex) use two entry points. [Graph syntax](../sdk/skills/math-diagrams/references/graph.md) adds measured MathJax, scoped identifiers, finite sets, multi-start closure, expanded transitions and independent word paths. [Scene syntax](../sdk/skills/math-diagrams/references/scenes.md) places arbitrary supported TeX on named anchors. The circular site and trimmed connector use ordinary source in the notation asset. No theorem name dispatches to a picture.
+
+Run `node sdk/scripts/studio-build.cjs` then `node checks/automata-tex.cjs --studio` from the repository root with the development dependencies and Playwright Chromium installed. The check builds the self-contained HTML in `output/automata-tex/index.html`, verifies 44 portable revisions, compares interactive artifacts with offline Studio, and toggles each source at two widths. Use `node sdk/test-automata-tex.cjs` for focused mathematical and layout checks. Regenerate the offline CommonJS engine after vendor changes with `node sdk/scripts/mathjax-engine.cjs`.
+
+In this new series 01–04 and 14 have executable traces. The clocks and counters in 05 and 16 are notation. Execution for those registers and separate silent microsteps remain open. Named sets are concrete and flat. An oval has symbolic endpoints only. Scoped identifiers distinguish states but do not import a machine or infer its initial or accepting set.

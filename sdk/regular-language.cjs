@@ -83,23 +83,23 @@ module.exports={positions,distinguish}
 
 // Keep source state sets visible even when the transition columns refer
 // to their equivalence classes. The highlighted row follows the NFA.
-module.exports.panel=function panel(walk,minimized,svg,width,height,colors,text,scale){
+module.exports.panel=function panel(walk,minimized,svg,width,height,colors,text,scale,nodes){
  const {subsets,classes,alphabet}=walk
- const labels=subsets.map(s=>s.states.length?'{'+s.states.join(', ')+'}':'∅')
+ const labels=nodes?subsets.map(s=>s.states.length?'\\{'+s.states.map(id=>nodes.find(n=>n.id===id).label).join(',')+'\\}':'∅'):subsets.map(s=>s.states.length?'{'+s.states.join(', ')+'}':'∅')
  const size=16*scale,row=Math.ceil(2*size),cell=3*size
- const left=Math.max(...labels.map(s=>[...s].length))*size*.84+24
+ const left=Math.max(...labels.map(s=>nodes?require('./typeset.cjs')(s).width:[...s].length*.84))*size+24
  if(left>1200)throw RangeError('Shorten state identifiers for the subset table')
  const span=left+cell*(alphabet.length+1),w=Math.ceil(Math.max(width,span+32)),x=(w-span)/2
  const h=Math.ceil(height+(subsets.length+1)*row+16)
  const y=i=>height+(i+1.5)*row
- const id=i=>(minimized?'C':'S')+(minimized?classes[i]:i)
+ const id=i=>(minimized?'C':'S')+(nodes?'_{':'')+(minimized?classes[i]:i)+(nodes?'}':'')
  const cellX=j=>x+left+(j+1.5)*cell
  function entry(s,cx,cy,color){return text(s,[cx,cy],size,color)}
  let body=entry('Q',x+left/2,y(-1),colors.muted)+entry(minimized?'C':'S',cellX(-1),y(-1),colors.muted)
  alphabet.forEach((s,j)=>{body+=entry(s,cellX(j),y(-1),colors.ink)})
  subsets.forEach((s,i)=>{
   body+='<g data-subset-row="'+i+'">'+entry(labels[i],x+left/2,y(i),colors.ink)
-  body+=entry(id(i)+(s.accepting?'*':''),cellX(-1),y(i),s.accepting?colors.secondary:colors.ink)
+  body+=entry(id(i)+(s.accepting?(nodes?'^{*}':'*'):''),cellX(-1),y(i),s.accepting?colors.secondary:colors.ink)
   s.next.forEach((v,j)=>{body+=entry(id(v),cellX(j),y(i),colors.ink)})
   body+='</g>'
  })

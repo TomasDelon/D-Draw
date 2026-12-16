@@ -42,6 +42,16 @@ function parseGraph(source) {
   if (!/^graph\(\s*\)$/.test(commands.shift() ?? '')) throw SyntaxError('Start graph source with graph()');
 
   const spec = {kind:'graph', id:'graph', title:'Graph', layout:'right', layers:[], nodes:[], edges:[]};
+  const edgeTex=new Map(), groups=new Map(), types=commands.filter(c=>/^mathjax\(\s*\)$/.test(c))
+  if(types.length>1)throw SyntaxError('Use mathjax() once')
+  if(types.length)spec.mathjax=true
+  function display(token,limit){
+    if(!spec.mathjax)return readLabel(token,limit)
+    if(!token?.startsWith('"'))throw SyntaxError('Expected quoted TeX')
+    const src=token.slice(1,-1)
+    if(src)require('./typeset.cjs')(src)
+    return src
+  }
   const known = new Set();
   const styled = new Map();
   const edgeIds = new Set();
@@ -52,7 +62,7 @@ function parseGraph(source) {
   const annotations = [];
   let initial = null;
   const checkId = id => {
-    if (!identifier.test(id ?? '')) throw SyntaxError('Expected a graph identifier');
+    if (!identifier.test(id ?? '') && !(spec.mathjax&&/^\w{1,15}\.\w{1,16}$/.test(id))) throw SyntaxError('Expected a graph identifier');
     return id;
   };
   const checkRole = role => {
@@ -60,8 +70,10 @@ function parseGraph(source) {
     return role;
   };
 
-  for (const command of commands) {
-    const edge = /^(?:(\w+)\s*:\s*)?(\w+)\s*(->|--)\s*(\w+)(?:\s*\((.*)\))?$/.exec(command);
+  for (let command of commands) {
+    const wave=/^(?:\w+\s*:\s*)?[\w.]+\s*~>/.test(command)
+    if(wave)command=command.replace('~>','->')
+    const edge = /^(?:(\w+)\s*:\s*)?([\w.]+)\s*(->|--)\s*([\w.]+)(?:\s*\((.*)\))?$/.exec(command);
     if (edge) {
       const [,name,from,operator,to,options] = edge;
       checkId(from);
@@ -77,7 +89,10 @@ function parseGraph(source) {
       const side = from === to ? route ?? null : null;
       if (bend !== null && (!Number.isFinite(bend) || Math.abs(bend) > 65)) throw RangeError('Edge bend must be between −65 and 65');
       if (side && !Object.hasOwn(sides, side)) throw RangeError('Loop side must be top, right, bottom or left');
-      spec.edges.push({id,from,to,directed,label:text === undefined ? '' : readLabel(text,48),role:checkRole(role),style,bend,side});
+      const visible=text===undefined?'':display(text,48)
+      const label=spec.mathjax?visible.replace(/\\(?:var)?epsilon\b */g,'ε').replace(/\\(?:to|rightarrow)\b */g,'→'):visible
+      spec.edges.push({id,from,to,directed,label,role:checkRole(role),style,bend,side,
+        ...(visible!==label?{tex:visible}:{}),...(wave?{wordPath:true}:{})});
       if (spec.edges.length > 256) throw RangeError('Graph supports at most 256 edges');
       continue;
     }
@@ -91,6 +106,19 @@ function parseGraph(source) {
       singletons.add(name);
     }
     switch (name) {
+      case 'mathjax':
+        if(args.length)throw SyntaxError('Use mathjax()')
+        break
+      case 'tex':
+        if(!spec.mathjax||args.length!==2||edgeTex.has(args[0]))throw SyntaxError('Use mathjax() and tex(edgeId,"expression") once per named edge')
+        edgeTex.set(checkId(args[0]),display(args[1],256))
+        break
+      case 'set': {
+        const [key,...ids]=args.map(checkId)
+        if(!ids.length||groups.has(key)||new Set(ids).size!==ids.length)throw SyntaxError('Use set(name,state,...) with distinct members')
+        groups.set(key,ids)
+        break
+      }
       case 'id':
         if (!/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(args[0])) throw SyntaxError('Graph ID must start with a letter');
         spec.id = args[0];
@@ -193,7 +221,7 @@ function parseGraph(source) {
       case 'annotation': {
         const [where,label,role = 'ink',...extra] = args;
         if (extra.length || !['top','bottom'].includes(where)) throw SyntaxError('Expected annotation(top|bottom, label, role)');
-        annotations.push({where,label:readLabel(label,100),role:checkRole(role)});
+        annotations.push({where,label:display(label,100),role:checkRole(role)});
         if (annotations.length > 8) throw RangeError('Graph supports at most 8 annotations');
         break;
       }
@@ -258,7 +286,7 @@ function parseGraph(source) {
         const [id,text,role = 'primary',...extra] = args;
         checkId(id);
         if (extra.length || styled.has(id)) throw SyntaxError('Expected one node style per node');
-        styled.set(id,{label:readLabel(text,36),role:checkRole(role),...(args.length===3?{explicitRole:true}:{})});
+        styled.set(id,{label:display(text,36),role:checkRole(role),...(args.length===3?{explicitRole:true}:{})});
         break;
       }
       default: throw SyntaxError('Unknown graph statement: ' + name);
@@ -343,11 +371,39 @@ function parseGraph(source) {
   if (spec.layout === 'compact' && (spec.layers.length > 3 || spec.layers.some(layer => layer.length !== 1))) {
     throw RangeError('Compact layout accepts up to three single-state layers');
   }
-  const references = [...(spec.fixed||[]),...styled.keys(),...accepting,...selected,...spec.edges.flatMap(edge => [edge.from,edge.to])];
-  if (initial !== null) references.push(initial);
+  for(const [id,tex] of edgeTex){
+    const edge=spec.edges.find(e=>e.id===id)
+    if(!edge||!tex||!edge.label)throw TypeError('Expected a named, labelled edge: '+id)
+    edge.tex=tex
+  }
+  const members=id=>groups.get(id)??[id]
+  for(const [key,ids] of groups){
+    if(known.has(key)||ids.some(id=>!known.has(id)))throw RangeError('Invalid state set: '+key)
+  }
+  const starts=new Set(initial===null?[]:members(initial))
+  const finals=new Set([...accepting].flatMap(members))
+  if(starts.size>1&&spec.query&&spec.query.algorithm!=='nfa')throw TypeError('Expected one initial state for deterministic execution')
+  if(spec.edges.some(e=>e.wordPath)&&(spec.query||spec.parallel))throw TypeError('A word path is illustrative. Expand it into transitions before execution')
+  if(groups.size){
+    const edges=[],ids=new Set()
+    for(const edge of spec.edges){
+      const expanded=groups.has(edge.from)||groups.has(edge.to)
+      if(expanded&&edge.pin)throw TypeError('Pin individual edges instead of a state set')
+      for(const from of members(edge.from))for(const to of members(edge.to)){
+        const id=expanded?edge.id+'-'+from+'-'+to:edge.id
+        if(ids.has(id)||edges.length>=256)throw RangeError('Duplicate or excessive expanded edges')
+        ids.add(id)
+        edges.push({...edge,id,from,to})
+      }
+    }
+    spec.edges=edges
+    spec.stateSets=Object.fromEntries(groups)
+  }
+  const references = [...(spec.fixed||[]),...styled.keys(),...finals,...selected,...spec.edges.flatMap(edge => [edge.from,edge.to])];
+  references.push(...starts);
   for (const id of references) if (!known.has(id)) throw RangeError('Unknown graph node: ' + id);
   spec.nodes = [...known].map(id => ({
-    id, label:id, role:'primary', ...styled.get(id), initial:id === initial, final:accepting.has(id)
+    id, label:spec.mathjax?id.split('.').at(-1):id, role:'primary', ...styled.get(id), initial:starts.has(id), final:finals.has(id)
   }));
   if (selected.size) spec.nodes.forEach(node => { if (selected.has(node.id)) node.selected = true; });
   if (annotations.length) spec.annotations = annotations;
@@ -425,12 +481,20 @@ function firstExit(node, at) {
 }
 
 // Root self-loop uses two cubic segments and a short apex for compact states.
-function self(node, side, short) {
+function self(node, side, short, circular) {
   const d = sides[side];
   const n = normal(d);
   const radius = node.w ? (d[0] ? node.w : node.h)/2 : node.r;
   const size = short ? 24 : 31;
   const p = (forward,across) => add(add(node.at,d,forward),n,across);
+  if(circular){
+    const R=15,half=10
+    const center=Math.sqrt((radius+1)**2-half**2)+Math.sqrt(R**2-half**2)
+    const limit=Math.PI-Math.asin(half/R)
+    const at=t=>p(center+R*Math.cos((2*t-1)*limit),R*Math.sin((2*t-1)*limit))
+    return {d:'M'+point(at(0))+' A15 15 0 1 1 '+point(at(1)),end:at(1),
+      tangent:sub(at(1),at(.999)),at,labelAt:p(center+R+12,0)}
+  }
   const base = node.w ? radius+1 : (radius+1)*.8;
   const spread = node.w ? ((d[0] ? node.h : node.w)*.22) : (radius+1)*.6;
   const start = p(base,-spread);
@@ -525,7 +589,7 @@ function nearEdge(route,halfWidth,halfHeight,occupied,samples,width,height,onCon
 }
 
 function graphRenderer(spec, colors, design, classic=false, previous=false, oldMarkers=false, priorStateColors=false, wideStates=false) {
-  const neutral = !priorStateColors && !classic && !previous && !oldMarkers &&
+  const neutral = spec.mathjax || !priorStateColors && !classic && !previous && !oldMarkers &&
     spec.nodes.some(n => n.initial || n.final);
   const cursorInk = neutral ? colors.ink : colors.secondary;
   const separate=!oldMarkers&&!previous&&!classic;
@@ -548,7 +612,8 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
   const scale=design?.typography.scale??1, strokeScale=design?.geometry.strokeScale??1;
   const font=design?.fonts.text??'system-ui, sans-serif';
   const mono=font.includes('monospace');
-  const advance=(s,size)=>measure(s,size,mono)+(spec.proof||spec.comparison||spec.walk?.algorithm==='logic'?(s.match(/[∨∧→↔¬∀∃⊢⊥⊤∘≠]/g)||[]).length*size*.5:0)
+  const math=spec.mathjax&&require('./typeset.cjs')
+  const advance=(s,size)=>math&&s?math(s).width*size:measure(s,size,mono)+(spec.proof||spec.comparison||spec.walk?.algorithm==='logic'?(s.match(/[∨∧→↔¬∀∃⊢⊥⊤∘≠]/g)||[]).length*size*.5:0)
   const boxWidth=label=>classic?Math.min(148,Math.max(58,label.length*8+16)):
     Math.max(50,Math.ceil(advance(label,16*scale))+18);
   // Increase the drawing area when fixed-size nodes would consume the route.
@@ -556,18 +621,38 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
   const across = spec.layout === 'right';
   const columns = spec.generator?.name==='factor'?spec.collection.primes.length:spec.rules?spec.nodes.filter(n=>!spec.edges.some(e=>e.from===n.id)).length:across ? spec.layers.length : longest;
   const rows = across ? longest : spec.layers.length;
-  const span = Math.max(44,...spec.nodes.map(n => n.label.length > 3 ? boxWidth(n.label) : 44));
+  const radius=math?Math.max(22,...spec.nodes.map(n=>{
+    const {width,height}=math(n.label)
+    return Math.ceil(Math.hypot(width,height)*9*scale+8)
+  })):22
+  const depthOf=new Map(spec.layers.flatMap((layer,i)=>layer.map(id=>[id,i])))
+  const pitches=spec.layers.map(()=>2*radius+(math?78:82))
+  if(math)for(const edge of spec.edges){
+    const from=depthOf.get(edge.from),to=depthOf.get(edge.to)
+    if(from===to||from===undefined||to===undefined)continue
+    const required=2*radius+advance(edge.tex||edge.label,16*scale)+30
+    for(let i=Math.min(from,to);i<Math.max(from,to);i++)pitches[i]=Math.max(pitches[i],required/Math.abs(from-to))
+  }
+  const offsets=[0]
+  for(const pitch of pitches.slice(0,-1))offsets.push(offsets.at(-1)+pitch)
+  const runWidth=offsets.at(-1)
+  const tableCell=math&&spec.table?Math.max(60,...spec.nodes.map(n=>advance(n.label,17*scale)+24)):0
+  const tableWidth=math&&spec.table?Math.max(Math.min(5,spec.walk.vertices.length)*Math.max(90,tableCell+36)+20,
+    ((spec.alphabet?.length??new Set(spec.edges.map(e=>e.label)).size)+1)*tableCell+32,
+    60+[...spec.walk.word].length*26):0
+  const span = math?radius*2:Math.max(44,...spec.nodes.map(n => n.label.length > 3 ? boxWidth(n.label) : 44));
   const count = spec.nodes.length;
   const circleSize = spec.layout === 'circle' && count > 1
     ? Math.ceil((span+24)/Math.sin(Math.PI/count)+110) : 0;
   // Reserve two state diameters for the transition, independent of canvas width.
-  const smallMachine=neutral&&!wideStates&&!spec.fixed&&count<=3&&span===44&&
+  const smallMachine=neutral&&!wideStates&&!spec.fixed&&(math||count<=3&&span===44)&&
     (across||spec.layout==='compact')&&spec.layers.every(layer=>layer.length===1)
   const fitPair=smallMachine&&across&&count===2&&!spec.walk&&!spec.annotations&&!spec.operation&&
     spec.edges.every(e=>!e.pin&&(e.label||'').length<=3)
-  const width = spec.operation?Math.max(300,circleSize):Math.max(fitPair?330:520,circleSize,Math.max(174,span+24)+(columns-1)*(span+24));
+  const width = smallMachine&&math?Math.ceil(Math.max(tableWidth,2*(radius+75)+runWidth)):
+    spec.operation?Math.max(300,circleSize):Math.max(math?Math.max(tableWidth,174+span+runWidth):0,fitPair?330:520,circleSize,Math.max(174,span+24)+(columns-1)*(span+24));
   const cell=32*scale,extra=spec.operation?(count+2)*cell:0
-  const height = Math.max(spec.walk?.algorithm==='logic'?180:300,extra,circleSize,(across ? 122 : 98)+(rows-1)*68);
+  const height = Math.max(math?2*radius+154+(rows-1)*(2*radius+88):0,math||spec.walk?.algorithm==='logic'?180:300,extra,circleSize,(across ? 122 : 98)+(rows-1)*68);
   const inset=Math.max(0,(span+24-174)/2);
   if(spec.fixed&&!['up','down','right'].includes(spec.layout))throw TypeError('arrange needs a layered layout')
   const arrangement=spec.fixed&&require('./graph-order.cjs')(spec)
@@ -585,15 +670,22 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     positions = new Map(spec.layers.flatMap((layer,depth) => layer.map(id => [id,[leaf === 1 ? width/2 : 87+xs.get(id)*(width-174)/(leaf-1),49+depth*(height-98)/Math.max(1,spec.layers.length-1)]])));
   } else positions = layerPositions(spec.fixed?arrangement.layers:spec.layers,spec.layout,width-2*inset,height);
   if(inset && !['circle','tree'].includes(spec.layout))for(const p of positions.values())p[0]+=inset;
+  if(math&&across&&!spec.fixed){
+    const margin=radius+64
+    spec.layers.forEach((layer,i)=>layer.forEach((id,j)=>{
+      positions.set(id,[columns===1?width/2:margin+(width-2*margin)*i/(columns-1),
+        layer.length===1?height/2:margin+(height-2*margin)*j/(layer.length-1)])
+    }))
+  }
   if(smallMachine&&count>1){
-    const origin=width/2-(spec.layout==='compact'?1:count-1)*63
-    spec.layers.forEach(([id],i)=>{positions.get(id)[0]=origin+126*i})
+    const origin=width/2-(!math&&spec.layout==='compact'?63:runWidth/2)
+    spec.layers.forEach(([id],i)=>{positions.get(id)[0]=origin+offsets[i]})
   }
   const nodes = spec.nodes.map(node => {
     const at = positions.get(node.id);
     const length = [...node.label].length;
-    const box = !!spec.proof || spec.layout !== 'compact' && length > 3 && !node.final;
-    return {...node,at,r:22,w:box ? boxWidth(node.label) : 0,h:classic?30:Math.ceil(16*scale+6)};
+    const box = !math&&(!!spec.proof || spec.layout !== 'compact' && length > 3 && !node.final);
+    return {...node,at,r:radius,w:box ? boxWidth(node.label) : 0,h:classic?30:Math.ceil(16*scale+6)};
   });
   const byId = new Map(nodes.map(node => [node.id,node]));
   const key = edge => [edge.from,edge.to].sort().join('/');
@@ -636,7 +728,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
         else side=free[0];
         used.push(side);
       }
-      return self(a,side,smallMachine);
+      return self(a,side,smallMachine,math);
     }
     if (edge.bend !== null) return connect(a,b,edge.bend);
     const parallel = groups.get(key(edge));
@@ -659,7 +751,23 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     return edgeRoute(a,b,0,nodes.filter(node => node !== a && node !== b).map(bounds));
   });
 
-  const text = (value,at,size,color,extra = '') => '<text x="'+point([at[0]])+'" y="'+point([at[1]+size*.32])+
+  // Offset a clipped route along its local normal. Keep the final tip tangent.
+  spec.edges.forEach((edge,i)=>{
+    if(!edge.wordPath)return
+    const route=geometry[i],base=route.at
+    const length=Array.from({length:24},(_,j)=>Math.hypot(...sub(base((j+1)/24),base(j/24)))).reduce((a,b)=>a+b,0)
+    if(length<30)throw RangeError('Give a word path a longer route')
+    const periods=Math.min(48,Math.max(1,Math.round((length-10)/20)))
+    const at=t=>{
+      const u=t*length/(length-10)
+      if(u>=1)return base(t)
+      const n=normal(unit(sub(base(Math.min(1,t+.001)),base(Math.max(0,t-.001)))))
+      return add(base(t),n,3*Math.sin(2*Math.PI*periods*u))
+    }
+    route.d='M'+Array.from({length:periods*20+1},(_,j)=>point(at(j/(periods*20)*(1-10/length)))).join(' L')+' L'+point(route.end)
+    route.at=at
+  })
+  const text = (value,at,size,color,extra = '') => math?(value?math(value).draw(at,size,color,extra):''):'<text x="'+point([at[0]])+'" y="'+point([at[1]+size*.32])+
     '" text-anchor="middle" fill="'+color+'" font-size="'+size+'" '+extra+'>'+escape(value)+'</text>';
   const notation=(value,at,size,color,extra='')=>(spec.proof||spec.comparison||spec.walk?.algorithm==='logic')&&/[∨∧→↔¬∀∃⊢⊥⊤∘≠]/.test(value)
     ?require('./graph-grammar.cjs').formula(value,at,size,color,extra,text,escape,s=>advance(s,size))
@@ -675,7 +783,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     '" stroke-width="'+strokeWidth*strokeScale+'"'+(dashed?' stroke-dasharray="6 4"':'')+' stroke-linecap="round"/>';
   const edgeBodies = spec.edges.map((edge,i) => {
     const route = geometry[i];
-    const color = edge.selected?colors.secondary:colors[edge.role];
+    const color = edge.selected?colors.secondary:math&&edge.role==='muted'?colors.ink:colors[edge.role];
     return '<g id="'+spec.id+'-edge-'+escape(edge.id)+'"'+(edge.selected?' data-selected="true"':'')+' aria-label="'+edge.from+
       (edge.directed ? ' to ' : ' and ')+edge.to+'">'+stroke(route,color,edge.selected?2.8:classic?(edge.role === 'muted' ? 1.65 : 2.2):(edge.role==='muted'?1.2:1.55),edge.style === 'dashed')+
       (edge.directed ? tip(route.end,route.tangent,color) : '')+'</g>';
@@ -687,7 +795,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     const shape = node.w&&!classic&&!node.selected?'':node.w
       ? '<rect x="'+(x-node.w/2)+'" y="'+(y-node.h/2)+'" width="'+node.w+'" height="'+node.h+'" rx="7"'+fill+'/>'
       : '<circle cx="'+x+'" cy="'+y+'" r="'+node.r+'"'+fill+'/>';
-    const ring = node.final ? '<circle cx="'+x+'" cy="'+y+'" r="17" fill="none" stroke="'+(separate&&node.selected?colors.paper:color)+'" stroke-width="'+1.5*strokeScale+'"/>' : '';
+    const ring = node.final ? '<circle cx="'+x+'" cy="'+y+'" r="'+(node.r-5)+'" fill="none" stroke="'+(separate&&node.selected?colors.paper:color)+'" stroke-width="'+1.5*strokeScale+'"/>' : '';
     let start = '';
     if (node.initial) {
       const extent = node.w ? node.w/2 : node.r;
@@ -695,7 +803,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
       const route = {d:'M'+point([Math.max(4,end[0]-37),y])+' L'+point(end)};
       start = stroke(route,colors.ink,1.7,false)+tip(end,[1,0],colors.ink);
     }
-    const size = classic?(node.w ? 15 : 17)*scale:node.w?16*scale:
+    const size = math?18*scale:classic?(node.w ? 15 : 17)*scale:node.w?16*scale:
       Math.min(18*scale,(node.final?26:35)/measure(node.label,1,mono));
     const maxLength = (node.w || (node.final ? 34 : 44))-10;
     const fit = [...node.label].length*size*.61 > maxLength;
@@ -709,7 +817,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
   for(const [i,edge] of spec.edges.entries())if(edge.pin){
     const {t,side,gap}=edge.pin,route=geometry[i];
     const n=normal(unit(sub(route.at(t+.001),route.at(t-.001))));
-    const w=measure(edge.label,15*scale,mono)/2,h=7*scale;
+    const w=math?advance(edge.tex||edge.label,16*scale)/2:measure(edge.label,15*scale,mono)/2,h=math?math(edge.tex||edge.label).height*8*scale:7*scale;
     const at=add(route.at(t),n,(side==='left'?-1:1)*(gap+w*Math.abs(n[0])+h*Math.abs(n[1])));
     const box=[...at,w,h];
     if(at[0]<w||at[0]>width-w||at[1]<h||at[1]>height-h||occupied.some(b=>boxGap(box,b)<0)||edgeSamples.some(b=>boxGap(box,b)<0))
@@ -720,12 +828,12 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
   const edgeLabels = spec.edges.map((edge,i) => {
     if (!edge.label) return '';
     const p = geometry[i].labelAt;
-    const size = (classic?14:15)*scale;
+    const size = (math?16:classic?14:15)*scale;
     if(!classic){
-      const half=advance(edge.label,size)/2;
-      const at=fixed.get(i)??nearEdge(geometry[i],half+(spec.walk?2:0),size*.43,occupied,edgeSamples,width,height,
-        ()=>layoutWarnings.push({edge:edge.id,reason:'no clear label position'}),smallMachine&&edge.from===edge.to);
-      return notation(edge.label,at,size,colors[edge.role],'id="'+spec.id+'-label-'+escape(edge.id)+'"');
+      const label=edge.tex||edge.label,half=advance(label,size)/2;
+      const at=fixed.get(i)??nearEdge(geometry[i],half+(spec.walk?2:0),math?math(label).height*size/2+(edge.wordPath?5:1):size*.43,occupied,edgeSamples,width,height,
+        ()=>layoutWarnings.push({edge:edge.id,reason:'no clear label position'}),math?edge.from===edge.to||groups.get(key(edge)).length>1:smallMachine&&edge.from===edge.to);
+      return notation(label,at,size,math&&edge.role==='muted'?colors.ink:colors[edge.role],'id="'+spec.id+'-label-'+escape(edge.id)+'"');
     }
     const pad = Math.min(175,[...edge.label].length*size*.32+4);
     const at = labelPosition(p,pad,occupied,edgeSamples,width,height);
@@ -750,6 +858,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     escape(spec.title)+'</title><g font-family="'+escape(font)+'">'+edgeBodies.join('')+nodeBodies.join('')+
     edgeLabels.join('')+annotationBodies.join('')+panelMarks+'</g></svg>';
   const observations = {nodes:nodes.map(({r,w,h,...node}) => node),edges:spec.edges,...spec.collection?{collection:spec.collection}:{},...spec.hyperedges?{hyperedges:spec.hyperedges}:{}};
+  if(spec.stateSets)observations.stateSets=spec.stateSets
   if(spec.sets)observations.sets=spec.sets
   if(spec.comparison)observations.comparison=spec.comparison
   if(arrangement)observations.crossings={before:arrangement.before,after:arrangement.after};
@@ -762,14 +871,15 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     const word = [...(walk.word ?? '')];
     let tableData;
     if (spec.table) {
-      const graphBottom=spec.layout==='compact'&&!spec.annotations?219:height
-      const cell=Math.max(60,...nodes.map(n=>n.id.length*12*scale+24)),row=32
+      const graphBottom=!math&&spec.layout==='compact'&&!spec.annotations?219:height
+      const cell=Math.max(60,...nodes.map(n=>math?advance(n.label,17*scale)+24:n.id.length*12*scale+24)),row=32
       const panelWidth=Math.max(width,cell*(symbols.length+1)+32,60+word.length*26)
       const left=(panelWidth-cell*(symbols.length-1))/2,top=graphBottom+60
       const traceTop=top+row*(spec.nodes.length+1)+12
       const stride=Math.max(90,cell+36),columns=Math.min(walk.vertices.length,Math.max(1,Math.floor((panelWidth-20)/stride)))
       const tx=(panelWidth-stride*(columns-1))/2,ix=(panelWidth-26*(word.length-1))/2
       const panelHeight=traceTop+Math.ceil(walk.vertices.length/columns)*34
+      const stateName=id=>math&&id?nodes.find(n=>n.id===id).label:id
       const panelText=(value,x,y,extra='')=>text(value,[x,y],17*scale,colors.ink,extra)
       let panel=panelText('δ',left-cell/2,top)
       panel+='<path stroke="'+colors.muted+'" opacity=".65" fill="none" d="M'+left+' '+(top-14)+'v'+(row*(spec.nodes.length+1))+'M'+(left-cell+4)+' '+(top+16)+'h'+(cell*(symbols.length+1)-8)+'"/>'
@@ -781,12 +891,12 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
         return edge ? {symbol,to:edge.to,edge:edge.id} : {symbol,to:null,edge:null};
       })}));
       tableData.forEach((entry,r)=>{
-        panel+=panelText(entry.state,left-cell/2,top+row*(r+1));
-        entry.transitions.forEach((transition,c)=>{panel+=panelText(transition.to ?? '—',left+cell*c+cell/2,top+row*(r+1),'id="'+spec.id+'-table-'+r+'-'+c+'"');});
+        panel+=panelText(stateName(entry.state),left-cell/2,top+row*(r+1));
+        entry.transitions.forEach((transition,c)=>{panel+=panelText(stateName(transition.to) ?? (math?'∅':'—'),left+cell*c+cell/2,top+row*(r+1),'id="'+spec.id+'-table-'+r+'-'+c+'"');});
       });
 
       walk.vertices.forEach((id,i)=>{const x=tx+(i%columns)*stride,y=traceTop+Math.floor(i/columns)*34;
-        panel+=panelText((i ? word[i-1]+' → ' : '')+id,x,y,'id="'+spec.id+'-trace-'+i+'" data-part="'+i+'" style="cursor:pointer"');
+        panel+=panelText((i ? word[i-1]+' → ' : '')+stateName(id),x,y,'id="'+spec.id+'-trace-'+i+'" data-part="'+i+'" style="cursor:pointer"');
       });
       framed=framed.replace('viewBox="0 0 '+width+' '+height+'"','viewBox="0 0 '+panelWidth+' '+panelHeight+'"')
         .replace('<rect width="'+width+'" height="'+height+'"', '<rect width="'+panelWidth+'" height="'+panelHeight+'"')
@@ -798,7 +908,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     }
     if(walk.steps){
       let panel=['parse','expand'].includes(walk.algorithm)?require('./graph-grammar.cjs').panel(walk,framed,width,height,colors,text,scale)
-       :['stack','tape'].includes(walk.algorithm)?require('./graph-memory.cjs').panel(walk,framed,width,height,colors,text,scale):spec.subsetView&&require('./regular-language.cjs').panel(walk,spec.subsetView==='minimize',framed,width,height,colors,text,scale)
+       :['stack','tape'].includes(walk.algorithm)?require('./graph-memory.cjs').panel(walk,framed,width,height,colors,text,scale):spec.subsetView&&require('./regular-language.cjs').panel(walk,spec.subsetView==='minimize',framed,width,height,colors,text,scale,math&&nodes)
       if(walk.algorithm==='logic'){
         panel=require('./graph-logic.cjs').panel(walk,width,height,colors,notation,scale)
         framed=framed.replace('viewBox="0 0 '+width+' '+height+'"','viewBox="0 0 '+width+' '+panel.height+'"')

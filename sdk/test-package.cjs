@@ -24,6 +24,8 @@ try{
  run('npm',['install','--offline','--ignore-scripts','--omit=dev','./'+tar.filename]);
  const cli=(...args)=>run(process.execPath,['node_modules/'+pkg.name+'/generate-cli.cjs',...args]);
  assert.equal(cli('--version').trim(),pkg.version);
+ cli('draw',String.raw`graph();mathjax();layer(q_0);layer(q_1);initial(q_0);final(q_1);q_0->q_1("\varepsilon");nfa("")`,'silent.svg','interactive')
+ assert.match(fs.readFileSync(path.join(dir,'silent.svg'),'utf8'),/data-mml-node="math"/)
  const spatial='space();S=sphere(3);H=plane(0,0,2,1);O=(0,0,0);F=foot(O,H);K=cut(S,H).radius'
  cli('draw',spatial,'spatial.svg','interactive')
  const report=JSON.parse(cli('inspect','spatial.svg','--details'))

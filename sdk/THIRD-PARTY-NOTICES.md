@@ -10,6 +10,8 @@ Copyright (c) The MathJax Consortium. The SVG TeX font source carries copyright 
 
 The earlier renderer combines the upstream core, liteDOM adaptor, TeX input, SVG output, SVG TeX font and loader distribution modules in a private scope, with ESM exports. The SDK retains selected precomputed MathJax label outlines, digit templates and extracted renderer factories in `source/native/`, together with the original posters and historical reference artwork. These are generated, selected, repackaged or modified forms of the earlier renderer and its data; they are not unmodified upstream MathJax modules. Keep this notice and the full license with distributions containing this material. The legacy vendor bundle also retains the mhchem parser attribution to Martin Hensel (2015-2021), Apache-2.0.
 
+The SDK also includes a CommonJS adaptation of that offline distribution in `mathjax-engine.cjs`. Its build script replaces ESM exports and exposes the TeX input, SVG output, font and liteDOM interfaces.
+
 The SDK uses generic browser font families and does not bundle installable font binaries. No MathJax network service is required by the standalone gallery.
 
 ## Development dependencies
