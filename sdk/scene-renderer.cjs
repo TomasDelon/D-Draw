@@ -62,7 +62,9 @@ function play(spec,create,ops){
 }
 module.exports=function renderer(spec,design){
  const {width,height,seconds,controls,code,poster,once}=spec
- const vm=machine(code,controls,evaluate)
+ const {cycle,measured}=require('./scene-tracks.cjs')
+ const ops=spec.tables?.length?measured(evaluate,spec.tables):evaluate
+ const vm=machine(code,controls,ops)
  function result(t,format){
   const live=format==='interactive-svg',movie=format==='animated-svg'
   const bindings=[],frames=[]
@@ -91,11 +93,11 @@ module.exports=function renderer(spec,design){
   }
   let index=0,bytes=0
   function encode({tag,attrs,children,glyph}){
-   let head=live&&attrs['data-control']!==undefined?' pointer-events="visiblePainted"':'',motion='',bound=false
+   let head=live&&(attrs['data-control']!==undefined||attrs['data-span']!==undefined)?' pointer-events="visiblePainted"':'',motion='',bound=false
    // Hidden instances still affect the bounds of a composited group.
    if(tag==='use'&&vm.read(attrs.opacity)===0)head+=' display="none"'
    for(const [key,v] of Object.entries(attrs)){
-    if(!live&&['data-control','data-axis','cursor'].includes(key))continue
+    if(!live&&['data-control','data-span','data-axis','cursor'].includes(key))continue
     head+=' '+key+'="'+vm.read(v)+'"'
     if(typeof v!=='object')continue
     if(live){bound=true;bindings.push([index,key,v])}
@@ -121,7 +123,9 @@ module.exports=function renderer(spec,design){
    return '<'+tag+head+'>'+motion+(glyph||'')+(children||[]).map(encode).join('')+'</'+tag+'>'
   }
   const body='<defs>'+spec.defs.map(encode).join('')+'</defs>'+(live?'<g pointer-events="none">':'<g>')+spec.root.map(encode).join('')+'</g>'
-  const script=live?'<script><![CDATA[;('+play+')('+JSON.stringify({seconds,controls,code,bindings,poster,start:spec.start,once})+','+machine+','+evaluate+');]]></script>':''
+  const player=spec.cyclic?cycle:play
+  const evaluator=ops===evaluate?evaluate:'('+measured+')('+evaluate+','+JSON.stringify(spec.tables)+')'
+  const script=live?'<script><![CDATA[;('+player+')('+JSON.stringify({seconds,controls,code,bindings,poster,start:spec.start,once})+','+machine+','+evaluator+');]]></script>':''
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" tabindex="0" style="touch-action:none"><title>Scene</title>'+body+script+'</svg>'
   const map=(obj,f)=>Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,f(v)]))
   return {svg,id:'scene',title:'Scene',observations:{time:t,anchors:map(spec.anchors,p=>p.map(vm.read)),signals:map(spec.signals,vm.read)}}

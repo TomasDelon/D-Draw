@@ -22,7 +22,7 @@ function statements(source){
   }
   const row={line:i+1,id,expr,op:call?.[1],args:call?.[2]?args(call[2]):[]}
   stack.at(-1).push(row)
-  if(['asset','each','group','mask','clip','handle','stroke','marker','crop','symbol'].includes(row.op)){
+  if(['asset','each','samples','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol'].includes(row.op)){
    check(stack.length<20,'Too many nested groups')
    stack.push(row.children=[])
   }
@@ -81,12 +81,29 @@ function parse(source){
  check(head?.op==='scene'&&head.args.length===3,'Use scene(width,height,seconds)')
  const [width,height,seconds]=head.args.map(Number)
  check([width,height].every(x=>x>=1&&x<=4096)&&seconds>0&&seconds<=120,'Invalid scene bounds or duration')
+ const tables=[];let cyclic=false
  const assets=new Map(),code=[],controls=[],anchors={},signals={},root=[],defs=[]
  const scope=new Map([['duration',seconds],['t',{r:0,type:'number'}],['pi',Math.PI],['none','none']])
- let serial=0,work=0,poster=0,once=false,start=0
+ let serial=0,work=0,sampled=0,poster=0,once=false,start=0
  const type=v=>typeof v==='object'?v?.type:typeof v
  function emit(op,a){
   const n=a.length
+  if(op==='measure'){
+   const weights=a[0]
+   check(n===1&&Array.isArray(weights)&&weights.length&&weights.every(v=>Number.isFinite(v)&&v>0),'measure requires positive constant weights')
+   const c=[0]
+   for(const v of weights)c.push(c.at(-1)+v)
+   const sorted=c.map(v=>v/c.at(-1))
+   check(tables.length<32&&sorted.every((v,i)=>!i||v>sorted[i-1]),'Invalid cumulative measure')
+   return {table:tables.push(sorted)-1}
+  }
+  if(op==='locate'){
+   check(n===2&&Number.isInteger(a[0]?.table)&&type(a[1])==='number','Use locate(measure,fraction)')
+   const pair=[a[0].table,a[1]]
+   if(typeof a[1]==='number')return require('./scene-tracks.cjs').measured(evaluate,tables)(op,pair)
+   check(code.length<16000,'Scene instruction limit')
+   return {r:code.push([op,pair]),type:'number'}
+  }
   if(op==='item'){check(n===2&&Array.isArray(a[0])&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<a[0].length,'Invalid item index');return a[0][a[1]]}
   if(op==='fade'){
    check(n===5,'Use fade(clock,start,inEnd,outStart,end)')
@@ -151,7 +168,7 @@ function parse(source){
   if(op==='loopSin')a.push(seconds)
   if(a.every(v=>typeof v!=='object')){
    const value=evaluate(op,a)
-   check(typeof value==='string'?value.length<=8192:Number.isFinite(value),'Invalid constant in '+op)
+   check(typeof value==='string'?value.length<=(op==='join'?32768:8192):Number.isFinite(value),'Invalid constant in '+op)
    return value
   }
   check(code.length<16000,'Scene instruction limit')
@@ -162,11 +179,12 @@ function parse(source){
   check(row.op==='asset'&&!!key&&row.args.every(v=>name.test(v))&&new Set(params).size===params.length&&!assets.has(key),'Invalid or duplicate asset '+key)
   assets.set(key,row)
  }
- function block(rows,env,out,depth=0){
+ function block(rows,env,out,depth=0,numeric=false){
   check(depth<20,'Recursive asset or nesting limit')
   const exports=new Map()
   for(const row of rows){
-   check(++work<=4096,'Scene expansion limit')
+   if(numeric)check(++sampled<=8192&&row.id&&!row.children&&!['drag','observe','load','start','once','poster','stamp','label','mark','circle','rect','roundRect','ellipse','path'].includes(row.op),'Expected bounded sample expressions')
+   else check(++work<=4096,'Scene expansion limit')
    const {id,op,args:a,children}=row
    const value=s=>expression(s,env,emit)
    function bind(v){
@@ -194,13 +212,15 @@ function parse(source){
      controls.push({id,initial,lo,hi})
      bind({r:-controls.length,type:'number'});continue
     }
-    if(op==='each'){
+    if(op==='each'||op==='samples'){
      const [index,count]=a,n=value(count)
-     check(name.test(index)&&Number.isInteger(n)&&n>=1&&n<=256,'Use each(i,count) with 1 to 256 copies')
+     const limit=op==='samples'?1024:256
+     check(name.test(index)&&Number.isInteger(n)&&n>=1&&n<=limit,'Use '+op+'(i,count) with 1 to '+limit+' entries')
+     if(op==='samples')check(id,'samples requires a binding')
      const columns=new Map()
      for(let i=0;i<n;i++){
       const local=new Map(env);local.set(index,i)
-      for(const [key,v] of block(children,local,out,depth+1)){
+      for(const [key,v] of block(children,local,out,depth+1,op==='samples')){
        if(!columns.has(key))columns.set(key,[])
        columns.get(key).push(v)
       }
@@ -213,7 +233,7 @@ function parse(source){
      check(a.length===params.length,op+' expects '+params.join(', '))
      const local=new Map([['duration',seconds],['t',scope.get('t')],['pi',Math.PI],['none','none']])
      params.forEach((p,i)=>local.set(p,value(a[i])))
-     const fields=block(def.children,local,out,depth+1)
+     const fields=block(def.children,local,out,depth+1,numeric)
      if(id){
       bind(fields)
       if(!depth)for(const [k,v] of fields)if(v instanceof Map&&v.has('x')&&v.has('y'))anchors[id+'.'+k]=[v.get('x'),v.get('y')]
@@ -256,26 +276,52 @@ function parse(source){
     }else if(op==='group'){
      check(a.length===5||a.length===6,'Use group(x,y,angle,scale,opacity[,mask])')
      group({transform:emit('pose',a.slice(0,4).map(value)),opacity:value(a[4]),...a[5]?{mask:value(a[5])}:{}})
+    }else if(op==='scrub'){
+     const span=value(a[1])
+     check(a.length===2&&['x','y'].includes(a[0])&&Number.isFinite(span)&&span!==0,'Use scrub(axis,signedTravel)')
+     cyclic=true
+     group({'data-span':span,'data-axis':a[0],cursor:a[0]==='x'?'ew-resize':'ns-resize'})
+    }else if(op==='dash'){
+     const parts=a.map(value)
+     check(parts.length&&parts.every(v=>Number.isFinite(v)&&v>0),'Invalid dash pattern')
+     group({'stroke-dasharray':parts.join(' ')})
     }else if(op==='handle'){
      const control=controls.findIndex(c=>c.id===a[0])
      check(control>=0&&['x','y'].includes(a[1]),'Use handle(dragName,x or y)')
      group({'data-control':control,'data-axis':a[1],cursor:a[1]==='x'?'ew-resize':'ns-resize'})
-    }else if(op==='label'){
+    }else if(op==='label'||op==='mark'){
      check(a.length===5&&/^[A-Za-z0-9_+^-]{1,32}$/.test(a[0]),'Use label(symbol,x,y,size,color)')
-     const chemical=Object.hasOwn(library.labels,a[0])
+     const glyphs=op==='mark'?library.marks:library.labels
+     const chemical=Object.hasOwn(glyphs,a[0])
+     check(op!=='mark'||chemical,'Unknown typeset mark '+a[0])
      const scale=emit('/',[value(a[3]),chemical?1000:23])
      const el=node('g',{transform:emit('pose',[value(a[1]),value(a[2]),0,scale]),color:value(a[4])})
-     el.glyph=chemical?library.labels[a[0]]:require('./model-mark-type.cjs')(a[0],serial++)
+     el.glyph=chemical?glyphs[a[0]]:require('./model-mark-type.cjs')(a[0],serial++)
     }else{
      const geometry={circle:['cx','cy','r'],ellipse:['cx','cy','rx','ry'],rect:['x','y','width','height']}
      let tag=op,attrs={},rest
+     if(op==='roundRect'){
+      tag='rect'
+      geometry.roundRect=['x','y','width','height','rx']
+     }
      if(op==='path'){
       const d=[]
       for(const cmd of a.slice(4)){
-       const m=cmd.match(/^([MLCQZ])\((.*)\)$/)
-       check(m,'Expected path commands M,L,C,Q,Z')
+       const trace=cmd.match(/^(trace|reverse)\((.*)\)$/)
+       if(trace){
+        const arr=args(trace[2]).map(value),[xs,ys]=arr
+        check(arr.length===2&&arr.every(v=>Array.isArray(v)&&v.every(k=>type(k)==='number'))&&xs.length===ys.length,'Expected paired numeric columns')
+        check(d.length+3*xs.length<=8192,'Path sample limit')
+        for(let i=0;i<xs.length;i++){
+         const j=trace[1]==='reverse'?xs.length-1-i:i
+         d.push(d.length?'L':'M',xs[j],ys[j])
+        }
+        continue
+       }
+       const m=cmd.match(/^([MLlCQZ])\((.*)\)$/)
+       check(m,'Expected path commands M,L,l,C,Q,Z')
        const coords=m[2]?args(m[2]).map(value):[]
-       check(coords.length==={M:2,L:2,C:6,Q:4,Z:0}[m[1]]&&coords.every(v=>type(v)==='number'),'Invalid path coordinates')
+       check(coords.length==={M:2,L:2,l:2,C:6,Q:4,Z:0}[m[1]]&&coords.every(v=>type(v)==='number'),'Invalid path coordinates')
        d.push(m[1],...coords)
       }
       check(d[0]==='M','Start a path with M')
@@ -296,6 +342,7 @@ function parse(source){
   return exports
  }
  block(rows,scope,root)
- return {spec:{kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
+ check(!cyclic||(!controls.length&&!once),'scrub requires a looping scene without scalar handles')
+ return {spec:{tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
 }
 module.exports={parse,renderer:require('./scene-renderer.cjs'),listAssets:()=>Object.entries(library.assets).map(([name,{source,...meta}])=>({name,...meta}))}

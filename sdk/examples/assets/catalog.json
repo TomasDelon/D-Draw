@@ -50,5 +50,15 @@
     "description": "Clip a horizontal material layer and its upper edge to a named clip region.",
     "anchors": [],
     "use": "Supply a clip, fill paint, edge paint or none, then left, right, surface y and bottom y. Keep left < right and top <= bottom. This specifies height, not volume."
+  },
+  "drafting": {
+    "description": "Edge fade and open arrow marker.",
+    "anchors": [],
+    "use": "Use fade in a 640 by 440 view and arrow as a stroke end marker."
+  },
+  "hardware": {
+    "description": "Metal finishes for mechanical parts.",
+    "anchors": [],
+    "use": "metal shades a vertical shaft, steel shades a horizontal plate."
   }
 }

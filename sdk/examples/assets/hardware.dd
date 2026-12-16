@@ -1,0 +1,4 @@
+asset(hardware)
+metal=linear(0,0,1,0,stop(0,#586877),stop(.18,#a1b5c3),stop(.35,#e4eef0),stop(.64,#8295a5),stop(1,#435564))
+steel=linear(0,0,0,1,stop(0,#d2e0e6),stop(.23,#a2b3bf),stop(.76,#4f616f),stop(1,#899eac))
+end()

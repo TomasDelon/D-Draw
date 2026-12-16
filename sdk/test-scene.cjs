@@ -75,3 +75,54 @@ test('a level clips independent paints into a region and tracks the authored hei
  const sample=sdk.compileSampler(read('island'))
  assert.deepEqual([0,.25,.5,.75,1].map(t=>sample(t).observations.signals.height),[83,109,135,109,83])
 })
+test('a cumulative measure inverts weights and rejects unresolved cells',()=>{
+ const src=`scene(120,80,1)
+rows=samples(i,3)
+weight=i+1
+end()
+table=measure(rows.weight)
+observe(idx,locate(table,t))`
+ const s=sdk.compileSampler(src)
+ for(const [t,i] of [[0,0],[1/6,1],[1/3,1.5],[.5,2],[1,3]]){
+  assert(Math.abs(s(t).observations.signals.idx-i)<1e-10)
+ }
+ for(const v of ['0','-1','t','pick(i,10^20,1,1)'])assert.throws(()=>sdk.sampleDrawing(src.replace('i+1',v),0))
+ assert.throws(()=>sdk.sampleDrawing(src.replace('table,t','table,2'),0))
+})
+test('paired columns build and reverse a contour without repeating drawing objects',()=>{
+ const src=`scene(320,200,1)
+p=samples(i,3)
+x=10*i
+y=i+t
+end()
+path(#ffffff,none,0,1,trace(p.x,p.y),reverse(p.x,p.y),Z())`
+ assert.match(sdk.sampleDrawing(src,.5).svg,/M 0 0.5 L 10 1.5 L 20 2.5 L 20 2.5 L 10 1.5 L 0 0.5 Z/)
+ for(const bad of ['samples(i,1025)','each(i,300)'])assert.throws(()=>sdk.sampleDrawing(src.replace('samples(i,3)',bad),0))
+ assert.throws(()=>sdk.sampleDrawing(src.replace('x=10*i','circle(0,0,2,#ffffff)'),0))
+ assert.throws(()=>sdk.sampleDrawing(src.replace('p.x,p.y','p.x,1'),0))
+ assert.throws(()=>sdk.sampleDrawing('scene(100,100,2)\nscrub(x,0)\nend()',0))
+})
+test('water relationships survive parameter edits and direct seeking',()=>{
+ const jet=read('jet')
+ for(const y of [56,116,211]){
+  const frame=sdk.sampleDrawing(jet.replace('drag(116','drag('+y),.42)
+  const {head,range}=frame.observations.signals
+  assert.equal(head,243-y)
+  assert(Math.abs(range**2/(4*head)-119)<1e-8)
+  const first=Number(frame.svg.match(/<circle cx="([^"]+)"/)[1])
+  assert(Math.abs(first-(267+.68*range))<1e-8)
+ }
+ for(const y of [91,150,254]){
+  const frame=sdk.sampleDrawing(read('vessels').replace('drag(150','drag('+y),0)
+  assert.equal(frame.observations.signals.depth,336-y)
+  assert(frame.svg.includes('M 60 '+y+' L 580 '+y))
+ }
+ const floating=sdk.compileSampler(read('float')),standing=sdk.compileSampler(read('standing'))
+ for(const phase of [.2,.82,0,.25,.5,.75,1]){
+  const {draft,water}=floating(phase).observations.signals
+  assert(Math.abs(water-480*124)<1e-6)
+  assert(Math.abs(draft-48-28*(1-Math.cos(2*Math.PI*phase)))<1e-7)
+  const wave=standing(phase)
+  for(const x of [128,256,384,512])assert(wave.svg.includes('L '+x+' 221'))
+ }
+})

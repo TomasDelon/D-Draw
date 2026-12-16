@@ -43,3 +43,11 @@ ellipse(120,90,80,65,none,#b7cbd4,2)
 ```
 
 See the [flask](../../../examples/scenes/flask.dd) for direct manipulation and the [channel](../../../examples/scenes/island.dd) for an excluded obstacle. In a full pipe or a sealed press, paint the occupied path directly and omit the interface stroke. A prescribed level does not conserve volume in an arbitrary vessel.
+
+## Sampled outlines, weighted motion and direct time control
+
+- `P=samples(i,101)` runs a block of named expressions with i from 0 to 100. Close with `end()`. Keep drawing statements outside the block. Each column holds one value per index. The limits are 1,024 entries per series and 8,192 sample statements after expansion, independent of the 256-copy artwork limit.
+- In a path, `trace(P.x,P.y)` starts at the first pair and joins successive pairs. If a path is already open it continues the path. Use `reverse(P.x,P.y)` to traverse the other boundary of a strip backwards. Share columns with the stroke, fill and clip. The path command `l(dx,dy)` takes relative coordinates.
+- `M=measure(P.weight)` accumulates strictly positive finite constant cell weights once. `locate(M,fraction)` maps a fraction in [0,1] to a fractional cell index from zero to the cell count. Scale it by the cell width and add the origin. See [flow](../../../examples/scenes/flow.dd). A flat duct uses gap, while a circular pipe uses cross-sectional area.
+- Wrap a moving object in `scrub(y,travel)` when its position equals the initial position plus signed travel times `(1-cos(2*pi*t/duration))/2`. Supply the full signed displacement over the first half-period in root units. Dragging pauses playback and inverts that motion on the active half-cycle. Release resumes from that phase. This mode requires a looping scene without independent drag variables. See [press](../../../examples/scenes/press.dd) for two linked targets. Use ordinary handles for user-selected conditions.
+- `mark(key,x,y,size,color)` places an exact prebuilt MathJax outline from [marks.json](../../../examples/assets/marks.json). Add typesetting data there and rebuild the asset library when a new exact mark is needed. Use `dash(on,off)` around construction strokes. `roundRect(x,y,width,height,radius,fill)` uses the same optional stroke and opacity arguments as a rectangle.

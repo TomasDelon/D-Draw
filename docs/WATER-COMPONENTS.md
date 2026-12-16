@@ -50,3 +50,32 @@ node checks/scene-match.cjs
 - **Prototype measurements.** The cart's integrated cross-sectional area varies by less than 10⁻⁷ square drawing units over 80 phases. The drop reaches y = 324 at phase 0.79. Two tracer displacements give a throat/inlet speed ratio of 2.5. These are checks on the target animation, not evidence that the SDK reproduces it.
 - **Partial reconstruction.** The press liquid alone compiles from editable source. Six poses satisfy the stroke ratio and match the entire isolated reference fill pixel for pixel at 640 × 440. These samples do not cover the press hardware.
 - **Transfer.** A [curved flask](../sdk/examples/scenes/flask.dd) accepts a direct level drag. A [masked channel](../sdk/examples/scenes/island.dd) keeps the obstacle dry as the level crosses it. Both recover source in static, interactive and animated SVG. The SDK test also substitutes another paint. Studio checks compare all three outputs with the SDK. The separate pixel-match suite remains scoped to fire and salts.
+
+## Reconstruction and transfer results
+
+The inventory above records the initial feasibility pass. The four complete reconstructions now live alongside four transfer drawings in [the editable sources](../sdk/examples/scenes/). Only the named sources in the water build are included. The reference SVGs remain outside the compiler.
+
+| Source | Relationship | Interaction or scope |
+| --- | --- | --- |
+| tank | Sampled surface with constant integrated area, rolling cart and acceleration | Drag the cart through its prescribed cycle. The sloshing modes are illustrative. |
+| drop | Shared surface coordinates for the pool, stroke and air clip | Pinch-off and impact are prescribed, including visual recoil. |
+| press | Signed strokes of 107 and −26.75 for circular bores | Drag either piston or the load. The input force shows the compression phase. |
+| flow | Inverse cumulative gap table with 640 cells | Steady planar flux with a speed ratio of 2.5. |
+| vessels | Same depth and hydrostatic pressure in three connected branches | Drag the common free surface. The vessels are open to equal ambient pressure. |
+| jet | Horizontal ideal discharge with range squared equal to four times head times fall height | Drag the surface. Each chosen head is maintained during the flight. The stream is a schematic band. |
+| float | Water area stays fixed as a changing load alters draft | Drag the load or block. Quasi-static equilibrium with constant out-of-plane depth. The changing load height represents a change of mass. |
+| standing | Two wavelengths across a closed tank with four fixed nodes | Drag the central antinode. The vertical scale is exaggerated. |
+
+Run the following after building the library and Studio. All commands are local.
+
+```sh
+node checks/scene-build.cjs --water
+node checks/water-gallery.cjs
+node checks/scene-match.cjs
+node checks/scene-runtime.cjs
+(cd sdk && npm test)
+```
+
+The build produces `output/water/index.html` plus 24 recoverable SVGs. The vessels have no automatic motion. The HTML embeds the interactive artifacts and the exact source used to compile each. A script-free animated export reproduces clock-driven motion at sampled instants, without drag gestures.
+
+The offline Chromium raster check compares 28 poses of the four originals at 640 × 440 including release, impact and both press reversals. The gallery test covers two widths, source toggles, seven drag/reset cases and motion in seven script-free SVGs. These comparisons do not establish parity at every time or in every browser. The four new studies await visual review.
