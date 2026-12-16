@@ -4,7 +4,23 @@ h=b*sqrt(1-(d/a)^2)
 X=x+side*d
 path(none,ink,1.8,1,M(X,y-h),A(a,b,0,0,step(0,side),X,y+h),Z())
 end()
+// The outer ellipse already bounds both sections. Only the right one is doubled.
 asset(twoEnds,x,y,rx,ry,ink)
+d=.52*rx
+h=ry*sqrt(1-(d/rx)^2)
+ellipse(x,y,rx,ry,none,ink,1.8)
+path(none,ink,1.8,1,M(x-d,y-h),L(x-d,y+h),M(x+d,y-h),L(x+d,y+h))
+endSet(x,y,rx-6,ry-6,d+6,1,ink)
+left=point(x-rx,y)
+right=point(x+rx,y)
+L=point(x-(rx+d)/2,y)
+R=point(x+(rx+d)/2,y)
+lower=ry*sqrt(1-((rx+d)/(2*rx))^2)
+belowL=point(L.x,y+lower)
+belowR=point(R.x,y+lower)
+end()
+// Former inset contours for reproducing saved revisions.
+asset(insetEnds,x,y,rx,ry,ink)
 a=rx-10
 b=ry-10
 d=.52*rx

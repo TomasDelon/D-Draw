@@ -30,8 +30,8 @@ const anchors=s=>sample(s).anchors
 assert.deepEqual(anchors(src[0])['P.mid'],[269,241])
 assert.deepEqual(anchors(src[0].replace('393,241,-1','415,201,-1'))['P.mid'],[280,221])
 const shifted=src[4].replace('416,173','410,161')
-assert.deepEqual(anchors(shifted)['B.left'],[312,161])
-assert.ok(sdk.sampleDrawing(shifted,0).svg.includes('L 318 161'))
+assert.deepEqual(anchors(shifted)['B.left'],[302,161])
+assert.ok(sdk.sampleDrawing(shifted,0).svg.includes('L 300 161'))
 for(const [x,y] of [[120,180],[80,40]]){
  const test='scene(400,220,1);load(notation,drafting);D=drafting(#ffffff);P=wavy(point(260,80),point('+x+','+y+'),#ffffff,D.arrow)'
  assert.deepEqual(anchors(test)['P.mid'],[(260+x)/2,(80+y)/2])

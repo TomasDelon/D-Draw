@@ -44,3 +44,21 @@ test('unsupported macros and invalid TeX fail before producing a drawing',()=>{
   assert.throws(()=>sample('graph();mathjax();layer(A);node(A,"'+bad+'")'),/TeX/)
  }
 })
+test('a shared ellipse closes both sections, with one inset only on the accepting side',()=>{
+ for(const [rx,ry] of [[95,60],[108,79],[209,121]]){
+  const {svg,observations:{anchors}}=sample('scene(540,346,1);load(notation);A=twoEnds(270,173,'+rx+','+ry+',#ffffff)')
+  assert.deepEqual(anchors['A.left'],[270-rx,173])
+  assert.deepEqual(anchors['A.right'],[270+rx,173])
+  assert.equal(svg.match(/<ellipse /g).length,1)
+  const paths=Array.from(svg.matchAll(/<path d="([^"]+)"/g),m=>m[1])
+  assert.equal(paths.length,2)
+  const ends=Array.from(paths[0].matchAll(/[ML] ([\d.]+) ([\d.]+)/g),m=>[+m[1],+m[2]])
+  assert.equal(ends.length,4)
+  for(const [x,y] of ends)assert.ok(Math.abs(((x-270)/rx)**2+((y-173)/ry)**2-1)<1e-8)
+  assert.equal(ends[0][0],ends[1][0])
+  assert.equal(ends[2][0],ends[3][0])
+  assert.ok(ends[0][0]<270&&ends[2][0]>270)
+  assert.match(paths[1],/^M .* A .* Z$/)
+  assert.ok(Number(paths[1].split(' ')[1])>ends[2][0])
+ }
+})

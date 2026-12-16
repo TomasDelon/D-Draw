@@ -150,6 +150,13 @@ const dd=(()=>{
   if(options.compress&&format==='animated-svg'&&result.id==='model')result.svg=__load('sdk/compact-motion.cjs')(result.svg);
   const compressed=format==='interactive-svg'&&!__load('sdk/lab.cjs').parse(input)&&!family.section(input)&&!family.equation(input)&&!input.startsWith('gallery(')&&!input.startsWith('space()')&&!family.compactCut(input)&&options.compress!==false;
   const matches=svg=>artifact===svg||compressed&&matchesCompressed(artifact,svg);
+  async function formerContours(){
+   if(typeof input!=='string'||!input.trimStart().startsWith('scene('))return false;
+   const prior=input.replace(/\btwoEnds(?=\s*\()/g,'insetEnds');
+   if(input===prior)return false;
+   const svg=render(prior,format,theme).svg;
+   return await matches(svg)||format==='animated-svg'&&matches(preferred(prior,format,theme,svg));
+  }
   async function formerPresentation(colors=false){
    if(!colors&&!/\b(?:tangent|normal|secant)\s*\(/.test(input))return false;
    const prior=f=>render(input,f,theme,undefined,false,false,false,false,false,colors,!colors).svg;
@@ -159,6 +166,7 @@ const dd=(()=>{
   if(await share(artifact,result.id,source,parentRevisionId)!==text||
      !await matches(result.svg)&&
      !(format==='animated-svg'&&await matches(preferred(input,format,theme,result.svg)))&&
+     !await formerContours()&&
      !await formerPresentation()&&
      !(result.id==='model'&&await formerPresentation('mixedOrder'))&&
      !(result.id==='model'&&await formerPresentation('facetVisibility'))&&

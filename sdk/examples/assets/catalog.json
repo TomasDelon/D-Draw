@@ -72,6 +72,6 @@
       "R",
       "mid"
     ],
-    "use": "A=twoEnds(x,y,rx,ry,ink) for disjoint sets with rx >= 95 and ry >= 60. Place symbols at A.L and A.R. Connect A.left or A.right. Use wavy(P,Q,ink,tip) for a word path between any two points 40 to 1400 units apart. Use constant endpoints and supply a marker from drafting. Use roundSite(x,y,r,double,ink) for a circle with a center and four compass anchors. Use joinSites(P,Q,startTrim,endTrim,ink,tip) with center separation greater than the sum of trims. Place TeX at the returned mid anchor. These marks do not execute transitions."
+    "use": "A=twoEnds(x,y,rx,ry,ink) for disjoint sets with rx >= 95 and ry >= 60. Place symbols at A.L and A.R. The ellipse is the first contour. Only the right section has an inset border. Connect A.left or A.right on the outer boundary. Use wavy(P,Q,ink,tip) for a word path between any two points 40 to 1400 units apart. Use constant endpoints and supply a marker from drafting. Use roundSite(x,y,r,double,ink) for a circle with a center and four compass anchors. Use joinSites(P,Q,startTrim,endTrim,ink,tip) with center separation greater than the sum of trims. Place TeX at the returned mid anchor. These marks do not execute transitions."
   }
 }

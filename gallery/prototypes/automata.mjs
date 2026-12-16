@@ -231,16 +231,15 @@ function route(id,x1,x2,y,s){
  }
  return edge(id,d+'h12',s,(x1+x2)/2,y-26,27)
 }
-// Each end is a segment of a concentric ellipse, cut by a vertical chord.
+// The outside ellipse is the shared boundary of the two sections.
 function machine(y,rx,ry,cut,inset){
- const cap=(side,pad)=>{
-  const a=rx-inset-pad,b=ry-inset-pad,d=cut+pad
-  const h=b*Math.sqrt(1-(d/a)**2),x=270+side*d
-  return path(`M${x} ${y-h}A${a} ${b} 0 0 ${+(side>0)} ${x} ${y+h}Z`)
- }
- const offset=(cut+rx-inset)/2
+ const h=ry*Math.sqrt(1-(cut/rx)**2)
+ const chord=x=>path(`M${x} ${y-h}V${y+h}`)
+ const a=rx-inset,b=ry-inset,d=cut+inset,x=270+d
+ const inner=b*Math.sqrt(1-(d/a)**2),offset=(cut+rx)/2
  return `<ellipse cx="270" cy="${y}" rx="${rx}" ry="${ry}" stroke="${ink}" stroke-width="1.8" fill="none"/>`+
- cap(-1,0)+cap(1,0)+cap(1,6)+mark('I',270-offset,y,31)+mark('F',270+offset,y,31)
+ chord(270-cut)+chord(270+cut)+path(`M${x} ${y-inner}A${a} ${b} 0 0 1 ${x} ${y+inner}Z`)+
+ mark('I',270-offset,y,31)+mark('F',270+offset,y,31)
 }
 {
  // Two local machines retain their own initial and final states.
@@ -253,7 +252,7 @@ function machine(y,rx,ry,cut,inset){
  study('paths','07 · A word path between two automata',left+right+bridge,
   [frame('0',0),frame('1',1,'a'),frame('2',2,'word'),frame('3',3,'c')],1,1700)
 }
-study('abstract','08 · Initial and accepting sets of an automaton',machine(173,209,121,112,12))
+study('abstract','08 · Initial and accepting sets of an automaton',machine(173,209,121,112,6))
 function review(file,items){
 writeFileSync(new URL(file,import.meta.url),`<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>D Draw · Automata</title>

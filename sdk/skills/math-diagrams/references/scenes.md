@@ -88,8 +88,8 @@ tex("F",A.R,28,ink)
 S=roundSite(70,173,24,0,ink)
 tex("s",S.center,26,ink)
 joinSites(point(8,173),S.center,0,26,ink,D.arrow)
-E=joinSites(S.right,A.left,0,-6,ink,D.arrow)
+E=joinSites(S.right,A.left,0,2,ink,D.arrow)
 tex("\varepsilon",E.mid.x,E.mid.y-22,24,ink)
 ```
 
-The two ends denote disjoint sets. Use explicit states for overlapping sets. A round site has center, left, right, top and bottom points. Its fourth argument enables the inner ring. The connector shortens the segment at both ends along its direction, with negative trims extending it. Use distinct endpoints and a positive remaining span. The returned start, finish and mid points can anchor other geometry. Use `wavy(P,Q,ink,D.arrow)` independently wherever a word path is appropriate.
+The two ends denote disjoint sets. The outer ellipse closes both sections. Draw a single dividing chord at the initial end and one inset contour at the accepting end. Attach incoming tips just outside the ellipse. Use insetEnds only to reproduce older drawings. Use explicit states for overlapping sets. A round site has center, left, right, top and bottom points. Its fourth argument enables the inner ring. The connector shortens the segment at both ends along its direction, with negative trims extending it. Use distinct endpoints and a positive remaining span. The returned start, finish and mid points can anchor other geometry. Use `wavy(P,Q,ink,D.arrow)` independently wherever a word path is appropriate.
