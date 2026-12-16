@@ -33,3 +33,7 @@ Work on one reference at a time. The first candle is approved. The requested sal
 ## 01 · Fire
 
 Approved by Tomás. Frozen source and outputs are in `01-approved.sha256`. Compiler reconstruction remains pending. The airflow and contours are qualitative. Horizontal dragging changes the inclination. The curves show oxygen supply and major products of complete hydrocarbon combustion. They do not measure concentrations, temperature or flow speed. No D Draw compiler code runs here. Run `node fire.mjs` to refresh the standalone SVG and HTML using the vendored MathJax for the chemical symbols.
+
+## 01b · Flame colors
+
+Requested variation, awaiting visual approval. Run `node salts.mjs` to generate the interactive SVG and its HTML wrapper from the approved artwork. Each 5.8-second interval represents a separate idealized sample. The colors follow the [Ohio State flame test demonstration](https://u.osu.edu/cbcdemolab/files/2019/12/Flame-Tests.pdf). The candle, timing, brightness and saturation are illustrative. Real candle luminosity can mask emission colors. The study is a visualization, not an experimental protocol.
