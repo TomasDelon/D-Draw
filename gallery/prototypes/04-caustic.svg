@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" role="img" aria-labelledby="name desc" tabindex="0" style="touch-action:none;cursor:default">
+<title id="name">Cáustica de un espejo circular</title><desc id="desc">Arrastra la fuente S. Cada rayo se refleja una vez. La envolvente de los rayos reflejados aparece en dorado.</desc>
+<style>.hover{opacity:0}g:hover>.hover,g:focus-visible>.hover{opacity:.55}</style>
+<rect width="720" height="540" fill="transparent"/>
+
+<circle cx="360" cy="270" r="230" fill="#0f1a24" stroke="#8da4ba" stroke-width="2.4"/>
+<path id="incident" fill="none" stroke="#7899b8" stroke-opacity=".22" stroke-width="1.2"/>
+<g id="rays" stroke="#74c9ff" stroke-width="1.35" opacity=".29"/>
+<path id="envelope" fill="none" stroke="#ffbe72" stroke-width="3.2" stroke-linejoin="round"/>
+<path id="chosen" fill="none" stroke="#9af2e3" stroke-width="2.3"/>
+<circle id="bounce" r="4.6" fill="#9af2e3"/><g id="M" pointer-events="none"><g color="#9af2e3" transform="translate(0 0) scale(.029) translate(-525.5 341.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D440" d="M289 629Q289 635 232 637Q208 637 201 638T194 648Q194 649 196 659Q197 662 198 666T199 671T201 676T203 679T207 681T212 683T220 683T232 684Q238 684 262 684T307 683Q386 683 398 683T414 678Q415 674 451 396L487 117L510 154Q534 190 574 254T662 394Q837 673 839 675Q840 676 842 678T846 681L852 683H948Q965 683 988 683T1017 684Q1051 684 1051 673Q1051 668 1048 656T1045 643Q1041 637 1008 637Q968 636 957 634T939 623Q936 618 867 340T797 59Q797 55 798 54T805 50T822 48T855 46H886Q892 37 892 35Q892 19 885 5Q880 0 869 0Q864 0 828 1T736 2Q675 2 644 2T609 1Q592 1 592 11Q592 13 594 25Q598 41 602 43T625 46Q652 46 685 49Q699 52 704 61Q706 65 742 207T813 490T848 631L654 322Q458 10 453 5Q451 4 449 3Q444 0 433 0Q418 0 415 7Q413 11 374 317L335 624L267 354Q200 88 200 79Q206 46 272 46H282Q288 41 289 37T286 19Q282 3 278 1Q274 0 267 0Q265 0 255 0T221 1T157 2Q127 2 95 1T58 0Q43 0 39 2T35 11Q35 13 38 25T43 40Q45 46 65 46Q135 46 154 86Q158 92 223 354T289 629Z"></path></g></g></g></g></g>
+<g id="S" style="cursor:grab" tabindex="0" role="button" aria-label="S"><circle r="24" fill="transparent"/><circle class="hover" r="13" fill="none" stroke="#ffca82" stroke-width="1.5"/><circle r="6.8" fill="#ffca82" stroke="#101113" stroke-width="2"/></g><g id="source" pointer-events="none"><g color="#ffca82" transform="translate(0 0) scale(.029) translate(-322.5 341.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D446" d="M308 24Q367 24 416 76T466 197Q466 260 414 284Q308 311 278 321T236 341Q176 383 176 462Q176 523 208 573T273 648Q302 673 343 688T407 704H418H425Q521 704 564 640Q565 640 577 653T603 682T623 704Q624 704 627 704T632 705Q645 705 645 698T617 577T585 459T569 456Q549 456 549 465Q549 471 550 475Q550 478 551 494T553 520Q553 554 544 579T526 616T501 641Q465 662 419 662Q362 662 313 616T263 510Q263 480 278 458T319 427Q323 425 389 408T456 390Q490 379 522 342T554 242Q554 216 546 186Q541 164 528 137T492 78T426 18T332 -20Q320 -22 298 -22Q199 -22 144 33L134 44L106 13Q83 -14 78 -18T65 -22Q52 -22 52 -14Q52 -11 110 221Q112 227 130 227H143Q149 221 149 216Q149 214 148 207T144 186T142 153Q144 114 160 87T203 47T255 29T308 24Z"></path></g></g></g></g></g>
+<script><![CDATA[;(function runtime(make,spatial){
+ const root=document.currentScript.ownerSVGElement
+ const el=id=>root.getElementById(id)
+ const attr=(id,k,v)=>el(id).setAttribute(k,v)
+ const d=(id,path)=>attr(id,'d',path)
+ const place=(id,[x,y])=>attr(id,'transform','translate('+x+' '+y+')')
+ const {PI,abs,sqrt,sin,cos,hypot,min,max,atan2,round,exp}=Math,tau=2*PI
+ const clamp=(v,l=0,h=1)=>max(l,min(h,v))
+ const fmt=v=>Math.round(v*100)/100
+ const xy=([x,y])=>fmt(x)+','+fmt(y)
+ const line=points=>'M'+points.map(xy).join('L')
+ const nodes=(id,tag,n,attrs={})=>Array.from({length:n},()=>{
+  const node=document.createElementNS(root.namespaceURI,tag)
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v)
+  el(id).append(node);return node
+ })
+ const view={yaw:0,pitch:0},zoom={x:0,y:0,k:1}
+ function project([x,y,z]){
+  const u=x*cos(view.yaw)-y*sin(view.yaw),v=x*sin(view.yaw)+y*cos(view.yaw)
+  return [u,v*sin(view.pitch)-z*cos(view.pitch),v*cos(view.pitch)+z*sin(view.pitch)]
+ }
+ const scene=make({root,el,attr,d,place,PI,abs,sqrt,sin,cos,hypot,min,max,atan2,round,exp,tau,clamp,fmt,xy,line,nodes,view,project})
+ let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,time=0,previous=performance.now(),drag
+ const draw=()=>scene.draw(time)
+ const tick=now=>{
+  if(!paused){time+=clamp((now-previous)/1000,0,.06);draw()}
+  previous=now
+  if(root.isConnected)requestAnimationFrame(tick)
+ }
+ function fit(){root.setAttribute('viewBox',[zoom.x,zoom.y,720/zoom.k,540/zoom.k].join(' '))}
+ const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse())
+ root.addEventListener('wheel',e=>{
+  e.preventDefault()
+  const p=point(e),k=clamp(zoom.k*exp(-e.deltaY*.0015),.65,4)
+  zoom.x=p.x-(p.x-zoom.x)*zoom.k/k;zoom.y=p.y-(p.y-zoom.y)*zoom.k/k
+  zoom.k=k;fit()
+ },{passive:false})
+ root.ondblclick=()=>{Object.assign(zoom,{x:0,y:0,k:1});fit()}
+ root.onpointerdown=e=>{
+  if(e.button||!e.isPrimary)return
+  const p=point(e),id=e.target.closest('[tabindex]')?.id
+  const anchor=scene.points?.[id]
+  drag={id,p,anchor,angle:{...view},moved:false,pan:e.shiftKey,client:[e.clientX,e.clientY],x:zoom.x,y:zoom.y}
+  root.setPointerCapture(e.pointerId)
+ }
+ root.onpointermove=e=>{
+  if(!drag||!e.isPrimary)return
+  const p=point(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y
+  if(hypot(e.clientX-drag.client[0],e.clientY-drag.client[1])<2&&!drag.moved)return
+  drag.moved=true
+  if(drag.pan){const scale=1/root.getScreenCTM().a;zoom.x=drag.x+(drag.client[0]-e.clientX)*scale;zoom.y=drag.y+(drag.client[1]-e.clientY)*scale;fit();return}
+  if(drag.anchor)scene.move(drag.id,drag.anchor[0]+dx,drag.anchor[1]+dy)
+  else if(spatial){view.yaw=drag.angle.yaw-dx*.009;view.pitch=clamp(drag.angle.pitch+dy*.008,-1.55,1.55)}
+  draw()
+ }
+ root.onpointerup=e=>{
+  if(drag&&!drag.moved&&scene.animated&&!drag.pan)paused=!paused
+  drag=null
+ }
+ root.onlostpointercapture=()=>drag=null
+ root.onkeydown=e=>{
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+  const id=e.target.id,p=scene.points?.[id]
+  if(e.key===' '){e.preventDefault();paused=!paused}
+  if(delta){e.preventDefault();if(p)scene.move(id,p[0]+delta[0]*8,p[1]+delta[1]*8)
+   else if(spatial){view.yaw-=delta[0]*.1;view.pitch=clamp(view.pitch+delta[1]*.1,-1.55,1.55)}
+   draw()}
+ }
+ draw()
+ if(scene.animated)requestAnimationFrame(tick)
+})(function({el,d,place,PI,cos,sin,hypot,tau,xy,line,nodes}){
+ const points={S:[177,294]},R=230,rays=nodes('rays','line',144)
+ const cross=([x,y],[a,b])=>x*b-y*a
+ function ray(t){
+  const [x,y]=points.S,u=cos(t),v=sin(t),p=[360+R*u,270+R*v],dp=[-R*v,R*u]
+  const a=p[0]-x,b=p[1]-y,k=2*(a*u+b*v),dk=2*(-a*v+b*u)
+  const r=[a-k*u,b-k*v],dr=[dp[0]-dk*u+k*v,dp[1]-dk*v-k*u]
+  const L=R*k/(a*a+b*b),q=-cross(dp,r)/cross(dr,r)
+  const at=s=>[p[0]+s*r[0],p[1]+s*r[1]]
+  return {p,end:at(L),e:q>=0&&q<=L?at(q):null}
+ }
+ let old=''
+ return {points,animated:true,move(id,x,y){
+  const k=Math.max(1,hypot(x-360,y-270)/204)
+  points.S=[360+(x-360)/k,270+(y-270)/k]
+ },draw(time){
+  const key=xy(points.S)
+  if(key!==old){
+   old=key
+   place('S',points.S);place('source',[points.S[0],points.S[1]-25])
+   let inc='',outline='',pen=false
+   rays.forEach((l,i)=>{
+    const {p,end}=ray(tau*i/rays.length)
+    if(i%4===0)inc+=line([points.S,p])
+    for(const [j,z] of [p,end].entries()){l.setAttribute('x'+(j+1),z[0]);l.setAttribute('y'+(j+1),z[1])}
+   })
+   for(let i=0;i<=1200;i++){
+    const {e}=ray(tau*i/1200)
+    if(e)outline+=(pen?'L':'M')+xy(e)
+    pen=!!e
+   }
+   d('incident',inc);d('envelope',outline)
+  }
+  const theta=-.9+time*.26,{p,end}=ray(theta)
+  d('chosen',line([points.S,p,end]));place('bounce',p)
+  place('M',[360+257*cos(theta),270+257*sin(theta)])
+ }}
+},false)]]></script>
+</svg>

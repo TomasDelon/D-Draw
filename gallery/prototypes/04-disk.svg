@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" role="img" aria-labelledby="name desc" tabindex="0" style="touch-action:none;cursor:default">
+<title id="name">Triángulo hiperbólico</title><desc id="desc">Arrastra A, B y C dentro del disco de Poincaré. Los lados son geodésicas y los arcos interiores muestran los ángulos.</desc>
+<style>.hover{opacity:0}g:hover>.hover,g:focus-visible>.hover{opacity:.55}</style>
+<rect width="720" height="540" fill="transparent"/>
+
+<circle cx="360" cy="270" r="232" fill="#121922"/>
+<path id="mesh" stroke="#6989ad" opacity=".29" stroke-width="1.25" fill="none"/>
+<circle cx="360" cy="270" r="232" fill="none" stroke="#a3b8c8" stroke-width="2"/>
+<path id="triangle" fill="#19987e" fill-opacity=".29" stroke="#67e0c2" stroke-width="3.3" stroke-linejoin="round"/>
+<g id="alpha" pointer-events="none"><g color="#ffd08d" transform="translate(0 0) scale(.029) translate(-320 215.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D6FC" d="M34 156Q34 270 120 356T309 442Q379 442 421 402T478 304Q484 275 485 237V208Q534 282 560 374Q564 388 566 390T582 393Q603 393 603 385Q603 376 594 346T558 261T497 161L486 147L487 123Q489 67 495 47T514 26Q528 28 540 37T557 60Q559 67 562 68T577 70Q597 70 597 62Q597 56 591 43Q579 19 556 5T512 -10H505Q438 -10 414 62L411 69L400 61Q390 53 370 41T325 18T267 -2T203 -11Q124 -11 79 39T34 156ZM208 26Q257 26 306 47T379 90L403 112Q401 255 396 290Q382 405 304 405Q235 405 183 332Q156 292 139 224T121 120Q121 71 146 49T208 26Z"></path></g></g></g></g></g><g id="beta" pointer-events="none"><g color="#ffd08d" transform="translate(0 0) scale(.029) translate(-283 255.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D6FD" d="M29 -194Q23 -188 23 -186Q23 -183 102 134T186 465Q208 533 243 584T309 658Q365 705 429 705H431Q493 705 533 667T573 570Q573 465 469 396L482 383Q533 332 533 252Q533 139 448 65T257 -10Q227 -10 203 -2T165 17T143 40T131 59T126 65L62 -188Q60 -194 42 -194H29ZM353 431Q392 431 427 419L432 422Q436 426 439 429T449 439T461 453T472 471T484 495T493 524T501 560Q503 569 503 593Q503 611 502 616Q487 667 426 667Q384 667 347 643T286 582T247 514T224 455Q219 439 186 308T152 168Q151 163 151 147Q151 99 173 68Q204 26 260 26Q302 26 349 51T425 137Q441 171 449 214T457 279Q457 337 422 372Q380 358 347 358H337Q258 358 258 389Q258 396 261 403Q275 431 353 431Z"></path></g></g></g></g></g><g id="gamma" pointer-events="none"><g color="#ffd08d" transform="translate(0 0) scale(.029) translate(-271.5 112.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D6FE" d="M31 249Q11 249 11 258Q11 275 26 304T66 365T129 418T206 441Q233 441 239 440Q287 429 318 386T371 255Q385 195 385 170Q385 166 386 166L398 193Q418 244 443 300T486 391T508 430Q510 431 524 431H537Q543 425 543 422Q543 418 522 378T463 251T391 71Q385 55 378 6T357 -100Q341 -165 330 -190T303 -216Q286 -216 286 -188Q286 -138 340 32L346 51L347 69Q348 79 348 100Q348 257 291 317Q251 355 196 355Q148 355 108 329T51 260Q49 251 47 251Q45 249 31 249Z"></path></g></g></g></g></g>
+<path id="angles"  stroke="#ffc37b" fill="none" stroke-width="2.6"/>
+<g id="A" style="cursor:grab" tabindex="0" role="button" aria-label="A"><circle r="24" fill="transparent"/><circle class="hover" r="13" fill="none" stroke="#e1fff6" stroke-width="1.5"/><circle r="6.8" fill="#e1fff6" stroke="#101113" stroke-width="2"/></g><g id="labelA" pointer-events="none"><g color="#edf5ff" transform="translate(0 0) scale(.029) translate(-375 358)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D434" d="M208 74Q208 50 254 46Q272 46 272 35Q272 34 270 22Q267 8 264 4T251 0Q249 0 239 0T205 1T141 2Q70 2 50 0H42Q35 7 35 11Q37 38 48 46H62Q132 49 164 96Q170 102 345 401T523 704Q530 716 547 716H555H572Q578 707 578 706L606 383Q634 60 636 57Q641 46 701 46Q726 46 726 36Q726 34 723 22Q720 7 718 4T704 0Q701 0 690 0T651 1T578 2Q484 2 455 0H443Q437 6 437 9T439 27Q443 40 445 43L449 46H469Q523 49 533 63L521 213H283L249 155Q208 86 208 74ZM516 260Q516 271 504 416T490 562L463 519Q447 492 400 412L310 260L413 259Q516 259 516 260Z"></path></g></g></g></g></g><g id="B" style="cursor:grab" tabindex="0" role="button" aria-label="B"><circle r="24" fill="transparent"/><circle class="hover" r="13" fill="none" stroke="#e1fff6" stroke-width="1.5"/><circle r="6.8" fill="#e1fff6" stroke="#101113" stroke-width="2"/></g><g id="labelB" pointer-events="none"><g color="#edf5ff" transform="translate(0 0) scale(.029) translate(-379.5 341.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D435" d="M231 637Q204 637 199 638T194 649Q194 676 205 682Q206 683 335 683Q594 683 608 681Q671 671 713 636T756 544Q756 480 698 429T565 360L555 357Q619 348 660 311T702 219Q702 146 630 78T453 1Q446 0 242 0Q42 0 39 2Q35 5 35 10Q35 17 37 24Q42 43 47 45Q51 46 62 46H68Q95 46 128 49Q142 52 147 61Q150 65 219 339T288 628Q288 635 231 637ZM649 544Q649 574 634 600T585 634Q578 636 493 637Q473 637 451 637T416 636H403Q388 635 384 626Q382 622 352 506Q352 503 351 500L320 374H401Q482 374 494 376Q554 386 601 434T649 544ZM595 229Q595 273 572 302T512 336Q506 337 429 337Q311 337 310 336Q310 334 293 263T258 122L240 52Q240 48 252 48T333 46Q422 46 429 47Q491 54 543 105T595 229Z"></path></g></g></g></g></g><g id="C" style="cursor:grab" tabindex="0" role="button" aria-label="C"><circle r="24" fill="transparent"/><circle class="hover" r="13" fill="none" stroke="#e1fff6" stroke-width="1.5"/><circle r="6.8" fill="#e1fff6" stroke="#101113" stroke-width="2"/></g><g id="labelC" pointer-events="none"><g color="#edf5ff" transform="translate(0 0) scale(.029) translate(-380 341.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D436" d="M50 252Q50 367 117 473T286 641T490 704Q580 704 633 653Q642 643 648 636T656 626L657 623Q660 623 684 649Q691 655 699 663T715 679T725 690L740 705H746Q760 705 760 698Q760 694 728 561Q692 422 692 421Q690 416 687 415T669 413H653Q647 419 647 422Q647 423 648 429T650 449T651 481Q651 552 619 605T510 659Q484 659 454 652T382 628T299 572T226 479Q194 422 175 346T156 222Q156 108 232 58Q280 24 350 24Q441 24 512 92T606 240Q610 253 612 255T628 257Q648 257 648 248Q648 243 647 239Q618 132 523 55T319 -22Q206 -22 128 53T50 252Z"></path></g></g></g></g></g>
+<script><![CDATA[;(function runtime(make,spatial){
+ const root=document.currentScript.ownerSVGElement
+ const el=id=>root.getElementById(id)
+ const attr=(id,k,v)=>el(id).setAttribute(k,v)
+ const d=(id,path)=>attr(id,'d',path)
+ const place=(id,[x,y])=>attr(id,'transform','translate('+x+' '+y+')')
+ const {PI,abs,sqrt,sin,cos,hypot,min,max,atan2,round,exp}=Math,tau=2*PI
+ const clamp=(v,l=0,h=1)=>max(l,min(h,v))
+ const fmt=v=>Math.round(v*100)/100
+ const xy=([x,y])=>fmt(x)+','+fmt(y)
+ const line=points=>'M'+points.map(xy).join('L')
+ const nodes=(id,tag,n,attrs={})=>Array.from({length:n},()=>{
+  const node=document.createElementNS(root.namespaceURI,tag)
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v)
+  el(id).append(node);return node
+ })
+ const view={yaw:0,pitch:0},zoom={x:0,y:0,k:1}
+ function project([x,y,z]){
+  const u=x*cos(view.yaw)-y*sin(view.yaw),v=x*sin(view.yaw)+y*cos(view.yaw)
+  return [u,v*sin(view.pitch)-z*cos(view.pitch),v*cos(view.pitch)+z*sin(view.pitch)]
+ }
+ const scene=make({root,el,attr,d,place,PI,abs,sqrt,sin,cos,hypot,min,max,atan2,round,exp,tau,clamp,fmt,xy,line,nodes,view,project})
+ let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,time=0,previous=performance.now(),drag
+ const draw=()=>scene.draw(time)
+ const tick=now=>{
+  if(!paused){time+=clamp((now-previous)/1000,0,.06);draw()}
+  previous=now
+  if(root.isConnected)requestAnimationFrame(tick)
+ }
+ function fit(){root.setAttribute('viewBox',[zoom.x,zoom.y,720/zoom.k,540/zoom.k].join(' '))}
+ const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse())
+ root.addEventListener('wheel',e=>{
+  e.preventDefault()
+  const p=point(e),k=clamp(zoom.k*exp(-e.deltaY*.0015),.65,4)
+  zoom.x=p.x-(p.x-zoom.x)*zoom.k/k;zoom.y=p.y-(p.y-zoom.y)*zoom.k/k
+  zoom.k=k;fit()
+ },{passive:false})
+ root.ondblclick=()=>{Object.assign(zoom,{x:0,y:0,k:1});fit()}
+ root.onpointerdown=e=>{
+  if(e.button||!e.isPrimary)return
+  const p=point(e),id=e.target.closest('[tabindex]')?.id
+  const anchor=scene.points?.[id]
+  drag={id,p,anchor,angle:{...view},moved:false,pan:e.shiftKey,client:[e.clientX,e.clientY],x:zoom.x,y:zoom.y}
+  root.setPointerCapture(e.pointerId)
+ }
+ root.onpointermove=e=>{
+  if(!drag||!e.isPrimary)return
+  const p=point(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y
+  if(hypot(e.clientX-drag.client[0],e.clientY-drag.client[1])<2&&!drag.moved)return
+  drag.moved=true
+  if(drag.pan){const scale=1/root.getScreenCTM().a;zoom.x=drag.x+(drag.client[0]-e.clientX)*scale;zoom.y=drag.y+(drag.client[1]-e.clientY)*scale;fit();return}
+  if(drag.anchor)scene.move(drag.id,drag.anchor[0]+dx,drag.anchor[1]+dy)
+  else if(spatial){view.yaw=drag.angle.yaw-dx*.009;view.pitch=clamp(drag.angle.pitch+dy*.008,-1.55,1.55)}
+  draw()
+ }
+ root.onpointerup=e=>{
+  if(drag&&!drag.moved&&scene.animated&&!drag.pan)paused=!paused
+  drag=null
+ }
+ root.onlostpointercapture=()=>drag=null
+ root.onkeydown=e=>{
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+  const id=e.target.id,p=scene.points?.[id]
+  if(e.key===' '){e.preventDefault();paused=!paused}
+  if(delta){e.preventDefault();if(p)scene.move(id,p[0]+delta[0]*8,p[1]+delta[1]*8)
+   else if(spatial){view.yaw-=delta[0]*.1;view.pitch=clamp(view.pitch+delta[1]*.1,-1.55,1.55)}
+   draw()}
+ }
+ draw()
+ if(scene.animated)requestAnimationFrame(tick)
+})(function({el,d,place,sqrt,cos,sin,PI,tau,hypot,abs,min,max,atan2,xy}){
+ const R=232,O=[360,270],points={A:[242,350],B:[486,335],C:[346,133]}
+ // Arc of a circle perpendicular to the unit circle, or a diameter.
+ function edge(a,b){
+  const [x,y]=a.map((v,i)=>(v-O[i])/R),[u,v]=b.map((v,i)=>(v-O[i])/R)
+  const det=x*v-y*u
+  if(abs(det)<1e-8)return {path:'L'+xy(b),t:atan2(v-y,u-x)}
+  const m=(1+x*x+y*y)/2,n=(1+u*u+v*v)/2
+  const cx=(m*v-n*y)/det,cy=(x*n-u*m)/det
+  const r=R*hypot(cx-x,cy-y),theta=atan2(y-cy,x-cx)
+  const sweep=(x-cx)*(v-cy)-(y-cy)*(u-cx)>0
+  return {path:'A'+r+' '+r+' 0 0 '+(+sweep)+' '+xy(b),t:theta+(sweep?1:-1)*PI/2}
+ }
+ let grid='M128 270H592'
+ function subdivide(p,q,r,s,side,level){
+  const pt=(a,b)=>[360+R*(a*a-b*b)/(a*a+b*b),270+side*2*R*a*b/(a*a+b*b)]
+  const a=pt(p,q),b=pt(r,s),c=pt(p+r,q+s)
+  if(level>6||hypot(a[0]-b[0],a[1]-b[1])<17)return
+  grid+='M'+xy(a)+edge(a,c).path+edge(c,b).path
+  subdivide(p,q,p+r,q+s,side,level+1);subdivide(p+r,q+s,r,s,side,level+1)
+ }
+ for(const s of [-1,1])subdivide(0,1,1,0,s,0)
+ d('mesh',grid)
+ return {points,move(id,x,y){
+  const k=max(1,hypot(x-360,y-270)/196),p=[360+(x-360)/k,270+(y-270)/k]
+  if(Object.keys(points).every(k=>id===k||hypot(points[k][0]-p[0],points[k][1]-p[1])>42))points[id]=p
+ },draw(){
+  let shape='M'+xy(points.A),angles=''
+  const keys=['A','B','C']
+  keys.forEach((id,i)=>{
+   const p=points[id],a=edge(p,points[keys[(i+1)%3]]),b=edge(p,points[keys[(i+2)%3]])
+   const delta=atan2(sin(b.t-a.t),cos(b.t-a.t))
+   const at=(theta,r)=>[p[0]+r*cos(theta),p[1]+r*sin(theta)]
+   shape+=a.path
+   // Mark the angle between the two Euclidean tangents, using conformality.
+   angles+='M'+xy(at(a.t,35))+'A35 35 0 0 '+Number(delta>0)+' '+xy(at(b.t,35))
+   const key=['alpha','beta','gamma'][i]
+   place(key,at(a.t+delta/2,57))
+   el(key).setAttribute('opacity',max(0,min(1,(abs(delta)-.19)*7)))
+   place(id,p)
+   const theta=[2.5,.4,-1.7][i]
+   place('label'+id,at(theta,25))
+  })
+  d('triangle',shape+'Z');d('angles',angles)
+ }}
+},false)]]></script>
+</svg>

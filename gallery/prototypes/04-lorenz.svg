@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" role="img" aria-labelledby="name desc" tabindex="0" style="touch-action:none;cursor:grab">
+<title id="name">Atractor de Lorenz</title><desc id="desc">Dos trayectorias parten de condiciones iniciales casi iguales. Gira la cámara y pulsa para pausar.</desc>
+<style>.hover{opacity:0}g:hover>.hover,g:focus-visible>.hover{opacity:.55}</style>
+<rect width="720" height="540" fill="transparent"/>
+
+<g id="paths" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="centers" fill="#eff5f9"><circle id="plus" r="3.8"/><circle id="minus" r="3.8"/><g id="pos" pointer-events="none"><g color="#edf5ff" transform="translate(0 0) scale(.029) translate(-674.05 248.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><path data-c="1D436" d="M50 252Q50 367 117 473T286 641T490 704Q580 704 633 653Q642 643 648 636T656 626L657 623Q660 623 684 649Q691 655 699 663T715 679T725 690L740 705H746Q760 705 760 698Q760 694 728 561Q692 422 692 421Q690 416 687 415T669 413H653Q647 419 647 422Q647 423 648 429T650 449T651 481Q651 552 619 605T510 659Q484 659 454 652T382 628T299 572T226 479Q194 422 175 346T156 222Q156 108 232 58Q280 24 350 24Q441 24 512 92T606 240Q610 253 612 255T628 257Q648 257 648 248Q648 243 647 239Q618 132 523 55T319 -22Q206 -22 128 53T50 252Z"></path></g><g data-mml-node="mo" transform="translate(748,-150) scale(0.707)"><path data-c="2B" d="M56 237T56 250T70 270H369V420L370 570Q380 583 389 583Q402 583 409 568V270H707Q722 262 722 250T707 230H409V-68Q401 -82 391 -82H389H387Q375 -82 369 -68V230H70Q56 237 56 250Z"></path></g></g></g></g></g></g><g id="neg" pointer-events="none"><g color="#edf5ff" transform="translate(0 0) scale(.029) translate(-674.05 248.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="mi"><path data-c="1D436" d="M50 252Q50 367 117 473T286 641T490 704Q580 704 633 653Q642 643 648 636T656 626L657 623Q660 623 684 649Q691 655 699 663T715 679T725 690L740 705H746Q760 705 760 698Q760 694 728 561Q692 422 692 421Q690 416 687 415T669 413H653Q647 419 647 422Q647 423 648 429T650 449T651 481Q651 552 619 605T510 659Q484 659 454 652T382 628T299 572T226 479Q194 422 175 346T156 222Q156 108 232 58Q280 24 350 24Q441 24 512 92T606 240Q610 253 612 255T628 257Q648 257 648 248Q648 243 647 239Q618 132 523 55T319 -22Q206 -22 128 53T50 252Z"></path></g><g data-mml-node="mo" transform="translate(748,-150) scale(0.707)"><path data-c="2212" d="M84 237T84 250T98 270H679Q694 262 694 250T679 230H98Q84 237 84 250Z"></path></g></g></g></g></g></g></g>
+<g id="trails" fill="none" stroke-linecap="round"><path id="ta" stroke="#61ecd6" stroke-width="3"/><path id="tb" stroke="#ffb468" stroke-width="3"/><circle id="a" r="6" fill="#9ffff1"/><circle id="b" r="6" fill="#ffca82"/></g>
+<script><![CDATA[;(function runtime(make,spatial){
+ const root=document.currentScript.ownerSVGElement
+ const el=id=>root.getElementById(id)
+ const attr=(id,k,v)=>el(id).setAttribute(k,v)
+ const d=(id,path)=>attr(id,'d',path)
+ const place=(id,[x,y])=>attr(id,'transform','translate('+x+' '+y+')')
+ const {PI,abs,sqrt,sin,cos,hypot,min,max,atan2,round,exp}=Math,tau=2*PI
+ const clamp=(v,l=0,h=1)=>max(l,min(h,v))
+ const fmt=v=>Math.round(v*100)/100
+ const xy=([x,y])=>fmt(x)+','+fmt(y)
+ const line=points=>'M'+points.map(xy).join('L')
+ const nodes=(id,tag,n,attrs={})=>Array.from({length:n},()=>{
+  const node=document.createElementNS(root.namespaceURI,tag)
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v)
+  el(id).append(node);return node
+ })
+ const view={yaw:0,pitch:0},zoom={x:0,y:0,k:1}
+ function project([x,y,z]){
+  const u=x*cos(view.yaw)-y*sin(view.yaw),v=x*sin(view.yaw)+y*cos(view.yaw)
+  return [u,v*sin(view.pitch)-z*cos(view.pitch),v*cos(view.pitch)+z*sin(view.pitch)]
+ }
+ const scene=make({root,el,attr,d,place,PI,abs,sqrt,sin,cos,hypot,min,max,atan2,round,exp,tau,clamp,fmt,xy,line,nodes,view,project})
+ let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,time=0,previous=performance.now(),drag
+ const draw=()=>scene.draw(time)
+ const tick=now=>{
+  if(!paused){time+=clamp((now-previous)/1000,0,.06);draw()}
+  previous=now
+  if(root.isConnected)requestAnimationFrame(tick)
+ }
+ function fit(){root.setAttribute('viewBox',[zoom.x,zoom.y,720/zoom.k,540/zoom.k].join(' '))}
+ const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse())
+ root.addEventListener('wheel',e=>{
+  e.preventDefault()
+  const p=point(e),k=clamp(zoom.k*exp(-e.deltaY*.0015),.65,4)
+  zoom.x=p.x-(p.x-zoom.x)*zoom.k/k;zoom.y=p.y-(p.y-zoom.y)*zoom.k/k
+  zoom.k=k;fit()
+ },{passive:false})
+ root.ondblclick=()=>{Object.assign(zoom,{x:0,y:0,k:1});fit()}
+ root.onpointerdown=e=>{
+  if(e.button||!e.isPrimary)return
+  const p=point(e),id=e.target.closest('[tabindex]')?.id
+  const anchor=scene.points?.[id]
+  drag={id,p,anchor,angle:{...view},moved:false,pan:e.shiftKey,client:[e.clientX,e.clientY],x:zoom.x,y:zoom.y}
+  root.setPointerCapture(e.pointerId)
+ }
+ root.onpointermove=e=>{
+  if(!drag||!e.isPrimary)return
+  const p=point(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y
+  if(hypot(e.clientX-drag.client[0],e.clientY-drag.client[1])<2&&!drag.moved)return
+  drag.moved=true
+  if(drag.pan){const scale=1/root.getScreenCTM().a;zoom.x=drag.x+(drag.client[0]-e.clientX)*scale;zoom.y=drag.y+(drag.client[1]-e.clientY)*scale;fit();return}
+  if(drag.anchor)scene.move(drag.id,drag.anchor[0]+dx,drag.anchor[1]+dy)
+  else if(spatial){view.yaw=drag.angle.yaw-dx*.009;view.pitch=clamp(drag.angle.pitch+dy*.008,-1.55,1.55)}
+  draw()
+ }
+ root.onpointerup=e=>{
+  if(drag&&!drag.moved&&scene.animated&&!drag.pan)paused=!paused
+  drag=null
+ }
+ root.onlostpointercapture=()=>drag=null
+ root.onkeydown=e=>{
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+  const id=e.target.id,p=scene.points?.[id]
+  if(e.key===' '){e.preventDefault();paused=!paused}
+  if(delta){e.preventDefault();if(p)scene.move(id,p[0]+delta[0]*8,p[1]+delta[1]*8)
+   else if(spatial){view.yaw-=delta[0]*.1;view.pitch=clamp(view.pitch+delta[1]*.1,-1.55,1.55)}
+   draw()}
+ }
+ draw()
+ if(scene.animated)requestAnimationFrame(tick)
+})(function({el,attr,d,place,sqrt,min,max,clamp,line,nodes,view,project}){
+ view.yaw=-.63;view.pitch=.13
+ const field=([x,y,z])=>[10*(y-x),x*(28-z)-y,x*y-8*z/3]
+ const add=(p,v,t)=>p.map((x,i)=>x+t*v[i])
+ const dt=.005
+ function solve(p){
+  const out=[]
+  for(let j=0;j<=16000;j++){
+   if(j%2===0)out.push(p)
+   const k=field(p),l=field(add(p,k,dt/2)),m=field(add(p,l,dt/2)),n=field(add(p,m,dt))
+   p=p.map((v,i)=>v+dt*(k[i]+2*l[i]+2*m[i]+n[i])/6)
+  }
+  return out
+ }
+ const a=solve([1,1,1]),b=solve([1.001,1,1])
+ const paths=nodes('paths','path',300,{'stroke-width':1.32})
+ let cache='',A,B
+ const screen=([x,y,z])=>{const [u,v,w]=project([x,y,z-25]);return [360+9.4*u,270+9.4*v,w]}
+ function paint(){
+  A=a.map(screen);B=b.map(screen)
+  const chunks=paths.map((_,i)=>{
+   const j=500+i*25,pts=A.slice(j,j+26)
+   return {pts,z:pts[12][2],h:a[j+12][2]}
+  }).sort((u,v)=>u.z-v.z)
+  chunks.forEach(({pts,z,h},i)=>{
+   paths[i].setAttribute('d',line(pts))
+   paths[i].setAttribute('stroke','hsl('+(185+clamp((h-6)/40)*62)+',78%,70%)')
+   paths[i].setAttribute('opacity',clamp(.43+z*.014,.17,.8))
+  })
+  for(const s of [-1,1]){
+   const [x,y]=screen([s*sqrt(72),s*sqrt(72),27])
+   place(s>0?'plus':'minus',[x,y]);place(s>0?'pos':'neg',[x,y-22])
+  }
+ }
+ return {animated:true,draw(t){
+  const key=view.yaw+','+view.pitch
+  if(key!==cache){paint();cache=key}
+  const time=(27+t*.67)%50,i=Math.floor(time*100),f=time*100-i
+  attr('trails','opacity',clamp(min(time,50-time)*2))
+  for(const [points,id] of [[A,'a'],[B,'b']]){
+   const p=points[i].map((x,k)=>x+f*(points[i+1][k]-x))
+   d('t'+id,line([...points.slice(max(0,i-73),i+1),p]));place(id,p)
+  }
+ }}
+},true)]]></script>
+</svg>

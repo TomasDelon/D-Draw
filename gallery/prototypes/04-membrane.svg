@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 540" role="img" aria-labelledby="name desc" tabindex="0" style="touch-action:none;cursor:grab">
+<title id="name">Modo de vibración de una membrana</title><desc id="desc">La circunferencia interior y los dos diámetros en dorado permanecen inmóviles. Gira la membrana y pulsa para pausar.</desc>
+<style>.hover{opacity:0}g:hover>.hover,g:focus-visible>.hover{opacity:.55}</style>
+<rect width="720" height="540" fill="transparent"/>
+
+<g id="faces" stroke-linejoin="round"/>
+
+<script><![CDATA[;(function runtime(make,spatial){
+ const root=document.currentScript.ownerSVGElement
+ const el=id=>root.getElementById(id)
+ const attr=(id,k,v)=>el(id).setAttribute(k,v)
+ const d=(id,path)=>attr(id,'d',path)
+ const place=(id,[x,y])=>attr(id,'transform','translate('+x+' '+y+')')
+ const {PI,abs,sqrt,sin,cos,hypot,min,max,atan2,round,exp}=Math,tau=2*PI
+ const clamp=(v,l=0,h=1)=>max(l,min(h,v))
+ const fmt=v=>Math.round(v*100)/100
+ const xy=([x,y])=>fmt(x)+','+fmt(y)
+ const line=points=>'M'+points.map(xy).join('L')
+ const nodes=(id,tag,n,attrs={})=>Array.from({length:n},()=>{
+  const node=document.createElementNS(root.namespaceURI,tag)
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v)
+  el(id).append(node);return node
+ })
+ const view={yaw:0,pitch:0},zoom={x:0,y:0,k:1}
+ function project([x,y,z]){
+  const u=x*cos(view.yaw)-y*sin(view.yaw),v=x*sin(view.yaw)+y*cos(view.yaw)
+  return [u,v*sin(view.pitch)-z*cos(view.pitch),v*cos(view.pitch)+z*sin(view.pitch)]
+ }
+ const scene=make({root,el,attr,d,place,PI,abs,sqrt,sin,cos,hypot,min,max,atan2,round,exp,tau,clamp,fmt,xy,line,nodes,view,project})
+ let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,time=0,previous=performance.now(),drag
+ const draw=()=>scene.draw(time)
+ const tick=now=>{
+  if(!paused){time+=clamp((now-previous)/1000,0,.06);draw()}
+  previous=now
+  if(root.isConnected)requestAnimationFrame(tick)
+ }
+ function fit(){root.setAttribute('viewBox',[zoom.x,zoom.y,720/zoom.k,540/zoom.k].join(' '))}
+ const point=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse())
+ root.addEventListener('wheel',e=>{
+  e.preventDefault()
+  const p=point(e),k=clamp(zoom.k*exp(-e.deltaY*.0015),.65,4)
+  zoom.x=p.x-(p.x-zoom.x)*zoom.k/k;zoom.y=p.y-(p.y-zoom.y)*zoom.k/k
+  zoom.k=k;fit()
+ },{passive:false})
+ root.ondblclick=()=>{Object.assign(zoom,{x:0,y:0,k:1});fit()}
+ root.onpointerdown=e=>{
+  if(e.button||!e.isPrimary)return
+  const p=point(e),id=e.target.closest('[tabindex]')?.id
+  const anchor=scene.points?.[id]
+  drag={id,p,anchor,angle:{...view},moved:false,pan:e.shiftKey,client:[e.clientX,e.clientY],x:zoom.x,y:zoom.y}
+  root.setPointerCapture(e.pointerId)
+ }
+ root.onpointermove=e=>{
+  if(!drag||!e.isPrimary)return
+  const p=point(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y
+  if(hypot(e.clientX-drag.client[0],e.clientY-drag.client[1])<2&&!drag.moved)return
+  drag.moved=true
+  if(drag.pan){const scale=1/root.getScreenCTM().a;zoom.x=drag.x+(drag.client[0]-e.clientX)*scale;zoom.y=drag.y+(drag.client[1]-e.clientY)*scale;fit();return}
+  if(drag.anchor)scene.move(drag.id,drag.anchor[0]+dx,drag.anchor[1]+dy)
+  else if(spatial){view.yaw=drag.angle.yaw-dx*.009;view.pitch=clamp(drag.angle.pitch+dy*.008,-1.55,1.55)}
+  draw()
+ }
+ root.onpointerup=e=>{
+  if(drag&&!drag.moved&&scene.animated&&!drag.pan)paused=!paused
+  drag=null
+ }
+ root.onlostpointercapture=()=>drag=null
+ root.onkeydown=e=>{
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+  const id=e.target.id,p=scene.points?.[id]
+  if(e.key===' '){e.preventDefault();paused=!paused}
+  if(delta){e.preventDefault();if(p)scene.move(id,p[0]+delta[0]*8,p[1]+delta[1]*8)
+   else if(spatial){view.yaw-=delta[0]*.1;view.pitch=clamp(view.pitch+delta[1]*.1,-1.55,1.55)}
+   draw()}
+ }
+ draw()
+ if(scene.animated)requestAnimationFrame(tick)
+})(function({el,view,project,PI,cos,sin,hypot,tau,abs,max,min,xy,line,nodes,clamp}){
+ view.yaw=-.48;view.pitch=.49
+ // J₂ radial eigenfunction of the fixed circular membrane.
+ function J(x){
+  let a=x*x/8,s=a
+  for(let k=1;k<=32;k++){a*=-x*x/(4*k*(k+2));s+=a}
+  return s
+ }
+ function zero(lo,hi){
+  for(let i=0;i<50;i++){
+   const mid=(lo+hi)/2
+   if(J(lo)*J(mid)<=0)hi=mid;else lo=mid
+  }
+  return (lo+hi)/2
+ }
+ const root=zero(8,9),ring=zero(5,6)/root,N=80,n=26,joint=15
+ const pts=[],faces=[]
+ for(let j=0;j<=n;j++){
+  const r=j<=joint?ring*j/joint:ring+(1-ring)*(j-joint)/(n-joint)
+  const h=j===joint||j===n?0:J(root*r)
+  for(let i=0;i<N;i++){
+   const a=tau*i/N
+   pts.push([277*r*cos(a),277*r*sin(a),248*h*sin(2*a)])
+  }
+ }
+ for(let j=0;j<n;j++)for(let i=0;i<N;i++){
+  const p=j*N+i,q=j*N+(i+1)%N
+  faces.push({ids:[p,q,q+N,p+N],i,j})
+ }
+ // Paint each lattice edge immediately after its supporting facet.
+ const patches=[],wires=[]
+ const layer=el('faces')
+ for(const face of faces){
+  const node=nodes('faces','path',1,{'stroke-width':'.85'})[0]
+  patches.push(node)
+  if((face.j+1)%3===0||face.j===n-1)wires.push(nodes('faces','path',1,{'stroke-linecap':'round','stroke-width':'1',stroke:'#c3f5ff',opacity:'.48'})[0])
+  if(face.i%4===0)wires.push(nodes('faces','path',1,{'stroke-linecap':'round','stroke-width':'1',stroke:'#c3f5ff',opacity:'.48'})[0])
+ }
+ let lastYaw,lastPitch
+ let last=-1
+ return {animated:true,draw(t){
+  if(t-last<.032&&view.yaw===lastYaw&&view.pitch===lastPitch)return
+  lastYaw=view.yaw;lastPitch=view.pitch
+  last=t
+  const amplitude=cos(t*1.83)
+  const screen=pts.map(([x,y,z])=>{
+   const [u,v,w]=project([x,y,z*amplitude])
+   return [360+u,270+v,w]
+  })
+  for(const f of faces){
+   const [a,b,c,h]=f.ids.map(i=>screen[i])
+   f.depth=(a[2]+b[2]+c[2]+h[2])*.25
+  }
+  faces.sort((a,b)=>a.depth-b.depth)
+  let used=0
+  faces.forEach(({ids,i,j},k)=>{
+   const [a,b,c,h]=ids.map(idx=>screen[idx])
+   const [u,v,w]=c.map((x,i)=>x-a[i]),[x,y,z]=h.map((x,i)=>x-b[i])
+   const nx=v*z-w*y,ny=w*x-u*z,nz=u*y-v*x
+   const light=clamp(abs((-.38*nx-.64*ny+.66*nz)/hypot(nx,ny,nz)))
+   const elevation=amplitude*(pts[ids[0]][2]+pts[ids[2]][2])/240
+   const col='hsl('+Math.round(204-34*elevation)+',60%,'+Math.round(21+33*light+7*elevation)+'%)'
+   const face=patches[k],path=line([a,b,c,h])+'Z'
+   face.setAttribute('d',path)
+   if(face.getAttribute('fill')!==col){face.setAttribute('fill',col);face.setAttribute('stroke',col)}
+   const edge=(p,q,accent)=>{
+    const l=wires[used++]
+    l.setAttribute('d','M'+xy(p)+'L'+xy(q))
+    if(l._bright!==accent){
+     l._bright=accent
+     l.setAttribute('stroke',accent?'#ffcd87':'#c3f5ff')
+     l.setAttribute('opacity',accent?'1':'.48')
+     l.setAttribute('stroke-width',accent?'2.6':'1')
+    }
+    if(face.nextSibling!==l)layer.insertBefore(l,face.nextSibling)
+   }
+   if((j+1)%3===0||j===n-1)edge(h,c,j+1===joint||j===n-1)
+   if(i%4===0)edge(a,h,i%20===0)
+  })
+ }}
+},true)]]></script>
+</svg>

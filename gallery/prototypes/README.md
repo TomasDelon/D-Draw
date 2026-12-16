@@ -77,3 +77,14 @@ Try the existing scene gradient and clipping operations first. Check transfer wi
 ## 03 · Vector field
 
 Run `node field.mjs` to regenerate the independent SVG and HTML reference. Awaiting visual review. The saddle field is F(x,y) = (x,−y). The selected trajectory is (a exp(t), b exp(−t)) in mathematical coordinates. It preserves xy and stays on one branch. The axes contain four half-ray trajectories and the origin is a stationary solution. Background arrows emphasize direction. The selected vector uses a constant length scale. The 3-unit screen tolerance lets a pointer land on either axis.
+
+Tomás approved the field prototype before the next four studies. Keep the approved source as the visual reference.
+
+## 04 · Four mathematical studies
+
+Run `node quartet.mjs` to recreate four standalone SVGs and `04-math.html`. These studies are pending review. Diagram geometry and behavior are independent of D Draw. MathJax supplies label outlines. Drag the spatial views to orbit, shift-drag to pan, use the wheel to zoom and double-click to fit. Click an animated study to pause or resume. Focusable points respond to arrow keys.
+
+1. Lorenz attractor. RK4 with step 0.005, parameters 10, 28 and 8/3, and initial states (1,1,1) and (1.001,1,1). The faint trail belongs to the first solution. Colored moving tails fade out and restart after 50 simulated time units. The trajectories are numerical approximations.
+2. Circular mirror. Drag S. The reflected direction follows specular reflection at M. The gold envelope uses the derivative of the reflected ray family and includes only the portion before a second reflection. At the center the caustic degenerates to a point.
+3. Poincaré disk. Drag A, B or C. Geodesics are circular arcs orthogonal to the boundary or diameters. Local Euclidean tangent angles equal hyperbolic angles. Angle marks are drawn at a finite radius. The background is a finite subdivision of ideal triangles.
+4. Fixed circular membrane. The height is proportional to J₂(j₂₂ r) sin(2θ) cos(ωt) for unit radius. The two nodal diameters, interior ring at j₂₁/j₂₂ and fixed rim are drawn in gold. The vertical scale is exaggerated. Facets are sorted by mean depth, so grazing views can exhibit small ordering artifacts.
