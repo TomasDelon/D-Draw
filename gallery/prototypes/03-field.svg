@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 530" role="img" aria-labelledby="name description" style="touch-action:none">
+<title id="name">Campo vectorial y curva integral</title>
+<desc id="description">Campo de silla F(x,y) = (x,−y). Arrastra P o pulsa en el plano. La trayectoria sigue el campo. El origen es un equilibrio. Las flechas del fondo indican dirección y la flecha destacada utiliza una escala fija.</desc>
+<defs>
+<linearGradient id="horizontal"><stop stop-color="white" stop-opacity="0"/><stop offset=".08" stop-color="white"/><stop offset=".92" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<linearGradient id="vertical" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/><stop offset=".1" stop-color="white"/><stop offset=".9" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<mask id="mx"><rect width="760" height="530" fill="url(#horizontal)"/></mask>
+<mask id="my"><rect width="760" height="530" fill="url(#vertical)"/></mask>
+<radialGradient id="clear"><stop offset=".58" stop-color="black"/><stop offset="1" stop-color="white"/></radialGradient>
+<mask id="spacing"><rect width="760" height="530" fill="white"/><ellipse id="vspace" rx="57" ry="31" fill="url(#clear)"/><circle id="pspace" r="26" fill="url(#clear)"/></mask>
+</defs>
+<rect width="760" height="530" fill="transparent"/>
+<g fill="none" stroke="#90a5b4" stroke-width="1.25" opacity=".58">
+<path d="M37 265H715l-7 -4m7 4l-7 4M380 499V30l-4 7m4 -7l4 7"/>
+</g>
+<g color="#d7e3ea" transform="translate(729 265) scale(.029) translate(-286 215.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D465" d="M52 289Q59 331 106 386T222 442Q257 442 286 424T329 379Q371 442 430 442Q467 442 494 420T522 361Q522 332 508 314T481 292T458 288Q439 288 427 299T415 328Q415 374 465 391Q454 404 425 404Q412 404 406 402Q368 386 350 336Q290 115 290 78Q290 50 306 38T341 26Q378 26 414 59T463 140Q466 150 469 151T485 153H489Q504 153 504 145Q504 144 502 134Q486 77 440 33T333 -11Q263 -11 227 52Q186 -10 133 -10H127Q78 -10 57 16T35 71Q35 103 54 123T99 143Q142 143 142 101Q142 81 130 66T107 46T94 41L91 40Q91 39 97 36T113 29T132 26Q168 26 194 71Q203 87 217 139T245 247T261 313Q266 340 266 352Q266 380 251 392T217 404Q177 404 142 372T93 290Q91 281 88 280T72 278H58Q52 284 52 289Z"></path></g></g></g></g><g color="#d7e3ea" transform="translate(382 14) scale(.029) translate(-245 118.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D466" d="M21 287Q21 301 36 335T84 406T158 442Q199 442 224 419T250 355Q248 336 247 334Q247 331 231 288T198 191T182 105Q182 62 196 45T238 27Q261 27 281 38T312 61T339 94Q339 95 344 114T358 173T377 247Q415 397 419 404Q432 431 462 431Q475 431 483 424T494 412T496 403Q496 390 447 193T391 -23Q363 -106 294 -155T156 -205Q111 -205 77 -183T43 -117Q43 -95 50 -80T69 -58T89 -48T106 -45Q150 -45 150 -87Q150 -107 138 -122T115 -142T102 -147L99 -148Q101 -153 118 -160T152 -167H160Q177 -167 186 -165Q219 -156 247 -127T290 -65T313 -9T321 21L315 17Q309 13 296 6T270 -6Q250 -11 231 -11Q185 -11 150 11T104 82Q103 89 103 113Q103 170 138 262T173 379Q173 380 173 381Q173 390 173 393T169 400T158 404H154Q131 404 112 385T82 344T65 302T57 280Q55 278 41 278H27Q21 284 21 287Z"></path></g></g></g></g>
+<g mask="url(#mx)"><g mask="url(#my)">
+<path mask="url(#spacing)" id="field" stroke="#8ba8bb" stroke-opacity=".62" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<g transform="translate(380 265)">
+<path id="curve" fill="none" stroke="#62dcc2" stroke-width="3.1"/>
+<g fill="#a3f7de"><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/><circle r="3.5"/></g>
+</g></g></g>
+<circle cx="380" cy="265" r="3.1" fill="#b5c5ce"/>
+<g id="v">
+<path id="arrow" stroke="#ffb965" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="fieldLabel"><g color="#ffbf74" transform="translate(0 0) scale(.029) translate(-1139 416.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mover"><g data-mml-node="mi"><path data-c="1D439" d="M48 1Q31 1 31 11Q31 13 34 25Q38 41 42 43T65 46Q92 46 125 49Q139 52 144 61Q146 66 215 342T285 622Q285 629 281 629Q273 632 228 634H197Q191 640 191 642T193 659Q197 676 203 680H742Q749 676 749 669Q749 664 736 557T722 447Q720 440 702 440H690Q683 445 683 453Q683 454 686 477T689 530Q689 560 682 579T663 610T626 626T575 633T503 634H480Q398 633 393 631Q388 629 386 623Q385 622 352 492L320 363H375Q378 363 398 363T426 364T448 367T472 374T489 386Q502 398 511 419T524 457T529 475Q532 480 548 480H560Q567 475 567 470Q567 467 536 339T502 207Q500 200 482 200H470Q463 206 463 212Q463 215 468 234T473 274Q473 303 453 310T364 317H309L277 190Q245 66 245 60Q245 46 334 46H359Q365 40 365 39T363 19Q359 6 353 0H336Q295 2 185 2Q120 2 86 2T48 1Z"></path></g><g data-mml-node="mo" transform="translate(484.3,269) translate(-250 0)"><path data-c="20D7" d="M377 694Q377 702 382 708T397 714Q404 714 409 709Q414 705 419 690Q429 653 460 633Q471 626 471 615Q471 606 468 603T454 594Q411 572 379 531Q377 529 374 525T369 519T364 517T357 516Q350 516 344 521T337 536Q337 555 384 595H213L42 596Q29 605 29 615Q29 622 42 635H401Q377 673 377 694Z"></path></g></g></g><g data-mml-node="mo" transform="translate(749,0)"><path data-c="28" d="M94 250Q94 319 104 381T127 488T164 576T202 643T244 695T277 729T302 750H315H319Q333 750 333 741Q333 738 316 720T275 667T226 581T184 443T167 250T184 58T225 -81T274 -167T316 -220T333 -241Q333 -250 318 -250H315H302L274 -226Q180 -141 137 -14T94 250Z"></path></g><g data-mml-node="mi" transform="translate(1138,0)"><path data-c="1D443" d="M287 628Q287 635 230 637Q206 637 199 638T192 648Q192 649 194 659Q200 679 203 681T397 683Q587 682 600 680Q664 669 707 631T751 530Q751 453 685 389Q616 321 507 303Q500 302 402 301H307L277 182Q247 66 247 59Q247 55 248 54T255 50T272 48T305 46H336Q342 37 342 35Q342 19 335 5Q330 0 319 0Q316 0 282 1T182 2Q120 2 87 2T51 1Q33 1 33 11Q33 13 36 25Q40 41 44 43T67 46Q94 46 127 49Q141 52 146 61Q149 65 218 339T287 628ZM645 554Q645 567 643 575T634 597T609 619T560 635Q553 636 480 637Q463 637 445 637T416 636T404 636Q391 635 386 627Q384 621 367 550T332 412T314 344Q314 342 395 342H407H430Q542 342 590 392Q617 419 631 471T645 554Z"></path></g><g data-mml-node="mo" transform="translate(1889,0)"><path data-c="29" d="M60 749L64 750Q69 750 74 750H86L114 726Q208 641 251 514T294 250Q294 182 284 119T261 12T224 -76T186 -143T145 -194T113 -227T90 -246Q87 -249 86 -250H74Q66 -250 63 -250T58 -247T55 -238Q56 -237 66 -225Q221 -64 221 250T66 725Q56 737 55 738Q55 746 60 749Z"></path></g></g></g></g></g>
+</g>
+<g id="handle" style="cursor:grab" tabindex="0" role="button" aria-label="Mover P con las flechas. Inicio para restaurar.">
+<circle r="22" fill="transparent"/>
+<circle id="halo" r="11" fill="none" stroke="#effaff" stroke-width="1.6" opacity="0"/>
+<circle r="6" fill="#f3f8fa" stroke="#111316" stroke-width="1.7"/>
+<g pointer-events="none"><g color="#f3f8fa" transform="translate(17 -21) scale(.029) translate(-375.5 341.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="mi"><path data-c="1D443" d="M287 628Q287 635 230 637Q206 637 199 638T192 648Q192 649 194 659Q200 679 203 681T397 683Q587 682 600 680Q664 669 707 631T751 530Q751 453 685 389Q616 321 507 303Q500 302 402 301H307L277 182Q247 66 247 59Q247 55 248 54T255 50T272 48T305 46H336Q342 37 342 35Q342 19 335 5Q330 0 319 0Q316 0 282 1T182 2Q120 2 87 2T51 1Q33 1 33 11Q33 13 36 25Q40 41 44 43T67 46Q94 46 127 49Q141 52 146 61Q149 65 218 339T287 628ZM645 554Q645 567 643 575T634 597T609 619T560 635Q553 636 480 637Q463 637 445 637T416 636T404 636Q391 635 386 627Q384 621 367 550T332 412T314 344Q314 342 395 342H407H430Q542 342 590 392Q617 419 631 471T645 554Z"></path></g></g></g></g></g>
+</g>
+<script><![CDATA[
+(()=>{
+ const root=document.currentScript.ownerSVGElement
+ const el=id=>root.getElementById(id)
+ const attr=(id,k,v)=>el(id).setAttribute(k,v)
+ const place=(id,x,y)=>attr(id,'transform','translate('+x+' '+y+')')
+ const {abs,exp,hypot,log,max,min,sign}=Math
+ const dots=[...root.querySelectorAll('g[fill="#a3f7de"] circle')]
+ const home=[103,-86]
+ let [a,b]=home,active,phase=0,from,to
+ function arrow(x,y,u,v){
+  const length=hypot(u,v)
+  if(!length)return ''
+  const k=min(.32,10/length)
+  return 'M'+[x,y]+'l'+[u,v]+'m'+[(-u-.51*v)*k,(-v+.51*u)*k]+'l'+[(u+.51*v)*k,(v-.51*u)*k]+'l'+[(-u+.51*v)*k,(-v-.51*u)*k]
+ }
+ function orbit(s){
+  const t=from+(to-from)*s
+  return [a*exp(t),b*exp(-t)]
+ }
+ function flow(){
+  dots.forEach((dot,i)=>{
+   const t=(i-11+phase)*1.08,x=a*exp(t),y=b*exp(-t)
+   dot.setAttribute('cx',x);dot.setAttribute('cy',y)
+   dot.setAttribute('opacity',min(1,max(0,(hypot(x,y)-5)/20),max(0,(hypot(x-a,y-b)-8)/15)))
+  })
+ }
+ function draw(){
+  const X=380+a,Y=265+b,u=.59*a,v=-.59*b,len=hypot(u,v)
+  place('handle',X,Y)
+  attr('arrow','d',arrow(X,Y,u,v))
+  attr('arrow','stroke-width',min(3.6,.09*len))
+  place('fieldLabel',X+u*.53-17,Y+v*.53+22)
+  attr('vspace','cx',X+u*.53-17);attr('vspace','cy',Y+v*.53+22)
+  attr('vspace','opacity',min(1,max(0,(len-9)/20)))
+  attr('pspace','cx',X+17);attr('pspace','cy',Y-21)
+  attr('fieldLabel','opacity',min(1,max(0,(len-9)/20)))
+  // The axis orbits are open half-rays. The origin is stationary.
+  from=b?log(abs(b)/265):-log(380/max(.001,abs(a)))-8
+  to=a?log(380/abs(a)):log(265/max(.001,abs(b)))+8
+  const path=[]
+  if(a||b)for(let i=0;i<=200;i++)path.push(orbit(i/200))
+  attr('curve','d',path.length?'M'+path.join('L'):'')
+  flow()
+ }
+ function field(){
+  let background=''
+  for(let i=-7;i<=7;i++)for(let j=-5;j<=5;j++){
+   const x=i*46,y=j*44,r=hypot(x,y)
+   if(!r)continue
+   const k=min(23,r*.35)/r
+   background+=arrow(380+x-x*k/2,265+y+y*k/2,x*k,-y*k)
+  }
+  attr('field','d',background)
+ }
+ function set(x,y){
+  a=abs(x)<3?0:max(-190,min(190,x))
+  b=abs(y)<3?0:max(-169,min(169,y))
+  draw()
+ }
+ function point(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse())}
+ root.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return
+  const p=point(e),hit=el('handle').contains(e.target)
+  active={id:e.pointerId,x:hit?p.x-a:380,y:hit?p.y-b:265}
+  root.setPointerCapture(e.pointerId)
+  set(p.x-active.x,p.y-active.y)
+ }
+ root.onpointermove=e=>{if(active?.id===e.pointerId){const p=point(e);set(p.x-active.x,p.y-active.y)}}
+ root.onlostpointercapture=()=>active=null
+ el('handle').onpointerenter=el('handle').onfocus=()=>attr('halo','opacity',.48)
+ el('handle').onpointerleave=el('handle').onblur=()=>attr('halo','opacity',0)
+ el('handle').onkeydown=e=>{
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+  if(e.key==='Home')set(...home)
+  if(delta){e.preventDefault();set(a+delta[0]*8,b+delta[1]*8)}
+ }
+ field()
+ draw()
+ function frame(time){
+  phase=time/4400%1
+  flow()
+  if(root.isConnected)requestAnimationFrame(frame)
+ }
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(frame)
+})()
+]]></script></svg>

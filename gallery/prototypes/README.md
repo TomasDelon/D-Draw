@@ -73,3 +73,7 @@ For the compiler pass, define the liquid interior once as a closed region, which
 Try the existing scene gradient and clipping operations first. Check transfer with a partially filled curved flask and a channel around an obstacle. A specified fill level is distinct from a prescribed volume. For volume conservation, verify the occupied area in constant-depth sections or supply the actual cross-section law.
 
 [Water feasibility and implementation order](../../docs/WATER-COMPONENTS.md) records the reusable materials, transfer checks and outstanding behavior. The four reference drawings remain independent SVG prototypes.
+
+## 03 · Vector field
+
+Run `node field.mjs` to regenerate the independent SVG and HTML reference. Awaiting visual review. The saddle field is F(x,y) = (x,−y). The selected trajectory is (a exp(t), b exp(−t)) in mathematical coordinates. It preserves xy and stays on one branch. The axes contain four half-ray trajectories and the origin is a stationary solution. Background arrows emphasize direction. The selected vector uses a constant length scale. The 3-unit screen tolerance lets a pointer land on either axis.
