@@ -177,4 +177,6 @@ activity. Use `node(A,"A",secondary)` only when the color carries meaning.
 
 Keep every self-loop symmetric, with the same radius and chord across states. Rotate it to change sides. Place its label independently. For a long guard or stack operation, increase the distance between the two states just enough to clear the label and arrowhead. Keep short transitions compact.
 
-In abstract sketches, use a regularly undulating arrow with a short straight tip for a path that may hide intermediate states. A single bent arc still denotes one transition. When the initial and final sets are disjoint, an enclosing oval can show I and F inside its left and right ends. Trace each end along the oval with a straight inner boundary. Double the entire contour of F. Keep the arrowheads clear of both contours. These are review conventions for illustrations, pending compiler support.
+Choose path notation independently of how the states are drawn. A wavy arrow labeled by a word can join two ordinary states, including states in different machines in a larger construction. It hides the individual transitions along the path. A single bent arc still denotes one transition.
+
+Use an oval to hide the internal graph. For disjoint initial and accepting sets, place I and F inside the end regions. Trace each end along the oval with a straight inner boundary. Double the entire contour of F. Leave the middle empty unless the requested construction explicitly exposes internal structure. These are review conventions pending compiler support.

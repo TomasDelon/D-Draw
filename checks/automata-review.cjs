@@ -10,7 +10,7 @@ const cases=[
  ['stack','0 0 0 0 0 0 0 1',[0,1,2,1,2,1,0,0]],
  ['counter','0 0 0 0 1 1 1 2',[0,1,2,3,2,1,0,0]],
  ['clock','0 1 1 1 1 2 0 1 1 1 1 1 1 3',[0,0,1,2,3,3,0,0,1,2,3,4,5,5]],
- ['paths','120 270 420'],['star','79 181 359 181 359 461']
+ ['paths','0 1 2 3'],['abstract','']
 ]
 const loops={parity:['e00','e11'],epsilon:['aa','ab'],moore:['e00','e11','e22'],stack:['push','pop'],counter:['add','sub']}
 async function run(){
@@ -37,7 +37,17 @@ async function run(){
      assert.ok(Math.abs(a+c-x-end)<.05&&Math.abs(b-d)<.05,id+' symmetry')
     })
    }
-   for(const id of name==='paths'?['u','v']:name==='star'?['word']:[]){
+   if(name==='abstract'){
+    assert.equal(await frame.locator('ellipse').count(),1)
+    assert.equal(await frame.locator('svg > path[stroke]').count(),3)
+    assert.equal(await frame.locator('circle,[marker-end],[data-token]').count(),0)
+   }
+   if(name==='paths'){
+    assert.equal(await frame.locator('ellipse').count(),0)
+    assert.equal(await frame.locator('#start,#startB').count(),2)
+    assert.equal(await frame.locator('circle[id^="s"]').count(),4)
+   }
+   for(const id of name==='paths'?['word']:[]){
     const turns=await frame.locator('#'+id).evaluate(el=>{
      const y=el.getPointAtLength(0).y,signs=[]
      for(let j=0;j<200;j++){
@@ -53,7 +63,7 @@ async function run(){
     const key=key=>document.documentElement.dispatchEvent(new KeyboardEvent('keydown',{key}))
     key('Home')
     return Array.from({length:n},()=>{
-     const state=all('circle[id^="s"]').filter(el=>+el.getAttribute('opacity')).map(el=>el.id[1]).join('')||all('[data-token]')[0].getAttribute('cx')
+     const state=all('circle[id^="s"]').filter(el=>+el.getAttribute('opacity')).map(el=>el.id[1]).join('')||''
      let value
      if(all('#needle').length)value=+all('#needle')[0].getAttribute('transform').match(/rotate\((\d+)/)[1]/45
      if(all('#bar').length)value=+all('#bar')[0].getAttribute('height')/26
@@ -61,7 +71,7 @@ async function run(){
      key('ArrowRight')
      return {state,value}
     })
-   },steps.split(' ').length)
+   },steps?steps.split(' ').length:0)
    assert.equal(actual.map(x=>x.state).join(' '),steps,name)
    if(values)assert.deepEqual(actual.map(x=>x.value),values)
    await card.hover();await card.locator('button').click()

@@ -48,7 +48,18 @@ function tape(word,y,output){
 function choices(items,x,y,size=25){
  return items.map((s,i)=>`<g data-value="${i}" opacity="${+!i}">${mark(s,x,y,size,gold)}</g>`).join('')
 }
-function player({frames,period,poster}){
+function navigation(svg){
+ let zoom=1,left=0,top=0
+ function fit(){svg.setAttribute('viewBox',[left,top,540/zoom,346/zoom].join(' '))}
+ svg.addEventListener('wheel',e=>{
+  e.preventDefault()
+  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
+  const k=Math.max(.65,Math.min(4,zoom*Math.exp(-.0015*e.deltaY)))
+  left=p.x-(p.x-left)*zoom/k;top=p.y-(p.y-top)*zoom/k;zoom=k;fit()
+ },{passive:false})
+ svg.addEventListener('dblclick',()=>{left=top=0;zoom=1;fit()})
+}
+function player({frames,period,poster},navigation){
  const svg=document.currentScript.ownerSVGElement
  const find=s=>svg.querySelector(s),all=s=>[...svg.querySelectorAll(s)]
  const states=all('circle[id^="s"]'),cursor=all('[data-cursor]'),values=all('[data-value]'),cells=all('[data-cell]')
@@ -109,24 +120,18 @@ function player({frames,period,poster}){
   else return
   e.preventDefault()
  })
- let zoom=1,left=0,top=0
- function fit(){svg.setAttribute('viewBox',[left,top,540/zoom,346/zoom].join(' '))}
- svg.addEventListener('wheel',e=>{
-  e.preventDefault()
-  const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse())
-  const k=Math.max(.65,Math.min(4,zoom*Math.exp(-.0015*e.deltaY)))
-  left=p.x-(p.x-left)*zoom/k;top=p.y-(p.y-top)*zoom/k;zoom=k;fit()
- },{passive:false})
- svg.addEventListener('dblclick',()=>{left=top=0;zoom=1;fit()})
+ navigation(svg)
  paint();schedule()
 }
 function study(name,title,body,frames,poster=0,period=1250){
+ const motion=frames?`<circle data-token="0" r="5" fill="${mint}" opacity="0"/><circle data-token="1" r="5" fill="${mint}" opacity="0"/>
+<script><![CDATA[;(${player})(${JSON.stringify({frames,poster,period})},${navigation})]]></script>`:`<script><![CDATA[;(${navigation})(document.currentScript.ownerSVGElement)]]></script>`
+
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 346" tabindex="0" role="img" aria-label="${title}" style="background:${bg};user-select:none;outline:none" stroke-linecap="round" stroke-linejoin="round">
 <title>${title}</title>
 <defs><marker id="tip" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L10 6 1 11" fill="none" stroke="${ink}" stroke-width="1.8"/></marker></defs>
 ${body}
-<circle data-token="0" r="5" fill="${mint}" opacity="0"/><circle data-token="1" r="5" fill="${mint}" opacity="0"/>
-<script><![CDATA[;(${player})(${JSON.stringify({frames,poster,period})})]]></script></svg>`
+${motion}</svg>`
  writeFileSync(new URL('05-'+name+'.svg',import.meta.url),svg)
  cards.push(`<section><iframe loading="lazy" sandbox="allow-scripts" title="${title}" src="data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}"></iframe><pre hidden>${svg.replaceAll('&','&amp;').replaceAll('<','&lt;')}</pre><button aria-pressed="false" aria-label="Toggle SVG source">&lt;/&gt;</button></section>`)
 }
@@ -235,27 +240,22 @@ function machine(y,rx,ry,cut,inset){
  }
  const offset=(cut+rx-inset)/2
  return `<ellipse cx="270" cy="${y}" rx="${rx}" ry="${ry}" stroke="${ink}" stroke-width="1.8" fill="none"/>`+
- cap(-1,0)+cap(1,0)+cap(1,6)+mark('I',270-offset,y-31,28)+mark('F',270+offset,y-31,28)
+ cap(-1,0)+cap(1,0)+cap(1,6)+mark('I',270-offset,y,31)+mark('F',270+offset,y,31)
 }
 {
- const body=machine(176,216,125,121,12)+mark('Q',270,29,25)+
- route('u',125,264,176,'u')+route('v',275,414,176,'v')+
- dot(120,176,4)+dot(270,176,4)+dot(420,176,4)+
- mark('p',120,198,22)+mark('q',270,198,22)+mark('r',420,198,22)
- study('paths','07 · A path from an initial state to a final state through q',body,[frame('',0),frame('',1,'u'),frame('',2,'v')].map((f,i)=>({...f,at:[120+150*i,176]})),0,2150)
+ // Two local machines retain their own initial and final states.
+ // The word labels a path in the larger construction joining them.
+ const left=start(147,93)+state(0,147,93,'q_0')+state(1,147,241,'q_1',true)+
+ edge('a','M147 123V209','a',168,167)+edge('b','M126 219Q68 167 126 115','b',77,166)
+ const right=edge('startB','M470 241H425')+state(2,393,241,'p_0')+state(3,393,93,'p_1',true)+
+ edge('c','M393 211V125','b',372,167)+edge('d','M414 115Q472 167 414 219','a',463,166)
+ const bridge=route('word',177,361,241,'w')
+ study('paths','07 · A word path between two automata',left+right+bridge,
+  [frame('0',0),frame('1',1,'a'),frame('2',2,'word'),frame('3',3,'c')],1,1700)
 }
-{
- const body=machine(156,143,100,62,10)+mark(tex`\mathcal A`,270,91,29)+
- start(79,156,24)+ring(79,156,24,bg)+ring(79,156,19)+mark('s',79,156,25)+
- ring(461,156,24,bg)+ring(461,156,19)+mark('f',461,156,25)+
- edge('in','M103 156H175',tex`\varepsilon`,114,126)+
- route('word',186,353,156,'w')+dot(181,156,4)+dot(359,156,4)+
- edge('out','M364 156H435',tex`\varepsilon`,426,126)+
- edge('again','M359 161C359 338 181 338 181 162',tex`\varepsilon`,270,315)
- study('star','08 · Kleene star with empty word and repeated traversals',body,
- [frame('',0),frame('',1,'in'),frame('',2,'word'),frame('',3,'again'),frame('',4,'word'),frame('',5,'out')].map((f,i)=>({...f,at:[[79,191],[181,156],[359,156],[181,156],[359,156],[461,191]][i]})),0,1700)
-}
-writeFileSync(new URL('05-automata.html',import.meta.url),`<!doctype html>
+study('abstract','08 · Initial and accepting sets of an automaton',machine(173,209,121,112,12))
+function review(file,items){
+writeFileSync(new URL(file,import.meta.url),`<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>D Draw · Automata</title>
 <style>
 *{box-sizing:border-box}body{margin:0;padding:8px;background:#090a0b;color:${ink}}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:1220px;margin:auto}
@@ -265,9 +265,12 @@ pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:35px 15px 
 button{position:absolute;top:6px;right:6px;color:#b9c9d2;background:${bg};border:none;padding:7px;cursor:pointer;opacity:0}
 section:hover button,button:focus-visible,button[aria-pressed=true]{opacity:1}
 @media(hover:none){button{opacity:1}}@media(max-width:620px){main{grid-template-columns:1fr}}
-</style><main>${cards.join('')}</main><script>
+</style><main>${items.join('')}</main><script>
 for(const b of document.querySelectorAll('button'))b.onclick=()=>{
  const [frame,pre]=b.parentElement.children
  frame.hidden=!frame.hidden;pre.hidden=!frame.hidden;b.setAttribute('aria-pressed',String(frame.hidden))
 }
 </script></html>`)
+}
+review('05-automata.html',cards)
+review('05-notation.html',cards.slice(-2))
