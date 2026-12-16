@@ -3,7 +3,7 @@ name: math-diagrams
 description: Create, edit or verify scientific SVGs, interactive geometry, animations and GIFs with D Draw.
 ---
 
-For illustrated objects, particles and light, read [scene composition](references/scenes.md). Run `node generate-cli.cjs assets` for signatures and attachment points. Keep the experiment in the drawing source.
+For illustrated objects, particles, light, time-indexed trajectories and projected meshes, read [scene composition](references/scenes.md). Run `node generate-cli.cjs assets` for signatures and attachment points. Keep the experiment in the drawing source.
 
 For revisions, [inspect authored inputs](references/intent.md#editing-literal-inputs) before patching. Change coupled bounds together. Check the resulting geometry or trace and verify undo.
 

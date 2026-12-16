@@ -9,7 +9,7 @@ async function run(){
   const errors=[]
   const studio=await browser.newPage({offline:true})
   await studio.goto(url('sdk/output/studio/index.html'))
-  for(const id of ['fire','salts','relay','focus','flask','island','tank','drop','press','flow','vessels','jet','float','standing']){
+  for(const id of process.argv.includes('--quartet')?['lorenz','caustic','disk','membrane']:['fire','salts','relay','focus','flask','island','tank','drop','press','flow','vessels','jet','float','standing']){
    const input=fs.readFileSync(__dirname+'/../sdk/examples/scenes/'+id+'.dd','utf8').trim()
    const page=await browser.newPage({offline:true,viewport:{width:640,height:470}})
    page.on('pageerror',e=>errors.push(e.message))

@@ -1,6 +1,6 @@
 # Four interactive studies · compiler implementation plan
 
-**Status** — design for review. The references live in [quartet.mjs](../gallery/prototypes/quartet.mjs). No new compiler operation has been approved or implemented by this review. The earlier [saddle field](../gallery/prototypes/field.mjs) is a transfer case, outside the count of four.
+**Status** — implemented for visual review. See the [verification record](#verification-record). The references live in [quartet.mjs](../gallery/prototypes/quartet.mjs). The earlier [saddle field](../gallery/prototypes/field.mjs) is a transfer case, outside the count of four.
 
 ## Decisions
 
@@ -82,6 +82,40 @@ Cache fixed connectivity, parameter coordinates, boundary indices and spatial mo
 - Compare matched poses in both desktop and narrow views. Require exact matches for unchanged deterministic drawing paths. For chaotic integration, shading and tessellation, additionally report numerical error, silhouette, visible-edge and timing differences. Review intentional departures explicitly. Keep local MathJax marks and omit UI overlays.
 - Update the authoring skill with the shortest verified composition, a second application and a failure example. Only after the sources pass the mathematical and transfer checks, test independent authoring and a follow-up edit. Keep the four studies outside published collections until reviewed.
 
-## First decision after review
+## Verification record
 
-Proceed with the Lorenz time-slice experiment and the baseline checks. The go/no-go question is whether a single existing solution can drive a moving point and a trailing path under camera rotation without re-integrating or changing recorded time. The answer determines the smallest necessary implementation.
+The public inputs are [Lorenz](../sdk/examples/scenes/lorenz.dd), [mirror](../sdk/examples/scenes/caustic.dd), [disk](../sdk/examples/scenes/disk.dd) and [membrane](../sdk/examples/scenes/membrane.dd). See [authoring guidance](../sdk/skills/math-diagrams/references/scenes.md#measured-paths-and-projected-layers). The compiler never reads the prototype directory. The review page stays outside the published collection.
+
+- Time interpolation and clipping operate directly on samples from the existing integrator. A fixed camera reuses the background. The independent RK4 comparison checks arithmetic agreement for this schedule. Chaotic trajectories remain sensitive to numerical choices.
+- The envelope is constructed in source from the two-dimensional determinant and a validity column. A false entry lifts the pen. The finite sweep uses 361 samples versus 1,201 in the prototype. The moving source remains inside the mirror.
+- The disk uses ordinary SVG elliptical arcs and a bounded recursive source definition for the ideal subdivision. Endpoint tangents and angle bisectors are constructed in source. The model family still rejects ideal endpoints. The scene avoids this limitation by using explicit arc geometry.
+- A 24-term series with two authored radial zeros supplies the membrane heights at compile time. The runtime projects a rectangular parametric grid with a single varying height factor, sorts faces and their wires, and applies diffuse lighting. The projection and shading adapter is specific to scene layers. It does not import the model renderer into interactive scenes. General intersecting meshes, hidden-line removal across layers and physical light transport remain outside this adapter.
+- The default SDK checks include the new transfer suite for oscillation, acceleration, height fields, helix and particle color, clipped paths, sectors and lenses. Independent authors have yet to test the extended syntax.
+
+Run from the root with the project's Node and browser environment.
+
+```sh
+node checks/quartet-feasibility.cjs
+node sdk/test-scene-space.cjs
+node checks/scene-build.cjs --quartet
+node sdk/scripts/studio-build.cjs
+node checks/scene-runtime.cjs --quartet
+node checks/quartet-browser.cjs
+node checks/quartet-match.cjs
+node checks/quartet-speed.cjs
+node checks/scene-match.cjs
+(cd sdk && npm test)
+```
+
+All twelve artifacts recovered their source and matched offline Studio. Interactive CLI outputs matched the underlying SDK artifacts. Chromium tested drag, zoom, fit, Home, playback where applicable, script-free seek and the source toggle. The 16 raster comparisons use 360 and 720 pixels and times 0 and 0.75 seconds. The disk is stationary until dragged. At worst 0.128% of pixels differed by more than 24 in any RGB channel. The largest mean absolute maximum-channel deviation was 0.166 on a 255 scale. All 64 prior fire, salts and water comparisons stayed pixel-identical.
+
+The benchmark dispatches synthetic input and advances the clock on each sample in headless Chromium. It measures JavaScript and DOM updates, excluding final painting and compositing. Timings on this shared host vary. One repeat after the SDK suite finished gave these results in milliseconds, with 10 warmups and 50 measured updates per study.
+
+| Study | Interactive bytes | Reference drag median / p95 | Compiled drag median / p95 | Compiled playback median / p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Lorenz | 1093543 | 12 / 20.2 | 5.7 / 13 | 0.1 / 0.2 |
+| Mirror | 769861 | 2 / 3.5 | 4.3 / 6 | 0 / 0.1 |
+| Disk | 60252 | 0.3 / 2.8 | 0.2 / 0.5 | stationary |
+| Membrane | 584252 | 144.9 / 282.8 | 42.9 / 97.4 | 31.8 / 94.6 |
+
+The membrane misses a 60 Hz frame budget at full detail. Its script-free export shares repeated poses and palette entries, reducing the file from 11.36 MB to 5.00 MB. It uses 32 frames per period. The script-free trajectory caps at 900 frames. Both use the existing 6 MiB maximum for large portable animations. Interactive exports retain full geometry throughout a gesture. A faster mesh painter and independent authoring remain follow-up work.

@@ -2,6 +2,7 @@
 const {canonical,hex}=require('./canonical.cjs');
 const ordinaryBytes=2097152,maxBytes=6*1024*1024,maxMetadata=65536;
 function budget(source,artifact){
+ if(source?.options?.format==='animated-svg'&&/^scene\s*\(/.test(source.input?.trim())&&artifact.includes('<title>Scene</title>')&&!artifact.includes('<script'))return maxBytes;
  return source?.options?.format==='animated-svg'&&artifact.slice(0,4096).includes('<style id="dd-shade-palette">')&&!artifact.includes('<script')?maxBytes:ordinaryBytes;
 }
 const bytes=text=>new TextEncoder().encode(text);

@@ -1,0 +1,59 @@
+scene(720,540,24.1660973353061)
+x=drag(177,156,564)
+y=drag(294,66,474)
+S=point(x,y)
+asset(ray,s,a,R)
+ u=cos(a)
+ v=sin(a)
+ X=360+R*u
+ Y=270+R*v
+ dx=X-s.x
+ dy=Y-s.y
+ k=2*(dx*u+dy*v)
+ rx=dx-k*u
+ ry=dy-k*v
+ L=R*k/(dx^2+dy^2)
+ ex=X+L*rx
+ ey=Y+L*ry
+end()
+circle(360,270,230,#0f1a24,#8da4ba,2.4)
+each(i,36)
+ r=ray(S,2*pi*i/36,230)
+ path(none,#7899b8,1.2,.22,M(x,y),L(r.X,r.Y))
+end()
+group(0,0,0,1,.29)
+ each(i,144)
+  r=ray(S,2*pi*i/144,230)
+  path(none,#74c9ff,1.35,1,M(r.X,r.Y),L(r.ex,r.ey))
+ end()
+end()
+// Intersect adjacent rays in the limit. Keep only the finite reflected segment.
+E=samples(j,361)
+ b=ray(S,2*pi*j/360,230)
+ dk=2*(-b.dx*b.v+b.dy*b.u)
+ vx=(b.k-230)*b.v-dk*b.u
+ vy=(230-b.k)*b.u-dk*b.v
+ det=vx*b.ry-vy*b.rx
+ regular=step(.000001,abs(det))
+ q=230*(b.v*b.ry+b.u*b.rx)/(det+(1-regular))
+ valid=regular*step(0,q)*step(q,b.L)
+ X=b.X+q*b.rx
+ Y=b.Y+q*b.ry
+end()
+stroke(round,round)
+ path(none,#ffbe72,3.2,1,trace(E.X,E.Y,E.valid))
+end()
+circle(360,270,3.5,#ffbe72,none,0,step(hypot(x-360,y-270),.001))
+B=ray(S,-.9+2*pi*t/duration,230)
+path(none,#9af2e3,2.3,1,M(x,y),L(B.X,B.Y),L(B.ex,B.ey))
+circle(B.X,B.Y,4.6,#9af2e3)
+mark(M,360+257*B.u,270+257*B.v,29,#9af2e3)
+handle(x,y,360,270,204)
+ circle(x,y,19,#ffca82,none,0,0)
+ circle(x,y,6.8,#ffca82,#101113,2)
+end()
+mark(S,x,y-25,29,#ffca82)
+observe(hitX,B.X)
+observe(hitY,B.Y)
+observe(endX,B.ex)
+observe(endY,B.ey)

@@ -22,7 +22,7 @@ function statements(source){
   }
   const row={line:i+1,id,expr,op:call?.[1],args:call?.[2]?args(call[2]):[]}
   stack.at(-1).push(row)
-  if(['asset','each','samples','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol'].includes(row.op)){
+  if(['asset','when','each','samples','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol'].includes(row.op)){
    check(stack.length<20,'Too many nested groups')
    stack.push(row.children=[])
   }
@@ -81,6 +81,13 @@ function parse(source){
  check(head?.op==='scene'&&head.args.length===3,'Use scene(width,height,seconds)')
  const [width,height,seconds]=head.args.map(Number)
  check([width,height].every(x=>x>=1&&x<=4096)&&seconds>0&&seconds<=120,'Invalid scene bounds or duration')
+ const space={paths:[],layers:[]}
+ let extended=rows.some(r=>r.op==='handle'&&r.args.length>=5),budget=0
+ function runtime(op,args,type='number'){
+  extended=true
+  check(code.length<32000,'Scene instruction limit')
+  return {r:code.push([op,args]),type}
+ }
  const tables=[];let cyclic=false
  const assets=new Map(),code=[],controls=[],anchors={},signals={},root=[],defs=[]
  const scope=new Map([['duration',seconds],['t',{r:0,type:'number'}],['pi',Math.PI],['none','none']])
@@ -88,6 +95,21 @@ function parse(source){
  const type=v=>typeof v==='object'?v?.type:typeof v
  function emit(op,a){
   const n=a.length
+  if(op==='factorial'){
+   check(n===1&&Number.isInteger(a[0])&&a[0]>=0&&a[0]<=100,'factorial requires a constant integer from 0 to 100')
+   let f=1
+   for(let i=2;i<=a[0];i++)f*=i
+   return f
+  }
+  if(op==='at'){
+   check(n===2&&space.paths[a[0]?.path]&&type(a[1])==='number','Use at(solution,time)')
+   return new Map(['x','y','z'].map((key,i)=>[key,runtime('sampleAt',[a[0].path,a[1],i])]))
+  }
+  if(op==='project'){
+   const xyz=n===1&&a[0] instanceof Map?['x','y','z'].map(k=>a[0].get(k)):a
+   check(space.camera&&xyz.length===3&&xyz.every(v=>type(v)==='number'),'Use project(x,y,z) after camera')
+   return new Map(['x','y','z'].map((key,i)=>[key,runtime('projection',[...xyz,i])]))
+  }
   if(op==='measure'){
    const weights=a[0]
    check(n===1&&Array.isArray(weights)&&weights.length&&weights.every(v=>Number.isFinite(v)&&v>0),'measure requires positive constant weights')
@@ -101,7 +123,7 @@ function parse(source){
    check(n===2&&Number.isInteger(a[0]?.table)&&type(a[1])==='number','Use locate(measure,fraction)')
    const pair=[a[0].table,a[1]]
    if(typeof a[1]==='number')return require('./scene-tracks.cjs').measured(evaluate,tables)(op,pair)
-   check(code.length<16000,'Scene instruction limit')
+   check(code.length<(extended?32000:16000),'Scene instruction limit')
    return {r:code.push([op,pair]),type:'number'}
   }
   if(op==='item'){check(n===2&&Array.isArray(a[0])&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<a[0].length,'Invalid item index');return a[0][a[1]]}
@@ -171,7 +193,7 @@ function parse(source){
    check(typeof value==='string'?value.length<=(op==='join'?32768:8192):Number.isFinite(value),'Invalid constant in '+op)
    return value
   }
-  check(code.length<16000,'Scene instruction limit')
+  check(code.length<(extended?32000:16000),'Scene instruction limit')
   return {r:code.push([op,a]),type:kind}
  }
  function register(row){
@@ -183,8 +205,8 @@ function parse(source){
   check(depth<20,'Recursive asset or nesting limit')
   const exports=new Map()
   for(const row of rows){
-   if(numeric)check(++sampled<=8192&&row.id&&!row.children&&!['drag','observe','load','start','once','poster','stamp','label','mark','circle','rect','roundRect','ellipse','path'].includes(row.op),'Expected bounded sample expressions')
-   else check(++work<=4096,'Scene expansion limit')
+   if(numeric)check(++sampled<=(extended?40000:8192)&&row.id&&!row.children&&!['drag','observe','load','start','once','poster','stamp','label','mark','circle','rect','roundRect','ellipse','path'].includes(row.op),'Expected bounded sample expressions')
+   else check(++work<=(extended?12000:4096),'Scene expansion limit')
    const {id,op,args:a,children}=row
    const value=s=>expression(s,env,emit)
    function bind(v){
@@ -193,6 +215,12 @@ function parse(source){
    }
    try{
     check(op||id,'Expected a call or assignment')
+    if(op==='when'){
+     const condition=value(a[0])
+     check(a.length===1&&Number.isFinite(condition),'when requires a constant condition')
+     if(condition)block(children,new Map(env),out,depth+1)
+     continue
+    }
     if(op==='asset'){check(!depth,'Define assets at top level');register(row);continue}
     if(op==='load'){
      check(!depth,'Load at top level')
@@ -205,6 +233,39 @@ function parse(source){
     if(op==='start'){start=Number(a[0]);check(start>=0&&start<=seconds,'Invalid start time');continue}
     if(op==='poster'){poster=Number(a[0]);check(poster>=0&&poster<=seconds,'Invalid poster time');continue}
     if(op==='once'){once=true;continue}
+    if(op==='camera'){
+     const [yaw,pitch,...base]=a.map(value)
+     check(!depth&&!space.camera&&a.length===6&&[yaw,pitch,...base].every(Number.isFinite)&&base[0]>0&&Math.abs(pitch)<=1.57,'Use camera(yaw,pitch,scale,x,y,z)')
+     space.camera=[...base,width/2,height/2]
+     space.orbit=[controls.push({initial:yaw,lo:-1e6,hi:1e6})-1,controls.push({initial:pitch,lo:-1.57,hi:1.57})-1]
+     runtime('camera',space.orbit.map(i=>({r:-1-i,type:'number'})))
+     continue
+    }
+    if(op==='solve'){
+     const [x,y,z,start,end,n]=a.slice(3).map(value)
+     check(!depth&&id&&a.length===9&&n>0&&(budget+=n)<=24000,'Expected bounded solve(dx,dy,dz,x,y,z,start,end,steps)')
+     const solution=require('./ode.cjs').solve(a.slice(0,3),[x,y,z],start,end,n)
+     check(solution.stepsCompleted===n,'Incomplete trajectory')
+     bind({path:space.paths.push({points:solution.points,start,step:(end-start)/n})-1});continue
+    }
+    if(op==='series'||op==='mesh'){
+     check(space.camera&&!numeric,'Declare camera before spatial layers')
+     let layer
+     const values=a.map(value)
+     if(op==='series'){
+      const [path,first,last,stride,...style]=values
+      check(space.paths[path?.path]&&[first,last,stride].every(Number.isInteger)&&first>=0&&first<last&&last<space.paths[path.path].points.length&&stride>0&&stride<=256&&style.length===11&&style.every(Number.isFinite)&&style[2]>style[1],'Invalid series range or palette')
+      check((budget+=last-first)<=40000,'Scene layer limit')
+      layer={path:path.path,first,last,stride,style,gain:1}
+     }else{
+      const [x,y,h,u,v,gain,...style]=values
+      check([x,y,h,u,v].every(col=>Array.isArray(col)&&col.every(Number.isFinite))&&u.length>1&&v.length>1&&[x,y,h].every(col=>col.length===u.length*v.length)&&type(gain)==='number','Expected rectangular mesh(x,y,z,columnStyles,rowStyles,gain,...)')
+      check(style.length===15&&style.slice(0,13).every(Number.isFinite)&&style[3]>0&&style.slice(13).every(c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c)),'Invalid mesh light or palette')
+      check((budget+=x.length*8)<=40000,'Scene layer limit')
+      layer={x,y,h,cols:u.length,u,v,gain,style}
+     }
+     out.push({layer:space.layers.push(layer)-1});continue
+    }
     if(op==='drag'){
      check(!depth,'Declare controls at top level')
      const [initial,lo,hi]=a.map(Number)
@@ -214,7 +275,7 @@ function parse(source){
     }
     if(op==='each'||op==='samples'){
      const [index,count]=a,n=value(count)
-     const limit=op==='samples'?1024:256
+     const limit=op==='samples'?(extended?4096:1024):256
      check(name.test(index)&&Number.isInteger(n)&&n>=1&&n<=limit,'Use '+op+'(i,count) with 1 to '+limit+' entries')
      if(op==='samples')check(id,'samples requires a binding')
      const columns=new Map()
@@ -287,6 +348,14 @@ function parse(source){
      group({'stroke-dasharray':parts.join(' ')})
     }else if(op==='handle'){
      const control=controls.findIndex(c=>c.id===a[0])
+     if(a.length>=5){
+      const other=controls.findIndex(c=>c.id===a[1]),region=a.slice(2).map(value)
+      check(control>=0&&other>=0&&other!==control&&region.length<=4&&region.every(Number.isFinite)&&region[2]>0&&Math.hypot(controls[control].initial-region[0],controls[other].initial-region[1])<=region[2],'Expected handle(xDrag,yDrag,cx,cy,radius[,gap])')
+      extended=true
+      Object.assign(controls[control],{region,other})
+      group({'data-control':control+','+other,cursor:'grab',tabindex:0,role:'button','aria-label':a[0]+' '+a[1]})
+      continue
+     }
      check(control>=0&&['x','y'].includes(a[1]),'Use handle(dragName,x or y)')
      group({'data-control':control,'data-axis':a[1],cursor:a[1]==='x'?'ew-resize':'ns-resize'})
     }else if(op==='label'||op==='mark'){
@@ -307,24 +376,34 @@ function parse(source){
      if(op==='path'){
       const d=[]
       for(const cmd of a.slice(4)){
+       const slice=cmd.match(/^slice[(](.*)[)]$/)
+       if(slice){
+        const [p,l,h]=args(slice[1]).map(value)
+        check(space.camera&&space.paths[p?.path]&&[l,h].every(x=>type(x)==='number'),'Use slice(solution,start,end) after camera')
+        d.push(runtime('slice',[p.path,l,h],'string'));continue
+       }
        const trace=cmd.match(/^(trace|reverse)\((.*)\)$/)
        if(trace){
         const arr=args(trace[2]).map(value),[xs,ys]=arr
-        check(arr.length===2&&arr.every(v=>Array.isArray(v)&&v.every(k=>type(k)==='number'))&&xs.length===ys.length,'Expected paired numeric columns')
+        check((arr.length===2||arr.length===3&&arr[2].length===xs.length)&&arr.every(v=>Array.isArray(v)&&v.every(k=>type(k)==='number'))&&xs.length===ys.length,'Expected paired numeric columns')
         check(d.length+3*xs.length<=8192,'Path sample limit')
         for(let i=0;i<xs.length;i++){
          const j=trace[1]==='reverse'?xs.length-1-i:i
+         if(arr.length===3){
+          const prev=j+(trace[1]==='reverse'?1:-1)
+          d.push(runtime('pen',[xs[j],ys[j],arr[2][j],arr[2][prev]??0],'string'));continue
+         }
          d.push(d.length?'L':'M',xs[j],ys[j])
         }
         continue
        }
-       const m=cmd.match(/^([MLlCQZ])\((.*)\)$/)
-       check(m,'Expected path commands M,L,l,C,Q,Z')
+       const m=cmd.match(/^([MLlCQAZ])\((.*)\)$/)
+       check(m,'Expected path commands M,L,l,C,Q,A,Z')
        const coords=m[2]?args(m[2]).map(value):[]
-       check(coords.length==={M:2,L:2,l:2,C:6,Q:4,Z:0}[m[1]]&&coords.every(v=>type(v)==='number'),'Invalid path coordinates')
+       check(coords.length==={M:2,L:2,l:2,C:6,Q:4,A:7,Z:0}[m[1]]&&coords.every(v=>type(v)==='number'),'Invalid path coordinates')
        d.push(m[1],...coords)
       }
-      check(d[0]==='M','Start a path with M')
+      check(d[0]==='M'||d[0]?.type==='string','Start a path with M')
       attrs.d=emit('join',d);rest=a.slice(0,4).map(value)
      }else{
       check(Object.hasOwn(geometry,op),'Unknown scene instruction '+op)
@@ -342,7 +421,7 @@ function parse(source){
   return exports
  }
  block(rows,scope,root)
- check(!cyclic||(!controls.length&&!once),'scrub requires a looping scene without scalar handles')
- return {spec:{tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
+ check(!cyclic||(!controls.length&&!once&&!extended),'scrub requires a looping scene without scalar handles')
+ return {spec:{...extended?{space}:{},tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
 }
 module.exports={parse,renderer:require('./scene-renderer.cjs'),listAssets:()=>Object.entries(library.assets).map(([name,{source,...meta}])=>({name,...meta}))}
