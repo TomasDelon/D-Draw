@@ -63,3 +63,11 @@ Run `node water.mjs` to regenerate the four independent SVGs and `02-water.html`
 2. Growth, pinch-off, accelerating free fall and damped ripples are illustrative. The pool level is fixed.
 3. Drag either piston. Circular bores have a diameter ratio of two. The large piston travels one quarter of the small piston stroke in the opposite direction. The motion is prescribed and the applied force arrow indicates the compression stroke only.
 4. A planar contraction of constant depth carries a steady flux. Tracers advance uniformly in cumulative cross-sectional area integrated along the pipe. The velocity arrows have a length ratio of 2.5. This model omits viscous boundary layers.
+
+### Water material and geometry
+
+Tomás approved the water appearance. The revised drop and the simplified vessels remain prototypes. Omit decorative glass reflection strokes. A container wall, piston face or free surface has geometric meaning. A highlight parallel to a wall can look like another boundary.
+
+For the compiler pass, define the liquid interior once as a closed region, which may have curved edges, holes or time-dependent boundaries. Keep the water palette and depth falloff in a reusable material asset. Combine the region with a level or moving surface and clip the fill and interface to the region. Use a shared depth coordinate across connected parts. Full conduits have no free surface. A drop uses its own evolving outline. The material itself should never infer the motion.
+
+Try the existing scene gradient and clipping operations first. Check transfer with a partially filled curved flask and a channel around an obstacle. A specified fill level is distinct from a prescribed volume. For volume conservation, verify the occupied area in constant-depth sections or supply the actual cross-section law.

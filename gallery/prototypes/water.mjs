@@ -63,8 +63,6 @@ study('tank','Agua en movimiento','El carro acelera de un lado al otro. La super
 <path d="M142 111V313H498V111" fill="#87cfee" fill-opacity=".034" stroke="#acc2cc" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <path id="waterline" fill="url(#water)"/>
 <path id="surface" fill="none" stroke="#a3effc" stroke-width="3"/>
-<path d="M147 113V307H493V113" stroke="#ecfaff" stroke-width="1.5" opacity=".8" fill="none"/>
-<path d="M157 129V290M483 129V290" stroke="#d4f4ff" stroke-width="3" opacity=".18"/>
 <rect x="121" y="317" width="398" height="12" rx="4" fill="url(#steel)"/>
 ${[196,444].map((x,i)=>`<g transform="translate(${x} 346)"><circle r="17" stroke="#94a7b2" stroke-width="2" fill="#22303a"/><path id="wheel${i}" d="M-13 0H13M0 -13V13" stroke="#849ba8" stroke-width="2.8"/><circle r="5" fill="#d2dfe3"/></g>`).join('')}
 <g id="acc"><path id="arrow" fill="none" stroke="${gold}" stroke-width="3" marker-end="url(#tip)"/>${label(String.raw`\vec a`,320,48,gold)}</g>
@@ -91,20 +89,42 @@ study('drop','Goteo','La gota crece bajo la boquilla, se separa y cae. Al impact
 <path id="wave" stroke="#92e7f8" stroke-width="2.6" fill="none"/>
 <g id="ripples" fill="none" stroke="#a4ebff" stroke-width="1.6"><ellipse id="r1" cx="320" cy="324"/><ellipse id="r2" cx="320" cy="324"/></g>
 </g>
-<path id="neck" fill="url(#bead)" stroke="#97dff8" stroke-width="1.3"/>
-<g id="fall"><circle r="16" stroke="#99e2f5" fill="url(#bead)"/><path d="M-10 -4Q-9 -9 -4 -10" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<defs><clipPath id="air"><path id="airline"/></clipPath></defs>
+<path id="lip" fill="url(#bead)" stroke="#97dff8" stroke-width="1.2"/>
+<g clip-path="url(#air)">
+<path id="drop" fill="url(#bead)" stroke="#97dff8" stroke-width="1.3" stroke-linejoin="round"/>
+<path id="shine" fill="none" stroke="#e7fcff" stroke-width="2.6" stroke-linecap="round"/>
+</g>
 <path d="M277 30H363V66Q363 74 355 78L337 92V112H303V92L285 78Q277 74 277 66Z" fill="url(#metal)" stroke="#c6d6de" stroke-width="1.4"/>
 <rect x="270" y="26" width="100" height="14" rx="4" fill="url(#steel)"/>
 <rect x="297" y="102" width="46" height="12" rx="3" fill="url(#steel)"/>
 <path d="M304 114H336" stroke="#a1e9fa" stroke-width="2.4"/>`,function(q){
- const v=clamp(q/.54),pinch=clamp((v-.67)/.33)
- const r=13+3*v,cy=114+37*v
- const w=14*(1-pinch)+.3,ny=114+5*v+pinch*16
- const neck='M304 114Q304 118 '+(320-w)+' '+ny+'C'+(320-w)+' '+(ny+4*v)+' '+(320-r)+' '+(cy-r*.85*v)+' '+(320-r)+' '+cy+'a'+r+' '+r+' 0 0 0 '+(2*r)+' 0C'+(320+r)+' '+(cy-r*.85*v)+' '+(320+w)+' '+(ny+4*v)+' '+(320+w)+' '+ny+'Q336 118 336 114Z'
- d('neck',q<.54?neck:'M304 114Q320 '+(140+8*exp(-16*(q-.54))*sin(55*(q-.54)))+' 336 114Z')
- const t=clamp((q-.54)/.25)
- move('fall',320,151+157*t*t)
- attr('fall','opacity',q<.54?0:clamp((.81-q)*50))
+ const attached=q<.54,v=clamp(q/.54),t=max(0,(q-.54)/.25)
+ const k=clamp((v-.62)/.38),pinch=k*k*(3-2*k)
+ // Both contours meet at the same pinch point at release.
+ const gap=16*(1-pinch),base=114+14*pinch
+ const tail=clamp(t*4),relax=tail*tail*(3-2*tail)
+ const r=16+4*sin(PI*v*.75)+1.2*relax
+ const bottom=125+55*v+144*t*t
+ const cy=bottom-r*(.68+.32*v)
+ const tip=base+144*t*t+6*relax
+ const h=cy-tip
+ const side=sign=>[320+sign*r,cy]
+ const rootX=gap*v+relax*2
+ const bulb='C'+[320-gap-rootX*.14,tip+h*.35,320-r,cy-h*.44,...side(-1)]+
+  'C'+[320-r,cy+(bottom-cy)*.57,320-r*.56,bottom,320,bottom]+
+  'S'+[320+r,cy+(bottom-cy)*.57,...side(1)]+
+  'C'+[320+r,cy-h*.44,320+gap+rootX*.14,tip+h*.35,320+gap,tip]
+ const start=attached?'M304 114Q'+[320-gap,114+pinch*4,320-gap,base]:'M320 '+tip
+ d('drop',start+bulb+(attached?'Q'+[320+gap,114+pinch*4,336,114]:'')+'Z')
+ const recoil=exp(-t*8)*cos(14*t)*clamp(1-t/1.84)
+ const rim=1-exp(-t*8)*clamp(1-t/1.84),height=125+3*recoil
+ const y1=118+2.27*rim
+ d('lip','M304 114C'+[320-16*rim,y1,320-8.96*rim,height,320,height]+
+   'S'+[320+16*rim,y1,336,114]+'Z')
+ attr('lip','opacity',attached?0:1)
+ d('shine','M'+[320-r*.73,cy+1]+'Q'+[320-r*.73,cy-4,320-r*.46,cy-10])
+ attr('shine','opacity',.92*clamp((v-.15)*3))
  const age=(q+.21)%1
  let path=''
  for(let i=0;i<=160;i++){
@@ -113,22 +133,21 @@ study('drop','Goteo','La gota crece bajo la boquilla, se separa y cae. Al impact
   const splash=18*exp(-((s/18)**2))*cos(age*43)*exp(-age*9)
   path+=(i?'L':'M')+x+' '+(324+(wave+splash)*exp(-3.5*age)*clamp(age*34)*clamp((1-age)*8))
  }
- d('wave',path);d('pool',path+'V408H0Z')
+ d('wave',path);d('pool',path+'V408H0Z');d('airline',path+'V0H0Z')
  for(let j=0;j<2;j++){
   const r=max(0,360*age-j*41)
+  attr('r'+(j+1),'cy',324+r*.08)
   attr('r'+(j+1),'rx',r);attr('r'+(j+1),'ry',r*.12)
  }
- attr('ripples','opacity',.72*exp(-3*age)*clamp((1-age)*8))
-},2.55,.717)
-study('press','Prensa hidráulica','Arrastra el pistón pequeño. Los émbolos desplazan el mismo volumen de agua. La sección de la derecha es cuatro veces mayor.',`
+ attr('ripples','opacity',.72*exp(-3*age)*clamp((age-.12)*8)*clamp((1-age)*8))
+},2.8,.657)
+study('press','Prensa hidráulica','Arrastra cualquiera de los dos pistones. Los émbolos desplazan el mismo volumen de agua. La sección de la derecha es cuatro veces mayor.',`
 <defs><clipPath id="bore"><path d="M92 80H196V299H335V80H543V364H92Z"/></clipPath></defs>
 <g clip-path="url(#bore)">
 <path id="liquid" fill="url(#water)"/>
-<path id="glints" stroke="#adf3ff" stroke-width="4" opacity=".14"/>
 <path id="current" stroke="#97e2fa" stroke-width="2.5" opacity=".8" fill="none" stroke-linecap="round"/>
 </g>
 <path d="M88 86V368H547V86M200 86V295H331V86" fill="none" stroke="#94a7b3" stroke-width="8" stroke-linejoin="round"/>
-<path d="M92 86V364H543V86M196 86V299H335V86" fill="none" stroke="#dae8ec" stroke-width="1.5"/>
 ${[104,208].map((w,i)=>`<g id="${i?'lift':'grab'}" style="cursor:ns-resize">
 <rect x="-15" y="-75" width="30" height="70" fill="url(#metal)"/>
 <rect x="${-w*.37}" y="-82" width="${w*.74}" height="12" rx="3" fill="url(#steel)" stroke="#d7e3e5"/>
@@ -141,7 +160,6 @@ ${label('S_'+(i+1),0,29,ink)}
  const p=(1-cos(turn*q))*.5
  const a=159+107*p,b=211-107*p/4
  attr('push','opacity',clamp(5*sin(turn*q)));move('grab',144,a);move('push',144,a);move('lift',439,b);move('load',439,b)
- d('glints','M103 '+a+'V350M182 '+a+'V350M348 '+b+'V350M529 '+b+'V350')
  d('liquid','M92 '+a+'H196V299H335V'+b+'H543V364H92Z')
  const v=sin(turn*q)
  let path=''

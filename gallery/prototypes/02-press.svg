@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img" aria-labelledby="name desc">
-<title id="name">Prensa hidráulica</title><desc id="desc">Arrastra el pistón pequeño. Los émbolos desplazan el mismo volumen de agua. La sección de la derecha es cuatro veces mayor.</desc>
+<title id="name">Prensa hidráulica</title><desc id="desc">Arrastra cualquiera de los dos pistones. Los émbolos desplazan el mismo volumen de agua. La sección de la derecha es cuatro veces mayor.</desc>
 <defs>
 <linearGradient id="water" x2="0" y2="1"><stop stop-color="#75dfef" stop-opacity=".73"/><stop offset=".09" stop-color="#3bbbe9" stop-opacity=".62"/><stop offset=".6" stop-color="#187fc3" stop-opacity=".5"/><stop offset="1" stop-color="#164983" stop-opacity=".44"/></linearGradient>
 <linearGradient id="metal"><stop stop-color="#586877"/><stop offset=".18" stop-color="#a1b5c3"/><stop offset=".35" stop-color="#e4eef0"/><stop offset=".64" stop-color="#8295a5"/><stop offset="1" stop-color="#435564"/></linearGradient>
@@ -13,11 +13,9 @@
 <defs><clipPath id="bore"><path d="M92 80H196V299H335V80H543V364H92Z"/></clipPath></defs>
 <g clip-path="url(#bore)">
 <path id="liquid" fill="url(#water)"/>
-<path id="glints" stroke="#adf3ff" stroke-width="4" opacity=".14"/>
 <path id="current" stroke="#97e2fa" stroke-width="2.5" opacity=".8" fill="none" stroke-linecap="round"/>
 </g>
 <path d="M88 86V368H547V86M200 86V295H331V86" fill="none" stroke="#94a7b3" stroke-width="8" stroke-linejoin="round"/>
-<path d="M92 86V364H543V86M196 86V299H335V86" fill="none" stroke="#dae8ec" stroke-width="1.5"/>
 <g id="grab" style="cursor:ns-resize">
 <rect x="-15" y="-75" width="30" height="70" fill="url(#metal)"/>
 <rect x="-38.48" y="-82" width="76.96" height="12" rx="3" fill="url(#steel)" stroke="#d7e3e5"/>
@@ -46,7 +44,6 @@ const draw=function(q){
  const p=(1-cos(turn*q))*.5
  const a=159+107*p,b=211-107*p/4
  attr('push','opacity',clamp(5*sin(turn*q)));move('grab',144,a);move('push',144,a);move('lift',439,b);move('load',439,b)
- d('glints','M103 '+a+'V350M182 '+a+'V350M348 '+b+'V350M529 '+b+'V350')
  d('liquid','M92 '+a+'H196V299H335V'+b+'H543V364H92Z')
  const v=sin(turn*q)
  let path=''
