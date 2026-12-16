@@ -60,5 +60,18 @@
     "description": "Metal finishes for mechanical parts.",
     "anchors": [],
     "use": "metal shades a vertical shaft, steel shades a horizontal plate."
+  },
+  "notation": {
+    "description": "An opaque two-ended region and an independent wavy arrow.",
+    "anchors": [
+      "left",
+      "right",
+      "belowL",
+      "belowR",
+      "L",
+      "R",
+      "mid"
+    ],
+    "use": "A=twoEnds(x,y,rx,ry,ink) for disjoint sets with rx >= 95 and ry >= 60. Place symbols at A.L and A.R. Connect A.left or A.right. Use wavy(P,Q,ink,tip) for a word path between any two points 40 to 1400 units apart. Use constant endpoints and supply a marker from drafting. Neither drawing executes a transition."
   }
 }

@@ -90,7 +90,13 @@ The public checks for models use sampleDrawing for coordinates, generateDiagram 
 
 **Walk** — An ordered list of vertices connected by specific edges. A vertex or edge can appear more than once.
 
-**Run** — A walk through an automaton starting at its initial state and consuming one input symbol per transition. The final state determines acceptance.
+**Run** — A sequence of configurations starting from an allowed initial configuration and following the transition rules. A silent transition consumes no input. For finite words, acceptance requires consuming the whole word and satisfying the machine’s acceptance condition.
+
+**Configuration** — The current state, input position and any memory needed to determine which moves are possible. A stack, a counter and a clock can distinguish configurations at the same state.
+
+**Word path** — A walk whose successive transition labels concatenate to a word, with silent transitions contributing the empty word. A single wavy arrow can stand for the whole walk.
+
+**Initial set** — The states in which a run may start. The accepting set contains states in which a finite automaton may accept after reading the entire word. The sets may overlap.
 
 **Junction** — A named site at which connections meet. Two crossing lines share a junction only when they explicitly share that site.
 

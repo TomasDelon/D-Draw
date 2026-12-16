@@ -180,3 +180,16 @@ Keep every self-loop symmetric, with the same radius and chord across states. Ro
 Choose path notation independently of how the states are drawn. A wavy arrow labeled by a word can join two ordinary states, including states in different machines in a larger construction. It hides the individual transitions along the path. A single bent arc still denotes one transition.
 
 Use an oval to hide the internal graph. For disjoint initial and accepting sets, place I and F inside the end regions. Trace each end along the oval with a straight inner boundary. Double the entire contour of F. Leave the middle empty unless the requested construction explicitly exposes internal structure. These are review conventions pending compiler support.
+
+For a picture of an unspecified machine, start from this working source. Use `node generate-cli.cjs assets notation` to inspect the anchors.
+
+```text
+scene(540,346,1)
+rect(0,0,540,346,#101113)
+load(notation)
+A=twoEnds(270,173,209,121,#e6ebef)
+label(I,A.L.x,A.L.y,31,#e6ebef)
+label(F,A.R.x,A.R.y,31,#e6ebef)
+```
+
+[Word path](../../../examples/verification/automata/07.dd) uses `wavy(P,Q,ink,tip)` independently. [New start](../../../examples/verification/automata/09.dd) attaches a silent arrow to the initial set. [Concatenation](../../../examples/verification/automata/11.dd) connects two endpoint sets. In these pictures, each double end belongs to its local machine. State the global accepting set separately when reasoning about the composition. Use graph execution to answer acceptance questions. A scene arrow alone does not compute reachability.
