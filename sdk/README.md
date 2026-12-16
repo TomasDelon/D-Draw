@@ -1,9 +1,9 @@
-# D Draw SDK 1.3.0
+# D Draw SDK 1.3.1
 
 Compile a short drawing program into a standalone SVG with Node.js 20 or later.
 
 ```sh
-npm install --global https://github.com/TomasDelon/D-Draw/releases/download/v1.3.0/d-draw-1.3.0.tgz
+npm install --global https://github.com/TomasDelon/D-Draw/releases/download/v1.3.1/d-draw-1.3.1.tgz
 ddraw draw "torus(2,.7)" donut.svg interactive
 ```
 
@@ -50,7 +50,7 @@ For the offline collection, run `npm run gallery` from a source checkout with Py
 
 ## Install in another project
 
-Run `npm pack --ignore-scripts` from this directory. In your application, run `npm install /path/to/math-diagrams-single-1.3.0.tgz`. You can also install the release tarball directly from GitHub without the global flag. It includes the CLI, profile schema, standalone examples, authoring skill and host adapters. Use a checkout for the test suites and gallery builder.
+Run `npm pack --ignore-scripts` from this directory. In your application, run `npm install /path/to/math-diagrams-single-1.3.1.tgz`. You can also install the release tarball directly from GitHub without the global flag. It includes the CLI, profile schema, standalone examples, authoring skill and host adapters. Use a checkout for the test suites and gallery builder.
 
 ```js
 const {generateDiagram} = require('math-diagrams-single')

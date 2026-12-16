@@ -44,8 +44,11 @@ test('earlier mixed sphere and plane revisions still recover',()=>{
   '052a382cf86cb09e6da3c732bdcbb122c2f0eba635fe68eb3e3c24c6412e6791']
  for(const [i,format] of ['static-svg','interactive-svg','animated-svg'].entries()){
   const old=sdk.createRevision(scene(90),{format},{generateDiagram:require('./generation.cjs').previousFacetVisibility})
-  assert.equal(old.manifest.revisionId,ids[i])
-  assert.equal(sdk.rebuildRevision(old.manifest).artifact,old.artifact)
+  // These pinned IDs include the development version in the hashed fields.
+  const {revisionId,...fields}=old.manifest
+  fields.sdkVersion='1.3.0-dev.0'
+  assert.equal(require('./json-data.cjs').digest(fields),ids[i])
+  assert.equal(sdk.rebuildRevision({...fields,revisionId:ids[i]}).artifact,old.artifact)
  }
 })
 test('a tilted transparent plane passes behind, through and in front of a curved shell',()=>{

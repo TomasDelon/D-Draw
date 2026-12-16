@@ -78,10 +78,11 @@ check('Validator rejects malformed XML, external resources, bad IDs, absent artw
 check('Direct validator supplies regular-file stdin and removes temporary input on success and failure',()=>{
  const os=require('node:os');
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'math-diagrams-validator-test-'));
- const keys=['TMPDIR','TMP','TEMP','PYTHON'];
+ const keys=['TMPDIR','TMP','TEMP','PYTHON','PYTHONIOENCODING'];
  const before=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
  try{
   for(const k of keys.slice(0,3))process.env[k]=temp;
+  process.env.PYTHONIOENCODING='cp1252';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><title>Échantillon</title><circle cx="50" cy="50" r="10"/></svg>';
   assert.equal(validateDirectSVG(svg,{format:'static-svg'}).title,'Échantillon');
   assert.deepEqual(fs.readdirSync(temp),[]);
@@ -99,7 +100,7 @@ check('Direct validation runs with the compiler absent',()=>{
  const os=require('node:os'),{spawnSync}=require('node:child_process');
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'math-diagrams-direct-'));
  try{
-  for(const name of ['generation.cjs','profiles.cjs','direct-validator.py'])fs.copyFileSync(path.join(__dirname,name),path.join(temp,name));
+  for(const name of ['generation.cjs','drawing-family.cjs','profiles.cjs','direct-validator.py'])fs.copyFileSync(path.join(__dirname,name),path.join(temp,name));
   const sample=authorInversion();fs.writeFileSync(path.join(temp,'sample.json'),JSON.stringify(sample));
   const run=spawnSync(process.execPath,['-e',"const {acceptDirect}=require('./generation.cjs');const s=require('./sample.json');if(acceptDirect(s).svg!==s.svg)process.exit(1)"],{cwd:temp,encoding:'utf8'});
   assert.equal(run.status,0,run.stderr);

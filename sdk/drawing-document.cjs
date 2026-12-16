@@ -17,9 +17,9 @@ function embed({sdkVersion,source,parentRevisionId,revisionId},artifact){
  if(bytes(artifact).length+data.length+64>budget(source,artifact))throw RangeError('Portable drawing exceeds the recovery limit');
  return artifact.replace('>', '><metadata id="dd-source">'+data+'</metadata>');
 }
-// The final 1.3 build also verifies drawings made during its development.
+// Archived revisions must still pass their original byte and manifest checks.
 function compatibleVersion(saved,current){
- return saved===current||(current==='1.3.0'&&saved==='1.3.0-dev.0');
+ return saved===current||(current==='1.3.1'&&['1.3.0','1.3.0-dev.0'].includes(saved));
 }
 function unpack(svg,sdkVersion){
  if(typeof svg!=='string'||svg.length>maxBytes)throw TypeError('Invalid portable drawing');

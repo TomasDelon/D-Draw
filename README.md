@@ -2,7 +2,7 @@
 
 Write a short drawing program and turn it into a static, interactive or animated SVG. Use D Draw for geometry, graphs, automata, physics and 3D surfaces.
 
-[Download Studio](https://github.com/TomasDelon/D-Draw/releases/download/v1.3.0/D-Draw-Studio.html) · [Release files](https://github.com/TomasDelon/D-Draw/releases/tag/v1.3.0) · [MIT license](LICENSE)
+[Download Studio](https://github.com/TomasDelon/D-Draw/releases/download/v1.3.1/D-Draw-Studio.html) · [Release files](https://github.com/TomasDelon/D-Draw/releases/tag/v1.3.1) · [MIT license](LICENSE)
 
 ## Try it in your browser
 
@@ -18,14 +18,14 @@ Open interactive SVGs directly in a browser tab. An image embed such as `<img>` 
 Install [Node.js](https://nodejs.org/) 20 or later, then run these commands in a terminal.
 
 ```sh
-npm install --global https://github.com/TomasDelon/D-Draw/releases/download/v1.3.0/d-draw-1.3.0.tgz
+npm install --global https://github.com/TomasDelon/D-Draw/releases/download/v1.3.1/d-draw-1.3.1.tgz
 ddraw --version
 ddraw draw "torus(2,.7)" donut.svg interactive
 ```
 
 Open `donut.svg` in your browser. Keep the adjacent `donut.json` revision file. Use a fresh filename for each export.
 
-For an offline install, download the **.tgz** file from the release and run `npm install --global ./d-draw-1.3.0.tgz` in the download folder. The compiler has no runtime npm dependencies.
+For an offline install, download the **.tgz** file from the release and run `npm install --global ./d-draw-1.3.1.tgz` in the download folder. The compiler has no runtime npm dependencies.
 
 ## Make your own drawing
 
@@ -72,7 +72,7 @@ npm ci --prefix sdk
 npm run release:build
 ```
 
-Find the HTML, installer and SHA-256 checksums in `output/release/v1.3.0/`. The build tests a temporary offline install and all three SVG modes. With Playwright Chromium installed, run `node checks/release-install.cjs` to check the downloaded editor and verify file hashes. Optional video and raster exports have [additional requirements](sdk/PORTABILITY.md).
+Find the HTML, installer and SHA-256 checksums in `output/release/v1.3.1/`. The build tests a temporary offline install and all three SVG modes. With Playwright Chromium installed, run `node checks/release-install.cjs` to check the downloaded editor and verify file hashes. Optional video and raster exports have [additional requirements](sdk/PORTABILITY.md).
 
 ## License
 

@@ -1,3 +1,8 @@
+# D Draw 1.3.1
+
+- Preserve accented characters in the optional Python validator on Windows.
+- Recheck earlier revision hashes with their recorded version. Both 1.3.0 and 1.3.0-dev.0 documents remain eligible for byte-verified recovery.
+
 # D Draw 1.3.0
 
 - Open D-Draw-Studio.html locally for the offline compiler and 297 editable studies.

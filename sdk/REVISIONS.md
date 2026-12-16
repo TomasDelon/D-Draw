@@ -36,7 +36,7 @@ const same = rebuildRevision(second.manifest);
 
 `artifact` contains the UTF-8 output. Compiled figures support interactive SVG, static SVG, inline ES modules and HTML. Hybrid figures support interactive and static SVG. The manifest contains the schema and SDK versions, parent revision ID, original source, canonical source SHA-256, output metadata and SHA-256, and revision ID. Identical normalized source, generation result and parent produce the same revision ID. An unchanged patch is rejected. Revisions never mutate their input objects.
 
-The manifest checks integrity. Verifying authorship and mathematical accuracy requires separate review. Rebuilding must reproduce the recorded output bytes. SDK 1.3.0 accepts 1.3.0-dev.0 manifests and preserves the original digest on rebuild. New edits record version 1.3.0. Other versions require explicit migration. A different build or environment may fail that check even with the same version. Review the rendered result as before.
+The manifest checks integrity. Verifying authorship and mathematical accuracy requires separate review. Rebuilding must reproduce the recorded output bytes. SDK 1.3.1 accepts 1.3.0 and 1.3.0-dev.0 manifests and preserves the original digest on rebuild. New edits record version 1.3.1. Other versions require explicit migration. A different build or environment may fail that check even with the same version. Review the rendered result as before.
 
 ## Selective compilation
 

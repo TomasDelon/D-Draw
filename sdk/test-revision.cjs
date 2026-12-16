@@ -54,13 +54,13 @@ try{
 }finally{fs.rmSync(dir,{recursive:true,force:true})}
 
 // A released compiler must validate the old hash before creating a new child revision.
-{
+for(const version of ['1.3.0-dev.0','1.3.0']){
  const {digest}=require('./json-data.cjs')
  const {embed}=require('./drawing-document.cjs')
  const {recoverRevision}=require('./revision.cjs')
  const {manifest,artifact}=createRevision('torus(2,.7)',{format:'interactive-svg'})
  const {revisionId,...old}=manifest
- old.sdkVersion='1.3.0-dev.0'
+ old.sdkVersion=version
  const prior={...old,revisionId:digest(old)}
  assert.notEqual(prior.revisionId,revisionId)
  const recovered=recoverRevision(embed(prior,artifact))

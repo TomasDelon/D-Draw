@@ -36,8 +36,11 @@ test('mixed material revisions recover their exact prior artifacts',()=>{
  '567ea69364ae6e8f8bd98cf630c5e5a5cbf4b3d71e09f48a3a67be90ce2d5729']
  for(const [i,format] of ['static-svg','interactive-svg','animated-svg'].entries()){
   const old=sdk.createRevision(scene(),{format},{generateDiagram:require('./generation.cjs').previousMixedOrder})
-  assert.equal(old.manifest.revisionId,ids[i])
-  assert.equal(sdk.rebuildRevision(old.manifest).artifact,old.artifact)
+  // These pinned IDs include the development version in the hashed fields.
+  const {revisionId,...fields}=old.manifest
+  fields.sdkVersion='1.3.0-dev.0'
+  assert.equal(require('./json-data.cjs').digest(fields),ids[i])
+  assert.equal(sdk.rebuildRevision({...fields,revisionId:ids[i]}).artifact,old.artifact)
  }
 })
 test('over-budget automatic ordering preserves grid occlusion, explicit splitting reports the limit',()=>{

@@ -109,7 +109,7 @@ if __name__=='__main__':
         fmt=sys.argv[1]
         require(fmt in ('interactive-svg','static-svg','static-subset'),'Unsupported direct format')
         data=sys.stdin.buffer.read(MAX_BYTES+1)
-        print(json.dumps(validate(data,fmt),ensure_ascii=False))
+        print(json.dumps(validate(data,fmt),ensure_ascii=True))
     except (ValueError,TypeError,ET.ParseError,OverflowError,RecursionError) as err:
         print(json.dumps({'error':str(err)}))
         sys.exit(1)
