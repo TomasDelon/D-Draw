@@ -2,7 +2,16 @@
 
 Write a short drawing program and turn it into a static, interactive or animated SVG. Use D Draw for geometry, graphs, automata, physics and 3D surfaces.
 
-[Download Studio](https://github.com/TomasDelon/D-Draw/releases/download/v1.3.1/D-Draw-Studio.html) · [Release files](https://github.com/TomasDelon/D-Draw/releases/tag/v1.3.1) · [MIT license](LICENSE)
+[Explore the gallery](https://tomasdelon.github.io/D-Draw/) · [Download the offline gallery](https://github.com/TomasDelon/D-Draw/releases/download/v1.3.1/D-Draw-Gallery.html) · [Download Studio](https://github.com/TomasDelon/D-Draw/releases/download/v1.3.1/D-Draw-Studio.html) · [Release files](https://github.com/TomasDelon/D-Draw/releases/tag/v1.3.1) · [MIT license](LICENSE)
+
+<a href="https://tomasdelon.github.io/D-Draw/#scene-lorenz"><img width="49%" src="docs/preview/lorenz.png" alt="Two nearby trajectories on the Lorenz attractor"></a>
+<a href="https://tomasdelon.github.io/D-Draw/#scene-membrane"><img width="49%" src="docs/preview/membrane.png" alt="Oscillation modes of a circular membrane"></a>
+<a href="https://tomasdelon.github.io/D-Draw/#scene-press"><img width="49%" src="docs/preview/press.gif" alt="Hydraulic press with coupled pistons"></a>
+<a href="https://tomasdelon.github.io/D-Draw/#scene-salts"><img width="49%" src="docs/preview/salts.png" alt="Flame test with lithium chloride"></a>
+<a href="https://tomasdelon.github.io/D-Draw/#scene-disk"><img width="49%" src="docs/preview/disk.png" alt="A hyperbolic triangle in the Poincaré disk"></a>
+<a href="https://tomasdelon.github.io/D-Draw/#scene-caustic"><img width="49%" src="docs/preview/caustic.png" alt="Light reflected by a circular mirror"></a>
+
+Choose a preview to open its drawing. In the gallery, select `</>` in the upper right of a drawing to see the D Draw source below the live figure. Copy it into Studio or select **Save .dd** to compile it locally.
 
 ## Try it in your browser
 
@@ -22,6 +31,14 @@ npm install --global https://github.com/TomasDelon/D-Draw/releases/download/v1.3
 ddraw --version
 ddraw draw "torus(2,.7)" donut.svg interactive
 ```
+
+The first argument after `draw` accepts either inline source or a UTF-8 `.dd` file. For example, download [lorenz.dd](https://raw.githubusercontent.com/TomasDelon/D-Draw/main/sdk/examples/scenes/lorenz.dd) as `lorenz.dd`, then run the following command from its folder.
+
+```sh
+ddraw draw lorenz.dd lorenz.svg interactive
+```
+
+Quote paths with spaces, as in `ddraw draw "my drawings/lorenz.dd" orbit.svg interactive`. The output modes are `static`, `interactive` and `animated`.
 
 Open `donut.svg` in your browser. Keep the adjacent `donut.json` revision file. Use a fresh filename for each export.
 

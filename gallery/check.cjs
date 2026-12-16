@@ -81,7 +81,7 @@ async function test(){
   await tile.hover()
   await tile.getByLabel('Show source').click()
   assert.ok((await tile.locator('pre').innerText()).includes('renderDefinition'))
-  await tile.getByLabel('Show figure').click()
+  await tile.getByLabel('Hide source').click()
   assert.equal(await tile.locator('button').count(),1)
   assert.equal(await tile.innerText(),'')
   const limit=page.locator('article').nth(1).frameLocator('iframe')

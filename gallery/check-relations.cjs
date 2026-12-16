@@ -48,7 +48,7 @@ const url=require('node:url').pathToFileURL(__dirname+'/../output/gallery/Relati
     await tile.hover()
     await tile.getByLabel('Show source').click({timeout:3000})
     assert.equal(await tile.locator('pre').textContent(),await tile.evaluate(t=>t.row.source))
-    await tile.getByLabel('Show figure').click()
+    await tile.getByLabel('Hide source').click()
    }
    assert.deepEqual(errors,[])
    console.log(width,'independent drags, dependencies, orbit and sources passed')

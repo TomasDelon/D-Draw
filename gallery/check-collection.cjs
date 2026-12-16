@@ -54,7 +54,7 @@ for(let step=0;step<=20;step++){
    await tile.hover()
    await tile.getByLabel('Show source').click({timeout:3000})
    assert.equal(await tile.locator('pre').textContent(),read(id))
-   await tile.getByLabel('Show figure').click()
+   await tile.getByLabel('Hide source').click()
   }
  }
  assert.deepEqual(errors,[])

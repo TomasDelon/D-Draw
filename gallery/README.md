@@ -1,3 +1,11 @@
+# Public gallery
+
+[Browse the gallery](https://tomasdelon.github.io/D-Draw/) or [download the single offline HTML](https://github.com/TomasDelon/D-Draw/releases/download/v1.3.1/D-Draw-Gallery.html). Open the code toggle to inspect, copy or save the source below the drawing. The drawing stays mounted while you read.
+
+From the repository root, run `node gallery/full.cjs` to build both `output/gallery/D-Draw-Gallery.html` and `output/gallery/site/`. The hosted build fetches compressed SVGs on demand. Publish the contents of the site directory to GitHub Pages. Run `node gallery/check-full.cjs` with the SDK's Playwright Chromium installed to check both payload sets and exercise the offline page. Pass the deployed URL to check the live page. Run `node gallery/readme-media.cjs` with Chromium and FFmpeg to regenerate the README previews from the same scene sources.
+
+The inventory combines the scientific atlas, additional disciplines, standalone scenes, MathJax automata, verification drawings, mechanisms and editable Studio studies. Identical sources appear once. The MathJax set supersedes earlier automata drafts. Legacy lookup shortcuts, component libraries, hand-coded prototypes and private trials are excluded. The gallery is a browser for compiler examples, not a record of individual design approvals.
+
 # Scientific atlas
 
 Run `node gallery/publish.cjs` from the D Draw root. Open `output/gallery/D-Draw.html` in a recent browser with gzip DecompressionStream support. Everything needed at viewing time is in the file.

@@ -74,7 +74,7 @@ async function run(){
       assert.match(await card.locator('pre').textContent(),/interval\(L,R,.075,us\)/)
       await page.selectOption('#interval','fr')
       assert.equal(await card.locator('pre').textContent(),read(id,entry.folder))
-      await card.getByLabel('Show figure').click()
+      await card.getByLabel('Hide source').click()
       await svg.waitFor()
      }
      if(entry.folder==='atlas'){
@@ -96,7 +96,7 @@ async function run(){
      }
      await card.getByLabel('Show source').click()
      assert.equal(await card.locator('pre').textContent(),read(id,entry.folder))
-     await card.getByLabel('Show figure').click()
+     await card.getByLabel('Hide source').click()
      await svg.waitFor()
     }catch(e){errors.push([width,id,e.message.slice(0,150)]);console.error(errors.at(-1))}
    }

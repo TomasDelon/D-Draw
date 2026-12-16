@@ -29,7 +29,7 @@ const url=require('node:url').pathToFileURL(__dirname+'/../output/gallery/'+(nex
  await tile.hover()
  await tile.getByLabel('Show source').click({timeout:2000})
  assert.match(await tile.locator('pre').textContent(),/^u=drag/)
- await tile.getByLabel('Show figure').click()
+ await tile.getByLabel('Hide source').click()
  }
  assert.deepEqual(errors,[])
  await p.close()

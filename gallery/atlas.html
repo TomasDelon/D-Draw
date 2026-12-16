@@ -13,9 +13,16 @@ details{border-block:1px solid var(--line)}summary{padding:12px 0;font-weight:55
 nav{position:sticky;top:0;padding:14px 0;z-index:4;background:#0b0c0df7;flex-wrap:wrap;border-bottom:1px solid var(--line)}nav button{color:var(--mute)}[aria-pressed=true]{color:var(--ink);background:#262a2d}nav select{max-width:100%}#count{margin-left:auto}
 h2{font:400 25px/1.2 Georgia,serif;margin:30px 0 14px}h2 small{margin-left:12px;font:12px Arial,sans-serif}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
-article{scroll-margin-top:115px;aspect-ratio:1;min-width:0;position:relative;background:#101010;border:1px solid #2b2e30;overflow:hidden;border-radius:9px}
+article{scroll-margin-top:128px;align-self:start;min-width:0;position:relative;background:#101010;border:1px solid #2b2e30;overflow:hidden;border-radius:9px}
 article:hover{border-color:#50595f}.tools{position:absolute;top:6px;right:6px;gap:1px;z-index:2;background:#101010ef;border-radius:6px;color:var(--mute)}.tools button{padding:8px}
-figure,pre{margin:0;position:absolute;inset:6px}pre{padding-top:40px!important}iframe{display:block;width:100%;height:100%;border:0}pre{padding:8px 14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;color:#b8d7f0;font:13px/1.65 ui-monospace,monospace;tab-size:2}article.code figure,article:not(.code) pre{display:none}
+figure{position:relative;aspect-ratio:1;margin:0;min-width:0}iframe{position:absolute;inset:0;display:block;width:100%;height:100%;padding:6px;border:0}
+.source{border-top:1px solid var(--line);background:#121619}
+.source header{padding:9px 14px;gap:4px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.source header strong{margin-right:auto;overflow-wrap:anywhere}
+.source a,.source button{padding:5px;color:var(--blue);text-decoration:none}
+.source a:hover,.source button:hover{text-decoration:underline}
+pre{margin:0;padding:4px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;max-height:22rem;color:#c5def3;font:13px/1.6 ui-monospace,monospace;tab-size:2}
+article:target{border-color:var(--blue)}
 @media(max-width:850px){.palette{grid-template-columns:repeat(5,1fr)}nav{gap:4px}nav button{padding:7px}.style{gap:10px 20px}}
 @media(max-width:560px){h1 span{display:none}.palette{grid-template-columns:repeat(3,1fr)}header{padding:14px 0}nav{font-size:12px;padding:8px 0}nav select{max-width:55%}.style{padding:10px 0}h2{margin-top:20px}.tools button{padding:10px}}
 body.review{max-width:980px;padding:0 12px 12px}
@@ -28,7 +35,7 @@ body.review{max-width:980px;padding:0 12px 12px}
 }
 .tools button:focus-visible{outline:2px solid #89c1f0}
 .review .grid:has(>article:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
-.review article{aspect-ratio:1.55}
+.review figure{aspect-ratio:1.55}
 @media(max-width:630px){.review .grid:has(>article:nth-child(4):last-child){grid-template-columns:1fr}}
 </style>
 <header><h1>D Draw <span>Scientific atlas</span></h1><input type="search" placeholder="Search drawings" aria-label="Search drawings or code"></header>
@@ -63,11 +70,11 @@ function icon(b,key,label){
 const modes={'':'All','interactive-svg':'Interactive','animated-svg':'Animated','static-svg':'Still'}
 const groups=[...new Set(rows.map(r=>r.group))]
 const topics={
- 'Physics':['Cinemática','Estática','Dinámica','Colisiones','Fluidos','Física moderna','Rotación','Óptica','Termodinámica','Gravitación','Oscilaciones','Ondas y acústica','Electrostática','Mecánica','Ondas y óptica','Physical systems','Physics','Mechanics','Light and waves','Acoustics'],
+ 'Physics':['Cinemática','Estática','Dinámica','Colisiones','Fluidos','Física moderna','Rotación','Óptica','Termodinámica','Gravitación','Oscilaciones','Ondas y acústica','Electrostática','Mecánica','Ondas y óptica','Water and hydraulics','Light and matter','Spectroscopy','Physical systems','Physics','Mechanics','Light and waves','Acoustics'],
  'Engineering':['Estructuras','Automática','Señales','Electrónica','Transferencia de calor','Instrumentación','Ingeniería','Engineering','Mechanisms','Drafting'],
  'Chemistry':['Química','Chemistry'],
  'Computer science':['Redes','Aprendizaje automático','Geometría computacional','Gráficos por computador','Algorithms'],
- 'Graphs and automata':['Autómatas','Graphs','Automata']
+ 'Graphs and automata':['Automata · MathJax','Autómatas','Graphs','Automata']
 }
 for(const r of rows)if(r.discipline&&r.discipline!=="Mathematics"&&!topics[r.discipline].includes(r.group))topics[r.discipline].push(r.group)
 for(const r of rows){const t=({F:"Physics",I:"Engineering",C:"Computer science"})[r.id?.[0]];if(t&&/^[FIC]\d{2}-/.test(r.id)&&!Object.values(topics).flat().includes(r.group))topics[t].push(r.group)}
@@ -83,7 +90,7 @@ for(const [id,title] of Object.entries(modes)){
 }
 async function load(card){
  const r=card.row,fig=card.querySelector('figure')
- if(fig.childElementCount||card.busy||card.classList.contains('code'))return
+ if(fig.childElementCount||card.busy)return
  card.busy=true
  try{
  if(r.format==='interactive-html'){
@@ -94,9 +101,14 @@ async function load(card){
  }
  const payload=()=>r.us&&$('#interval').value==='us'?r.us:r.svg
  const selected=payload()
- const raw=Uint8Array.from(atob(selected),c=>c.charCodeAt(0))
+ let raw
+ if(selected.startsWith('drawings/')){
+  const response=await fetch(selected)
+  if(!response.ok)throw Error('HTTP '+response.status)
+  raw=await response.arrayBuffer()
+ }else raw=Uint8Array.from(atob(selected),c=>c.charCodeAt(0))
  const content=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
- if(!card.visible||card.classList.contains('code'))return
+ if(!card.visible)return
  if(selected!==payload()){queueMicrotask(()=>load(card));return}
  const svg=content.replace(/^<svg\b[^>]*>/,s=>s.replace(/ (width|height)="[^"]*"/g,'').replace('<svg ','<svg width="100%" height="100%" '))
  let framed=svg.replace(/<svg\b[^>]*>/,s=>s+'<style>svg:root{background:#101010!important;width:100%!important;height:100%!important}</style>')
@@ -131,14 +143,36 @@ function tile(r,grid){
  const tools=el('div',c,null,'tools'),toggle=el('button',tools)
  icon(toggle,'code','Show source')
  toggle.setAttribute('aria-pressed','false')
+ toggle.setAttribute('aria-expanded','false')
  el('figure',c)
- const pre=el('pre',c);pre.tabIndex=0
+ if(r.id)c.id=r.id
+ const panel=el('div',c,null,'source');panel.hidden=true
+ const bar=el('header',panel)
+ el('strong',bar,r.title)
+ const copy=el('button',bar,'Copy'),save=el('a',bar,'Save .dd')
+ const pre=el('pre',panel);pre.tabIndex=0
+ copy.onclick=async()=>{
+  try{await navigator.clipboard.writeText(pre.textContent);copy.textContent='Copied'}
+  catch{
+   const range=document.createRange(),selection=getSelection()
+   range.selectNodeContents(pre);selection.removeAllRanges();selection.addRange(range)
+   copy.textContent=document.execCommand('copy')?'Copied':'Selected'
+  }
+  setTimeout(()=>copy.textContent='Copy',1600)
+ }
+ c.updateSource=()=>{
+  const us=r.us&&$('#interval').value==='us'
+  pre.textContent=us?r.usSource??r.source.replace('convention="fr"','convention="us"'):r.source
+  save.download=(r.id||'drawing')+'.dd'
+  save.href='data:text/plain;charset=utf-8,'+encodeURIComponent(pre.textContent+'\n')
+ }
  toggle.onclick=()=>{
   const code=c.classList.toggle('code')
   toggle.setAttribute('aria-pressed',String(code))
-  pre.textContent=code?(r.us&&$('#interval').value==='us'?r.usSource??r.source.replace('convention="fr"','convention="us"'):r.source):''
-  icon(toggle,code?'picture':'code',code?'Show figure':'Show source')
-  if(!code)load(c)
+  toggle.setAttribute('aria-expanded',String(code))
+  if(code)c.updateSource()
+  panel.hidden=!code
+  icon(toggle,code?'picture':'code',code?'Hide source':'Show source')
  }
  if(rows.length<10){c.visible=true;load(c)}else observer.observe(c)
 }
@@ -170,16 +204,19 @@ $('#interval').onchange=()=>{
  const interval=$('#interval').value
  for(const tile of document.querySelectorAll('article')){
   if(!tile.row.us)continue
+  if(tile.classList.contains('code'))tile.updateSource()
   if(tile.row.usSource){
-   if(tile.classList.contains('code'))tile.querySelector('pre').textContent=interval==='us'?tile.row.usSource:tile.row.source
-   else if(tile.visible){unload(tile);load(tile)}
-   continue
-  }
-  tile.querySelector('iframe')?.contentWindow?.postMessage({interval},'*')
-  if(tile.classList.contains('code'))tile.querySelector('pre').textContent=tile.row.source.replace('convention="fr"','convention="'+interval+'"')
+   if(tile.visible){unload(tile);load(tile)}
+  }else tile.querySelector('iframe')?.contentWindow?.postMessage({interval},'*')
  }
 }
 $('#section').onchange=filter;$('input').oninput=filter
 if(rows.length<10)$('#section').value=groups[0]
 filter()
+function locate(){
+ const target=document.getElementById(location.hash.slice(1))
+ if(target)target.scrollIntoView({block:'center'})
+}
+window.addEventListener('hashchange',locate)
+locate()
 </script></html>
