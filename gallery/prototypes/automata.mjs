@@ -26,9 +26,12 @@ function state(id,x,y,name,final=false,out){
  `<circle id="s${id}" cx="${x}" cy="${y}" r="${r-(final?6:1)}" fill="${mint}" opacity="0"/>`+
  (out===undefined?mark(name,x,y,27):mark(name,x,y-16,23)+path(`M${x-r} ${y}h${r*2}`,ink,1.5)+mark(out,x,y+17,21,gold))
 }
-function loop(id,x,y,s,r=30){
- const k=r-4
- return edge(id,`M${x-15} ${y-k}c-54 -68 84 -68 30 0`,s,x,y-k-70)
+// Equal chord and radius for all self-loops, even on split states.
+function loop(id,x,y,s,r=30,side=-1,labelSide=false){
+ const half=14,radius=21,base=y+side*Math.sqrt((r+1)**2-half**2)
+ const height=radius+Math.sqrt(radius**2-half**2)
+ const d=`M${x+side*half} ${base}a${radius} ${radius} 0 1 1 ${-2*side*half} 0`
+ return edge(id,d,s,labelSide?x+43:x,base+side*(labelSide?height/2:height+21),24)
 }
 function tape(word,y,output){
  const n=word.length
@@ -152,16 +155,15 @@ function count(word,n){
  study('epsilon','02 · Silent branching and simultaneous active states',start(107,162)+state(0,107,162,'q_0')+
  state(1,270,91,'q_1')+state(2,270,233,'q_2')+state(3,433,162,'q_3',true)+
  edge('up','M135 150L241 104',tex`\varepsilon`,180,104)+edge('down','M135 174L241 220',tex`\varepsilon`,180,221)+
- edge('aa','M245 74C170 18 370 18 295 74','a',327,40)+edge('ab','M245 250C170 306 370 306 295 250','a',327,284)+
+ loop('aa',270,91,'a',30,-1,true)+loop('ab',270,233,'a',30,1,true)+
  edge('b','M298 103L404 149','b',360,104)+edge('c','M298 221L404 175','c',360,221)+tape(w,316),states,2)
 }
 {
  const w='110101',states=count(w,3)
- study('moore','03 · Moore machine, number of ones modulo three',start(144,188,37)+
- state(0,144,188,'q_0',false,'0')+state(1,270,82,'q_1',false,'1')+state(2,396,188,'q_2',false,'2')+
- edge('e01','M172 164L241 106','1',192,116)+edge('e12','M298 106L367 164','1',347,116)+edge('e20','M358 188H182','1',270,209)+
- edge('e00','M129 154C62 80 198 65 159 154','0',126,77)+edge('e11','M254 48C209 2 331 2 286 48','0',327,28)+
- edge('e22','M381 154C342 65 478 80 411 154','0',414,77)+tape(w,265,states.map(f=>String(f.value))),states,3)
+ study('moore','03 · Moore machine, number of ones modulo three',start(143,206,37)+
+ state(0,143,206,'q_0',false,'0')+state(1,270,111,'q_1',false,'1')+state(2,397,206,'q_2',false,'2')+
+ edge('e01','M173 184L239 134','1',191,139)+edge('e12','M300 133L366 183','1',349,139)+edge('e20','M359 206H182','1',270,226)+
+ loop('e00',143,206,'0',37)+loop('e11',270,111,'0',37)+loop('e22',397,206,'0',37)+tape(w,265,states.map(f=>String(f.value))),states,3)
 }
 // The stack initially holds the bottom marker. Parentheses are input symbols.
 {
@@ -175,8 +177,8 @@ function count(word,n){
  const stack=path('M395 61V246H469V61',muted,2)+mark('Z_0',432,224,24,gold)+path('M396 203H468',muted,1.3)+
  [1,2,3].map(i=>`<g data-cell="${i}" opacity="0">${mark('X',432,224-43*i,25,gold)+path('M396 '+(203-43*i)+'H468',muted,1.3)}</g>`).join('')
  study('stack','04 · Balanced parentheses with a stack',start(138,162)+state(0,138,162,'q')+state(1,317,162,'f',true)+
- edge('push','M121 137C38 57 238 57 155 137',tex`(\,,\,\varepsilon\to X`,138,53,24)+
- edge('pop','M155 187C238 267 38 267 121 187',tex`)\,,\,X\to\varepsilon`,138,269,24)+
+ loop('push',138,162,tex`(\,,\,\varepsilon\to X`)+
+ loop('pop',138,162,tex`)\,,\,X\to\varepsilon`,30,1)+
  edge('empty','M168 162H285',tex`\varepsilon,Z_0\to Z_0`,228,132,22)+stack+tape(w,310),states,2)
 }
 {
@@ -208,36 +210,48 @@ function count(word,n){
  const clock=ring(424,167,68,'none',muted)+Array.from({length:8},(_,i)=>`<g transform="rotate(${i*45} 424 167)">${path('M424 101v8',ink,1.6)}</g>`).join('')+
  path('M492 167A68 68 0 0 1 424 235',mint,4)+mark('0',424,80,22)+mark('2',511,167,22)+mark('4',424,255,22)+
  mark('x',360,102,24,muted)+path('M424 167V114',gold,2.7,'id="needle"')+dot(424,167,4,gold)
- study('clock','06 · Timed response after three or five units',start(85,169)+state(0,85,169,'p')+state(1,196,169,'q')+
- state(2,308,71,'f',true)+state(3,308,267,'r')+edge('reset','M115 169H164',tex`a,\,x:=0`,141,132,22)+
- edge('ok','M219 149L284 92',tex`b,\ 2\le x\le4`,196,70,21)+
- edge('late','M219 189L284 246',tex`b,\ x<2\lor x>4`,184,255,20)+clock+tape('ab',316),states,3,940)
+ study('clock','06 · Timed response after three or five units',start(83,169)+state(0,83,169,'p')+state(1,224,169,'q')+
+ state(2,308,71,'f',true)+state(3,308,267,'r')+edge('reset','M113 169H192',tex`a,\,x:=0`,153,139,21)+
+ edge('ok','M244 146L287 95',tex`b,\ 2\le x\le4`,196,70,21)+
+ edge('late','M244 192L287 243',tex`b,\ x<2\lor x>4`,188,255,20)+clock+tape('ab',316),states,3,940)
 }
-const route=(id,d,s,x,y)=>edge(id,d,s,x,y,28)
-const boundary=(x,y,r,s,side)=>{
- const w=2*r
- return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${w}" stroke="${muted}" stroke-width="1.6" fill="#192027"/>`+
- mark(s,x,y-w-(r>25?17:19),25)+dot(x,y-w*.64,3.5,muted)+dot(x,y+w*.64,3.5,muted)+dot(x,y,5)+
- (side? `<ellipse cx="${x}" cy="${y}" rx="${r-5}" ry="${w-6}" stroke="${muted}" stroke-width="1.3" fill="none"/>`:'')
+// A path labelled by a word can hide arbitrarily many single transitions.
+// Keep the ends horizontal, including the final run into the arrowhead.
+function route(id,x1,x2,y,s){
+ const n=Math.max(2,Math.round((x2-x1-16)/23)),half=(x2-x1-16)/(2*n)
+ let d=`M${x1} ${y}h4`
+ for(let i=0;i<2*n;i++){
+  const h=i%2?6:-6
+  d+=`c${half/3} ${h} ${2*half/3} ${h} ${half} 0`
+ }
+ return edge(id,d+'h12',s,(x1+x2)/2,y-26,27)
+}
+// Each end is a segment of a concentric ellipse, cut by a vertical chord.
+function machine(y,rx,ry,cut,inset){
+ const cap=(side,pad)=>{
+  const a=rx-inset-pad,b=ry-inset-pad,d=cut+pad
+  const h=b*Math.sqrt(1-(d/a)**2),x=270+side*d
+  return path(`M${x} ${y-h}A${a} ${b} 0 0 ${+(side>0)} ${x} ${y+h}Z`)
+ }
+ const offset=(cut+rx-inset)/2
+ return `<ellipse cx="270" cy="${y}" rx="${rx}" ry="${ry}" stroke="${ink}" stroke-width="1.8" fill="none"/>`+
+ cap(-1,0)+cap(1,0)+cap(1,6)+mark('I',270-offset,y-31,28)+mark('F',270+offset,y-31,28)
 }
 {
- const body='<ellipse cx="270" cy="176" rx="227" ry="135" stroke="'+ink+'" stroke-width="1.8" fill="none"/>'+
- mark('Q',270,19,24)+boundary(120,176,29,'I')+boundary(420,176,29,'F',true)+
- edge('enter','M22 176H89')+
- route('u','M126 176C169 176 172 114 206 148S242 176 264 176','u',190,112)+
- route('v','M275 176C317 176 323 240 357 203S393 176 413 176','v',343,242)+
- dot(270,176,5)+mark('p',120,195,20)+mark('q',270,151,23)+mark('r',420,195,20)
+ const body=machine(176,216,125,121,12)+mark('Q',270,29,25)+
+ route('u',125,264,176,'u')+route('v',275,414,176,'v')+
+ dot(120,176,4)+dot(270,176,4)+dot(420,176,4)+
+ mark('p',120,198,22)+mark('q',270,198,22)+mark('r',420,198,22)
  study('paths','07 · A path from an initial state to a final state through q',body,[frame('',0),frame('',1,'u'),frame('',2,'v')].map((f,i)=>({...f,at:[120+150*i,176]})),0,2150)
 }
 {
- const body=path('M148 126C122 84 167 40 213 67C231 28 308 40 321 70C366 39 418 91 390 131C434 159 406 219 371 211C357 254 298 252 273 225C237 254 181 246 173 214C119 225 107 155 148 126Z',muted,1.8)+
- mark(tex`\mathcal A`,269,83,29)+boundary(181,156,22,'I')+boundary(359,156,22,'F',true)+
+ const body=machine(156,143,100,62,10)+mark(tex`\mathcal A`,270,91,29)+
  start(79,156,24)+ring(79,156,24,bg)+ring(79,156,19)+mark('s',79,156,25)+
  ring(461,156,24,bg)+ring(461,156,19)+mark('f',461,156,25)+
- edge('in','M103 156H157',tex`\varepsilon`,117,131)+
- route('word','M186 156C217 104 257 211 289 158S324 158 353 156','w',268,125)+
- edge('out','M381 156H435',tex`\varepsilon`,423,131)+
- edge('again','M359 201C359 329 181 329 181 202',tex`\varepsilon`,270,316)
+ edge('in','M103 156H175',tex`\varepsilon`,114,126)+
+ route('word',186,353,156,'w')+dot(181,156,4)+dot(359,156,4)+
+ edge('out','M364 156H435',tex`\varepsilon`,426,126)+
+ edge('again','M359 161C359 338 181 338 181 162',tex`\varepsilon`,270,315)
  study('star','08 · Kleene star with empty word and repeated traversals',body,
  [frame('',0),frame('',1,'in'),frame('',2,'word'),frame('',3,'again'),frame('',4,'word'),frame('',5,'out')].map((f,i)=>({...f,at:[[79,191],[181,156],[359,156],[181,156],[359,156],[461,191]][i]})),0,1700)
 }

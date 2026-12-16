@@ -12,6 +12,7 @@ const cases=[
  ['clock','0 1 1 1 1 2 0 1 1 1 1 1 1 3',[0,0,1,2,3,3,0,0,1,2,3,4,5,5]],
  ['paths','120 270 420'],['star','79 181 359 181 359 461']
 ]
+const loops={parity:['e00','e11'],epsilon:['aa','ab'],moore:['e00','e11','e22'],stack:['push','pop'],counter:['add','sub']}
 async function run(){
  const browser=await chromium.launch()
  try{
@@ -23,6 +24,30 @@ async function run(){
    const card=p.locator('section').nth(i)
    const frame=await (await card.locator('iframe').elementHandle()).contentFrame()
    await frame.waitForSelector('svg')
+   for(const id of loops[name]||[]){
+    const points=await frame.locator('#'+id).evaluate(el=>Array.from({length:21},(_,j)=>{
+     const p=el.getPointAtLength(el.getTotalLength()*j/20)
+     return [p.x,p.y]
+    }))
+    const [x,y]=points[0],[end]=points[20]
+    assert.ok(Math.abs(Math.abs(x-end)-28)<.01,id+' chord')
+    assert.ok(Math.abs(Math.abs(y-points[10][1])-21-Math.sqrt(245))<.05,id+' height')
+    points.forEach(([a,b],k)=>{
+     const [c,d]=points[20-k]
+     assert.ok(Math.abs(a+c-x-end)<.05&&Math.abs(b-d)<.05,id+' symmetry')
+    })
+   }
+   for(const id of name==='paths'?['u','v']:name==='star'?['word']:[]){
+    const turns=await frame.locator('#'+id).evaluate(el=>{
+     const y=el.getPointAtLength(0).y,signs=[]
+     for(let j=0;j<200;j++){
+      const delta=el.getPointAtLength(el.getTotalLength()*j/200).y-y
+      if(Math.abs(delta)>1&&Math.sign(delta)!==signs.at(-1))signs.push(Math.sign(delta))
+     }
+     return signs.length
+    })
+    assert.ok(turns>=8&&turns%2===0,id+' repeated waves')
+   }
    const actual=await frame.evaluate(n=>{
     const all=s=>[...document.querySelectorAll(s)]
     const key=key=>document.documentElement.dispatchEvent(new KeyboardEvent('keydown',{key}))

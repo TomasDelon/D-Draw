@@ -172,3 +172,9 @@ Automata use the theme ink for state outlines. A double ring means
 acceptance. A soft interior disk marks the current state without changing
 the stroke. On an explicitly selected state a small inset dot marks
 activity. Use `node(A,"A",secondary)` only when the color carries meaning.
+
+### Automaton drawing conventions
+
+Keep every self-loop symmetric, with the same radius and chord across states. Rotate it to change sides. Place its label independently. For a long guard or stack operation, increase the distance between the two states just enough to clear the label and arrowhead. Keep short transitions compact.
+
+In abstract sketches, use a regularly undulating arrow with a short straight tip for a path that may hide intermediate states. A single bent arc still denotes one transition. When the initial and final sets are disjoint, an enclosing oval can show I and F inside its left and right ends. Trace each end along the oval with a straight inner boundary. Double the entire contour of F. Keep the arrowheads clear of both contours. These are review conventions for illustrations, pending compiler support.

@@ -101,5 +101,5 @@ Click to pause or resume. Left and right step through configurations. Home resto
 4. Balanced parentheses. Labels give input, popped string and pushed string. The top of the stack is above the bottom marker. Final-state acceptance requires exhausting the input.
 5. Equal positive runs of a and b. The counter starts at zero and cannot decrement below zero.
 6. Response time. Event a resets the clock. Event b after three units is accepted, after five it is rejected. The highlighted interval includes both ends. Playback slows at events.
-7. Two paths labeled u and v compose through q. Intermediate states are suppressed. The initial and final sets are drawn disjoint for this example.
+7. Two paths labeled u and v compose through q. Intermediate states are suppressed. The initial and final sets are drawn as disjoint end regions of the oval. The final region has a double contour. Each repeated wave arrow denotes a path with unspecified intermediate states.
 8. Kleene star. The new start accepts the empty word. Silent paths enter the initial set, return from the final set for repetition or exit. The animation shows two traversals of a representative word.
