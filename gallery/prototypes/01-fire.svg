@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 470" role="img" aria-labelledby="name desc">
+<title id="name">Combustión de una vela</title>
+<desc id="desc">Entra oxígeno por los lados. El dióxido de carbono y el vapor de agua ascienden con los gases calientes. Arrastra la llama hacia los lados para inclinarla.</desc>
+<defs>
+ <radialGradient id="halo"><stop stop-color="#ffab31" stop-opacity=".24"/><stop offset=".48" stop-color="#ff8922" stop-opacity=".075"/><stop offset="1" stop-color="#ff8425" stop-opacity="0"/></radialGradient>
+ <linearGradient id="edge" x2="0" y2="1">
+  <stop stop-color="#ff8c35"/><stop offset=".43" stop-color="#ffb448"/><stop offset=".76" stop-color="#ffcf63"/><stop offset=".93" stop-color="#84bfff"/><stop offset="1" stop-color="#5673d9" stop-opacity=".35"/>
+ </linearGradient>
+ <radialGradient id="heart" cx=".49" cy=".87" r=".82">
+  <stop stop-color="#352639"/><stop offset=".16" stop-color="#91502b"/><stop offset=".34" stop-color="#ffbb42"/><stop offset=".68" stop-color="#fff5bb"/><stop offset="1" stop-color="#fff2a1"/>
+ </radialGradient>
+ <linearGradient id="wax"><stop stop-color="#716a61"/><stop offset=".1" stop-color="#bdb09b"/><stop offset=".36" stop-color="#efe0c5"/><stop offset=".78" stop-color="#c1b59e"/><stop offset="1" stop-color="#7e7261"/></linearGradient>
+ <linearGradient id="fade" x2="0" y2="1"><stop stop-color="white"/><stop offset=".52" stop-color="white"/><stop offset="1"/></linearGradient>
+ <mask id="cut"><rect x="235" y="316" width="170" height="138" fill="url(#fade)"/></mask>
+ <radialGradient id="pool"><stop stop-color="#ffb255"/><stop offset=".66" stop-color="#ffda91"/><stop offset="1" stop-color="#fff1d2"/></radialGradient>
+ <marker id="in" orient="auto" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="11" refX="10" refY="5.5"><path d="M1 1L10 5.5 1 10" fill="none" stroke="#83c7f5" stroke-width="1.85" stroke-linejoin="round"/></marker>
+ <marker id="out" orient="auto" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="11" refX="10" refY="5.5"><path d="M1 1L10 5.5 1 10" fill="none" stroke="#f8b864" stroke-width="1.85" stroke-linejoin="round"/></marker>
+</defs>
+<ellipse cx="320" cy="230" rx="183" ry="207" fill="url(#halo)"/>
+<g mask="url(#cut)">
+ <path d="M258 337H382V460H258Z" fill="url(#wax)"/>
+ <path d="M258 337 Q260 350 274 350 C282 352 274 381 284 381 C294 380 283 355 302 353 C326 356 341 350 358 352 Q379 352 382 337" fill="#ffebc1" opacity=".62"/>
+ <ellipse cx="320" cy="337" rx="62" ry="15" fill="url(#pool)"/>
+ <ellipse cx="320" cy="337" rx="41" ry="8" fill="#f3a448" opacity=".35"/>
+ <path d="M288 338 Q305 345 334 342" stroke="#fff3cd" stroke-width="1.5" fill="none"/>
+</g>
+<g id="air" fill="none" stroke-width="1.75" stroke-linecap="round">
+ <g id="intake" stroke="#83c7f5" marker-end="url(#in)">
+  <path d="M102 283C171 283 208 282 251 247"/>
+  <path d="M538 283C469 283 432 282 389 247"/>
+ </g>
+ <g id="plume" stroke="#f8b864" marker-end="url(#out)">
+  <path d="M256 193C248 141 279 119 271 53"/>
+  <path d="M384 193C392 141 361 119 369 53"/>
+ </g>
+</g>
+<g color="#83c7f5" transform="translate(141 259) scale(.022) translate(-607.3 277.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="4F" d="M56 340Q56 423 86 494T164 610T270 680T388 705Q521 705 621 601T722 341Q722 260 693 191T617 75T510 4T388 -22T267 3T160 74T85 189T56 340ZM467 647Q426 665 388 665Q360 665 331 654T269 620T213 549T179 439Q174 411 174 354Q174 144 277 61Q327 20 385 20H389H391Q474 20 537 99Q603 188 603 354Q603 411 598 439Q577 592 467 647Z"></path></g></g><g data-mml-node="mn" transform="translate(811,-150) scale(0.707)"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g></g></g></g></g>
+<g color="#83c7f5" transform="translate(499 259) scale(.022) translate(-607.3 277.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="4F" d="M56 340Q56 423 86 494T164 610T270 680T388 705Q521 705 621 601T722 341Q722 260 693 191T617 75T510 4T388 -22T267 3T160 74T85 189T56 340ZM467 647Q426 665 388 665Q360 665 331 654T269 620T213 549T179 439Q174 411 174 354Q174 144 277 61Q327 20 385 20H389H391Q474 20 537 99Q603 188 603 354Q603 411 598 439Q577 592 467 647Z"></path></g></g><g data-mml-node="mn" transform="translate(811,-150) scale(0.707)"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g></g></g></g></g>
+<g id="products">
+<g color="#f8bd73" transform="translate(230 72) scale(.022) translate(-968.3 277.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="43" d="M56 342Q56 428 89 500T174 615T283 681T391 705Q394 705 400 705T408 704Q499 704 569 636L582 624L612 663Q639 700 643 704Q644 704 647 704T653 705H657Q660 705 666 699V419L660 413H626Q620 419 619 430Q610 512 571 572T476 651Q457 658 426 658Q322 658 252 588Q173 509 173 342Q173 221 211 151Q232 111 263 84T328 45T384 29T428 24Q517 24 571 93T626 244Q626 251 632 257H660L666 251V236Q661 133 590 56T403 -21Q262 -21 159 83T56 342Z"></path><path data-c="4F" d="M56 340Q56 423 86 494T164 610T270 680T388 705Q521 705 621 601T722 341Q722 260 693 191T617 75T510 4T388 -22T267 3T160 74T85 189T56 340ZM467 647Q426 665 388 665Q360 665 331 654T269 620T213 549T179 439Q174 411 174 354Q174 144 277 61Q327 20 385 20H389H391Q474 20 537 99Q603 188 603 354Q603 411 598 439Q577 592 467 647Z" transform="translate(722,0)"></path></g></g><g data-mml-node="mn" transform="translate(1533,-150) scale(0.707)"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g></g></g></g></g>
+<g color="#f8bd73" transform="translate(415 72) scale(.022) translate(-982.3 277.5)"><g stroke="currentColor" fill="currentColor" stroke-width="0" transform="scale(1,-1)"><g data-mml-node="math"><g data-mml-node="msub"><g data-mml-node="TeXAtom" data-mjx-texclass="ORD"><g data-mml-node="mi"><path data-c="48" d="M128 622Q121 629 117 631T101 634T58 637H25V683H36Q57 680 180 680Q315 680 324 683H335V637H302Q262 636 251 634T233 622L232 500V378H517V622Q510 629 506 631T490 634T447 637H414V683H425Q446 680 569 680Q704 680 713 683H724V637H691Q651 636 640 634T622 622V61Q628 51 639 49T691 46H724V0H713Q692 3 569 3Q434 3 425 0H414V46H447Q489 47 498 49T517 61V332H232V197L233 61Q239 51 250 49T302 46H335V0H324Q303 3 180 3Q45 3 36 0H25V46H58Q100 47 109 49T128 61V622Z"></path></g></g><g data-mml-node="mn" transform="translate(783,-150) scale(0.707)"><path data-c="32" d="M109 429Q82 429 66 447T50 491Q50 562 103 614T235 666Q326 666 387 610T449 465Q449 422 429 383T381 315T301 241Q265 210 201 149L142 93L218 92Q375 92 385 97Q392 99 409 186V189H449V186Q448 183 436 95T421 3V0H50V19V31Q50 38 56 46T86 81Q115 113 136 137Q145 147 170 174T204 211T233 244T261 278T284 308T305 340T320 369T333 401T340 431T343 464Q343 527 309 573T212 619Q179 619 154 602T119 569T109 550Q109 549 114 549Q132 549 151 535T170 489Q170 464 154 447T109 429Z"></path></g></g><g data-mml-node="TeXAtom" data-mjx-texclass="ORD" transform="translate(1186.6,0)"><g data-mml-node="mi"><path data-c="4F" d="M56 340Q56 423 86 494T164 610T270 680T388 705Q521 705 621 601T722 341Q722 260 693 191T617 75T510 4T388 -22T267 3T160 74T85 189T56 340ZM467 647Q426 665 388 665Q360 665 331 654T269 620T213 549T179 439Q174 411 174 354Q174 144 277 61Q327 20 385 20H389H391Q474 20 537 99Q603 188 603 354Q603 411 598 439Q577 592 467 647Z"></path></g></g></g></g></g>
+</g>
+<g id="fire" style="cursor:ew-resize;touch-action:none">
+ <path id="shell" fill="url(#edge)" d="M320 319C240 313 297 220 324 110C317 189 406 302 320 319Z"/>
+ <path id="core" fill="url(#heart)" d="M320 311C260 303 311 211 321 145C324 215 389 299 320 311Z"/>
+ <path id="base" d="M320 316C292 313 296 289 316 266C324 278 350 307 320 316" fill="#493644" opacity=".54"/>
+ <path d="M320 337Q320 310 312 295" fill="none" stroke="#372938" stroke-width="5.5" stroke-linecap="round"/>
+ <path d="M315 302L312 295" stroke="#ff8344" stroke-width="4" stroke-linecap="round"/>
+ <path id="hit" d="M320 308L320 125" stroke="transparent" stroke-width="94" fill="none" stroke-linecap="round"/>
+</g>
+<script><![CDATA[
+(function(){
+ const get=id=>document.getElementById(id)
+ let tilt=0,grab
+ const fire=get('fire'),svg=fire.ownerSVGElement
+ const x=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x
+ fire.onpointerdown=e=>{grab={x:x(e),angle:tilt};fire.setPointerCapture(e.pointerId)}
+ fire.onpointermove=e=>{if(grab){tilt=Math.max(-72,Math.min(72,grab.angle+x(e)-grab.x));paint(last)}}
+ fire.onlostpointercapture=()=>{grab=null}
+ fire.ondblclick=()=>{tilt=0;paint(last)}
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ let last=0
+ function paint(t){
+  last=t
+  const sway=4*Math.sin(t*2.7)+2*Math.sin(t*5.2)
+  const tip=320+tilt+sway,top=111+4*Math.sin(t*3.1)+Math.abs(tilt)*.22
+  const mid=320+tilt*.35+1.6*Math.sin(t*2)
+  get('shell').setAttribute('d','M320 319C'+(mid-81)+' 312 '+(tip-20)+' 200 '+tip+' '+top+'C'+(tip+4)+' 188 '+(mid+88)+' 298 320 319Z')
+  get('core').setAttribute('d','M320 311C'+(mid-60)+' 302 '+(tip-13)+' 217 '+(tip-.14*tilt)+' '+(top+31)+'C'+(tip+3)+' 213 '+(mid+64)+' 295 320 311Z')
+  get('hit').setAttribute('d','M320 308L'+tip+' '+top)
+  get('products').setAttribute('transform','translate('+tilt*1.12+' 0)')
+  for(const [i,p] of [...get('intake').children].entries()){
+   const d=i?1:-1
+   p.setAttribute('d','M'+(320+218*d)+' 283C'+(320+149*d)+' 283 '+(320+112*d+.21*tilt)+' 282 '+(320+69*d+.37*tilt)+' 247')
+  }
+  for(const [i,p] of [...get('plume').children].entries()){
+   const d=i?1:-1
+   p.setAttribute('d','M'+(320+64*d+.49*tilt)+' 193C'+(320+72*d+.75*tilt)+' 141 '+(320+41*d+tilt)+' 119 '+(320+49*d+1.12*tilt)+' 53')
+  }
+ }
+ function frame(ms){paint(ms/1000);requestAnimationFrame(frame)}
+ if(!still)requestAnimationFrame(frame)
+ else paint(0)
+})()
+]]></script>
+</svg>
