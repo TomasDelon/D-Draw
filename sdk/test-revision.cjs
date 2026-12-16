@@ -52,3 +52,21 @@ try{
  assert.notEqual(cli('revision-create','vector',path.join(dir,'bad.mjs'),path.join(dir,'bad.json')).status,0);
  console.log('PASS CLI create, edit, verify, exact rebuild and no overwrite');
 }finally{fs.rmSync(dir,{recursive:true,force:true})}
+
+// A released compiler must validate the old hash before creating a new child revision.
+{
+ const {digest}=require('./json-data.cjs')
+ const {embed}=require('./drawing-document.cjs')
+ const {recoverRevision}=require('./revision.cjs')
+ const {manifest,artifact}=createRevision('torus(2,.7)',{format:'interactive-svg'})
+ const {revisionId,...old}=manifest
+ old.sdkVersion='1.3.0-dev.0'
+ const prior={...old,revisionId:digest(old)}
+ assert.notEqual(prior.revisionId,revisionId)
+ const recovered=recoverRevision(embed(prior,artifact))
+ assert.deepEqual(recovered.manifest,prior)
+ assert.deepEqual(rebuildRevision(prior).manifest,prior)
+ const edited=reviseRevision(prior,[{op:'replace',path:'/input',value:'torus(3,.7)'}])
+ assert.equal(edited.manifest.sdkVersion,require('./package.json').version)
+ assert.equal(edited.manifest.parentRevisionId,prior.revisionId)
+}

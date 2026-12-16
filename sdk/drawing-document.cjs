@@ -17,6 +17,10 @@ function embed({sdkVersion,source,parentRevisionId,revisionId},artifact){
  if(bytes(artifact).length+data.length+64>budget(source,artifact))throw RangeError('Portable drawing exceeds the recovery limit');
  return artifact.replace('>', '><metadata id="dd-source">'+data+'</metadata>');
 }
+// The final 1.3 build also verifies drawings made during its development.
+function compatibleVersion(saved,current){
+ return saved===current||(current==='1.3.0'&&saved==='1.3.0-dev.0');
+}
 function unpack(svg,sdkVersion){
  if(typeof svg!=='string'||svg.length>maxBytes)throw TypeError('Invalid portable drawing');
  const match=/<metadata id="dd-source">([A-Za-z0-9+/=]+)<\/metadata>/.exec(svg);
@@ -24,13 +28,13 @@ function unpack(svg,sdkVersion){
  let data;
  try{data=JSON.parse(new TextDecoder().decode(binary(match[1])))}
  catch{throw Error('Invalid drawing metadata')}
- if(data?.sdkVersion!==sdkVersion)throw Error('SDK version mismatch');
+ if(!compatibleVersion(data?.sdkVersion,sdkVersion))throw Error('SDK version mismatch');
  if(data.parentRevisionId!==null&&!hex(data.parentRevisionId))throw Error('Invalid parent revision');
  const artifact=svg.replace(match[0],'');
  if(bytes(svg).length>budget(data.source,artifact))throw TypeError('Invalid portable drawing');
  return {data,artifact};
 }
-module.exports={embed,unpack,fields,bytes,binary,maxBytes};
+module.exports={compatibleVersion,embed,unpack,fields,bytes,binary,maxBytes};
 module.exports.compressedBoot=payload=>`(async()=>{const r=document.documentElement;try{const bytes=Uint8Array.from(atob('${payload}'),c=>c.charCodeAt(0)),src=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();const s=document.createElementNS(r.namespaceURI,'script');s.textContent=src;r.appendChild(s);s.remove()}catch(e){r.setAttribute('data-md-error',String(e.message||e));console.error(e)}})();`;
 // Preserve intrinsic dimensions for embedding and print. In a narrow host,
 // scale the standalone planar document using its original viewBox ratio.

@@ -1,4 +1,13 @@
-# Math Diagrams 1.3 development branch
+# D Draw SDK 1.3.0
+
+Compile a short drawing program into a standalone SVG with Node.js 20 or later.
+
+```sh
+npm install --global https://github.com/TomasDelon/D-Draw/releases/download/v1.3.0/d-draw-1.3.0.tgz
+ddraw draw "torus(2,.7)" donut.svg interactive
+```
+
+Open `donut.svg` directly in a browser and drag to rotate. Run `ddraw help` for more examples. The examples below use the equivalent source checkout command from the SDK directory.
 
 
 Start with [spatial equations](skills/math-diagrams/references/equations.md). Try `torus(2,.7).u(0).v(0)` or `surface(sin(x)*cos(y),-pi,pi)`.
@@ -7,7 +16,7 @@ Open `output/studio/gallery.html` after building Studio to browse the [mathemati
 
 Try `cut(sphere(5),plane(2,1,2,9)).linked.inverse` in Studio for an [inclined section with a directly editable rim](skills/math-diagrams/references/linked-sections.md).
 
-**D Draw Studio scientific authoring candidate** supports [compact scientific drawings](skills/math-diagrams/references/drawings.md), [spatial constructions](skills/math-diagrams/references/space.md) and [ten horizontal sections](skills/math-diagrams/references/sections.md). From the repository's SDK directory run `npm run build:studio`, then open `output/studio/index.html` locally. The single HTML file includes the compiler and 267 studies. No server is needed. Use [graphs](skills/math-diagrams/references/graph.md) for automata and connectivity, [data](skills/math-diagrams/references/data.md) for measurements and [spatial figures](skills/math-diagrams/references/space.md) for moving projections. The CLI defaults to static output for graphs, data and panel comparisons. Try `node generate-cli.cjs studies --best "moving section"` for one complete source and its recommended mode.
+**D Draw Studio** supports [compact scientific drawings](skills/math-diagrams/references/drawings.md), [spatial constructions](skills/math-diagrams/references/space.md) and [ten horizontal sections](skills/math-diagrams/references/sections.md). From the repository's SDK directory run `npm run build:studio`, then open `output/studio/index.html` locally. The single HTML file includes the compiler and 297 studies. No server is needed. Use [graphs](skills/math-diagrams/references/graph.md) for automata and connectivity, [data](skills/math-diagrams/references/data.md) for measurements and [spatial figures](skills/math-diagrams/references/space.md) for moving projections. The CLI defaults to static output for graphs, data and panel comparisons. Try `node generate-cli.cjs studies --best "moving section"` for one complete source and its recommended mode.
 
 ```sh
 node generate-cli.cjs studies altitude > demo.dd
@@ -41,7 +50,7 @@ For the offline collection, run `npm run gallery` from a source checkout with Py
 
 ## Install in another project
 
-Run `npm pack --ignore-scripts` from this directory. In your application, run `npm install /path/to/math-diagrams-single-1.3.0-dev.0.tgz`. The package is private and distributed from source. It includes the CLI, profile schema, standalone examples, authoring skill and host adapters. Use a checkout for the test suites and gallery builder.
+Run `npm pack --ignore-scripts` from this directory. In your application, run `npm install /path/to/math-diagrams-single-1.3.0.tgz`. You can also install the release tarball directly from GitHub without the global flag. It includes the CLI, profile schema, standalone examples, authoring skill and host adapters. Use a checkout for the test suites and gallery builder.
 
 ```js
 const {generateDiagram} = require('math-diagrams-single')

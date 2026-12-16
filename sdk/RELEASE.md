@@ -1,3 +1,13 @@
+# D Draw 1.3.0
+
+- Open D-Draw-Studio.html locally for the offline compiler and 297 editable studies.
+- Install the release tarball for the ddraw command. The math-diagrams command remains available.
+- Compile MathJax notation, automata, 3D surfaces, constructions and animated scenes from source.
+- Earlier 1.3.0-dev.0 revisions can be reopened when their original bytes can be reproduced. Keep the .dd source for long-term editing.
+- D Draw is distributed under MIT. MathJax retains its Apache 2.0 license.
+
+Run `npm run release:build` at the repository root to build and check the release files.
+
 # Math Diagrams 1.3.0-dev.0
 
 This development build adds [revision manifests](REVISIONS.md), [component extraction and binding](COMPONENTS.md), [hybrid SVGs](HYBRID.md) and [selective geometry updates](INCREMENTAL.md). It keeps the existing catalog. Use Node 20 or later and Python 3 for hybrid and direct validation. Run `npm run test:core` for the package and compiler checks. Run `npm run test:all` for the complete browser matrix with the development dependencies installed.

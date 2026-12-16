@@ -1,7 +1,6 @@
 {
   "name": "math-diagrams-single",
-  "version": "1.3.0-dev.0",
-  "private": true,
+  "version": "1.3.0",
   "main": "index.cjs",
   "engines": {
     "node": ">=20"
@@ -59,14 +58,16 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "math-diagrams": "./generate-cli.cjs"
+    "math-diagrams": "./generate-cli.cjs",
+    "ddraw": "./ddraw.cjs"
   },
-  "description": "Standalone mathematical SVGs, shared design profiles and host adapters",
+  "description": "Compile D Draw source into static, interactive and animated SVG diagrams.",
   "devDependencies": {
     "typescript": "5.8.3",
     "playwright": "1.61.1"
   },
   "files": [
+    "LICENSE",
     "*.cjs",
     "!test-*.cjs",
     "!recover.cjs",
@@ -84,5 +85,12 @@
     "!benchmarks",
     "!evidence",
     "!ALPHA17.md"
-  ]
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TomasDelon/D-Draw.git",
+    "directory": "sdk"
+  },
+  "homepage": "https://github.com/TomasDelon/D-Draw"
 }

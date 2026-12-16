@@ -66,7 +66,7 @@ def prepare(dest):
         samples.append(('examples/' + name, file))
     if len(samples) != 121:
         raise ValueError('Incomplete gallery')
-    notices = ['THIRD-PARTY-NOTICES.md', 'MathJax-LICENSE.txt']
+    notices = ['LICENSE', 'THIRD-PARTY-NOTICES.md', 'MathJax-LICENSE.txt']
     archive(dest / (prefix + '-examples.zip'), samples + [(name, SDK / name) for name in notices])
     for file in ['RELEASE.md', 'VALIDATION-1.2.md', 'profile.schema.json', report_name] + notices:
         shutil.copyfile(SDK / file, dest / Path(file).name)

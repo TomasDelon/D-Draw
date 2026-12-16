@@ -87,10 +87,10 @@ const dd=(()=>{
   const digest=await crypto.subtle.digest('SHA-256',bytes(text));
   return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
  }
- async function share(svg,id,source,parentRevisionId){
+ async function share(svg,id,source,parentRevisionId,version=data.version){
   const {format='interactive-svg',theme='light'}=source.options;
   const artifact={id,format,theme,profileHash:data.themes[theme].profileHash,bytes:bytes(svg).length,sha256:await hash(svg)};
-  const manifest=fields(data.version,parentRevisionId,source,await hash(canonical(source)),artifact);
+  const manifest=fields(version,parentRevisionId,source,await hash(canonical(source)),artifact);
   const revisionId=await hash(canonical(manifest));
   return embed({...manifest,revisionId},svg);
  }
@@ -163,7 +163,7 @@ const dd=(()=>{
    const svg=prior(format);
    return await matches(svg)||format==='animated-svg'&&matches(__load('sdk/motion-preference.cjs')(svg,prior('static-svg')));
   }
-  if(await share(artifact,result.id,source,parentRevisionId)!==text||
+  if(await share(artifact,result.id,source,parentRevisionId,record.sdkVersion)!==text||
      !await matches(result.svg)&&
      !(format==='animated-svg'&&await matches(preferred(input,format,theme,result.svg)))&&
      !await formerContours()&&

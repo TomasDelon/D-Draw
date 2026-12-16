@@ -1,6 +1,6 @@
 // A compiled revision retains data-only authoring input and the actual output digest.
 const {canonical,clone,digest,plain,keysAre,sha,hex,own,reserved}=require('./json-data.cjs');
-const {embed,unpack,fields:revisionFields}=require('./drawing-document.cjs');
+const {compatibleVersion,embed,unpack,fields:revisionFields}=require('./drawing-document.cjs');
 const {generateDiagram}=require('./generation.cjs');
 const sdkVersion=require('./package.json').version;
 const formats=new Set(Object.keys(require('./formats.cjs').extensions));
@@ -11,16 +11,16 @@ function normalizeSource(input,options){
  if(!plain(source.options)||source.options.mode!==undefined&&source.options.mode!=='auto'&&source.options.mode!==mode)throw TypeError('Revision options must use '+mode+' mode');
  source.options.mode=mode;return source;
 }
-function compile(source,parentRevisionId,session){
+function compileVersion(source,parentRevisionId,session,version=sdkVersion){
  const generate=session===undefined?generateDiagram:session.generateDiagram;
  const r=generate(source.input,source.options);
  if(r.status!=='ready'||r.mode!==source.options.mode)throw Error('Unexpected revision artifact');
  const artifact=r.module??r.html??r.svg;
  if(typeof artifact!=='string'||!formats.has(r.format))throw Error('Missing compiled artifact');
- const fields=revisionFields(sdkVersion,parentRevisionId,source,digest(source),{id:r.id,format:r.format,theme:r.theme,profileHash:r.profileHash,bytes:Buffer.byteLength(artifact),sha256:sha(artifact)});
+ const fields=revisionFields(version,parentRevisionId,source,digest(source),{id:r.id,format:r.format,theme:r.theme,profileHash:r.profileHash,bytes:Buffer.byteLength(artifact),sha256:sha(artifact)});
  return {manifest:{...fields,revisionId:digest(fields)},artifact,...(r.timeline?{timeline:r.timeline}:{})};
 }
-function createRevision(input,options={},session){return compile(normalizeSource(input,options),null,session)}
+function createRevision(input,options={},session){return compileVersion(normalizeSource(input,options),null,session)}
 function validateManifest(manifest){
  const m=clone(manifest);
  if(!keysAre(m,['schemaVersion','sdkVersion','parentRevisionId','source','sourceSha256','artifact','revisionId'])||m.schemaVersion!==1||typeof m.sdkVersion!=='string'||m.sdkVersion.length===0||!(m.parentRevisionId===null||hex(m.parentRevisionId))||!hex(m.sourceSha256)||!hex(m.revisionId))throw TypeError('Invalid revision manifest');
@@ -71,12 +71,14 @@ function applyPatch(source,operations){
 }
 function reviseRevision(previous,operations,session){
  const m=validateManifest(previous);
- if(m.sdkVersion!==sdkVersion)throw Error('SDK version mismatch; explicit migration required');
+ if(!compatibleVersion(m.sdkVersion,sdkVersion))throw Error('SDK version mismatch; explicit migration required');
  const source=applyPatch(m.source,operations);
  if(digest(source)===m.sourceSha256)throw Error('Patch does not change the source');
- return compile(source,m.revisionId,session);
+ return compileVersion(source,m.revisionId,session);
 }
-function reproduce(source,parent,id){
+function reproduce(source,parent,id,version){
+ // Hash the original version when verifying. New edits use the installed version.
+ const compile=(input,parentId,session)=>compileVersion(input,parentId,session,version);
  let result;
  try{result=compile(source,parent)}
  catch(error){
@@ -195,8 +197,8 @@ function reproduce(source,parent,id){
 }
 function rebuildRevision(manifest){
  const m=validateManifest(manifest);
- if(m.sdkVersion!==sdkVersion)throw Error('SDK version mismatch; explicit migration required');
- const result=reproduce(m.source,m.parentRevisionId,m.revisionId);
+ if(!compatibleVersion(m.sdkVersion,sdkVersion))throw Error('SDK version mismatch; explicit migration required');
+ const result=reproduce(m.source,m.parentRevisionId,m.revisionId,m.sdkVersion);
  if(result.manifest.revisionId!==m.revisionId)throw Error('Rebuild does not reproduce the recorded revision');
  verifyRevision(m,result.artifact);return result;
 }
@@ -214,9 +216,9 @@ function shareRevision(manifest,artifact){
 }
 function recoverRevision(svg){
  // Never load, evaluate or import the supplied document. Only recompile the bounded grammar.
- const {data:{source,parentRevisionId,revisionId}}=unpack(svg,sdkVersion);
+ const {data:{source,parentRevisionId,revisionId,sdkVersion:version}}=unpack(svg,sdkVersion);
  assertPortable(source);
- const result=reproduce(normalizeSource(source.input,source.options),parentRevisionId,revisionId);
+ const result=reproduce(normalizeSource(source.input,source.options),parentRevisionId,revisionId,version);
  if(embed(result.manifest,result.artifact)!==svg)throw Error('Portable SVG conflict: preserve the edited file and reconcile the source');
  return result;
 }

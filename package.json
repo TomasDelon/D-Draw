@@ -20,9 +20,11 @@
     "verify": "npm run build && npm test && node checks/verify.mjs",
     "check:browser": "node checks/interactive-browser.mjs",
     "check:matrix": "node checks/interactive-matrix.mjs",
-    "mcp": "node server.mjs"
+    "mcp": "node server.mjs",
+    "release:build": "node scripts/build-release.cjs"
   },
   "devDependencies": {
     "typescript": "6.0.3"
-  }
+  },
+  "license": "MIT"
 }

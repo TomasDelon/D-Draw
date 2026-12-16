@@ -16,7 +16,7 @@ try{
  const [tar]=JSON.parse(run('npm',['pack','--offline','--ignore-scripts','--json','--pack-destination',dir],__dirname));
  assert(!tar.files.some(x=>/^(?:test-|output\/|node_modules\/|scripts\/|benchmarks\/|evidence\/)/.test(x.path)));
  assert(!Object.keys(pkg.dependencies||{}).length);
- for(const name of ['THIRD-PARTY-NOTICES.md','MathJax-LICENSE.txt']){
+ for(const name of ['LICENSE','THIRD-PARTY-NOTICES.md','MathJax-LICENSE.txt']){
    assert(tar.files.some(x=>x.path===name),'Missing third-party notice '+name);
  }
  assert.equal(require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(__dirname,'MathJax-LICENSE.txt'))).digest('hex'),'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30');
@@ -47,7 +47,7 @@ try{
  const schema=JSON.parse(cli('schema'));
  assert.deepEqual(schema,require('./profile.schema.json'));
  const installed='node_modules/'+pkg.name+'/';
- for(const name of ['THIRD-PARTY-NOTICES.md','MathJax-LICENSE.txt']){
+ for(const name of ['LICENSE','THIRD-PARTY-NOTICES.md','MathJax-LICENSE.txt']){
    assert.deepEqual(fs.readFileSync(path.join(dir,installed,name)),fs.readFileSync(path.join(__dirname,name)));
  }
  const study=installed+'examples/studies/altitude.dd';
