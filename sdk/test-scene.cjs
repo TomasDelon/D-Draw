@@ -49,10 +49,11 @@ test('salts respond after release and reset between samples',()=>{
  }
 })
 test('portable scenes rebuild from source and animated SVG requires no JavaScript',()=>{
- for(const id of ['fire','salts','relay','focus'])for(const format of ['static-svg','animated-svg','interactive-svg']){
+ for(const id of ['fire','salts','relay','focus','flask','island'])for(const format of ['static-svg','animated-svg','interactive-svg']){
   const input=read(id),r=sdk.createRevision(input,{format})
   assert.equal(r.artifact.includes('<script>'),format==='interactive-svg')
-  assert.equal(r.artifact.includes('<animate '),format==='animated-svg')
+  // A drag-only scene has no clock-driven attributes to animate.
+  assert.equal(r.artifact.includes('<animate '),format==='animated-svg'&&id!=='flask',id+' '+format)
   const recovered=sdk.recoverRevision(sdk.shareRevision(r.manifest,r.artifact))
   assert.equal(recovered.manifest.source.input,input)
   assert.ok(recovered.artifact===r.artifact)
@@ -62,4 +63,15 @@ test('invalid input is bounded and cannot introduce markup',()=>{
  for(const body of ['z=pose(1,2,3,4)','z=join(2,3)','z=tint(none,#010203,.2)','asset(loop)\nloop()\nend()\nloop()','each(i,300)\nend()','circle(0,0,1,"<script>")','x=1/0','load(noSuchAsset)','group(0,0,0,1,1)','x=drag(2,0,1)','x=unknown(1)','x=lit(#ffeeff,3,4)']){
   assert.throws(()=>sdk.sampleDrawing('scene(50,50,2)\n'+body,0))
  }
+})
+
+test('a level clips independent paints into a region and tracks the authored height',()=>{
+ const flask=read('flask')
+ const ink=flask.replace('W.body,W.surface','#663399,none').replace('drag(162','drag(89')
+ const alt=sdk.sampleDrawing(ink,0)
+ assert.equal(alt.observations.signals.height,168)
+ assert.match(alt.svg,/<rect [^>]+height="168" fill="#663399"/)
+ assert.match(alt.svg,/clip-path="url\(#p[0-9]+\)"/)
+ const sample=sdk.compileSampler(read('island'))
+ assert.deepEqual([0,.25,.5,.75,1].map(t=>sample(t).observations.signals.height),[83,109,135,109,83])
 })

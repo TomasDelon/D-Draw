@@ -40,5 +40,15 @@
       "position"
     ],
     "use": "Use a release point, velocities, downward acceleration and signed age in seconds. Gate the drawing by active. Negative age extrapolates the path."
+  },
+  "water": {
+    "description": "Water paints for a bulk liquid, its free surface and a detached bead.",
+    "anchors": [],
+    "use": "W=water() exports W.body, W.surface and W.bead. Paint one connected region together. Use level for a horizontal fill. Omit the free surface in a full pipe."
+  },
+  "level": {
+    "description": "Clip a horizontal material layer and its upper edge to a named clip region.",
+    "anchors": [],
+    "use": "Supply a clip, fill paint, edge paint or none, then left, right, surface y and bottom y. Keep left < right and top <= bottom. This specifies height, not volume."
   }
 }

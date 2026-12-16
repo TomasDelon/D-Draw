@@ -1,0 +1,5 @@
+asset(water)
+body=linear(0,0,0,1,stop(0,#75dfef,.73),stop(.09,#3bbbe9,.62),stop(.6,#187fc3,.5),stop(1,#164983,.44))
+surface=#a3effc
+bead=radial(.35,.29,.72,stop(0,#adf5ff),stop(.29,#4fb7e7),stop(.75,#15659c),stop(1,#81d4ea))
+end()

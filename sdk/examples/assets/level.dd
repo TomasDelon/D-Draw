@@ -1,0 +1,6 @@
+asset(level,region,paint,edge,left,right,top,bottom)
+crop(region)
+rect(left,top,right-left,bottom-top,paint)
+path(none,edge,2.6,1,M(left,top),L(right,top))
+end()
+end()

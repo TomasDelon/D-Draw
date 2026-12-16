@@ -24,3 +24,22 @@ wick(C.wick.x,C.wick.y,.8)
 - In `items=each(i,12)`, i starts at zero. Compute an arrival per instance with `hit=inside(P,disk(Q,16))` or `bounds(Q,width,height)`. Use `sum(items.hit)` or `item(items.hit,0)` downstream. These are current values, with no remembered collision history. Test before, during and after contact, seek backwards, then edit the receiver. Repeat blocks allow up to 256 copies within the scene expansion budget.
 
 See [fire](../../../examples/scenes/fire.dd), [salts](../../../examples/scenes/salts.dd), [network delivery](../../../examples/scenes/relay.dd) and [optical focus](../../../examples/scenes/focus.dd). For a new asset, author its D Draw source and catalog entry in [assets](../../../examples/assets/), run `node sdk/scripts/scene-library.mjs` from the repository root and rebuild Studio. Keep scene-specific logic out of the compiler.
+
+## Liquid materials and containment
+
+Use `load(water,level)` and `W=water()`. Apply `W.body` to an occupied path, `W.surface` to a free surface and `W.bead` to a drop. The material contains no vessel, motion or physics. Draw no decorative vertical glass streaks.
+
+For a horizontal fill, define a clip from the vessel interior. With screen y increasing downwards, keep the top at or above the bottom. The upper edge may be `none`. For example:
+
+```text
+scene(240,180,4)
+load(water,level)
+W=water()
+R=clip()
+ellipse(120,90,80,65,#ffffff)
+end()
+level(R,W.body,W.surface,40,200,76,155)
+ellipse(120,90,80,65,none,#b7cbd4,2)
+```
+
+See the [flask](../../../examples/scenes/flask.dd) for direct manipulation and the [channel](../../../examples/scenes/island.dd) for an excluded obstacle. In a full pipe or a sealed press, paint the occupied path directly and omit the interface stroke. A prescribed level does not conserve volume in an arbitrary vessel.

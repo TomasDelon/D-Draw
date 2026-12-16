@@ -71,3 +71,5 @@ Tomás approved the water appearance. The revised drop and the simplified vessel
 For the compiler pass, define the liquid interior once as a closed region, which may have curved edges, holes or time-dependent boundaries. Keep the water palette and depth falloff in a reusable material asset. Combine the region with a level or moving surface and clip the fill and interface to the region. Use a shared depth coordinate across connected parts. Full conduits have no free surface. A drop uses its own evolving outline. The material itself should never infer the motion.
 
 Try the existing scene gradient and clipping operations first. Check transfer with a partially filled curved flask and a channel around an obstacle. A specified fill level is distinct from a prescribed volume. For volume conservation, verify the occupied area in constant-depth sections or supply the actual cross-section law.
+
+[Water feasibility and implementation order](../../docs/WATER-COMPONENTS.md) records the reusable materials, transfer checks and outstanding behavior. The four reference drawings remain independent SVG prototypes.

@@ -9,7 +9,7 @@ async function run(){
   const errors=[]
   const studio=await browser.newPage({offline:true})
   await studio.goto(url('sdk/output/studio/index.html'))
-  for(const id of ['fire','salts','relay','focus']){
+  for(const id of ['fire','salts','relay','focus','flask','island']){
    const input=fs.readFileSync(__dirname+'/../sdk/examples/scenes/'+id+'.dd','utf8').trim()
    const page=await browser.newPage({offline:true,viewport:{width:640,height:470}})
    page.on('pageerror',e=>errors.push(e.message))

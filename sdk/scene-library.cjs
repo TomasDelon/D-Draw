@@ -68,6 +68,24 @@ module.exports={
    "calls": [
     "flight(origin,vx,vy,acceleration,age)"
    ]
+  },
+  "water": {
+   "description": "Water paints for a bulk liquid, its free surface and a detached bead.",
+   "anchors": [],
+   "use": "W=water() exports W.body, W.surface and W.bead. Paint one connected region together. Use level for a horizontal fill. Omit the free surface in a full pipe.",
+   "source": "asset(water)\nbody=linear(0,0,0,1,stop(0,#75dfef,.73),stop(.09,#3bbbe9,.62),stop(.6,#187fc3,.5),stop(1,#164983,.44))\nsurface=#a3effc\nbead=radial(.35,.29,.72,stop(0,#adf5ff),stop(.29,#4fb7e7),stop(.75,#15659c),stop(1,#81d4ea))\nend()\n",
+   "calls": [
+    "water)"
+   ]
+  },
+  "level": {
+   "description": "Clip a horizontal material layer and its upper edge to a named clip region.",
+   "anchors": [],
+   "use": "Supply a clip, fill paint, edge paint or none, then left, right, surface y and bottom y. Keep left < right and top <= bottom. This specifies height, not volume.",
+   "source": "asset(level,region,paint,edge,left,right,top,bottom)\ncrop(region)\nrect(left,top,right-left,bottom-top,paint)\npath(none,edge,2.6,1,M(left,top),L(right,top))\nend()\nend()\n",
+   "calls": [
+    "level(region,paint,edge,left,right,top,bottom)"
+   ]
   }
  },
  "labels": {
