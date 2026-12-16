@@ -1,6 +1,6 @@
 # Illustration queue
 
-Work on one reference at a time. The first candle is approved. The requested salt variation is in visual review. The examples below are proposed starting points.
+Work on one reference at a time. The first candle is approved. The salt variation is included in reconstruction testing. The examples below are proposed starting points.
 
 1. Fire — candle flame, incoming oxygen and rising combustion products.
 2. Water — surface wave and motion of a fluid parcel.
@@ -32,8 +32,25 @@ Work on one reference at a time. The first candle is approved. The requested sal
 
 ## 01 · Fire
 
-Approved by Tomás. Frozen source and outputs are in `01-approved.sha256`. Compiler reconstruction remains pending. The airflow and contours are qualitative. Horizontal dragging changes the inclination. The curves show oxygen supply and major products of complete hydrocarbon combustion. They do not measure concentrations, temperature or flow speed. No D Draw compiler code runs here. Run `node fire.mjs` to refresh the standalone SVG and HTML using the vendored MathJax for the chemical symbols.
+Approved by Tomás. Frozen source and outputs are in `01-approved.sha256`. The editable reconstruction is [fire.dd](../../sdk/examples/scenes/fire.dd). The airflow and contours are qualitative. Horizontal dragging changes the inclination. The curves show oxygen supply and major products of complete hydrocarbon combustion. They do not measure concentrations, temperature or flow speed. No D Draw compiler code runs here. Run `node fire.mjs` to refresh the standalone SVG and HTML using the vendored MathJax for the chemical symbols.
 
 ## 01b · Flame colors
 
-Requested variation, awaiting visual approval. Run `node salts.mjs` to generate the interactive SVG and its HTML wrapper from the approved artwork. Each 5.8-second interval represents a separate idealized sample. The colors follow the [Ohio State flame test demonstration](https://u.osu.edu/cbcdemolab/files/2019/12/Flame-Tests.pdf). The candle, timing, brightness and saturation are illustrative. Real candle luminosity can mask emission colors. The study is a visualization, not an experimental protocol.
+Requested variation with an editable [salts.dd](../../sdk/examples/scenes/salts.dd) reconstruction. Run `node salts.mjs` to generate the interactive SVG and its HTML wrapper from the approved artwork. Each 5.8-second interval represents a separate idealized sample. The colors follow the [Ohio State flame test demonstration](https://u.osu.edu/cbcdemolab/files/2019/12/Flame-Tests.pdf). The candle, timing, brightness and saturation are illustrative. Real candle luminosity can mask emission colors. The study is a visualization, not an experimental protocol.
+
+## Reproduction
+
+From the repository root, run the following with the local SDK dependencies and Chromium installed.
+
+```sh
+node sdk/scripts/scene-library.mjs
+node sdk/scripts/studio-build.cjs
+node sdk/test-scene.cjs
+node checks/scene-match.cjs
+node checks/scene-runtime.cjs
+node checks/scene-build.cjs
+```
+
+The match check compares 36 browser rasters at 640 × 470 on the same dark ground. It drives the original at neutral and both drag bounds, then samples the corresponding compiled geometry at four combustion and eight salt times. The expected differing pixel count is zero. This excludes the final 180 ms of each loop where the compiled flame cross-fades its periodic motion. The runtime check covers Studio and SDK parity, recovery, navigation, direct drag and nine sampled playback poses including particle visibility. It does not certify every intermediate frame or browser.
+
+The build writes six portable SVGs and a two-card viewer to `output/scenes`. The two independent transfer probes [relay](../../sdk/examples/scenes/relay.dd) and [focus](../../sdk/examples/scenes/focus.dd) are compiler tests outside the collection. See [scene authoring](../../sdk/skills/math-diagrams/references/scenes.md).

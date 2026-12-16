@@ -1,0 +1,4 @@
+asset(glow,x,y,w,h,near,far,edge,intensity)
+light=radial(.5,.5,.5,stop(0,near,.24*intensity),stop(.48,far,.075*intensity),stop(1,edge,0))
+ellipse(x,y,w,h,light)
+end()

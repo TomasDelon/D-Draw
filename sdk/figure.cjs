@@ -2,6 +2,7 @@
 function parseFigure(source,sampled=false,memo){
  if(typeof source!=='string')return;
  if(source.length>8192)throw TypeError('Drawing source must be at most 8192 characters');
+ if(source.startsWith('scene('))return require('./scene.cjs').parse(source);
  if(source.startsWith('model()')&&require('./model-calls.cjs').driver(source))return require('./model-driver.cjs').parse(source,sampled,memo);
  if(/^model\(\)/.test(source))return require('./model.cjs').parse(source,memo,sampled);
  if(source.startsWith('field3('))return require('./field3.cjs').parse(source);
@@ -76,7 +77,7 @@ function figureRenderer(drawing,design,poster,previous=false,previousCanvas=fals
  if(!previous&&!previousCanvas&&['section','equation'].includes(drawing.spec.kind))
   renderer=require('./publication.cjs').projected(renderer,design);
  const {spec}=drawing;
- if(!renderer||!['lab','section','space','equation','gallery','field3','model','graph','schematic'].includes(spec.kind))return renderer;
+ if(!renderer||!['lab','section','space','equation','gallery','field3','model','graph','schematic','scene'].includes(spec.kind))return renderer;
  const linked=spec.kind==='gallery'&&Object.keys(spec.state.params).length>0;
  const flat=(spec.kind==='model'&&!spec.scene&&spec.layers.every(l=>l.flat))||spec.kind==='gallery'&&!linked&&!spec.state.camera;
  if(flat&&old===true)return renderer;
@@ -91,6 +92,7 @@ function familyRenderer(drawing,design,poster,previous,priorHandles,previousView
  const colors=design.palette[design.theme],zoom=design.interaction.zoom;
  const {spec}=drawing;
  switch(spec.kind){
+  case 'scene':return require('./scene.cjs').renderer(spec,design);
   case 'model':return spec.scene?require('./model-driver.cjs').renderer(spec,design,priorCues==='stage'||(['orbit','frontier','spatial','sampled','targets'].includes(priorCues)&&priorCues)):require('./model-view.cjs')(spec,design,priorCues==='orbit'||(priorCues==='targets'?'targets':priorCues?'spatial':false));
   case 'field3':return require('./field3.cjs').renderer(spec,design.theme,zoom);
   case 'lab':return require('./lab.cjs').renderer(spec,design,previous,priorHandles,!old&&priorCues!==true,priorCues==='science',!!priorCues);

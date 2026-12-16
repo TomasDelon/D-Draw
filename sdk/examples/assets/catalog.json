@@ -1,0 +1,44 @@
+{
+  "candle": {
+    "description": "Wax cylinder and illuminated pool. Place the wick over the flame as a foreground stroke.",
+    "anchors": [
+      "wick",
+      "surface"
+    ],
+    "use": "Place at the wax surface center. Choose center, middle and outer pool colors and a blend amount from 0 to 1. Draw wick at C.wick after the flame."
+  },
+  "flame": {
+    "description": "Procedural flame with a fixed base, lateral wind and time-dependent contours.",
+    "anchors": [
+      "peak",
+      "center"
+    ],
+    "use": "Place the base on the emitter. k scales about the base. wind shifts the tip horizontally before scaling. Use t in seconds and turbulence from 0 to 1. heat blends from amber to colors a (tip), b (middle), c (lower edge), d (core) over 0 to 1. Qualitative only."
+  },
+  "glow": {
+    "description": "Elliptic light falloff.",
+    "anchors": [],
+    "use": "Paint behind the emitter. Match the near and far colors to the emitter."
+  },
+  "spoon": {
+    "description": "Metal laboratory spoon with separate front rim.",
+    "anchors": [
+      "tip",
+      "bowl",
+      "handleEnd"
+    ],
+    "use": "Rotate around the tip in degrees. Place the contents between spoon and rim, in the same local coordinates."
+  },
+  "grain": {
+    "description": "Faceted crystal centered at its position.",
+    "anchors": [],
+    "use": "Repeat with varied scale and rotation. Use alpha to fade at contact."
+  },
+  "flight": {
+    "description": "Ballistic particle in screen coordinates. No artwork.",
+    "anchors": [
+      "position"
+    ],
+    "use": "Use a release point, velocities, downward acceleration and signed age in seconds. Gate the drawing by active. Negative age extrapolates the path."
+  }
+}

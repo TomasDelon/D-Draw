@@ -1,0 +1,4 @@
+asset(flight,origin,vx,vy,acceleration,age)
+position=point(origin.x+age*vx,origin.y+age*vy+.5*acceleration*age^2)
+active=step(0,age)
+end()
