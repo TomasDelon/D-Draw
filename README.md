@@ -25,6 +25,18 @@ Use the section menu to separate teaching diagrams from technical exercises. Try
 
 The local atlas adds 50 editable studies and a reversible experiment for each. Open the code panel to try the change or edit the source. Run `node gallery/full.cjs` to build the complete gallery. The release links above point to 1.3.1 and do not include these additions.
 
+### Latest drawings
+
+Open `output/gallery/Novedades.html` or select **Latest** in the full atlas.
+The workshop remains separate. Only newly introduced drawing IDs count.
+To compile this subset alone run `node gallery/full.cjs --latest`.
+
+For a new batch, run `node gallery/iteration.cjs BASE_COMMIT NAME` with
+the pre-batch commit hash and a unique name, then rebuild the full atlas.
+Each build writes both the current shortcut and `D-Draw-NAME.html`.
+The manifest is tracked in `gallery/latest.json` so rebuilding the same
+sources preserves the selection even without Git history.
+
 ## Try it in your browser
 
 1. Download **D-Draw-Studio.html** above and open the saved file in your browser. It works offline. If your browser shows the HTML source, save the file first.

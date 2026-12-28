@@ -59,7 +59,9 @@ function inventory(){
 }
 function build(mode,compileEntry=compile){
  const rows=[],errors=[]
- for(const entry of inventory()){
+ const all=inventory()
+ const fresh=!mode||mode==='latest'?new Set(require('./iteration.cjs').latest(all)):new Set()
+ for(const entry of mode==='latest'?fresh:all){
   if(mode==='worlds'&&!entry.id.startsWith('world-'))continue
   if(mode==='physical'){
    if(entry.id==='lab-glass-spectrum'){
@@ -71,7 +73,7 @@ function build(mode,compileEntry=compile){
   }
   if(mode==='selection'&&!entry.selection||mode==='new'&&!entry.atelier)continue
   const {language,question,selection,atelier,es,variant,discipline}=entry
-  try{rows.push({...compileEntry(entry),language,question,selection,atelier,es,variant,discipline})}
+  try{rows.push({...compileEntry(entry),latest:fresh.has(entry)||undefined,language,question,selection,atelier,es,variant,discipline})}
   catch(e){errors.push([entry.id,e.message.slice(0,130)])}
  }
  if(errors.length){console.table(errors);throw Error('Failed to compile '+errors.length+' drawings')}
@@ -84,11 +86,17 @@ function build(mode,compileEntry=compile){
   .replace('/*CONTROL_FOCUS*/',()=>require('../sdk/control-focus.cjs').css)
   .replace('/*COMPILER*/',()=>workerSource()).replace('/*EDITOR*/null',()=>workbench)
  const license=fs.readFileSync(__dirname+'/../vendor/MathJax-LICENSE.txt','utf8')
- const out=__dirname+'/../output/'+(mode?'atelier':'gallery')
+ const out=__dirname+'/../output/'+(mode&&mode!=='latest'?'atelier':'gallery')
  fs.mkdirSync(out,{recursive:true})
  function write(file,rows,lang='en'){
  const data=JSON.stringify({rows,palette,library}).replaceAll('<','\\u003c')
  fs.writeFileSync(out+'/'+file,template.replace('<html lang="en">','<html lang="'+lang+'">').replace('/*DATA*/null',()=>data).replace('/*MOUNT*/',()=>mount.toString())+'\n<!-- MathJax\n'+license+'-->')
+ }
+ if(fresh.size){
+  const updates=rows.filter(r=>r.latest)
+  write('D-Draw-'+require('./latest.json').name+'.html',updates,'es')
+  write('Novedades.html',updates,'es')
+  if(mode==='latest')return
  }
  if(mode){
   if(mode==='worlds')write('Worlds.html',rows,'es')
@@ -110,5 +118,5 @@ function build(mode,compileEntry=compile){
  fs.writeFileSync(out+'/site/.nojekyll','')
  console.log(rows.length+' gallery sources compiled and recovered')
 }
-if(require.main===module)build(process.argv.includes('--worlds')?'worlds':process.argv.includes('--physical')?'physical':process.argv.includes('--selection')?'selection':process.argv.includes('--new')?'new':undefined)
+if(require.main===module)build(process.argv.includes('--latest')?'latest':process.argv.includes('--worlds')?'worlds':process.argv.includes('--physical')?'physical':process.argv.includes('--selection')?'selection':process.argv.includes('--new')?'new':undefined)
 module.exports={inventory,build}

@@ -56,7 +56,7 @@ html.atlas{--ink:#f0f3f5;--mute:#a3acb2;--line:#282d31;--blue:#8bc3f2;background
 .atlas nav{background:#0a0b0cf7;gap:14px;padding-block:12px;backdrop-filter:blur(8px)}
 .atlas nav button,.atlas select{font-size:13px;letter-spacing:-.1px}
 .atlas nav select{border-radius:7px;background:#111315;max-width:min(250px,100%);text-overflow:ellipsis}
-.atlas #editions{display:flex;gap:3px;white-space:nowrap;align-items:center;margin-right:auto}
+.atlas #editions{display:flex;flex-wrap:wrap;gap:3px;white-space:nowrap;align-items:center;margin-right:auto}
 .atlas #count{margin-left:0;white-space:nowrap;font-variant-numeric:tabular-nums}
 .atlas #editions [aria-pressed=true]{color:#eafaf5;background:#1a2a27}
 .atlas #modes{flex-wrap:wrap}
@@ -134,9 +134,10 @@ function icon(b,key,label){
  b.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[key]+'"/></svg>'
 }
 const featured=rows.filter(r=>r.selection).sort((a,b)=>a.selection.rank-b.selection.rank)
-const atlas=featured.length>0,complete=featured.length<rows.length
-const editionNames={selection:'Selection',lab:'New studies',all:'All drawings'}
-let edition=atlas&&!location.hash?'selection':'all'
+const latest=rows.filter(r=>r.latest),latestOnly=latest.length>0&&latest.length===rows.length
+const atlas=latestOnly||featured.length>0,complete=featured.length<rows.length
+const editionNames={selection:'Selection',latest:'Latest',lab:'Workshop',all:'All drawings'}
+let edition=latestOnly?'latest':atlas&&!location.hash?'selection':'all'
 const language=new URLSearchParams(location.search).get('lang')||document.documentElement.lang
 const es=language==='es'
 const tr=(a,b)=>es?b:a
@@ -175,9 +176,10 @@ if(atlas){
   for(const [i,name] of ['Tinta','Construcción','Relación','Énfasis','Comparación','Advertencia','Contexto','Guías','Fondo'].entries())document.querySelectorAll('.chip')[i].childNodes[1].textContent=name
   $('summary').firstChild.textContent='Ajustes visuales'
   $('#section option').textContent='Todas las secciones'
-  Object.assign(editionNames,{selection:'Selección',lab:'Novedades',all:'Todo el atlas'})
+  Object.assign(editionNames,{selection:'Selección',latest:'Novedades',lab:'Taller',all:'Todo el atlas'})
  }
  for(const [key,name] of Object.entries(editionNames)){
+  if(latestOnly&&key!=='latest'||key==='latest'&&!latest.length)continue
   if(key==='all'&&!complete||key==='lab'&&featured.every(r=>r.atelier))continue
   const b=el('button',editions,name);b.dataset.edition=key
   b.onclick=()=>{edition=key;search.value='';$('#section').value='';mode='';filter();window.scrollTo(0,0)}
@@ -326,7 +328,7 @@ function tile(r,grid){
   if(code&&atlas)bar.scrollIntoView({block:'nearest'})
   icon(toggle,code?'picture':'code',code?tr('Hide source','Ocultar código'):tr('Show source','Ver código'))
  }
- if(rows.length<10){c.visible=true;load(c)}else observer.observe(c)
+ if(!latestOnly&&rows.length<10){c.visible=true;load(c)}else observer.observe(c)
 }
 const searchable=new WeakMap()
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
@@ -338,9 +340,10 @@ function matches(r,g,topic,q){
 function filter(){
  const q=norm(search.value.trim()),scope=$('#section').value
  const group=scope.startsWith(':')?'':scope
- const choice=q||scope?'all':edition
- const displayed=scope===':exercises'?rows.filter(exercise):scope===':teaching'?rows.filter(r=>!exercise(r)):choice==='all'?rows:choice==='lab'?featured.filter(r=>r.atelier):featured
- const groupOf=r=>choice==='all'?r.group:r.selection.group
+ const choice=edition==='latest'?'latest':q||scope?'all':edition
+ const pool=choice==='latest'?latest:choice==='all'?rows:choice==='lab'?featured.filter(r=>r.atelier):featured
+ const displayed=scope===':exercises'?pool.filter(exercise):scope===':teaching'?pool.filter(r=>!exercise(r)):pool
+ const groupOf=r=>choice==='all'||choice==='latest'?r.group:r.selection.group
  if(atlas){
   document.documentElement.classList.toggle('curated',choice!=='all')
   $('#modes').hidden=choice!=='all'||formats.size<2
@@ -381,10 +384,11 @@ $('#interval').onchange=()=>{
 }
 $('#section').onchange=filter;search.oninput=filter
 
-if(rows.length<10)$('#section').value=groups[0]
+if(!latestOnly&&rows.length<10)$('#section').value=groups[0]
 filter()
 function locate(){
  const id=location.hash.slice(1)
+ if(id==='latest'&&latest.length){edition='latest';$('#section').value='';search.value='';filter();return}
  if(atlas&&id&&!document.getElementById(id)&&rows.some(r=>r.id===id)){
   edition='all';$('#section').value='';search.value='';mode='';filter()
  }

@@ -1,0 +1,14 @@
+{
+  "name": "acta-02",
+  "inventory": "bc1cb487a3b6a18e3c171642515f081852f83a9cc3c6a6f606485dfef7d768fd",
+  "added": [
+    "world-balanced",
+    "world-language",
+    "world-processor",
+    "world-race",
+    "world-oblique",
+    "world-coupling",
+    "world-articulation",
+    "world-pressure"
+  ]
+}
