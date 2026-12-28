@@ -45,5 +45,7 @@ for(const id of ['double-pendulum','pressure-head','adding-fields','pendulum-por
  const query=sdk.compileProgram(s)
  compare('observation slice '+id,complete,query,Array.from({length:160},(_,i)=>[query.seconds*i/160,{}]))
 }
-if(before)compare('two trajectories, new initial conditions',before.compileProgram(source),sdk.compileProgram(source),
+// Both runtimes receive identical equations. The earlier parser lacks static guards.
+const shared=source.split('\n').filter(line=>!line.startsWith('expect(')).join('\n')
+if(before)compare('two trajectories, new initial conditions',before.compileProgram(shared),sdk.compileProgram(shared),
  Array.from({length:14},(_,i)=>[1+i/5,{a:1.75+i/22}]))
