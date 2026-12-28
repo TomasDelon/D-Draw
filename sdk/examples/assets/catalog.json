@@ -126,5 +126,10 @@
     "description": "Standing gravity wave modes with analytic slope, finite-depth dispersion and optional weak viscous decay.",
     "anchors": [],
     "use": "Use metres, seconds and positive depth. Pass phase as frequency(k,depth)*t and multiply amplitude by decay(k,nu,t) when needed. Use small slopes."
+  },
+  "channel": {
+    "description": "Open glass vessel with a free surface supplied by two sample columns.",
+    "anchors": [],
+    "use": "channel(xs,ys,left,right,rim,bed) takes screen coordinates. Span the inside width exactly. Keep the surface between rim and bed."
   }
 }

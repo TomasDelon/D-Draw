@@ -149,7 +149,11 @@ const dd=(()=>{
   }
   if(options.compress&&format==='animated-svg'&&result.id==='model')result.svg=__load('sdk/compact-motion.cjs')(result.svg);
   const compressed=format==='interactive-svg'&&!__load('sdk/lab.cjs').parse(input)&&!family.section(input)&&!family.equation(input)&&!input.startsWith('gallery(')&&!input.startsWith('space()')&&!family.compactCut(input)&&options.compress!==false;
-  const matches=svg=>artifact===svg||compressed&&matchesCompressed(artifact,svg);
+  const matches=async svg=>{
+   if(artifact===svg||compressed&&await matchesCompressed(artifact,svg))return true;
+   const prior=svg.replace(__load('sdk/control-focus.cjs').style,'');
+   return prior!==svg&&(artifact===prior||compressed&&matchesCompressed(artifact,prior));
+  };
   async function formerContours(){
    if(typeof input!=='string'||!input.trimStart().startsWith('scene('))return false;
    const prior=input.replace(/\btwoEnds(?=\s*\()/g,'insetEnds');

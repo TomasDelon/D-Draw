@@ -108,11 +108,11 @@ function parse(source,sampled=false,memo){
    if(handle||rest.length)throw TypeError('Choose one handle')
    handle=name
   }else if(op==='material'){
-   const [color,width='1.8',opacity='.16',fill='solid']=rest
-   if(!/^(blue|gold|teal|purple|red|ink)$/.test(color)||!['solid','hatch','linear','radial','dash','wire','hidden','shaded','glass','highlight'].includes(fill)||rest.length>4)throw TypeError('Check material color and fill')
+   const [color,width='1.8',opacity='.16',fill='solid',finish]=rest
+   if(!/^(blue|gold|teal|purple|red|ink)$/.test(color)||!['solid','hatch','linear','radial','dash','wire','hidden','shaded','glass','highlight'].includes(fill)||rest.length>5||finish!==undefined&&(fill!=='shaded'||!['metal','satin'].includes(finish)))throw TypeError('Check material color and fill. Use metal or satin only after shaded.')
    const w=numeric(width),o=numeric(opacity)
    if(w<.1||w>12||o<0||o>1)throw RangeError('Invalid material width or opacity')
-   styles[name]={color,width:w,opacity:o,fill}
+   styles[name]={color,width:w,opacity:o,fill,...finish?{finish}:{}}
   }else if(op==='use'){
    if(rest.length!==1||!Object.hasOwn(styles,rest[0]))throw TypeError('Expected a declared material')
    paint[name]=styles[rest[0]]

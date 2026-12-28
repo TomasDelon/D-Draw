@@ -6,7 +6,7 @@ const {studies,readStudy}=require('../sdk/studies.cjs')
 const {glyphs,mount}=require('./math-labels.cjs')
 const {additions,curate}=require('./atelier.cjs')
 const examples='../sdk/examples/'
-const physical=['inertial-tank','ripple-light','damped-basin','breakwater','glass-interface','dispersion','penumbra','bored-hub']
+const physical=['inertial-tank','ripple-light','damped-basin','breakwater','glass-interface','penumbra','bored-hub']
 const scenes={
   'Fluids, optics and solids':physical,
   'Mathematical dynamics':['lorenz','membrane','caustic','disk'],
@@ -49,7 +49,14 @@ function inventory(){
 function build(mode){
  const rows=[],errors=[]
  for(const entry of inventory()){
-  if(mode==='physical'&&!physical.includes(entry.id.slice(6)))continue
+  if(mode==='physical'){
+   if(entry.id==='lab-glass-spectrum'){
+    entry.group='Fluids, optics and solids'
+    delete entry.atelier
+    delete entry.question
+    delete entry.selection
+   }else if(!entry.id.startsWith('scene-')||!physical.includes(entry.id.slice(6)))continue
+  }
   if(mode==='selection'&&!entry.selection||mode==='new'&&!entry.atelier)continue
   const {language,question,selection,atelier,es,variant}=entry
   try{rows.push({...compile(entry),language,question,selection,atelier,es,variant})}
@@ -61,6 +68,7 @@ function build(mode){
  const {editor,workerSource}=require('./editor.cjs')
  const workbench='('+editor+')({el,tr,refresh(key){for(const c of document.querySelectorAll("article"))if(workbench.key(c.row)===key){unload(c);if(c.visible)load(c)}}})'
  const template=fs.readFileSync(__dirname+'/atlas.html','utf8')
+  .replace('/*CONTROL_FOCUS*/',()=>require('../sdk/control-focus.cjs').css)
   .replace('/*COMPILER*/',()=>workerSource()).replace('/*EDITOR*/null',()=>workbench)
  const license=fs.readFileSync(__dirname+'/../vendor/MathJax-LICENSE.txt','utf8')
  const out=__dirname+'/../output/'+(mode?'atelier':'gallery')

@@ -1,0 +1,27 @@
+const fs=require('node:fs'),assert=require('node:assert/strict')
+const sdk=require('../sdk'),{chromium}=require('../sdk/node_modules/playwright')
+;(async()=>{
+ const b=await chromium.launch()
+ try{
+  const p=await b.newPage({viewport:{width:720,height:440}})
+  const source=fs.readFileSync(__dirname+'/../sdk/examples/atelier/mechanics/sliding-balance.dd','utf8')
+  const svg=sdk.generateDiagram(source,{format:'interactive-svg',theme:'dark'}).svg
+  await p.setContent('<style>body{margin:0;background:#101010}</style>'+svg)
+  const target=p.locator('[data-control="1"]')
+  const outline=()=>target.evaluate(n=>getComputedStyle(n).outlineStyle)
+  const initial=await p.screenshot()
+  await p.mouse.move(596,165)
+  assert.deepEqual(await p.screenshot(),initial)
+  await p.mouse.down()
+  assert.equal(await outline(),'none')
+  await p.mouse.move(550,165)
+  await p.mouse.up()
+  assert(+await target.getAttribute('aria-valuenow')<596)
+  await p.keyboard.press('Tab')
+  await target.focus()
+  assert.equal(await outline(),'none')
+  await p.keyboard.press('ArrowRight')
+  await p.waitForFunction(()=>+document.querySelector('[data-control="1"]').getAttribute('aria-valuenow')>550,null,{timeout:1500})
+  assert.notEqual(await target.evaluate(n=>getComputedStyle(n).filter),'none')
+ }finally{await b.close()}
+})()

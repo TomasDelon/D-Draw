@@ -234,7 +234,7 @@ async function load(card){
  if(!card.visible)return
  if(selected!==payload()){queueMicrotask(()=>load(card));return}
  const svg=content.replace(/^<svg\b[^>]*>/,s=>s.replace(/ (width|height)="[^"]*"/g,'').replace('<svg ','<svg width="100%" height="100%" '))
- let framed=svg.replace(/<svg\b[^>]*>/,s=>s+'<style>svg:root{background:#101010!important;width:100%!important;height:100%!important}@media(pointer:coarse){svg:root{touch-action:pan-y!important} [data-control],[data-control] *,[data-handle],[data-handle] *,[data-span],[data-span] *,[role=slider],[role=slider] *{touch-action:none!important}}</style>')
+ let framed=svg.replace(/<svg\b[^>]*>/,s=>s+'<style>/*CONTROL_FOCUS*/svg:root{background:#101010!important;width:100%!important;height:100%!important}@media(pointer:coarse){svg:root{touch-action:pan-y!important} [data-control],[data-control] *,[data-handle],[data-handle] *,[data-span],[data-span] *,[role=slider],[role=slider] *{touch-action:none!important}}</style>')
  if(!r.language && (svg.includes('<text')||svg.includes('<script'))){
   const dict=Object.fromEntries(Object.entries(library).filter(([key])=>key.length===1||svg.includes(key)))
   const script='('+mount+')(document.documentElement,'+JSON.stringify(dict)+')'

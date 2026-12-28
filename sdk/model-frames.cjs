@@ -3,13 +3,18 @@
 // halves of the reversible timeline.
 module.exports=function frames(keys,seconds,markup,compact=false,cycle=false){
  // Reuse material declarations while preserving every facet in paint order.
- const palette=new Map(),facets=new Map()
+ const palette=new Map(),finishes=new Map(),facets=new Map()
  function encode(shape){
   const a=shape.attrs
   if(a['data-facet']!==undefined&&/^#[0-9a-f]{6}$/i.test(a.fill)){
    const key=a.fill+';fill-opacity:'+a['fill-opacity']
    if(!facets.has(key))facets.set(key,'mf'+facets.size)
    return '<path class="'+facets.get(key)+'" d="'+a.d+'"/>'
+  }
+  if(compact&&a['data-shade']!==undefined&&/^url\(#finish-\w+-\d+\)$/.test(a.fill)){
+   const key=a.fill+';stroke:'+a.fill+';stroke-width:'+a['stroke-width']+(a['fill-rule']==='evenodd'?';fill-rule:evenodd':'')
+   if(!finishes.has(key))finishes.set(key,'finish'+finishes.size)
+   return '<path class="'+finishes.get(key)+'" d="'+a.d+'"/>'
   }
   if(!compact||a['data-shade']===undefined||!/^#[0-9a-f]{6}$/i.test(a.fill))return markup([shape])
   if(!palette.has(a.fill))palette.set(a.fill,'dd'+a.fill.slice(1))
@@ -49,8 +54,9 @@ module.exports=function frames(keys,seconds,markup,compact=false,cycle=false){
   const rules=Array.from(facets,([style,id])=>'[data-stage] path.'+id+'{fill:'+style+';stroke:none}')
   output.unshift('<style>'+rules.join('')+'</style>')
  }
- if(palette.size){
+ if(palette.size||finishes.size){
   const rules=Array.from(palette,([color,id])=>'[data-stage] path.'+id+'{fill:'+color+';stroke:'+color+';stroke-width:.55}')
+  for(const [paint,id] of finishes)rules.push('[data-stage] path.'+id+'{fill:'+paint+'}')
   output.unshift('<style id="dd-shade-palette">'+rules.join('')+'</style>')
  }
  return output.join('')

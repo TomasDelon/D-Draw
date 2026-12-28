@@ -364,7 +364,10 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  if(only&&!dynamic.has(only)&&data.styles[only].fill==='shaded'&&spec.objects[only]?.extrusion)
   data.profile=spec.objects[only].extrusion
  const optics=data.profile?require('./model-profile-optics.cjs'):Object.values(data.styles).some(s=>s.fill==='glass'||s.fill==='shaded')?require('./model-optics.cjs'):null
- const raw=optics?optics(base):base
+ const finish=Object.values(data.styles).some(s=>s.finish)&&require('./model-finish.cjs')
+ if(finish)finish.prepare(data)
+ const ordinary=optics?optics(base):base
+ const raw=finish?finish.project(ordinary):ordinary
  const mixed=!spec.splitMesh&&currentDepth&&!priorDepth&&!design.priorPlacement&&!design.priorFacetVisibility&&!design.priorMixed&&
   !data.stages.length&&data.views.some(v=>{
    if(v.flat)return false
@@ -511,7 +514,8 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
    !Object.values(data.styles).some(s=>s.fill==='hidden'||s.fill==='shaded')&&
    data.views.some(v=>!v.flat&&v.names.some(n=>data.styles[n].fill==='glass'&&state[n].faces.length))&&
    data.views.every(v=>v.flat||v.names.every(n=>data.styles[n].fill==='glass'||!state[n].faces.length&&states.every(row=>!row[n].faces.length)))
-  const source=optics?"("+optics+")("+base+")":raw
+  const painter=optics?"("+optics+")("+base+")":raw
+  const source=finish?"("+finish.project+")("+painter+")":painter
   const ordered=mesh?'('+mesh+')('+source+','+visibility+','+queries+')':source
   const sightSource=facets?'('+splitVisibility+')('+visibility+')':visibility
   const projected=mixed?'('+mixed+')('+wrap+','+source+','+partition+','+visibility+','+queries+','+paint+')':shared?'('+require('./model-glass-stage.cjs')+')('+wrap+','+base+','+visibility+','+require('./model-shared-depth.cjs')+','+paint+')':split?'('+wrap+')('+ordered+','+sightSource+','+queries+','+paint+')':source
@@ -536,5 +540,10 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const guard=currentDepth&&!priorDepth&&data.handle&&panels.length?'('+restrictEdits+')('+json(panels)+','+data.width/data.views.length+');':''
   script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;'+guard+'('+ (legacy?require('./model-live-v1.cjs'):frontier||!optics?require('./model-live-v2.cjs'):require('./model-live.cjs')) +')('+args.join(',')+');]]></script>'
  }
+ // Keep the shared palette in the header, ahead of the gradient definitions.
+ if(finish&&motion)body=body.replace(/^<style id="dd-shade-palette">[^<]*<\/style>/,css=>{
+  data.defs=css+data.defs
+  return ''
+ })
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+data.width+' '+height+'" tabindex="0" style="touch-action:none"><title>Mathematical model</title><defs>'+data.defs+'</defs><rect width="'+data.width+'" height="'+height+'" fill="'+data.bg+'"/>'+(prepared.plot||'')+'<g data-stage="" stroke-linejoin="round" stroke-linecap="round">'+body+'</g>'+(prepared.terms||'')+script+'</svg>'
 }

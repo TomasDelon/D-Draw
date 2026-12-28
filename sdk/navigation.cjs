@@ -1,3 +1,4 @@
+const focusStyle=require('./control-focus.cjs').style
 // Serialized after a figure's controls. Camera gestures must never reach the
 // construction as parameter edits. Existing pickers use the inverse screen CTM.
 function navigate(zoom,flat,isBackground){
@@ -123,6 +124,7 @@ function attach(result,format,zoom,keys=false,previous=false,previousCanvas=fals
  const program=legacy?';('+require('./navigation-v1.cjs')+')('+!!zoom+','+keys+');':
   ';('+current+')('+!!zoom+','+flat+','+require('./viewport.cjs').background+');';
  if(!legacy)result={...result,svg:result.svg.replace('moving:!!drag','moving:false')};
- return {...result,svg:result.svg.replace(/<\/svg>$/,()=>'<script><![CDATA['+program+']]></script></svg>')};
+ const focus=!old&&!previousCanvas&&/ (?:data-control|data-span|data-handle|data-point)="| role="slider"/.test(result.svg)?focusStyle:''
+ return {...result,svg:result.svg.replace(/<\/svg>$/,()=>focus+'<script><![CDATA['+program+']]></script></svg>')};
 }
 module.exports={attach};

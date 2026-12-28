@@ -59,3 +59,9 @@ show(M.shaded)
 Use extrudeProfile(depth,outline,...loops) for planar through holes. Each contour closes automatically. Nested noncrossing contours toggle between solid and void irrespective of winding. Use simple separate loops in ordinary drawing units with at most 1024 vertices in total. The volume uses sampled polygon area. The isolated shaded view projects the cap as one even-odd path. Wall sorting remains approximate for overlapping concavities. This is an illustration mesh, not a certified fabrication file.
 
 For Boolean combinations of fields use roundedBox(width,height,depth,radius) centred at the origin and placeField(field,dx,dy,dz,degrees) to rotate about z and then translate. Sample after applying union, overlap or difference. Keep the feature sizes larger than the sampling grid. Use extrudeProfile when a hole survives through the whole depth.
+
+## Visual continuity
+
+Use examples/atelier/waves/glass-spectrum.dd as the dispersion reference. Keep the beam continuous at both interfaces and attach wavelength labels to the emerging rays. For a free surface, load(channel) and use channel(xs,ys,left,right,rim,bed) with a single ordered waterline spanning the vessel. Keep the side walls distinct from the liquid and omit vertical reflection stripes.
+
+In model drawings, material(Sea,blue,1,1,shaded,satin) and material(Alloy,ink,1,1,shaded,metal) opt into a continuous reflection across the projected object. Use plain shading when a gradient could be mistaken for measured data.

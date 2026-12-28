@@ -17,6 +17,9 @@ function compileVersion(source,parentRevisionId,session,version=sdkVersion){
  if(r.status!=='ready'||r.mode!==source.options.mode)throw Error('Unexpected revision artifact');
  const artifact=r.module??r.html??r.svg;
  if(typeof artifact!=='string'||!formats.has(r.format))throw Error('Missing compiled artifact');
+ return recordArtifact(source,parentRevisionId,version,r,artifact)
+}
+function recordArtifact(source,parentRevisionId,version,r,artifact){
  const fields=revisionFields(version,parentRevisionId,source,digest(source),{id:r.id,format:r.format,theme:r.theme,profileHash:r.profileHash,bytes:Buffer.byteLength(artifact),sha256:sha(artifact)});
  return {manifest:{...fields,revisionId:digest(fields)},artifact,...(r.timeline?{timeline:r.timeline}:{})};
 }
@@ -78,7 +81,14 @@ function reviseRevision(previous,operations,session){
 }
 function reproduce(source,parent,id,version){
  // Hash the original version when verifying. New edits use the installed version.
- const compile=(input,parentId,session)=>compileVersion(input,parentId,session,version);
+ const compile=(input,parentId,session)=>{
+  const r=compileVersion(input,parentId,session,version)
+  if(r.manifest.revisionId!==id&&r.artifact.includes(require('./control-focus.cjs').style)){
+   const old=recordArtifact(input,parentId,version,{...r.manifest.artifact,timeline:r.timeline},r.artifact.replace(require('./control-focus.cjs').style,''))
+   if(old.manifest.revisionId===id)return old
+  }
+  return r
+ };
  let result;
  try{result=compile(source,parent)}
  catch(error){

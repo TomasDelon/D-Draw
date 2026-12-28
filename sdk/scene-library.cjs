@@ -247,6 +247,15 @@ module.exports={
     "frequency(k,depth)",
     "standingMode(position,k,amplitude,phase)"
    ]
+  },
+  "channel": {
+   "description": "Open glass vessel with a free surface supplied by two sample columns.",
+   "anchors": [],
+   "use": "channel(xs,ys,left,right,rim,bed) takes screen coordinates. Span the inside width exactly. Keep the surface between rim and bed.",
+   "source": "// A moving profile inside an open channel, in screen coordinates.\nasset(channel,xs,ys,left,right,rim,bed)\n waterline=#a3effc\n liquid=linear(0,0,.03,1,stop(0,#75eafa,.83),stop(.11,#3bbbe9,.62),stop(.54,#1d7ab9,.52),stop(1,#112e56,.69))\n glass=linear(0,0,.25,1,stop(0,#7eb5db,.024),stop(.63,#629cce,.087),stop(1,#2f628e,.14))\n lip=linear(0,0,0,1,stop(0,#cce5f2),stop(.16,#91aebe),stop(.8,#708ca5),stop(1,#bddbe6))\n sheen=linear(0,0,1,0,stop(0,#99eafa,.22),stop(.34,#e3ffff,.9),stop(.69,#73ddef,.19),stop(1,#ebfcff,.6))\n rect(left,rim,right-left,bed-rim,glass)\n path(liquid,none,0,1,trace(xs,ys),L(right,bed),L(left,bed),Z())\n path(none,waterline,7,.074,trace(xs,ys))\n path(none,waterline,2,1,trace(xs,ys))\n path(none,sheen,1.3,1,trace(xs,ys))\n stroke(round,round)\n path(none,lip,4.4,1,M(left,rim),L(left,bed),L(right,bed),L(right,rim))\n path(none,#c9ecff,1.2,.64,M(left+2,bed-3),L(right-2,bed-3))\n end()\nend()\n",
+   "calls": [
+    "channel(xs,ys,left,right,rim,bed)"
+   ]
   }
  },
  "labels": {

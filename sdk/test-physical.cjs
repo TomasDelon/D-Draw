@@ -77,9 +77,9 @@ test('an impulse tilts the free surface and the two damping envelopes diverge',(
  near(ripple(ripple.seconds/2).elevation,-21)
 })
 test('visible spectrum separates and a translating emitter preserves the shadow width',()=>{
- const prism=sdk.compileProgram(source('dispersion'))
+ const prism=sdk.compileProgram(source('../atelier/waves/glass-spectrum'))
  for(let i=0;i<=40;i++){
-  const {redExit,blueExit}=prism(0,{a:-.58+i*(.58-.385)/40})
+  const {red:redExit,violet:blueExit}=prism(0,{sourceY:290+148*i/40})
   assert(blueExit>redExit&&blueExit<Math.PI/2)
  }
  const shade=sdk.compileProgram(source('penumbra'))
@@ -90,4 +90,13 @@ test('reusable plate profiles have five holes and the expected sampled area',()=
  assert.equal(m.extrusion.contours.length,6)
  const area=2.94*2.1-2*.17**2-48*Math.sin(Math.PI/48)*(.51**2+4*.205**2)
  near(m.volume,area*.46)
+})
+test('animated finishes survive frame compaction and editable export',()=>{
+ for(const id of ['bored-hub','breakwater']){
+  const {manifest,artifact}=sdk.createRevision(source(id),{format:'animated-svg',theme:'dark'})
+  assert.match(artifact,/dd-shade-palette/)
+  assert.match(artifact,/fill:url\(#finish-/)
+  if(id==='bored-hub')assert.match(artifact,/fill-rule:evenodd/)
+  assert.equal(sdk.recoverRevision(sdk.shareRevision(manifest,artifact)).artifact,artifact)
+ }
 })

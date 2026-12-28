@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {pathToFileURL}=require('node:url')
 const sdk=require('../sdk')
 const {chromium}=require('../sdk/node_modules/playwright')
-const read=id=>fs.readFileSync(path.resolve(__dirname,'../sdk/examples/scenes',id+'.dd'),'utf8')
+const read=id=>fs.readFileSync(path.resolve(__dirname,'../sdk/examples',id==='dispersion'?'atelier/waves/glass-spectrum.dd':'scenes/'+id+'.dd'),'utf8')
 ;(async()=>{
  const b=await chromium.launch()
  try{
@@ -47,7 +47,7 @@ const read=id=>fs.readFileSync(path.resolve(__dirname,'../sdk/examples/scenes',i
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   }
   for(const id of ['inertial-tank','damped-basin','ripple-light','glass-interface','penumbra','dispersion','breakwater','bored-hub']){
-   const card=p.locator('#scene-'+id)
+   const card=p.locator(id==='dispersion'?'#lab-glass-spectrum':'#scene-'+id)
    await card.hover()
    await card.locator('.tools button').first().click()
    assert.equal((await card.locator('pre').textContent()).trim(),read(id).trim())
@@ -57,7 +57,7 @@ const read=id=>fs.readFileSync(path.resolve(__dirname,'../sdk/examples/scenes',i
    const [before,after]={
     'inertial-tank':['.16)','.24)'],'damped-basin':['.018,','.012,'],
     'ripple-light':['amp=.105','amp=.08'],'glass-interface':['1.52','1.4'],
-    penumbra:['340','390'],dispersion:['1.59','1.57'],
+    penumbra:['340','390'],dispersion:['306','325'],
     breakwater:['.001,','.012,'],'bored-hub':['.46,B','.32,B']
    }[id]
    assert(text.includes(before))
