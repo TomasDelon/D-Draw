@@ -1,0 +1,64 @@
+scene(560,448,1)
+load(vectors)
+x=drag(270,117,323)
+y=drag(301,170,376)
+G=point(220,273)
+V=point(x,y)-G
+P=G+V/max(1,norm(V)/103)
+side=392
+h=side*sqrt(3)/2
+A=point(220,47)
+B=A+point(-side/2,h)
+C=B+point(side,0)
+blue=#80c5ff
+mint=#7ce4c5
+amber=#ffbf77
+paper=#d9e8f4
+// From each side take the inward unit normal, then drop a perpendicular.
+asset(piece,U,V,P,ink)
+ along=unit(V-U)
+ inward=-1*perp(along)
+ d=dot(P-U,inward)
+ F=P-d*inward
+ path(ink,none,0,.15,M(U),L(V),L(P),Z())
+ group(F.x,F.y,bearing(along)*180/pi,1,ease(6,23,d))
+  path(none,ink,1.7,1,M(0,-14),L(14,-14),L(14,0))
+ end()
+ path(none,ink,3.8,1,M(P),L(F))
+ circle(F,4,ink)
+end()
+L=piece(A,B,P,blue)
+M=piece(B,C,P,amber)
+R=piece(C,A,P,mint)
+path(none,paper,2.4,1,M(A),L(B),L(C),Z())
+path(none,paper,1.5,.57,M(A),L(P),L(B),M(P),L(C))
+// Stack copies of the three distances alongside the altitude.
+u=474
+dash(4,6)
+ path(none,paper,1.4,.51,M(A.x+9,A.y),L(u,A.y),M(C.x+9,C.y),L(u,C.y))
+end()
+asset(stack,x,y,d,ink)
+ rect(x-7,y,14,d,ink)
+ path(none,#101010,2,1,M(x-7,y),l(14,0))
+ base=y+d
+end()
+s=stack(u,A.y,L.d,blue)
+m=stack(u,s.base,M.d,amber)
+q=stack(u,m.base,R.d,mint)
+path(none,paper,1.6,1,M(497,A.y),l(13,0),M(504,A.y),L(504,C.y),M(497,C.y),l(13,0))
+tex("h",529,(A.y+C.y)/2,32,paper)
+tex("A",A+point(0,-21),26,paper)
+tex("B",B+point(0,27),26,paper)
+tex("C",C+point(0,27),26,paper)
+handle(x,y,220,273,103)
+ circle(P,31,#ffffff,none,0,0)
+ circle(P,10,#ffffff,#101010,2.5)
+ circle(P,4,#263445)
+end()
+observe(px,P.x)
+observe(py,P.y)
+observe(left,L.d)
+observe(bottom,M.d)
+observe(right,R.d)
+observe(altitude,h)
+observe(total,q.base-A.y)

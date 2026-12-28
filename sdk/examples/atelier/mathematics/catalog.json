@@ -1,0 +1,32 @@
+[
+  {
+    "id": "cardioid-family",
+    "title": "A cardioid from circles",
+    "sourceFile": "cardioid-family.dd",
+    "question": "As the center follows the dotted circle, where does the moving circle touch the cardioid?"
+  },
+  {
+    "id": "viviani-heights",
+    "title": "Viviani’s theorem",
+    "sourceFile": "viviani-heights.dd",
+    "question": "Can you move the point to make the three perpendiculars add up to more than h?"
+  },
+  {
+    "id": "ellipse-evolute",
+    "title": "The evolute of an ellipse",
+    "sourceFile": "ellipse-evolute.dd",
+    "question": "Where is the point on the ellipse when the circle’s center reaches a cusp?"
+  },
+  {
+    "id": "chord-contact",
+    "title": "The chord of contact",
+    "sourceFile": "chord-contact.dd",
+    "question": "As P moves farther from O, what happens to H and the length of the chord AB?"
+  },
+  {
+    "id": "orthogonal-split",
+    "title": "Coordinates in a rotating basis",
+    "sourceFile": "orthogonal-split.dd",
+    "question": "Turn the white axis. Which projection vanishes when it aligns with the fixed vector?"
+  }
+]

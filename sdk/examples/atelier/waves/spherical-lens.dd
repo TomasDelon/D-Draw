@@ -1,0 +1,99 @@
+scene(720,540,2.1)
+load(bench,glow,vectors)
+// Exact refraction at both spherical surfaces of an isolated high-index lens.
+// The gold pair selects one axial intercept. Other rays show spherical aberration.
+sourceX=drag(57,40,260)
+S=point(sourceX,270)
+O=point(365,270)
+n=2.1
+R=240
+h=164
+thickness=138
+left=O.x-thickness/2
+right=O.x+thickness/2
+C=point(left+R,O.y)
+D=point(right-R,O.y)
+p=C.x-sqrt(R^2-h^2)
+q=2*O.x-p
+top=O.y-h
+bottom=O.y+h
+shell=linear(.1,0,.7,1,stop(0,#bbe9ff),stop(.27,#5d90b8),stop(.63,#4c8db6),stop(.84,#b9ede8),stop(1,#75c5e1))
+glass=radial(.58,.47,.59,stop(0,#10263b),stop(.54,#16314c),stop(.85,#1d4c68),stop(1,#66acce))
+glow(O.x,O.y,178,258,#55bdd7,#327189,#367390,.68)
+stroke(round,round)
+ path(glass,shell,2.7,1,M(p,top),A(R,R,0,0,0,p,bottom),L(q,bottom),A(R,R,0,0,0,q,top),Z())
+end()
+path(none,#c6f4ff,2.4,.51,M(p+2,top+7),A(R-6,R-6,0,0,0,p-31,top+58))
+path(none,#e2f9ff,4.2,.46,M(q-2,bottom-7),A(R-6,R-6,0,0,0,q+32,bottom-64))
+dash(6,7)
+ path(none,#b7d0de,1.4,.58,M(32,O.y),L(688,O.y))
+end()
+asset(transmit,P,a,C,D,R,n,h)
+ u=polar(1,a)
+ first=sphereStep(P,u,C,R,1,n,-1)
+ second=sphereStep(first.hit,first.direction,D,R,n,1,1)
+ A=first.hit
+ B=second.hit
+ d=second.direction
+ slope=d.y/d.x
+ valid=first.valid*second.valid*step(max(abs(A.y-C.y),abs(B.y-D.y)),h)
+end()
+gold=transmit(S,.255,C,D,R,n,h)
+virtual=1-step(gold.slope,0)
+inverse=-gold.slope/(gold.B.y-O.y)
+intercept=gold.B.x+(1-2*virtual)/max(.000001,abs(inverse))
+visible=fade(intercept,29,60,659,694)
+I=point(max(12,min(708,intercept)),O.y)
+falloff=linear(0,0,1,0,stop(0,#ffffff,0),stop(.09,#ffffff),stop(.87,#ffffff),stop(1,#ffffff,0))
+shade=radial(.5,.5,.5,stop(0,#000000),stop(.53,#000000),stop(1,#ffffff,0))
+reach=mask()
+ rect(12,21,696,498,falloff)
+ circle(I.x,I.y-40,31,shade,none,0,visible)
+end()
+group(0,0,0,1,1,reach)
+ rays=each(i,51)
+  a=.34*(2*i/50-1)
+  ray=transmit(S,a,C,D,R,n,h)
+  Y=ray.B.y+(708-ray.B.x)*ray.slope
+  path(none,#7be3ff,1.5,.42*ray.valid,M(S.x,S.y),L(ray.A.x,ray.A.y),L(ray.B.x,ray.B.y),L(708,Y))
+  ok=ray.valid
+ end()
+ observe(validRays,sum(rays.ok))
+end()
+// Only the emerging rays are extended backwards in the virtual case.
+group(0,0,0,1,1,reach)
+ each(j,2)
+  sign=2*j-1
+  A=point(gold.A.x,O.y+sign*(gold.A.y-O.y))
+  B=point(gold.B.x,O.y+sign*(gold.B.y-O.y))
+  U=point(708,B.y+sign*gold.slope*(708-B.x))
+  L=point(I.x,B.y+sign*gold.slope*(I.x-B.x))
+  dash(5,6)
+   path(none,#ffca82,2.2,ease(0,.01,gold.slope),M(B.x,B.y),L(L.x,L.y))
+  end()
+  path(none,#ffd283,3.2,1,M(S.x,S.y),L(A.x,A.y),L(B.x,B.y),L(U.x,U.y))
+  incoming=train(S,A,1,86,t/duration,#fff8cb,1)
+  crossing=train(A,B,n,86,incoming.phaseOut,#fff8cb,1)
+  train(B,U,1,86,crossing.phaseOut,#fff8cb,1)
+  circle(A.x,A.y,4,#ffde9e)
+  circle(B.x,B.y,4,#ffde9e)
+ end()
+end()
+group(0,0,0,1,visible)
+ glow(I.x,I.y,54,54,#ffdd8f,#ff9f47,#ff9f47,2.6*(1-virtual))
+ circle(I.x,I.y,7,#182536,#ffdd95,2.3)
+ circle(I.x,I.y,4,#ffefbb,none,0,1-virtual)
+ tex("S'",I.x,I.y-40,34,#ffdc9e)
+end()
+handle(sourceX,x,1)
+ emitter(S,#8bdef9,#e3faff)
+end()
+tex("S",S.x,S.y+58,34,#bdeeff)
+observe(firstX,gold.A.x)
+observe(firstY,gold.A.y)
+observe(secondX,gold.B.x)
+observe(secondY,gold.B.y)
+observe(slope,gold.slope)
+observe(virtual,virtual)
+observe(vergence,inverse)
+observe(visible,visible)

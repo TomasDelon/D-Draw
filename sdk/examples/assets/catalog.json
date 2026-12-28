@@ -99,5 +99,22 @@
     "description": "Reusable RK4 tables in D Draw for one or two real degrees of freedom. No artwork.",
     "anchors": [],
     "use": "load(integrate). Pass a named rate(time,value) to T=flow4(rate,Y,t0,h,n) and read T.values. Or pass accel(time,q,v) to T=motion4(accel,Q,V,t0,h,n) and read T.positions and T.velocities. Initial values can be numbers or planar points, all of the same kind. Index zero is the initial state at t0. Compare with half the fixed time step h and twice the intervals before trusting the trajectory."
+  },
+  "electro": {
+    "description": "Fields and circular streamlines of two parallel wires with equal and opposite line charge.",
+    "anchors": [
+      "crossing"
+    ],
+    "use": "A is positive and B negative. wireField(P,S) gives a positive source field. pairField(P,A,B) gives the sum. Potential is proportional to the logarithm of wireRatio(P,A,B). Keep P clear of sources. F=fieldArc(A,B,a,parts,ink,width) draws from A to F.crossing on the perpendicular bisector (parts=1) or through it to B (parts=2). Launch angle a is clockwise from AB, strictly between -pi and pi. At fraction f from 0 to 2, fieldPoint(A,B,a,f) follows the arc using fieldChord(B-A,a,f) as chord direction. Use fieldHead(P,V,ink) for nonzero V and lineCharge(P,sign,ink) with a quoted TeX sign."
+  },
+  "projection": {
+    "description": "Orthogonal drop with a right angle fitted to both legs.",
+    "anchors": [
+      "foot",
+      "component",
+      "along",
+      "across"
+    ],
+    "use": "load(vectors,projection). H=footGuide(A,B,V,ink) drops B onto the line through A parallel to nonzero V. Use H.foot as a point and H.component as a displacement. H.along and H.across are signed coordinates in the unit basis of V and its clockwise normal. Draw the axis separately."
   }
 }

@@ -1,0 +1,113 @@
+scene(720,540,2.1)
+load(glow,hardware)
+// Four equally illuminated slits. The polar plot is a far-field angular
+// distribution. Its radius and the opening widths use independent scales.
+spacing=drag(92,47,124)
+O=point(251,270)
+wavelength=36
+d=spacing
+y=O.y-1.5*d
+aperture=.61*wavelength
+R=227
+peak=176
+phi=t/duration
+sinc(u)=(sin(u)+1-step(.000001,abs(u)))/(u+1-step(.000001,abs(u)))
+envelope(v)=sinc(pi*aperture*v/wavelength)^2
+comb(v)=cos(pi*d*v/wavelength)*cos(2*pi*d*v/wavelength)
+intensity(v)=envelope(v)*comb(v)^2
+W=hardware()
+wash=linear(0,0,1,0,stop(0,#57e4c8,0),stop(.76,#57e4c8,.21),stop(1,#57e4c8,.31))
+rect(31,y-32,220,2*(O.y-y+32),wash)
+hush=radial(.5,.5,.5,stop(0,#000000),stop(.44,#000000),stop(1,#ffffff,0))
+input=mask()
+ rect(20,20,240,500,#ffffff)
+ ellipse(167,y+d/2,33,39,hush)
+ path(none,#222222,18,1,M(185,y),L(204,y),M(185,y+d),L(204,y+d),M(195,y),L(195,y+d))
+end()
+group(0,0,0,1,1,input)
+ each(i,6)
+  x=O.x-wavelength*(i+1-phi)
+  path(none,#8cffed,2.6,fade(x,36,142,238,251),M(x,y-32),L(x,2*O.y-y+32))
+ end()
+end()
+// Clip independent wavelets at the plate before the angular construction.
+depth=linear(0,0,0,1,stop(0,#ffffff,0),stop(.11,#ffffff),stop(.89,#ffffff),stop(1,#ffffff,0))
+rim=mask()
+ rect(O.x,25,177,490,depth)
+end()
+group(0,0,0,1,1,rim)
+ each(j,4)
+  Y=y+j*d
+  glow(O.x,Y,57,51,#59f8d4,#46a4cf,#46b8aa,2)
+  each(i,3)
+   radius=wavelength*(i+phi)
+   circle(O.x,Y,radius,none,#91fbe9,2,fade(radius,0,14,32,108)*.73)
+  end()
+ end()
+end()
+each(j,5)
+ a=mix(y+(j-1)*d+aperture/2,39,step(j,0))
+ b=mix(y+j*d-aperture/2,501,step(4,j))
+ roundRect(O.x-8,a,16,b-a,3,W.metal)
+end()
+handle(spacing,y,-2/3)
+ circle(O.x,y,26,#ffffff,none,0,0)
+ circle(O.x,y,8,#142335,#83fce4,2.2)
+ circle(O.x,y,3.8,#aefff0)
+end()
+path(none,#c5f8ee,2.1,1,M(185,y),L(204,y),M(185,y+d),L(204,y+d),M(195,y),L(195,y+d))
+tex("d",167,y+d/2,31,#dcfff6)
+// Mirror the upper and lower lobes from one angular sample table.
+each(k,2)
+ sample=samples(i,81)
+  theta=(k+i/80)*pi/6
+  v=sin(theta)
+  u=cos(theta)
+  a=envelope(v)
+  I=intensity(v)
+  x=O.x+(R+peak*I)*u
+  Y=(R+peak*I)*v
+  X=O.x+R*u
+  z=R*v
+  e=O.x+(R+peak*a)*u
+  f=(R+peak*a)*v
+ end()
+ each(j,2)
+  sign=2*j-1
+  plot=samples(i,81)
+   height=O.y+sign*item(sample.Y,i)
+   b=O.y+sign*item(sample.z,i)
+   e=O.y+sign*item(sample.f,i)
+  end()
+  path(#ff9954,none,0,.62,trace(sample.x,plot.height),L(item(sample.X,80),item(plot.b,80)),A(R,R,0,0,1-j,item(sample.X,0),item(plot.b,0)),Z())
+  path(none,#ffc076,2.4,1,trace(sample.x,plot.height))
+  path(none,#7194a1,2.3,.77,trace(sample.X,plot.b))
+  dash(6,7)
+   path(none,#ffcd96,1.7,.58,trace(sample.e,plot.e))
+  end()
+ end()
+ when(step(k,0))
+  observe(central,item(sample.I,0))
+  observe(side,item(sample.I,80))
+ end()
+end()
+rays=radial(.5,.5,.5,stop(0,#ffffff,0),stop(.47,#ffffff,0),stop(1,#ffffff))
+edge=mask()
+ circle(O.x,O.y,R+6,rays)
+end()
+group(0,0,0,1,1,edge)
+ each(j,81)
+  theta=j*pi/240
+  v=sin(theta)
+  X=O.x+R*cos(theta)
+  Y=R*v
+  I=intensity(v)
+  path(none,#78ffe3,5,I*.54,M(X,O.y-Y),L(O.x,O.y),L(X,O.y+Y))
+  circle(X,O.y+Y,5,#9affef,none,0,I)
+  circle(X,O.y-Y,5,#9affef,none,0,I)
+ end()
+end()
+tex("I",683,O.y,33,#ffce8b)
+observe(separation,d)
+observe(width,aperture)
+observe(order,wavelength/d)

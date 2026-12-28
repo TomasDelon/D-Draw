@@ -43,10 +43,20 @@ function runDrawingCommand(cmd,args){
   if(['invalid','partial'].includes(report.status))process.exitCode=1;
   return console.log(JSON.stringify(report));
  }
- if(cmd==='check'&&args.length>=2&&args.length<=3){
+ if(cmd==='check'&&args.length>=2){
   const source=first.endsWith('.svg')?getRevision(first).source.input:input(first);
   const rules=second.endsWith('.json')?read(second):JSON.parse(second);
-  const result=require('./invariants.cjs').checkDrawing(source,rules,{samples:third===undefined?undefined:Number(third)});
+  const options={inputs:Object.create(null)}
+  for(let i=2;i<args.length;i++){
+   const arg=args[i]
+   if(i===2&&/^\d+$/.test(arg)){options.samples=Number(arg);continue}
+   if(arg==='--sweep'&&options.sweep===undefined&&args[i+1]){options.sweep=args[++i];continue}
+   if(arg==='--time'&&options.time===undefined&&args[i+1]){options.time=Number(args[++i]);continue}
+   const match=/^([A-Za-z]\w*)=(\S+)$/.exec(arg)
+   if(!match||Object.hasOwn(options.inputs,match[1]))throw TypeError('Use check source.dd rules.json [samples] [--sweep name] [--time seconds] [name=number ...]')
+   options.inputs[match[1]]=Number(match[2])
+  }
+  const result=require('./invariants.cjs').checkDrawing(source,rules,options);
   if(!result.ok)process.exitCode=1;
   return console.log(JSON.stringify(result));
  }

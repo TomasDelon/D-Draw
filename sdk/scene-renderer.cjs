@@ -99,10 +99,12 @@ function play(spec,create,ops){
 module.exports=function renderer(spec,design){
  const {width,height,seconds,controls,code,poster,once}=spec
  const {cycle,measured}=require('./scene-tracks.cjs')
- const base=spec.tables?.length?measured(evaluate,spec.tables):evaluate
+ const stable=require('./scene-arithmetic.cjs')
+ const arithmetic=spec.scheduled?stable(evaluate):evaluate
+ const base=spec.tables?.length?measured(arithmetic,spec.tables):arithmetic
  const spatial=require('./scene-space.cjs')
- const ops=spec.space?spatial(base,spec.space):base
- const create=spec.scheduled?require('./scene-kernel.cjs'):spec.space?scheduled:machine
+ const ops=spec.space?spatial(base,spec.space,spec.scheduled?arithmetic:Math):base
+ const create=spec.queryOnly||spec.scheduled?require('./scene-kernel.cjs'):spec.space?scheduled:machine
  const vm=create(code,controls,ops)
  function result(t,format){
   const live=format==='interactive-svg',movie=format==='animated-svg'
@@ -170,7 +172,7 @@ module.exports=function renderer(spec,design){
     return '<g'+(live?' data-layer="'+layer+'"':'')+'>'+paths.join('')+'</g>'
    }
    let head=live&&(attrs['data-control']!==undefined||attrs['data-span']!==undefined)?' pointer-events="visiblePainted"':'',motion='',bound=false
-   if(live&&spec.scheduled&&!spec.space&&attrs['data-control']!==undefined){
+   if(live&&spec.scheduled&&(!spec.space||spec.cameraHandles)&&attrs['data-control']!==undefined){
     const c=controls[attrs['data-control']]
     head+=' tabindex="0" role="slider" aria-label="'+c.id+'" aria-valuemin="'+c.lo+'" aria-valuemax="'+c.hi+'" aria-valuenow="'+c.initial+'"'
    }
@@ -178,7 +180,7 @@ module.exports=function renderer(spec,design){
    if(tag==='use'&&vm.read(attrs.opacity)===0)head+=' display="none"'
    for(const [key,v] of Object.entries(attrs)){
     if(!live&&spec.space&&['aria-label','role','tabindex'].includes(key))continue
-    if(!live&&['data-control','data-span','data-axis','data-gain','data-ox','data-oy','cursor'].includes(key))continue
+    if(!live&&['data-control','data-span','data-axis','data-gain','data-ox','data-oy','data-dx','data-dy','cursor'].includes(key))continue
     head+=' '+key+'="'+vm.read(v)+'"'
     if(typeof v!=='object')continue
     if(live){bound=true;bindings.push([index,key,v])}
@@ -204,17 +206,41 @@ module.exports=function renderer(spec,design){
    return '<'+tag+head+'>'+motion+(glyph||'')+(children||[]).map(encode).join('')+'</'+tag+'>'
   }
   const body='<defs>'+spec.defs.map(encode).join('')+'</defs>'+(live?'<g pointer-events="none">':'<g>')+spec.root.map(encode).join('')+'</g>'
-  const player=spec.space?require('./scene-interaction.cjs'):spec.cyclic?cycle:spec.scheduled?require('./scene-handles.cjs'):play
-  const basic=base===evaluate?evaluate:'('+measured+')('+evaluate+','+JSON.stringify(spec.tables)+')'
-  const evaluator=spec.space?'('+spatial+')('+basic+','+JSON.stringify(spec.space)+')':basic
+  const player=spec.space&&!spec.cameraHandles?require('./scene-interaction.cjs'):spec.cyclic?cycle:spec.scheduled?require('./scene-handles.cjs'):play
+  const maths=spec.scheduled?'('+stable+')('+evaluate+')':evaluate
+  const basic=base===arithmetic?maths:'('+measured+')('+maths+','+JSON.stringify(spec.tables)+')'
+  // The projected basis must agree with the poster in other JS engines.
+  const trig=spec.scheduled?(base===arithmetic?',ops':','+maths):''
+  const runtime=!spec.space?basic:spec.scheduled
+   ?'(ops=>('+spatial+')(ops,'+JSON.stringify(spec.space)+trig+'))('+basic+')'
+   :'('+spatial.player(false)+')('+basic+','+JSON.stringify(spec.space)+')'
   const space=spec.space?{orbit:spec.space.orbit,layers:spec.space.layers.map(({gain})=>({gain}))}:undefined
   const program={seconds,controls,code,bindings,poster,start:spec.start,once,space}
   if(live&&spec.scheduled)Object.assign(program,require('./scene-plan.cjs').paintCode(program))
-  const script=live?'<script><![CDATA[;('+player+')('+JSON.stringify(program,spec.space||spec.scheduled?(k,v)=>k==='type'?undefined:v:null)+','+create+','+evaluator+');]]></script>':''
+  function serializeProgram(){
+   if(!spec.scheduled)return JSON.stringify(program,spec.space?(k,v)=>k==='type'?undefined:v:null)
+   // This is a JS literal in the player. Preserve atan2's negative branch
+   // even on browsers without JSON.rawJSON. Never substitute authored text.
+   let marker='\0-negative-zero'
+   let changed,collision,out
+   do{
+    changed=collision=false
+    out=JSON.stringify(program,(k,v)=>{
+     if(k==='type')return undefined
+     if(v===marker||k===marker)collision=true
+     if(Object.is(v,-0)){changed=true;return marker}
+     return v
+    })
+    if(!changed)return out
+    if(!collision)return out.replaceAll(JSON.stringify(marker),'-0')
+    marker+='-'
+   }while(collision)
+  }
+  const script=live?'<script><![CDATA[;('+player+')('+serializeProgram()+','+create+','+runtime+');]]></script>':''
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" tabindex="0" style="touch-action:none"><title>Scene</title>'+body+script+'</svg>'
   if(svg.length>12000000)throw RangeError('Scene SVG exceeds output limit')
   const map=(obj,f)=>Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,f(v)]))
-  return {svg,id:'scene',title:'Scene',observations:{time:t,anchors:map(spec.anchors,p=>p.map(vm.read)),signals:map(spec.signals,vm.read)}}
+  return {svg,id:'scene',title:'Scene',observations:{time:t,anchors:map(spec.anchors,p=>p.map(vm.read)),signals:map(spec.signals,v=>Array.isArray(v)?v.map(vm.read):vm.read(v))}}
  }
  function query(time=0,inputs={}){
   if(!Number.isFinite(time)||time<0||time>seconds)throw RangeError('Time must be between 0 and '+seconds+' seconds')
@@ -225,6 +251,7 @@ module.exports=function renderer(spec,design){
    if(i<0)throw TypeError('Unknown input '+key)
    const {lo,hi}=controls[i]
    if(!Number.isFinite(value)||value<lo||value>hi)throw RangeError(key+' must be in ['+lo+','+hi+']')
+   if(controls[i].discrete&&!Number.isSafeInteger(value))throw RangeError(key+' needs an integer step')
    vm.regs[-1-i]=value
   }
   const valueAt=i=>vm.regs[-1-i]

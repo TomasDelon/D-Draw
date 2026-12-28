@@ -1,0 +1,32 @@
+[
+  {
+    "id": "kepler-areas",
+    "title": "Kepler's equal areas",
+    "sourceFile": "kepler-areas.dd",
+    "question": "Move the focus. In equal times, which arc is longer? Which sector has greater area?"
+  },
+  {
+    "id": "pressure-head",
+    "title": "Pressure in a constriction",
+    "sourceFile": "pressure-head.dd",
+    "question": "Slide the right tube downstream. Where is the water column lowest and the flow fastest?"
+  },
+  {
+    "id": "double-pendulum",
+    "title": "Diverging double pendulums",
+    "sourceFile": "double-pendulum.dd",
+    "question": "Move the release point. With only 0.005 radians between the initial angles, how long do the tips stay together?"
+  },
+  {
+    "id": "quantum-well",
+    "title": "Superposition in a quantum well",
+    "sourceFile": "quantum-well.dd",
+    "question": "Slide the probe. How do the two components of the wave function determine the density at x?"
+  },
+  {
+    "id": "charged-helix",
+    "title": "A charge in a uniform magnetic field",
+    "sourceFile": "charged-helix.dd",
+    "question": "Drag the blue endpoint along the field. What happens to the pitch and radius as the axial velocity changes sign?"
+  }
+]

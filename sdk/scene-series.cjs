@@ -43,10 +43,18 @@ module.exports=function scan(row,outer,context){
   initial.push(...flatten(v).map(ref))
   local.set(field.id,type(v)==='point'?pair(slot(),slot()):slot())
  }
+ // Each expression is pure within a row. Reuse shared stage arithmetic,
+ // including trigonometry, but never merge signed zero with positive zero.
+ const known=new Map()
+ const code=v=>typeof v==='object'?'r'+v.r:Object.is(v,-0)?'-0':v
  let split,next
  step((op,args)=>{
-  body.push([op,args.map(ref)])
-  return slot()
+  const inputs=args.map(ref),key=op+':'+inputs.map(code).join(',')
+  if(known.has(key))return known.get(key)
+  const result=slot()
+  body.push([op,inputs])
+  known.set(key,result)
+  return result
  },()=>{
   for(const field of derived)local.set(field.id,evaluate(field,field.expr,local))
   split=body.length

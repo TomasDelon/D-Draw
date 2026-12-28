@@ -1,0 +1,26 @@
+[
+  {
+    "id": "lower-bound",
+    "title": "Binary search for a lower bound",
+    "sourceFile": "lower-bound.dd",
+    "question": "Drag x. Which gap comes before the first key at least x, counting from zero?"
+  },
+  {
+    "id": "stable-merge",
+    "title": "A stable merge",
+    "sourceFile": "stable-merge.dd",
+    "question": "Drag the output row. When the heads tie, which queue supplies the next key?"
+  },
+  {
+    "id": "rolling-sum",
+    "title": "A sliding window",
+    "sourceFile": "rolling-sum.dd",
+    "question": "Slide the gold frame. Which two bars change the sum of three?"
+  },
+  {
+    "id": "euclid-tiles",
+    "title": "Euclid’s algorithm",
+    "sourceFile": "euclid-tiles.dd",
+    "question": "Drag the lower edge. How does the last square give the greatest common divisor?"
+  }
+]

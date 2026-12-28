@@ -37,6 +37,71 @@ body.review{max-width:980px;padding:0 12px 12px}
 .review .grid:has(>article:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .review figure{aspect-ratio:1.55}
 @media(max-width:630px){.review .grid:has(>article:nth-child(4):last-child){grid-template-columns:1fr}}
+/* The optional reading selection is independent of the compiler. */
+html.atlas{--ink:#f0f3f5;--mute:#a3acb2;--line:#282d31;--blue:#8bc3f2;background:#0a0b0c;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.atlas body{max-width:1580px;padding-inline:clamp(16px,4.6vw,78px)}
+.atlas body>header{padding:27px 0 21px}
+.atlas h1{font-size:23px;font-weight:620;letter-spacing:-.7px;display:flex;align-items:center;gap:12px}
+.atlas h1 span{margin-left:3px;color:#8e999f;font-size:15px;letter-spacing:-.15px}
+.atlas h1 svg{color:#92d8c8}
+.atlas input{border-radius:8px;font-size:13px;width:255px;padding:9px 14px 9px 36px;background:#111416}
+.atlas [type=search]::placeholder{color:#91a0a9}
+.atlas .search{position:relative}
+.atlas .search svg{position:absolute;top:11px;left:11px;pointer-events:none;color:#95a3ae}
+.atlas summary{font-size:13px;color:var(--mute);font-weight:470}
+.atlas summary small{display:none}
+.atlas summary:after{margin-left:2px}
+.swatches{display:flex;gap:5px}
+.swatches i{width:9px;height:9px;border-radius:100%}
+.atlas nav{background:#0a0b0cf7;gap:14px;padding-block:12px;backdrop-filter:blur(8px)}
+.atlas nav button,.atlas select{font-size:13px;letter-spacing:-.1px}
+.atlas nav select{border-radius:7px;background:#111315;max-width:min(250px,100%);text-overflow:ellipsis}
+.atlas #editions{display:flex;gap:3px;white-space:nowrap;align-items:center;margin-right:auto}
+.atlas #count{margin-left:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.atlas #editions [aria-pressed=true]{color:#eafaf5;background:#1a2a27}
+.atlas #modes{flex-wrap:wrap}
+.atlas #modes:not([hidden]){display:flex;gap:2px}
+.atlas #modes[hidden]{display:none}
+.atlas h2{font-family:inherit;font-weight:500;letter-spacing:-.6px;font-size:clamp(20px,1.8vw,25px);margin:38px 0 17px}
+.atlas section:first-child h2{margin-top:24px}
+.atlas h2 small{font-size:12px;color:#8b9b9f;letter-spacing:0;font-variant-numeric:tabular-nums}
+.atlas .grid{gap:clamp(10px,1.2vw,18px);grid-template-columns:repeat(3,minmax(0,1fr))}
+.atlas article{border-color:#282b2d;border-radius:12px;transition:border-color .15s}
+.atlas article:hover,.atlas article:focus-within{border-color:#495257}
+.atlas iframe{padding:9px}
+.atlas .tools{right:10px;top:10px;background:#131618dd;border:1px solid #ffffff0f;border-radius:8px}
+.atlas .tools button{padding:9px}
+.atlas .source{background:#111618;border-color:#262e32}
+.atlas .source header{padding:14px 16px 3px;gap:5px}
+.atlas .source strong{font-size:13px;font-weight:520;color:var(--ink)}
+.atlas .source p{font-size:13px;line-height:1.55;color:#a6b8bf;padding:2px 16px 12px}
+.atlas pre{padding:12px 16px 18px;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;color:#c5dcd5;white-space:pre;scrollbar-width:thin}
+.atlas .source p+pre{border-top:1px solid #232b2e}
+.atlas article.large{grid-column:1/-1}
+.atlas .large figure{width:100%;height:min(75svh,860px);aspect-ratio:auto}
+.atlas .large .source{max-height:none}
+.atlas .large pre{max-height:55svh}
+@media(min-width:1500px){.atlas:not(.curated) .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1010px){.atlas .grid{grid-template-columns:repeat(2,minmax(0,1fr))}.atlas nav{gap:6px}.atlas #count{margin-left:auto}}
+@media(max-width:740px){.atlas #section{max-width:44vw}.atlas #editions{width:100%}.atlas #count{font-size:11px}.atlas nav{padding-block:7px;gap:4px}.atlas nav button{padding:6px 9px}.atlas h2{margin-top:28px}.atlas body>header{padding:17px 0}.atlas h1 span{display:none}.atlas h1{font-size:21px;gap:7px}.atlas h1 svg{width:25px}.atlas summary{padding:10px 0}.atlas nav select{padding:5px}.atlas .tools{top:7px;right:7px}.atlas button{min-height:32px}.atlas article{scroll-margin:158px 0}.atlas .large figure{height:auto;aspect-ratio:1}}
+@media(max-width:630px){.atlas .grid{grid-template-columns:1fr}.atlas .expand{display:none}.atlas nav:has(#modes:not([hidden])){position:static}}
+@media(max-width:380px){.atlas body{padding-inline:10px}.atlas nav button{padding-inline:6px}.atlas #editions{gap:7px}.atlas input{max-width:48vw}.atlas #count{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.atlas article,.atlas .tools{transition:none}}
+.editor{padding:0 12px 12px}
+.editor textarea{resize:vertical;display:block;width:100%;height:clamp(185px,30vh,330px);padding:11px 12px;background:#0b0f11;color:#c5def3;caret-color:#fff;border:1px solid #2e393e;border-radius:6px;outline:none;font:13px/1.55 ui-monospace,monospace;tab-size:2}
+.editor textarea:focus{border-color:#5a938a}
+.editor .actions{display:flex;align-items:center;gap:6px;padding-top:10px;font-size:12px}
+.editor .actions .apply{padding:6px 12px;color:#0b221f;background:#94daca}
+.editor .export{margin-left:auto}
+.editor button:disabled{opacity:.42;cursor:default;text-decoration:none}
+.source .message{margin:0 12px 10px;color:#edcf94;font:12px/1.45 ui-monospace,monospace;overflow-wrap:anywhere}
+.atlas .source .experiment{display:block;color:#9be0ce;font-size:12px;padding:5px 9px;margin:0 12px 12px;border:1px solid #314c46;border-radius:6px;max-width:calc(100% - 24px);text-align:left}
+.atlas .source .experiment[hidden]{display:none}
+.atlas .source .experiment:hover{background:#1b302c}
+.atlas .source mark{color:#c7ffec;background:#234740;border-radius:3px}
+.source .message:empty{display:none}
+.source .message.error{color:#ffb48e}
+@media(max-width:680px){.editor textarea{font-size:16px}}
 </style>
 <header><h1>D Draw <span>Scientific atlas</span></h1><input type="search" placeholder="Search drawings" aria-label="Search drawings or code"></header>
 <details><summary>Visual settings <small>Dark theme</small></summary><div class="palette"></div>
@@ -47,6 +112,7 @@ body.review{max-width:980px;padding:0 12px 12px}
 </div></details>
 <nav><select id="interval" aria-label="Interval notation"><option value="fr">French</option><option value="us">US</option></select><select id="section" aria-label="Section"><option value="">All sections</option></select><div id="modes"></div><small id="count" aria-live="polite"></small></nav>
 <main></main>
+<script type="application/octet-stream" id="dd-compiler">/*COMPILER*/</script>
 <script>
 /*MOUNT*/
 const {rows,palette,library}=/*DATA*/null
@@ -67,57 +133,114 @@ function icon(b,key,label){
  b.title=label;b.setAttribute('aria-label',label)
  b.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[key]+'"/></svg>'
 }
-const modes={'':'All','interactive-svg':'Interactive','animated-svg':'Animated','static-svg':'Still'}
+const featured=rows.filter(r=>r.selection).sort((a,b)=>a.selection.rank-b.selection.rank)
+const atlas=featured.length>0,complete=featured.length<rows.length
+const editionNames={selection:'Selection',lab:'New studies',all:'All drawings'}
+let edition=atlas&&!location.hash?'selection':'all'
+const language=new URLSearchParams(location.search).get('lang')||document.documentElement.lang
+const es=language==='es'
+const tr=(a,b)=>es?b:a
+const translations={'In focus':'Destacados','Machines and motion':'Mecánica y movimiento','Waves and optics':'Ondas y óptica','Reading an input':'Autómatas','Execution and memory':'Ejecución y memoria','Dynamical systems':'Sistemas dinámicos','Fields and forces':'Campos y fuerzas','Electrostatics':'Electrostática y conductores','Variation and fit':'Dispersión y ajuste','Algorithms in motion':'Algoritmos paso a paso','Geometry and change':'Geometría y variación','Light and water':'Luz y agua','Geometry and motion':'Geometría y movimiento','Automata as sets':'Autómatas como conjuntos','Sections and surfaces':'Secciones y superficies','Change and accumulation':'Cambio y acumulación',
+ 'Mathematics':'Matemáticas','Physics':'Física','Engineering':'Ingeniería','Computer science':'Informática','Graphs and automata':'Grafos y autómatas','Chemistry':'Química',
+ 'Mathematical dynamics':'Dinámica matemática','Water and hydraulics':'Agua e hidráulica','Light and matter':'Luz y materia','Automata · MathJax':'Autómatas · MathJax',
+ 'Mechanics':'Mecánica clásica','Light and waves':'Luz y ondas','Acoustics':'Acústica','Mechanisms':'Mecanismos articulados','Drafting':'Dibujo de ingeniería','Topology':'Topología geométrica','Spectroscopy':'Espectroscopia','Euclidean geometry':'Construcciones euclídeas','Analysis':'Análisis de funciones','Constructions':'Construcciones','Moving geometry':'Geometría en movimiento','Spatial geometry':'Geometría espacial','Geometry':'Geometría','Transformations':'Transformaciones','Vectors':'Vectores','Calculus':'Cálculo elemental','Motion':'Movimiento','Space':'Espacio','Applications':'Aplicaciones','Challenges':'Problemas','Data and statistics':'Datos y estadística','Equations':'Ecuaciones','Graphs':'Grafos','Regions and level sets':'Regiones y conjuntos de nivel','Local geometry':'Geometría local','Mappings':'Aplicaciones y transformaciones','Planar geometry':'Geometría del plano','Original 3D':'Figuras 3D originales'
+}
+const nameOf=s=>es&&translations[s]||s
+const titleOf=r=>es&&r.es?.[0]||r.title
+const search=$('input')
+if(atlas){
+ document.documentElement.lang=es?'es':'en'
+ document.documentElement.classList.add('atlas')
+ const brand=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ brand.setAttribute('viewBox','0 0 32 32');brand.setAttribute('width',30);brand.setAttribute('height',30);brand.setAttribute('aria-hidden','true')
+ brand.innerHTML='<g stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M5 4H14a12 12 0 0 1 0 24H5Z"/><path d="M10 4v24M10 10h6a6 6 0 0 1 0 12h-6"/></g><circle cx="10" cy="10" r="2" fill="#ecefff"/>'
+ $('h1').prepend(brand)
+ $('h1 span').textContent=tr('Scientific atlas','Atlas científico')
+ const field=el('div',$('body>header'),null,'search')
+ field.innerHTML='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13L18 18"/></svg>'
+ field.append(search)
+ search.placeholder=tr('Search all drawings','Buscar en el atlas')
+ const dots=el('span',$('summary'),null,'swatches')
+ for(const k of ['primary','secondary','tertiary','quaternary','ink'])el('i',dots).style.background=palette[k]
+ const editions=el('div',$('nav'));editions.id='editions';$('nav').prepend(editions)
+ if(es){
+  document.documentElement.lang='es'
+  document.title='D Draw · Atlas científico'
+  search.setAttribute('aria-label','Buscar dibujos o código')
+  $('#section').setAttribute('aria-label','Sección')
+  $('#interval').setAttribute('aria-label','Notación de intervalos')
+  $('#interval option').textContent='Francesa'
+  $('#interval option:last-child').textContent='Estadounidense'
+  for(const [i,name] of ['Flechas abiertas','Líneas auxiliares','Estado de aceptación'].entries())document.querySelectorAll('.style span')[i].lastChild.textContent=name
+  for(const [i,name] of ['Tinta','Construcción','Relación','Énfasis','Comparación','Advertencia','Contexto','Guías','Fondo'].entries())document.querySelectorAll('.chip')[i].childNodes[1].textContent=name
+  $('summary').firstChild.textContent='Ajustes visuales'
+  $('#section option').textContent='Todas las secciones'
+  Object.assign(editionNames,{selection:'Selección',lab:'Novedades',all:'Todo el atlas'})
+ }
+ for(const [key,name] of Object.entries(editionNames)){
+  if(key==='all'&&!complete||key==='lab'&&featured.every(r=>r.atelier))continue
+  const b=el('button',editions,name);b.dataset.edition=key
+  b.onclick=()=>{edition=key;search.value='';$('#section').value='';mode='';filter();window.scrollTo(0,0)}
+ }
+}
+const modes=es?{'':'Todos','interactive-svg':'Interactivos','animated-svg':'Animados','static-svg':'Fijos'}:{'':'All','interactive-svg':'Interactive','animated-svg':'Animated','static-svg':'Still'}
 const groups=[...new Set(rows.map(r=>r.group))]
 const topics={
- 'Physics':['Cinemática','Estática','Dinámica','Colisiones','Fluidos','Física moderna','Rotación','Óptica','Termodinámica','Gravitación','Oscilaciones','Ondas y acústica','Electrostática','Mecánica','Ondas y óptica','Water and hydraulics','Light and matter','Spectroscopy','Physical systems','Physics','Mechanics','Light and waves','Acoustics'],
+ 'Physics':['Machines and motion','Waves and optics','Dynamical systems','Fields and forces','Electrostatics','Cinemática','Estática','Dinámica','Colisiones','Fluidos','Física moderna','Rotación','Óptica','Termodinámica','Gravitación','Oscilaciones','Ondas y acústica','Electrostática','Mecánica','Ondas y óptica','Water and hydraulics','Light and matter','Spectroscopy','Physical systems','Physics','Mechanics','Light and waves','Acoustics'],
  'Engineering':['Estructuras','Automática','Señales','Electrónica','Transferencia de calor','Instrumentación','Ingeniería','Engineering','Mechanisms','Drafting'],
  'Chemistry':['Química','Chemistry'],
- 'Computer science':['Redes','Aprendizaje automático','Geometría computacional','Gráficos por computador','Algorithms'],
- 'Graphs and automata':['Automata · MathJax','Autómatas','Graphs','Automata']
+ 'Computer science':['Algorithms in motion','Redes','Aprendizaje automático','Geometría computacional','Gráficos por computador','Algorithms'],
+ 'Graphs and automata':['Reading an input','Execution and memory','Automata · MathJax','Autómatas','Graphs','Automata']
 }
 for(const r of rows)if(r.discipline&&r.discipline!=="Mathematics"&&!topics[r.discipline].includes(r.group))topics[r.discipline].push(r.group)
 for(const r of rows){const t=({F:"Physics",I:"Engineering",C:"Computer science"})[r.id?.[0]];if(t&&/^[FIC]\d{2}-/.test(r.id)&&!Object.values(topics).flat().includes(r.group))topics[t].push(r.group)}
 topics.Mathematics=groups.filter(g=>!Object.values(topics).flat().includes(g))
-const topicsMenu=el('optgroup',$('#section'));topicsMenu.label='Disciplines'
-for(const name of Object.keys(topics))el('option',topicsMenu,name).value='@'+name
-const sectionMenu=el('optgroup',$('#section'));sectionMenu.label='Sections'
-for(const g of [...groups].sort())el('option',sectionMenu,g).value=g
+const topicsMenu=el('optgroup',$('#section'));topicsMenu.label=tr('Disciplines','Disciplinas')
+for(const name of Object.keys(topics))if(topics[name].some(g=>groups.includes(g)))el('option',topicsMenu,nameOf(name)).value='@'+name
+const sectionMenu=el('optgroup',$('#section'));sectionMenu.label=tr('Sections','Secciones')
+for(const g of [...groups].sort((a,b)=>nameOf(a).localeCompare(nameOf(b))))el('option',sectionMenu,nameOf(g)).value=g
 let mode=''
+const formats=new Set(rows.map(r=>r.format==='interactive-html'?'interactive-svg':r.format))
 for(const [id,title] of Object.entries(modes)){
+ if(id&&!formats.has(id))continue
  const b=el('button',$('#modes'),title);b.dataset.mode=id
  b.onclick=()=>{mode=id;filter()}
 }
+const workbench=/*EDITOR*/null
 async function load(card){
  const r=card.row,fig=card.querySelector('figure')
  if(fig.childElementCount||card.busy)return
  card.busy=true
  try{
  if(r.format==='interactive-html'){
-  const frame=el('iframe',fig);frame.title=r.title
+  const frame=el('iframe',fig);frame.title=titleOf(r)
   frame.setAttribute('sandbox','allow-scripts')
   frame.srcdoc=r.source
   return
  }
- const payload=()=>r.us&&$('#interval').value==='us'?r.us:r.svg
+ const payload=()=>workbench?.svg(r)??(r.us&&$('#interval').value==='us'?r.us:r.svg)
  const selected=payload()
+ let content
+ if(selected.startsWith('<svg'))content=selected
+ else{
  let raw
  if(selected.startsWith('drawings/')){
   const response=await fetch(selected)
   if(!response.ok)throw Error('HTTP '+response.status)
   raw=await response.arrayBuffer()
  }else raw=Uint8Array.from(atob(selected),c=>c.charCodeAt(0))
- const content=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ content=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ }
  if(!card.visible)return
  if(selected!==payload()){queueMicrotask(()=>load(card));return}
  const svg=content.replace(/^<svg\b[^>]*>/,s=>s.replace(/ (width|height)="[^"]*"/g,'').replace('<svg ','<svg width="100%" height="100%" '))
- let framed=svg.replace(/<svg\b[^>]*>/,s=>s+'<style>svg:root{background:#101010!important;width:100%!important;height:100%!important}</style>')
+ let framed=svg.replace(/<svg\b[^>]*>/,s=>s+'<style>svg:root{background:#101010!important;width:100%!important;height:100%!important}@media(pointer:coarse){svg:root{touch-action:pan-y!important} [data-control],[data-control] *,[data-handle],[data-handle] *,[data-span],[data-span] *,[role=slider],[role=slider] *{touch-action:none!important}}</style>')
  if(!r.language && (svg.includes('<text')||svg.includes('<script'))){
   const dict=Object.fromEntries(Object.entries(library).filter(([key])=>key.length===1||svg.includes(key)))
   const script='('+mount+')(document.documentElement,'+JSON.stringify(dict)+')'
   framed=framed.replace(/<\/svg>\s*$/,()=>'<style>text{fill-opacity:0!important;stroke-opacity:0!important}</style><script><![CDATA['+script+']]><\/script></svg>')
  }
- const frame=el('iframe',fig);frame.title=r.title
+ const frame=el('iframe',fig);frame.title=titleOf(r)
  frame.setAttribute('sandbox','allow-scripts')
  card.url=URL.createObjectURL(new Blob([framed],{type:'image/svg+xml'}))
  if(r.us&&!r.usSource)frame.onload=()=>frame.contentWindow?.postMessage({interval:$('#interval').value},'*')
@@ -139,31 +262,53 @@ const observer=new IntersectionObserver(entries=>{
 },{rootMargin:rows.length<10?'2400px':'160px'})
 function tile(r,grid){
  const c=el('article',grid);c.row=r
- c.setAttribute('aria-label',r.title)
+ c.setAttribute('aria-label',titleOf(r))
  const tools=el('div',c,null,'tools'),toggle=el('button',tools)
- icon(toggle,'code','Show source')
+ icon(toggle,'code',tr('Show source','Ver código'))
  toggle.setAttribute('aria-pressed','false')
  toggle.setAttribute('aria-expanded','false')
  el('figure',c)
  if(r.id)c.id=r.id
  const panel=el('div',c,null,'source');panel.hidden=true
  const bar=el('header',panel)
- el('strong',bar,r.title)
- const copy=el('button',bar,'Copy'),save=el('a',bar,'Save .dd')
+ el('strong',bar,titleOf(r))
+ const copy=el('button',bar,tr('Copy','Copiar')),save=el('a',bar,tr('Save .dd','Guardar .dd'))
+ if(atlas){
+  const expand=el('button',bar,tr('Enlarge','Ampliar'),'expand')
+  expand.onclick=()=>{
+   const large=c.classList.toggle('large')
+   expand.textContent=large?tr('Reduce','Reducir'):tr('Enlarge','Ampliar')
+   expand.setAttribute('aria-pressed',String(large))
+   c.scrollIntoView({block:'start'})
+  }
+  c.addEventListener('keydown',e=>{if(e.key==='Escape'&&c.classList.contains('code')){toggle.click();toggle.focus()}})
+  if(r.question)el('p',panel,es&&r.es?.[1]||r.question)
+ }
  const pre=el('pre',panel);pre.tabIndex=0
  copy.onclick=async()=>{
-  try{await navigator.clipboard.writeText(pre.textContent);copy.textContent='Copied'}
+  try{await navigator.clipboard.writeText(pre.textContent);copy.textContent=tr('Copied','Copiado')}
   catch{
-   const range=document.createRange(),selection=getSelection()
-   range.selectNodeContents(pre);selection.removeAllRanges();selection.addRange(range)
-   copy.textContent=document.execCommand('copy')?'Copied':'Selected'
+   if(pre.hidden)panel.querySelector('textarea').select()
+   else{
+    const range=document.createRange(),selection=getSelection()
+    range.selectNodeContents(pre);selection.removeAllRanges();selection.addRange(range)
+   }
+   copy.textContent=document.execCommand('copy')?tr('Copied','Copiado'):tr('Selected','Seleccionado')
   }
-  setTimeout(()=>copy.textContent='Copy',1600)
+  setTimeout(()=>copy.textContent=tr('Copy','Copiar'),1600)
  }
- c.updateSource=()=>{
+ const original=()=>{
   const us=r.us&&$('#interval').value==='us'
-  pre.textContent=us?r.usSource??r.source.replace('convention="fr"','convention="us"'):r.source
+  return us?r.usSource??r.source.replace('convention="fr"','convention="us"'):r.source
+ }
+ const sync=workbench?.mount(c,panel,pre,bar,original,()=>c.updateSource())
+ c.updateSource=()=>{
+  if(sync)sync()
+  else pre.textContent=original()
   save.download=(r.id||'drawing')+'.dd'
+  const empty=!pre.textContent.trim()
+  copy.disabled=empty
+  save.hidden=empty
   save.href='data:text/plain;charset=utf-8,'+encodeURIComponent(pre.textContent+'\n')
  }
  toggle.onclick=()=>{
@@ -171,28 +316,46 @@ function tile(r,grid){
   toggle.setAttribute('aria-pressed',String(code))
   toggle.setAttribute('aria-expanded',String(code))
   if(code)c.updateSource()
+  else if(c.classList.contains('large'))panel.querySelector('.expand').click()
   panel.hidden=!code
-  icon(toggle,code?'picture':'code',code?'Hide source':'Show source')
+  if(code&&atlas)bar.scrollIntoView({block:'nearest'})
+  icon(toggle,code?'picture':'code',code?tr('Hide source','Ocultar código'):tr('Show source','Ver código'))
  }
  if(rows.length<10){c.visible=true;load(c)}else observer.observe(c)
 }
+const searchable=new WeakMap()
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+function matches(r,g,topic,q){
+ if(!q)return true
+ if(!searchable.has(r))searchable.set(r,norm([topic,g,translations[topic],translations[g],r.id,r.title,r.question,r.es?.join(' '),r.source].join(' ')))
+ return searchable.get(r).includes(q)
+}
 function filter(){
- const q=$('input').value.trim().toLowerCase(),group=$('#section').value
+ const q=norm(search.value.trim()),group=$('#section').value
+ const choice=q||group?'all':edition
+ const displayed=choice==='all'?rows:choice==='lab'?featured.filter(r=>r.atelier):featured
+ const groupOf=r=>choice==='all'?r.group:r.selection.group
+ if(atlas){
+  document.documentElement.classList.toggle('curated',choice!=='all')
+  $('#modes').hidden=choice!=='all'||formats.size<2
+  if($('#modes').hidden)mode=''
+  for(const b of document.querySelectorAll('#editions button'))b.setAttribute('aria-pressed',String(b.dataset.edition===choice))
+ }
  for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
  for(const c of document.querySelectorAll('article')){c.visible=false;observer.unobserve(c);clearTimeout(c.timer);unload(c)}
  $('main').replaceChildren()
  let n=0
- for(const g of groups){
+ for(const g of new Set(displayed.map(groupOf))){
   if(group&&group!==g&&!(group.startsWith('@')&&topics[group.slice(1)].includes(g)))continue
   const topic=Object.keys(topics).find(t=>topics[t].includes(g))
-  const list=rows.filter(r=>(!$('#scope')||!$('#scope').value||($('#scope').value==='draft')===Boolean(r.id))&&r.group===g&&(!mode||r.format===mode||(mode==="interactive-svg"&&r.format==="interactive-html"))&&(!q||(topic+' '+g+' '+(r.id||'')+' '+r.title+' '+r.source).toLowerCase().includes(q)))
+  const list=displayed.filter(r=>(!$('#scope')||!$('#scope').value||($('#scope').value==='draft')===Boolean(r.id))&&groupOf(r)===g&&(choice!=='all'||!mode||r.format===mode||(mode==="interactive-svg"&&r.format==="interactive-html"))&&matches(r,g,topic,q))
   if(!list.length)continue
-  const section=el('section',$('main'));el('small',el('h2',section,g),String(list.length))
+  const section=el('section',$('main'));el('small',el('h2',section,es&&translations[g]||g),String(list.length))
   const grid=el('div',section,null,'grid')
   list.forEach(r=>tile(r,grid));n+=list.length
  }
- $('#count').textContent=n+(n===1?' drawing':' drawings')
- if(!n)el('p',$('main'),'No matches. Try another section or search term.')
+ $('#count').textContent=n+(n===1?tr(' drawing',' dibujo'):tr(' drawings',' dibujos'))
+ if(!n)el('p',$('main'),tr('No matches. Try another section or search term.','Sin resultados. Prueba otra sección o palabra.'))
 }
 if(rows.some(r=>r.discipline)){
  const scope=el('select',$('nav'));scope.id='scope';scope.setAttribute('aria-label','Review status')
@@ -210,11 +373,16 @@ $('#interval').onchange=()=>{
   }else tile.querySelector('iframe')?.contentWindow?.postMessage({interval},'*')
  }
 }
-$('#section').onchange=filter;$('input').oninput=filter
+$('#section').onchange=filter;search.oninput=filter
+
 if(rows.length<10)$('#section').value=groups[0]
 filter()
 function locate(){
- const target=document.getElementById(location.hash.slice(1))
+ const id=location.hash.slice(1)
+ if(atlas&&id&&!document.getElementById(id)&&rows.some(r=>r.id===id)){
+  edition='all';$('#section').value='';search.value='';mode='';filter()
+ }
+ const target=document.getElementById(id)
  if(target)target.scrollIntoView({block:'center'})
 }
 window.addEventListener('hashchange',locate)

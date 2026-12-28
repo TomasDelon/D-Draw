@@ -1,0 +1,84 @@
+scene(720,540,2.4)
+load(bench,glow)
+// Equal amplitudes, no geometric spreading. The foci are 2c apart.
+spacing=drag(194,80,256)
+c=spacing/2
+x=360+c
+wave=64
+phase=t/duration
+wash=radial(.5,.5,.5,stop(0,#174d5f,.68),stop(.68,#10394c,.51),stop(1,#10273e,0))
+ellipse(360,270,356,264,wash)
+soft=radial(.5,.5,.5,stop(0,#ffffff),stop(.72,#ffffff),stop(1,#ffffff,0))
+hush=radial(.5,.5,.5,stop(0,#000000),stop(.53,#000000),stop(1,#ffffff,0))
+field=mask()
+ ellipse(360,270,356,264,soft)
+ each(i,2)
+  ellipse(360+(2*i-1)*c,305,31,29,hush)
+ end()
+end()
+// On the ellipse r1+r2=2a, u=X/a=(r1-r2)/(2c).
+// Adjacent lobes reverse the sign of the carrier.
+group(0,0,0,1,1,field)
+ group(360,270,0,1,1)
+  // Nodal hyperbolas have constant half-integer wavelength difference.
+  each(i,8)
+   d=(i-3.5)*wave/2
+   v=sqrt(max(0,c*c-d*d))
+   node=samples(u,41)
+    y=16*(u-20)
+    z=d*hypot(1,y/max(1,v))
+   end()
+   when(step(4,i)*step(i,4))
+    observe(nodeX,item(node.z,28))
+    observe(nodeY,item(node.y,28))
+   end()
+   dash(2,7)
+    path(none,#ffc985,1.9,.65*ease(0,20,v),trace(node.z,node.y))
+   end()
+  end()
+  // The same 14 ellipses cross all nine possible lobes.
+  carriers=samples(j,14)
+   a=wave*(phase+j/2)
+   b=sqrt(max(0,a*a-c*c))
+   gain=fade(a,c,c+9,285,376)
+  end()
+  observe(crestY,item(carriers.b,6))
+  each(k,9)
+   m=k-4
+   delta=wave/(2*c)
+   lo=max(-1,min(1,(m-.5)*delta))
+   hi=max(-1,min(1,(m+.5)*delta))
+   startY=sqrt(1-lo*lo)
+   endY=sqrt(1-hi*hi)
+   left=((m-.5)*delta-lo)/max(.0001,hi-lo)
+   right=((m+.5)*delta-lo)/max(.0001,hi-lo)
+   each(h,2)
+    ink=pick(k+h,#88fff1,#7091fe)
+    lobe=linear(left,0,right,0,stop(0,ink,0),stop(.25,ink,.5),stop(.5,ink),stop(.75,ink,.5),stop(1,ink,0))
+    each(j,7)
+     index=2*j+h
+     a=item(carriers.a,index)
+     b=item(carriers.b,index)
+     energy=item(carriers.gain,index)*step(.0001,hi-lo)
+     X=a*lo
+     Y=b*startY
+     U=a*hi
+     V=b*endY
+     path(none,lobe,22,.20*energy,M(X,Y),A(a,b,0,0,0,U,V),M(X,-Y),A(a,b,0,0,1,U,-V))
+     path(none,lobe,4.2,energy,M(X,Y),A(a,b,0,0,0,U,V),M(X,-Y),A(a,b,0,0,1,U,-V))
+    end()
+   end()
+  end()
+ end()
+end()
+handle(spacing,x,2)
+ emitter(point(x,270),#ffbd73,#fff0cb)
+end()
+glow(360-c,270,55,55,#ffd693,#ff993f,#fac382,2)
+circle(360-c,270,7,#fff0cb)
+tex("S_1",360-c,305,31,#ffe0af)
+tex("S_2",360+c,305,31,#ffe0af)
+
+observe(separation,2*c)
+observe(wavelength,wave)
+observe(carrier,phase)

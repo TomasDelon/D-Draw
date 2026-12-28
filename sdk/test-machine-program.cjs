@@ -89,3 +89,23 @@ test('a witness becomes a portable interactive revision by changing only the exe
  assert.throws(()=>sdk.withWord(parity,'1',[2]))
  assert.throws(()=>sdk.withWord(parity,undefined))
 })
+test('a scene and a standalone automaton recognize the same language',()=>{
+ const scene=fs.readFileSync(__dirname+'/examples/atelier/memory/branching-run.dd','utf8')
+ assert.equal(sdk.compareMachines(scene,penultimate).equivalent,true)
+ for(const word of ['ab','ba','baa','abba']){
+  const next=sdk.withWord(scene,word)
+  assert.equal(next,scene.replace('abaabab',word))
+  assert.equal(sdk.compileProgram(next)().accepted,+sdk.compileMachine(scene)(word).accepted)
+ }
+})
+test('editing one of several machines preserves other inputs and quoted punctuation',()=>{
+ const body='layer(A);initial(A);final(A);A->A("a");run("a")'
+ const src='program()\n// example\nM=machine();'+body+';end()\nN=machine()\n'+body+'\nend()\nobserve(count,N.count)'
+ const next=sdk.withWord(src,'aaaa',undefined,'N')
+ assert.equal(sdk.compileProgram(next)().count,5)
+ assert.equal(sdk.compileMachine(next,'M')().word,'a')
+ assert.throws(()=>sdk.withWord(src,'a'),/name/)
+ assert.throws(()=>sdk.withWord(src,'a',undefined,'Z'),/named/)
+ const quoted='scene(400,200,1);tex("M;N",10,10,20,#ffffff);'+src.slice(10)
+ assert.equal(sdk.withWord(quoted,'aa',undefined,'M'),quoted.replace('run("a")','run("aa")'))
+})

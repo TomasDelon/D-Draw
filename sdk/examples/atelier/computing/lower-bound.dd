@@ -1,0 +1,61 @@
+scene(640,496,1)
+// Seven sorted keys give exactly three probes, even beyond either end.
+A=list(1,2,4,4,4,6,8)
+target=drag(4,0,9)
+x=floor(target+.5)
+T=scan(i,4)
+ lo=state(0,select(low,m+1,lo))
+ hi=state(size(A),select(low,hi,m))
+ m=floor((lo+hi)/2)
+ key=at(A,m)
+ low=key<x
+end()
+pos=last(T.lo)
+observe(index,pos)
+observe(first,item(T.m,0))
+observe(second,item(T.m,1))
+observe(third,item(T.m,2))
+gold=#ffd18a
+mint=#76ecd6
+white=#ebf3ff
+blue=#a6c4df
+cell(j)=60+62*j
+asset(digit,v,P,c)
+ texCase(v,P,38,c,"0","1","2","3","4","5","6","7","8","9")
+end()
+handle(target,x,1/55)
+ circle(106+55*x,45,27,#533b21,gold,2.6)
+ tex("x=",45,45,34,gold)
+ each(k,10)
+  tex(k,106+55*k,45,36,tint(blue,gold,k==x))
+ end()
+end()
+each(r,3)
+ y=144+r*84
+ l=item(T.lo,r)
+ h=item(T.hi,r)
+ probe=item(T.m,r)
+ // The open right edge is the first excluded index.
+ path(none,blue,2.4,1,M(cell(l)-24,y-36),l(-7,0),l(0,72),l(7,0),M(cell(h)-35,y-36),Q(cell(h)-23,y,cell(h)-35,y+36))
+ each(j,7)
+  live=(j>=l)*(j<h)
+  hit=j==probe
+  group(0,0,0,1,.29+.71*live)
+   roundRect(cell(j)-26,y-28,52,56,5,tint(#202b37,#154943,hit),tint(#45586c,mint,hit),1.6+hit)
+   tex(item(A,j),cell(j),y,38,tint(white,mint,hit))
+  end()
+ end()
+ digit(item(T.key,r),point(505,y),mint)
+ texCase(item(T.low,r),point(551,y),33,white,"\geq","<")
+ digit(x,point(596,y),gold)
+end()
+// Mark the insertion gap before the first key at least x.
+each(j,7)
+ tex(item(A,j),cell(j),405,38,tint(blue,mint,j>=pos))
+ tex(j,cell(j),456,28,blue)
+end()
+q=cell(pos)-31
+path(gold,none,0,1,M(q,383),l(-11,-17),l(22,0),Z())
+path(none,gold,3,1,M(q,383),l(0,48))
+tex("i=",535,405,36,gold)
+digit(pos,point(587,405),gold)

@@ -1,5 +1,6 @@
 'use strict'
-const evaluate=require('./scene-values.cjs')
+const standard=require('./scene-values.cjs')
+const portable=require('./scene-arithmetic.cjs')(standard)
 const library=require('./scene-library.cjs')
 const {args}=require('./lab-api.cjs')()
 const name=/^[A-Za-z]\w*$/
@@ -8,10 +9,16 @@ const reserved=new Set([...Object.keys(arity),'factorial','at','project','measur
 function check(ok,message){if(!ok)throw TypeError(message)}
 function statements(source){
  const roots=[],stack=[roots],strings=[]
+ let machine
  source=source.replace(/"(?:[^"\\\r\n]|\\.)*"/g,token=>'@'+(strings.push(token)-1)+'@')
  for(const [i,s] of source.split(/[;\n]/).entries()){
   const line=s.trim()
   if(!line||line.startsWith('//'))continue
+  if(machine){
+   if(line==='end()'){roots.at(-1).endLine=i+1;machine=null;continue}
+   machine.push(line.replace(/@(\d+)@/g,(token,n)=>strings[n]??token))
+   continue
+  }
   if(line==='end()'){check(stack.length>1,'Unexpected end at '+(i+1));stack.pop();continue}
   const fn=/^([A-Za-z]\w*)\(([^()]*)\)\s*=\s*(.+)$/.exec(line)
   if(fn){
@@ -31,12 +38,16 @@ function statements(source){
   const row={line:i+1,id,expr,op:call?.[1],args:call?.[2]?args(call[2]):[]}
   row.args=row.args.map(v=>/^@\d+@$/.test(v)&&strings[v.slice(1,-1)]||v)
   stack.at(-1).push(row)
+  if(row.op==='machine'&&!row.args.length&&row.id&&stack.length===1){
+   machine=row.graph=[]
+   continue
+  }
   if(['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol'].includes(row.op)){
    check(stack.length<20,'Too many nested groups')
    stack.push(row.children=[])
   }
  }
- check(stack.length===1,'Missing end()')
+ check(stack.length===1&&!machine,'Missing end()')
  return roots
 }
 // Bind arithmetic once. Constant subexpressions never enter the frame loop.
@@ -92,8 +103,18 @@ function expression(source,scope,emit){
  check(i===tokens.length,'Unexpected input in '+source)
  return result
 }
-function parse(source,allowProgram=false){
+function parse(source,allowProgram=false,legacyArithmetic=false){
  const rows=statements(source)
+ // Fold with the same arithmetic as the portable player. Old scenes
+ // retain their original scalar evaluator. Reparse only when an older
+ // operation would actually have rounded a literal differently.
+ let refold=false
+ function evaluate(op,args){
+  if(legacyArithmetic)return standard(op,args)
+  const result=portable(op,args)
+  if(!scheduled&&(op==='^'||op==='hypot')&&!Object.is(result,standard(op,args)))refold=true
+  return result
+ }
  const head=rows.shift()
  const program=allowProgram&&head?.op==='program'
  if(program){
@@ -105,7 +126,7 @@ function parse(source,allowProgram=false){
  const [width,height,seconds]=head.args.map(Number)
  check([width,height].every(x=>x>=1&&x<=4096)&&seconds>0&&seconds<=120,'Invalid scene bounds or duration')
  const space={paths:[],layers:[]}
- let record,scanCost=0,scanCells=0,operands=0
+ let record,machines=0,scanCost=0,scanCells=0,operands=0
  let extended=rows.some(r=>r.op==='handle'&&r.args.length>=5),budget=0
  function runtime(op,args,type='number'){
   check(!record,'Spatial operations are not allowed in a scan')
@@ -248,10 +269,18 @@ function parse(source,allowProgram=false){
    check(n===2&&a.every(x=>type(x)==='number'),'point(x,y) expects coordinates')
    return new Map([['x',a[0]],['y',a[1]]])
   }
-  if(op==='sum'&&Array.isArray(a[0])&&n===1){
-   if(record)return emit('sum',a[0])
-   if(!totals.has(a[0]))totals.set(a[0],emit('sum',a[0]))
-   return totals.get(a[0])
+  if(['min','max','sum'].includes(op)&&Array.isArray(a[0])&&n===1){
+   // An enclosing column is constant within one scan, even if its
+   // values change on the next frame. Compute each reduction once.
+   const column=a[0]
+   if(!totals.has(column))totals.set(column,new Map())
+   const memo=totals.get(column)
+   if(!memo.has(op)){
+    const outer=record
+    if(record&&!column.some(v=>v?.local!==undefined))record=undefined
+    try{memo.set(op,emit(op,column))}finally{record=outer}
+   }
+   return memo.get(op)
   }
   if(op==='light'||op==='disk'||op==='bounds'){
    const [center,radius,color,intensity]=a
@@ -333,6 +362,12 @@ function parse(source,allowProgram=false){
    }
    try{
     check(op||id,'Expected a call or assignment')
+    if(row.graph){
+     scheduled=true
+     check(!depth&&!a.length&&++machines<=8,'Use up to eight name=machine() blocks at the top level')
+     bind(require('./machine-columns.cjs')(row.graph.join(';')))
+     continue
+    }
     if(op==='function'){
      scheduled=true
      check(!depth&&id&&a.length<=12&&a.every(k=>name.test(k))&&new Set(a).size===a.length,'Define a function with distinct parameters at the top level')
@@ -349,6 +384,13 @@ function parse(source,allowProgram=false){
       catch(e){throw TypeError(id+' (line '+row.line+'): '+e.message)}
       finally{callDepth--}
      }})
+     continue
+    }
+    if(!id&&op==='expect'&&!assets.has(op)){
+     check(a.length===2&&/^"[^"\x00-\x1f]{1,160}"$/.test(a[1]),'Use expect(constant condition,"message")')
+     const condition=value(a[0])
+     check(Number.isFinite(condition),'expect requires a constant condition')
+     check(condition!==0,a[1].slice(1,-1))
      continue
     }
     if(op==='when'){
@@ -404,9 +446,10 @@ function parse(source,allowProgram=false){
     }
     if(op==='drag'||op==='input'){
      if(op==='input')check(program,'Use input in a program or drag in a scene')
+     if(a.some(x=>!Number.isFinite(Number(x))))scheduled=true
      check(!depth,'Declare controls at top level')
-     const [initial,lo,hi]=a.map(Number)
-     check(a.length===3&&a.every(v=>Number.isFinite(Number(v)))&&lo<=initial&&initial<=hi&&lo<hi,'Use '+op+'(initial,min,max)')
+     const [initial,lo,hi]=a.map(v=>v.trim()&&Number.isFinite(Number(v))?Number(v):value(v))
+     check(a.length===3&&[initial,lo,hi].every(Number.isFinite)&&lo<=initial&&initial<=hi&&lo<hi,'Use '+op+'(initial,min,max)')
      controls.push({id,initial,lo,hi})
      bind({r:-controls.length,type:'number'});continue
     }
@@ -460,7 +503,7 @@ function parse(source,allowProgram=false){
     if(op==='observe'){
      check(name.test(a[0])&&a.length===2,'Use observe(name,value)')
      const v=value(a[1])
-     if(program&&isPoint(v)){
+     if(isPoint(v)){
       check(!Object.hasOwn(signals,a[0]),'Repeated observation '+a[0])
       signals[a[0]]=pair(v)
       continue
@@ -518,6 +561,23 @@ function parse(source,allowProgram=false){
      group({'stroke-dasharray':parts.join(' ')})
     }else if(op==='handle'){
      const control=controls.findIndex(c=>c.id===a[0])
+     if(a.length===4&&['along','between','steps'].includes(a[1])){
+      check(control>=0,'Use handle(name,along,start,unitEnd)')
+      const origin=value(a[2]),target=value(a[3])
+      check(isPoint(origin)&&isPoint(target),'Expected two points for a directional handle')
+      const d=emit('-',[target,origin])
+      check(d.get('x')!==0||d.get('y')!==0,'Expected a nonzero direction for a directional handle')
+      scheduled=true
+      linearHandle=true
+      const axis=a[1],c=controls[control]
+      if(axis==='steps'){
+       check([c.initial,c.lo,c.hi].every(Number.isSafeInteger),'Use integer values for a steps handle')
+       c.discrete=true
+      }
+      group({'data-control':control,'data-axis':axis,'data-dx':d.get('x'),'data-dy':d.get('y'),
+       ...axis==='along'?{}:{'data-ox':origin.get('x'),'data-oy':origin.get('y')},cursor:axis==='steps'?'pointer':'grab'})
+      continue
+     }
      if(a.length>=5){
       const other=controls.findIndex(c=>c.id===a[1]),region=a.slice(2).map(value)
       check(control>=0&&other>=0&&other!==control&&region.length<=4&&region.every(Number.isFinite)&&region[2]>0&&Math.hypot(controls[control].initial-region[0],controls[other].initial-region[1])<=region[2],'Expected handle(xDrag,yDrag,cx,cy,radius[,gap])')
@@ -631,11 +691,16 @@ function parse(source,allowProgram=false){
   }
   return exports
  }
- block(rows,scope,root)
+ try{block(rows,scope,root)}catch(error){
+  if(!scheduled&&refold)return parse(source,allowProgram,true)
+  throw error
+ }
+ if(!scheduled&&refold)return parse(source,allowProgram,true)
  if(program)check(!root.length&&!defs.length&&Object.keys(signals).length,'A program returns observations without artwork')
- check(!linearHandle||!extended,'Scaled and angular handles require a planar scene')
+ const cameraHandles=linearHandle&&space.camera&&!space.layers.length&&!controls.some(c=>c.region)
+ check(!linearHandle||!extended||cameraHandles,'Scaled and angular handles require a planar scene or projected points without mesh layers or paired controls')
  check(!cyclic||(!controls.length&&!once&&!extended),'scrub requires a looping scene without scalar handles')
- return {spec:{...scheduled?{scheduled:true}:{},...extended?{space}:{},tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
+ return {spec:{...cameraHandles?{cameraHandles:true}:{},...scheduled?{scheduled:true}:{},...extended?{space}:{},tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
 }
 function composeScene(main,libraries){
  check(typeof main==='string'&&Array.isArray(libraries)&&libraries.every(s=>typeof s==='string'),'Expected source and an array of library sources')
@@ -650,4 +715,21 @@ function composeScene(main,libraries){
  parse(source,true)
  return source
 }
-module.exports={parse,composeScene,renderer:require('./scene-renderer.cjs'),listAssets:()=>Object.entries(library.assets).map(([name,{source,...meta}])=>({name,...meta}))}
+// Reuse the parser's statement boundaries, including quoted semicolons.
+// Editing one machine must leave comments and all other blocks untouched.
+function authored(source){
+ check(source.length<=8192,'Expected a source of at most 8192 characters')
+ const mask=source.replace(/"(?:[^"\\\r\n]|\\.)*"/g,token=>' '.repeat(token.length))
+ const separators=[...mask.matchAll(/[;\n]/g)]
+ return statements(source).map(row=>({
+  ...row,start:row.line===1?0:separators[row.line-2].index+1,end:separators[row.line-1]?.index??source.length,
+  ...(row.graph?{bodyEnd:separators[row.endLine-2].index}:{})
+ }))
+}
+function machineBlock(source,id){
+ const rows=authored(source).filter(r=>r.graph&&(id===undefined||id===r.id))
+ check(rows.length===1,id===undefined?'Expected one machine block. Choose a machine by name.':'Expected one machine named '+id)
+ const [{end,bodyEnd,graph}]=rows
+ return {source:'graph();'+graph.join(';'),start:end+1,end:bodyEnd}
+}
+module.exports={parse,authored,machineBlock,composeScene,renderer:require('./scene-renderer.cjs'),listAssets:()=>Object.entries(library.assets).map(([name,{source,...meta}])=>({name,...meta}))}

@@ -1,0 +1,79 @@
+scene(750,750,1)
+// Six pairs. Move only the last ordinate and recenter every rectangle.
+h=drag(7,1,9)
+X=list(1,2,3,4,5,6)
+Y=list(3,8,2,9,4,h)
+n=size(X)
+mx=sum(X)/n
+my=sum(Y)/n
+u(x)=64+92*x
+v(y)=421-38*y
+C=point(u(mx),v(my))
+mint=#76e5cf
+coral=#ff977f
+gold=#ffcc7c
+paper=#e7f2ff
+grey=#9bb0c6
+
+// Positive and negative products occupy opposite pairs of quadrants.
+R=each(i,n)
+ x=item(X,i)
+ y=item(Y,i)
+ area=(x-mx)*(y-my)
+ ink=tint(coral,mint,area>=0)
+ P=point(u(x),v(y))
+ path(ink,none,0,.19,M(C),L(P.x,C.y),L(P),L(C.x,P.y),Z())
+ path(none,ink,2.7,.95,M(P.x,C.y),L(P),L(C.x,P.y))
+end()
+path(none,grey,2.3,1,M(64,52),L(64,421),L(683,421))
+tex("x",712,421,40,paper)
+tex("y",64,31,40,paper)
+each(i,n)
+ path(none,grey,2,1,M(u(item(X,i)),421),l(0,9))
+ tex(item(X,i),u(item(X,i)),453,32,grey)
+end()
+each(i,9)
+ path(none,grey,2,1,M(57,v(i+1)),l(7,0))
+end()
+tex("1",36,v(1),32,grey)
+tex("5",36,v(5),32,grey)
+tex("9",36,v(9),32,grey)
+dash(7,6)
+ path(none,paper,2.3,.85,M(C.x,55),L(C.x,421),M(64,C.y),L(675,C.y))
+end()
+tex("\bar x",C.x,33,39,paper)
+tex("\bar y",705,C.y,39,paper)
+path(paper,#101010,2,1,M(C.x,C.y-10),l(10,10),l(-10,10),l(-10,-10),Z())
+each(i,n-1)
+ circle(item(R.P,i),9,item(R.ink,i),#101010,2.5)
+end()
+handle(h,y,1/(v(1)-v(0)))
+ circle(last(R.P),39,#ffffff,none,0,0)
+ circle(last(R.P),13,gold,#101010,2.6)
+ circle(last(R.P),5,#734825)
+end()
+
+// Each signed area becomes a height in its own column.
+cov=sum(R.area)/n
+level(a)=608-13.2*a
+each(i,n)
+ a=item(R.area,i)
+ left=u(item(X,i))-25
+ ink=item(R.ink,i)
+ rect(left,min(level(a),level(0)),50,abs(level(a)-level(0)),ink,none,0,.75)
+ path(none,ink,3.8,1,M(left,level(a)),l(50,0))
+end()
+path(none,grey,2.3,1,M(64,507),L(64,727),M(64,608),L(659,608))
+tex("\Delta x_i\,\Delta y_i",83,482,34,paper)
+each(i,3)
+ path(none,grey,2,1,M(57,level(5*i-5)),l(7,0))
+ tex(5*i-5,30,level(5*i-5),31,grey)
+end()
+dash(11,6)
+ path(none,gold,3.3,1,M(64,level(cov)),L(659,level(cov)))
+end()
+tex("\sigma_{xy}",701,level(cov),37,gold)
+observe(meanX,mx)
+observe(meanY,my)
+observe(lastArea,last(R.area))
+observe(covariance,cov)

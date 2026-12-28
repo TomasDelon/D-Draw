@@ -1,0 +1,42 @@
+scene(720,720,1)
+load(rig,vectors,projection)
+a=drag(.27,-1.56,1.56)
+O=point(360,360)
+D=point(206,-164)
+P=O+D
+U=polar(1,a)
+V=-1*perp(U)
+A=O+282*U
+B=O+282*V
+ink=#ecf2f6
+dim=#7c93a8
+mint=#67d8b8
+blue=#86bef3
+gold=#ffc37b
+// Two perpendicular coordinates of the same fixed vector.
+path(none,dim,1.6,.72,M(O-282*U),L(A),M(O+282*V),L(B))
+H=footGuide(O,P,U,dim)
+K=footGuide(O,P,V,dim)
+vectorAt(O,H.component.x,H.component.y,mint)
+vectorAt(O,K.component.x,K.component.y,blue)
+vectorAt(O,D.x,D.y,gold)
+circle(O,4,ink)
+circle(B,5,dim)
+handle(a,angle,O)
+ circle(A,26,ink,none,0,0)
+ circle(A,8,ink)
+end()
+tex("\vec u",A+31*U,33,ink)
+tex("\vec v",B+31*V,33,dim)
+tex("\vec w",P+point(28,-21),36,gold)
+group(0,0,0,1,ease(40,102,abs(H.along)))
+ tex("x",mix(O,H.foot,.5)-28*V,34,mint)
+end()
+group(0,0,0,1,ease(40,102,abs(K.along)))
+ tex("y",mix(O,K.foot,.5)-28*U,34,blue)
+end()
+observe(x,H.along)
+observe(y,K.along)
+observe(discrepancy,norm(H.component+K.component-D))
+observe(centerX,A.x)
+observe(centerY,A.y)

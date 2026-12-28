@@ -35,6 +35,16 @@ Create a single mathematical illustration that can run offline. Give the compile
 
 For editable output, [create a revision](REVISIONS.md). You can reuse [construction components](COMPONENTS.md), assemble [hybrid SVGs](HYBRID.md) and [update dependent geometry](INCREMENTAL.md). The development package keeps the 1.2 catalog and existing direct route.
 
+## Development commands
+
+Use this checkout for [numeric programs, CSV and invariant checks](skills/math-diagrams/references/programs.md), [automaton execution](skills/math-diagrams/references/graph.md) and [standalone teaching sheets](SHEETS.md). The published 1.3.1 package predates these features.
+
+```sh
+node ddraw.cjs start lab-double-pendulum earth.dd
+node ddraw.cjs start lab-double-pendulum mars.dd --variant
+node ddraw.cjs sheet gravity.html earth.dd mars.dd
+```
+
 ## First figure
 
 From the `sdk` directory, use Node.js 20 or later. The compiler has no runtime npm dependencies.

@@ -1,0 +1,73 @@
+scene(700,430,1)
+// Drag the lower edge. Each remainder rotates the cutting direction.
+height=drag(15,6,16)
+// The four-row layout also fits a=20 and a=22.
+a=24
+b=floor(height+.5)
+E=scan(i,4)
+ u=state(a,select(v>0,v,u))
+ v=state(b,r)
+ q=floor(u/max(1,v))*(v>0)
+ r=(u-q*v)*(v>0)
+ // Freeze the completed computation at (gcd,0).
+ X=state(0,X+(i%2==0)*q*v)
+ Y=state(0,Y+(i%2==1)*q*v)
+end()
+g=select(last(E.v)>0,last(E.v),last(E.u))
+observe(gcd,g)
+observe(shorter,b)
+observe(firstRemainder,item(E.r,0))
+unit=360/a
+white=#ebf3ff
+blue=#a9bed1
+color(i)=pick(i,#79e6d3,#ffcd82,#97befd,#ffa090,#c4a0f4)
+asset(num,d,x,y,c)
+ texCase(d,point(x,y),31,c,"0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16")
+end()
+h=unit*b
+left=72
+base=212-h/2
+path(none,blue,2,1,M(left,base-10),l(0,-11),l(360,0),l(0,11))
+tex(a,252,base-44,32,white)
+num(b,33,212,white)
+rows=1+(item(E.v,1)>0)+(item(E.v,2)>0)+(item(E.v,3)>0)
+each(i,4)
+ v=item(E.v,i)
+ r=item(E.r,i)
+ q=item(E.q,i)
+ d=unit*v
+ c=color(i)
+ group(0,0,0,1,v>0)
+  each(j,7)
+   x=left+unit*item(E.X,i)+j*d*(i%2==0)
+   y=base+unit*item(E.Y,i)+j*d*(i%2==1)
+   group(0,0,0,1,j<q)
+    rect(x+1.6,y+1.6,max(0,d-3.2),max(0,d-3.2),tint(#101010,c,.3),c,2)
+   end()
+  end()
+  row=212-34*rows+68*i
+  group(0,0,0,1,i==0)
+   tex(a,476,row,31,white)
+  end()
+  group(0,0,0,1,i>0)
+   num(min(16,item(E.u,i)),476,row,white)
+  end()
+  tex("=",515,row,27,blue)
+  num(q,545,row,c)
+  tex("\cdot",568,row,28,c)
+  num(v,595,row,c)
+  tex("+",630,row,27,blue)
+  num(r,666,row,tint(white,color(i+1),r>0))
+ end()
+end()
+handle(height,y,2/unit)
+ roundRect(left,base,360,h+52,5,#ffffff,none,0,.001)
+ tex("\updownarrow",252,base+h+30,39,white)
+end()
+result=212+34*rows
+tex("\gcd(",491,result,31,white)
+tex(a,549,result,31,white)
+tex(",",571,result+12,31,white)
+num(b,596,result,white)
+tex(")=",633,result,29,white)
+num(g,677,result,white)

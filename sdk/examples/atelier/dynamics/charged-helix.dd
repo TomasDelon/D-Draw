@@ -1,0 +1,99 @@
+scene(776,776,9)
+load(vectors,glow,rig)
+// Positive charge, uniform B along +z. Radius and cyclotron frequency
+// stay fixed. Move the end of the helix to vary only the axial velocity.
+camera(-.32,-.44,1,0,0,0)
+poster(4.32)
+start(4.32)
+R=175
+rise=drag(192,-228,228)
+w=6*pi/duration
+zRate=2*rise/duration
+x(u)=R*cos(6*pi*u)
+y(u)=-R*sin(6*pi*u)
+z(u)=rise*(2*u-1)
+helix(u)=project(x(u),y(u),z(u))
+blue=#91caff
+mint=#7ce4c5
+gold=#ffbf74
+ink=#ecf2f7
+grey=#91a8ba
+O=project(0,0,0)
+K=project(0,0,306)
+axis=K-O
+dash(4,6)
+ path(none,grey,1.8,.73,M(2*O-K),L(K))
+end()
+B=vectorAt(O+.60*axis,axis.x*.40,axis.y*.40,mint)
+tex("\vec B",K+point(-32,-2),34,mint)
+// Depth is encoded by luminance, including after a camera change.
+H=samples(j,217)
+ p=helix(j/216)
+ depth=p.z
+end()
+stroke(round,round)
+ each(i,216)
+  A=item(H.p,i)
+  D=item(H.p,i+1)
+  depth=mix(0,1,.5-(item(H.depth,i)+item(H.depth,i+1))/1160)
+  shade=tint(#315377,#8ed5ff,depth)
+  path(none,shade,2+1.6*depth,.56+.42*depth,M(A),L(D))
+ end()
+end()
+C=project(R,0,0)
+endPoint=helix(1)
+// Measure one pitch between two successive turns at the same azimuth.
+H1=helix(2/3)
+shift=point(238+O.x-C.x,0)
+U=H1+shift
+V1=endPoint+shift
+group(0,0,0,1,ease(29,60,norm(U-V1))*ease(70,150,C.x-O.x))
+ dash(3,5)
+  path(none,grey,1.8,.82,M(H1),L(U),M(endPoint),L(V1))
+ end()
+ span(U,V1,0,mint)
+ tex("p",mix(U,V1,.5)+point(24,0),35,mint)
+end()
+handle(rise,along,C,project(R,0,1))
+ circle(endPoint,28,ink,none,0,0)
+ circle(endPoint,7,blue,#131f2e,2.6)
+end()
+phase=t/duration
+P=helix(phase)
+X=x(phase)
+Y=y(phase)
+Z=z(phase)
+vx=w*Y
+vy=-w*X
+F=project(.31*X,.31*Y,Z)
+V=project(X+.30*vx,Y+.30*vy,Z+.30*zRate)
+ asset(nameOf,A,B,symbol,ink)
+  len=norm(B-A)
+  labelPos=B+32*(B-A)/max(1,len)
+  group(0,0,0,1,ease(15,35,len))
+   circle(labelPos,19,#101010,none,0,.84)
+   tex(symbol,labelPos,34,ink)
+  end()
+ end()
+group(0,0,0,1,fade(phase,0,.03,.97,1))
+ dash(3,5)
+  path(none,grey,1.7,.62,M(F),L(project(0,0,Z)))
+ end()
+ A1=vectorAt(P,V.x-P.x,V.y-P.y,blue)
+ A2=vectorAt(P,F.x-P.x,F.y-P.y,gold)
+ nameOf(P,V,"\vec v",blue)
+ nameOf(P,F,"\vec F",gold)
+ glow(P.x,P.y,45,45,#ffe496,#ffbc5d,#fe8e46,1.2)
+ circle(P,15,#ffcb81,#ffdfa4,2)
+ tex("+",P,26,#191610)
+end()
+observe(x,X)
+observe(y,Y)
+observe(z,Z)
+observe(vx,vx)
+observe(vy,vy)
+observe(vz,zRate)
+observe(ax,-w^2*X)
+observe(ay,-w^2*Y)
+observe(omega,w)
+observe(pitch,2*rise/3)

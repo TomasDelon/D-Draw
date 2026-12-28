@@ -63,6 +63,7 @@ function editModel(input,edit,declarations){
 function model(input){
  if(typeof input!=='string')fail('INTENT_INPUT','Expected drawing source text');
  try{
+  if(/^\s*(?:program|scene)\(/.test(input))return require('./intent-scene.cjs').inspect(input)
   const drawing=expandDrawing(input),{spec}=drawing;
   if(['projection','curve','lab','equation'].includes(spec.kind))
    return {spec,family:spec.kind,...require('./intent-study.cjs')(drawing)}
@@ -304,6 +305,11 @@ function editDrawing(input,edit){
   fail('INTENT_EDIT','Edit the definition or its use arguments directly to preserve instance bindings');
  if(edit.sourceHash!==undefined&&edit.sourceHash!==sha(input))fail('INTENT_STALE','Source changed since inspection');
  if(edit.op==='set-word'){
+  if(family==='scene'||family==='program'){
+   const next=require('./machine-program.cjs').withWord(input,edit.value,edit.times,edit.target)
+   if(next===input)fail('INTENT_NO_CHANGE','No input word changed')
+   return next
+  }
   if(family!=='graph'||typeof spec.walk?.word!=='string'||typeof edit.value!=='string'||edit.value.length>128)
    fail('INTENT_EDIT','Choose a graph with a run or nfa input and supply a word')
   const next=network.replaceWord(input,edit.value)
@@ -352,7 +358,7 @@ function editDrawing(input,edit){
   model(next)
   return next
  }
- if(['section','curve','projection','lab','equation'].includes(family))fail('INTENT_UNSUPPORTED','Use set-input with a path from detailed inspection')
+ if(['scene','program','section','curve','projection','lab','equation'].includes(family))fail('INTENT_UNSUPPORTED','Use set-input with a path from detailed inspection')
  const next=(family==='graph'||family==='schematic')?editNetwork(input,edit,spec):family==='model'?editModel(input,edit,declarations):family==='sphere-section'?editSphere(input,edit):editConstruction(input,edit,spec,declarations);
  if(next===input)fail('INTENT_NO_CHANGE','Edit leaves the source unchanged');
  model(next);

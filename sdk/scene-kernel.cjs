@@ -12,11 +12,12 @@ module.exports=function kernel(code,controls,ops){
   const r=i+1,moving=args.some(v=>dynamic.has(v?.r))
   if(moving)dynamic.add(r)
   if(op==='column'){regs[r]=args;return}
-  const inst={op,args,r,plan}
+  const inst={op,args,r,compute:plan&&prepare(plan)}
   all.push(inst)
   if(moving){
    clock.push(inst)
-   size+=plan?plan.n*(plan.body.length+plan.output.length):1
+   size+=plan?plan.n*(plan.body.reduce((count,[,a])=>count+Math.max(1,a.length-1),0)+plan.output.length)
+    :['sum','min','max'].includes(op)?args.length:1
   }
  })
  function arithmetic(op,a,get){
@@ -51,34 +52,61 @@ module.exports=function kernel(code,controls,ops){
    default:return ops(op,a.map(get))
   }
  }
- function series({n,initial,body,split,next,output},args){
-  const mem=[],temp=[],data=new Float64Array(n*output.length)
+ // Resolve scalar operands to dense slots once, outside the row loop. The
+ // general evaluator handles column references, conditionals and aggregates.
+ // No authored text becomes executable code, even in a standalone SVG.
+ function prepare({n,initial,body,split,next,output}){
+  const sine=ops.sin||(v=>ops('sin',[v])),cosine=ops.cos||(v=>ops('cos',[v]))
+  const first=initial.length+1,base=first+body.length
+  const constants=[],temp=[],mem=[]
+  const index=v=>typeof v==='object'?v.r:base+constants.push(v)-1
+  const tape=body.map(([op,a])=>{
+   const kind=op==='^'&&a[1]===2?'square':op
+   return {kind,x:index(a[0]),y:a.length>1?index(a[1]):0,a}
+  })
+  const fields=output.map(index),updates=next.map(index),start=initial.map(index)
+  for(let i=0;i<base;i++)mem.push(0)
+  for(const v of constants)mem.push(v)
   const get=v=>typeof v==='object'?mem[v.r]:v
-  for(let i=0;i<args.length;i++)mem[-1-i]=read(args[i])
-  for(let i=0;i<initial.length;i++)mem[i+1]=get(initial[i])
-  for(let i=0;i<n;i++){
-   mem[0]=i
-   const limit=i+1<n?body.length:split
-   for(let j=0;j<limit;j++){
-    const [op,a]=body[j],v=arithmetic(op,a,get)
-    if(!Number.isFinite(v))throw RangeError('Invalid '+op+' in scan row '+i)
-    mem[initial.length+1+j]=v
+  return function series(args){
+   const data=new Float64Array(n*fields.length)
+   for(let i=0;i<args.length;i++)mem[-1-i]=read(args[i])
+   for(let i=0;i<start.length;i++)mem[i+1]=mem[start[i]]
+   for(let i=0;i<n;i++){
+    mem[0]=i
+    const limit=i+1<n?tape.length:split
+    for(let j=0;j<limit;j++){
+     const {kind,x,y,a}=tape[j]
+     let v
+     switch(kind){
+      case '+':v=mem[x]+mem[y];break
+      case '-':v=mem[x]-mem[y];break
+      case '*':v=mem[x]*mem[y];break
+      case '/':v=mem[x]/mem[y];break
+      case 'square':v=mem[x]*mem[x];break
+      case 'sin':v=sine(mem[x]);break
+      case 'cos':v=cosine(mem[x]);break
+      default:v=arithmetic(kind,a,get)
+     }
+     if(!Number.isFinite(v))throw RangeError('Invalid '+body[j][0]+' in scan row '+i)
+     mem[first+j]=v
+    }
+    for(let j=0;j<fields.length;j++)data[n*j+i]=mem[fields[j]]
+    if(i+1===n)break
+    for(let j=0;j<updates.length;j++)temp[j]=mem[updates[j]]
+    for(let j=0;j<updates.length;j++)mem[j+1]=temp[j]
    }
-   for(let j=0;j<output.length;j++)data[n*j+i]=get(output[j])
-   if(i+1===n)break
-   for(let j=0;j<next.length;j++)temp[j]=get(next[j])
-   for(let j=0;j<next.length;j++)mem[j+1]=temp[j]
+   return data
   }
-  return data
  }
  let previous
  function run(time){
-  const full=!previous||controls.some((_,i)=>previous[i]!==regs[-1-i])
+  const full=!previous||controls.some((_,i)=>!Object.is(previous[i],regs[-1-i]))
   // A failed run must not leave a partially updated cache.
   if(full)previous=null
   regs[0]=time
-  for(const {op,args,r,plan} of full?all:clock){
-   if(plan){regs[r]=series(plan,args);continue}
+  for(const {op,args,r,compute} of full?all:clock){
+   if(compute){regs[r]=compute(args);continue}
    const value=arithmetic(op,args,read)
    if(typeof value==='string'?value.length>(op==='join'||op==='polyline'?32768:8192):!Number.isFinite(value))throw RangeError('Invalid scene result in '+op)
    regs[r]=value

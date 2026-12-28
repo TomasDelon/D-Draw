@@ -1,0 +1,135 @@
+scene(940,600,12)
+load(rig)
+start(1.74)
+poster(1.74)
+first=#7df4d7
+second=#ffca76
+middle=#c0a6ff
+guide=#afc6db
+// Unit masses and equal outer springs. Displacements are measured from
+// static equilibrium. Both masses start at rest. Drag the second release.
+a=57
+b=drag(0,-57,57)
+phase=t/duration
+cycles=5
+low=2*pi*cycles
+high=2*pi*(cycles+1)
+w=low/duration
+W=high/duration
+k=w^2
+c=(W^2-k)/2
+slow(z)=(a+b)*cos(low*z)/2
+fast(z)=(a-b)*cos(high*z)/2
+slowRate(z)=-w*(a+b)*sin(low*z)/2
+fastRate(z)=-W*(a-b)*sin(high*z)/2
+energy(x,v)=(k*x^2+v^2)/2
+total=energy(a,0)+energy(b,0)+c*(a-b)^2/2
+x=slow(phase)+fast(phase)
+y=slow(phase)-fast(phase)
+v=slowRate(phase)+fastRate(phase)
+u=slowRate(phase)-fastRate(phase)
+e1=energy(x,v)
+e2=energy(y,u)
+ec=c*(x-y)^2/2
+observe(top,x)
+observe(bottom,y)
+observe(topRate,v)
+observe(bottomRate,u)
+observe(topEnergy,e1)
+observe(bottomEnergy,e2)
+observe(couplingEnergy,ec)
+observe(total,total)
+// Mechanical coordinates, color matched to the three energy shares.
+X=155
+P=point(X,178+x)
+Q=point(X,422+y)
+G=point(X,422+b)
+rail(point(244,36),point(66,36),guide)
+rail(point(66,564),point(244,564),guide)
+dash(3,5)
+ path(none,guide,1.4,.4,M(73,178),L(235,178),M(73,422),L(235,422))
+end()
+h=point(0,25)
+spring(point(X,36),P-h,7,16,first,#397989)
+spring(P+h,Q-h,12,16,middle,#6e5d94)
+spring(Q+h,point(X,564),7,16,second,#926039)
+tex("k",X-81,(P.y+11)/2,34,first)
+tex("\kappa",X-81,(P.y+Q.y)/2,34,middle)
+tex("k",X-81,(Q.y+589)/2,34,second)
+asset(carriage,P,ink)
+ paint=linear(0,0,.4,1,stop(0,tint(ink,#142337,.48)),stop(.26,tint(ink,#142337,.76)),stop(1,tint(ink,#142337,.91)))
+ roundRect(P.x-51,P.y-25,102,50,6,paint,ink,2)
+ tex("m",P,34,ink)
+ each(i,2)
+  circle(P.x+72*i-36,P.y,3.8,ink)
+ end()
+end()
+// Keep the release outline behind the moving mass, with a grip at its side.
+dash(6,5)
+ roundRect(X-57,178+a-29,114,58,8,none,first,1.9,.7)
+ roundRect(X-57,G.y-29,114,58,8,none,second,1.9)
+end()
+carriage(P,first)
+carriage(Q,second)
+handle(b,y,1)
+ roundRect(X-57,G.y-29,138,58,8,#ffffff,none,0,0)
+ circle(X+57,G.y,9,second,#122130,1.8)
+ path(none,second,2,1,M(X+73,G.y-15),l(6,-6),l(6,6),M(X+73,G.y+15),l(6,6),l(6,-6))
+end()
+// One period ahead of the present instant at the left edge.
+// The middle of the coupling band uses E1-E2. Its thickness uses Ec.
+left=368
+width=504
+base=480
+height=355
+balance=height*(a+b)*(a-b)/(8*total)
+shareMax=height*c*(a-b)^2/(2*total)
+S=samples(i,253)
+ z=i/252
+ Xs=width*z
+ difference=(k+w*W)*cos((high-low)*z)+(k-w*W)*cos((high+low)*z)
+ center=base-height/2+balance*difference
+ half=shareMax*cos(high*z)^2/2
+ lower=center+half
+ upper=center-half
+end()
+chart=symbol()
+ path(#203b39,none,0,1,M(-.5,base-height),L(-.5,at(S.upper,0)),trace(S.Xs,S.upper),L(width+.5,last(S.upper)),L(width+.5,base-height),Z())
+ path(#3d3026,none,0,1,M(-.5,base),L(-.5,at(S.lower,0)),trace(S.Xs,S.lower),L(width+.5,last(S.lower)),L(width+.5,base),Z())
+ path(none,first,2.9,1,trace(S.Xs,S.upper))
+ path(none,second,2.9,1,trace(S.Xs,S.lower))
+end()
+window=clip()
+ rect(left,base-height-2,width,height+4,#ffffff)
+end()
+crop(window)
+ rect(left,base-height,width,height,#52466f)
+ group(left-width*phase,0,0,1,1)
+  stamp(chart,0,0,0,1,1)
+  stamp(chart,width,0,0,1,1)
+ end()
+end()
+dash(5,6)
+ path(none,guide,1.4,.55,M(left,base-height/2),l(width,0))
+end()
+path(none,guide,1.6,.7,M(left,base-height),l(width,0))
+vectorAt(point(left,base+3),width+30,0,#70899e)
+tex("t",897,511,36,#dbe8f3)
+tex("E",left,87,36,#dbe8f3)
+// The bar and its labels use the instantaneous energies directly.
+h1=height*e1/total
+h2=height*e2/total
+hc=height*ec/total
+yc=base-h2-hc/2
+rect(left-16,base-height,16,h1,first)
+rect(left-16,base-h2-hc,16,hc,middle)
+rect(left-16,base-h2,16,h2,second)
+group(0,0,0,1,ease(3,19,h1))
+ tex("E_1",313,min(base-height+h1/2,yc-38),36,first)
+end()
+group(0,0,0,1,ease(1,11,shareMax))
+ tex("E_c",313,yc,36,middle)
+end()
+group(0,0,0,1,ease(3,19,h2))
+ tex("E_2",313,max(base-h2/2,yc+38),36,second)
+end()

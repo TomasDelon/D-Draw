@@ -1,0 +1,50 @@
+[
+  {
+    "id": "travelling-pulley",
+    "title": "The travelling pulley",
+    "sourceFile": "travelling-pulley.dd",
+    "question": "How far must you pull the free end to lift the load by h?"
+  },
+  {
+    "id": "pendulum-portrait",
+    "title": "A pendulum in phase space",
+    "sourceFile": "pendulum-portrait.dd",
+    "question": "How does the loop change when you raise the release point?"
+  },
+  {
+    "id": "rack-and-pinion",
+    "title": "Rack and pinion",
+    "sourceFile": "rack-and-pinion.dd",
+    "question": "How does the arc on the pitch circle compare with the rack's travel?"
+  },
+  {
+    "id": "coupled-energy",
+    "title": "Exchanging energy",
+    "sourceFile": "coupled-energy.dd",
+    "question": "Can you release both masses so the middle spring never changes length?"
+  },
+  {
+    "id": "twin-gliders",
+    "title": "Unequal gliders",
+    "sourceFile": "twin-gliders.dd",
+    "question": "How can the two gliders move different distances while their center of mass stays fixed?"
+  },
+  {
+    "id": "sliding-balance",
+    "title": "A sliding fulcrum",
+    "sourceFile": "sliding-balance.dd",
+    "question": "Where must the support move when you slide either mass?"
+  },
+  {
+    "id": "crank-slider",
+    "title": "A slider drives a crank",
+    "sourceFile": "crank-slider.dd",
+    "question": "At which crank positions is the slide moving fastest?"
+  },
+  {
+    "id": "pendulum-forces",
+    "title": "Tangential component of weight",
+    "sourceFile": "pendulum-forces.dd",
+    "question": "Move the bob past the vertical. When does the tangential component of its weight reverse?"
+  }
+]

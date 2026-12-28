@@ -328,3 +328,36 @@ test('library integrators accept user functions with captured coefficients and c
   }
  }
 })
+test('query and picture agree exactly at a power comparison, regardless of declaration order',()=>{
+ const body='a=drag(1.2,1,2);b=1.2^3;observe(flag,step(a^3,b));circle(0,0,1,#000000)'
+ for(const src of [body,'f(x)=x;'+body,body+';f(x)=x',body+';X=point(0,0)+point(0,1)']){
+  const source='scene(100,100,1);'+src
+  assert.equal(sdk.compileSampler(source)(0).observations.signals.flag,1)
+  assert.equal(sdk.compileProgram(source)().flag,1)
+ }
+})
+test('numeric scans retain signed values and match scalar trigonometry',()=>{
+ const stable=require('./scene-arithmetic.cjs')(require('./scene-values.cjs'))
+ for(const op of ['sin','cos'])for(let i=-5000;i<5000;i++){
+  const x=i*.32198711125
+  assert.equal(stable[op](x),+Math[op](x).toFixed(12))
+ }
+ const r=sdk.compileProgram('program();v=input(1,0,3);T=scan(i,120);x=state(0,x+1);y=sin(x)+cos(v);z=cos(v)+sin(x);end();observe(a,min(T.y));observe(b,max(T.y));observe(c,sum(T.y)-sum(T.z))')
+ const values=Array.from({length:120},(_,i)=>Math.sin(i)+Math.cos(1))
+ assert.ok(Math.abs(r().a-Math.min(...values))<1e-10)
+ assert.ok(Math.abs(r().b-Math.max(...values))<1e-10)
+ assert.equal(r().c,0)
+})
+test('folded input bounds and signed zero do not depend on prior queries',()=>{
+ const s='scene(100,100,1);a=drag(1.728,0,1.2^3);f(x)=x;observe(y,a)'
+ assert.equal(sdk.compileProgram(s)().y,1.728)
+ const q=sdk.compileProgram('program();a=input(0,-1,1);s=scan(i,2);v=atan2(a,-1);end();observe(y,s.v)')
+ assert.ok(q(0,{a:0}).y[0]>3)
+ assert.ok(q(0,{a:-0}).y[0]<-3)
+ assert.equal(sdk.compileProgram('program();machine(a)=a+1;result=machine(1);observe(v,result)')().v,2)
+})
+test('a reduction over an enclosing column stays outside the inner recurrence',()=>{
+ const s='program(24);A=scan(i,4096);x=i+t;end();B=scan(j,500);z=max(A.x)+j;w=min(list(j,2));end();observe(z,last(B.z));observe(w,last(B.w))'
+ const q=sdk.compileProgram(s)
+ for(const t of [0,1.5,23,0])assert.deepEqual(q(t),{z:4095+t+499,w:2})
+})

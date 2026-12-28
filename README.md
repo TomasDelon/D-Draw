@@ -13,6 +13,12 @@ Write a short drawing program and turn it into a static, interactive or animated
 
 Choose a preview to open its drawing. In the gallery, select `</>` in the upper right of a drawing to see the D Draw source below the live figure. Copy it into Studio or select **Save .dd** to compile it locally.
 
+## Development checkout
+
+[Make a lesson from two files](docs/ATELIER.md) · [Run a calculation and export CSV](sdk/skills/math-diagrams/references/programs.md) · [Create an offline handout](sdk/SHEETS.md)
+
+The local atlas adds 50 editable studies and a reversible experiment for each. Open the code panel to try the change or edit the source. Run `node gallery/full.cjs` to build the complete gallery. The release links above point to 1.3.1 and do not include these additions.
+
 ## Try it in your browser
 
 1. Download **D-Draw-Studio.html** above and open the saved file in your browser. It works offline. If your browser shows the HTML source, save the file first.

@@ -1,0 +1,103 @@
+scene(720,540,7)
+load(rig,hardware,glow)
+start(1.95)
+poster(1.95)
+// Uniform magnetic field into the page. Positive traversal is anticlockwise.
+// An external drive prescribes the position. Only magnetic drag is drawn.
+H=hardware()
+phase=2*pi*t/duration
+travel=366
+x=244+travel*(1-cos(phase))/2
+speed=travel*pi/duration
+v=speed*sin(phase)
+left=89
+top=142
+bottom=388
+length=bottom-top
+resistance=2
+B=1/length
+flux=-B*length*(x-left)
+emf=B*length*v
+current=emf/resistance
+force=-B*length*current
+heat=current^2*resistance
+peak=speed^2/resistance
+strength=abs(current)*resistance/speed
+blue=#86caff
+mint=#7dfadd
+gold=#ffd47e
+coral=#ff977c
+rect(left,top,x-left,length,#357898,none,0,.19)
+each(j,5)
+ each(i,11)
+  X=143+50*i
+  Y=169+48*j
+  path(none,blue,2.4,.51,M(X-6,Y-6),l(12,12),M(X+6,Y-6),l(-12,12))
+ end()
+end()
+circle(143,169,14,none,blue,1.8)
+tex("B",170,169,29,blue)
+// Two rails and the load. The load glows in proportion to Joule heating.
+each(j,2)
+ y=top+j*length
+ roundRect(left-6,y-8,596,16,5,H.steel,#aac5d4,1.4)
+ path(none,#22384f,6,.86,M(left,y),L(677,y))
+end()
+path(none,#a1b5c3,5,1,M(left,top),L(left,197),M(left,333),L(left,bottom))
+glow(left,265,90,120,#ffce77,#ff7c42,#ff703a,2.7*heat/peak)
+coil=tint(#a3b9c9,#ffce84,heat/peak)
+stroke(round,round)
+ path(none,coil,5,1,M(left,197),l(17,8),l(-34,15),l(34,15),l(-34,15),l(34,15),l(-34,15),l(34,15),l(-34,15),l(34,15),l(-17,8))
+end()
+tex("R",40,265,32,coil)
+// Carrier marks on each rail travel by equal and opposite amounts.
+// Integrating current gives a shift proportional to x.
+each(j,2)
+ y=top+j*length
+ sign=2*j-1
+ each(i,14)
+  u=43*(i+(16+sign*x/43)%1)
+  gain=fade(u,0,9,x-left-19,x-left-5)
+  circle(left+u,y,4.2,gold,none,0,gain*strength)
+ end()
+ pinAt(point(left,y),8,H.metal)
+end()
+copper=linear(0,0,1,0,stop(0,#6a3d32),stop(.27,#ffc58b),stop(.6,#ae6132),stop(1,#6e3d2c))
+scrub(x,travel)
+ roundRect(x-25,88,50,341,10,#ffffff,none,0,0)
+ roundRect(x-14,84,28,338,7,copper,#ffd79d,1.6)
+ roundRect(x-5,94,10,317,4,#653e2c,none,0,.68)
+ each(j,2)
+  y=top+j*length
+  roundRect(x-19,y-14,38,28,4,H.steel,#dbedf3,1.5)
+  pinAt(point(x,y),9,H.metal)
+ end()
+end()
+vectorAt(point(x,76),120*v/speed,0,mint)
+circle(x,76,5,mint)
+group(0,0,0,1,ease(.08,.27,strength))
+ tex("v",x+72*v/speed,49,35,mint)
+end()
+P=point(x,265)
+f=228*force/speed
+path(none,#151e27,7,ease(1,8,abs(f)),M(P),l(f,0))
+vectorAt(P,f,0,coral)
+circle(P,6,coral,#521b15,1.7)
+group(0,0,0,1,ease(.32,.54,strength))
+ tex("F",x+.75*f,238,34,coral)
+end()
+i=96*current*resistance/speed
+vectorAt(point(165-i/2,429),i,0,gold)
+group(0,0,0,1,ease(.06,.22,strength))
+ tex("I",165,453,32,gold)
+end()
+dimension(point(left,422),point(x,422),67,#b2ccdb,"x",point(0,25))
+observe(position,x)
+observe(velocity,v)
+observe(area,(x-left)*length)
+observe(field,B)
+observe(flux,flux)
+observe(emf,emf)
+observe(current,current)
+observe(force,force)
+observe(heat,heat)

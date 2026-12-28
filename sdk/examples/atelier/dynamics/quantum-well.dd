@@ -1,0 +1,89 @@
+scene(820,660,15)
+load(rig,vectors)
+poster(2)
+start(2)
+// Infinite square well, L=1. Equal amplitudes in the first two modes.
+// E2=4 E1. The probability oscillates three times per phase cycle.
+a=2*pi*t/duration
+real(u)=sin(pi*u)*cos(a)+sin(2*pi*u)*cos(4*a)
+imag(u)=-sin(pi*u)*sin(a)-sin(2*pi*u)*sin(4*a)
+rho(u)=real(u)^2+imag(u)^2
+mean=.5-16*cos(3*a)/(9*pi^2)
+x=drag(577,286,761)
+u=(x-286)/475
+X(v)=286+475*v
+mint=#7bebce
+blue=#86c6ff
+gold=#ffbf70
+grey=#9aaebb
+ink=#eff4ff
+wash=linear(0,0,0,1,stop(0,mint,.41),stop(1,mint,.075))
+// A complex value at the same abscissa as the density probe.
+O=point(139,192)
+R=58
+r=real(u)
+z=imag(u)
+W=O+R*point(r,-z)
+path(none,grey,1.8,.75,M(24,192),L(251,192),M(139,81),L(139,302))
+tex("\Re",248,218,31,blue)
+tex("\Im",115,79,31,gold)
+circle(O,R*sqrt(rho(u)),none,mint,1.7,.45)
+dash(4,5)
+ path(none,blue,1.9,.85,M(W),L(W.x,O.y))
+ path(none,gold,1.9,.85,M(W),L(O.x,W.y))
+end()
+circle(O.x,W.y,4.6,gold)
+circle(W.x,O.y,4.6,blue)
+V=vectorAt(O,W.x-O.x,W.y-O.y,ink)
+circle(O,3.8,ink)
+tex("\psi(x)",139,347,34,ink)
+// Round only the drawn path coordinates to .001 units. Keep the
+// wavefunction and probability measures at the full solver precision.
+paper(v)=floor(1000*v+.5)/1000
+sample(u,y)=point(paper(X(u)),paper(y))
+S=scan(i,193)
+ k=i/192
+ re=real(k)
+ im=imag(k)
+ height=re^2+im^2
+ a1=sample(k,192-62*re)
+ a2=sample(k,192-62*im)
+ density=sample(k,570-65*height)
+ mass=height/192
+ moment=k*mass
+end()
+path(none,grey,1.7,.67,M(286,192),L(761,192))
+path(none,blue,3.4,1,trace(S.a1))
+path(none,gold,3.4,1,trace(S.a2))
+path(wash,mint,3.4,1,trace(S.density))
+path(none,grey,2.4,.85,M(286,358),L(286,570),L(761,570),L(761,358))
+tex("\Re\,\psi",423,37,32,blue)
+tex("\Im\,\psi",632,37,32,gold)
+tex("|\psi|^2",174,447,42,mint)
+tex("0",264,598,30,grey)
+tex("L",784,598,30,grey)
+dash(3,5)
+ path(none,grey,1.5,.4,M(286,70),L(286,358),M(761,70),L(761,358))
+end()
+E=point(X(mean),570)
+path(#af94ff,none,0,1,M(E),l(8,15),l(-16,0),Z())
+tex("\langle x\rangle",E+point(0,62),31,#c6acff)
+H=point(x,570-65*rho(u))
+handle(x,x)
+ rect(x-24,67,48,512,#ffffff,none,0,0)
+ dash(3,5)
+  path(none,ink,1.9,.75,M(x,77),L(x,570))
+ end()
+ circle(x,192-62*r,6,blue,#17232b,2)
+ circle(x,192-62*z,6,gold,#17232b,2)
+ circle(H,7,mint,#173333,2)
+ circle(x,570,5,ink)
+ tex("x",x,597,33,ink)
+end()
+observe(x,u)
+observe(real,r)
+observe(imag,z)
+observe(rho,rho(u))
+observe(mass,sum(S.mass))
+observe(moment,sum(S.moment))
+observe(mean,mean)

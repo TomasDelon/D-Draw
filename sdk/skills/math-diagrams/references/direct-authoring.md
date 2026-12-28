@@ -1,6 +1,6 @@
-# Direct SVG authoring
+# Direct SVG prototypes
 
-Use direct mode for a construction the data compiler cannot express or when a requested setting is unavailable in compiled mode. Direct mode has no mathematical IR requirement. The author still follows the resolved design profile.
+Use this workflow only for an explicitly requested hand-authored prototype or when maintaining a direct SVG. For a D Draw delivery, use [scene composition](scenes.md). Record a missing primitive and test it in two settings before extending the language. A standalone prototype cannot count as a compiled study.
 
 ## Procedure
 

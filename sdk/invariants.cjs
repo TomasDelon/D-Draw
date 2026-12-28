@@ -3,7 +3,7 @@ const {clone}=require('./json-data.cjs');
 
 // Read only the public mathematical observations. No expression evaluation
 // or selector traversal is needed to check a numeric relationship.
-function checkDrawing(source,checks,{samples=25}={}){
+function checkDrawing(source,checks,{samples=25,sweep,inputs={},time}={}){
  if(!Number.isInteger(samples)||samples<2||samples>145)throw RangeError('Choose 2 to 145 samples');
  if(!Array.isArray(checks)||!checks.length||checks.length>16)throw TypeError('Expected 1 to 16 checks');
  const rules=clone(checks).map(rule=>{
@@ -11,9 +11,9 @@ function checkDrawing(source,checks,{samples=25}={}){
   const {tolerance=1e-7,...terms}=rule;
   if(!Number.isFinite(tolerance)||tolerance<0)throw RangeError('Expected a finite nonnegative tolerance');
   const [op]=Object.keys(terms),args=terms[op];
-  if(Object.keys(terms).length!==1||!['distance','onPlane','perpendicular','conserved','at','signedArea','onSegment'].includes(op))
-   throw TypeError('Use distance, onPlane, perpendicular, conserved, at, signedArea or onSegment');
-  if(op==='conserved'?typeof args!=='string':!Array.isArray(args)||args.length!==({distance:4,onPlane:3,perpendicular:2,at:3,signedArea:2,onSegment:5})[op])
+  if(Object.keys(terms).length!==1||!['equal','range','distance','onPlane','perpendicular','conserved','at','signedArea','onSegment'].includes(op))
+   throw TypeError('Use equal, range, distance, onPlane, perpendicular, conserved, at, signedArea or onSegment');
+  if(op==='conserved'?typeof args!=='string':!Array.isArray(args)||args.length!==({equal:2,range:3,distance:4,onPlane:3,perpendicular:2,at:3,signedArea:2,onSegment:5})[op])
    throw TypeError('Invalid arguments for '+op);
   if(op==='at'){
    const [id,t,value]=args;
@@ -33,14 +33,22 @@ function checkDrawing(source,checks,{samples=25}={}){
   }
   return {op,args,tolerance};
  });
- const sampler=drawingSampler(source);
+ const numeric=typeof source==='string'&&/^\s*(?:program|scene)\(/.test(source)
+ if(!inputs||typeof inputs!=='object'||Array.isArray(inputs))throw TypeError('Expected named numeric inputs')
+ if(!numeric&&(sweep!==undefined||time!==undefined||Object.keys(inputs).length))
+  throw TypeError('Input sweeps require a scene or program')
+ const run=numeric?require('./scene-program.cjs').compileProgram(source):null
+ const sampler=run?null:drawingSampler(source)
+ const range=run?require('./scene-range.cjs')(run,{samples,sweep,inputs,time}):null
+ if(range)samples=range.samples
  let worst=0;
  // Include explicit phases even when the regular grid misses them.
  const phases=new Set(rules.filter(r=>r.op==='at').map(r=>r.args[1]));
  if(rules.some(r=>r.op!=='at'))for(let i=0;i<samples;i++)phases.add(i/(samples-1));
  samples=phases.size;
  for(const phase of [...phases].sort((a,b)=>a-b)){
-  const o=sampler.sample(phase).observations;
+  const point=range?.at(phase)
+  const o=point?{time:point.time,...point.observations}:sampler.sample(phase).observations;
   const get=ref=>{
    if(typeof ref!=='string')return ref;
    if(Object.hasOwn(o,ref))return o[ref];
@@ -72,6 +80,14 @@ function checkDrawing(source,checks,{samples=25}={}){
      actual=number(id);
      error=Math.abs(actual-expected);
     }
+   }else if(op==='equal'){
+    actual=number(args[0])
+    error=Math.abs(actual-number(args[1]))
+   }else if(op==='range'){
+    actual=number(args[0])
+    const lo=number(args[1]),hi=number(args[2])
+    if(lo>hi)throw RangeError('Use increasing bounds')
+    error=Math.max(lo-actual,actual-hi,0)
    }else if(op==='signedArea'){
     const [ids,target]=args;
     const points=ids.map(vector);
@@ -119,7 +135,7 @@ function checkDrawing(source,checks,{samples=25}={}){
     }
    }
    if(!Number.isFinite(error))throw RangeError('Nonfinite check at phase '+phase);
-   if(error>tolerance)return {ok:false,method:'sampled',samples,failure:{index,phase,op,actual,error,tolerance}};
+   if(error>tolerance)return {ok:false,method:'sampled',samples,failure:{index,phase,op,actual,error,tolerance,...run?{time:point.time,inputs:point.inputs}:{}}};
    worst=Math.max(worst,error);
   }
  }

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "polarization",
+    "title": "Polarization ellipse",
+    "sourceFile": "polarization.dd",
+    "question": "How does the field turn when you drag the gold ring through the center?"
+  },
+  {
+    "id": "sound-barrier",
+    "title": "The sound barrier",
+    "sourceFile": "sound-barrier.dd",
+    "question": "What happens to successive wavefronts as you lengthen the velocity arrow?"
+  },
+  {
+    "id": "glass-spectrum",
+    "title": "Prism dispersion",
+    "sourceFile": "glass-spectrum.dd",
+    "question": "When you raise the light source, which wavelength turns more sharply?"
+  },
+  {
+    "id": "four-slits",
+    "title": "Four slits",
+    "sourceFile": "four-slits.dd",
+    "question": "As you increase the slit spacing, which parts of the diffraction pattern stay fixed?"
+  },
+  {
+    "id": "critical-angle",
+    "title": "Total internal reflection",
+    "sourceFile": "critical-angle.dd",
+    "question": "Where does the transmitted light go as the incident angle crosses the critical angle?"
+  },
+  {
+    "id": "twin-ripples",
+    "title": "Two coherent sources",
+    "sourceFile": "twin-ripples.dd",
+    "question": "How does moving the right source change the lines of cancellation?"
+  },
+  {
+    "id": "analyzer",
+    "title": "Malus’s law",
+    "sourceFile": "analyzer.dd",
+    "question": "How does turning the analyzer change the transmitted field and its intensity?"
+  },
+  {
+    "id": "spherical-lens",
+    "title": "Two spherical surfaces",
+    "sourceFile": "spherical-lens.dd",
+    "question": "Where do the gold rays meet as the source moves toward the lens?"
+  }
+]

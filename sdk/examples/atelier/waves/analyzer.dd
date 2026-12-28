@@ -1,0 +1,103 @@
+scene(720,540,4.2)
+load(glow,drafting,vectors)
+// Front view. Turn the transmission axis clockwise from vertical.
+// A is the incident field maximum. Its foot H is the transmitted maximum.
+axisAngle=drag(.7853981633974483,-6.283185307179586,6.283185307179586)
+a=axisAngle
+O=point(218,270)
+r=186
+h=143
+u=polar(1,a-pi/2)
+v=perp(u)
+A=O+point(0,-h)
+H=O+projectOn(A-O,u)
+tip=O+r*u
+amplitude=dot(A-O,u)/h
+gain=amplitude^2
+swing=cos(2*pi*t/duration)
+dark=radial(.5,.46,.54,stop(0,#70fff1,.49*gain),stop(.75,#168296,.41*gain),stop(1,#376989,.18))
+rim=linear(.1,0,.85,1,stop(0,#daeffc),stop(.32,#455e78),stop(.56,#9aaeb8),stop(1,#4e6f8f))
+circle(O.x,O.y,r,#0e1722,rim,7)
+circle(O.x,O.y,r-9,dark,#6e8aa2,1.8)
+// Parallel strokes indicate the pass direction.
+group(O.x,O.y,180*a/pi,1,1)
+ each(j,21)
+  b=(j-10)*16
+  dy=sqrt((r-12)^2-b*b)
+  path(none,#8fd7ec,1.6,.15,M(b,-dy),L(b,dy))
+ end()
+ path(none,#ffcc87,2,.8,M(0,-r),L(0,r))
+ circle(0,r,4.7,#ffe1ad)
+end()
+source=drafting(#8bffee)
+pass=drafting(#ffcb77)
+stroke(round,round,source.arrow)
+ path(none,#8bffee,3.8,1,M(O.x,O.y),L(A.x,A.y))
+end()
+dash(5,6)
+ path(none,#edfbff,1.9,.8,M(A.x,A.y),L(H.x,H.y))
+end()
+P=H-16*(2*step(0,cos(a))-1)*u
+Q=H-16*(2*step(0,sin(a))-1)*v
+B=P+Q-H
+path(none,#deeff6,1.8,ease(.26,.46,abs(sin(2*a))),M(P.x,P.y),L(B.x,B.y),L(Q.x,Q.y))
+stroke(round,round,pass.arrow)
+ path(none,#ffcb77,4.2,ease(0,18,h*abs(cos(a))),M(O.x,O.y),L(H.x,H.y))
+end()
+// Fold through a half turn without jumping across the vertical.
+phi=atan2(sin(2*a),cos(2*a))/2
+group(0,0,0,1,ease(.38,.57,abs(phi))*ease(.35,.55,abs(cos(a))))
+ path(none,#bed1df,2.1,1,M(O.x,O.y-44),A(44,44,0,0,step(0,phi),O.x+44*sin(phi),O.y-44*cos(phi)))
+ tex("\theta",O.x+70*sin(phi/2),O.y-70*cos(phi/2),29,#ecf3fa)
+end()
+circle(O.x,O.y,5,#fff0cf)
+F=O+swing*(A-O)
+G=O+swing*(H-O)
+path(none,#8bffee,2.6,.64,M(O.x,O.y),L(F.x,F.y))
+path(none,#ffcb77,3.8,.87,M(O.x,O.y),L(G.x,G.y))
+glow(F.x,F.y,35,35,#8bffee,#78efff,#78efff,2.4)
+circle(F.x,F.y,5.3,#adfff7)
+glow(G.x,G.y,31,31,#ffe18b,#ffc76e,#ffc76e,2.6*abs(cos(a)))
+circle(G.x,G.y,5.3,#fff3da,none,0,ease(0,.15,abs(cos(a))))
+tex("E_0",O.x,O.y-r-41,33,#8bffee)
+handle(axisAngle,angle,O)
+ circle(tip.x,tip.y,26,#ffffff,none,0,0)
+ circle(tip.x,tip.y,11,#172232,#ffcd77,2.6)
+ circle(tip.x,tip.y,5.9,#ffebc1)
+end()
+// The radial coordinate on the right is normalized mean intensity.
+C=point(559,270)
+R=131
+D=C+R*gain*u
+glow(C.x,C.y,R+33,R+33,#ffcf67,#fc9a46,#f99347,2.7*gain)
+circle(C.x,C.y,R,none,#93a8b9,1.8,.61)
+each(j,24)
+ theta=j*pi/12
+ arm=point(sin(theta),cos(theta))
+ X=C+arm*R
+ Y=C+arm*(R-7-6*step(j%3,0))
+ path(none,#afc3d9,1.6,.73,M(X.x,X.y),L(Y.x,Y.y))
+end()
+rose=samples(i,161)
+ theta=i*pi/80
+ T=C+polar(R*cos(theta)^2,theta-pi/2)
+ x=T.x
+ y=T.y
+end()
+path(#ffb459,none,0,.02+.52*gain,trace(rose.x,rose.y),Z())
+path(none,#ffd38b,2.4,.85,trace(rose.x,rose.y),Z())
+E=C+R*u
+dash(4,4)
+ path(none,#f0e2c7,2,.81,M(C.x,C.y),L(E.x,E.y))
+end()
+path(none,#ffe1ac,4.2,1,M(C.x,C.y),L(D.x,D.y))
+circle(C.x,C.y,4,#f8edd3)
+glow(D.x,D.y,34,34,#ffedb5,#ffc267,#ffc267,2.6*gain)
+circle(D.x,D.y,6,#fff6db,#643413,1.6)
+tex("I",C.x,C.y-R-34,34,#ffd59a)
+observe(rotation,a)
+observe(amplitude,amplitude)
+observe(intensity,gain)
+observe(fieldX,H.x-O.x)
+observe(fieldY,H.y-O.y)
+observe(instant,swing*amplitude)

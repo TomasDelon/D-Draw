@@ -1,0 +1,63 @@
+scene(804,620,12)
+load(rig,glow)
+poster(2.4)
+start(2.4)
+// Drag the focus. Equal mean-anomaly increments are equal times.
+O=point(402,310)
+a=246
+f=drag(535,408,570)
+F=point(f,O.y)
+e=(f-O.x)/a
+b=a*sqrt(1-e^2)
+orbit(u)=O+point(a*cos(u),-b*sin(u))
+refine(u,m)=u-(u-e*sin(u)-m)/(1-e*cos(u))
+twice(u,m)=refine(refine(u,m),m)
+angle(m)=twice(twice(twice(m,m),m),m)
+m=2*pi*t/duration
+u=angle(m)
+P=orbit(u)
+cyan=#73dec8
+gold=#ffbf74
+blue=#8cc9ff
+mist=#95a5b4
+w=pi/10
+ellipse(O,a,b,none,mist,2.4,.85)
+S=each(k,2)
+ center=pi*k
+ side=1-2*k
+ ink=cyan
+ lo=angle(center-w)
+ hi=angle(center+w)
+ A=orbit(lo)
+ B=orbit(hi)
+ path(ink,none,0,.19,M(F),L(A),A(a,b,0,0,0,B),Z())
+ path(none,ink,1.8,.85,M(A),L(F),L(B))
+ path(none,ink,3.8,1,M(A),A(a,b,0,0,0,B))
+ circle(A,4,ink)
+ circle(B,4,ink)
+ tex("\Delta t",O+point(side*(a+100),0),33,ink)
+ area=.5*a*b*(hi-lo-e*(sin(hi)-sin(lo)))
+end()
+each(i,20)
+ circle(orbit(angle(2*pi*i/20)),3.3,#b6c4ce,none,0,.68)
+end()
+path(none,#c5d3e2,1.7,.76,M(F),L(P))
+glow(f,F.y,47,47,gold,gold,#ff7420,1)
+handle(f,x)
+ circle(F,26,gold,none,0,0)
+ circle(F,10,gold,#ffde9a,2)
+ tex("F",F+point(-12,33),33,gold)
+end()
+scale=57/(1-e*cos(u))
+V=vectorAt(P,-scale*sin(u),-scale*b*cos(u)/a,blue)
+N=point(cos(u),-sin(u))
+tex("\vec v",V.tip+25*N,32,blue)
+circle(P,8,blue,#101b26,2)
+tex("P",P+31*N,32,#e8f4ff)
+observe(mean,m)
+observe(angle,u)
+observe(areaNear,item(S.area,0))
+observe(areaFar,item(S.area,1))
+observe(e,e)
+observe(radius,hypot(P.x-f,P.y-F.y))
+observe(speed,hypot(P.x-V.tip.x,P.y-V.tip.y))

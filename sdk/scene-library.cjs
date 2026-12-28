@@ -189,6 +189,38 @@ module.exports={
     "flow4(field,Y,t0,h,n)",
     "motion4(field,Q,V,t0,h,n)"
    ]
+  },
+  "electro": {
+   "description": "Fields and circular streamlines of two parallel wires with equal and opposite line charge.",
+   "anchors": [
+    "crossing"
+   ],
+   "use": "A is positive and B negative. wireField(P,S) gives a positive source field. pairField(P,A,B) gives the sum. Potential is proportional to the logarithm of wireRatio(P,A,B). Keep P clear of sources. F=fieldArc(A,B,a,parts,ink,width) draws from A to F.crossing on the perpendicular bisector (parts=1) or through it to B (parts=2). Launch angle a is clockwise from AB, strictly between -pi and pi. At fraction f from 0 to 2, fieldPoint(A,B,a,f) follows the arc using fieldChord(B-A,a,f) as chord direction. Use fieldHead(P,V,ink) for nonzero V and lineCharge(P,sign,ink) with a quoted TeX sign.",
+   "source": "// Cross section of two infinite parallel lines with opposite unit charge.\n// Lengths use scene units. The common factor lambda/(2 pi epsilon) is one.\nwireField(P,S)=(P-S)/hypot(P.x-S.x,P.y-S.y)^2\npairField(P,A,B)=wireField(P,A)-wireField(P,B)\n// Potential is the natural logarithm of this distance ratio.\nwireRatio(P,A,B)=hypot(P.x-B.x,P.y-B.y)/hypot(P.x-A.x,P.y-A.y)\n// A field line leaves A at signed angle a from AB. At f=1 it crosses\n// the perpendicular bisector, and at f=2 it arrives at B.\nfieldChord(D,a,f)=(D*cos(a*(1-f/2))+point(-D.y,D.x)*sin(a*(1-f/2)))\nfieldPoint(A,B,a,f)=A+fieldChord(B-A,a,f)*select(a==0,f/2,sin(a*f/2)/(sin(a)+(a==0)))\n// Splitting the arc at the bisector keeps both pieces smaller than pi.\nasset(fieldArc,A,B,a,parts,ink,width)\n crossing=fieldPoint(A,B,a,1)\n r=hypot(B.x-A.x,B.y-A.y)/(2*(abs(sin(a))+(a==0)))*(a!=0)\n sweep=a<0\n path(none,ink,width,1,M(A),A(r,r,0,0,sweep,crossing.x,crossing.y))\n when(parts==2)\n  path(none,ink,width,1,M(crossing),A(r,r,0,0,sweep,B.x,B.y))\n end()\nend()\nasset(fieldHead,P,V,ink)\n group(P.x,P.y,180*atan2(V.y,V.x)/pi,1,1)\n  path(ink,none,0,1,M(8,0),L(-7,-5.5),L(-4,0),L(-7,5.5),Z())\n end()\nend()\nasset(lineCharge,P,sign,ink)\n halo=radial(.5,.5,.5,stop(0,ink,.5),stop(.42,ink,.21),stop(1,ink,0))\n circle(P,68,halo)\n circle(P,20,radial(.4,.26,.81,stop(0,ink),stop(1,tint(ink,#16263a,.4))),ink,2)\n tex(sign,P,36,#10171d)\nend()\n",
+   "calls": [
+    "wireField(P,S)",
+    "pairField(P,A,B)",
+    "wireRatio(P,A,B)",
+    "fieldChord(D,a,f)",
+    "fieldPoint(A,B,a,f)",
+    "fieldArc(A,B,a,parts,ink,width)",
+    "fieldHead(P,V,ink)",
+    "lineCharge(P,sign,ink)"
+   ]
+  },
+  "projection": {
+   "description": "Orthogonal drop with a right angle fitted to both legs.",
+   "anchors": [
+    "foot",
+    "component",
+    "along",
+    "across"
+   ],
+   "use": "load(vectors,projection). H=footGuide(A,B,V,ink) drops B onto the line through A parallel to nonzero V. Use H.foot as a point and H.component as a displacement. H.along and H.across are signed coordinates in the unit basis of V and its clockwise normal. Draw the axis separately.",
+   "source": "// Orthogonal projection onto the line through A with direction V.\n// Load vectors first. Keep the two small legs inside the actual triangle.\nasset(footGuide,A,B,V,ink)\n D=B-A\n U=unit(V)\n N=perp(U)\n along=dot(D,U)\n across=dot(D,N)\n component=along*U\n foot=A+component\n size=min(17,.28*min(abs(along),abs(across)))\n u=size*(1-2*step(0,along))*U\n v=size*(2*step(0,across)-1)*N\n group(0,0,0,1,ease(1,9,abs(across)))\n  dash(7,6)\n   path(none,ink,2,.87,M(B),L(foot))\n  end()\n  path(none,ink,1.8,1,M(foot+u),L(foot+u+v),L(foot+v))\n end()\nend()\n",
+   "calls": [
+    "footGuide(A,B,V,ink)"
+   ]
   }
  },
  "labels": {

@@ -158,3 +158,9 @@ To move `u=parameter(1,0,2)` into a disjoint interval, change the three values t
 ```
 
 For graph walks read `motion.word` and use `{"op":"set-word","value":"0111"}`. This replaces the input of `run` or `nfa` while preserving transition labels. Check the resulting trace and acceptance. A syntactically valid word can lead to rejection by the automaton.
+
+## Scene edits
+
+Inspect a top-level name with `ddraw inspect pair.dd a`. Use `ddraw inspect pair.dd --details` for the full listing. To start from an existing drawing, `ddraw start lab-double-pendulum pair.dd g=3.71 a=2.1` changes the named literal and initial angle. The editor targets the original span of a numeric literal, never a matching string inside comments, components or formulas.
+
+For `set-input`, use `path:[]` for a literal declaration and `path:[0]` for the first argument of a drag or input. A `set-word` operation accepts a machine name as target and a string as value. Timed runs can include times. For example, `{"op":"set-word","target":"M","value":"bba"}` changes only the chosen machine. Keep the inspected source hash when applying an edit to a file that could have changed.

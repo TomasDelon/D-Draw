@@ -1,0 +1,26 @@
+[
+  {
+    "id": "adding-fields",
+    "title": "Adding electric fields",
+    "sourceFile": "adding-fields.dd",
+    "question": "Where must the charges sit for the field at the probe to point horizontally?"
+  },
+  {
+    "id": "dipole",
+    "title": "A magnetic dipole",
+    "sourceFile": "dipole.dd",
+    "question": "Where on the green line does the field point opposite to the magnetic moment?"
+  },
+  {
+    "id": "parallel-wires",
+    "title": "Two parallel currents",
+    "sourceFile": "parallel-wires.dd",
+    "question": "What changes when the second current reverses or the wires move closer?"
+  },
+  {
+    "id": "motional-emf",
+    "title": "A sliding conductor",
+    "sourceFile": "motional-emf.dd",
+    "question": "Why does the resistor go dark just as the loop encloses the greatest flux magnitude?"
+  }
+]

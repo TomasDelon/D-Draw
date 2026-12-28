@@ -1,0 +1,69 @@
+scene(568,514,1)
+load(vectors,rig,electro)
+// Two parallel wires in cross section. The probe stays k times as
+// far from the positive wire A as from the negative wire B.
+a=drag(-.82,-60,60)
+A=point(184,257)
+B=point(416,257)
+k=.275
+C=(A-k^2*B)/(1-k^2)
+r=k*norm(B-A)/(1-k^2)
+P=C+polar(r,a)
+E=pairField(P,A,B)
+N=unit(E)
+T=perp(unit(P-C))
+D=4430*E
+Q=P+D
+labelPos=Q+29*N
+gold=#ffd186
+mint=#9cfff0
+stream=#7ab5c5
+warm=#ff9973
+cool=#7ebeff
+soft=radial(.5,.5,.5,stop(0,#ffffff),stop(.65,#ffffff),stop(1,#ffffff,0))
+paper=mask()
+ ellipse(284,257,284,257,soft)
+ path(none,#000000,17,1,M(P),L(Q))
+ circle(P,31,radial(.5,.5,.5,stop(0,#000000),stop(.53,#000000),stop(1,#000000,0)))
+ circle(labelPos,32,radial(.5,.5,.5,stop(0,#000000),stop(.55,#000000),stop(1,#000000,0)))
+end()
+group(0,0,0,1,1,paper)
+ group(0,0,0,1,.65)
+  each(i,17)
+   angle=(i-8)*pi/9
+   F=fieldArc(A,B,angle,2,stream,2.1)
+   when(abs(i-8)<6)
+    fieldHead(F.crossing,pairField(F.crossing,A,B),stream)
+   end()
+   when(abs(i-8)>=6)
+    each(j,2)
+     H=fieldPoint(A,B,angle,.34+1.32*j)
+     fieldHead(H,pairField(H,A,B),stream)
+    end()
+   end()
+  end()
+  path(none,stream,2.1,1,M(0,257),L(A),M(B),L(568,257))
+  fieldHead(point(44,257),point(-1,0),stream)
+  fieldHead(point(518,257),point(-1,0),stream)
+ end()
+end()
+circle(C,r,gold,none,0,.065)
+circle(C,r,none,gold,3)
+lineCharge(A,"+",warm)
+lineCharge(B,"-",cool)
+// Tangent to the equipotential, and a normal supplied by the actual field.
+path(none,gold,2.2,1,M(P-44*T),L(P+44*T))
+path(none,#f1f7f5,1.9,1,M(P+19*N),L(P+19*N+19*T),L(P+19*T))
+vectorAt(P,D.x,D.y,mint)
+tex("\vec E",labelPos,33,mint)
+handle(a,angle,C)
+ circle(P,36,#ffffff,none,0,0)
+ circle(P,10,#172732,mint,2.9)
+ circle(P,4.4,#f2fffc)
+end()
+observe(x,P.x)
+observe(y,P.y)
+observe(Ex,E.x)
+observe(Ey,E.y)
+observe(ratio,wireRatio(P,A,B))
+observe(tangent,dot(T,E))

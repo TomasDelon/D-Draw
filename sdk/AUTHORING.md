@@ -1,6 +1,12 @@
 # Author a single illustration
 
-**Choose an existing recipe first.** `listDiagrams()` gives IDs, titles and available presets. It returns metadata, not a gallery bundle.
+Save editable D Draw source in a `.dd` file. Run `ddraw find "gravity"` to locate a related construction. Use `ddraw start lab-pendulum-forces gravity.dd` to obtain the complete file or write one directly. Compile with `ddraw draw gravity.dd gravity.svg interactive`. Start two related files with the same initial conditions before assembling a [handout](SHEETS.md).
+
+For a custom drawing see [scene composition](skills/math-diagrams/references/scenes.md) and [calculations](skills/math-diagrams/references/programs.md). Use `ddraw assets rig` for names and attachment points. Keep the visual relationship and its computation together.
+
+## Earlier recipes and JSON inputs
+
+Use the remainder of this guide when maintaining data-only recipe integrations. `listDiagrams()` gives IDs, titles and available presets. The restrictions below describe that interface.
 
 If the desired construction is a supported new curve study, provide a data-only JSON specification. This is the entire mathematical authoring surface for a tangent example:
 

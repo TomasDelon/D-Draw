@@ -1,12 +1,12 @@
 'use strict'
 // Time is an independent coordinate. The stored solution survives every camera change.
-function spatial(base,data){
+function spatial(base,data,trig=Math){
  const {paths,camera}=data
  let project
  function operation(op,a){
   if(op==='camera'){
    const [yaw,pitch]=a,[scale,x0,y0,z0,cx,cy]=camera
-   const c=Math.cos(yaw),s=Math.sin(yaw),p=Math.sin(pitch),q=Math.cos(pitch)
+   const c=trig.cos(yaw),s=trig.sin(yaw),p=trig.sin(pitch),q=trig.cos(pitch)
    project=([x,y,z])=>{
     x-=x0;y-=y0;z-=z0
     const v=x*s+y*c
@@ -72,3 +72,7 @@ function spatial(base,data){
  return operation
 }
 module.exports=spatial
+
+// Preserve the embedded player of existing unscheduled spatial revisions.
+module.exports.player=scheduled=>scheduled?String(spatial):
+ String(spatial).replace('base,data,trig=Math','base,data').replaceAll('trig.','Math.')

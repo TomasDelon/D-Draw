@@ -5,6 +5,8 @@ description: Create, edit or verify scientific SVGs, interactive geometry, anima
 
 Start with `ddraw find <topic>` for up to three editable examples. If the geometry matches, use `ddraw start <id> out.dd` and change only what matters. For a new curve try `f(x)=x^2;P=at(f,drag(.5));show(f,tangent(f,P),P.focus);labels(P)`. See [controls and limits](references/model.md). Test the extremes and a changed input before accepting the drawing.
 
+Use [programs](references/programs.md) to derive a sequence, simulation or measurement independently of drawing. Try `ddraw help scenes` for mechanical parts, fields and analysis. Try `ddraw help machines` for executable automata. A changed input must change the actual trace. Export observed data with `ddraw table file.dd --csv`. Use `ddraw sheet lesson.html first.dd second.dd` to compare two files offline.
+
 For illustrated objects, particles, light, time-indexed trajectories and projected meshes, read [scene composition](references/scenes.md). Run `node generate-cli.cjs assets` for signatures and attachment points. Keep the experiment in the drawing source.
 
 For revisions, [inspect authored inputs](references/intent.md#editing-literal-inputs) before patching. Change coupled bounds together. Check the resulting geometry or trace and verify undo.

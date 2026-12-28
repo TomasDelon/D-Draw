@@ -37,3 +37,21 @@ test('invalid inputs never silently choose a different time or a default control
  for(const args of [['--time'],['--time','1','--time','2'],['target=4','target=5'],['missing=1'],['target=NaN'],['target=2+2'],['target='],['target=-1']])
   assert.throws(()=>cli('run',fixture('search'),...args))
 })
+test('a clock or a discrete input drives a rectangular, portable data table',()=>{
+ const sdk=require('./index.cjs')
+ const source='program(4);k=input(3,0,9);observe(p,point(t,k*t));observe(speed,k)'
+ const file='test-table.dd'
+ fs.writeFileSync(path.join(directory,file),source)
+ try{
+  const result=sdk.programTable(source,{samples:3})
+  assert.deepEqual(result,{columns:['time','p.0','p.1','speed'],rows:[[0,0,0,3],[2,2,6,3],[4,4,12,3]]})
+  assert.deepEqual(JSON.parse(cli('table',file,'--samples','3')),result)
+  assert.equal(cli('table',file,'--samples','3','--sweep','k','--time','2','--csv'),'input.k,p.0,p.1,speed\n0,2,0,0\n4.5,2,9,4.5\n9,2,18,9')
+  const steps=JSON.parse(cli('table',__dirname+'/examples/atelier/memory/branching-run.dd','--sweep','j','--word','bab'))
+  assert.deepEqual(steps.rows.map(r=>r.slice(0,3)),[[0,0,0],[1,1,0],[2,2,0],[3,3,1]])
+  assert.throws(()=>sdk.programTable(source,{samples:1}))
+  assert.throws(()=>sdk.programTable('program();T=scan(i,300);v=i;end();observe(x,T.v)'),/width/)
+  assert.throws(()=>sdk.programTable('scene(100,100,1);circle(0,0,1,#ffffff)'),/observe/)
+  assert.throws(()=>cli('table',file,'--sweep','k','k=2'))
+ }finally{fs.unlinkSync(path.join(directory,file))}
+})

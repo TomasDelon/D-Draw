@@ -93,3 +93,45 @@ tex("\varepsilon",E.mid.x,E.mid.y-22,24,ink)
 ```
 
 The two ends denote disjoint sets. The outer ellipse closes both sections. Draw a single dividing chord at the initial end and one inset contour at the accepting end. Attach incoming tips just outside the ellipse. Use insetEnds only to reproduce older drawings. Use explicit states for overlapping sets. A round site has center, left, right, top and bottom points. Its fourth argument enables the inner ring. The connector shortens the segment at both ends along its direction, with negative trims extending it. Use distinct endpoints and a positive remaining span. The returned start, finish and mid points can anchor other geometry. Use `wavy(P,Q,ink,D.arrow)` independently wherever a word path is appropriate.
+
+## Shorter, transferable constructions
+
+Write the relation before styling it. Use [functions, vectors, scans and numerical queries](programs.md) for physics, computations and linked views. Start from the smallest example that shows the intended dependency. A mechanical part can be an asset. An entire experiment belongs in the source.
+
+```text
+scene(500,340,6)
+load(vectors,rig)
+O=point(238,162)
+a=drag(.75,-3.14,3.14)
+P=O+polar(112,a)
+V=perp(P-O)*.6
+circle(O,112,none,#859db3,1.8)
+path(none,#859db3,2,1,M(O),L(P))
+arrow=vectorAt(P,V.x,V.y,#84ebd4)
+tex("\vec v",arrow.tip+point(-12,22),24,#84ebd4)
+circle(O,4,#eeeeee)
+handle(a,angle,O)
+ circle(P,24,#ffffff,none,0,0)
+ circle(P,7,#ffcb81)
+end()
+observe(tangency,dot(V,P-O))
+```
+
+- Coordinates increase right and down. Handle angles are clockwise radians around a fixed origin. `handle(a,angle,O,-1)` reverses the sense. `handle(x,x,.01)` changes an input by 0.01 units per scene unit. Give a small visible point a larger invisible hit area. Arrow keys move the selected input. Shift makes a finer step. Home restores the poster. Use space to pause an animated scene.
+- `P+Q`, `P-Q`, `P*s` and `mix(P,Q,u)` let geometry follow named anchors. `circle(P,r,fill)`, `M(P)`, `L(P)`, `Q(A,B)`, `C(A,B,C)` and `tex("P",P,size,ink)` accept point positions. Do not equate group rotation in degrees with the radian argument of `polar`.
+- Use `texCase(index,P,size,ink,"<","=",">")` for a changing comparison. The index must be an integer from zero through the last case. Give the reader both operands and a visible consequence. Pass quoted TeX directly into a user-defined asset and use the parameter as the first argument of `tex`.
+- Use `crop(clipName)` for a geometric cut. Use the optional sixth argument of `group` for a mask. Use the third argument of `stroke` for a marker. These resources have distinct meanings.
+- `ddraw assets rig bench vectors integrate` describes the four reusable libraries. Inspect the installed sources in `examples/assets`. A force starts at its application point. A length uses `dimension` with witnesses all the way to its anchors. For a curve use a fine trace and check both ends. Test the direction of a velocity against a centered position difference.
+
+For a first edit, try `ddraw start lab-pendulum-portrait release.svg A=1.6` or `ddraw start lab-critical-angle interface.dd`. Verify that the new release changes the physical period or that the transmitted power vanishes at total reflection. Keep assumptions with the source.
+
+## Direct gestures and components
+
+Bind a physical point, tip, body or arc. Put a visible mark inside the handle group and use a transparent hit area only when the mark is hard to acquire. Do not add a separate slider for a quantity already visible in the drawing.
+
+- `handle(a,angle,O)` measures angular displacement about O in radians. Positive angles turn clockwise in screen coordinates. An optional gain scales the change. Use `handle(a,x,2)` for a signed linear gain.
+- `handle(a,between,P,Q)` maps the projected pointer position along the segment to the input's full interval. `handle(j,steps,P,Q)` snaps to integer positions, including keyboard movement. Make the row long enough to acquire each step.
+- `handle(a,along,P,Q)` measures displacement relative to the starting grip. Moving one projected copy of Q−P adds one unit. Use projected basis points for camera-dependent motion. An end-on axis has no measurable displacement, so orbit first.
+- Put the matching `end()` after the shapes that own the gesture. Keep text offsets continuous through sign changes. Compare a static export against the dragged drawing at the same parameters.
+
+Use `load(rig,vectors,projection)` to draw a force, then `F=footGuide(P,G,T,color)` to drop a perpendicular from G onto the line through P parallel to T. Use `F.foot` for the label anchor and `F.component` for the projection vector. The construction also works for a purely geometric decomposition. The rig, bench, electro and projection libraries are ordinary editable [asset sources](../../../examples/assets/). See [programs](programs.md) for user-defined functions, integrators, machine histories, computed paths and CSV.

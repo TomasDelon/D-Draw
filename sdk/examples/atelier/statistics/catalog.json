@@ -1,0 +1,14 @@
+[
+  {
+    "id": "signed-covariance",
+    "title": "Covariance as signed area",
+    "sourceFile": "signed-covariance.dd",
+    "question": "Drag the gold point down. Does the covariance reach zero as the point crosses the mean?"
+  },
+  {
+    "id": "least-squares",
+    "title": "The least-squares line",
+    "sourceFile": "least-squares.dd",
+    "question": "Tilt the gold line. Which two slopes give the same total squared error as predicting the mean?"
+  }
+]

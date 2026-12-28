@@ -1,0 +1,31 @@
+// Cross section of two infinite parallel lines with opposite unit charge.
+// Lengths use scene units. The common factor lambda/(2 pi epsilon) is one.
+wireField(P,S)=(P-S)/hypot(P.x-S.x,P.y-S.y)^2
+pairField(P,A,B)=wireField(P,A)-wireField(P,B)
+// Potential is the natural logarithm of this distance ratio.
+wireRatio(P,A,B)=hypot(P.x-B.x,P.y-B.y)/hypot(P.x-A.x,P.y-A.y)
+// A field line leaves A at signed angle a from AB. At f=1 it crosses
+// the perpendicular bisector, and at f=2 it arrives at B.
+fieldChord(D,a,f)=(D*cos(a*(1-f/2))+point(-D.y,D.x)*sin(a*(1-f/2)))
+fieldPoint(A,B,a,f)=A+fieldChord(B-A,a,f)*select(a==0,f/2,sin(a*f/2)/(sin(a)+(a==0)))
+// Splitting the arc at the bisector keeps both pieces smaller than pi.
+asset(fieldArc,A,B,a,parts,ink,width)
+ crossing=fieldPoint(A,B,a,1)
+ r=hypot(B.x-A.x,B.y-A.y)/(2*(abs(sin(a))+(a==0)))*(a!=0)
+ sweep=a<0
+ path(none,ink,width,1,M(A),A(r,r,0,0,sweep,crossing.x,crossing.y))
+ when(parts==2)
+  path(none,ink,width,1,M(crossing),A(r,r,0,0,sweep,B.x,B.y))
+ end()
+end()
+asset(fieldHead,P,V,ink)
+ group(P.x,P.y,180*atan2(V.y,V.x)/pi,1,1)
+  path(ink,none,0,1,M(8,0),L(-7,-5.5),L(-4,0),L(-7,5.5),Z())
+ end()
+end()
+asset(lineCharge,P,sign,ink)
+ halo=radial(.5,.5,.5,stop(0,ink,.5),stop(.42,ink,.21),stop(1,ink,0))
+ circle(P,68,halo)
+ circle(P,20,radial(.4,.26,.81,stop(0,ink),stop(1,tint(ink,#16263a,.4))),ink,2)
+ tex(sign,P,36,#10171d)
+end()

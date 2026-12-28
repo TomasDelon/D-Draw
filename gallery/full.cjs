@@ -4,6 +4,7 @@ const {createHash}=require('node:crypto')
 const {compile,read}=require('./language.cjs')
 const {studies,readStudy}=require('../sdk/studies.cjs')
 const {glyphs,mount}=require('./math-labels.cjs')
+const {additions,curate}=require('./atelier.cjs')
 const examples='../sdk/examples/'
 const scenes={
   'Mathematical dynamics':['lorenz','membrane','caustic','disk'],
@@ -40,26 +41,38 @@ function inventory(){
   // Archive lookup commands aren't standalone editable drawings.
   if(!/^gallery\(/.test(source))add({id:'studio-'+key,title,group,format:mode,source,language:true})
  }
- return rows
+ for(const entry of additions())add(entry)
+ return curate(rows)
 }
-function build(){
+function build(mode){
  const rows=[],errors=[]
  for(const entry of inventory()){
-  try{rows.push({...compile(entry),language:entry.language})}
+  if(mode==='selection'&&!entry.selection||mode==='new'&&!entry.atelier)continue
+  const {language,question,selection,atelier,es,variant}=entry
+  try{rows.push({...compile(entry),language,question,selection,atelier,es,variant})}
   catch(e){errors.push([entry.id,e.message.slice(0,130)])}
  }
  if(errors.length){console.table(errors);throw Error('Failed to compile '+errors.length+' drawings')}
  const palette=require('../sdk/profiles.cjs').defaultProfile().palette.dark
  const library=glyphs(rows.filter(r=>!r.language))
+ const {editor,workerSource}=require('./editor.cjs')
+ const workbench='('+editor+')({el,tr,refresh(key){for(const c of document.querySelectorAll("article"))if(workbench.key(c.row)===key){unload(c);if(c.visible)load(c)}}})'
  const template=fs.readFileSync(__dirname+'/atlas.html','utf8')
+  .replace('/*COMPILER*/',()=>workerSource()).replace('/*EDITOR*/null',()=>workbench)
  const license=fs.readFileSync(__dirname+'/../vendor/MathJax-LICENSE.txt','utf8')
- const out=__dirname+'/../output/gallery'
+ const out=__dirname+'/../output/'+(mode?'atelier':'gallery')
  fs.mkdirSync(out,{recursive:true})
- function write(file,rows){
+ function write(file,rows,lang='en'){
  const data=JSON.stringify({rows,palette,library}).replaceAll('<','\\u003c')
- fs.writeFileSync(out+'/'+file,template.replace('/*DATA*/null',()=>data).replace('/*MOUNT*/',()=>mount.toString())+'\n<!-- MathJax\n'+license+'-->')
+ fs.writeFileSync(out+'/'+file,template.replace('<html lang="en">','<html lang="'+lang+'">').replace('/*DATA*/null',()=>data).replace('/*MOUNT*/',()=>mount.toString())+'\n<!-- MathJax\n'+license+'-->')
+ }
+ if(mode){
+  write(mode==='selection'?'Selection.html':'Lab.html',rows)
+  console.log(rows.length+' gallery sources compiled and recovered')
+  return
  }
  write('D-Draw-Gallery.html',rows)
+ write('D-Draw.html',rows,'es')
  const dir=out+'/site/drawings'
  fs.mkdirSync(dir,{recursive:true})
  function asset(encoded){
@@ -72,5 +85,5 @@ function build(){
  fs.writeFileSync(out+'/site/.nojekyll','')
  console.log(rows.length+' gallery sources compiled and recovered')
 }
-if(require.main===module)build()
+if(require.main===module)build(process.argv.includes('--selection')?'selection':process.argv.includes('--new')?'new':undefined)
 module.exports={inventory}

@@ -1,0 +1,20 @@
+// Orthogonal projection onto the line through A with direction V.
+// Load vectors first. Keep the two small legs inside the actual triangle.
+asset(footGuide,A,B,V,ink)
+ D=B-A
+ U=unit(V)
+ N=perp(U)
+ along=dot(D,U)
+ across=dot(D,N)
+ component=along*U
+ foot=A+component
+ size=min(17,.28*min(abs(along),abs(across)))
+ u=size*(1-2*step(0,along))*U
+ v=size*(2*step(0,across)-1)*N
+ group(0,0,0,1,ease(1,9,abs(across)))
+  dash(7,6)
+   path(none,ink,2,.87,M(B),L(foot))
+  end()
+  path(none,ink,1.8,1,M(foot+u),L(foot+u+v),L(foot+v))
+ end()
+end()

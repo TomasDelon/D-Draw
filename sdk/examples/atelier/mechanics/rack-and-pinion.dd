@@ -1,0 +1,82 @@
+scene(632,456,7)
+load(rig,hardware,vectors)
+start(2.42)
+poster(2.42)
+H=hardware()
+guide=#adc9d9
+ink=#ffce85
+accent=#84f3d9
+teeth=24
+// Keep the pitch radius fixed as the tooth count changes.
+expect((teeth>=20)*(teeth<=36)*(teeth==floor(teeth)),"Choose 20 to 36 whole teeth for this view")
+module=240/teeth
+r=teeth*module/2
+// Try sweep=1.5 with the same pitch radius.
+sweep=2.24
+expect((sweep>0)*(sweep<=pi),"Use a positive angle up to a half turn for the short arc")
+theta=sweep*(1-cos(2*pi*t/duration))/2
+s=r*theta
+O=point(314,163)
+line=O.y+r
+R=point(O.x-s,line)
+observe(theta,theta)
+observe(rack,R.x)
+observe(pitchRadius,r)
+face=linear(0,0,.7,1,stop(0,#476687),stop(.53,#283e57),stop(1,#16283c))
+rackPaint=#825130
+rail(point(54,338),point(578,338),guide)
+rect(54,328,524,10,H.steel)
+range=clip()
+ rect(54,line-module-2,524,58,#ffffff)
+end()
+crop(range)
+ rack(R,2*teeth,module,38,rackPaint,ink)
+ roundRect(R.x-585,302,1170,18,4,#422e29,#bf8652,1.1)
+ each(i,14)
+  x=R.x+(i-4)*20*pi
+  roundRect(x-19,307,38,8,4,#ac7043)
+ end()
+end()
+pinion(O,teeth,module,theta,#426079,#b8cee1)
+circle(O,100,face,#b1c8da,1.6)
+group(O.x,O.y,theta*180/pi,1,1)
+ each(i,12)
+  group(0,0,30*i,1,1)
+   circle(0,87,7,#142436,#7494b1,1.1)
+  end()
+ end()
+end()
+dash(4,4)
+ circle(O,r,none,#d5f0ff,1.3,.57)
+ path(none,#fbdfa6,1.4,.74,M(48,line),L(585,line))
+end()
+// The rotating radius and the translating marker share one pitch law.
+P=O+polar(r,pi/2+theta)
+observe(rimX,P.x)
+observe(rimY,P.y)
+path(accent,none,0,.14,M(O),L(O.x,line),A(r,r,0,0,1,P),Z())
+path(none,#d7e4f0,2.1,1,M(O),L(O.x,line))
+path(none,accent,2.5,1,M(O),L(P))
+path(none,accent,3.8,1,M(O.x,line),A(r,r,0,0,1,P))
+circle(P,6,accent,#17343c,1.8)
+circle(O.x,line,4.5,#eefaff,#172939,1.5)
+path(none,accent,1.8,1,M(O.x,O.y+44),A(44,44,0,0,1,O+(44/r)*(P-O)))
+pinAt(O,23,H.steel)
+tex("r",O.x+17,O.y+57,34,#edf6ff)
+group(0,0,0,1,ease(.38,.78,theta))
+ tex("\theta",O.x-63*sin(theta/2),O.y+63*cos(theta/2),33,accent)
+end()
+X=point(R.x+135,311)
+Y=point(O.x+135,311)
+group(0,0,0,1,ease(8,38,s))
+ dash(3,3)
+  circle(Y,10,none,ink,1.7)
+ end()
+end()
+D=dimension(X,Y,75,guide,"s",point(0,24))
+scrub(x,-r*sweep)
+ circle(X,26,#ffffff,none,0,0)
+ circle(X,10,ink,#3c2721,1.8)
+ circle(X,4,#62391d)
+ rect(54,294,524,34,#ffffff,none,0,0)
+end()

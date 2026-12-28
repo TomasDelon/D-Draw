@@ -1,6 +1,17 @@
-# AI authoring: custom interactive SVG
+# Authoring illustrations with D Draw
 
-Start here when creating a new illustration. Use ordinary JavaScript, the existing scene primitives and one recipe module. Do not write a second renderer, HTML wrapper or DOM event code.
+Write an editable `.dd` program. Start with `node sdk/ddraw.cjs find "pendulum"`. Inspect just the source closest to the mathematical relationship. Use the [authoring skill](../sdk/skills/math-diagrams/SKILL.md) and [two worked lessons](ATELIER.md). The gallery presents the compiler's output. A gallery ID can find a starting file, but it never substitutes for the program.
+
+## A small brief for a new figure
+
+- State one thing a reader can predict after changing the input. Specify the independent variable, the derived quantity and one independently checkable case.
+- Choose one source of truth. Derive positions, labels, traces and reported results from it. Identify one change that should preserve a relationship and one that should break it.
+- Reuse the narrowest applicable operation. Use editable `asset` definitions for visual assemblies, functions for laws, `scan` for repeated calculation and a machine block for a discrete execution.
+- Return the source, a compiled artifact and evidence from at least one changed input. If the language cannot yet express the relationship, isolate the missing operation. Check a second use before extending the compiler.
+
+## Historical JavaScript recipe API
+
+The following archive is for maintainers of existing engine recipes and the early authoring benchmark. New atlas studies use the language above.
 
 For direct object dragging, click-to-reveal and hover inspection, use the [object interaction contract](OBJECT-INTERACTIONS.md) rather than adding a toolbar or browser callbacks.
 

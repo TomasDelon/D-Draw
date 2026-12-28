@@ -1,0 +1,65 @@
+scene(720,540,2.2)
+load(bench,glow)
+// Direct branch through an equilateral prism with Cauchy dispersion.
+// Wavelengths in micrometres. The colors distinguish samples, not radiance.
+sourceY=drag(306,290,438)
+S=point(38,sourceY)
+A=point(205,245)
+h=pi/6
+axis=314
+tanHalf=sin(h)/cos(h)
+top=point(axis,A.y-(axis-A.x)/tanHalf)
+base=460
+width=(base-top.y)*tanHalf
+incident=h+atan2(sourceY-A.y,A.x-S.x)
+glass=linear(.18,0,.61,1,stop(0,#80c4e7,.35),stop(.27,#3576a4,.29),stop(.62,#204460,.39),stop(.93,#4077a3,.25),stop(1,#8fcded,.35))
+edge=linear(0,0,.5,1,stop(0,#d6f5ff),stop(.4,#71acca),stop(.76,#5a7a95),stop(1,#c8f2ff))
+glow(axis,base,309,41,#4387d7,#4d7da4,#448ec6,.9)
+stroke(round,round)
+ path(glass,edge,2.6,1,M(top.x,top.y),L(axis+width,base),L(axis-width,base),Z())
+end()
+path(#98d9fa,none,0,.11,M(top.x,top.y),L(axis-width,base),L(axis-width+20,base-11),Z())
+path(#b6dfff,none,0,.1,M(top.x,top.y),L(axis+width,base),L(axis+width-10,base-11),Z())
+path(#87b8d5,#c6ebff,1.3,.3,M(axis-width,base),L(axis-width+20,base-11),L(axis+width-10,base-11),L(axis+width,base),Z())
+path(none,#c7ecff,1.2,.35,M(top.x,top.y),L(axis-width+20,base-11),M(top.x,top.y),L(axis+width-10,base-11))
+phase=t/duration
+path(none,#c9ecff,23,.09,M(S.x,S.y),L(A.x,A.y))
+path(none,#eaffff,10,.23,M(S.x,S.y),L(A.x,A.y))
+path(none,#f3ffff,3.8,.89,M(S.x,S.y),L(A.x,A.y))
+inputLight=train(S,A,1,88,phase,#ffffff,1)
+glow(A.x,A.y,79,79,#dbf3ff,#8ecaee,#7495bf,2)
+// Equal optical-distance marks, independent of the wavelengths.
+bands=each(i,25)
+ wavelength=1/sqrt(mix(1/.70^2,1/.40^2,i/24))
+ n=1.55+.018/wavelength^2
+ F=fresnel(sin(incident),1,n)
+ angle=h-atan2(F.st,F.ct)
+ G=fresnel(sin(h+angle),n,1)
+ beta=atan2(G.st,G.ct)-h
+ span=2*(axis-A.x)/(1-tanHalf*sin(angle)/cos(angle))
+ B=point(A.x+span,A.y+span*sin(angle)/cos(angle))
+ X=675
+ Y=B.y+(X-B.x)*sin(beta)/cos(beta)
+ j=16*(.70-wavelength)/.30
+ ink=pick(j+.5,#ff473e,#ff683e,#ff8745,#ffaa38,#ffc03a,#ffdc45,#ffef6d,#dffc68,#91ef71,#50ed94,#42fac0,#52f8e1,#4ce2ff,#4badff,#7372ff,#9860ff,#c765ff)
+ path(none,ink,11,.05,M(A.x,A.y),L(B.x,B.y),L(X,Y))
+ path(none,ink,3.8,.61,M(A.x,A.y),L(B.x,B.y),L(X,Y))
+ when(step(i%6,0))
+  next=inputLight.phaseOut-n*span/(88*cos(angle))
+  train(B,point(X,Y),1,88,next,tint(ink,#ffffff,.57),1)
+ end()
+end()
+middle=point(A.x+item(bands.span,12),A.y+item(bands.span,12)*sin(item(bands.angle,12))/cos(item(bands.angle,12)))
+path(none,#fff7ed,2.1,.71,M(A.x,A.y),L(middle.x,middle.y))
+train(A,middle,item(bands.n,12),88,inputLight.phaseOut,#fffdf0,1)
+glow(middle.x,middle.y,51,51,#ffe6db,#ffc5af,#ffc5af,1.3)
+tex("\lambda_r",652,item(bands.Y,0)-41,30,#ff927d)
+tex("\lambda_v",652,item(bands.Y,24)+26,30,#dba3ff)
+handle(sourceY,y,1)
+ emitter(S,#b3e4ff,#ffffff)
+end()
+observe(incidence,incident)
+observe(red,item(bands.beta,0))
+observe(violet,item(bands.beta,24))
+observe(redSpan,item(bands.span,0))
+observe(violetSpan,item(bands.span,24))

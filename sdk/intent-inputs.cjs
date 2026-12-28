@@ -6,6 +6,7 @@ const statements=require('./authored-statements.cjs')
 const literal=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
 const supported=new Set(['projection','curve','lab','equation','section','sphere-section','space','model','construction','schematic'])
 function inputs(source,family,argumentSpans){
+ if(family==='scene'||family==='program')return require('./intent-scene.cjs').inputs(source)
  if(!supported.has(family))return
  const result=[],counts=new Map()
  const joined=source.replace(/([,(])[ \t]*\r?\n\s*|\r?\n[ \t]*(?=\))/g,m=>m.replace(/[\r\n]/g,' '))

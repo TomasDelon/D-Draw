@@ -5,6 +5,8 @@ module.exports=function handles(spec,create,ops){
  const root=document.currentScript.ownerSVGElement
  const vm=create(spec.code,spec.controls,ops)
  const nodes=root.querySelectorAll('[data-bind]')
+ const orbit=spec.space?.orbit
+ if(orbit)root.style.cursor='grab'
  const clock=spec.bindings.filter(([, ,v])=>vm.dynamic.has(v.r))
  const elements=root.querySelectorAll('[data-control]')
  let paused=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -33,29 +35,48 @@ module.exports=function handles(spec,create,ops){
  }
  function change(i,value){
   const c=spec.controls[i]
-  vm.regs[-1-i]=Math.max(c.lo,Math.min(c.hi,value))
+  vm.regs[-1-i]=Math.max(c.lo,Math.min(c.hi,c.discrete?Math.round(value):value))
   dirty=true;schedule()
  }
  function position(e){
   const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(grab.inverse)
+  if(grab.axis==='orbit')return p
+  if(['along','between','steps'].includes(grab.axis)){
+   const {dx,dy,ox,oy}=grab,n=dx*dx+dy*dy
+   return n<1e-12?null:((p.x-ox)*dx+(p.y-oy)*dy)/n
+  }
   if(grab.axis!=='angle')return p[grab.axis]
   const x=p.x-grab.ox,y=p.y-grab.oy
   return Math.hypot(x,y)<1?null:Math.atan2(y,x)
  }
+ function seek(fraction){
+  if(grab.axis!=='between'&&grab.axis!=='steps')return false
+  const {lo,hi}=spec.controls[grab.i]
+  if(fraction!==null)change(grab.i,lo+fraction*(hi-lo))
+  return true
+ }
  root.addEventListener('pointerdown',e=>{
   const hit=e.target.closest('[data-control]')
-  if(!hit||!e.isPrimary||e.button!==0||e.shiftKey)return
-  const i=+hit.getAttribute('data-control')
-  grab={id:e.pointerId,i,axis:hit.getAttribute('data-axis'),gain:+hit.getAttribute('data-gain')||1,
-   ox:+hit.getAttribute('data-ox'),oy:+hit.getAttribute('data-oy'),inverse:root.getScreenCTM().inverse()}
+  if(!e.isPrimary){grab=null;return}
+  if((!hit&&!orbit)||e.button!==0||e.shiftKey)return
+  const get=key=>+hit.getAttribute('data-'+key)
+  grab={id:e.pointerId,inverse:(hit||root).getScreenCTM().inverse(),axis:'orbit'}
+  if(hit)Object.assign(grab,{i:get('control'),axis:hit.getAttribute('data-axis'),gain:get('gain')||1,
+   ox:get('ox'),oy:get('oy'),dx:get('dx'),dy:get('dy')})
   grab.prev=position(e)
+  seek(grab.prev)
   root.setPointerCapture(e.pointerId)
  })
  root.addEventListener('pointermove',e=>{
   if(grab?.id!==e.pointerId)return
   const p=position(e),{i,prev,axis,gain}=grab
   grab.prev=p
-  if(prev===null||p===null)return
+  if(seek(p)||prev===null||p===null)return
+  if(axis==='orbit'){
+   change(orbit[0],vm.regs[-1-orbit[0]]-.009*(p.x-prev.x))
+   change(orbit[1],vm.regs[-1-orbit[1]]+.008*(p.y-prev.y))
+   return
+  }
   let d=p-prev
   if(axis==='angle')d=Math.atan2(Math.sin(d),Math.cos(d))
   change(i,vm.regs[-1-i]+gain*d)
@@ -75,7 +96,11 @@ module.exports=function handles(spec,create,ops){
    const i=+hit.getAttribute('data-control'),{lo,hi}=spec.controls[i]
    const y=hit.getAttribute('data-axis')==='y'
    const sign=e.key==='ArrowRight'||e.key===(y?'ArrowDown':'ArrowUp')?1:-1
-   change(i,vm.regs[-1-i]+sign*(hi-lo)/(e.shiftKey?200:40))
+   change(i,vm.regs[-1-i]+sign*(spec.controls[i].discrete?1:(hi-lo)/(e.shiftKey?200:40)))
+  }else if(orbit&&['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key)){
+   const i=orbit[e.key==='ArrowLeft'||e.key==='ArrowRight'?0:1]
+   const sign=e.key==='ArrowLeft'||e.key==='ArrowDown'?1:-1
+   change(i,vm.regs[-1-i]+sign*(e.shiftKey?.015:.08))
   }else return
   e.preventDefault()
  })

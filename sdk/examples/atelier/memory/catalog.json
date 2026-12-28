@@ -1,0 +1,20 @@
+[
+  {
+    "id": "branching-run",
+    "title": "Competing runs on the same word",
+    "sourceFile": "branching-run.dd",
+    "question": "Pick a column. Which guess made two transitions earlier allows this prefix to end in the accepting state?"
+  },
+  {
+    "id": "stack-history",
+    "title": "Tracking the stack",
+    "sourceFile": "stack-history.dd",
+    "question": "Select each configuration. Why does one a require two b's? Which move removes Z without reading another letter?"
+  },
+  {
+    "id": "reset-chronology",
+    "title": "When the clock resets",
+    "sourceFile": "reset-chronology.dd",
+    "question": "Move along the trace. Which a starts the time window for b? What would change at exactly seven seconds?"
+  }
+]

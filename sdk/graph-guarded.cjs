@@ -51,7 +51,7 @@ function transition(edge,timed){
  const {id,label,directed,guard,update}=edge
  if(!directed||[...label].length!==1||timed&&label==='ε')
   throw TypeError(timed?'Use one input symbol per directed timed edge':'Use one symbol or ε per directed counter edge')
- let lo=0,hi=Infinity
+ let lo=0,hi=Infinity,openLower=false,openUpper=false
  if(guard!==undefined){
   const variable=timed?'x':'n'
   const single=/^ *([xn]) *(<=|>=|=|<|>) *([.\d]+) *$/.exec(guard)
@@ -60,16 +60,25 @@ function transition(edge,timed){
    throw SyntaxError('Use a guard on '+variable+', such as "'+variable+'>0" or "1<='+variable+'<4"')
   if(single){
    const op=single[2],v=number(single[3],timed)
-   if(op[0]!=='<')lo=v+(op==='>'?1:0)
-   if(op[0]!=='>')hi=v-(op==='<'?1:0)
+   openLower=op==='>'
+   openUpper=op==='<'
+   if(op[0]!=='<')lo=v+Number(openLower)
+   if(op[0]!=='>')hi=v-Number(openUpper)
   }else{
-   lo=number(pair[1],timed)+(pair[2]==='<'?1:0)
-   hi=number(pair[5],timed)-(pair[4]==='<'?1:0)
+   openLower=pair[2]==='<'
+   openUpper=pair[4]==='<'
+   lo=number(pair[1],timed)+Number(openLower)
+   hi=number(pair[5],timed)-Number(openUpper)
   }
  }
+ // Preserve the authored interval separately from the executable tick
+ // limits and the requirement that a decrement must not underflow.
+ const scale=timed?1000:1
+ const bounds={lower:(lo-Number(openLower))/scale,openLower:+openLower}
+ if(Number.isFinite(hi))Object.assign(bounds,{upper:(hi+Number(openUpper))/scale,openUpper:+openUpper})
  if(typeof update==='number')lo=Math.max(lo,-update)
  if(lo>hi)throw RangeError('No possible value at edge '+id)
- return {edge,lo,hi}
+ return {edge,lo,hi,bounds}
 }
 
 function execute(spec){
@@ -135,4 +144,4 @@ function execute(spec){
  }
 }
 
-module.exports={query,prepareEdges,execute}
+module.exports={query,prepareEdges,execute,transition}

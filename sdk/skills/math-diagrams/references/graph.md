@@ -309,3 +309,23 @@ label(F,A.R.x,A.R.y,31,#e6ebef)
 ```
 
 [Word path](../../../examples/verification/automata/07.dd) uses `wavy(P,Q,ink,tip)` independently. [New start](../../../examples/verification/automata/09.dd) attaches a silent arrow to the initial set. [Concatenation](../../../examples/verification/automata/11.dd) connects two endpoint sets. In these pictures, each double end belongs to its local machine. State the global accepting set separately when reasoning about the composition. Use graph execution to answer acceptance questions. A scene arrow alone does not compute reachability.
+
+## Run a machine without rendering
+
+An execution command specifies the kind of machine and one example input. Reuse its transitions and guards with another word. Save the example or an edited revision directly from its D Draw source.
+
+```sh
+ddraw start lab-binary-parity even.dd
+ddraw start lab-binary-remainders third.dd
+ddraw compare even.dd third.dd
+ddraw run even.dd --word 10
+ddraw start third.dd reject.svg --word 10
+ddraw start lab-reset-window clock.dd --word ab --times 1,3
+ddraw run clock.dd --word ab --times 1,5
+```
+
+`10` is the shortest separating word. It represents two in binary. The parity machine accepts it and the remainder machine rejects it. For the clock, the elapsed time changes from two seconds to four. Check that the right endpoint of the guard is open.
+
+In Node or offline Studio, `const run = sdk.compileMachine(source)` returns a function. Call `run()` for the authored input, `run("10")` for another word or `run("ab",[1,5])` for a timed word. Use `""` for empty input. Each result owns its steps. Check `stop` when `accepted` is null. A cycle or transition limit does not certify rejection. Use `sdk.withWord(source,word,times)` to create editable text. In Studio use `dd` in place of `sdk`.
+
+`sdk.compareMachines(leftSource,rightSource)` explores reachable pairs of subsets breadth first. The comparison uses the union of the two alphabets, with missing transitions going to the empty subset. A DFA run on an undeclared edge still reports an error. Declare a total transition table if you intend to replay every witness with `run`. Only finite `run` and `nfa` machines are supported. Each determinization is limited to 128 subsets. Product search stops with a diagnostic after one million transitions. `word:null` means equivalent and `word:""` is a disagreement on the empty word. A witness longer than 64 symbols exceeds the illustration input limit.

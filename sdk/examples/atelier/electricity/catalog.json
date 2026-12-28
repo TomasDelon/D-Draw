@@ -1,0 +1,14 @@
+[
+  {
+    "id": "equipotential",
+    "title": "Following an equipotential",
+    "sourceFile": "equipotential.dd",
+    "question": "Where on the gold circle is the electric field strongest?"
+  },
+  {
+    "id": "grounded-plane",
+    "title": "A wire above a grounded plane",
+    "sourceFile": "grounded-plane.dd",
+    "question": "Why does the gold strip still carry half the induced charge when you lower the wire?"
+  }
+]

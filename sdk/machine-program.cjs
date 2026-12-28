@@ -4,7 +4,12 @@
 const {parseGraph}=require('./graph.cjs')
 const execute=require('./graph-execution.cjs')
 
-function program(source){
+function embedded(source,id){
+ if(/^\s*(?:scene|program)\(/.test(source))return require('./scene.cjs').machineBlock(source,id)
+ if(id!==undefined)throw TypeError('Select a named machine only in a scene or program')
+}
+function program(source,id){
+ source=embedded(source,id)?.source??source
  const spec=parseGraph(source)
  const query=spec.query
  if(!query||query.word===undefined&&!['nfa','stack','counter','timed','tape'].includes(query.algorithm))
@@ -12,8 +17,8 @@ function program(source){
  return spec
 }
 
-function compileMachine(source){
- const spec=program(source),{query}=spec
+function compileMachine(source,id){
+ const spec=program(source,id),{query}=spec
  const algorithm=query.algorithm||'run'
  return function run(word,times){
   const example=word===undefined
@@ -72,11 +77,15 @@ function compareMachines(left,right){
  }
  return {equivalent:true,word:null,visited:queue.length}
 }
-function withWord(source,word,times){
+function withWord(source,word,times,id){
  if(typeof word!=='string')throw TypeError('Expected an input word')
- compileMachine(source)(word,times)
- const edited=require('./intent-network.cjs').replaceWord(source,word,times)
- const next=program(edited)
+ const block=embedded(source,id)
+ compileMachine(block?.source??source)(word,times)
+ const {start=0,end=source.length}=block||{}
+ const body=require('./intent-network.cjs').replaceWord(source.slice(start,end),word,times)
+ const edited=source.slice(0,start)+body+source.slice(end)
+ if(block)require('./scene.cjs').parse(edited,true)
+ const next=program(edited,id)
  if((next.query.word??next.query.args[0])!==word)throw Error('Could not locate machine input')
  return edited
 }

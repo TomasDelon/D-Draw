@@ -1,0 +1,65 @@
+scene(720,720,1)
+load(rig,hardware,vectors,projection)
+H=hardware()
+paper=#101010
+ink=#e0ebf4
+guide=#97aec5
+amber=#ffbe6a
+mint=#67efce
+blue=#86bcff
+
+// Positive displacement is to the right of the downward vertical.
+a=drag(.75,-1,1)
+O=point(360,70)
+radius=352
+down(u)=point(sin(u),cos(u))
+R=down(a)
+T=point(cos(a),-sin(a))
+P=O+radius*R
+W=point(0,215)
+G=P+W
+Hf=footGuide(P,G,T,guide)
+F=Hf.component
+Q=Hf.foot
+side=2*step(0,a)-1
+lengthF=norm(F)
+observe(bobX,P.x)
+observe(bobY,P.y)
+observe(footX,Q.x)
+observe(footY,Q.y)
+observe(weightX,G.x)
+observe(weightY,G.y)
+observe(residual,dot(G-Q,T))
+
+
+rail(point(458,70),point(262,70),guide)
+path(none,#425974,1.8,1,M(O+radius*down(-1)),A(radius,radius,0,0,0,O+radius*down(1)))
+stroke(round,round)
+ dash(.7,8)
+  path(none,guide,2.4,.95,M(O),l(0,radius))
+ end()
+end()
+path(blue,none,0,.1,M(O),l(0,106),A(106,106,0,0,step(a,0),O+106*R),Z())
+path(none,blue,2.6,1,M(O.x,O.y+106),A(106,106,0,0,step(a,0),O+106*R))
+group(0,0,0,1,ease(.13,.25,abs(a)))
+ tex("\theta",O+143*down(a/2),42,blue)
+end()
+path(none,ink,3.2,1,M(O),L(P))
+pinAt(O,14,H.steel)
+E=O+221*R+29*T
+circle(E,21,paper)
+tex("\ell",E,44,ink)
+
+// Orthogonal drop from the weight tip to the tangent at P.
+group(0,0,0,1,ease(4,18,lengthF))
+ path(none,guide,1.6,.8,M(P+57*side*T),L(Q-25*side*T))
+ tex("\vec F_t",Q-57*side*T+point(0,30*(1-ease(.09,.43,abs(a)))),36,mint)
+end()
+bob=radial(.34,.26,.8,stop(0,#b8d5f3),stop(.33,#6083a9),stop(.75,#2c4768),stop(1,#182943))
+handle(a,angle,O,-1)
+ circle(P,26,#ffffff,none,0,0)
+ circle(P,22,bob,#c7e1fa,1.8)
+end()
+vectorAt(P,W.x,W.y,amber)
+vectorAt(P,F.x,F.y,mint)
+tex("m\vec g",G+point(0,32),38,amber)
