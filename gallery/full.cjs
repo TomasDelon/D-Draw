@@ -6,7 +6,9 @@ const {studies,readStudy}=require('../sdk/studies.cjs')
 const {glyphs,mount}=require('./math-labels.cjs')
 const {additions,curate}=require('./atelier.cjs')
 const examples='../sdk/examples/'
+const physical=['inertial-tank','ripple-light','damped-basin','breakwater','glass-interface','dispersion','penumbra','bored-hub']
 const scenes={
+  'Fluids, optics and solids':physical,
   'Mathematical dynamics':['lorenz','membrane','caustic','disk'],
   'Water and hydraulics':['tank','drop','press','flow','vessels','jet','float','standing','flask','island'],
   'Light and matter':['fire','salts','focus','relay']
@@ -47,6 +49,7 @@ function inventory(){
 function build(mode){
  const rows=[],errors=[]
  for(const entry of inventory()){
+  if(mode==='physical'&&!physical.includes(entry.id.slice(6)))continue
   if(mode==='selection'&&!entry.selection||mode==='new'&&!entry.atelier)continue
   const {language,question,selection,atelier,es,variant}=entry
   try{rows.push({...compile(entry),language,question,selection,atelier,es,variant})}
@@ -67,7 +70,7 @@ function build(mode){
  fs.writeFileSync(out+'/'+file,template.replace('<html lang="en">','<html lang="'+lang+'">').replace('/*DATA*/null',()=>data).replace('/*MOUNT*/',()=>mount.toString())+'\n<!-- MathJax\n'+license+'-->')
  }
  if(mode){
-  write(mode==='selection'?'Selection.html':'Lab.html',rows)
+  write(mode==='physical'?'Physical.html':mode==='selection'?'Selection.html':'Lab.html',rows)
   console.log(rows.length+' gallery sources compiled and recovered')
   return
  }
@@ -85,5 +88,5 @@ function build(mode){
  fs.writeFileSync(out+'/site/.nojekyll','')
  console.log(rows.length+' gallery sources compiled and recovered')
 }
-if(require.main===module)build(process.argv.includes('--selection')?'selection':process.argv.includes('--new')?'new':undefined)
+if(require.main===module)build(process.argv.includes('--physical')?'physical':process.argv.includes('--selection')?'selection':process.argv.includes('--new')?'new':undefined)
 module.exports={inventory}

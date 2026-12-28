@@ -1,0 +1,15 @@
+transmit(power,attenuation,distance)=power*2.718281828459045^(-attenuation*distance)
+diffuse(normal,incidence)=max(0,cos(incidence-normal))
+cauchy(A,B,wavelength)=A+B/wavelength^2
+asset(interfaceRay,incidence,n1,n2)
+ boundary=fresnel(sin(incidence),n1,n2)
+ angle=atan2(boundary.st,boundary.ct)
+ reflection=-incidence
+ tir=boundary.tir
+ R=mix((boundary.Rs+boundary.Rp)/2,1,tir)
+ T=1-R
+end()
+asset(castShadow,source,edge,receiverY)
+ scale=(receiverY-source.y)/(edge.y-source.y)
+ hit=source+scale*(edge-source)
+end()

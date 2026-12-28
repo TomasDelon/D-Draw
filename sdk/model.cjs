@@ -263,6 +263,16 @@ function parse(source,memo,sampled=false){
     const {points,stability}=require('./pde.cjs').evolve(op,a[0],...a.slice(1).map(number))
     return {...surface(points),stability}
    }
+   case 'extrudeProfile':return require('./extrude-profile.cjs')(number(a[0]),a.slice(1).map(get))
+   case 'roundedBox':count(4);return require('./model-distance.cjs').roundedBox(...nums())
+   case 'placeField':count(5);return require('./model-distance.cjs').place(get(a[0]),...a.slice(1).map(number))
+   case 'heightScale':{
+    count(2)
+    const surface=get(a[0]),factor=number(a[1])
+    if(!surface.faces||factor<=0)throw TypeError('Expected a mesh and a positive vertical scale')
+    return {faces:surface.faces.map(f=>f.map(([x,y,z])=>[x,y,z*factor])),verticalScale:factor}
+   }
+   case 'basin':return require('./model-basin.cjs')(a,{bounds,resolution,number})
    case 'solid':count(1);return {field:expr(a[0],['x','y','z']),cost:1}
    case 'reflect':count(2);return require('./model-solids.cjs').reflect(get(a[0]),get(a[1]))
    case 'project':count(2);return require('./model-solids.cjs').projection(get(a[0]),get(a[1]))

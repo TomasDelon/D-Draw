@@ -1,0 +1,8 @@
+waveNumber(order,length)=order*pi/length
+decay(k,viscosity,clock)=2.718281828459045^(-2*viscosity*k^2*clock)
+finiteDepth(z)=(1-2.718281828459045^(-2*z))/(1+2.718281828459045^(-2*z))
+frequency(k,depth)=sqrt(9.81*k*finiteDepth(k*depth))
+asset(standingMode,position,k,amplitude,phase)
+height=amplitude*cos(k*position)*cos(phase)
+slope=-k*amplitude*sin(k*position)*cos(phase)
+end()

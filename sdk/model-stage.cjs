@@ -360,7 +360,10 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  if(spec.light)data.light=spec.light
  for(const [name,o] of Object.entries(spec.objects))if(o.ball&&!dynamic.has(name)&&data.styles[name]?.fill==='glass')
   (data.balls??={})[name]=o.ball
- const optics=Object.values(data.styles).some(s=>s.fill==='glass'||s.fill==='shaded')?require('./model-optics.cjs'):null
+ const only=data.views.length===1&&data.views[0].names.length===1&&data.views[0].names[0]
+ if(only&&!dynamic.has(only)&&data.styles[only].fill==='shaded'&&spec.objects[only]?.extrusion)
+  data.profile=spec.objects[only].extrusion
+ const optics=data.profile?require('./model-profile-optics.cjs'):Object.values(data.styles).some(s=>s.fill==='glass'||s.fill==='shaded')?require('./model-optics.cjs'):null
  const raw=optics?optics(base):base
  const mixed=!spec.splitMesh&&currentDepth&&!priorDepth&&!design.priorPlacement&&!design.priorFacetVisibility&&!design.priorMixed&&
   !data.stages.length&&data.views.some(v=>{

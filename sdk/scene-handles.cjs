@@ -1,7 +1,8 @@
 'use strict'
 // Scalar handles can measure screen distance or a signed rotation. Pointer
 // samples update the state immediately. Painting waits for the next frame.
-module.exports=function handles(spec,create,ops){
+module.exports=function handles(spec,create,ops,advance){
+ const velocity=[],reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  const root=document.currentScript.ownerSVGElement
  const vm=create(spec.code,spec.controls,ops)
  const nodes=root.querySelectorAll('[data-bind]')
@@ -19,6 +20,10 @@ module.exports=function handles(spec,create,ops){
    if(spec.once&&time>=spec.seconds){paused=true;time=spec.seconds}
    else time%=spec.seconds
   }
+  if(advance(vm.regs,spec.controls,velocity,Math.min(.1,Math.max(0,now-last)/1000),reduce)){
+   dirty=true
+   if(!reduce)schedule()
+  }
   last=now
   vm.run(time)
   for(const [index,key,v] of dirty?spec.bindings:clock){
@@ -34,6 +39,7 @@ module.exports=function handles(spec,create,ops){
   if(root.isConnected&&clock.length&&!paused)schedule()
  }
  function change(i,value){
+  if(!pending)last=performance.now()
   const c=spec.controls[i]
   vm.regs[-1-i]=Math.max(c.lo,Math.min(c.hi,c.discrete?Math.round(value):value))
   dirty=true;schedule()
@@ -83,7 +89,7 @@ module.exports=function handles(spec,create,ops){
  })
  root.addEventListener('lostpointercapture',e=>{if(e.pointerId===grab?.id)grab=null})
  function reset(){
-  grab=null;vm.reset();time=spec.poster;dirty=true;last=performance.now();schedule()
+  grab=null;velocity.length=0;vm.reset();time=spec.poster;dirty=true;last=performance.now();schedule()
  }
  root.addEventListener('dblclick',e=>{if(e.target.closest('[data-control]'))reset()})
  root.addEventListener('keydown',e=>{

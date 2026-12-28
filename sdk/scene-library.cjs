@@ -221,6 +221,32 @@ module.exports={
    "calls": [
     "footGuide(A,B,V,ink)"
    ]
+  },
+  "optical": {
+   "description": "Dielectric interface, attenuation and diffuse illumination. Angles in radians.",
+   "anchors": [],
+   "use": "Load bench before optical. Use positive indices and incidence relative to the normal within (-pi/2,pi/2). Read R, T and angle. Suppress the transmitted path when T is zero.",
+   "source": "transmit(power,attenuation,distance)=power*2.718281828459045^(-attenuation*distance)\ndiffuse(normal,incidence)=max(0,cos(incidence-normal))\ncauchy(A,B,wavelength)=A+B/wavelength^2\nasset(interfaceRay,incidence,n1,n2)\n boundary=fresnel(sin(incidence),n1,n2)\n angle=atan2(boundary.st,boundary.ct)\n reflection=-incidence\n tir=boundary.tir\n R=mix((boundary.Rs+boundary.Rp)/2,1,tir)\n T=1-R\nend()\nasset(castShadow,source,edge,receiverY)\n scale=(receiverY-source.y)/(edge.y-source.y)\n hit=source+scale*(edge-source)\nend()\n",
+   "calls": [
+    "transmit(power,attenuation,distance)",
+    "diffuse(normal,incidence)",
+    "cauchy(A,B,wavelength)",
+    "interfaceRay(incidence,n1,n2)",
+    "castShadow(source,edge,receiverY)"
+   ]
+  },
+  "waves": {
+   "description": "Standing gravity wave modes with analytic slope, finite-depth dispersion and optional weak viscous decay.",
+   "anchors": [],
+   "use": "Use metres, seconds and positive depth. Pass phase as frequency(k,depth)*t and multiply amplitude by decay(k,nu,t) when needed. Use small slopes.",
+   "source": "waveNumber(order,length)=order*pi/length\ndecay(k,viscosity,clock)=2.718281828459045^(-2*viscosity*k^2*clock)\nfiniteDepth(z)=(1-2.718281828459045^(-2*z))/(1+2.718281828459045^(-2*z))\nfrequency(k,depth)=sqrt(9.81*k*finiteDepth(k*depth))\nasset(standingMode,position,k,amplitude,phase)\nheight=amplitude*cos(k*position)*cos(phase)\nslope=-k*amplitude*sin(k*position)*cos(phase)\nend()\n",
+   "calls": [
+    "waveNumber(order,length)",
+    "decay(k,viscosity,clock)",
+    "finiteDepth(z)",
+    "frequency(k,depth)",
+    "standingMode(position,k,amplitude,phase)"
+   ]
   }
  },
  "labels": {

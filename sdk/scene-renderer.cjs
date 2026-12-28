@@ -206,7 +206,8 @@ module.exports=function renderer(spec,design){
    return '<'+tag+head+'>'+motion+(glyph||'')+(children||[]).map(encode).join('')+'</'+tag+'>'
   }
   const body='<defs>'+spec.defs.map(encode).join('')+'</defs>'+(live?'<g pointer-events="none">':'<g>')+spec.root.map(encode).join('')+'</g>'
-  const player=spec.space&&!spec.cameraHandles?require('./scene-interaction.cjs'):spec.cyclic?cycle:spec.scheduled?require('./scene-handles.cjs'):play
+  const follow=controls.some(c=>c.follow!==undefined)
+  const player=spec.space&&!spec.cameraHandles?require('./scene-interaction.cjs'):spec.cyclic?cycle:follow?require('./scene-handles.cjs'):spec.scheduled?require('./scene-handles-v1.cjs'):play
   const maths=spec.scheduled?'('+stable+')('+evaluate+')':evaluate
   const basic=base===arithmetic?maths:'('+measured+')('+maths+','+JSON.stringify(spec.tables)+')'
   // The projected basis must agree with the poster in other JS engines.
@@ -236,7 +237,7 @@ module.exports=function renderer(spec,design){
     marker+='-'
    }while(collision)
   }
-  const script=live?'<script><![CDATA[;('+player+')('+serializeProgram()+','+create+','+runtime+');]]></script>':''
+  const script=live?'<script><![CDATA[;('+player+')('+serializeProgram()+','+create+','+runtime+(follow?','+require('./scene-response.cjs'):'')+');]]></script>':''
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" tabindex="0" style="touch-action:none"><title>Scene</title>'+body+script+'</svg>'
   if(svg.length>12000000)throw RangeError('Scene SVG exceeds output limit')
   const map=(obj,f)=>Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,f(v)]))
@@ -262,6 +263,7 @@ module.exports=function renderer(spec,design){
    if(gap&&controls.some((c,j)=>c.region&&j!==i&&Math.hypot(x-valueAt(j),y-valueAt(c.other))<gap))
     throw RangeError(id+' violates minimum distance '+gap)
   })
+  if(controls.some(c=>c.follow!==undefined))require('./scene-response.cjs')(vm.regs,controls,[],time,false)
   vm.run(time)
   return Object.fromEntries(Object.entries(spec.signals).map(([name,value])=>{
    const result=Array.isArray(value)?value.map(vm.read):vm.read(value)

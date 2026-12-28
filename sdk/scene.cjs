@@ -444,6 +444,15 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      }
      out.push({layer:space.layers.push(layer)-1});continue
     }
+    if(op==='follow'&&!assets.has(op)){
+     const follow=controls.findIndex(c=>c.id===a[0])
+     const [omega,ratio]=a.slice(1).map(value)
+     check(!depth&&a.length===3&&follow>=0&&Number.isFinite(omega)&&omega>0&&omega<=100&&ratio>=.01&&ratio<=1,
+      'Use follow(control,angularFrequency,dampingRatio) with frequency in (0,100] and damping ratio in [.01,1]')
+     scheduled=true
+     controls.push({follow,omega,ratio,initial:controls[follow].initial})
+     bind({r:-controls.length,type:'number'});continue
+    }
     if(op==='drag'||op==='input'){
      if(op==='input')check(program,'Use input in a program or drag in a scene')
      if(a.some(x=>!Number.isFinite(Number(x))))scheduled=true
@@ -698,6 +707,7 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
  if(!scheduled&&refold)return parse(source,allowProgram,true)
  if(program)check(!root.length&&!defs.length&&Object.keys(signals).length,'A program returns observations without artwork')
  const cameraHandles=linearHandle&&space.camera&&!space.layers.length&&!controls.some(c=>c.region)
+ check(!controls.some(c=>c.follow!==undefined)||(!extended&&!controls.some(c=>c.region)),'Use follow with planar scalar handles')
  check(!linearHandle||!extended||cameraHandles,'Scaled and angular handles require a planar scene or projected points without mesh layers or paired controls')
  check(!cyclic||(!controls.length&&!once&&!extended),'scrub requires a looping scene without scalar handles')
  return {spec:{...cameraHandles?{cameraHandles:true}:{},...scheduled?{scheduled:true}:{},...extended?{space}:{},tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}

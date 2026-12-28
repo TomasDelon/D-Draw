@@ -116,5 +116,15 @@
       "across"
     ],
     "use": "load(vectors,projection). H=footGuide(A,B,V,ink) drops B onto the line through A parallel to nonzero V. Use H.foot as a point and H.component as a displacement. H.along and H.across are signed coordinates in the unit basis of V and its clockwise normal. Draw the axis separately."
+  },
+  "optical": {
+    "description": "Dielectric interface, attenuation and diffuse illumination. Angles in radians.",
+    "anchors": [],
+    "use": "Load bench before optical. Use positive indices and incidence relative to the normal within (-pi/2,pi/2). Read R, T and angle. Suppress the transmitted path when T is zero."
+  },
+  "waves": {
+    "description": "Standing gravity wave modes with analytic slope, finite-depth dispersion and optional weak viscous decay.",
+    "anchors": [],
+    "use": "Use metres, seconds and positive depth. Pass phase as frequency(k,depth)*t and multiply amplitude by decay(k,nu,t) when needed. Use small slopes."
   }
 }
