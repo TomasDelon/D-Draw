@@ -16,7 +16,7 @@ module.exports=function marks(op,a,{get,number}){
  if(op==='symbolTag'){
   const index=number(a[1]),symbols=a.slice(4)
   if(!Number.isInteger(index)||index<0||index>=symbols.length||symbols.length>32)throw RangeError('Choose a zero-based symbol index in a palette of up to 32 entries')
-  if(!symbols.every(s=>/^[A-Za-z]$|^-?\d{1,4}$/.test(s)))throw TypeError('Use single letters or integers in a symbol palette')
+  if(!symbols.every(s=>['lessSign','equalSign','moreSign'].includes(s)||/^[A-Za-z]$|^-?\d{1,4}$/.test(s)))throw TypeError('Use single letters, comparison signs or integers in a symbol palette')
   const tag=marks('tag',[a[0],symbols[index],a[2],a[3]],{get,number})
   // Share the discrete glyph table and its pose-specific href selection.
   tag.caption.integer=true

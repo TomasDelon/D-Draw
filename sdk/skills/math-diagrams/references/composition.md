@@ -242,6 +242,7 @@ handle(H)
 - Use `ensure(less(low,high))` to reject unsupported edits. Test a boundary, a tie and a change of order. An authored list of answers can conceal an incorrect rule.
 - `pickPoint(k,A,B,C)` selects a zero-based point from the combined point lists. `meanPoint(K)` averages the points, useful when a supporting line meets a whole edge. A centroid need not belong to a nonconvex set.
 - `interval(A,B,.08,closed)` includes both endpoints. Use `fr` or `us` for open intervals. The endpoint treatment should agree with the actual comparison.
+- Define `cmp=calc(1+less(b,a)-less(a,b))` and use `symbolTag(P,cmp,0,.3,lessSign,equalSign,moreSign)` for the live comparison of a with b. Keep the two operands visible next to it.
 - `symbolTag(P,k,0,.2,A,B,C)` selects a literal single letter or short integer by index. The palette has at most 32 entries. For a changing numeric value use `integerTag`.
 
 ### Discrete events and shared values
