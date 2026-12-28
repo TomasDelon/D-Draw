@@ -141,5 +141,10 @@
     "description": "Complex amplitudes as point(real,imaginary).",
     "anchors": [],
     "use": "Use cis(angle) for unit amplitude, mul(p,q) for a complex product and sq(p) for squared magnitude. Sum amplitudes before squaring for coherent signals."
+  },
+  "land": {
+    "description": "Natural Earth land projected on a disk centered at 16 E, 16 N.",
+    "anchors": [],
+    "use": "Place land(paint) inside a circular crop of radius 200 at the local origin. Scale and translate the entire group."
   }
 }

@@ -1,7 +1,7 @@
 'use strict'
 const fs=require('node:fs'),path=require('node:path')
 const catalog={
- astronomy:['Stars and orbits','Estrellas y órbitas','Physics','black-hole solar-system spiral-galaxy barycenter'],
+ astronomy:['Stars and orbits','Estrellas y órbitas','Physics','black-hole sun earth solar-system spiral-galaxy barycenter'],
  relativity:['Relativity and gravity','Relatividad y gravedad','Physics','spatial-curvature photon-capture minkowski light-clock light-cone'],
  quantum:['Quantum mechanics','Mecánica cuántica','Physics','scattering double-slit orbital uncertainty tunneling'],
  fluids:['Flow and transport','Fluidos y transporte','Physics','vortex viscous-channel archimedes mixing eddy-scales'],
@@ -14,7 +14,7 @@ const catalog={
  engineering:['Engineering systems','Sistemas de ingeniería','Engineering','gear-pair scissor-lift bending-beam rc-charge']
 }
 const titles={
- 'barycenter':'Órbita de dos cuerpos','black-hole':'Disco de acreción · imagen esquemática','solar-system':'Sistema solar · órbitas esquemáticas','spiral-galaxy':'Galaxia espiral · patrón de densidad',
+ 'sun':'Granulación y prominencias solares','earth':'La Tierra · luz y atmósfera','barycenter':'Órbita de dos cuerpos','black-hole':'Disco de acreción · imagen esquemática','solar-system':'Sistema solar · órbitas esquemáticas','spiral-galaxy':'Galaxia espiral · patrón de densidad',
  'spatial-curvature':'Corte espacial de Schwarzschild','photon-capture':'Captura y desviación de la luz','minkowski':'Ejes de Minkowski','light-clock':'Reloj de luz','light-cone':'Cono de luz',
  'scattering':'Paquete de ondas ante una barrera','double-slit':'Doble rendija','orbital':'Orbital p gaussiano','uncertainty':'Posición y momento','tunneling':'Efecto túnel en un pozo doble',
  'vortex':'Rotación de un líquido','viscous-channel':'Flujo de Poiseuille','archimedes':'Principio de Arquímedes','mixing':'Mezcla en un doble vórtice','eddy-scales':'Turbulencia sintética',

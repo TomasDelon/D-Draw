@@ -42,7 +42,7 @@ function statements(source){
    machine=row.graph=[]
    continue
   }
-  if(['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol'].includes(row.op)){
+  if(['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture'].includes(row.op)){
    check(stack.length<20,'Too many nested groups')
    stack.push(row.children=[])
   }
@@ -562,6 +562,19 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      check(['round','butt','square'].includes(a[0])&&['round','bevel','miter'].includes(a[1]),'Use stroke(cap,join[,endMarker])')
      if(a[2])check(resources.get(value(a[2]))==='marker','Use a marker as the third stroke argument')
      group({'stroke-linecap':a[0],'stroke-linejoin':a[1],...a[2]?{'marker-end':value(a[2])}:{}})
+    }else if(op==='texture'){
+     const [fx,fy,octaves,seed,warp,threshold,contrast]=a.map(value)
+     check((a.length===5||a.length===7)&&[fx,fy].every(v=>v>0&&v<=2&&Number.isFinite(v))&&Number.isInteger(octaves)&&octaves>=1&&octaves<=6&&Number.isSafeInteger(seed)&&Math.abs(seed)<=65535&&Number.isFinite(warp)&&Math.abs(warp)<=256&&(a.length===5||Number.isFinite(threshold)&&threshold>=0&&threshold<=1&&Number.isFinite(contrast)&&contrast>0&&contrast<=128),'Use texture(fx,fy,octaves,seed,warp[,threshold,contrast])')
+     check(defs.filter(v=>v.tag==='filter').length<16,'Too many texture layers')
+     const key='p'+serial++
+     const fxNodes=node('filter',{id:key,x:'-25%',y:'-25%',width:'150%',height:'150%','color-interpolation-filters':'sRGB'},defs).children
+     node('feTurbulence',{type:'fractalNoise',baseFrequency:fx+' '+fy,numOctaves:octaves,seed,result:'noise'},fxNodes)
+     node('feDisplacementMap',{in:'SourceGraphic',in2:'noise',scale:warp,xChannelSelector:'R',yChannelSelector:'G',result:'warped'},fxNodes)
+     if(a.length===7){
+      node('feColorMatrix',{in:'noise',type:'matrix',values:'0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 '+contrast+' 0 '+(-threshold*contrast),result:'density'},fxNodes)
+      node('feComposite',{in:'warped',in2:'density',operator:'in'},fxNodes)
+     }
+     group({filter:'url(#'+key+')'})
     }else if(op==='crop'){
      check(a.length===1&&resources.get(value(a[0]))==='clip','Use crop(clip). A mask belongs in group')
      group({'clip-path':value(a[0])})

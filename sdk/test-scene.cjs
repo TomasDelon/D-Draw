@@ -126,3 +126,22 @@ test('water relationships survive parameter edits and direct seeking',()=>{
   for(const x of [128,256,384,512])assert(wave.svg.includes('L '+x+' 221'))
  }
 })
+
+test('texture masks and displacement transfer to unrelated geometry',()=>{
+ const scene=(args,shape)=>'scene(320,220,4);texture('+args+');'+shape+';end()'
+ const args='.015,.1,3,44,7'
+ const paper='rect(30,40,230,110,#fffefa)'
+ const sample=sdk.compileSampler(scene(args,paper))(0).svg
+ assert.match(sample,/feDisplacementMap/)
+ assert.doesNotMatch(sample,/feComposite/)
+ const band=scene(args+',.42,5','circle(120+t,110,85,#3b86ba)')
+ for(const format of ['static-svg','interactive-svg','animated-svg']){
+  const svg=sdk.generateDiagram(band,{format}).svg
+  assert.match(svg,/feComposite/)
+  assert.match(svg,/operator="in"/)
+  assert.match(svg,/filter="url\(#p\d+\)"/)
+ }
+ for(const v of ['0,.1,2,1,1','.1,.1,9,0,1',args+',1',args+',.5,0',args+',1.4,5']){
+  assert.throws(()=>sdk.compileSampler(scene(v,paper))(0),/Use texture/)
+ }
+})

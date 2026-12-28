@@ -54,7 +54,7 @@ if(process.argv.includes('--browser'))(async()=>{
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   p.setDefaultTimeout(7500)
-  for(const id of ['barycenter','spiral-galaxy','vortex','membrane-modes','spatial-curvature','light-cone','potential','scattering','black-hole']){
+  for(const id of ['barycenter','spiral-galaxy','vortex','membrane-modes','spatial-curvature','light-cone','potential','scattering','black-hole','sun','earth']){
    const svg=sdk.generateDiagram(read(id),{format:'interactive-svg',theme:'dark'}).svg
    await p.setContent('<style>body{margin:0}svg{width:100%;height:100%}</style>'+svg)
    const change=async(x,y,dx,dy)=>{
@@ -63,7 +63,7 @@ if(process.argv.includes('--browser'))(async()=>{
     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(0)))))
     assert(await p.evaluate(v=>document.querySelector('svg').innerHTML!==v,before),id+' unchanged')
    }
-   if(id!=='black-hole'&&id!=='scattering')await change(90,200,75,-40)
+   if(!['earth','sun','scattering','black-hole'].includes(id))await change(90,200,75,-40)
    const target=p.locator('[data-control] circle').last()
    if(await target.count()){
     const box=await target.boundingBox()

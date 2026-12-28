@@ -34,4 +34,21 @@ The first five columns are equally sized finite constant arrays. Each point rota
 
 [Photon capture](../../../examples/worlds/relativity/photon-capture.dd) integrates null geodesics using azimuth as the independent variable. In units of the Schwarzschild radius the unstable circular orbit lies at 1.5 and the critical impact parameter is 3√3/2. Marker speed illustrates traversal. See [Gourgoulhon, Geometry and Physics of Black Holes, §8.5](https://relativite.obspm.fr/blackholes/bholes.pdf#page=248).
 
-[Accretion disk](../../../examples/worlds/astronomy/black-hole.dd) illustrates apparent bending with a movable image arc. It does not ray-trace a disk. The solar system compresses sizes, periods and distances. The spiral galaxy uses a rotating density pattern without mutual gravitational forces. Use the binary system to explore a circular Newtonian model.
+[Accretion disk](../../../examples/worlds/astronomy/black-hole.dd) uses the [Beloborodov approximation](https://arxiv.org/abs/astro-ph/0201117) for the direct image at radii of at least three Schwarzschild radii. Drag the upper arc to vary inclination. This extrapolates toward the far side where the approximation becomes less accurate. The secondary image and brightness are illustrative. For individual numerical rays use photon capture. The solar system compresses sizes, periods and distances. The spiral galaxy uses a rotating density pattern without mutual gravitational forces. Use the binary system to explore a circular Newtonian model.
+
+## Textures
+
+Use a seeded texture around existing shapes. For example, a patch of mist can use the following source.
+
+```text
+scene(320,220,4)
+texture(.015,.1,3,44,7,.42,5)
+ circle(120,110,85,#bfdafe)
+end()
+```
+
+The two frequencies set horizontal and vertical grain. Use 1–6 octaves, an integer seed and displacement in drawing units. The optional final pair controls the transparency threshold and contrast. Omit both for displacement alone. A scene supports 16 filters. Keep layers bounded and apply a crop outside the texture to preserve a silhouette. Check performance on the intended display as these filters require pixel processing by the SVG viewer.
+
+[Sun](../../../examples/worlds/astronomy/sun.dd) uses these layers for granulation and looping prominences. Drag the right limb to change the prominence height. This is a plasma illustration, without magnetohydrodynamic simulation.
+
+[Earth](../../../examples/worlds/astronomy/earth.dd) uses simplified [Natural Earth 1:110m land](https://naturalearth.s3.amazonaws.com/110m_physical/ne_110m_land.zip) in the [public domain](https://www.naturalearthdata.com/about/terms-of-use/). The land asset is a fixed orthographic projection centered at 16° E, 16° N with a radius of 200 drawing units. Crop it to the disk before scaling. Drag the illuminated hemisphere horizontally. Clouds, volcanic glow and surface colors are illustrative and do not represent observations.
