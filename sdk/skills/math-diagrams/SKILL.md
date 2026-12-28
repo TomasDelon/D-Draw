@@ -3,6 +3,8 @@ name: math-diagrams
 description: Create, edit or verify scientific SVGs, interactive geometry, animations and GIFs with D Draw.
 ---
 
+Start with `ddraw find <topic>` for up to three editable examples. If the geometry matches, use `ddraw start <id> out.dd` and change only what matters. For a new curve try `f(x)=x^2;P=at(f,drag(.5));show(f,tangent(f,P),P.focus);labels(P)`. See [controls and limits](references/model.md). Test the extremes and a changed input before accepting the drawing.
+
 For illustrated objects, particles, light, time-indexed trajectories and projected meshes, read [scene composition](references/scenes.md). Run `node generate-cli.cjs assets` for signatures and attachment points. Keep the experiment in the drawing source.
 
 For revisions, [inspect authored inputs](references/intent.md#editing-literal-inputs) before patching. Change coupled bounds together. Check the resulting geometry or trace and verify undo.

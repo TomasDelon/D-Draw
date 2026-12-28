@@ -8,6 +8,7 @@ module.exports=function lower(source,legacy=false){
  source=source.replace(/([,(])[ \t]*\r?\n\s*/g,'$1').replace(/\r?\n[ \t]*\)/g,')')
  source=require('./model-author.cjs')(source)
  let rows=source.split(/[;\n]/).map(s=>s.trim()).filter(Boolean)
+ if(/[(,]\s*drag\(/.test(source))rows=bindDrag(rows,source)
  const {lower,explicit}=require('./drawing-family.cjs').modelSelection(source,rows,legacy)
  if(explicit>=0&&/\b(?:each|size)\(/.test(source))rows=require('./model-each.cjs')(rows)
  else if(!lower)return source
@@ -109,4 +110,43 @@ module.exports=function lower(source,legacy=false){
   if(target)body.push('handle('+target[0]+')')
  }
  return [...declarations,'model()',...driver,...body].join(';')
+}
+// Treat a drag in a named point's argument as an ordinary driver and
+// handle. Keep the written program as the editable revision source.
+function bindDrag(rows,source){
+ const plots=new Map()
+ let target,control
+ const names=['u','v','s']
+ let variable=names.find(n=>!new RegExp('\\b'+n+'\\b').test(source))
+ if(!variable){
+  let i=1
+  do variable='dragValue'+i++;while(source.includes(variable))
+ }
+ const lowered=rows.map(row=>{
+  const m=/^([A-Z]\w*)\s*=\s*(\w+)\((.*)\)$/.exec(row)
+  if(!m)return row
+  const [,name,op,body]=m
+  if(op==='plot')plots.set(name,args(body))
+  if(!body.includes('drag('))return row
+  const fields=args(body)
+  for(const [index,field] of fields.entries()){
+   const d=/^drag\((.*)\)$/.exec(field)
+   if(!d)continue
+   if(target)throw TypeError('Use one inline drag or declare named parameters and handles')
+   const values=args(d[1])
+   if(values.length===1){
+    const plot=plots.get(fields[0])
+    if(op!=='at'||index!==1||plot?.length!==3)throw TypeError('Use drag(start,min,max) or at(F,drag(start)) after a plot')
+    values.push(plot[1],plot[2])
+   }
+   if(values.length!==3)throw TypeError('Use drag(start,min,max)')
+   target=name
+   control=variable+'=drag('+values.join(',')+')'
+   fields[index]=variable
+  }
+  return name+'='+op+'('+fields.join(',')+')'
+ })
+ if(!target)return rows
+ if(rows.some(row=>/^\w+\s*=\s*(?:drag|parameter|steps|choice|time|animate)\(/.test(row)||row.startsWith('handle(')))throw TypeError('An inline drag already defines its driver and handle')
+ return [control,...lowered,'handle('+target+')']
 }

@@ -1,5 +1,36 @@
 # Named mathematical objects
 
+## Start from a related drawing
+
+In the development CLI, run `ddraw find rolling` or `ddraw find fuego`. Search returns up to three lines with an ID, mode, title and available scalar controls. It matches words in IDs, titles, groups and operation names, with some English and Spanish equivalents. Check that the underlying construction fits the problem.
+
+```sh
+ddraw start rolling wheel.dd u=.85
+ddraw start wheel.dd wheel.svg u=1.2
+ddraw start scene-fire wind.svg wind=-35
+ddraw start scene-caustic mirror.svg x=270 y=300 --mode static
+ddraw source mirror.svg
+```
+
+The catalog is only used to locate the initial editable source. A saved file contains ordinary D Draw statements. Subsequent compilation needs no gallery, search service or network. A .dd output is checked before writing. An SVG output includes a JSON revision alongside it. Each output must have a fresh filename.
+
+Use name=number to change initial values on unique scalar declarations of drag, parameter, steps or choice with three arguments. Keep domain and styling intact. Edit the .dd for other changes, including free 2D coordinates or nested expressions. A source file defaults to interactive mode. An example ID inherits its catalog mode. Use --mode static, interactive or animated to override it. The start command uses the dark gallery theme.
+
+## Make a draggable point in a new drawing
+
+```text
+f(x)=x^3-x
+P=at(f,drag(.7))
+show(f,tangent(f,P),P.focus)
+labels(P)
+```
+
+The inline control uses the preceding plot's domain. A function written as f(x) has the default interval from −2 to 2. For a different interval use an explicit plot, for example `F=plot(cos(x),-pi,pi);P=at(F,drag(.4));show(F,P.focus);labels(P)`.
+
+For a scalar argument of another point construction, give the bounds explicitly, as in `O=dot(0,0);P=polarAt(O,3,drag(1,0,pi));show(circle(O,3),segment(O,P),P.focus);labels(P)`. The named point must be visible. One inline drag creates a single control and handle. For coupled expressions that use the same scalar elsewhere or multiple controls, use named drivers and explicit handles.
+
+## Explicit models
+
 Start with `model()`. Name each object before use and finish with `show(A,B)`. Only the selected geometry is drawn. Use semicolons or new lines. A leading function declaration or parameter is expanded before evaluating the model.
 
 ```text

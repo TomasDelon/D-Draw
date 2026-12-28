@@ -159,14 +159,28 @@ function parse(source,sampled=false,memo){
 function bind(template,name,value){
  return template.replace(/[A-Za-z_]\w*/g,(id,i)=>id===name&&template[i+id.length]!=='('&&!require('./model-values.cjs').isLabel(template,i)?'('+value+')':id)
 }
-function evaluate({driver,template,sampled,controls,grid,reverseSecond},value,memo,phase,indices){
+// A rounded substitution can escape a closed interval (for example ±pi).
+// Retry only failed domain checks. Changing successful substitutions would
+// invalidate previously exported SVG revisions.
+function boundedLiteral(d,x){
+ const literal=x.toFixed(12)
+ return +literal<d.lo||+literal>d.hi?String(Math.max(d.lo,Math.min(d.hi,x))):literal
+}
+function evaluate(spec,value,memo,phase,indices){
+ try{return substitute(spec,value,memo,phase,indices,false)}
+ catch(error){
+  if(!spec.driver||!error.message.endsWith('point must lie in the domain'))throw error
+  return substitute(spec,value,memo,phase,indices,true)
+ }
+}
+function substitute({driver,template,sampled,controls,grid,reverseSecond},value,memo,phase,indices,retry){
  if(grid)for(const [i,d] of grid.axes.entries())if(i)template=bind(template,d.name,indices?indices[i]:d.start)
  if(controls){
   const d=controls.drivers[1]
   const x=phase===undefined?d.start:d.lo+(reverseSecond?1-phase:phase)*(d.hi-d.lo)
-  template=bind(template,d.name,x.toFixed(12))
+  template=bind(template,d.name,retry?boundedLiteral(d,x):x.toFixed(12))
  }
- const source=driver?bind(template,driver.name,value.toFixed(12)):template
+ const source=driver?bind(template,driver.name,retry?boundedLiteral(driver,value):value.toFixed(12)):template
  if(/;(?:ensure|[a-z]\w*\s*=\s*(?:calc|list|root))\(/.test(source)){
   const result=require('./model-values.cjs')(source)
   return {...require('./model.cjs').parse(result.source,memo,sampled).spec,values:result.values}

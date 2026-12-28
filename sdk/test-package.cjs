@@ -24,6 +24,12 @@ try{
  run('npm',['install','--offline','--ignore-scripts','--omit=dev','./'+tar.filename]);
  const cli=(...args)=>run(process.execPath,['node_modules/'+pkg.name+'/generate-cli.cjs',...args]);
  assert.equal(cli('--version').trim(),pkg.version);
+ assert.match(cli('find','fuego'),/^scene-fire\s/)
+ cli('start','scene-fire','flame.svg','wind=-12')
+ assert.match(cli('source','flame.svg'),/wind=drag\(-12,-72,72\)/)
+ cli('start','rolling','wheel.dd','u=1')
+ cli('draw','wheel.dd','wheel.svg','interactive')
+ assert.match(cli('source','wheel.svg'),/^u=drag\(1,0,2\*pi\)/)
  cli('draw',String.raw`graph();mathjax();layer(q_0);layer(q_1);initial(q_0);final(q_1);q_0->q_1("\varepsilon");nfa("")`,'silent.svg','interactive')
  assert.match(fs.readFileSync(path.join(dir,'silent.svg'),'utf8'),/data-mml-node="math"/)
  const spatial='space();S=sphere(3);H=plane(0,0,2,1);O=(0,0,0);F=foot(O,H);K=cut(S,H).radius'
