@@ -1,65 +1,102 @@
-scene(820,640,18)
-frames(300)
-// Direct image of a thin disk using approximate Schwarzschild bending.
-// Drag the upper arc. Secondary image and brightness are illustrative.
-upper=drag(-155,-214,-114)
-tilt=(-upper-90)/305
-s=sqrt(1-tilt^2)
-rs=29
+scene(820,640,24)
+frames(180)
+load(glow,bending)
+// Angular elevation of the observer above the disk. Drag the far rim.
+rim=drag(-135,-245,-75)
+elevation=.085+(-rim-75)*.0019
+tilt=sin(elevation)
+s=cos(elevation)
+rs=32
 critical=1.5*sqrt(3)*rs
-load(glow)
 phase=2*pi*t/duration
-projected(R,C)=R*sqrt(1+rs/R*(1-C)/(1+C))
-group(410,320,-12,1,1)
- each(k,148)
+// Emitter azimuth, projected screen direction and angle from the observer.
+A=scan(j,97)
+ v=pi*(j/48-1)
+ a=v+.4*sin(2*v)
+ u=cos(a)
+ w=tilt*sin(a)
+ norm=hypot(u,w)
+ angle=atan2(norm,s*sin(a))
+ X=u/norm
+ Y=w/norm
+end()
+asset(imageBand,A,rs,r,width,order,paint,opacity,edge,thin)
+ B=scan(k,97)
+  phi=item(A.angle,k)+order*pi
+  inner=rs*impact(r,phi)
+  outer=rs*impact(r+width,phi)
+  P=inner*point(item(A.X,k),item(A.Y,k))
+  Q=outer*point(item(A.X,k),item(A.Y,k))
+ end()
+ path(paint,paint,.72,opacity,trace(B.P),reverse(B.Q),Z())
+ path(none,edge,thin,.6*opacity,trace(B.P))
+end()
+group(410,320,-10,1,1)
+ each(k,178)
   f=k*.618033-floor(k*.618033)
   g=k*.39431-floor(k*.39431)
   circle(780*(f-.5),534*(g-.5),.44+f,#cde7ff,none,0,.14+.57*g)
  end()
- glow(-60,0,392,279,#ffbd69,#bd4325,#74263b,1.8)
- glow(-123,0,260,116,#fff3ca,#ff9742,#d72a1e,1.9)
- glow(5,0,363,84,#ffe6bc,#f3803a,#d43218,1.7)
- dawn=linear(0,0,1,0,stop(0,#8a2914,0),stop(.11,#ff8f3a,.7),stop(.31,#fff8ce,1),stop(.43,#ffdd94,1),stop(.61,#ff8837,.89),stop(.8,#da461d,.56),stop(1,#ae3823,0))
- each(i,23)
-  u=i/22
-  r=critical+3+18*u
-  path(none,dawn,1.8,.63*(1-u),M(-r,0),A(r,r*1.1,0,0,0,r,0))
+ glow(-58,0,405,294,#ffbd69,#bd4325,#74263b,1.3)
+ glow(-153,0,251,109,#ffcf89,#ff7527,#de3012,2)
+ glow(5,0,410,73,#ffe6bc,#f3803a,#d43218,1.9)
+
+ halo=radial(.5,.5,.5,stop(0,#000000,1),stop(.735,#000102,1),stop(.765,#ffab57,.33),stop(.82,#25140e,.79),stop(1,#0c0604,0))
+ circle(0,0,critical*1.32,halo)
+ // Thin higher images accumulate near the critical impact parameter.
+ hot=linear(0,0,1,0,stop(0,#fff7ce,1),stop(.23,#ffdfa4,1),stop(.48,#ffbc78,1),stop(.8,#ce5725,1),stop(1,#933616,1))
+ disk=symbol()
+ imageBand(A,rs,3,10,2,hot,.68,hot,1)
+ each(h,9)
+  imageBand(A,rs,3+h*.95,.95,1,hot,.56*(1-h/9)^2,hot,.48)
  end()
- rim=radial(.5,.5,.5,stop(0,#000105,1),stop(.86,#010104,1),stop(.89,#ff8d35,.8),stop(.93,#ec6425,.38),stop(1,#ff8f38,0))
- circle(0,0,critical*1.14,rim)
- circle(0,0,critical,#000104,#ffbc6c,1.7)
- // psi is the angle at the center between emitter and observer.
- // b/r = sqrt(sin(psi)^2 + (rs/r)*(1-cos(psi))^2)
- texture(.032,.16,3,13,3)
+ // The primary image masks the parts of the secondary behind it.
+ texture(.055,.15,3,13,1.3)
+  each(i,32)
+   f=i/32
+   r=3+10*f^1.64
+   width=3+10*((i+1)/32)^1.64-r
+   heat=(1-f)^.92*(.89+.11*sin(i*8.15))
+   strength=(1-f^3)^2
+   gas=linear(0,0,1,0,stop(0,tint(#502009,#ffdc82,heat),1),stop(.18,tint(#421608,#fff6c2,heat),1),stop(.44,tint(#381405,#ffd894,heat),1),stop(.72,tint(#240b03,#ee6823,heat),1),stop(1,tint(#180906,#832e13,heat),1))
+   imageBand(A,rs,r,width,0,gas,strength,hot,.2+.58*cos(i*27)^4)
+  end()
+ end()
+ end()
+ soften(1.7)
+  stamp(disk,0,0,0,1,1)
+ end()
+ stamp(disk,0,0,0,1,.46)
+ texture(.12,.48,4,43,5,.51,6)
+  stamp(disk,0,0,0,1,.4)
+ end()
+ soften(10)
+  stamp(disk,0,0,0,1,.29)
+ end()
+ glow(-113,0,119,38,#fff1bf,#fe8c31,#ed4718,1.58)
+ glow(-98,-57,75,94,#fff0b0,#ff8e27,#ff7c23,1.23)
+ // Short emission filaments follow the same projected orbits as the gas.
  stroke(round,round)
-  each(i,17)
-   f=i/16
-   r=rs*3+276*f^1.42
-   G=samples(j,61)
-    v=pi*(j/30-1)
-    a=v-.83*cos(v)
-    c=s*sin(a)
-    k=projected(r,c)
-    x=k*cos(a)
-    y=k*tilt*sin(a)
+  each(m,19)
+   frac=m*.618033-floor(m*.618033)
+   radius=3.12+5*frac^2
+   speed=floor(1+6*(3/radius)^1.5)
+   orbit=-phase*speed+8.73*m
+   L=scan(n,17)
+    theta=orbit+n*.021
+    u=cos(theta)
+    v=tilt*sin(theta)
+    len=hypot(u,v)
+    distance=rs*impact(radius,atan2(len,s*sin(theta)))
+    pos=point(floor(10*distance*u/len),floor(10*distance*v/len))/10
    end()
-   path(none,dawn,7+19*f,.84*(1-f)^1.42,trace(G.x,G.y))
-   path(none,dawn,1+2*f,.83*(1-f)*cos(14*i)^2,trace(G.x,G.y))
+   path(none,#fff7ce,.64+1.93*frac,.43*(1-frac)*(.64-.36*cos(orbit)),trace(L.pos))
   end()
  end()
- end()
- each(j,25)
-  f=j/25
-  q=phase*(4-j%3)+j*2.39
-  radius=projected(98+233*f,s*sin(q))
-  x=radius*cos(q)
-  y=radius*tilt*sin(q)
-  group(x,y,0,1,.65+.35*sin(q))
-   glow(0,0,34,4,#fff6cf,#ffaf48,#f6843d,1.1)
-  end()
- end()
- handle(upper,y)
-  circle(0,upper,27,#fff2c3,none,0,.001)
+ handle(rim,y)
+  circle(0,rim,43,#fff2c3,none,0,.001)
  end()
 end()
 observe(shadowRadius,critical)
+observe(nearRim,rs*impact(3,elevation))
+observe(farRim,rs*impact(3,pi-elevation))

@@ -146,5 +146,10 @@
     "description": "Natural Earth land projected on a disk centered at 16 E, 16 N.",
     "anchors": [],
     "use": "Place land(paint) inside a circular crop of radius 200 at the local origin. Scale and translate the entire group."
+  },
+  "bending": {
+    "description": "Distant-observer impact parameters for Schwarzschild null rays.",
+    "anchors": [],
+    "use": "impact(radius,phi) in Schwarzschild radii, 3 to 15. Use azimuth 0 to 3*pi in radians. Arguments clamp at table limits."
   }
 }

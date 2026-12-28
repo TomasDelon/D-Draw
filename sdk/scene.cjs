@@ -42,7 +42,7 @@ function statements(source){
    machine=row.graph=[]
    continue
   }
-  if(['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture'].includes(row.op)){
+  if(['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture','soften'].includes(row.op)){
    check(stack.length<20,'Too many nested groups')
    stack.push(row.children=[])
   }
@@ -198,6 +198,10 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
    let f=1
    for(let i=2;i<=a[0];i++)f*=i
    return f
+  }
+  if(op==='concat'){
+   check(n>0&&a.every(Array.isArray)&&(reads+=a.reduce((k,v)=>k+v.length,0))<=80000&&a.every(row=>row.every(v=>type(v)==='number')),'Use concat with bounded numeric columns')
+   return a.flat()
   }
   if(op==='list'){
    check(n>0&&a.every(v=>type(v)==='number'),'Use list with at least one numeric value')
@@ -562,6 +566,14 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      check(['round','butt','square'].includes(a[0])&&['round','bevel','miter'].includes(a[1]),'Use stroke(cap,join[,endMarker])')
      if(a[2])check(resources.get(value(a[2]))==='marker','Use a marker as the third stroke argument')
      group({'stroke-linecap':a[0],'stroke-linejoin':a[1],...a[2]?{'marker-end':value(a[2])}:{}})
+    }else if(op==='soften'){
+     const sigma=value(a[0])
+     check(a.length===1&&Number.isFinite(sigma)&&sigma>0&&sigma<=64,'Use soften(radius) with radius in (0,64]')
+     check(defs.filter(v=>v.tag==='filter').length<16,'Too many texture layers')
+     const key='p'+serial++
+     const effects=node('filter',{id:key,x:'-50%',y:'-50%',width:'200%',height:'200%'},defs).children
+     node('feGaussianBlur',{stdDeviation:sigma},effects)
+     group({filter:'url(#'+key+')'})
     }else if(op==='texture'){
      const [fx,fy,octaves,seed,warp,threshold,contrast]=a.map(value)
      check((a.length===5||a.length===7)&&[fx,fy].every(v=>v>0&&v<=2&&Number.isFinite(v))&&Number.isInteger(octaves)&&octaves>=1&&octaves<=6&&Number.isSafeInteger(seed)&&Math.abs(seed)<=65535&&Number.isFinite(warp)&&Math.abs(warp)<=256&&(a.length===5||Number.isFinite(threshold)&&threshold>=0&&threshold<=1&&Number.isFinite(contrast)&&contrast>0&&contrast<=128),'Use texture(fx,fy,octaves,seed,warp[,threshold,contrast])')

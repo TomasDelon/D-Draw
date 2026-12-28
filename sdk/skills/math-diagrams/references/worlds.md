@@ -34,7 +34,15 @@ The first five columns are equally sized finite constant arrays. Each point rota
 
 [Photon capture](../../../examples/worlds/relativity/photon-capture.dd) integrates null geodesics using azimuth as the independent variable. In units of the Schwarzschild radius the unstable circular orbit lies at 1.5 and the critical impact parameter is 3√3/2. Marker speed illustrates traversal. See [Gourgoulhon, Geometry and Physics of Black Holes, §8.5](https://relativite.obspm.fr/blackholes/bholes.pdf#page=248).
 
-[Accretion disk](../../../examples/worlds/astronomy/black-hole.dd) uses the [Beloborodov approximation](https://arxiv.org/abs/astro-ph/0201117) for the direct image at radii of at least three Schwarzschild radii. Drag the upper arc to vary inclination. This extrapolates toward the far side where the approximation becomes less accurate. The secondary image and brightness are illustrative. For individual numerical rays use photon capture. The solar system compresses sizes, periods and distances. The spiral galaxy uses a rotating density pattern without mutual gravitational forces. Use the binary system to explore a circular Newtonian model.
+[Accretion disk](../../../examples/worlds/astronomy/black-hole.dd) uses a thin equatorial disk around a nonrotating black hole. Drag the upper rim vertically to change the observer elevation. For visual context see [NASA’s accretion disk visualization](https://science.nasa.gov/svs/black-hole-accretion-disk-visualization/).
+
+Use `load(bending)` and `impact(radius,phi)` for a distant observer. Radius and impact parameter are measured in Schwarzschild radii. The data covers 3–15 in steps of 0.5 and 0–3π radians in steps of π/56. The function interpolates both axes and clamps outside them. The primary band uses the angle from the observer, with each successive half-turn reaching the opposite side of the disk. In particular a secondary image is not a scaled ellipse.
+
+Regenerate the numerical data with `node sdk/scripts/bending.cjs` followed by `node sdk/scripts/scene-library.mjs`. The generator shoots rays from infinity with initial inverse radius zero and derivative 1/b. It bisects the initial slope until the RK4 orbit reaches the specified inverse radius at the specified azimuth. Run `node sdk/test-bending.cjs` to check the inverse map by centered differences at 72 points. The sampled tolerance applies to inverse radius. It gives no global accuracy guarantee. The illustrative shading, opacity, orbital speeds and filaments do not model relativistic radiative transfer, spin or light travel delay.
+
+Use `concat(list(0,1),list(2,3))` to pack numeric columns for interpolated reads with `at`. Use `soften(2)` around a group followed by `end()` for a Gaussian blur in drawing units. To add scattered light without losing detail, stamp the same symbol at lower opacity in the softened layer and retain a sharp copy.
+
+The solar system compresses sizes, periods and distances. The spiral galaxy uses a rotating density pattern without mutual gravitational forces. Use the binary system to explore a circular Newtonian model.
 
 ## Textures
 
