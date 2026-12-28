@@ -127,3 +127,20 @@ host. Each normal run must stay at or below 20 ms median and 34 ms p95.
 Use `native` to disable the cache while keeping the current artwork. This
 isolates reuse from changes in filter area. The historical comparison above
 also includes the filter changes.
+
+### Follow-up under variable host load
+
+The first configuration later missed the threshold on the Sun twice at
+33.3 / 66.6 ms. The revised source translates five separately textured
+prominences, each holding nine filaments, and rebuilds those textures when
+the authored heat parameter changes. It approximates the rise as motion of
+each bundle. The final pixel check measured 0.53 for that scene.
+
+With the same six-tick warm-up the Sun then measured 16.7 / 33.4 twice.
+One Earth run still had a 149.9 ms p95, falling to 16.8 on repetition.
+Use `node checks/astronomy-speed.cjs normal normal --steady --budget` to
+separate cache preparation from sustained playback. That distinct test
+passed twice per scene at a 16.7 ms median and p95 of 16.7–33.4 ms.
+Time from page insertion to observed cache readiness ranged from 578 to
+1,773 ms. The native vectors are already visible during preparation.
+Startup stalls remain a limitation. Keep both tests when comparing changes.

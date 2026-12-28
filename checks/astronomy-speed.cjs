@@ -1,6 +1,6 @@
 'use strict'
 const {chromium}=require('../sdk/node_modules/playwright'),sdk=require('../sdk'),fs=require('fs')
-const modes=process.argv.slice(2).filter(s=>s!=='--budget')
+const modes=process.argv.slice(2).filter(s=>s!=='--budget'&&s!=='--steady')
 const budget=process.argv.includes('--budget')
 if(!modes.length)modes.push('normal')
 if(modes.some(m=>!['normal','native','plain','hidden','layer'].includes(m)))throw Error('Use normal, native, plain, hidden or layer')
@@ -14,6 +14,11 @@ if(modes.some(m=>!['normal','native','plain','hidden','layer'].includes(m)))thro
    for(const mode of modes){
     await p.goto('about:blank')
     await p.setContent('<style>body{margin:0}svg{width:640px;height:500px}'+(mode==='plain'?'g{filter:none!important}':mode==='layer'?'g[filter]{will-change:transform}':mode==='hidden'?'svg{visibility:hidden}':'')+'</style>'+(mode==='native'?svg.replaceAll('data-cache="','data-disabled="'):svg))
+    if(process.argv.includes('--steady')&&mode==='normal'){
+     const start=Date.now()
+     await p.waitForFunction(()=>[...document.querySelectorAll('g[data-cache]')].every(g=>g.style.display==='none'&&g.nextElementSibling?.localName==='image'),null,{timeout:8000})
+     console.log(name,'paint ready ms',Date.now()-start)
+    }
     const result=await p.evaluate(async()=>{
      const times=[]
      for(let i=0;i<42;i++)times.push(await new Promise(requestAnimationFrame))
