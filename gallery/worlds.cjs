@@ -14,10 +14,12 @@ const catalog={
  mechanics:['Energy and motion','Energía y movimiento','Physics','impulse orbit-transfer heat-mode standing-wave three-body field-lines'],
  methods:['Mathematical methods','Métodos matemáticos','Mathematics','singular-values markov pca descent cauchy residue conditional orthogonal-series lagrange'],
  systems:['Computing systems','Sistemas informáticos','Computer science','merge pointer binary-increment full-adder rotation-tree deadlock packet regex recursion'],
+ execution:["Execution traces","Trazas de ejecución","Computer science","balanced language processor race"],
  constraints:['Mechanical constraints','Vínculos mecánicos','Physics','oblique coupling articulation pressure'],
  engineering:['Engineering systems','Sistemas de ingeniería','Engineering','gear-pair scissor-lift bending-beam rc-charge']
 }
 const titles={
+ 'balanced':'Inserción AVL','processor':'Acumulador y memoria','race':'Actualización perdida','language':'De expresión regular a autómata',
  'oblique':'Choque oblicuo','coupling':'Osciladores acoplados','articulation':'Dos barras articuladas','pressure':'Centro de presión',
  'three-body':'Coreografía de tres cuerpos','field-lines':'Campo entre placas','recursion':'Pila de llamadas','lagrange':'Máximo en un disco',
  'impulse':'Colisión elástica','orbit-transfer':'Órbita de Kepler','heat-mode':'Difusión térmica','standing-wave':'Nodos de una cuerda',

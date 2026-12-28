@@ -42,7 +42,7 @@ function statements(source){
    machine=row.graph=[]
    continue
   }
-  if((row.op==='simulate'&&row.id&&row.args.length===4)||(row.op==='derive'&&!row.id&&!row.args.length)||['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture','soften','cache'].includes(row.op)){
+  if((row.id&&((row.op==='execute'&&row.args.length===1)||(row.op==='thread'&&!row.args.length)))||(row.op==='simulate'&&row.id&&row.args.length===4)||(row.op==='derive'&&!row.id&&!row.args.length)||['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture','soften','cache'].includes(row.op)){
    check(stack.length<20,'Too many nested groups')
    stack.push(row.children=[])
   }
@@ -208,6 +208,12 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
    check(n>0&&a.every(Array.isArray)&&(reads+=a.reduce((k,v)=>k+v.length,0))<=80000&&a.every(row=>row.every(v=>type(v)==='number')),'Use concat with bounded numeric columns')
    return a.flat()
   }
+  if(op==='searchTree'){
+   const [keys,balanced]=a
+   check(n===2&&Array.isArray(keys)&&keys.length<=64&&keys.length&&keys.every(Number.isFinite)&&new Set(keys).size===keys.length&&[0,1].includes(balanced),'Use searchTree(distinct constant keys,0 or 1)')
+   check((scanCells+=2*keys.length**2+4*keys.length)<=40000,'Tree expansion limit')
+   return require('./search-tree.cjs')(keys,balanced)
+  }
   if(op==='list'){
    check(n>0&&a.every(v=>type(v)==='number'),'Use list with at least one numeric value')
    return a
@@ -372,6 +378,15 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
    }
    try{
     check(op||id,'Expected a call or assignment')
+    if(op==='execute'&&children){
+     check(!depth&&id,'Declare a named execution at top level')
+     scheduled=true
+     bind(require('./scene-execution.cjs')(row,value,check,(expr,regs)=>expression(expr,regs,(op,params)=>{
+      check(['+','-','*','/','%','<','>','<=','>=','==','!=','min','max','abs','floor'].includes(op),'Use integer register arithmetic')
+      return emit(op,params)
+     }),cells=>check((scanCells+=cells)<=40000&&(scanCost+=cells*4)<=600000,'Execution expansion limit')))
+     continue
+    }
     if(op==='simulate'&&children){
      check(!depth&&id,'Declare a named simulation at top level')
      scheduled=true

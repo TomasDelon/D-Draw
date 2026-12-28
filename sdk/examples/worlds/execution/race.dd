@@ -1,0 +1,40 @@
+scene(720,460,1)
+load(cells)
+T=execute(16)
+ memory(0)
+ A=thread()
+  read(x,0)
+  set(x,x+1)
+  write(0,x)
+ end()
+ B=thread()
+  read(x,0)
+  set(x,x+1)
+  write(0,x)
+ end()
+end()
+ink=#c7d7e5
+gold=#ffbf74
+blue=#89d1ff
+mint=#7dd7be
+tex("A",130,48,31,blue)
+tex("B",375,48,31,gold)
+tex("M[0]",607,48,31,mint)
+k=drag(5,0,5)
+each(j,6)
+ i=j+1
+ b=item(T.actor,i)
+ h=98+52*j
+ active=j==k
+ group(0,0,0,1,select(j<=k,1,.25))
+  path(none,ink,1.4,.28,M(38,h+26),L(662,h+26))
+  P=point(130+245*b,h)
+  texCase(floor(j/2),P,25,tint(blue,gold,b),"x\gets M[0]","x\gets x+1","M[0]\gets x")
+  tex(item(T.memory.m0,i),607,h,28,mint)
+ end()
+end()
+handle(k,steps,point(0,98),point(0,358))
+ roundRect(24,73+52*k,652,50,6,mint,mint,1.3,.14)
+ rect(24,73,652,310,ink,none,0,0)
+end()
+observe(shared,item(T.memory.m0,k+1))

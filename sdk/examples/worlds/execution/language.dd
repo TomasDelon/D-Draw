@@ -1,0 +1,6 @@
+graph()
+mathjax()
+regex("(a|b)c+")
+alphabet("abc")
+nfa("accc")
+trace()

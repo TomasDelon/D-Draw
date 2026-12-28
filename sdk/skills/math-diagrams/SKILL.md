@@ -73,3 +73,5 @@ For arrays and trees, [derive the marks from the list](references/composition.md
 For mechanics, analysis, algorithms, orbiting clouds, field meshes or wave packets, see [scientific studies](references/worlds.md).
 
 For contact, rods, slack cables, springs and pressure, use [constrained motion](references/simulation.md).
+
+For AVL trees, processor instructions, shared memory and scheduling, see [execution histories](references/execution.md).
