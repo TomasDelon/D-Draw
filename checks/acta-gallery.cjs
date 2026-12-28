@@ -1,0 +1,32 @@
+'use strict'
+const {chromium}=require('../sdk/node_modules/playwright')
+const {pathToFileURL}=require('node:url'),path=require('node:path')
+const assert=require('node:assert/strict')
+const entries=require('../gallery/full.cjs').inventory()
+;(async()=>{
+ const b=await chromium.launch()
+ try{
+  const p=await b.newPage({offline:true,reducedMotion:'reduce',viewport:{width:365,height:720}})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.setDefaultTimeout(9000)
+  await p.goto(pathToFileURL(path.resolve(__dirname,'../output/gallery/D-Draw.html')).href)
+  const ids=async()=>p.locator('article').evaluateAll(cards=>cards.map(c=>c.id))
+  assert.equal((await ids()).length,entries.filter(e=>e.selection).length)
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await p.selectOption('#section',':teaching')
+  const teaching=await ids()
+  assert(teaching.includes('world-pressure'))
+  await p.selectOption('#section',':exercises')
+  const exercises=await ids()
+  assert(exercises.includes('studio-spiral-path'))
+  assert.equal(teaching.length+exercises.length,entries.length)
+  assert.deepEqual([...teaching,...exercises].sort(),entries.map(e=>e.id).sort())
+  const card=p.locator('#discipline-3')
+  await card.hover()
+  await card.locator('.tools button').first().click()
+  assert.equal((await card.locator('pre').textContent()).trim(),entries.find(e=>e.id==='discipline-3').source)
+  assert.deepEqual(errors,[])
+  console.log(teaching.length,'teaching,',exercises.length,'technical')
+ }finally{await b.close()}
+})()

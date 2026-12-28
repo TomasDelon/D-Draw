@@ -17,9 +17,11 @@ Choose a preview to open its drawing. In the gallery, select `</>` in the upper 
 
 [Compiler changes, benchmarks and validation limits](docs/ACTA.md)
 
-Build the [68 scientific studies](sdk/skills/math-diagrams/references/worlds.md) with `node gallery/full.cjs --worlds` and open `output/atelier/Worlds.html`. Try `node sdk/generate-cli.cjs start world-spiral-galaxy stars.dd` to edit an example.
+Build the [76 scientific studies](sdk/skills/math-diagrams/references/worlds.md) with `node gallery/full.cjs --worlds` and open `output/atelier/Worlds.html`. Try `node sdk/generate-cli.cjs start world-spiral-galaxy stars.dd` to edit an example.
 
 [Make a lesson from two files](docs/ATELIER.md) · [Run a calculation and export CSV](sdk/skills/math-diagrams/references/programs.md) · [Create an offline handout](sdk/SHEETS.md)
+
+Use the section menu to separate teaching diagrams from technical exercises. Try [constrained motion](sdk/skills/math-diagrams/references/simulation.md) or [tracing a program](sdk/skills/math-diagrams/references/execution.md).
 
 The local atlas adds 50 editable studies and a reversible experiment for each. Open the code panel to try the change or edit the source. Run `node gallery/full.cjs` to build the complete gallery. The release links above point to 1.3.1 and do not include these additions.
 

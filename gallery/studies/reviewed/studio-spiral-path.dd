@@ -1,0 +1,7 @@
+model()
+u=parameter(30,0,30)
+S=trajectory(1.07^t*cos(pi*t/7),1.07^t*sin(pi*t/7),0,30,640)
+P=position(S,u)
+O=dot(0,0)
+show(S.construction,segment(O,P).auxiliary,O.ink,P.focus,screenTag(P,P,12,-16).ink)
+handle(P)

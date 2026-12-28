@@ -1,4 +1,5 @@
 scene(760,640,18)
+load(rig)
 // Concentric tracer rings in a rotating fluid. Each band has an
 // integer winding number so the particles rejoin their own paths.
 camera(.1,.77,1,0,0,0)
@@ -32,3 +33,10 @@ O=project(0,0,-44)
 path(none,#e6f3ff,1.9,1,M(O),L(P))
 tex("\omega",P+point(23,-5),32,#ffcb88)
 observe(rise,.00094*262^2)
+a=2*pi*t/duration
+r=182
+Q=project(r*cos(a),r*sin(a),.00094*r*r-43)
+Tip=project(r*cos(a)-71*sin(a),r*sin(a)+71*cos(a),.00094*r*r-43)
+circle(Q,4.2,#ffcb88)
+vectorAt(Q,Tip.x-Q.x,Tip.y-Q.y,#ffcb88)
+tex("\vec v",Tip+point(13,-18),28,#ffcb88)

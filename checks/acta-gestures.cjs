@@ -1,7 +1,7 @@
 'use strict'
 const {chromium}=require('../sdk/node_modules/playwright')
 const fs=require('node:fs'),assert=require('node:assert/strict'),sdk=require('../sdk')
-const cases=['methods/pca','methods/singular-values','systems/merge','systems/pointer','methods/lagrange','methods/descent','systems/packet']
+const cases=['execution/balanced','execution/processor','execution/race','constraints/pressure','methods/pca','methods/singular-values','systems/merge','systems/pointer','methods/lagrange','methods/descent','systems/packet']
 ;(async()=>{
  const b=await chromium.launch()
  try{
@@ -21,7 +21,9 @@ const cases=['methods/pca','methods/singular-values','systems/merge','systems/po
     const x=box.x+box.width/2,y=box.y+box.height/2
     await p.mouse.move(x,y)
     await p.mouse.down()
-    await p.mouse.move(x+(axis==='x'?width*.22:0),y+(axis==='x'?0:width*.09),{steps:5})
+    const horizontal=axis==='steps'?Number(await control.getAttribute('data-dx'))!==0:axis==='x'
+    const shift=axis==='steps' ? -.24 : horizontal ? .22 : .09
+    await p.mouse.move(x+(horizontal?width*shift:0),y+(horizontal?0:width*shift),{steps:5})
     await p.mouse.up()
     await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))
     const after=await value()

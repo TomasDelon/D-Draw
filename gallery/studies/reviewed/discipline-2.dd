@@ -1,0 +1,26 @@
+scene(560,460,1)
+load(rig,vectors)
+a=drag(-.75,-1.37,-.20)
+O=point(125,372)
+F=polar(304,a)
+P=O+F
+X=O+point(F.x,0)
+Y=O+point(0,F.y)
+blue=#8bcfff
+mint=#85dec7
+gold=#ffd18a
+dash(4,6)
+ path(none,#c5d3df,1.8,.55,M(X),L(P),L(Y))
+end()
+vectorAt(O,F.x,0,blue)
+vectorAt(O,0,F.y,mint)
+vectorAt(O,F.x,F.y,gold)
+circle(O,4,#f2f1e8)
+tex("A",O+point(-20,21),29,#f2f1e8)
+tex("\vec F_x",(O+X)/2+point(0,31),29,blue)
+tex("\vec F_y",(O+Y)/2+point(-39,0),29,mint)
+tex("\vec F",P+point(25,-16),31,gold)
+handle(a,angle,O,1)
+ circle(P,4,gold)
+end()
+observe(force,F)

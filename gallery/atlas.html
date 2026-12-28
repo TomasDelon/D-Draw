@@ -195,6 +195,11 @@ const topics={
 for(const r of rows)if(r.discipline&&r.discipline!=="Mathematics"&&!topics[r.discipline].includes(r.group))topics[r.discipline].push(r.group)
 for(const r of rows){const t=({F:"Physics",I:"Engineering",C:"Computer science"})[r.id?.[0]];if(t&&/^[FIC]\d{2}-/.test(r.id)&&!Object.values(topics).flat().includes(r.group))topics[t].push(r.group)}
 topics.Mathematics=groups.filter(g=>!Object.values(topics).flat().includes(g))
+const exercise=r=>/^(studio-|example-|discipline-|linkage-|spatial-)/.test(r.id)&&!r.selection
+if(atlas&&rows.some(exercise)){
+ el('option',$('#section'),tr('Teaching diagrams','Ilustraciones didácticas')).value=':teaching'
+ el('option',$('#section'),tr('Technical exercises','Ejercicios técnicos')).value=':exercises'
+}
 const topicsMenu=el('optgroup',$('#section'));topicsMenu.label=tr('Disciplines','Disciplinas')
 for(const name of Object.keys(topics))if(topics[name].some(g=>groups.includes(g)))el('option',topicsMenu,nameOf(name)).value='@'+name
 const sectionMenu=el('optgroup',$('#section'));sectionMenu.label=tr('Sections','Secciones')
@@ -331,9 +336,10 @@ function matches(r,g,topic,q){
  return searchable.get(r).includes(q)
 }
 function filter(){
- const q=norm(search.value.trim()),group=$('#section').value
- const choice=q||group?'all':edition
- const displayed=choice==='all'?rows:choice==='lab'?featured.filter(r=>r.atelier):featured
+ const q=norm(search.value.trim()),scope=$('#section').value
+ const group=scope.startsWith(':')?'':scope
+ const choice=q||scope?'all':edition
+ const displayed=scope===':exercises'?rows.filter(exercise):scope===':teaching'?rows.filter(r=>!exercise(r)):choice==='all'?rows:choice==='lab'?featured.filter(r=>r.atelier):featured
  const groupOf=r=>choice==='all'?r.group:r.selection.group
  if(atlas){
   document.documentElement.classList.toggle('curated',choice!=='all')

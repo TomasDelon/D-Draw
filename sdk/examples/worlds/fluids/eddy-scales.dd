@@ -1,4 +1,5 @@
 scene(760,560,9)
+load(rig)
 frames(72)
 // Synthetic turbulence. Superpose three divergence-free velocity modes.
 // Trail color indicates initial release row, not pressure.
@@ -23,5 +24,16 @@ crop(F)
   path(none,shade,1.4,.51,trace(G.x,G.y))
   circle(53+88*P.x,50+87*P.y,3.8,shade)
  end()
+ // Follow one of the release sites. Scale both components in screen coordinates.
+ track=solve(.52+.5*sin(y+.42*t)+.23*cos(3*y-1.6*t)+.11*sin(8*y+3*t),.39*cos(1.7*x-.62*t)+.22*sin(4*x-1.1*t)+.14*cos(9*x+2*t),0,4*1.35-4,5*.61-.5,0,0,9,108)
+ pos=at(track,t)
+ C=point(53+88*pos.x,50+87*pos.y)
+ h=.01
+ v=(at(track,min(9,t+h))-at(track,max(0,t-h)))/(min(9,t+h)-max(0,t-h))
+ vx=v.x
+ vy=v.y
+ circle(C,5.6,#ffca84)
+ vectorAt(C,72*vx,72*87/88*vy,#ffca84)
+ tex("\vec v",C+point(72*vx+13,72*87/88*vy-16),28,#ffca84)
 end()
 end()

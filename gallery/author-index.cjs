@@ -2,8 +2,9 @@
 // files directly so edits to a scene or study don't leave a stale second copy.
 const {inventory}=require('./full.cjs')
 const fs=require('node:fs'),path=require('node:path')
-const entries=inventory().map(({id,group,title,source,es,question,format='interactive-svg',file})=>{
- if(id.startsWith('scene-'))file='scenes/'+id.slice(6)+'.dd'
+const entries=inventory().map(({id,group,title,source,revised,es,question,format='interactive-svg',file})=>{
+ if(revised)file=undefined
+ else if(id.startsWith('scene-'))file='scenes/'+id.slice(6)+'.dd'
  else if(id.startsWith('machine-'))file='verification/automata-tex/'+id.slice(8)+'.dd'
  else if(id.startsWith('studio-')&&!id.startsWith('studio-gallery-'))file='studies/'+id.slice(7)+'.dd'
  if(file&&fs.readFileSync(path.join(__dirname,'../sdk/examples',file),'utf8').trim()!==source)throw Error(id)

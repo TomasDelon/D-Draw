@@ -8,6 +8,9 @@ hi=calc(size(data)-1)
 advance(n,swap(data,scan,choose(less(item(data,scan),pivot),lo,choose(less(pivot,item(data,scan)),hi,scan))),set(lo,lo+less(item(data,scan),pivot)),set(scan,scan+1-less(pivot,item(data,scan))),set(hi,hi-less(pivot,item(data,scan))))
 each(i,data,v_i=calc(item(data,i)),Cell_i=dot(i,0))
 width=calc(size(data)-1)
+value=calc(item(data,least(scan,width)))
+compare=calc(1+less(pivot,value)-less(value,pivot))
+done=calc(less(hi,scan))
 P=dot((pivot-1)*(width+1)/9.6,1.15)
 K=dot(n-.5,-1)
 L=dot(lo-.5,-.51)
@@ -20,7 +23,7 @@ swatch(tint,teal,1.7,.18,solid)
 swatch(warm,gold,1.6,.15,solid)
 show(block(G,lo,.68).construction,block(H,scan-lo,.68).tint,block(I,width-hi,.68).warm,
  each(i,data,integerTag(Cell_i,v_i,0,0).ink),
- tag(P,p,-.21,.23).focus,integerTag(P,pivot,.17,.23).focus,
+ integerTag(P,value,-.45,.32,1-done).ink,symbolTag(P,compare+3*done,0,.32,lessSign,equalSign,moreSign,p,p,p).ink,integerTag(P,pivot,.45,.32).focus,
  L.tint,R.construction,tag(L,l,-.14,-.2).tint,tag(R,r,.14,-.2).construction,
  tag(J,i,0,.14).ink,J.ink,P.focus,K.tint,integerTag(K,n,0,-.25).tint)
 handle(K,n)

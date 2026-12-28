@@ -46,6 +46,15 @@ function inventory(){
   if(!/^gallery\(/.test(source))add({id:'studio-'+key,title,group,format:mode,source,language:true})
  }
  for(const entry of additions())add(entry)
+ // Keep historical SDK fixtures reproducible. The atlas can carry a revised
+ // editable program for the same study without changing its original test.
+ const revised=path.join(__dirname,'studies/reviewed')
+ for(const file of fs.readdirSync(revised).filter(f=>f.endsWith('.dd'))){
+  const row=rows.find(r=>r.id===file.slice(0,-3))
+  if(!row)throw Error('Missing original for '+file)
+  row.source=read(row.id,'reviewed')
+  row.revised=true
+ }
  return curate(rows)
 }
 function build(mode,compileEntry=compile){

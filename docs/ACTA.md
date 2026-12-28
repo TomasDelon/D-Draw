@@ -1,8 +1,8 @@
 # ACTA · compiler and illustration evidence
 
-The complete local atlas has 733 source entries. The scientific selection has
-68, including 24 new studies. These are counts of programs, not a count of
-approved illustrations. All 24 are ordinary programs under
+The complete local atlas has 741 source entries. The scientific selection has
+76, including 24 initial studies and eight follow-ups. These are counts of programs, not a count of
+approved illustrations. All 76 are ordinary programs under
 [examples/worlds](../sdk/examples/worlds/). The compiler does not look up a
 gallery title or use a saved rendering to resolve any of them.
 
@@ -58,8 +58,12 @@ from [Chenciner and Montgomery, figure 1](https://perso.imcce.fr/alain-chenciner
 The test bounds return error at 0.00005 in model coordinates. A one-dimensional
 impulse and a finite-difference stencil are reusable operations. Neither
 solves arbitrary multi-contact assemblies. Existing studies cover viscous
-channels, buoyancy, diffraction, fields, particles and mechanisms. General
-joint, elastic rope, pressure and deformable-body solvers remain open.
+channels, buoyancy, diffraction, fields, particles and mechanisms. The [planar solver](../sdk/skills/math-diagrams/references/simulation.md)
+adds swept disk contacts, distance joints, unilateral cables and damped
+springs. The new panel calculation integrates hydrostatic loads across the
+submerged part of a rectangle. These are bounded models. A cable is an
+inextensible distance limit, and a spring is a force law. Many simultaneous
+contacts, sustained friction and continuum deformation need other methods.
 
 The nine methods programs cover singular values, PCA, Markov evolution,
 conditional probability, Cauchy tails, constrained optimization, descent,
@@ -75,22 +79,28 @@ a local tree rotation, binary carry on tape, a regular language, a full
 adder, a packet exchange and a wait cycle. Earlier sources cover heap order,
 selection and weighted routes. The machine language supports additional
 stack, clock and counter studies. The new rotation illustrates a local AVL
-operation. The regex and automaton are authored together. General AVL
-insertion, regex conversion, processor emulation and concurrent scheduling
-are not implemented by these examples.
+operation. The regex and automaton are authored together. The follow-up [execution studies](../sdk/examples/worlds/execution/)
+compare ordinary insertion against AVL, trace an indexed memory sum,
+show a lost update and derive the automaton from a pattern. Regex conversion
+already existed in the SDK. The register interpreter exposes a bounded
+round-robin schedule including lock contention. It models neither a specific
+CPU instruction set nor every possible interleaving. The
+[reference](../sdk/skills/math-diagrams/references/execution.md) defines
+the histories. The tests include all four rotation cases, a changed memory
+image, mutual exclusion and deadlock.
 
 ## 46–55 · verification
 
 * Run `node checks/acta.cjs` for 24 × 3 portable revision round trips and
-  independent identities. Run `node checks/worlds.cjs --formats` for all 68.
+  independent identities. Run `node checks/worlds.cjs --formats` for all 76.
 * Run `node gallery/full.cjs --worlds` then `node checks/worlds.cjs --browser`
-  for responsive layout and five offline code edits. Run
-  `node checks/acta-gestures.cjs` for seven real drags at 365 and 720 pixels.
+  for responsive layout and ten offline code edits. Run
+  `node checks/acta-gestures.cjs` for eleven real drags at 365 and 720 pixels.
 * For a split build run `node gallery/batch.cjs 0` through part 3 against the
   same checkout, then `node gallery/batch.cjs join`. Rebuild all parts after
   compiler changes. Run `node checks/acta-audit.cjs --strict` on those parts.
-* The two-width check parsed all 733 inert posters. It measured text or
-  MathJax groups on 319. It identified nine exact foreground overprints of
+* The two-width check parsed all 741 inert posters. It measured text or
+  MathJax groups on 335. It identified ten exact foreground overprints of
   active input symbols. It counts these separately when both glyph trees
   and coordinates match. No remaining label pair exceeded 22% overlap and
   no measured box extended beyond the frame by more than one pixel.
@@ -144,3 +154,67 @@ passed twice per scene at a 16.7 ms median and p95 of 16.7–33.4 ms.
 Time from page insertion to observed cache readiness ranged from 578 to
 1,773 ms. The native vectors are already visible during preparation.
 Startup stalls remain a limitation. Keep both tests when comparing changes.
+
+
+## Poster review and regression checks
+
+The [review ledger](ACTA-REVIEW.md) pins the displayed source for each
+entry. Inspection used 30 contact sheets. The atlas separates 416 teaching
+drawings and 325 technical exercises by origin and selection status. It
+keeps the complete inventory searchable. These categories describe intended
+use, not approval. The ledger records 47 revisions including corrections to
+titles. Small source exercises still require the code for context.
+
+* Run `node checks/acta-sheets.cjs` after rebuilding the four chunks.
+  Use `--revised` for the changed subset. A changed source requires another
+  inspection and an updated digest. The sheets omit scripts and animation.
+* Run `node checks/acta-gallery.cjs` for mobile navigation, disjoint
+  categories, complete coverage and exact source display on the force couple.
+* Run `node checks/acta-reading.cjs` to check the sieve strike positions,
+  comparison signs and the eight new examples. The spring displacement
+  check uses the symmetric and antisymmetric modes, independently of the
+  integrator. The pressure check uses the center at two thirds of wet depth.
+* Run `npm run test:atelier` from the SDK. The public regression suite
+  includes two independent uses of local axis scaling, group and stamp.
+  MathJax comparison signs share the existing discrete symbol selection path.
+
+## Paint preparation follow-up
+
+The first cache build now runs in a microtask. The initial resize notification
+only starts another build if the measured viewport or pixel ratio changed.
+Later invalidations retain the 110 ms debounce. The original handler remains
+available for hash-checked recovery. The solar study uses local horizontal
+scale on three textured groups instead of redrawing 78 moving ellipses.
+The texture follows the feature through foreshortening. This changes noise
+placement slightly and does not model solar plasma.
+
+| Scene | Previous ready times (ms) | Final ready times (ms) | Final median / worst p95 (ms) | Mean pixel difference |
+|---|---|---|---|---|
+| Black hole | 917, 875 | 481, 439 | 16.7 / 16.8 | 0.29 |
+| Sun | 396, 394 | 65, 68 | 16.7 / 16.8 | 0.54 |
+| Earth | 435, 602 | 126, 112 | 16.7 / 16.8 | 0.38 |
+
+These are separate local runs. Host load varied. During intermediate
+testing an earlier solar implementation reached a 33.3 ms median and Earth
+reached a 50.1 ms p95 on the shared machine. Both final two-pass commands
+above passed their budgets, including the six-tick warm-up version.
+Readiness measures time after page insertion. Pixel differences compare
+the final cached and native posters at one viewport on a 0–255 scale.
+Results do not guarantee a frame rate under contention.
+
+## Local delivery check
+
+The final atelier run passed 118 tests. The SDK revision suite also passed.
+The 76 scientific studies passed all three SVG export and recovery modes.
+After changing the solar source, its three formats were retested separately.
+The full gallery compiler verifies the source and artifact of all 741 entries
+against a recovered portable revision. The offline editor check exercised
+ten edits, including changing the keys, the instruction data, gravity, fluid
+density and the input word. The 22 gesture cases cover two browser widths.
+
+Run `node gallery/author-index.cjs --check` and `node checks/acta-reading.cjs`
+to compare the indexed programs against the displayed sources. For a clean
+consumer check, pack the SDK with `npm pack --ignore-scripts`, unpack into
+a temporary directory and set `DDRAW_CLI` to the absolute path of the unpacked
+`package/generate-cli.cjs` when running `node sdk/test-start.cjs`. That check
+passed locally. No new release or registry version was published.

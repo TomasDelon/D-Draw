@@ -76,7 +76,7 @@ if(process.argv.includes('--browser'))(async()=>{
    await p.setViewportSize({width,height:820})
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   }
-  for(const [id,from,to] of [['spiral-galaxy','2150','1850'],['membrane-modes','103*sin','83*sin'],['spatial-curvature','drag(53','drag(71'],['scattering','w=drag(11','w=drag(15'],['mixing','0,.78','0,.79']]){
+  for(const [id,from,to] of [['pressure','1000,9.81','1020,9.81'],['balanced','1,2,3','3,1,2'],['processor','memory(2','memory(1'],['articulation','9.81','9.7'],['language','accc','ac'],['spiral-galaxy','2150','1850'],['membrane-modes','103*sin','83*sin'],['spatial-curvature','drag(53','drag(71'],['scattering','w=drag(11','w=drag(15'],['mixing','0,.78','0,.79']]){
    const card=p.locator('#world-'+id)
    await card.hover();await card.locator('.tools button').first().click()
    assert.equal((await card.locator('pre').textContent()).trim(),read(id))

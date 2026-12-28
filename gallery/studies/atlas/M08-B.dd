@@ -11,10 +11,13 @@ G=dot(1,-1)
 H=dot(2,-1)
 I=dot(3,-1)
 J=dot(4,-1)
-swatch(tint,teal,1.8,.18,solid)
+composite=list(2,4,6,8)
+each(i,composite,j_i=calc(item(composite,i)),r_i=calc(floor(j_i/5)),U_i=dot(j_i-5*r_i-.21,-r_i-.17),V_i=shiftBy(U_i,.42,.34))
+X=dot(2-.21*n,-1-.17*n)
+Y=dot(2+.21*n,-1+.17*n)
+swatch(tint,teal,2.1,1,solid)
 show(tag(A,2,0,0).ink,tag(B,3,0,0).ink,tag(C,4,0,0).ink,tag(D,5,0,0).ink,
  tag(E,6,0,0).ink,tag(F,7,0,0).ink,tag(G,8,0,0).ink,tag(H,9,0,0).ink,
- tag(I,10,0,0).ink,tag(J,11,0,0).ink,push(C,.25,.24).construction,push(E,.25,.24).construction,
- push(G,.25,.24).construction,push(I,.25,.24).construction,push(H,.25*n,.24*n).tint,tag(P,p,0,.24).focus,
+ tag(I,10,0,0).ink,tag(J,11,0,0).ink,each(i,composite,segment(U_i,V_i).construction),segment(X,Y).tint,tag(P,p,0,.24).focus,
  P.focus)
 handle(P)

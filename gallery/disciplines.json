@@ -21,18 +21,18 @@
   },
   {
     "group": "Mechanics",
-    "title": "Linked forces",
-    "source": "model();u=parameter(1,0,2);T=trajectory(t,t^2,0,2,128);P=position(T,u);Y=ordinate(P,u,y,2);show(T,P);handle(P);panel(Y)"
+    "title": "Trajectory and vertical coordinate",
+    "source": "model();u=parameter(1,0,2);T=trajectory(t,t^2,0,2,128);P=position(T,u);Y=ordinate(P,u,y,2);B=dot(u,0);show(T,P.focus,segment(B,P).auxiliary,tag(P,P,-.21,.17).focus,tag(B,t,0,-.2).ink);handle(P);panel(Y)"
   },
   {
     "group": "Mechanics",
     "title": "Rolling contact",
-    "source": "model();u=time(0,6.28318530718,6);W=rolling(1,1,u);A=dot(-1,0);B=dot(2*pi+1,0);G=segment(A,B);show(G,W)"
+    "source": "model();u=time(0,6.28318530718,6);W=rolling(1,1,u);A=dot(-1,0);B=dot(2*pi+1,0);G=segment(A,B);C=dot(u,1);I=dot(u,0);show(G,W,tag(C,C,0,.25).ink,tag(I,I,0,-.25).construction)"
   },
   {
     "group": "Mechanics",
     "title": "Coupled springs",
-    "source": "model();u=time(0,12,8);S=spring(1,0.08,1,1,0);P=coupled(S,0.4,0,0,u);A=dot(0,-.2);B=dot(0,1.2);L=segment(A,B);show(L,P)"
+    "source": "model();u=time(0,12,8);S=spring(1,0.08,1,1,0);P=coupled(S,0.4,0,0,u);A=dot(0,-.2);B=dot(0,1.2);L=segment(A,B);show(L,P,tag(A,x_2,0,-.12).ink,tag(B,x_1,0,.12).ink)"
   },
   {
     "group": "Mechanics",
@@ -42,7 +42,7 @@
   {
     "group": "Mechanics",
     "title": "Control volume",
-    "source": "model();u=time(-1,5,6);A=dot(-2,-1);B=dot(2,1);V=controlVolume(A,B);P=ports(V,.25,left,.5,-5,right,.75,2,top,.5,u);show(V,P)"
+    "source": "model();u=time(-1,5,6);A=dot(-2,-1);B=dot(2,1);V=controlVolume(A,B);P=ports(V,.25,left,.5,-5,right,.75,2,top,.5,u);O=dot(0,0);show(V,P,tag(O,V,0,0).ink,tag(A,Q_1,-.38,1.3).construction,tag(B,Q_2,.38,-.2).ink)"
   },
   {
     "group": "Light and waves",
@@ -66,8 +66,8 @@
   },
   {
     "group": "Light and waves",
-    "title": "Standing wave nodes",
-    "source": "model();box(-2,2,-2,2,-2,2,12);W=solid(x*exp(-x^2-y^2-z^2));A=isovalue(W,.2);B=isovalue(W,-.2);N=isovalue(W,0);show(A,B,N)"
+    "title": "Opposite orbital lobes and nodal plane",
+    "source": "model();box(-2,2,-2,2,-2,2,12);W=solid(x*exp(-x^2-y^2-z^2));A=isovalue(W,.2);B=isovalue(W,-.2);N=isovalue(W,0);O=dot(0,0,1.6);U=dot(.8,0,0);V=dot(-.8,0,0);show(A,B,N,screenTag(U,plusSign,0,0).ink,screenTag(V,minusSign,0,0).ink,screenTag(O,0,0,-12).ink)"
   },
   {
     "group": "Light and waves",
@@ -101,28 +101,28 @@
   },
   {
     "group": "Light and waves",
-    "title": "Travelling wave",
+    "title": "Wave packet and probability density",
     "source": "model();W=wavefunction(exp(-x^2/4)*cos(5*x),exp(-x^2/4)*sin(5*x),-3,3);D=density(W);show(W);panel(D)"
   },
   {
     "group": "Acoustics",
     "title": "Acoustic echo",
-    "source": "model();u=parameter(0,-5,5);F=plot(-3+.6*cos(x)+.15*x,-6,6);W=plot(0,-6,6);A=dot(u,0);B=at(F,u);R=segment(A,B);L=dot(u-.45,0);H=dot(u+.45,.26);V=controlVolume(L,H);T=plot(2*(3-.6*cos(x)-.15*x)/1.5,-6,6);Q=at(T,u);show(F,W,V,R,A,B);panel(T,Q)"
+    "source": "model();u=parameter(0,-5,5);F=plot(-3+.6*cos(x)+.15*x,-6,6);W=plot(0,-6,6);A=dot(u,0);B=at(F,u);R=segment(A,B);L=dot(u-.45,0);H=dot(u+.45,.26);V=controlVolume(L,H);T=plot(2*(3-.6*cos(x)-.15*x)/1.5,-6,6);Q=at(T,u);show(F,W,V,R,A,B,tag(B,h,.26,.34).construction);Name=tag(Q,t,0,.34);panel(T,Q,Name)"
   },
   {
     "group": "Mechanisms",
     "title": "Belt drive",
-    "source": "model();\nu=parameter(.6,0,2*pi)\nO=dot(0,0)\nP=dot(4,0)\nA=dot(cos(2*u),sin(2*u))\nB=dot(4+2*cos(u),2*sin(u))\nL=segment(O,A)\nR=segment(P,B)\nX=circle(O,1)\nY=circle(P,2)\nC=dot(-.25,sqrt(15)/4)\nD=dot(3.5,sqrt(15)/2)\nE=dot(-.25,-sqrt(15)/4)\nF=dot(3.5,-sqrt(15)/2)\nT=segment(C,D)\nU=segment(E,F)\nshow(X,Y,T,U,L,R,O,P,A,B)\ncycle()"
+    "source": "model();\nu=parameter(.6,0,2*pi)\nO=dot(0,0)\nP=dot(4,0)\nA=dot(cos(2*u),sin(2*u))\nB=dot(4+2*cos(u),2*sin(u))\nL=segment(O,A)\nR=segment(P,B)\nX=circle(O,1)\nY=circle(P,2)\nC=dot(-.25,sqrt(15)/4)\nD=dot(3.5,sqrt(15)/2)\nE=dot(-.25,-sqrt(15)/4)\nF=dot(3.5,-sqrt(15)/2)\nT=segment(C,D)\nU=segment(E,F)\nshow(X,Y,T,U,L,R,O,P,A,B,tag(O,O_1,0,-.28).ink,tag(P,O_2,0,-.28).ink,tag(A,A,.2,.24).focus,tag(B,B,.2,.24).focus)\ncycle()"
   },
   {
     "group": "Mechanisms",
     "title": "Meshing gears",
-    "source": "model();\nu=parameter(.6,0,2*pi)\nO=dot(0,0)\nP=dot(3,0)\nA=dot(cos(2*u),sin(2*u))\nB=dot(3+2*cos(-u),2*sin(-u))\nL=segment(O,A)\nR=segment(P,B)\nX=trajectory((.992+.055*cos(16*t))*cos(t+2*u),(.992+.055*cos(16*t))*sin(t+2*u),0,2*pi,320)\nY=trajectory(3+(1.992-.055*cos(32*t))*cos(t-u),(1.992-.055*cos(32*t))*sin(t-u),0,2*pi,640)\nshow(X,Y,L,R,O,P,A,B)\ncycle()"
+    "source": "model();\nu=parameter(.6,0,2*pi)\nO=dot(0,0)\nP=dot(3,0)\nA=dot(cos(2*u),sin(2*u))\nB=dot(3+2*cos(-u),2*sin(-u))\nL=segment(O,A)\nR=segment(P,B)\nX=trajectory((.992+.055*cos(16*t))*cos(t+2*u),(.992+.055*cos(16*t))*sin(t+2*u),0,2*pi,320)\nY=trajectory(3+(1.992-.055*cos(32*t))*cos(t-u),(1.992-.055*cos(32*t))*sin(t-u),0,2*pi,640)\nshow(X,Y,L,R,O,P,A,B,tag(O,O_1,0,-.28).ink,tag(P,O_2,0,-.28).ink,tag(A,A,.2,.24).focus,tag(B,B,.2,.24).focus)\ncycle()"
   },
   {
     "group": "Mechanisms",
     "title": "Slider crank",
-    "source": "model();\nu=parameter(1,0,2*pi)\nO=dot(0,0)\nA=dot(cos(u),sin(u))\nB=dot(cos(u)+sqrt(4-sin(u)^2),0)\nC=circle(O,1)\nL=segment(O,A)\nR=segment(A,B)\nS=dot(.8,0)\nE=dot(3.2,0)\nD=segment(S,E)\nshow(C,D,L,R,O,A,B)\ncycle()"
+    "source": "model();\nu=parameter(1,0,2*pi)\nO=dot(0,0)\nA=dot(cos(u),sin(u))\nB=dot(cos(u)+sqrt(4-sin(u)^2),0)\nC=circle(O,1)\nL=segment(O,A)\nR=segment(A,B)\nS=dot(.8,0)\nE=dot(3.2,0)\nD=segment(S,E)\nshow(C,D,L,R,O,A,B,tag(O,O,0,-.24).ink,tag(A,A,0,.25).construction,tag(B,B,0,-.26).focus)\ncycle()"
   },
   {
     "group": "Engineering",
@@ -132,7 +132,7 @@
   {
     "group": "Engineering",
     "title": "Flow network",
-    "source": "model();u=parameter(3,2,5);A=dot(-4,-1);B=dot(-2,1);C=dot(u,-1);D=dot(u+2,1);E=dot(8,-1);F=dot(10,1);X=controlVolume(A,B);Y=controlVolume(C,D);Z=controlVolume(E,F);P=port(X,right,.5,material,out);Q=port(Y,left,.5,material,in);R=port(Y,right,.5,material,out);S=port(Z,left,.5,material,in);T=port(Y,top,.5,control,out);U=port(X,top,.5,control,in);I=linkPorts(P,Q,5);J=linkPorts(R,S,3);K=linkPorts(T,U);M=budget(Y,material,1,.5,I,J);V=dot(u-1,-2.4);W=leader(Q,V,m);show(X,Y,Z,I,J,K,W,C);handle(C)"
+    "source": "model();u=parameter(3,2,5);A=dot(-4,-1);B=dot(-2,1);C=dot(u,-1);D=dot(u+2,1);E=dot(8,-1);F=dot(10,1);X=controlVolume(A,B);Y=controlVolume(C,D);Z=controlVolume(E,F);P=port(X,right,.5,material,out);Q=port(Y,left,.5,material,in);R=port(Y,right,.5,material,out);S=port(Z,left,.5,material,in);T=port(Y,top,.5,control,out);U=port(X,top,.5,control,in);I=linkPorts(P,Q,5);J=linkPorts(R,S,3);K=linkPorts(T,U);M=budget(Y,material,1,.5,I,J);V=dot(u-1,-2.4);W=leader(Q,V,m);show(X,Y,Z,I,J,K,W,C,tag(A,V_1,1,1).ink,tag(C,V_2,1,1).ink,tag(E,V_3,1,1).ink);handle(C)"
   },
   {
     "group": "Engineering",
@@ -141,13 +141,13 @@
   },
   {
     "group": "Engineering",
-    "title": "Process map",
+    "title": "Mercator projection",
     "source": "model();T=trajectory(140+80*t,55+8*sin(pi*t),0,1,80);M=mercator(T);P=dot(164,55);S=mapScale(P);G=graticule(30);material(Grid,blue,.65);use(G,Grid);show(G,M,S)"
   },
   {
     "group": "Engineering",
     "title": "Pipeline",
-    "source": "model();A=dot(-4,-1);B=dot(-2,1);C=dot(2,-1);D=dot(4,1);X=controlVolume(A,B);Y=controlVolume(C,D);P=port(X,right,.5,data,out);Q=port(Y,left,.5,data,in);I=port(Y,top,.5,execution,out);J=port(X,top,.5,execution,in);S=shape(3,4);T=reshape(S,2,6);L=linkPorts(P,Q,S,T);K=linkPorts(I,J);show(X,Y,L,K)"
+    "source": "model();A=dot(-4,-1);B=dot(-2,1);C=dot(2,-1);D=dot(4,1);X=controlVolume(A,B);Y=controlVolume(C,D);P=port(X,right,.5,data,out);Q=port(Y,left,.5,data,in);I=port(Y,top,.5,execution,out);J=port(X,top,.5,execution,in);S=shape(3,4);T=reshape(S,2,6);L=linkPorts(P,Q,S,T);K=linkPorts(I,J);show(X,Y,L,K,tag(A,A,1,1).ink,tag(C,B,1,1).ink)"
   },
   {
     "group": "Engineering",
@@ -161,7 +161,7 @@
   },
   {
     "group": "Drafting",
-    "title": "Field lines",
+    "title": "Stress values on mesh faces",
     "source": "model();M=patch(u,v,.16*u*v,-2,2,-1,1,4,3);T=facetValues(M,MPa,Run17,0,100,0,10,20,30,40,50,60,70,80,90,95,100);show(T);orbitCamera(15,375,25)"
   },
   {
@@ -186,8 +186,8 @@
   },
   {
     "group": "Topology",
-    "title": "Basis",
-    "source": "model();k=steps(2,1,4,6);F=plot(sin(x)+sin(2*x)+sin(3*x)+sin(4*x),-pi,pi);S=fourier(sin(x)+sin(2*x)+sin(3*x)+sin(4*x),k,256);E=dot(k,sqrt(pi*(4-k)));N=ordinate(E,k,y,3);show(F,S);panel(N)"
+    "title": "Fourier partial sum and residual norm",
+    "source": "model();k=steps(2,1,4,6);F=plot(sin(x)+sin(2*x)+sin(3*x)+sin(4*x),-pi,pi);S=fourier(sin(x)+sin(2*x)+sin(3*x)+sin(4*x),k,256);E=dot(k,sqrt(pi*(4-k)));N=ordinate(E,k,y,3);P=at(F,.41);show(F.ink,S.construction,tag(P,f,0,.49).ink);Name=screenTag(N,E_k,-30,-24);panel(N,Name)"
   },
   {
     "group": "Topology",
@@ -211,8 +211,8 @@
   },
   {
     "group": "Topology",
-    "title": "Nested intervals",
-    "source": "model();k=steps(2,0,5,8);C=intervals(0,1,k,0,1/3,2/3,1);P=intervalMeasure(C);N=ordinate(P,k,y,3);show(C);panel(N)"
+    "title": "Cantor construction and remaining length",
+    "source": "model();k=steps(2,0,5,8);C=intervals(0,1,k,0,1/3,2/3,1);P=intervalMeasure(C);N=ordinate(P,k,y);A=dot(0,0);B=dot(1,0);show(C,tag(A,0,0,-.09),tag(B,1,0,-.09));Name=screenTag(N,L_k,0,-26);panel(N,Name)"
   },
   {
     "group": "Topology",
@@ -231,7 +231,7 @@
   },
   {
     "group": "Topology",
-    "title": "Triangle complex",
+    "title": "Parallel transport on a sphere",
     "source": "model();S=globe(1);T=sphereTransport(pi/4*(2-(t-1+abs(t-1))+(t-2+abs(t-2))+(t-3+abs(t-3))),pi/4*(2*t-(t-1+abs(t-1))-(t-2+abs(t-2))+(t-3+abs(t-3))),0,4,0,.4,0,96);show(S,T);material(Glass,blue,1,.08,glass);use(S,Glass);orbitCamera(42,402,26)"
   },
   {
@@ -261,7 +261,7 @@
   },
   {
     "group": "Chemistry",
-    "title": "Reaction",
+    "title": "Reversible reaction concentrations",
     "source": "model();t=parameter(.5,0,4);F=plot(1/3+2/3*exp(-1.5*x),0,4);G=plot(2/3-2/3*exp(-1.5*x),0,4);P=at(F,t);Q=at(G,t);show(F,G,P,Q);label(P,A);label(Q,B);handle(P)"
   },
   {
