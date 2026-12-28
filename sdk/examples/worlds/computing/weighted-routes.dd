@@ -1,0 +1,48 @@
+scene(640,404,1)
+// Two routes have nonnegative costs. Drag the price on the lower link.
+load(rig)
+ink=#ebf2fa
+gold=#ffce86
+mint=#7ce7d7
+slate=#7793ab
+price=drag(3,1,8)
+k=floor(price+.5)
+upper=3+4
+lower=2+k
+observe(upper,upper)
+observe(lower,lower)
+observe(weight,k)
+A=point(76,197)
+B=point(320,82)
+C=point(320,312)
+D=point(564,197)
+asset(edge,P,Q,c)
+ U=Q-P
+ r=hypot(U.x,U.y)
+ V=(1/r)*U
+ vectorAt(P+31*V,(r-64)*V.x,(r-64)*V.y,c)
+end()
+asset(node,P,n,c)
+ circle(P,30,#152431,c,2.4)
+ tex(n,P,35,c)
+end()
+a=tint(slate,mint,upper<=lower)
+b=tint(slate,mint,lower<=upper)
+edge(A,B,a)
+edge(B,D,a)
+edge(A,C,b)
+edge(C,D,b)
+node(A,"s",ink)
+node(D,"t",ink)
+node(B,"u",a)
+node(C,"v",b)
+tex("3",184,113,34,a)
+tex("4",456,113,34,a)
+tex("2",184,279,34,b)
+handle(price,y,1/15)
+ circle(457,279,23,#41301f,gold,1.8)
+ texCase(k,point(457,279),33,gold,"0","1","2","3","4","5","6","7","8")
+end()
+tex("3+4",244,197,33,a)
+texCase(select(lower<upper,2,select(lower==upper,1,0)),point(320,197),30,ink,"<","=",">")
+texCase(k,point(396,197),33,b,"2+0","2+1","2+2","2+3","2+4","2+5","2+6","2+7","2+8")

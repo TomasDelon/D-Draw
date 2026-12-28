@@ -1,0 +1,7 @@
+// The highlight follows the projected position of another object.
+asset(orb,center,radius,source,light,base,night)
+ delta=source-center
+ w=max(.00001,hypot(delta.x,delta.y))
+ shade=radial(.5+.27*delta.x/w,.5+.27*delta.y/w,.68,stop(0,light,1),stop(.58,base,1),stop(1,night,1))
+ circle(center,radius,shade)
+end()

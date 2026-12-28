@@ -1,0 +1,61 @@
+scene(820,500,10)
+frames(72)
+load(phasors)
+// Rectangular barrier in units hbar=2m=1. The horizontal width is draggable.
+// Superpose matched sub-barrier scattering states, including the evanescent field.
+poster(4.5)
+start(.65)
+w=drag(11,4,30)
+d=w/30
+V=25
+time=2.15*t/duration
+ch(u)=(2.718281828459045^u+2.718281828459045^(-u))/2
+sh(u)=(2.718281828459045^u-2.718281828459045^(-u))/2
+modes=samples(i,17)
+ k=2+.18*i
+ q=sqrt(V-k*k)
+ a=ch(q*d)
+ b=.5*(q/k-k/q)*sh(q*d)
+ trans=point(a,-b)/(a*a+b*b)
+ refl=mul(trans,point(0,-.5*(q/k+k/q)*sh(q*d)))
+ weight=2.718281828459045^(-.5*((k-3.44)/.49)^2)
+ phase=weight*cis(7*k-time*k*k)
+ flux=weight^2*sq(trans)
+ total=weight^2
+end()
+mode(i,x)=item(modes.k,i)*x
+left(i,x)=cis(mode(i,x))+mul(item(modes.refl,i),cis(-mode(i,x)))
+bar(i,x)=point(ch(item(modes.q,i)*x),item(modes.k,i)*sh(item(modes.q,i)*x)/item(modes.q,i))
+right(i,x)=mul(item(modes.trans,i),mix(bar(i,min(0,x)),cis(mode(i,x)),step(0,x)))
+basis=scan(j,4080)
+ i=j%17
+ x=(floor(j/17)-120)/10
+ stationary=mix(left(i,x),right(i,x-d),step(0,x))
+end()
+term(j,i)=mul(item(modes.phase,i),item(basis.stationary,j*17+i))
+four(j,i)=term(j,i)+term(j,i+1)+term(j,i+2)+term(j,i+3)
+scale=.18/(2*pi*sum(modes.total))
+rho=scan(j,240)
+ wave=four(j,0)+four(j,4)+four(j,8)+four(j,12)+term(j,16)
+ density=scale*sq(wave)
+ y=391-299*density
+ x=50+3*j
+end()
+gold=#ffc178
+mint=#7ce4d1
+fill=linear(0,0,0,1,stop(0,#80e9db,.6),stop(1,#5fcddd,.04))
+rect(410,92,w,299,#f5af65,gold,1.8,.56)
+path(none,#afc3cf,1.7,1,M(42,391),L(782,391))
+group(0,0,0,1,fade(t,0,.4,9.5,10))
+path(fill,none,0,1,M(50,391),trace(rho.x,rho.y),L(767,391),Z())
+path(none,mint,2.6,1,trace(rho.x,rho.y))
+end()
+handle(w,x)
+ path(none,gold,3,1,M(410+w,391),L(410+w,92))
+ circle(410+w,92,6,gold)
+end()
+tex("V_0",426+w,65,29,gold)
+tex("|\psi|^2",94,89,32,mint)
+tex("x",792,395,28,#e5ebf4)
+observe(mass,sum(rho.density)/10)
+observe(transmission,sum(modes.flux)/sum(modes.total))

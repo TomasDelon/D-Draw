@@ -1,0 +1,52 @@
+scene(720,560,1)
+// A centered cloud. Each vertical bar below is the signed area of the rectangle above.
+h=drag(-1.85,-2.5,2.5)
+X=list(-2,-1,0,1,2)
+Y=list(-h,-1.35,0,1.35,h)
+mint=#77e2c9
+red=#ff9683
+grey=#859bb3
+gold=#ffc476
+white=#ebf2fa
+C=point(360,181)
+u(x)=360+115*x
+v(y)=181-54*y
+B(y)=460-15*y
+R=each(i,5)
+ x=item(X,i)
+ y=item(Y,i)
+ p=point(u(x),v(y))
+ d=x*y
+ hue=tint(red,mint,d>=0)
+ rect(min(p.x,C.x),min(p.y,C.y),abs(p.x-C.x),abs(p.y-C.y),hue,none,0,.14)
+ path(none,hue,2.2,.9,M(p.x,C.y),L(p),L(C.x,p.y))
+ rect(p.x-27,min(B(0),B(d)),54,abs(B(0)-B(d)),hue,none,0,.68)
+ path(none,hue,2.6,1,M(p.x-27,B(d)),l(54,0))
+end()
+path(none,grey,2,.9,M(59,181),L(662,181),M(360,26),L(360,335),M(59,460),L(662,460))
+tex("x-\bar x",652,211,30,white)
+tex("y-\bar y",422,28,30,white)
+each(i,5)
+ circle(item(R.p,i),7,white,#101010,2)
+end()
+handle(h,y,-1/54)
+ circle(last(R.p),26,#ffffff,none,0,0)
+ circle(last(R.p),9,gold,#101010,2)
+end()
+handle(h,y,1/54)
+ circle(item(R.p,0),26,#ffffff,none,0,0)
+ circle(item(R.p,0),9,gold,#101010,2)
+end()
+cov=sum(R.d)/5
+dash(8,6)
+ path(none,gold,2.8,1,M(69,B(cov)),L(645,B(cov)))
+end()
+tex("\sigma_{xy}",680,B(cov),30,gold)
+tex("\Delta x_i\,\Delta y_i",360,361,31,white)
+tex("+",44,402,32,mint)
+tex("-",44,518,32,red)
+tex("0",44,460,26,grey)
+observe(covariance,cov)
+observe(outerProduct,item(R.d,4))
+observe(meanX,sum(X)/5)
+observe(meanY,sum(Y)/5)

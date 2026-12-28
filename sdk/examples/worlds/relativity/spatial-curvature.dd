@@ -1,0 +1,42 @@
+scene(820,680,8)
+// Equatorial spatial slice of the Schwarzschild exterior, fixed time.
+// u=sqrt(r-r_s) regularizes the throat. Drag its golden rim.
+camera(-.4,.51,1,0,0,-52)
+R=drag(53,0,115)
+r(u)=R+u^2
+z(u)=2*sqrt(R)*(u-sqrt(310-R))
+P(u,a)=project(r(u)*cos(a),r(u)*sin(a),z(u))
+observe(radius,R)
+observe(depth,-z(0))
+stroke(round,round)
+ each(i,14)
+  u=sqrt(310-R)*i/13
+  G=samples(j,65)
+   p=P(u,2*pi*j/64)
+   x=p.x
+   y=p.y
+  end()
+  path(none,tint(#72e0df,#629be5,i/13),1.5,.75,trace(G.x,G.y))
+ end()
+ each(j,28)
+  V=samples(k,18)
+   p=P(sqrt(310-R)*k/17,2*pi*j/28)
+   x=p.x
+   y=p.y
+  end()
+  path(none,#82b9ea,1.3,.57,trace(V.x,V.y))
+ end()
+end()
+O=project(0,0,z(0))
+Q=P(0,0)
+handle(R,along,O,project(1,0,z(0)))
+ H=samples(j,65)
+  p=P(0,2*pi*j/64)
+  x=p.x
+  y=p.y
+ end()
+ path(none,#ffc579,4,1,trace(H.x,H.y))
+ circle(Q,7,#ffc579,#101010,2)
+end()
+path(none,#ffc579,2,1,M(O),L(Q))
+tex("r_s",Q+point(28,16),31,#ffcc85)

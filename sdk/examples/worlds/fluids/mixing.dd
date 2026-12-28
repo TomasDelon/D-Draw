@@ -1,0 +1,35 @@
+scene(750,660,10)
+// An oscillating double gyre. Each dye filament starts as a vertical line.
+// Incompressible chaotic advection, not a turbulence closure model.
+poster(3.6)
+start(3.6)
+ink=#abc7da
+blue=#69c8fc
+gold=#ffbd77
+atX(x)=55+320*x
+atY(y)=490-320*y
+water=linear(0,0,0,1,stop(0,#174067,.59),stop(1,#092a44,.46))
+rect(55,170,640,320,water,ink,1.8,.94)
+u=t/duration
+tau=12*u
+amp=.23*sin(pi*tau/4)
+middle=2/(1-2*amp+sqrt((1-2*amp)^2+4*amp))
+dash(6,7)
+ path(none,ink,1.5,.65,M(atX(middle),170),L(atX(middle),490))
+end()
+tex("x_s",atX(middle),143,27,ink)
+group(0,0,0,1,ease(0,.035,u)*(1-ease(.94,1,u)))
+ each(j,2)
+  dye=tint(blue,gold,j)
+  line=samples(i,78)
+   T=solve(-.1*pi*sin(pi*(x+.23*sin(pi*t/4)*x*(x-2)))*cos(pi*y),.1*pi*cos(pi*(x+.23*sin(pi*t/4)*x*(x-2)))*sin(pi*y)*(1+.46*sin(pi*t/4)*(x-1)),0,.78+.44*j,(i+.5)/78,0,0,12,100)
+   P=at(T,tau)
+   x=atX(P.x)
+   y=atY(P.y)
+  end()
+  each(k,78)
+   circle(item(line.x,k),item(line.y,k),3.1,dye)
+  end()
+ end()
+end()
+observe(separatrix,middle)

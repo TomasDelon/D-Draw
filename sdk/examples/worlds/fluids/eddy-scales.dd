@@ -1,0 +1,27 @@
+scene(760,560,9)
+frames(72)
+// Synthetic turbulence. Superpose three divergence-free velocity modes.
+// Trail color indicates initial release row, not pressure.
+poster(4.5)
+start(4.5)
+F=clip()
+ rect(40,40,680,480,#ffffff)
+end()
+group(0,0,0,1,fade(t,0,.4,8.6,9))
+crop(F)
+ each(i,99)
+  a=i%9
+  b=floor(i/9)
+  T=solve(.52+.5*sin(y+.42*t)+.23*cos(3*y-1.6*t)+.11*sin(8*y+3*t),.39*cos(1.7*x-.62*t)+.22*sin(4*x-1.1*t)+.14*cos(9*x+2*t),0,a*1.35-4,b*.61-.5,0,0,9,108)
+  shade=tint(#78dbff,#ffcc85,b/10)
+  P=at(T,t)
+  G=samples(j,10)
+   q=at(T,max(0,t-j*.14))
+   x=53+88*q.x
+   y=50+87*q.y
+  end()
+  path(none,shade,1.4,.51,trace(G.x,G.y))
+  circle(53+88*P.x,50+87*P.y,3.8,shade)
+ end()
+end()
+end()

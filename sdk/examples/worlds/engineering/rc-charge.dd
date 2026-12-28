@@ -1,0 +1,63 @@
+scene(662,484,1)
+load(rig,glow)
+exp(u)=2.718281828459045^u
+ink=#dae9f4
+guide=#8faebf
+mint=#7ee9d5
+gold=#ffd087
+R=2
+C=.5
+E=6
+tau=R*C
+clock=drag(.96,0,4)
+f=1-exp(-clock/tau)
+v=E*f
+current=(E-v)/R
+observe(time,clock)
+observe(voltage,v)
+observe(current,current)
+observe(charge,C*v)
+observe(tau,tau)
+stroke(round,round)
+ path(none,guide,3,1,M(110,117),L(110,65),L(265,65),M(397,65),L(548,65),L(548,110),M(548,153),L(548,201),L(110,201),L(110,140))
+ path(none,ink,4,1,M(76,117),L(144,117),M(93,140),L(127,140))
+ path(none,tint(guide,gold,1-f),3.7,1,M(265,65),l(6,-15),l(12,30),l(12,-30),l(12,30),l(12,-30),l(12,30),l(12,-30),l(12,30),l(12,-30),l(12,30),l(12,-30),L(397,65))
+end()
+tex("R",331,26,32,gold)
+tex("E",48,129,34,ink)
+tex("+",80,95,23,ink)
+tex("-",80,159,23,ink)
+tex("C",613,131,32,mint)
+vectorAt(point(145,65),93*(1-f),0,gold)
+tex("i",193,34,29,gold)
+rect(506,110,84,43,mint,none,0,.2*f)
+each(i,5)
+ x=514+i*17
+ path(none,mint,2, f,M(x-5,122),l(10,0),M(x,117),l(0,10),M(x-5,142),l(10,0))
+end()
+path(none,mint,5,1,M(502,110),L(594,110),M(502,153),L(594,153))
+vectorAt(point(465,157),0,-52,mint)
+tex("u_C",426,133,30,mint)
+O=point(108,423)
+x=O.x+110*clock
+y=O.y-142*f
+T=samples(j,81)
+ a=j/20
+ X=O.x+110*a
+ Y=O.y-142*(1-exp(-a/tau))
+end()
+vectorAt(O,482,0,guide)
+vectorAt(O,0,-184,guide)
+tex("u_C",60,249,30,mint)
+tex("t",614,424,30,ink)
+tex("E",77,281,28,ink)
+tex("\tau",O.x+110*tau,452,31,ink)
+dash(4,5)
+ path(none,guide,1.6,.68,M(108,281),L(548,281),M(O),L(O.x+110*tau,281),L(O.x+110*tau,O.y))
+ path(none,mint,1.7,.75,M(x,y),L(x,O.y))
+end()
+path(none,mint,3.8,1,M(O),trace(T.X,T.Y))
+handle(clock,x,1/110)
+ circle(x,y,25,#ffffff,none,0,0)
+ circle(x,y,7.5,mint,#122323,2)
+end()

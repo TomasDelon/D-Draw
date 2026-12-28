@@ -138,6 +138,7 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
  const resources=new Map()
  const assets=new Map(),code=[],controls=[],anchors={},signals={},root=[],defs=[]
  const scope=new Map([['duration',seconds],['t',{r:0,type:'number'}],['pi',Math.PI],['none','none']])
+ let frameCount
  let serial=0,work=0,sampled=0,poster=0,once=false,start=0,invocations=0,callDepth=0
  const type=v=>typeof v==='object'?v?.type:typeof v
  const isPoint=v=>v instanceof Map&&type(v.get('x'))==='number'&&type(v.get('y'))==='number'
@@ -410,6 +411,12 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
     }
     if(op==='start'){start=Number(a[0]);check(start>=0&&start<=seconds,'Invalid start time');continue}
     if(op==='poster'){poster=Number(a[0]);check(poster>=0&&poster<=seconds,'Invalid poster time');continue}
+    if(op==='frames'&&!id&&!assets.has(op)){
+     const n=Number(a[0])
+     check(!depth&&!program&&frameCount===undefined&&a.length===1&&Number.isInteger(n)&&n>=2&&n<=900,'Use frames(count) once with 2 to 900 script-free poses')
+     frameCount=n
+     continue
+    }
     if(op==='once'){once=true;continue}
     if(op==='camera'){
      const [yaw,pitch,...base]=a.map(value)
@@ -421,16 +428,22 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
     }
     if(op==='solve'){
      const [x,y,z,start,end,n]=a.slice(3).map(value)
-     check(!depth&&id&&a.length===9&&n>0&&(budget+=n)<=24000,'Expected bounded solve(dx,dy,dz,x,y,z,start,end,steps)')
+     check(!record&&id&&a.length===9&&Number.isInteger(n)&&n>0&&(budget+=n)<=24000,'Expected bounded solve(dx,dy,dz,x,y,z,start,end,steps)')
      const solution=require('./ode.cjs').solve(a.slice(0,3),[x,y,z],start,end,n)
      check(solution.stepsCompleted===n,'Incomplete trajectory')
      bind({path:space.paths.push({points:solution.points,start,step:(end-start)/n})-1});continue
     }
-    if(op==='series'||op==='mesh'){
+    if(op==='series'||op==='mesh'||op==='particles'){
      check(space.camera&&!numeric,'Declare camera before spatial layers')
      let layer
      const values=a.map(value)
-     if(op==='series'){
+     if(op==='particles'){
+      const [x,y,h,rate,weight,gain,radius,color]=values
+      check(values.length===8&&Array.isArray(x)&&x.length>0&&[x,y,h,rate,weight].every(col=>Array.isArray(col)&&col.length===x.length&&col.every(Number.isFinite))&&weight.every(w=>w>=0&&w<=1)&&type(gain)==='number'&&Number.isFinite(radius)&&radius>0&&radius<=64&&/^#[a-f0-9]{6}$/i.test(color),'Expected particles(X,Y,Z,rates,weights,phase,radius,color) with equal constant columns and weights in [0,1]')
+      check((budget+=x.length*3)<=40000,'Scene layer limit')
+      layer={particles:true,x,y,h,rate,weight,gain,radius,color}
+      scheduled=true
+     }else if(op==='series'){
       const [path,first,last,stride,...style]=values
       check(space.paths[path?.path]&&[first,last,stride].every(Number.isInteger)&&first>=0&&first<last&&last<space.paths[path.path].points.length&&stride>0&&stride<=256&&style.length===11&&style.every(Number.isFinite)&&style[2]>style[1],'Invalid series range or palette')
       check((budget+=last-first)<=40000,'Scene layer limit')
@@ -438,9 +451,11 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      }else{
       const [x,y,h,u,v,gain,...style]=values
       check([x,y,h,u,v].every(col=>Array.isArray(col)&&col.every(Number.isFinite))&&u.length>1&&v.length>1&&[x,y,h].every(col=>col.length===u.length*v.length)&&type(gain)==='number','Expected rectangular mesh(x,y,z,columnStyles,rowStyles,gain,...)')
+      const world=style.length===16&&style[15]===1
+      if(world){style.pop();scheduled=true}
       check(style.length===15&&style.slice(0,13).every(Number.isFinite)&&style[3]>0&&style.slice(13).every(c=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c)),'Invalid mesh light or palette')
       check((budget+=x.length*8)<=40000,'Scene layer limit')
-      layer={x,y,h,cols:u.length,u,v,gain,style}
+      layer={x,y,h,cols:u.length,u,v,gain,style,...world?{world:true}:{}}
      }
      out.push({layer:space.layers.push(layer)-1});continue
     }
@@ -710,7 +725,7 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
  check(!controls.some(c=>c.follow!==undefined)||(!extended&&!controls.some(c=>c.region)),'Use follow with planar scalar handles')
  check(!linearHandle||!extended||cameraHandles,'Scaled and angular handles require a planar scene or projected points without mesh layers or paired controls')
  check(!cyclic||(!controls.length&&!once&&!extended),'scrub requires a looping scene without scalar handles')
- return {spec:{...cameraHandles?{cameraHandles:true}:{},...scheduled?{scheduled:true}:{},...extended?{space}:{},tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
+ return {spec:{...frameCount?{frameCount}:{},...cameraHandles?{cameraHandles:true}:{},...scheduled?{scheduled:true}:{},...extended?{space}:{},tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
 }
 function composeScene(main,libraries){
  check(typeof main==='string'&&Array.isArray(libraries)&&libraries.every(s=>typeof s==='string'),'Expected source and an array of library sources')

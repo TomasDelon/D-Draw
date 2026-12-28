@@ -1,0 +1,43 @@
+scene(720,464,1)
+// Disjoint from 0, the positive support contracts to 0. The peak stays at height 1.
+q=drag(.25,1/20,.5)
+n=max(2,min(20,floor(1/q+.5)))
+a=1/n
+mint=#7ae2c1
+sky=#82c6ff
+gold=#ffbf74
+grey=#8da3b7
+white=#ebf2fa
+X(x)=76+556*x
+Y(y)=355-256*y
+path(none,grey,2.1,1,M(76,45),L(76,355),L(668,355))
+tex("x",688,355,30,white)
+tex("0",55,376,30,white)
+tex("1",632,384,31,white)
+tex("1",51,99,31,white)
+dash(6,6)
+ path(none,grey,2,.72,M(76,Y(1)),L(632,Y(1)))
+end()
+each(i,3)
+ u=1/(2+2*i)
+ path(none,sky,2,.25,M(76,355),L(X(u),99),L(X(2*u),355))
+end()
+P=point(X(a),Y(1))
+path(sky,none,0,.12,M(76,355),L(P),L(X(2*a),355),Z())
+path(none,sky,3.4,1,M(76,355),L(P),L(X(2*a),355),L(632,355))
+dash(6,6)
+ path(none,gold,2.1,.85,M(P),L(P.x,355))
+end()
+path(none,mint,3.5,1,M(76,355),L(632,355))
+tex("f",614,328,32,mint)
+tex("f_n",P+point(33,-22),34,sky)
+tex("1/n",P.x,391,31,gold)
+handle(q,x,1/556)
+ circle(P,30,#ffffff,none,0,0)
+ circle(P,8.5,gold,#101010,2)
+end()
+observe(index,n)
+observe(peak,a)
+observe(supremum,1)
+observe(area,a)
+observe(atZero,0)

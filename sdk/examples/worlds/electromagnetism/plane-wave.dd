@@ -1,0 +1,43 @@
+scene(720,460,6)
+camera(-.58,.59,67,0,0,0)
+load(rig)
+start(.15)
+poster(.15)
+// E along z, cB along negative y. Their cross product points along x.
+gold=#ffd089
+blue=#88d0ff
+guide=#a7c3d6
+omega=2*pi/duration
+f(x)=1.54*cos(pi*x/2-omega*t)
+observe(time,t)
+observe(Ez,f(0))
+observe(cBy,-f(0))
+observe(power,f(0)^2)
+A=project(-4.4,0,0)
+B=project(4.75,0,0)
+vectorAt(point(A.x,A.y),B.x-A.x,B.y-A.y,guide)
+tex("\vec k",B.x+18,B.y-14,28,guide)
+each(j,2)
+ c=tint(gold,blue,j)
+ curve=samples(i,145)
+  u=i/18-4
+  y=-j*f(u)
+  z=(1-j)*f(u)
+  Q=project(u,y,z)
+  x=Q.x
+  h=Q.y
+ end()
+ path(none,c,3.3,1,M(item(curve.x,0),item(curve.h,0)),trace(curve.x,curve.h))
+ each(i,25)
+  u=i/3-4
+  P=project(u,0,0)
+  V=project(u,-j*f(u),(1-j)*f(u))
+  group(0,0,0,1,.65)
+   vectorAt(point(P.x,P.y),V.x-P.x,V.y-P.y,c)
+  end()
+ end()
+end()
+U=project(-4,0,1.93)
+V=project(-4,-1.99,0)
+tex("\vec E",U.x,U.y,31,gold)
+tex("c\vec B",V.x-13,V.y-3,29,blue)

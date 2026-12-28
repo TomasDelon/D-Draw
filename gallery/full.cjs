@@ -7,6 +7,7 @@ const {glyphs,mount}=require('./math-labels.cjs')
 const {additions,curate}=require('./atelier.cjs')
 const examples='../sdk/examples/'
 const physical=['inertial-tank','ripple-light','damped-basin','breakwater','glass-interface','penumbra','bored-hub']
+const worlds=require('./worlds.cjs')
 const scenes={
   'Fluids, optics and solids':physical,
   'Mathematical dynamics':['lorenz','membrane','caustic','disk'],
@@ -29,6 +30,7 @@ function inventory(){
    add({group,id:prefix+name,title:prefix==='machine-'?automata[Number(name)-1]:name.replaceAll('-',' '),source,language:true})
   }
  }
+ for(const entry of worlds.entries())add(entry)
  for(const [group,files] of Object.entries(scenes))folder(examples+'scenes',group,'scene-',files)
  folder(examples+'verification/automata-tex','Automata · MathJax','machine-')
  for(const entry of require('./sources.json'))add({...entry,source:read(entry.id,entry.folder)})
@@ -49,6 +51,7 @@ function inventory(){
 function build(mode){
  const rows=[],errors=[]
  for(const entry of inventory()){
+  if(mode==='worlds'&&!entry.id.startsWith('world-'))continue
   if(mode==='physical'){
    if(entry.id==='lab-glass-spectrum'){
     entry.group='Fluids, optics and solids'
@@ -58,8 +61,8 @@ function build(mode){
    }else if(!entry.id.startsWith('scene-')||!physical.includes(entry.id.slice(6)))continue
   }
   if(mode==='selection'&&!entry.selection||mode==='new'&&!entry.atelier)continue
-  const {language,question,selection,atelier,es,variant}=entry
-  try{rows.push({...compile(entry),language,question,selection,atelier,es,variant})}
+  const {language,question,selection,atelier,es,variant,discipline}=entry
+  try{rows.push({...compile(entry),language,question,selection,atelier,es,variant,discipline})}
   catch(e){errors.push([entry.id,e.message.slice(0,130)])}
  }
  if(errors.length){console.table(errors);throw Error('Failed to compile '+errors.length+' drawings')}
@@ -68,6 +71,7 @@ function build(mode){
  const {editor,workerSource}=require('./editor.cjs')
  const workbench='('+editor+')({el,tr,refresh(key){for(const c of document.querySelectorAll("article"))if(workbench.key(c.row)===key){unload(c);if(c.visible)load(c)}}})'
  const template=fs.readFileSync(__dirname+'/atlas.html','utf8')
+  .replace('/*WORLD_NAMES*/',()=>Object.values(worlds.catalog).map(([en,es])=>JSON.stringify(en)+':'+JSON.stringify(es)+',').join(''))
   .replace('/*CONTROL_FOCUS*/',()=>require('../sdk/control-focus.cjs').css)
   .replace('/*COMPILER*/',()=>workerSource()).replace('/*EDITOR*/null',()=>workbench)
  const license=fs.readFileSync(__dirname+'/../vendor/MathJax-LICENSE.txt','utf8')
@@ -78,7 +82,8 @@ function build(mode){
  fs.writeFileSync(out+'/'+file,template.replace('<html lang="en">','<html lang="'+lang+'">').replace('/*DATA*/null',()=>data).replace('/*MOUNT*/',()=>mount.toString())+'\n<!-- MathJax\n'+license+'-->')
  }
  if(mode){
-  write(mode==='physical'?'Physical.html':mode==='selection'?'Selection.html':'Lab.html',rows)
+  if(mode==='worlds')write('Worlds.html',rows,'es')
+  else write(mode==='physical'?'Physical.html':mode==='selection'?'Selection.html':'Lab.html',rows)
   console.log(rows.length+' gallery sources compiled and recovered')
   return
  }
@@ -96,5 +101,5 @@ function build(mode){
  fs.writeFileSync(out+'/site/.nojekyll','')
  console.log(rows.length+' gallery sources compiled and recovered')
 }
-if(require.main===module)build(process.argv.includes('--physical')?'physical':process.argv.includes('--selection')?'selection':process.argv.includes('--new')?'new':undefined)
+if(require.main===module)build(process.argv.includes('--worlds')?'worlds':process.argv.includes('--physical')?'physical':process.argv.includes('--selection')?'selection':process.argv.includes('--new')?'new':undefined)
 module.exports={inventory}

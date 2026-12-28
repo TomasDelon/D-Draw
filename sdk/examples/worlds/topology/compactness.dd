@@ -1,0 +1,53 @@
+scene(740,434,1)
+// Same sequence, same unique cluster point. Only the closed interval contains it.
+u=drag(.25,.04,1)
+n=max(1,floor(1/u+.5))
+x=1/n
+origin=108
+scale=535
+green=#7be3ca
+blue=#86c7ff
+gold=#ffc476
+white=#ebf2fa
+grey=#8ba1b7
+asset(row,y,ink,closed,n,x,origin,scale,white,grey,gold)
+ path(none,ink,4.4,1,M(origin,y),l(scale,0))
+ path(none,ink,3.8,1,M(origin+scale-10,y-12),l(10,0),l(0,24),l(-10,0))
+ group(0,0,0,1,closed)
+  path(none,ink,3.8,1,M(origin+10,y-12),l(-10,0),l(0,24),l(10,0))
+ end()
+ group(0,0,0,1,1-closed)
+  path(none,ink,3.8,1,M(origin+8,y-14),Q(origin-8,y,origin+8,y+14))
+ end()
+ each(i,25)
+  k=i+1
+  X=origin+scale/k
+  path(none,ink,1.6,.47,M(X,y),l(0,-29))
+  circle(X,y-29,min(5,34/k),ink)
+ end()
+ H=point(origin+scale*x,y-29)
+ path(none,gold,2.5,1,M(H),l(0,29))
+ tex("1/n",H+point(0,-29),31,gold)
+ tex("0",origin,y+34,30,white)
+ tex("1",origin+scale,y+34,30,white)
+end()
+dash(5,7)
+ path(none,grey,2,.7,M(origin,75),L(origin,388))
+end()
+A=row(162,green,1,n,x,origin,scale,white,grey,gold)
+B=row(368,blue,0,n,x,origin,scale,white,grey,gold)
+asset(cursor,H,gold)
+ circle(H,25,#ffffff,none,0,0)
+ circle(H,8,gold,#101010,1.8)
+end()
+handle(u,x,1/scale)
+ cursor(A.H,gold)
+end()
+handle(u,x,1/scale)
+ cursor(B.H,gold)
+end()
+tex("[0,1]",375,54,34,green)
+tex("(0,1]",375,259,34,blue)
+observe(index,n)
+observe(term,x)
+observe(limit,0)

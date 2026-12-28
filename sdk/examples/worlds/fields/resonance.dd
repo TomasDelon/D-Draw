@@ -1,0 +1,50 @@
+scene(780,530,7)
+load(rig,hardware)
+// Forced harmonic oscillator in steady state. Read the gain and phase lag.
+s=drag(340,112,677)
+r=(s-90)/300
+zeta=.16
+gain(x)=1/hypot(1-x*x,2*zeta*x)
+phase=atan2(2*zeta*r,1-r*r)
+Y(x)=423-91*gain(x)
+Q=point(s,Y(r))
+w=4*pi*t/duration
+u=39*gain(r)*cos(w-phase)
+F=62*cos(w)
+line=#93a7b7
+cyan=#70dcca
+gold=#ffbf74
+ink=#e7edf3
+frame=hardware()
+rail(point(90,16),point(90,85),line)
+X=420+u
+path(none,#90bad8,2.4,1,M(90,51),L(113,51))
+Z=samples(i,161)
+ x=113+(X-160)*i/160
+ y=51+16*sin(16*pi*i/160)
+end()
+path(none,#90bad8,2.5,1,trace(Z.x,Z.y),L(X-30,51))
+roundRect(X-30,24,60,54,4,frame.steel,ink,1.7)
+rail(point(150,79),point(652,79),line)
+vectorAt(point(X,51),F,0,gold)
+tex("\vec F",X+F,16,22,gold)
+path(none,line,1.6,1,M(90,98),L(90,423),L(713,423))
+curve=samples(i,251)
+ x=90+2.4*i
+ y=Y(i/125)
+end()
+path(none,cyan,2.8,1,trace(curve.x,curve.y))
+dash(6,5)
+ path(none,line,1.5,.9,M(s,423),L(Q),L(90,Q.y))
+end()
+handle(s,x)
+ circle(Q,23,gold,none,0,0)
+ circle(Q,7,gold,#16202a,2)
+end()
+tex("A",58,115,31,cyan)
+tex("\omega/\omega_0",687,462,28,ink)
+tex("1",390,448,27,ink)
+path(none,ink,1.8,1,M(390,417),L(390,429))
+observe(ratio,r)
+observe(gain,gain(r))
+observe(lag,phase)

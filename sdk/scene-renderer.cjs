@@ -102,7 +102,10 @@ module.exports=function renderer(spec,design){
  const stable=require('./scene-arithmetic.cjs')
  const arithmetic=spec.scheduled?stable(evaluate):evaluate
  const base=spec.tables?.length?measured(arithmetic,spec.tables):arithmetic
- const spatial=require('./scene-space.cjs')
+ const ordinary=require('./scene-space.cjs')
+ const layers=spec.space?.layers.some(m=>m.particles||m.world)&&require('./scene-particles.cjs')
+ const spatial=layers?layers(ordinary):ordinary
+ const spatialSource=layers?'('+layers+')('+ordinary+')':ordinary
  const ops=spec.space?spatial(base,spec.space,spec.scheduled?arithmetic:Math):base
  const create=spec.queryOnly||spec.scheduled?require('./scene-kernel.cjs'):spec.space?scheduled:machine
  const vm=create(code,controls,ops)
@@ -110,7 +113,8 @@ module.exports=function renderer(spec,design){
   const live=format==='interactive-svg',movie=format==='animated-svg'
   const bindings=[],frames=[]
   if(movie){
-   const count=spec.space?Math.min(spec.space.layers.some(m=>m.cols)?32:900,Math.max(2,Math.ceil(seconds*24))):Math.max(2,Math.ceil(seconds*24))
+   const requested=spec.frameCount??Math.max(2,Math.ceil(seconds*24))
+   const count=spec.space?Math.min(spec.space.layers.some(m=>m.cols||m.particles)?32:900,requested):requested
    if(count>900||count*(vm.size??code.length)>6000000)throw RangeError('Scene animation too large. Reduce duration or copies')
    for(let i=0;i<count;i++){
     vm.run(i*seconds/(once?count-1:count))
@@ -213,7 +217,7 @@ module.exports=function renderer(spec,design){
   // The projected basis must agree with the poster in other JS engines.
   const trig=spec.scheduled?(base===arithmetic?',ops':','+maths):''
   const runtime=!spec.space?basic:spec.scheduled
-   ?'(ops=>('+spatial+')(ops,'+JSON.stringify(spec.space)+trig+'))('+basic+')'
+   ?'(ops=>('+spatialSource+')(ops,'+JSON.stringify(spec.space)+trig+'))('+basic+')'
    :'('+spatial.player(false)+')('+basic+','+JSON.stringify(spec.space)+')'
   const space=spec.space?{orbit:spec.space.orbit,layers:spec.space.layers.map(({gain})=>({gain}))}:undefined
   const program={seconds,controls,code,bindings,poster,start:spec.start,once,space}

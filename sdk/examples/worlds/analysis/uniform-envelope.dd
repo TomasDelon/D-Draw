@@ -1,0 +1,53 @@
+scene(720,510,1)
+// The oscillations grow faster while the exact uniform error decreases.
+h=drag(1/3,1/10,1)
+n=min(10,max(1,floor(1/h+.5)))
+e=1/n
+eps=drag(.22,.08,.92)
+mint=#7ae2c1
+sky=#84c9ff
+gold=#ffc476
+grey=#8ba1b7
+white=#ebf2fa
+Y(y)=245-181*y
+X(x)=103+76*x
+limit=2*pi
+right=X(limit)
+rect(103,Y(eps),right-103,362*eps,mint,none,0,.115)
+dash(7,6)
+ path(none,mint,2.2,1,M(103,Y(eps)),L(right,Y(eps)),M(103,Y(-eps)),L(right,Y(-eps)))
+end()
+path(none,grey,1.9,.85,M(103,33),L(103,451),M(79,245),L(613,245))
+tex("x",636,245,30,white)
+tex("0",24,245,29,white)
+path(none,grey,1.8,.65,M(right,58),L(right,433))
+tex("2\pi",right,460,29,white)
+tex("\varepsilon",68,Y(eps),33,mint)
+tex("-\varepsilon",63,Y(-eps),33,mint)
+C=scan(i,401)
+ x=limit*i/400
+ p=point(X(x),Y(e*sin(n*x)))
+end()
+path(none,sky,3.1,1,trace(C.p))
+path(none,sky,1.8,.8,M(103,Y(e)),L(right,Y(e)),M(103,Y(-e)),L(right,Y(-e)))
+tex("1/n",629,Y(e),30,sky)
+tex("-1/n",632,Y(-e),30,sky)
+peak=point(X(pi/(2*n)),Y(e))
+handle(h,y,-1/181)
+ circle(peak,26,#ffffff,none,0,0)
+ circle(peak,8,gold,#101010,2)
+ path(none,#ffffff,22,0,M(580,Y(e)),l(92,0))
+end()
+handle(eps,y,-1/181)
+ path(none,#ffffff,25,0,M(32,Y(eps)),L(99,Y(eps)))
+ path(none,mint,4,1,M(96,Y(eps)),l(14,0))
+end()
+handle(eps,y,1/181)
+ path(none,#ffffff,25,0,M(32,Y(-eps)),L(99,Y(-eps)))
+ path(none,mint,4,1,M(96,Y(-eps)),l(14,0))
+end()
+tex("f_n",X(5*pi/(2*n)),Y(e)-24,31,sky)
+observe(index,n)
+observe(supremum,e)
+observe(tolerance,eps)
+observe(strict,e<eps)

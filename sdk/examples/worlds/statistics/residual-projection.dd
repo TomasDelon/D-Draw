@@ -1,0 +1,68 @@
+scene(720,588,1)
+// x = (-1,0,1). Centering sends the fit and residual into orthogonal directions in R^3.
+h=drag(5.5,1,6.5)
+X=list(-1,0,1)
+Y=list(1,h,5)
+mean=sum(Y)/3
+b=(item(Y,2)-item(Y,0))/2
+C=scan(i,3)
+ fit=mean+b*item(X,i)
+ r=item(Y,i)-fit
+ rss=r^2
+ ess=(fit-mean)^2
+ tss=(item(Y,i)-mean)^2
+end()
+rss=sum(C.rss)
+tss=sum(C.tss)
+ess=sum(C.ess)
+white=#eff5ff
+mint=#7be3ca
+sky=#8acaff
+gold=#ffc476
+grey=#91aac1
+v(y)=268-35*y
+u(x)=356+219*x
+path(none,grey,2,.8,M(81,19),L(81,268),L(651,268))
+tex("y",54,25,31,white)
+tex("x",673,268,31,white)
+dash(7,6)
+ path(none,sky,2.3,.9,M(81,v(mean)),L(632,v(mean)))
+end()
+tex("\bar y",662,v(mean),32,sky)
+path(none,mint,3.2,1,M(u(-1.16),v(mean-1.16*b)),L(u(1.16),v(mean+1.16*b)))
+tex("\hat y",652,v(mean+1.16*b),30,mint)
+each(i,3)
+ x=item(X,i)
+ p=point(u(x),v(item(Y,i)))
+ f=point(u(x),v(item(C.fit,i)))
+ path(none,gold,4.2,1,M(p),L(f))
+ circle(f,5.5,mint,#101010,1.4)
+ circle(p,7,white,#101010,2)
+ tex(x,u(x),294,29,grey)
+end()
+handle(h,y,-1/35)
+ circle(u(0),v(h),27,#ffffff,none,0,0)
+ circle(u(0),v(h),9,gold,#101010,2)
+end()
+// Lengths are norms. The residual leg shrinks to zero at exact collinearity.
+O=point(196,529)
+H=O+point(73*sqrt(ess),0)
+P=H+point(0,-73*sqrt(rss))
+path(none,sky,3.4,1,M(O),L(P))
+path(none,mint,3.4,1,M(O),L(H))
+path(none,gold,3.8,1,M(H),L(P))
+group(0,0,0,1,ease(13,25,73*sqrt(rss)))
+ path(none,grey,2,1,M(H.x-14,H.y),l(0,-14),l(14,0))
+end()
+circle(O,5.4,white)
+circle(H,5.4,mint)
+circle(P,6.8,gold,#101010,1.8)
+tex("\sqrt{\mathrm{TSS}}",mix(O,P,.5)+point(-55,-27),29,sky)
+tex("\sqrt{\mathrm{RSS}}",mix(H,P,.5)+point(66,0),29,gold)
+tex("\sqrt{\mathrm{ESS}}",mix(O,H,.5)+point(0,31),29,mint)
+observe(residual,rss)
+observe(total,tss)
+observe(explained,ess)
+observe(mean,mean)
+observe(slope,b)
+observe(orthogonal,item(C.r,2)-item(C.r,0))

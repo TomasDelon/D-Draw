@@ -70,3 +70,15 @@ test('elliptic arcs close a sector or a lens and preserve the selected sweep',()
   assert.match(svg,/ A [^"]+ Z"/)
  }
 })
+test('particle columns rotate deterministically and reject inconsistent data',()=>{
+ const source=start+'frames(24);G=samples(i,3);x=i+1;y=0;z=0;s=1;w=i/2;end();particles(G.x,G.y,G.z,G.s,G.w,t*pi,2,#ffccee)'
+ const sample=sdk.compileSampler(source)
+ const first=sample(0).svg
+ assert.match(first,/M220 150/)
+ assert.doesNotMatch(first,/M210 150/)
+ assert.match(sample(.5).svg,/M180 150/)
+ assert.equal(sample(0).svg,first)
+ for(const [a,b,re] of [['i/2','i',/weights/],['G.s','list(1,2)',/columns|list/],['frames(24)','frames(901)',/frames/]]){
+  assert.throws(()=>sdk.compileSampler(source.replace(a,b))(0),re)
+ }
+})

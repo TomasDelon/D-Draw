@@ -1,0 +1,72 @@
+scene(670,424,8)
+load(rig,vectors)
+start(1)
+poster(1)
+// Positive field points out of the page. Positive traversal is anticlockwise.
+omega=2*pi/duration
+phase=omega*t
+B=sin(phase)
+area=1
+R=1
+flux=area*B
+emf=-area*omega*cos(phase)
+I=emf/R
+observe(time,t)
+observe(field,B)
+observe(flux,flux)
+observe(emf,emf)
+observe(current,I)
+gold=#ffd18a
+mint=#7ce9d2
+sky=#9bd5ff
+muted=#89a8bf
+O=point(173,210)
+copper=linear(0,0,.7,1,stop(0,#986038),stop(.27,#ffd091),stop(.46,#b6713b),stop(.83,#f8c183),stop(1,#905735))
+circle(O,133,#172530,copper,11)
+circle(O,127,none,#ffd59a,1.1)
+each(j,5)
+ each(i,5)
+  X=O.x+43*(i-2)
+  Y=O.y+43*(j-2)
+  when((i-2)^2+(j-2)^2<7)
+   circle(X,Y,12,none,sky,1.7,.1+.9*abs(B))
+   circle(X,Y,4.7,sky,none,0,max(0,B))
+   path(none,sky,2.6,max(0,-B),M(X-6,Y-6),l(12,12),M(X+6,Y-6),l(-12,12))
+  end()
+ end()
+end()
+tex("\vec B",51,87,29,sky)
+each(i,16)
+ a=i*pi/8+.4*B
+ circle(O+polar(133,a),3.7,#ffe5a4,none,0,abs(cos(phase)))
+end()
+group(0,0,0,1,ease(.01,.25,abs(I)))
+ path(none,gold,2.8,1,M(114,66),Q(173,41,232,66))
+ path(gold,none,0,select(I<0,1,0),M(232,66),l(-17,0),l(4,-11),Z())
+ path(gold,none,0,select(I>0,1,0),M(114,66),l(17,0),l(-4,-11),Z())
+ tex("I",173,28,30,gold)
+end()
+X=377+233*t/duration
+each(j,2)
+ y=112+196*j
+ c=tint(sky,gold,j)
+ graph=samples(i,97)
+  u=i/96
+  x=377+233*u
+  Y=y-62*select(j,-cos(2*pi*u),sin(2*pi*u))
+ end()
+ vectorAt(point(377,y),255,0,muted)
+ path(none,muted,1.7,1,M(377,y-75),L(377,y+75))
+ path(none,c,3.3,1,M(377,item(graph.Y,0)),trace(graph.x,graph.Y))
+ tex("t",646,y,25,muted)
+end()
+tex("\Phi_B",346,46,27,sky)
+tex("\mathcal{E}",348,243,29,gold)
+dash(4,5)
+ path(none,mint,1.6,.7,M(X,36),L(X,382))
+end()
+scrub(x,233)
+ rect(X-20,31,40,360,#ffffff,none,0,0)
+ circle(X,112-62*B,6.6,sky,#172a35,1.7)
+ circle(X,308-62*emf/omega,6.6,gold,#372411,1.7)
+end()

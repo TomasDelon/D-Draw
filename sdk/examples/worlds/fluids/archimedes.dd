@@ -1,0 +1,37 @@
+scene(760,550,4)
+load(rig,channel)
+// Uniform rectangular float in equilibrium. Drag it to adjust its draft.
+// Water and solid cross sections have unit depth.
+draft=drag(94,16,148)
+ratio=draft/162
+surface=287-draft*180/612
+base=surface+draft
+top=base-162
+G=point(380,top+81)
+B=point(380,base-draft/2)
+wood=linear(0,0,1,1,stop(0,#bc8954,1),stop(.53,#886240,1),stop(1,#69452e,1))
+roundRect(290,top,180,162,4,wood,#ffe1ad,2)
+X=samples(i,2)
+ x=74+612*i
+ y=surface
+end()
+channel(X.x,X.y,74,686,113,472)
+handle(draft,y,1.4166666667)
+ rect(290,top,180,162,#d5faff,#ffda9d,1.8,.11)
+end()
+dash(5,5)
+ path(none,#ffe6bc,1.7,.83,M(290,base),L(509,base),M(470,surface),L(509,surface))
+end()
+span(point(470,surface),point(470,base),-40,#91edce)
+tex("h",535,(base+surface)/2,30,#91edce)
+force=ratio*154
+vectorAt(G,0,force,#ffb776)
+vectorAt(B,0,-force,#85e6fa)
+circle(B,5,#85e6fa)
+circle(G,5,#ffb776)
+tex("G",G+point(-24,-3),26,#ffd59a)
+tex("B",B+point(23,2),26,#beefff)
+tex("m\vec g",G+point(-41,force+15),28,#ffc184)
+tex("\vec F_A",B+point(44,-force-11),30,#94ebff)
+observe(submergedFraction,ratio)
+observe(water,612*(472-surface)-180*draft)

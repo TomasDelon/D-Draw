@@ -1,0 +1,52 @@
+scene(660,470,9)
+load(rig,vectors)
+start(.92)
+poster(.92)
+w=2*pi/duration
+a=w*t
+O=point(329,232)
+gold=#ffd18a
+blue=#86c6ff
+coral=#ff9f91
+mint=#7affa2
+guide=#7998ac
+rim=linear(0,0,.64,1,stop(0,#718796),stop(.49,#283746),stop(1,#586d7d))
+circle(O,202,rim,#aac2d5,1.4)
+circle(O,183,#10151c,#708da5,2)
+circle(O,130,none,#2e4253,1.4)
+parts=each(i,3)
+ theta=2*pi*i/3
+ c=tint(tint(gold,blue,i==1),coral,i==2)
+ u=cos(a-theta)
+ dx=83*u*cos(theta)
+ dy=-83*u*sin(theta)
+ each(j,2)
+  phi=theta+j*pi
+  P=O+polar(178,-phi)
+  group(P.x,P.y,-180*phi/pi,1,1)
+   roundRect(-19,-34,36,68,6,#253341,c,1.8)
+   each(k,6)
+    roundRect(-17,-29+k*10,32,7,2,c,none,0,.25+.75*abs(u))
+   end()
+  end()
+ end()
+ dash(4,5)
+  path(none,c,1.45,.45,M(O+polar(155,-theta)),L(O-polar(155,-theta)))
+ end()
+ vectorAt(O,dx,dy,c)
+ texCase(i,O+polar(225,-theta),31,c,"A","B","C")
+end()
+x=sum(parts.dx)
+y=sum(parts.dy)
+observe(time,t)
+observe(horizontal,x)
+observe(vertical,-y)
+observe(magnitude,hypot(x,y))
+scrub(x,460)
+ circle(O,155,#ffffff,none,0,0)
+ vectorAt(O,x,y,mint)
+ circle(O,5,#f1f8ff)
+ P=O+point(x,y)
+ circle(P,4.5,mint)
+end()
+tex("\vec B",O+polar(104,-a+.29),30,mint)

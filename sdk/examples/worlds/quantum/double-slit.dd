@@ -1,0 +1,88 @@
+scene(720,540,8)
+load(glow,hardware)
+poster(6.7)
+start(5.2)
+// Fraunhofer strip in the paraxial limit. Constant aperture ratio a/d.
+// Independent transverse and longitudinal illustration scales.
+d=drag(78,56,110)
+ratio=.26
+period=5310/d
+g=ratio*d/2
+u=270-d/2
+v=270+d/2
+sinc(x)=select(abs(x)<.000001,1,sin(x)/(x+(abs(x)<.000001)))
+born(u)=(cos(pi*u)*sinc(pi*ratio*u))^2
+W=samples(i,700)
+ p=born((i+.5)/70-5)+.0000000001
+end()
+cdf=measure(W.p)
+D=hardware()
+wash=linear(0,0,1,0,stop(0,#57e4c8,0),stop(.94,#57e4c8,.19),stop(1,#57e4c8,.26))
+rect(24,270-d,127,d*2,wash)
+inkGap=radial(.5,.5,.5,stop(0,#000000),stop(.58,#000000),stop(1,#ffffff,0))
+legend=mask()
+ rect(20,140,130,260,#ffffff)
+ ellipse(103,270,33,26,inkGap)
+ rect(117,u,12,d,#282828)
+end()
+group(0,0,0,1,1,legend)
+each(j,5)
+ x=26+25*(j+(4*t)%1)
+ path(none,#8affef,1.8,.65*fade(x,26,58,136,151),M(x,270-d),L(x,270+d))
+end()
+end()
+maskLight=linear(0,0,1,0,stop(0,#ffffff,.85),stop(.38,#ffffff,.34),stop(1,#ffffff,0))
+rim=mask()
+ rect(152,38,270,464,maskLight)
+end()
+group(0,0,0,1,1,rim)
+ each(j,2)
+  y=270+(j-.5)*d
+  each(i,10)
+   R=(i+(4*t)%1)*25
+   circle(152,y,R,none,#7ff7e7,1.8,.97*fade(R,0,14,191,250))
+  end()
+ end()
+end()
+
+roundRect(145,36,14,u-g-36,3,D.metal)
+roundRect(145,u+g,14,d-2*g,3,D.metal)
+roundRect(145,v+g,14,504-v-g,3,D.metal)
+glow(152,u,46,46,#acffff,#38e7e4,#7dfcff,2)
+glow(152,v,46,46,#acffff,#38e7e4,#7dfcff,2)
+handle(d,y,-2)
+ circle(152,u,18,#ffffff,none,0,0)
+ circle(152,u,5.7,#cfffff)
+end()
+circle(152,v,4.7,#cfffff)
+path(none,#d2faf6,1.7,1,M(114,u),L(132,u),M(114,v),L(132,v),M(123,u),L(123,v))
+tex("d",102,270,29,#eefffc)
+film=linear(0,0,1,0,stop(0,#10232c),stop(.5,#142e39),stop(1,#10232c))
+roundRect(407,58,104,424,5,film,#426172,1.6)
+spot=radial(.5,.5,.5,stop(0,#ffffff,1),stop(.31,#b8fff6,.87),stop(1,#55eae5,0))
+window=clip()
+ rect(408,60,102,420,#ffffff)
+end()
+crop(window)
+ each(j,250)
+  z=(j+1)*.618033988749895
+  q=locate(cdf,z%1)/70-5
+  Y=270+period*q
+  X=411+96*((.314+4311*sin(j*159.81+1))%1+1)%96
+  h=t-6.6*j/250
+  circle(X,Y,4.6,spot,none,0,ease(0,.04,h)*(1-ease(7.5,8,t)))
+ end()
+end()
+P=scan(i,361)
+ y=60+420*i/360
+ x=542+116*born((y-270)/period)
+end()
+path(#ffb662,none,0,.19,M(542,60),trace(P.x,P.y),L(542,480),Z())
+path(none,#ffc178,2.4,1,trace(P.x,P.y))
+path(none,#94aeba,1.2,.83,M(542,56),L(542,484),M(537,65),L(542,56),L(547,65))
+tex("P(y)",604,76,28,#ffcb88)
+tex("y",542,38,24,#d7e9ef)
+observe(separation,d)
+observe(fringeSpacing,period)
+observe(center,born(0))
+observe(dark,born(.5))

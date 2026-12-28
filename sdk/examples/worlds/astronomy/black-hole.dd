@@ -1,0 +1,45 @@
+scene(820,640,18)
+// Apparent disk brightness study, not ray tracing.
+// Drag the upper image vertically to change the apparent bending.
+upper=drag(-145,-201,-96)
+bend=-upper
+load(glow)
+glow(410,320,378,268,#f49d50,#ec6933,#a1281e,1)
+a=2*pi*t/duration
+group(410,320,-12,1,1)
+ each(k,122)
+  f=k*.618033-floor(k*.618033)
+  g=k*.39431-floor(k*.39431)
+  circle(780*(f-.5),505*(g-.5),.55+f,#cde7ff,none,0,.16+.52*g)
+ end()
+ dawn=linear(0,0,1,0,stop(0,#8a3827,0),stop(.08,#ef6927,.65),stop(.34,#ffd699,1),stop(.47,#fffcdf,1),stop(.76,#f8a950,.88),stop(1,#ae3823,0))
+ glow(0,0,374,83,#ffd285,#fb812e,#ff8848,2)
+ stroke(round,round)
+  each(i,30)
+   f=i/29
+   r=145+201*f
+   h=bend+55*f
+   path(none,dawn,3.8,.72*(1-f)^.7,M(-r,0),C(-.39*r,-9,-.45*r,-h,0,-h),C(.45*r,-h,.39*r,-9,r,0))
+   path(none,dawn,2,.48*(1-f),M(-r,0),C(-.41*r,4,-.37*r,.84*h,0,.84*h),C(.37*r,.84*h,.41*r,4,r,0))
+  end()
+ end()
+ ring=radial(.5,.5,.5,stop(0,#040608,1),stop(.74,#040506,1),stop(.785,#ec6927,.6),stop(.84,#ffbc65,.18),stop(1,#ff8f38,0))
+ circle(0,0,112,ring)
+ circle(0,0,86,#030406,#ffb860,1.9)
+ each(i,36)
+  f=i/35
+  r=125+230*f
+  path(none,dawn,3,.75*(1-f)^.65,M(-r,0),Q(0,19+88*f,r,0))
+ end()
+ each(j,21)
+  f=j/21
+  q=a*(4-j%3)+j*2.39
+  x=(128+208*f)*cos(q)
+  y=(10+42*f)*sin(q)^2
+  glow(x,y,38,5,#fff6cf,#ffaf48,#f6843d,1.3)
+ end()
+ handle(upper,y)
+  circle(0,-bend,14,#fff2c3,none,0,.01)
+ end()
+end()
+observe(shadowRadius,86)

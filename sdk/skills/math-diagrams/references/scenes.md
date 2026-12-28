@@ -135,3 +135,5 @@ Bind a physical point, tip, body or arc. Put a visible mark inside the handle gr
 - Put the matching `end()` after the shapes that own the gesture. Keep text offsets continuous through sign changes. Compare a static export against the dragged drawing at the same parameters.
 
 Use `load(rig,vectors,projection)` to draw a force, then `F=footGuide(P,G,T,color)` to drop a perpendicular from G onto the line through P parallel to T. Use `F.foot` for the label anchor and `F.component` for the projection vector. The construction also works for a purely geometric decomposition. The rig, bench, electro and projection libraries are ordinary editable [asset sources](../../../examples/assets/). See [programs](programs.md) for user-defined functions, integrators, machine histories, computed paths and CSV.
+
+See [spatial scenes and scientific studies](worlds.md) for particle layers, world lighting and physical assumptions.

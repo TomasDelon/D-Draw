@@ -1,0 +1,37 @@
+scene(780,480,4)
+load(rig,water)
+// Plane Poiseuille flow. Drag the centreline tip at fixed pressure gradient.
+W=water()
+speed=drag(161,60,249)
+viscosity=160/speed
+v(u)=speed*(1-u*u)
+Y(u)=237+125*u
+rect(53,112,674,250,W.body)
+rail(point(727,112),point(53,112),#becdd6)
+rail(point(53,362),point(727,362),#becdd6)
+S=samples(i,61)
+ u=(i-30)/30
+ x=413+v(u)
+ y=Y(u)
+end()
+path(none,#90ead7,2.4,.95,trace(S.x,S.y))
+each(i,11)
+ u=(i-5)/6
+ y=Y(u)
+ vectorAt(point(413,y),v(u),0,#a7f3e7)
+ each(j,5)
+  f=(.2*j+t*v(u)/305+.07*i)%1
+  circle(74+308*f,y,3.8,#def6ff,none,0,ease(0,.12,f)*(1-ease(.85,1,f)))
+ end()
+end()
+handle(speed,x)
+ circle(413+speed,237,19,#a7f3e7,none,0,0)
+ circle(413+speed,237,6,#fece82)
+end()
+tex("v_{\max}",447+speed,237,25,#ffcf7e)
+tex("p_1",82,68,31,#e2e8eb)
+tex("p_2",696,68,31,#e2e8eb)
+tex("p_1>p_2",390,68,27,#b2c7d8)
+observe(viscosity,viscosity)
+observe(centerSpeed,speed)
+observe(wallSpeed,v(1))

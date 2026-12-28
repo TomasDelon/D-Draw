@@ -69,3 +69,5 @@ Default to continuous, softly fading mist for electron clouds. Avoid visible par
 For linked views, compute both from the same state and preserve their comparison scale. A constant sum can appear as two changing lengths on a fixed bar. For a changing cross-section, keep the cut independent of the camera and test each change in vertex count.
 
 For arrays and trees, [derive the marks from the list](references/composition.md#repeating-marks-for-an-editable-list). Change its length in a public rendering test. Include repeated keys and preserve item identities when they matter. Check singleton, missing-child and unsuccessful-search cases before reusing a layout.
+
+For orbiting clouds, field meshes, curved space or wave packets, see [scientific studies](references/worlds.md).

@@ -1,0 +1,4 @@
+// A complex amplitude uses x for its real part and y for its imaginary part.
+cis(a)=point(cos(a),sin(a))
+mul(p,q)=point(p.x*q.x-p.y*q.y,p.x*q.y+p.y*q.x)
+sq(p)=p.x^2+p.y^2

@@ -131,5 +131,15 @@
     "description": "Open glass vessel with a free surface supplied by two sample columns.",
     "anchors": [],
     "use": "channel(xs,ys,left,right,rim,bed) takes screen coordinates. Span the inside width exactly. Keep the surface between rim and bed."
+  },
+  "orb": {
+    "description": "Shaded disk lit from a point in the drawing.",
+    "anchors": [],
+    "use": "Load orb. Pass center, radius, a second point toward the light, then highlight, midtone and shadow colors. Use for spherical objects or projected bodies. This is a visual gradient."
+  },
+  "phasors": {
+    "description": "Complex amplitudes as point(real,imaginary).",
+    "anchors": [],
+    "use": "Use cis(angle) for unit amplitude, mul(p,q) for a complex product and sq(p) for squared magnitude. Sum amplitudes before squaring for coherent signals."
   }
 }

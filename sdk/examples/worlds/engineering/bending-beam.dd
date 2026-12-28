@@ -1,0 +1,41 @@
+scene(660,404,1)
+load(rig,hardware)
+H=hardware()
+guide=#a7c2d7
+gold=#ffca84
+mint=#7be6d6
+blue=#a4d5fb
+// Linear static tip load, deflection enlarged for readability.
+loadN=drag(87,23,130)
+length=435
+stiffness=length^3/3
+deflection=loadN*length^3/(3*stiffness)
+O=point(87,107)
+P=O+point(length,deflection)
+observe(force,loadN)
+observe(stiffness,stiffness)
+observe(length,length)
+observe(deflection,deflection)
+curve=samples(i,51)
+ u=i/50
+ x=O.x+length*u
+ y=O.y+deflection*u^2*(3-u)/2
+ top=y-10
+ bottom=y+10
+end()
+rail(point(87,31),point(87,250),guide)
+rect(76,31,11,220,H.steel)
+dash(6,5)
+ path(none,guide,1.5,.7,M(O),L(P.x,O.y))
+end()
+dimension(point(87,68),point(P.x,68),-16,guide,"L",point(0,-24))
+path(#223f57,blue,2.2,1,M(87,97),trace(curve.x,curve.top),reverse(curve.x,curve.bottom),Z())
+path(none,#5d86a3,3,1,M(O),trace(curve.x,curve.y))
+tex("EI",181,155,32,blue)
+dimension(point(P.x,O.y),P,-58,mint,"\delta",point(28,0))
+handle(loadN,y)
+ circle(P,27,#ffffff,none,0,0)
+ vectorAt(P,0,loadN,gold)
+ circle(P,6,gold,#3d251a,1.7)
+ tex("F",P.x+28,P.y+.72*loadN,32,gold)
+end()

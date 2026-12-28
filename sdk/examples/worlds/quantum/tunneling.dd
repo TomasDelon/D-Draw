@@ -1,0 +1,64 @@
+scene(720,540,6)
+poster(1.05)
+start(.6)
+// Symmetric double well with hard walls at +/-1. Units hbar=2m=1.
+// Even and odd ground doublet matched at +/-a. The loop lasts one beat.
+edge=drag(128,74,225)
+H=(410-edge)/5
+a=.15
+w=1-a
+ev(u)=(2.718281828459045^(u)+2.718281828459045^(-u))/2
+od(u)=(2.718281828459045^(u)-2.718281828459045^(-u))/2
+asset(mode,odd,w,a,H)
+ roots=scan(i,31)
+  lo=state(pi/(2*w),select(f>0,k,lo))
+  hi=state(pi/w,select(f>0,hi,k))
+  k=.5*(lo+hi)
+  q=sqrt(H-k*k)
+  f=k*cos(k*w)/sin(k*w)+q*select(odd,ev(q*a)/od(q*a),od(q*a)/ev(q*a))
+ end()
+ k=last(roots.k)
+ q=last(roots.q)
+ A=sin(w*k)/select(odd,od(a*q),ev(a*q))
+ norm=sqrt(w-sin(2*w*k)/(2*k)+A*A*(od(2*q*a)/(2*q)+a*(1-2*odd)))
+end()
+E=mode(0,w,a,H)
+O=mode(1,w,a,H)
+gap=O.k^2-E.k^2
+phase=2*pi*t/duration
+P=scan(j,321)
+ u=j/160-1
+ r=abs(u)
+ x=360+300*u
+ e=select(r<a,E.A*ev(E.q*r),sin(E.k*(1-r)))/E.norm
+ o=select(r<a,O.A*od(O.q*r),sin(O.k*(1-r)))*(1-2*(u>0))/O.norm
+ rho=.5*(e*e+o*o)+cos(phase)*o*e
+ y=410-106*rho
+end()
+warm=#ffbd70
+cold=#78dbfd
+barrier=linear(0,0,0,1,stop(0,#feb564,.39),stop(.48,#f49f44,.17),stop(1,#bb7329,.08))
+rect(315,edge,90,410-edge,barrier)
+path(none,warm,2.4,.9,M(315,410),L(315,edge),L(405,edge),L(405,410))
+area=linear(0,0,0,1,stop(0,cold,.55),stop(.73,#349de2,.24),stop(1,#3068ba,.11))
+path(area,none,0,1,trace(P.x,P.y),Z())
+path(none,cold,8,.084,trace(P.x,P.y))
+path(none,cold,2.7,1,trace(P.x,P.y))
+path(none,#c5d6e1,2.2,1,M(60,116),L(60,410),L(660,410),L(660,116),M(660,410),L(688,410),M(680,406),L(688,410),L(680,414))
+tex("x",687,439,27,#f2f4ff)
+tex("|\psi(x,t)|^2",157,85,32,cold)
+handle(edge,y)
+ rect(308,edge-16,104,32,#ffffff,none,0,0)
+ circle(360,edge,5.6,warm)
+ tex("V_0",360,edge-27,28,warm)
+end()
+path(none,warm,1.8,1,M(315,422),L(315,447),M(405,422),L(405,447),M(315,438),L(405,438),M(323,434),L(315,438),L(323,442),M(397,434),L(405,438),L(397,442))
+tex("2a",360,472,26,warm)
+observe(height,H)
+observe(even,E.k*E.k)
+observe(odd,O.k*O.k)
+observe(period,2*pi/gap)
+observe(mass,sum(P.rho)/160)
+observe(left,item(P.rho,80))
+observe(right,item(P.rho,240))
+observe(center,item(P.rho,160))

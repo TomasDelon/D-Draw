@@ -256,6 +256,26 @@ module.exports={
    "calls": [
     "channel(xs,ys,left,right,rim,bed)"
    ]
+  },
+  "orb": {
+   "description": "Shaded disk lit from a point in the drawing.",
+   "anchors": [],
+   "use": "Load orb. Pass center, radius, a second point toward the light, then highlight, midtone and shadow colors. Use for spherical objects or projected bodies. This is a visual gradient.",
+   "source": "// The highlight follows the projected position of another object.\nasset(orb,center,radius,source,light,base,night)\n delta=source-center\n w=max(.00001,hypot(delta.x,delta.y))\n shade=radial(.5+.27*delta.x/w,.5+.27*delta.y/w,.68,stop(0,light,1),stop(.58,base,1),stop(1,night,1))\n circle(center,radius,shade)\nend()\n",
+   "calls": [
+    "orb(center,radius,source,light,base,night)"
+   ]
+  },
+  "phasors": {
+   "description": "Complex amplitudes as point(real,imaginary).",
+   "anchors": [],
+   "use": "Use cis(angle) for unit amplitude, mul(p,q) for a complex product and sq(p) for squared magnitude. Sum amplitudes before squaring for coherent signals.",
+   "source": "// A complex amplitude uses x for its real part and y for its imaginary part.\ncis(a)=point(cos(a),sin(a))\nmul(p,q)=point(p.x*q.x-p.y*q.y,p.x*q.y+p.y*q.x)\nsq(p)=p.x^2+p.y^2\n",
+   "calls": [
+    "cis(a)",
+    "mul(p,q)",
+    "sq(p)"
+   ]
   }
  },
  "labels": {

@@ -1,0 +1,21 @@
+scene(820,680,5)
+camera(-.64,.52,1,0,0,0)
+// Square membrane, four fixed sides, (2,1) standing mode.
+gain=cos(2*pi*t/duration)
+U=samples(i,33)
+ s=step(i%4,0)+step(abs(i-16),0)
+end()
+V=samples(j,33)
+ s=step(j%4,0)
+end()
+G=samples(n,1089)
+ u=(n%33)/32
+ v=floor(n/33)/32
+ x=460*(u-.5)
+ y=460*(v-.5)
+ z=103*sin(2*pi*u)*sin(pi*v)
+end()
+mesh(G.x,G.y,G.z,U.s,V.s,gain,-.35,-.3,.88,103,198,-31,63,20,31,6,1.3,3.8,.47,#d6f1ff,#ffc885,1)
+P=project(0,265,0)
+tex("u=0",P.x,P.y+13,29,#ffcb88)
+observe(amplitude,gain)

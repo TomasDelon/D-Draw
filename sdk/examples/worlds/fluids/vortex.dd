@@ -1,0 +1,34 @@
+scene(760,640,18)
+// Concentric tracer rings in a rotating fluid. Each band has an
+// integer winding number so the particles rejoin their own paths.
+camera(.1,.77,1,0,0,0)
+A=samples(i,1680)
+ band=floor(i/280)
+ r=35+band*41+19*(i*.618034%1)
+ a=i*2.39996
+ x=r*cos(a)
+ y=r*sin(a)
+ z=.00094*r*r-43
+ weight=.22+.76*(i*.411%1)
+ spin=1
+end()
+U=samples(i,57)
+ s=step(i%7,0)
+end()
+V=samples(i,19)
+ s=step(i%3,0)
+end()
+G=samples(i,1083)
+ r=262*floor(i/57)/18
+ a=2*pi*(i%57)/56
+ x=r*cos(a)
+ y=r*sin(a)
+ z=.00094*r*r-44
+end()
+mesh(G.x,G.y,G.z,U.s,V.s,1,-.28,-.43,.84,46,201,-9,65,13,16,6,.9,2,.34,#abdcf4,#a3efdf,1)
+particles(A.x,A.y,A.z,A.spin,A.weight,2*pi*t/duration,1.65,#aeebff)
+P=project(0,0,146)
+O=project(0,0,-44)
+path(none,#e6f3ff,1.9,1,M(O),L(P))
+tex("\omega",P+point(23,-5),32,#ffcb88)
+observe(rise,.00094*262^2)

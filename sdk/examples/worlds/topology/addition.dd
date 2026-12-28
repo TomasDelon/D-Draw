@@ -1,0 +1,65 @@
+scene(720,405,1)
+load(rig)
+// Compare a positive cone and its truncation by x+y <= 1.
+b=drag(.63,.08,.82)
+x=.24
+y=.35
+z=.18
+s=230
+inside=x+y+b+z<=1+.000000000001
+green=#7be3ca
+blue=#86c7ff
+gold=#ffbf74
+coral=#ff9580
+white=#ebf2fa
+grey=#8ba1b7
+asset(sumPanel,O,x,y,b,z,s,cone,inside,green,blue,gold,coral,white,grey)
+ tone=tint(blue,green,cone)
+ shape=tint(coral,white,max(cone,inside))
+ group(0,0,0,1,cone)
+  rect(O.x,O.y-254,260,254,tone,none,0,.105)
+ end()
+ group(0,0,0,1,1-cone)
+  path(tone,none,0,.16,M(O),l(0,-s),l(s,s),Z())
+  path(none,tone,2.4,1,M(O.x,O.y-s),L(O.x+s,O.y))
+  tex("T",O.x+27,O.y-139,31,blue)
+  tex("1",O.x-20,O.y-s,28,grey)
+  tex("1",O.x+s,O.y+25,28,grey)
+ end()
+ vectorAt(O,264,0,grey)
+ vectorAt(O,0,-260,grey)
+ circle(O,4.7,white)
+ tex("O",O+point(-16,20),26,white)
+ A=O+s*point(x,-y)
+ B=O+s*point(b,-z)
+ S=A+B-O
+ dash(6,5)
+  path(none,gold,2.1,.9,M(A),L(S))
+  path(none,blue,2.1,.9,M(B),L(S))
+ end()
+ vectorAt(O,s*x,-s*y,blue)
+ vectorAt(O,s*b,-s*z,gold)
+ circle(S,6.6,shape,#101010,1.8)
+ tex("u",A+point(-17,-9),30,blue)
+ tex("v",B+point(12,21),30,gold)
+ tex("u+v",S+point(0,-26),29,shape)
+end()
+L=sumPanel(point(54,292),x,y,b,z,s,1,inside,green,blue,gold,coral,white,grey)
+J=sumPanel(point(411,292),x,y,b,z,s,0,inside,green,blue,gold,coral,white,grey)
+handle(b,x,1/s)
+ circle(L.B,26,#ffffff,none,0,0)
+end()
+handle(b,x,1/s)
+ circle(J.B,26,#ffffff,none,0,0)
+end()
+tex("u+v\in\mathbb R_+^2",181,357,30,green)
+group(0,0,0,1,inside)
+ tex("u+v\in T",540,357,30,blue)
+end()
+group(0,0,0,1,1-inside)
+ tex("u+v\notin T",540,357,30,coral)
+end()
+observe(first,x+y)
+observe(second,b+z)
+observe(total,x+y+b+z)
+observe(inTriangle,inside)

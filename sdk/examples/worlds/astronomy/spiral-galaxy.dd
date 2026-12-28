@@ -1,0 +1,32 @@
+scene(800,660,84)
+camera(.27,.76,1,0,0,0)
+// Rigid two-arm density pattern. No N-body dynamics.
+phase=2*pi*t/duration
+fract(x)=x-floor(x)
+G=samples(i,2150)
+ f=fract(i*.61803398875)
+ r=20+297*f^.88
+ a=i%2*pi+4.9*sqrt(f)+.38*sin(114*i)+.23*sin(19*i)
+ x=r*cos(a)
+ y=r*sin(a)
+ z=(17-14*f)*sin(2.17*i)
+ w=.08+.82*fract(i*.7347)*(1-.42*f)
+ s=1
+end()
+C=samples(i,750)
+ r=111*fract(i*.618034)^1.55
+ x=r*cos(173*i)
+ y=r*sin(173*i)
+ z=.46*r*sin(i*7.7)
+ w=.17+.8*fract(i*.231)
+ s=1
+end()
+halo=radial(.5,.5,.5,stop(0,#fff5c3,.89),stop(.11,#ffb369,.53),stop(.46,#e57b56,.12),stop(1,#d37653,0))
+cool=radial(.5,.5,.5,stop(0,#859cec,.24),stop(1,#7285d4,0))
+ellipse(400,330,340,245,cool)
+particles(G.x,G.y,G.z,G.s,G.w,phase,4.2,#344883)
+particles(G.x,G.y,G.z,G.s,G.w,phase,1.55,#a9d8ff)
+circle(400,330,134,halo)
+particles(C.x,C.y,C.z,C.s,C.w,phase,1.35,#ffdf9a)
+circle(400,330,39,halo)
+observe(angle,phase)

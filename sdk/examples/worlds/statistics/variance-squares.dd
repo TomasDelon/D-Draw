@@ -1,0 +1,52 @@
+scene(720,550,1)
+// Plot each observation and turn its deviation into a square on the same scale.
+h=drag(6,1,7)
+Y=list(2,5,4,1,h)
+n=size(Y)
+mean=sum(Y)/n
+ink=#ecf2f6
+sky=#87c8fc
+green=#78dfc4
+gold=#ffbf76
+grey=#88a3bf
+V(y)=272-33*y
+U(i)=124+115*i
+path(none,grey,1.9,.85,M(65,24),L(65,272),L(674,272))
+each(i,7)
+ path(none,grey,1.8,1,M(57,V(i+1)),l(8,0))
+ tex(i+1,36,V(i+1),26,grey)
+end()
+tex("y",91,25,30,ink)
+path(none,sky,2.4,.9,M(65,V(mean)),L(660,V(mean)))
+tex("\bar y",686,V(mean),32,sky)
+D=each(i,n)
+ y=item(Y,i)
+ s=abs(y-mean)
+ d=33*s
+ x=U(i)
+ P=point(x,V(y))
+ path(none,green,5,1,M(P),L(x,V(mean)))
+ path(none,sky,2.6,.9,M(x-7,V(mean)),l(14,0))
+ circle(P,6.8,ink,#101010,1.8)
+ rect(x-d/2,423-d,d,d,green,green,2,.22)
+ path(none,green,2.4,1,M(x-d/2,423),l(0,-d),l(d,0),l(0,d),Z())
+ sq=s^2
+end()
+path(none,grey,1.7,.7,M(65,423),L(652,423))
+handle(h,y,-1/33)
+ circle(last(D.P),29,#ffffff,none,0,0)
+ circle(last(D.P),9,gold,#101010,2)
+end()
+var=sum(D.sq)/n
+sigma=sqrt(var)
+tex("(y_i-\bar y)^2",143,458,32,green)
+tex("\sigma^2",474,485,36,gold)
+side=33*sigma
+rect(553-side/2,486-side/2,side,side,gold,none,0,.24)
+rect(553-side/2,486-side/2,side,side,none,gold,2.5)
+path(none,grey,1.9,.7,M(245,485),L(414,485),l(-10,-6),M(414,485),l(-10,6))
+tex("\frac{1}{5}\sum",329,462,29,ink)
+observe(mean,mean)
+observe(variance,var)
+observe(stddev,sigma)
+observe(total,sum(D.sq))

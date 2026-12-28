@@ -15,6 +15,8 @@ Choose a preview to open its drawing. In the gallery, select `</>` in the upper 
 
 ## Development checkout
 
+Build the [42 scientific studies](sdk/skills/math-diagrams/references/worlds.md) with `node gallery/full.cjs --worlds` and open `output/atelier/Worlds.html`. Try `node sdk/generate-cli.cjs start world-spiral-galaxy stars.dd` to edit an example.
+
 [Make a lesson from two files](docs/ATELIER.md) · [Run a calculation and export CSV](sdk/skills/math-diagrams/references/programs.md) · [Create an offline handout](sdk/SHEETS.md)
 
 The local atlas adds 50 editable studies and a reversible experiment for each. Open the code panel to try the change or edit the source. Run `node gallery/full.cjs` to build the complete gallery. The release links above point to 1.3.1 and do not include these additions.
