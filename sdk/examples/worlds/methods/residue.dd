@@ -1,0 +1,22 @@
+scene(640,450,1)
+load(vectors,rig)
+O=point(278,225)
+P=O+point(118,0)
+r=drag(157,50,195)
+ink=#c1d5e0
+gold=#ffc476
+green=#65d7c3
+path(none,ink,1.4,.63,M(45,225),L(588,225),M(278,22),L(278,428))
+circle(O,r,none,green,2.5)
+A=O+polar(r,-.8)
+vectorAt(A,-16*sin(.8),-16*cos(.8),green)
+tex("\gamma",A+point(21,-16),32,green)
+circle(P,5,gold)
+tex("a",P+point(1,24),29,gold)
+tex("0",O+point(-15,20),26,ink)
+handle(r,x,-1)
+ circle(O-point(r,0),6,green)
+end()
+texCase(1+(r>118)-(r<118),point(548,102),24,ink,"\oint_\gamma \frac{dz}{z-a}=0","\nexists","\oint_\gamma \frac{dz}{z-a}=2\pi i")
+observe(defined,r!=118)
+observe(enclosed,r>118)

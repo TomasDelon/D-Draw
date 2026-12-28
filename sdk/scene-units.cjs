@@ -23,7 +23,9 @@ module.exports=function units(op,args,emit,type,check){
  }
  if(op==='^'){
   check(scalar(args[1])&&Number.isInteger(b.value)&&Math.abs(b.value)<=16,'Use a small integer unit exponent')
-  return wrap(emit(op,[a.value,b.value]),a.d.map(x=>x*b.value))
+  const d=a.d.map(x=>x*b.value)
+  check(d.every(Number.isSafeInteger),"Excessive unit powers")
+  return wrap(emit(op,[a.value,b.value]),d)
  }
  if(op==='*'||op==='/'){
   const d=a.d.map((x,i)=>x+(op==='*'?1:-1)*b.d[i])

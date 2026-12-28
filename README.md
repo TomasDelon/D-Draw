@@ -15,7 +15,9 @@ Choose a preview to open its drawing. In the gallery, select `</>` in the upper 
 
 ## Development checkout
 
-Build the [44 scientific studies](sdk/skills/math-diagrams/references/worlds.md) with `node gallery/full.cjs --worlds` and open `output/atelier/Worlds.html`. Try `node sdk/generate-cli.cjs start world-spiral-galaxy stars.dd` to edit an example.
+[Compiler changes, benchmarks and validation limits](docs/ACTA.md)
+
+Build the [68 scientific studies](sdk/skills/math-diagrams/references/worlds.md) with `node gallery/full.cjs --worlds` and open `output/atelier/Worlds.html`. Try `node sdk/generate-cli.cjs start world-spiral-galaxy stars.dd` to edit an example.
 
 [Make a lesson from two files](docs/ATELIER.md) · [Run a calculation and export CSV](sdk/skills/math-diagrams/references/programs.md) · [Create an offline handout](sdk/SHEETS.md)
 

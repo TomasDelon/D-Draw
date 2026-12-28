@@ -1,0 +1,25 @@
+scene(660,460,1)
+load(rig)
+a=drag(308,100,419)
+b=218
+blue=#8bc9ff
+mint=#81ddca
+gold=#ffcf7e
+ink=#cee1ed
+rect(65,49,520,270,#121c27,ink,1.8)
+rect(65,49,a-65,270,blue,none,0,.26)
+rect(b,49,217,270,gold,none,0,.25)
+rect(b,49,max(0,a-b),270,mint,none,0,.51)
+path(none,gold,2,1,M(b,49),L(b,319),M(435,49),L(435,319))
+handle(a,x)
+ path(none,blue,3,1,M(a,49),L(a,319))
+ rect(a-14,49,28,270,blue,none,0,0)
+end()
+tex("A",(65+a)/2,28,26,blue)
+tex("B",326,344,26,gold)
+tex("\Omega",548,81,27,ink)
+q=max(0,a-b)/(a-65)
+rect(65,378,520,23,#24374a,blue,1.4)
+rect(65,378,520*q,23,mint)
+tex("P(B\mid A)",325,431,26,mint)
+observe(p,q)

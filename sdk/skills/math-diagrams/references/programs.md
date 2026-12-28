@@ -150,3 +150,25 @@ handle(x,x)
 end()
 tex("B",B+point(0,-24),26,#73cdff)
 ```
+
+### Write the result first
+
+Use a bounded `derive()` block for interdependent expressions. Keep inputs,
+observations, drawing commands, user functions and loops outside the block.
+
+```text
+program()
+load(si)
+speed=input(3,0,10)
+derive()
+  kinetic=mass*v^2/2
+  v=speed*m/s
+  mass=2*kg
+end()
+observe(joules,inUnit(kinetic,J))
+```
+
+The example returns 9 joules at 3 m/s. Names inside the block may refer
+forward, and are available after it. Use 1–128 distinct assignments with at
+most 48 active definitions. The compiler rejects cycles and reports the chain.
+For recurrence across steps use `scan` with `state` instead.

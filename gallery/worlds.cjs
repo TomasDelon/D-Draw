@@ -11,9 +11,18 @@ const catalog={
  analysis:['Convergence and bounds','Convergencia y cotas','Mathematics','uniform-envelope moving-peak lipschitz-cone'],
  statistics:['Statistical geometry','Geometría estadística','Mathematics','variance-squares covariance-tilt residual-projection'],
  computing:['Algorithms and networks','Algoritmos y redes','Computer science','selection-pass heap-order weighted-routes'],
+ mechanics:['Energy and motion','Energía y movimiento','Physics','impulse orbit-transfer heat-mode standing-wave three-body field-lines'],
+ methods:['Mathematical methods','Métodos matemáticos','Mathematics','singular-values markov pca descent cauchy residue conditional orthogonal-series lagrange'],
+ systems:['Computing systems','Sistemas informáticos','Computer science','merge pointer binary-increment full-adder rotation-tree deadlock packet regex recursion'],
  engineering:['Engineering systems','Sistemas de ingeniería','Engineering','gear-pair scissor-lift bending-beam rc-charge']
 }
 const titles={
+ 'three-body':'Coreografía de tres cuerpos','field-lines':'Campo entre placas','recursion':'Pila de llamadas','lagrange':'Máximo en un disco',
+ 'impulse':'Colisión elástica','orbit-transfer':'Órbita de Kepler','heat-mode':'Difusión térmica','standing-wave':'Nodos de una cuerda',
+ 'singular-values':'Valores singulares','markov':'Cadena de Markov','pca':'Proyección y varianza','descent':'Descenso del gradiente',
+ 'cauchy':'Sucesión de Cauchy','residue':'Índice y residuo','conditional':'Probabilidad condicional','orthogonal-series':'Armónicos impares',
+ 'pointer':'Dirección e indirección','merge':'Mezcla estable','binary-increment':'Incremento binario','full-adder':'Sumador completo',
+ 'rotation-tree':'Rotación AVL','deadlock':'Espera circular','packet':'Tiempo de ida y vuelta','regex':'Expresión regular y autómata',
  'sun':'Granulación y prominencias solares','earth':'La Tierra · luz y atmósfera','barycenter':'Órbita de dos cuerpos','black-hole':'Disco de acreción · imagen esquemática','solar-system':'Sistema solar · órbitas esquemáticas','spiral-galaxy':'Galaxia espiral · patrón de densidad',
  'spatial-curvature':'Corte espacial de Schwarzschild','photon-capture':'Captura y desviación de la luz','minkowski':'Ejes de Minkowski','light-clock':'Reloj de luz','light-cone':'Cono de luz',
  'scattering':'Paquete de ondas ante una barrera','double-slit':'Doble rendija','orbital':'Orbital p gaussiano','uncertainty':'Posición y momento','tunneling':'Efecto túnel en un pozo doble',

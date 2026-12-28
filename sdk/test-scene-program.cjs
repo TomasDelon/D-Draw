@@ -361,3 +361,14 @@ test('a reduction over an enclosing column stays outside the inner recurrence',(
  const q=sdk.compileProgram(s)
  for(const t of [0,1.5,23,0])assert.deepEqual(q(t),{z:4095+t+499,w:2})
 })
+test('derive resolves expressions in dependency order and preserves diagnostics',()=>{
+ const src='derive();E=mass*speed^2/2;speed=delta.x/2;delta=point(x,0);mass=4;end();observe(result,E)'
+ const run=sdk.compileProgram('program();x=input(2,1,6);'+src)
+ assert.equal(run(0,{x:6}).result,18)
+ assert.equal(run(0,{x:1}).result,.5)
+ assert.throws(()=>sdk.compileProgram('program();derive();a=b+1;b=a+1;end();observe(x,a)'),/a -> b -> a/)
+ assert.throws(()=>sdk.compileProgram('program();derive();a=2;a=3;end();observe(x,a)'),/Duplicate/)
+ assert.throws(()=>sdk.compileProgram('program();derive();a=missing;end();observe(x,a)'),/missing/)
+ assert.throws(()=>sdk.compileProgram('program();derive();observe(x,1);end()'),/assignments/)
+ assert.throws(()=>sdk.compileProgram('program();U=quantity(1,9007199254740991,0,0,0);A=U^2;observe(x,1)'),/Excessive unit powers/)
+})

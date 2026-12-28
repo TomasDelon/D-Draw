@@ -1,0 +1,26 @@
+scene(630,506,1)
+load(vectors,rig)
+O=point(315,253)
+a=drag(-.75,-pi,pi)
+R=164
+axis=polar(1,a)
+N=perp(axis)
+P=O+R*axis
+blue=#93d3ff
+green=#85ddc6
+gold=#ffc476
+circle(O,R,#162533,blue,2.1)
+each(i,6)
+ center=O+(i-3)*45*axis
+ d=sqrt(R^2-((i-3)*45)^2)
+ path(none,gold,1.25,.48,M(center-d*N),L(center+d*N))
+end()
+path(none,gold,2.1,1,M(P-120*N),L(P+120*N))
+vectorAt(O,140*axis.x,140*axis.y,green)
+tex("\nabla f",O+88*axis+23*N,27,green)
+tex("x^\ast",P+26*N+17*axis,27,gold)
+handle(a,angle,O,1)
+ circle(P,6,gold)
+end()
+observe(x,axis)
+observe(value,dot(axis,axis))

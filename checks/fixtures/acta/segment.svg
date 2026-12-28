@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="#333">
+ <path id="line" stroke="#333" stroke-width="2" d="M70 180H160"/>
+ <circle cx="70" cy="180" r="5"/>
+ <g text-anchor="middle" font-family="serif" font-size="24" font-style="italic">
+  <text x="70" y="160">A</text>
+  <g id="tip" transform="translate(160 180)">
+   <text y="-20">B</text>
+   <circle r="7" style="touch-action:none;cursor:ew-resize"/>
+  </g>
+ </g>
+ <script><![CDATA[
+ const root=document.currentScript.ownerSVGElement
+ const tip=root.querySelector('#tip'),line=root.querySelector('#line')
+ let offset=0
+ function at(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse()).x}
+ tip.onpointerdown=e=>{
+  offset=at(e)-tip.transform.baseVal.getItem(0).matrix.e
+  tip.setPointerCapture(e.pointerId)
+ }
+ tip.onpointermove=e=>{
+  if(!tip.hasPointerCapture(e.pointerId))return
+  const x=Math.min(270,Math.max(100,at(e)-offset))
+  tip.setAttribute('transform','translate('+x+' 180)')
+  line.setAttribute('d','M70 180H'+x)
+ }
+ ]]></script>
+</svg>

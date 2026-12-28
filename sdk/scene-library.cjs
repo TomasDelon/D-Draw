@@ -314,6 +314,29 @@ module.exports={
     "apply2(M,v)",
     "inverse2(M,v)"
    ]
+  },
+  "dynamics": {
+   "description": "Impulse, inverse square attraction, energy and heat flux.",
+   "anchors": [],
+   "use": "impactPair(m1,m2,u,v,e) returns first and second velocities. Use attract(p,q,mu,soft=0) away from coincidence, energy(mass,v,k=0,x=0), diffuse(a,b,c,r) with r between 0 and .5.",
+   "source": "// One-dimensional contact. Positive relative approach speed, restitution 0..1.\nasset(impactPair,m1,m2,u,v,e)\n impulse=(1+e)*(u-v)/(1/m1+1/m2)\n first=u-impulse/m1\n second=v+impulse/m2\nend()\n// Unit vector toward a source divided by squared distance.\nattract(p,q,mu,soft=0)=mu*(q-p)/((q.x-p.x)^2+(q.y-p.y)^2+soft^2)^1.5\nenergy(mass,v,k=0,x=0)=.5*(mass*v^2+k*x^2)\ndiffuse(a,b,c,r)=b+r*(a-2*b+c)\n",
+   "calls": [
+    "impactPair(m1,m2,u,v,e)",
+    "attract(p,q,mu,soft=0)",
+    "energy(mass,v,k=0,x=0)",
+    "diffuse(a,b,c,r)"
+   ]
+  },
+  "cells": {
+   "description": "A numeric register, read head and downward reference arrow.",
+   "anchors": [],
+   "use": "Use register(P,digit,ink,accent,selected) for 0..9, headAt(P,accent), address(P,Q,accent). Pass selected as 0 or 1.",
+   "source": "// Fixed-width register with a numeric digit. Use an explicit marker for the active address.\nasset(register,P,digit,ink,highlight,selected)\n c=tint(ink,highlight,selected)\n roundRect(P.x-29,P.y-29,58,58,5,tint(#11161c,highlight,.18*selected),c,1.8)\n texCase(digit,P,32,c,\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\")\nend()\nasset(headAt,P,accent)\n path(accent,none,0,1,M(P.x,P.y-35),l(-9,-12),l(18,0),Z())\nend()\nasset(address,P,Q,accent)\n stroke(round,round)\n path(none,accent,2.4,1,M(P),C(P.x,P.y+48,Q.x,Q.y-48,Q.x,Q.y-8))\n path(accent,none,0,1,M(Q),l(-6,-13),l(12,0),Z())\n end()\nend()\n",
+   "calls": [
+    "register(P,digit,ink,highlight,selected)",
+    "headAt(P,accent)",
+    "address(P,Q,accent)"
+   ]
   }
  },
  "labels": {

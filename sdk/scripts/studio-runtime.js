@@ -155,11 +155,13 @@ const dd=(()=>{
    return prior!==svg&&(artifact===prior||compressed&&matchesCompressed(artifact,prior));
   };
   async function formerContours(){
+   const former=__load('sdk/scene-renderer.cjs').formerPointer;
+   if(format==='interactive-svg'&&result.id==='scene'&&await matches(former(result.svg)))return true;
    if(typeof input!=='string'||!input.trimStart().startsWith('scene('))return false;
    const prior=input.replace(/\btwoEnds(?=\s*\()/g,'insetEnds');
    if(input===prior)return false;
    const svg=render(prior,format,theme).svg;
-   return await matches(svg)||format==='animated-svg'&&matches(preferred(prior,format,theme,svg));
+   return await matches(svg)||format==="interactive-svg"&&await matches(former(svg))||format==="animated-svg"&&matches(preferred(prior,format,theme,svg));
   }
   async function formerPresentation(colors=false){
    if(!colors&&!/\b(?:tangent|normal|secant)\s*\(/.test(input))return false;

@@ -12,7 +12,12 @@ try{
  if(cmd==='sheet')require('./sheet.cjs').sheetCLI(args);
  else if(cmd==='assets'){
   const all=require('./scene.cjs').listAssets()
-  const records=args.length?all.filter(row=>args.includes(row.name)):all
+  const query=args[0]==='--find'?args.splice(0).slice(1).join(' ').toLowerCase().trim():null
+  if(query==='')throw Error('Use assets --find followed by a symbol or purpose')
+  const records=query===null?(args.length?all.filter(row=>args.includes(row.name)):all):all.filter(row=>{
+   const text=[row.name,row.description,row.use,...row.calls].join(' ').toLowerCase()
+   return query.split(/\s+/).every(word=>text.includes(word))
+  })
   if(args.some(key=>!records.some(r=>r.name===key)))throw Error('Unknown asset. Run assets to list the library.')
   console.log(JSON.stringify(records,null,2))
  }

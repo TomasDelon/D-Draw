@@ -1,0 +1,10 @@
+// One-dimensional contact. Positive relative approach speed, restitution 0..1.
+asset(impactPair,m1,m2,u,v,e)
+ impulse=(1+e)*(u-v)/(1/m1+1/m2)
+ first=u-impulse/m1
+ second=v+impulse/m2
+end()
+// Unit vector toward a source divided by squared distance.
+attract(p,q,mu,soft=0)=mu*(q-p)/((q.x-p.x)^2+(q.y-p.y)^2+soft^2)^1.5
+energy(mass,v,k=0,x=0)=.5*(mass*v^2+k*x^2)
+diffuse(a,b,c,r)=b+r*(a-2*b+c)

@@ -42,7 +42,7 @@ function statements(source){
    machine=row.graph=[]
    continue
   }
-  if(['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture','soften','cache'].includes(row.op)){
+  if((row.op==='derive'&&!row.id&&!row.args.length)||['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture','soften','cache'].includes(row.op)){
    check(stack.length<20,'Too many nested groups')
    stack.push(row.children=[])
   }
@@ -372,6 +372,34 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
    }
    try{
     check(op||id,'Expected a call or assignment')
+    if(op==='derive'&&children){
+     check(!numeric&&children.length>0&&children.length<=128,'Use 1 to 128 assignments in derive()')
+     scheduled=true
+     const pending=new Map(),trail=[]
+     for(const child of children){
+      check(child.id&&!child.children&&child.op!=='function','Expected expression assignments in derive() at '+child.line)
+      check(!pending.has(child.id)&&!env.has(child.id),'Duplicate name '+child.id+' at '+child.line)
+      pending.set(child.id,child)
+     }
+     // Reuse expression() for reference discovery, including record fields.
+     // Resolve once during compilation. No dependency walker in the SVG.
+     const scope={get(key){
+      const child=pending.get(key)
+      if(!child)return env.get(key)
+      check(!trail.includes(key),'Cyclic definition '+[...trail,key].join(' -> ')+' at '+child.line)
+      check(trail.length<48,'Too many nested definitions')
+      check(++work<=(extended?12000:4096),'Scene expansion limit')
+      trail.push(key)
+      const result=expression(child.expr,scope,emit)
+      trail.pop()
+      pending.delete(key)
+      env.set(key,result)
+      exports.set(key,result)
+      return result
+     }}
+     for(const key of pending.keys())scope.get(key)
+     continue
+    }
     if(row.graph){
      scheduled=true
      check(!depth&&!a.length&&++machines<=8,'Use up to eight name=machine() blocks at the top level')

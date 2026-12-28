@@ -1,0 +1,25 @@
+scene(700,406,4)
+load(rig)
+poster(.32)
+rail(point(64,306),point(64,91),#c3d6e0)
+rail(point(636,91),point(636,306),#c3d6e0)
+phase=2*pi*t/duration
+T=scan(i,193)
+ x=64+572*i/192
+ h=92*sin(3*pi*i/192)
+ y=192-h*cos(phase)
+ a=192-h
+ b=192+h
+end()
+dash(4,5)
+ path(none,#92abc5,1.6,.76,trace(T.x,T.a))
+ path(none,#92abc5,1.6,.76,trace(T.x,T.b))
+end()
+scrub(x,510)
+ path(none,#8bd9ff,3.8,1,trace(T.x,T.y))
+end()
+each(j,4)
+ circle(64+572*j/3,192,5,#ffc879)
+end()
+dimension(point(64,192),point(64+572/3,192),135,#8ce3c7,"\frac{\lambda}{2}",point(0,30))
+observe(node,at(T.y,64))

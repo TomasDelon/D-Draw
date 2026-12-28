@@ -1,0 +1,30 @@
+scene(720,440,1)
+x=drag(355,125,585)
+n=floor((x-125)/57.5+.5)+1
+blue=#8acfff
+mint=#82e3c9
+gold=#ffbe75
+ink=#b5c7d2
+path(none,ink,1.3,.68,M(50,162),L(670,162),M(360,35),L(360,285))
+path(none,ink,1.8,1,M(50,250),L(360,250),M(360,74),L(670,74))
+G=scan(j,301)
+ a=pi*(j/150-1)
+ x0=50+620*j/300
+ y0=162-88*4/pi*(sin(a)+(n>1)*sin(3*a)/3+(n>2)*sin(5*a)/5+(n>3)*sin(7*a)/7+(n>4)*sin(9*a)/9+(n>5)*sin(11*a)/11+(n>6)*sin(13*a)/13+(n>7)*sin(15*a)/15+(n>8)*sin(17*a)/17)
+end()
+path(none,blue,2.6,1,trace(G.x0,G.y0))
+tex("S_N",548,39,26,blue)
+tex("-\pi",31,178,24,ink)
+tex("\pi",692,178,24,ink)
+each(i,9)
+ k=2*i+1
+ X=125+57.5*i
+ path(none,tint(#40515f,mint,i<n),8,1,M(X,384),l(0,-69/k))
+ tex(k,X,409,22,ink)
+end()
+handle(x,x)
+ circle(125+57.5*(n-1),384-69/(2*n-1),6,gold)
+ rect(100+57.5*(n-1),307,50,82,gold,none,0,0)
+end()
+tex("b_k",66,345,27,mint)
+observe(N,n)

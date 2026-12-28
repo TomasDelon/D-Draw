@@ -1,0 +1,26 @@
+scene(710,432,1)
+load(rig)
+blue=#88cfff
+gold=#ffbf74
+gap=drag(72,38,124)
+E=2400/gap
+each(i,15)
+ x=117+i*34
+ vectorAt(point(x,216-E/2),0,E,blue)
+end()
+each(k,17)
+ x=100+32*k
+ tex("+",x,201-gap,19,gold)
+ tex("-",x,231+gap,22,blue)
+end()
+handle(gap,y,-1)
+ roundRect(83,190-gap,546,26,4,none,gold,2)
+ rect(83,185-gap,546,35,gold,none,0,0)
+end()
+roundRect(83,216+gap,546,26,4,none,blue,2)
+dimension(point(630,216-gap),point(630,216+gap),-36,gold,"d",point(17,0))
+tex("\vec E",63,216,28,blue)
+tex("+U",48,202-gap,23,gold)
+tex("0",48,229+gap,23,blue)
+observe(field,E)
+observe(d,2*gap)

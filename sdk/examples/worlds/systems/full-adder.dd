@@ -1,0 +1,37 @@
+scene(680,384,1)
+load(cells)
+ink=#d8e6f4
+blue=#90cfff
+gold=#ffca76
+a=drag(1,0,1)
+b=drag(0,0,1)
+c=drag(1,0,1)
+x=a>=.5
+y=b>=.5
+z=c>=.5
+total=x+y+z
+asset(bit,P,v,ink,blue)
+ path(none,ink,2,.7,M(P.x+28,P.y),L(246,P.y))
+ register(P,v,ink,blue,v)
+end()
+roundRect(246,57,195,270,9,#172531,ink,2)
+tex("\Sigma",343,188,71,ink)
+handle(a,x,1/48)
+ bit(point(147,98),x,ink,blue)
+end()
+handle(b,x,1/48)
+ bit(point(147,192),y,ink,blue)
+end()
+handle(c,x,1/48)
+ bit(point(147,286),z,ink,blue)
+end()
+tex("a",80,98,28,ink)
+tex("b",80,192,28,ink)
+tex("c_{in}",80,286,28,ink)
+path(none,ink,2,.7,M(441,132),L(525,132),M(441,252),L(525,252))
+register(point(554,132),total%2,ink,gold,total%2)
+register(point(554,252),floor(total/2),ink,gold,floor(total/2))
+tex("s",615,132,27,ink)
+tex("c_{out}",629,252,27,ink)
+observe(sum,total%2)
+observe(carry,floor(total/2))

@@ -64,3 +64,17 @@ The two frequencies set horizontal and vertical grain. Use 1–6 octaves, an int
 ## Experimental interactive paint cache
 
 Wrap expensive, stable paints in cache(x,y,width,height) and end(). Include all filter bleed inside this local rectangle. Keep controls, inherited paint styles and continuously changing shapes outside it. Move a cached group through a parent transform. The interactive player can reuse a transparent bitmap at 1.25 times device resolution. A resized viewport, viewBox change or changed layer restores vectors and schedules a fresh paint. A layer over four million pixels or a blocked image decode keeps its vectors. Static and script-free exports stay vector-only. The three astronomy close-ups are experimental.
+
+### Choose a reusable construction
+
+Search ingredients with `ddraw assets --find impulse`. Search finished sources
+with `ddraw find merge`. Copy a program with `ddraw start world-merge example.dd`.
+The gallery loads source from the same directory as the public examples.
+
+* [Mechanics](../../../examples/worlds/mechanics/). Choose the system boundary before drawing forces. Mark the physical point of application and use a separate two-ended dimension for distance. Test momentum across contact, including the instant the velocity changes. The figure-eight integrates equal masses from [Chenciner and Montgomery, figure 1](https://perso.imcce.fr/alain-chenciner/huit.pdf#page=1). Changing mass requires changing the equations and testing closure again.
+* [Mathematical methods](../../../examples/worlds/methods/). Give a free parameter a handle. Show its consequence through geometry on the same scale. In PCA, the perpendiculars are residuals and the axis is the control. In the Cauchy study, the tail depends on the tolerance. Test both ends of that tolerance range.
+* [Computing systems](../../../examples/worlds/systems/). Put a comparison between the operands it reads. In a merge, preserve the identity of equal keys and hide the comparator when a row is exhausted. For a register, distinguish the address marker from the stored value. Test the first step, a tie and termination.
+
+A fixed example such as a tree rotation illustrates one local transformation.
+Do not describe it as a general balancing algorithm. Expose quantities through
+`observe` for verification without adding a dashboard to the illustration.

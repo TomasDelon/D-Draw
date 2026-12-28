@@ -77,9 +77,14 @@ module.exports=function handles(spec,create,ops){
    change(orbit[1],vm.regs[-1-orbit[1]]+.008*(p.y-prev.y))
    return
   }
-  let d=p-prev
-  if(axis==='angle')d=Math.atan2(Math.sin(d),Math.cos(d))
-  change(i,vm.regs[-1-i]+gain*d)
+  if(axis==='angle'){
+   const d=p-prev
+   change(i,vm.regs[-1-i]+gain*Math.atan2(Math.sin(d),Math.cos(d)))
+  }else{
+   grab.origin??=prev
+   grab.value??=vm.regs[-1-i]
+   change(i,grab.value+gain*(p-grab.origin))
+  }
  })
  root.addEventListener('lostpointercapture',e=>{if(e.pointerId===grab?.id)grab=null})
  function reset(){

@@ -1,0 +1,26 @@
+scene(680,580,16)
+load(dynamics,integrate,orb,rig)
+poster(1.7)
+start(1.7)
+O=point(400,290)
+mu=1
+acc(s,p,v)=attract(p,point(0,0),mu)
+T=motion4(acc,point(1,0),point(0,-sqrt(1.4)),0,.005,2801)
+period=2*pi*(1/.6)^1.5
+i=t/duration*period/.005
+q=at(T.positions,i)
+v=at(T.velocities,i)
+P=O+140*q
+ellipse(306.66667,290,233.33333,140*sqrt(1.4)/.6,none,#7193af,1.8,.8)
+orb(O,26,point(325,110),#fff8c7,#e99c35,#892e14)
+scrub(x,520)
+ path(none,#8fa4b5,1.3,1,M(O),L(P))
+ orb(P,11,O,#bdf6ff,#438ab4,#1b314d)
+ vectorAt(P,48*v.x,48*v.y,#83d8ff)
+ g=acc(0,q,v)
+ vectorAt(P,78*g.x,78*g.y,#ffbf76)
+ tex("\vec v",P+56*v+point(0,-14),27,#9dd8ff)
+ tex("\vec g",P+78*g+point(0,19),25,#ffbf76)
+end()
+observe(E,.5*(v.x^2+v.y^2)-1/hypot(q.x,q.y))
+observe(L,q.x*v.y-q.y*v.x)

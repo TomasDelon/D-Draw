@@ -1,0 +1,27 @@
+scene(670,490,1)
+load(vectors,rig)
+O=point(335,245)
+beta=drag(-.22,-1.55,1.55)
+axis=polar(1,beta)
+mint=#84e4cf
+gold=#ffbf74
+ink=#bdd0dd
+// Opposite pairs about each principal axis make the sample covariance diagonal in that basis.
+cloud=each(j,20)
+ a=j*pi/10
+ q=rotate(point(189*cos(a),67*sin(3*a)),-.54)
+ p=O+q
+ d=dot(q,axis)
+ y=O+d*axis
+ residual=dot(q,q)-d^2
+ path(none,ink,1.3,.52,M(p),L(y))
+ circle(y,3.8,mint)
+ circle(p,5,gold)
+end()
+path(none,mint,2.4,1,M(O-219*axis),L(O+219*axis))
+handle(beta,angle,O,1)
+ circle(O+219*axis,7,mint)
+end()
+tex("u",O+219*axis+18*perp(axis),25,mint)
+circle(O,4,ink)
+observe(error,sum(cloud.residual))

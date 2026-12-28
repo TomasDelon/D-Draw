@@ -278,3 +278,18 @@ module.exports=function renderer(spec,design){
  }
  return {query,seconds,moving:true,sample:phase=>result(seconds*phase,'static-svg'),render:format=>result(format==='animated-svg'?0:poster,format)}
 }
+
+// Recreate the previous serialized pointer handler only for hash-checked recovery.
+module.exports.formerPointer=function(svg){
+ const newer=`  if(axis==='angle'){
+   const d=p-prev
+   change(i,vm.regs[-1-i]+gain*Math.atan2(Math.sin(d),Math.cos(d)))
+  }else{
+   grab.origin??=prev
+   grab.value??=vm.regs[-1-i]
+   change(i,grab.value+gain*(p-grab.origin))
+  }`
+ return svg.replace(newer,`  let d=p-prev
+  if(axis==='angle')d=Math.atan2(Math.sin(d),Math.cos(d))
+  change(i,vm.regs[-1-i]+gain*d)`)
+}

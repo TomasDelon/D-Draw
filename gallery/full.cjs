@@ -48,7 +48,7 @@ function inventory(){
  for(const entry of additions())add(entry)
  return curate(rows)
 }
-function build(mode){
+function build(mode,compileEntry=compile){
  const rows=[],errors=[]
  for(const entry of inventory()){
   if(mode==='worlds'&&!entry.id.startsWith('world-'))continue
@@ -62,7 +62,7 @@ function build(mode){
   }
   if(mode==='selection'&&!entry.selection||mode==='new'&&!entry.atelier)continue
   const {language,question,selection,atelier,es,variant,discipline}=entry
-  try{rows.push({...compile(entry),language,question,selection,atelier,es,variant,discipline})}
+  try{rows.push({...compileEntry(entry),language,question,selection,atelier,es,variant,discipline})}
   catch(e){errors.push([entry.id,e.message.slice(0,130)])}
  }
  if(errors.length){console.table(errors);throw Error('Failed to compile '+errors.length+' drawings')}
@@ -102,4 +102,4 @@ function build(mode){
  console.log(rows.length+' gallery sources compiled and recovered')
 }
 if(require.main===module)build(process.argv.includes('--worlds')?'worlds':process.argv.includes('--physical')?'physical':process.argv.includes('--selection')?'selection':process.argv.includes('--new')?'new':undefined)
-module.exports={inventory}
+module.exports={inventory,build}

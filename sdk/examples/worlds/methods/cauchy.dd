@@ -1,0 +1,28 @@
+scene(720,438,1)
+load(rig)
+eps=drag(68,31,158)
+n=floor(360/eps)+1
+mint=#7ce4bc
+blue=#86c9ff
+gold=#ffca7e
+ink=#c1d6e0
+x(k)=37+24*k
+y(k)=203-180*(-1)^k/k
+rect(x(n)-10,203-eps/2,668-x(n),eps,mint,none,0,.13)
+dash(4,5)
+ path(none,mint,1.5,1,M(x(n)-10,203-eps/2),L(658,203-eps/2),M(x(n)-10,203+eps/2),L(658,203+eps/2))
+ path(none,#8793a1,1.4,1,M(46,203),L(658,203))
+end()
+path(none,ink,1.5,1,M(39,401),L(664,401))
+each(i,25)
+ k=i+1
+ circle(x(k),y(k),4.8,tint(blue,mint,k>=n))
+end()
+path(none,gold,2,1,M(x(n),389),L(x(n),406))
+tex("N",x(n),421,24,gold)
+handle(eps,y,-2)
+ dimension(point(628,203-eps/2),point(628,203+eps/2),-51,gold,"\varepsilon",point(17,0))
+ rect(659,185-eps/2,42,37,gold,none,0,0)
+end()
+observe(N,n)
+observe(diameterBound,360/n)
