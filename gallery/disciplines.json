@@ -187,7 +187,7 @@
   {
     "group": "Topology",
     "title": "Fourier partial sum and residual norm",
-    "source": "model();k=steps(2,1,4,6);F=plot(sin(x)+sin(2*x)+sin(3*x)+sin(4*x),-pi,pi);S=fourier(sin(x)+sin(2*x)+sin(3*x)+sin(4*x),k,256);E=dot(k,sqrt(pi*(4-k)));N=ordinate(E,k,y,3);P=at(F,.41);show(F.ink,S.construction,tag(P,f,0,.49).ink);Name=screenTag(N,E_k,-30,-24);panel(N,Name)"
+    "source": "model();k=steps(2,1,4,6);F=plot(sin(x)+sin(2*x)+sin(3*x)+sin(4*x),-pi,pi);S=fourier(sin(x)+sin(2*x)+sin(3*x)+sin(4*x),k,256);E=dot(k,sqrt(pi*(4-k)));N=ordinate(E,k,y,3);P=at(F,.41);show(F.ink,S.construction,tag(P,f,0,.49).ink);Name=screenTag(N,E_k,0,33);panel(N,Name)"
   },
   {
     "group": "Topology",
@@ -212,7 +212,7 @@
   {
     "group": "Topology",
     "title": "Cantor construction and remaining length",
-    "source": "model();k=steps(2,0,5,8);C=intervals(0,1,k,0,1/3,2/3,1);P=intervalMeasure(C);N=ordinate(P,k,y);A=dot(0,0);B=dot(1,0);show(C,tag(A,0,0,-.09),tag(B,1,0,-.09));Name=screenTag(N,L_k,0,-26);panel(N,Name)"
+    "source": "model();k=steps(2,0,5,8);C=intervals(0,1,k,0,1/3,2/3,1);P=intervalMeasure(C);N=ordinate(P,k,y,3);A=dot(0,0);B=dot(1,0);show(C,screenTag(A,0,0,-23),screenTag(B,1,0,-23));Name=screenTag(N,L_k,0,33);panel(N,Name)"
   },
   {
     "group": "Topology",

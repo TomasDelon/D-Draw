@@ -407,12 +407,12 @@ Individual reduced-motion inspection at 224 × 169 in Chromium. Each row pins th
 | 401 | discipline-34 | 95700c5280bd | Local coordinates | Retained | Domain operation sample. Read alongside the source. |
 | 402 | discipline-35 | e5f03141fbfc | Construction symbol | Retained | Domain operation sample. Read alongside the source. |
 | 403 | discipline-36 | 4e69fd38bd5a | Tiling | Retained | Domain operation sample. Read alongside the source. |
-| 404 | discipline-37 | dcf664c39849 | Fourier partial sum and residual norm | Revised | Anchor symbols to the quantities or sites in this example. |
+| 404 | discipline-37 | efd6194bc9ab | Fourier partial sum and residual norm | Revised | Anchor symbols to the quantities or sites in this example. |
 | 405 | discipline-38 | 6cedd3558d04 | Coordinate charts | Retained | Domain operation sample. Read alongside the source. |
 | 406 | discipline-39 | 5e0616bccc71 | Curvature | Retained | Domain operation sample. Read alongside the source. |
 | 407 | discipline-40 | c9d7b831a9e3 | Cycles | Retained | Domain operation sample. Read alongside the source. |
 | 408 | discipline-41 | 9470bf265509 | Disk | Retained | Domain operation sample. Read alongside the source. |
-| 409 | discipline-42 | 23b58505db68 | Cantor construction and remaining length | Revised | Anchor symbols to the quantities or sites in this example. |
+| 409 | discipline-42 | 8d4ce402bbf2 | Cantor construction and remaining length | Revised | Anchor symbols to the quantities or sites in this example. |
 | 410 | discipline-43 | c3d6b2b37c7b | Möbius strip | Retained | Domain operation sample. Read alongside the source. |
 | 411 | discipline-44 | 22a8653178f9 | Great circle | Retained | Domain operation sample. Read alongside the source. |
 | 412 | discipline-45 | a58bcc06c720 | Torus | Retained | Domain operation sample. Read alongside the source. |
