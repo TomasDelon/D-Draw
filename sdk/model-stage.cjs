@@ -371,7 +371,10 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  if(finish)finish.prepare(data)
  const ordinary=optics?optics(base):base
  const orderedSurface=data.solid?order.project(ordinary):ordinary
- const raw=finish?finish.project(orderedSurface):orderedSurface
+ const fixed=currentDepth&&!design.priorMixed&&!design.cameraLight&&Object.values(data.styles).some(s=>s.fill==='shaded')&&require('./model-fixed-light.cjs')
+ if(fixed)data.lightView=angle(0)
+ const lit=fixed?fixed(orderedSurface):orderedSurface
+ const raw=finish?finish.project(lit):lit
  const mixed=!spec.splitMesh&&currentDepth&&!priorDepth&&!design.priorPlacement&&!design.priorFacetVisibility&&!design.priorMixed&&
   !data.stages.length&&data.views.some(v=>{
    if(v.flat)return false
@@ -427,6 +430,13 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  const u=spec.cycle?phase:1-Math.abs(1-2*phase)
  const shapes=(motion&&tracked?views:project)(data,state,angle(phase===undefined?0:u),phase===undefined?initial:u,depth)
  const seconds=driver?.seconds||6
+ const reflection=fixed&&finish&&data.views.length===1&&require('./model-reflection.cjs')
+ if(reflection&&camera&&!live){
+  if(motion){
+   const duration=spec.cycle?steps:2*steps
+   reflection.apply(data,Array.from({length:duration},(_,i)=>angle(Math.min(i,2*steps-i)/steps)),seconds)
+  }else if(u)reflection.apply(data,[angle(u)],seconds)
+ }
  let body=markup(shapes),script=''
  const height=spec.equations?456:380
  if(spec.equations){
@@ -520,7 +530,8 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
    data.views.every(v=>v.flat||v.names.every(n=>data.styles[n].fill==='glass'||!state[n].faces.length&&states.every(row=>!row[n].faces.length)))
   const painter=optics?"("+optics+")("+base+")":raw
   const surface=data.solid?'('+order.project+')('+(data.solid.planes.length?painter:'null')+')':painter
-  const source=finish?"("+finish.project+")("+surface+")":surface
+  const illuminated=fixed?'('+fixed+')('+surface+')':surface
+  const source=finish?"("+finish.project+")("+illuminated+")":illuminated
   const ordered=mesh?'('+mesh+')('+source+','+visibility+','+queries+')':source
   const sightSource=facets?'('+splitVisibility+')('+visibility+')':visibility
   const projected=mixed?'('+mixed+')('+wrap+','+source+','+partition+','+visibility+','+queries+','+paint+')':shared?'('+require('./model-glass-stage.cjs')+')('+wrap+','+base+','+visibility+','+require('./model-shared-depth.cjs')+','+paint+')':split?'('+wrap+')('+ordered+','+sightSource+','+queries+','+paint+')':source
@@ -534,16 +545,17 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
   const projector=integers?'('+integerLabels+')('+shifted+')':shifted
   // A rounded facet can move a vertex across a partition plane. Preserve
   // the exact mesh for both the initial orbit and subsequent driver poses.
-  const spatial=(mixed||mesh)&&!priorMesh&&new Set(data.views.flatMap(v=>v.flat?[]:v.names))
+  const spatial=(fixed||mixed||mesh)&&!priorMesh&&new Set(data.views.flatMap(v=>v.flat?[]:v.names))
   const geometryJSON=spatial?value=>packGeometry(value,json,compact,spatial):compact
   const pack=spec.cycleSamples&&data.views.every(v=>v.flat)&&!fans.length&&!reuse.length&&require('./model-rotation.cjs').pack(changes,Math.max(...data.views.map(v=>v.scale)))
   const args=[json(data),geometryJSON(state),geometryJSON(changes),json(angle(0)),projector,markup,shared?'null':sphereDepth?'('+sphereDepth+')('+meshDepth+','+json(data.balls)+')':meshDepth||"null"]
+  if(reflection)args.push(reflection.endpoints)
   if(pack)args[2]=pack(args[2])
   if(fans.length)args[2]='((rows,links,initial)=>{for(const r of rows)for(const [id,path] of links)if(r[id])r[id].faces[0].push(...(r[path]||initial[path]).lines[0]);return rows})('+args[2]+','+json(fans)+','+compact(Object.fromEntries(fans.filter(([,id])=>!dynamic.has(id)).map(([,id])=>[id,state[id]])))+')'
   if(reuse.length)args[2]='((rows,original)=>{for(const r of rows)for(const k of '+json(reuse)+')if(r[k])r[k].lines=r[k].lines.map(l=>Number.isInteger(l)?original[k].lines[l]:l);return rows})('+args[2]+','+args[1]+')'
   const panels=data.views.filter(v=>v.flat).map(v=>v.cx)
   const guard=currentDepth&&!priorDepth&&data.handle&&panels.length?'('+restrictEdits+')('+json(panels)+','+data.width/data.views.length+');':''
-  script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;'+guard+'('+ (legacy?require('./model-live-v1.cjs'):frontier||!optics?require('./model-live-v2.cjs'):require('./model-live.cjs')) +')('+args.join(',')+');]]></script>'
+  script='<style>svg:hover:not([data-drag]) [data-handle]{fill-opacity:.14}[data-handle]{transition:fill-opacity .12s}</style><script><![CDATA[;'+guard+'('+ (legacy?require('./model-live-v1.cjs'):frontier||!optics?require('./model-live-v2.cjs'):fixed?require('./model-live.cjs'):require('./model-live-v3.cjs')) +')('+args.join(',')+');]]></script>'
  }
  // Keep the shared palette in the header, ahead of the gradient definitions.
  if(finish&&motion)body=body.replace(/^<style id="dd-shade-palette">[^<]*<\/style>/,css=>{

@@ -1,10 +1,13 @@
-module.exports=function live(data,start,states,initial,project,markup,depth){
+module.exports=function live(data,start,states,initial,project,markup,depth,reflection){
  const root=document.currentScript.ownerSVGElement,group=root.querySelector('[data-stage]')
  let camera=initial,index=-1,drag,frame
  states=states.map(changes=>({...start,...changes}))
  const n=states.length-1
  // The number of disjoint shade batches changes with the camera. Grow
  // and shrink only the affected prefix, retaining the remaining controls.
+ const gradients=reflection?Array.from(root.querySelectorAll('defs linearGradient[id^="finish-"]'),node=>({
+  node,solid:data.solid&&node.id.startsWith('finish-'+data.solid.name+'-')
+ })):[]
  const nodes=Array.from(group.children)
  const spare=[]
  let count=nodes.findIndex(n=>!n.hasAttribute('data-shade'))
@@ -14,6 +17,14 @@ module.exports=function live(data,start,states,initial,project,markup,depth){
   frame=0
   const state=index<0?start:states[index]
   const shapes=project(data,state,camera,index<0?data.initialPhase:index/n,depth)
+  if(gradients.length){
+   const coords=[]
+   for(const {node,solid} of gradients){
+    const values=coords[+!!solid]??=reflection(data,camera,solid)
+    node.setAttribute('x1',values[0]);node.setAttribute('y1',values[1])
+    node.setAttribute('x2',values[2]);node.setAttribute('y2',values[3])
+   }
+  }
   let size=0
   while(size<shapes.length&&shapes[size].attrs['data-shade']!==undefined)size++
   if(size<count){
@@ -39,7 +50,11 @@ module.exports=function live(data,start,states,initial,project,markup,depth){
    }
    if(!b||a['data-shade']!==b['data-shade'])node.setAttribute('data-shade',a['data-shade'])
    if(!b||a['data-object']!==b['data-object'])node.setAttribute('data-object',a['data-object'])
-   if(!b)node.setAttribute('stroke-width',a['stroke-width'])
+   if(!b||a['stroke-width']!==b['stroke-width'])node.setAttribute('stroke-width',a['stroke-width'])
+   if(!b||a['fill-rule']!==b['fill-rule']){
+    if(a['fill-rule'])node.setAttribute('fill-rule',a['fill-rule'])
+    else node.removeAttribute('fill-rule')
+   }
   }
   previous=shapes
   for(let i=size;i<shapes.length;i++){

@@ -127,6 +127,8 @@ function reproduce(source,parent,id,version){
  }
  if(result.manifest.revisionId!==id&&result.manifest.artifact.id==='model'){
   if(typeof source.input==='string'&&source.input.includes('shaded')){
+   const cameraLight=compile(source,parent,{generateDiagram:require('./generation.cjs').previousCameraLight});
+   if(cameraLight.manifest.revisionId===id)return cameraLight;
    const mixed=compile(source,parent,{generateDiagram:require('./generation.cjs').previousMixedOrder});
    if(mixed.manifest.revisionId===id)return mixed;
   }
