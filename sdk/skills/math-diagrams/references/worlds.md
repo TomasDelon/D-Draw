@@ -60,3 +60,7 @@ The two frequencies set horizontal and vertical grain. Use 1–6 octaves, an int
 [Sun](../../../examples/worlds/astronomy/sun.dd) uses these layers for granulation and looping prominences. Drag the right limb to change the prominence height. This is a plasma illustration, without magnetohydrodynamic simulation.
 
 [Earth](../../../examples/worlds/astronomy/earth.dd) uses simplified [Natural Earth 1:110m land](https://naturalearth.s3.amazonaws.com/110m_physical/ne_110m_land.zip) in the [public domain](https://www.naturalearthdata.com/about/terms-of-use/). The land asset is a fixed orthographic projection centered at 16° E, 16° N with a radius of 200 drawing units. Crop it to the disk before scaling. Drag the illuminated hemisphere horizontally. Clouds, volcanic glow and surface colors are illustrative and do not represent observations.
+
+## Experimental interactive paint cache
+
+Wrap expensive, stable paints in cache(x,y,width,height) and end(). Include all filter bleed inside this local rectangle. Keep controls, inherited paint styles and continuously changing shapes outside it. Move a cached group through a parent transform. The interactive player can reuse a transparent bitmap at 1.25 times device resolution. A resized viewport, viewBox change or changed layer restores vectors and schedules a fresh paint. A layer over four million pixels or a blocked image decode keeps its vectors. Static and script-free exports stay vector-only. The three astronomy close-ups are experimental.

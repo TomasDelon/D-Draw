@@ -123,3 +123,30 @@ The third column of the first table records whether the current prefix reaches t
 Write `expect(m>0,"Mass must be positive")` after defining a constant. An expectation is checked at compile time. It takes a finite constant condition and a short quoted message. Zero fails at the statement. A clock, input or drag value cannot serve as a compile-time condition. For those, use bounded controls and sampled checks. Put assumptions in the authored file, where readers changing the example can see them.
 
 `M.length` counts input symbols. `M.letters.a` is a numeric mask over the word with a one at each occurrence of a. Use ASCII letters with matching case and `M.letters.d0` through `M.letters.d9` for digits. An empty word has zero positions. For a non-tape execution with a cursor, `M.unread` counts remaining symbols at each configuration. Never infer acceptance from the last highlighted state alone. An epsilon step can reach a final state with unread input. See [the stack history](../../../examples/atelier/memory/stack-history.dd).
+
+## Short signatures, explicit units
+
+```text
+program()
+load(si)
+spring(x,k=4*N/m)=-k*x
+x=input(25,0,50)
+force=spring(x*cm)
+observe(newtons,inUnit(force,N))
+```
+
+Omit trailing parameters to use their defaults. A default is a simple expression in earlier bindings or parameters. Use a named binding for parenthesized calls. The compiler tracks mass, length, time and electric current powers. Convert with inUnit before drawing, storing numeric columns, or emitting observations. Temperature and affine conversions are outside this subset.
+
+Use load(linear2) for M=matrix2(a,b,c,d) in row order, apply2(M,P), inverse2(M,Q) and M.det. Prefer load(vectors) for dot products and bearings.
+
+For direct dragging, always wrap the actual hit geometry and close the block. Offset the label from the hit geometry.
+
+```text
+scene(480,240,1)
+x=drag(120,30,290)
+B=point(70+x,140)
+handle(x,x)
+ circle(B,6,#73cdff)
+end()
+tex("B",B+point(0,-24),26,#73cdff)
+```

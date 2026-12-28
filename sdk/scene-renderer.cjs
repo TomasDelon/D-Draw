@@ -111,6 +111,7 @@ module.exports=function renderer(spec,design){
  const vm=create(code,controls,ops)
  function result(t,format){
   const live=format==='interactive-svg',movie=format==='animated-svg'
+  let cached=false
   const bindings=[],frames=[]
   if(movie){
    const requested=spec.frameCount??Math.max(2,Math.ceil(seconds*24))
@@ -183,6 +184,7 @@ module.exports=function renderer(spec,design){
    // Hidden instances still affect the bounds of a composited group.
    if(tag==='use'&&vm.read(attrs.opacity)===0)head+=' display="none"'
    for(const [key,v] of Object.entries(attrs)){
+    if(key==='data-cache'){if(!live)continue;cached=true}
     if(!live&&spec.space&&['aria-label','role','tabindex'].includes(key))continue
     if(!live&&['data-control','data-span','data-axis','data-gain','data-ox','data-oy','data-dx','data-dy','cursor'].includes(key))continue
     head+=' '+key+'="'+vm.read(v)+'"'
@@ -241,7 +243,7 @@ module.exports=function renderer(spec,design){
     marker+='-'
    }while(collision)
   }
-  const script=live?'<script><![CDATA[;('+player+')('+serializeProgram()+','+create+','+runtime+(follow?','+require('./scene-response.cjs'):'')+');]]></script>':''
+  const script=live?'<script><![CDATA[;('+player+')('+serializeProgram()+','+create+','+runtime+(follow?','+require('./scene-response.cjs'):'')+');'+(cached?'('+require('./scene-cache.cjs')+')(document.currentScript.ownerSVGElement);':'')+']]></script>':''
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" tabindex="0" style="touch-action:none"><title>Scene</title>'+body+script+'</svg>'
   if(svg.length>12000000)throw RangeError('Scene SVG exceeds output limit')
   const map=(obj,f)=>Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,f(v)]))

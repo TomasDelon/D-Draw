@@ -151,5 +151,15 @@
     "description": "Distant-observer impact parameters for Schwarzschild null rays.",
     "anchors": [],
     "use": "impact(radius,phi) in Schwarzschild radii, 3 to 15. Use azimuth 0 to 3*pi in radians. Arguments clamp at table limits."
+  },
+  "si": {
+    "description": "Checked scalar SI dimensions for mechanics and circuits.",
+    "anchors": [],
+    "use": "Load si. Multiply numbers by kg, m, s, amp, cm, mm, ms, Hz, N, J, W, V, ohm or Pa. Convert with inUnit(force,N) before drawing."
+  },
+  "linear2": {
+    "description": "Planar linear maps with determinant, forward and inverse actions.",
+    "anchors": [],
+    "use": "M=matrix2(a,b,c,d) in row order. Use apply2(M,P), inverse2(M,Q) and M.det. Only invert nonsingular maps."
   }
 }

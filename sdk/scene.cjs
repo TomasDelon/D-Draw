@@ -42,12 +42,16 @@ function statements(source){
    machine=row.graph=[]
    continue
   }
-  if(['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture','soften'].includes(row.op)){
+  if(['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture','soften','cache'].includes(row.op)){
    check(stack.length<20,'Too many nested groups')
    stack.push(row.children=[])
   }
  }
- check(stack.length===1&&!machine,'Missing end()')
+ if(stack.length>1){
+  const open=stack.at(-2).at(-1)
+  check(false,'Missing end() for '+open.op+' at line '+open.line+(open.op==='handle'?'. Wrap the draggable shape in handle(input,x) or handle(input,y), then close with end()':''))
+ }
+ check(!machine,'Missing end()')
  return roots
 }
 // Bind arithmetic once. Constant subexpressions never enter the frame loop.
@@ -167,6 +171,7 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
  }
  function emit(op,a){
   const n=a.length
+  if(op==='quantity'||op==='inUnit'||a.some(v=>type(v)==='quantity'))return require('./scene-units.cjs')(op,a,emit,type,check)
   if(n>=2&&['+','-','*','/','mix'].includes(op)&&(isPoint(a[0])||isPoint(a[1]))){
    const left=isPoint(a[0]),right=isPoint(a[1])
    scheduled=true
@@ -375,15 +380,18 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
     }
     if(op==='function'){
      scheduled=true
-     check(!depth&&id&&a.length<=12&&a.every(k=>name.test(k))&&new Set(a).size===a.length,'Define a function with distinct parameters at the top level')
+     const params=a.map(k=>k.split(/\s*=\s*/)),keys=params.map(p=>p[0])
+     const first=params.findIndex(p=>p.length>1),required=first<0?a.length:first
+     check(!depth&&id&&a.length<=12&&keys.every(k=>name.test(k))&&new Set(keys).size===a.length,'Define a function with distinct parameters at the top level')
+     check(params.slice(required).every(p=>p.length===2&&p[1]),'Place optional parameters last')
      check(!assets.has(id)&&!reserved.has(id),'Reserved function name '+id)
      // Capture earlier bindings, never the loop or asset calling the function.
      const closure=new Map(env)
      bind({invoke(values){
-      check(values.length===a.length,id+' expects '+a.length+' arguments')
+      check(values.length>=required&&values.length<=a.length,id+' expects '+(required===a.length?'':required+' to ')+a.length+' arguments')
       check(++invocations<=16000&&callDepth<24,'Scene function expansion limit')
       const local=new Map(closure)
-      a.forEach((key,i)=>local.set(key,values[i]))
+      keys.forEach((key,i)=>local.set(key,i<values.length?values[i]:expression(params[i][1],local,emit)))
       callDepth++
       try{return expression(row.expr,local,emit)}
       catch(e){throw TypeError(id+' (line '+row.line+'): '+e.message)}
@@ -566,6 +574,10 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      check(['round','butt','square'].includes(a[0])&&['round','bevel','miter'].includes(a[1]),'Use stroke(cap,join[,endMarker])')
      if(a[2])check(resources.get(value(a[2]))==='marker','Use a marker as the third stroke argument')
      group({'stroke-linecap':a[0],'stroke-linejoin':a[1],...a[2]?{'marker-end':value(a[2])}:{}})
+    }else if(op==='cache'){
+     const box=a.map(value)
+     check(box.length===4&&box.every(Number.isFinite)&&box[2]>0&&box[3]>0,'Use cache(x,y,width,height) around a fixed layer')
+     group({'data-cache':box.join(' ')})
     }else if(op==='soften'){
      const sigma=value(a[0])
      check(a.length===1&&Number.isFinite(sigma)&&sigma>0&&sigma<=64,'Use soften(radius) with radius in (0,64]')

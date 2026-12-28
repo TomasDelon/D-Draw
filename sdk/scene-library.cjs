@@ -296,6 +296,24 @@ module.exports={
     "rayBlend(z,phi)",
     "impact(radius,phi)"
    ]
+  },
+  "si": {
+   "description": "Checked scalar SI dimensions for mechanics and circuits.",
+   "anchors": [],
+   "use": "Load si. Multiply numbers by kg, m, s, amp, cm, mm, ms, Hz, N, J, W, V, ohm or Pa. Convert with inUnit(force,N) before drawing.",
+   "source": "// Exponents are ordered as kg, m, s, A.\nkg=quantity(1,1,0,0,0)\nm=quantity(1,0,1,0,0)\ns=quantity(1,0,0,1,0)\namp=quantity(1,0,0,0,1)\ncm=m/100\nmm=m/1000\nms=s/1000\nHz=1/s\nN=kg*m/s^2\nJ=N*m\nW=J/s\nV=W/amp\nohm=V/amp\nPa=N/m^2\n",
+   "calls": []
+  },
+  "linear2": {
+   "description": "Planar linear maps with determinant, forward and inverse actions.",
+   "anchors": [],
+   "use": "M=matrix2(a,b,c,d) in row order. Use apply2(M,P), inverse2(M,Q) and M.det. Only invert nonsingular maps.",
+   "source": "// A 2 by 2 matrix stores its columns as planar points.\nasset(matrix2,a,b,c,d)\n first=point(a,c)\n second=point(b,d)\n det=a*d-b*c\nend()\napply2(M,v)=M.first*v.x+M.second*v.y\ninverse2(M,v)=point(M.second.y*v.x-M.second.x*v.y,M.first.x*v.y-M.first.y*v.x)/M.det\n",
+   "calls": [
+    "matrix2(a,b,c,d)",
+    "apply2(M,v)",
+    "inverse2(M,v)"
+   ]
   }
  },
  "labels": {

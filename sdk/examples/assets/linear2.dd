@@ -1,0 +1,8 @@
+// A 2 by 2 matrix stores its columns as planar points.
+asset(matrix2,a,b,c,d)
+ first=point(a,c)
+ second=point(b,d)
+ det=a*d-b*c
+end()
+apply2(M,v)=M.first*v.x+M.second*v.y
+inverse2(M,v)=point(M.second.y*v.x-M.second.x*v.y,M.first.x*v.y-M.first.y*v.x)/M.det

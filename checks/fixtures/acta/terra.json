@@ -1,0 +1,5 @@
+[
+  "program(4)\nload(integrate)\nk=input(4,1,9)\nrate(s,p)=point(p.y,-k*p.x)\nU=flow4(rate,point(1,0),0,.005,801)\nobserve(state,at(U.values,t/.005))",
+  "scene(600,400,1)\nx=drag(90,30,200)\nA=point(70,180)\nB=point(70+x,180)\npath(none,#333333,2,1,M(A),L(B))\ncircle(A,5,#333333)\ntex(\"A\",A+point(0,-20),24,#333333)\nhandle(x,x)\n circle(B,7,#333333)\nend()\ntex(\"B\",B+point(0,-20),24,#333333)\nobserve(length,x)",
+  "program()\ndata=list(4,2,7,3)\nT=scan(i,size(data)+1)\n total=state(0,total+item(data,i))\nend()\nobserve(total,last(T.total))\nobserve(second,item(T.total,2))"
+]

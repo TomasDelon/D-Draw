@@ -1,0 +1,15 @@
+// Exponents are ordered as kg, m, s, A.
+kg=quantity(1,1,0,0,0)
+m=quantity(1,0,1,0,0)
+s=quantity(1,0,0,1,0)
+amp=quantity(1,0,0,0,1)
+cm=m/100
+mm=m/1000
+ms=s/1000
+Hz=1/s
+N=kg*m/s^2
+J=N*m
+W=J/s
+V=W/amp
+ohm=V/amp
+Pa=N/m^2
