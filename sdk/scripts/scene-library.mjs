@@ -5,7 +5,11 @@ const read=name=>readFileSync(new URL('../examples/assets/'+name,import.meta.url
 const assets=JSON.parse(read('catalog.json'))
 for(const [id,meta] of Object.entries(assets)){
  meta.source=read(id+'.dd')
- meta.calls=meta.source.split('\n').filter(line=>line.startsWith('asset(')).map(line=>line.slice(6,-1).replace(',','(')+')')
+ meta.calls=meta.source.split('\n').flatMap(line=>{
+  if(line.startsWith('asset('))return [line.slice(6,-1).replace(',','(')+')']
+  const definition=/^([A-Za-z]\w*\([^()]*\))=/.exec(line)
+  return definition?[definition[1]]:[]
+ })
 }
 const adaptor=liteAdaptor()
 const doc=new HTMLHandler(adaptor).create('',{InputJax:new TeX(),OutputJax:new SVG({font:new TeXFont(),fontCache:'none'})})

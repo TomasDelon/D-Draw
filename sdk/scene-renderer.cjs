@@ -102,7 +102,7 @@ module.exports=function renderer(spec,design){
  const base=spec.tables?.length?measured(evaluate,spec.tables):evaluate
  const spatial=require('./scene-space.cjs')
  const ops=spec.space?spatial(base,spec.space):base
- const create=spec.space?scheduled:machine
+ const create=spec.scheduled?require('./scene-kernel.cjs'):spec.space?scheduled:machine
  const vm=create(code,controls,ops)
  function result(t,format){
   const live=format==='interactive-svg',movie=format==='animated-svg'
@@ -130,6 +130,10 @@ module.exports=function renderer(spec,design){
    const short=' keyTimes="'+times.join(';')+'" values="'+unique.join(';')+'"'
    return short.length<plain.length?short:plain
   }
+  function valueAt(v,frame){
+   if(typeof v!=='object'||v.r<0||frame[v.r]===undefined)return vm.read(v)
+   return v.cell===undefined?frame[v.r]:frame[v.r][v.cell]
+  }
   let index=0,bytes=0
   function encode({tag,attrs,children,glyph,layer}){
    if(layer!==undefined){
@@ -138,7 +142,7 @@ module.exports=function renderer(spec,design){
     // Share recurring poses. A single visibility track per pose avoids
     // thousands of independently scheduled geometry and paint animations.
     if(movie&&gain?.r>=0&&vm.dynamic.has(gain.r)){
-     const values=frames.map(f=>f[gain.r]),unique=[...new Set(values)]
+     const values=frames.map(f=>valueAt(gain,f)),unique=[...new Set(values)]
      const styles=new Map()
      const groups=unique.map((value,i)=>{
       const paths=ops.layer(layer,value).map(({z,d,...paint})=>{
@@ -166,23 +170,27 @@ module.exports=function renderer(spec,design){
     return '<g'+(live?' data-layer="'+layer+'"':'')+'>'+paths.join('')+'</g>'
    }
    let head=live&&(attrs['data-control']!==undefined||attrs['data-span']!==undefined)?' pointer-events="visiblePainted"':'',motion='',bound=false
+   if(live&&spec.scheduled&&!spec.space&&attrs['data-control']!==undefined){
+    const c=controls[attrs['data-control']]
+    head+=' tabindex="0" role="slider" aria-label="'+c.id+'" aria-valuemin="'+c.lo+'" aria-valuemax="'+c.hi+'" aria-valuenow="'+c.initial+'"'
+   }
    // Hidden instances still affect the bounds of a composited group.
    if(tag==='use'&&vm.read(attrs.opacity)===0)head+=' display="none"'
    for(const [key,v] of Object.entries(attrs)){
     if(!live&&spec.space&&['aria-label','role','tabindex'].includes(key))continue
-    if(!live&&['data-control','data-span','data-axis','cursor'].includes(key))continue
+    if(!live&&['data-control','data-span','data-axis','data-gain','data-ox','data-oy','cursor'].includes(key))continue
     head+=' '+key+'="'+vm.read(v)+'"'
     if(typeof v!=='object')continue
     if(live){bound=true;bindings.push([index,key,v])}
     if(movie){
-     const values=frames.map(frame=>v.r<0?vm.read(v):frame[v.r]??vm.read(v))
+     const values=frames.map(frame=>valueAt(v,frame))
      if(values.every(x=>x===values[0]))continue
      const timing=' calcMode="discrete" dur="'+seconds+'s" '+(once?'fill="freeze"':'repeatCount="indefinite"')
      if(tag==='use'&&key==='opacity'&&values.includes(0))motion+='<animate attributeName="display"'+timing+track(values.map(v=>v===0?'none':'inline'))+'/>'
      if(key==='transform'){
       // SVG transforms require typed animations. Compose in local frame order.
       const [,args]=code[v.r-1]
-      const component=(i,f)=>typeof args[i]==='object'&&args[i].r>=0?(f[args[i].r]??vm.read(args[i])):vm.read(args[i])
+      const component=(i,f)=>valueAt(args[i],f)
       for(const [kind,ids] of [['translate',[0,1]],['rotate',[2]],['scale',[3]]]){
        const parts=frames.map(f=>ids.map(i=>component(i,f)).join(' '))
        motion+='<animateTransform attributeName="transform" type="'+kind+'" additive="'+(kind==='translate'?'replace':'sum')+'"'+timing+track(parts)+'/>'
@@ -196,15 +204,42 @@ module.exports=function renderer(spec,design){
    return '<'+tag+head+'>'+motion+(glyph||'')+(children||[]).map(encode).join('')+'</'+tag+'>'
   }
   const body='<defs>'+spec.defs.map(encode).join('')+'</defs>'+(live?'<g pointer-events="none">':'<g>')+spec.root.map(encode).join('')+'</g>'
-  const player=spec.space?require('./scene-interaction.cjs'):spec.cyclic?cycle:play
+  const player=spec.space?require('./scene-interaction.cjs'):spec.cyclic?cycle:spec.scheduled?require('./scene-handles.cjs'):play
   const basic=base===evaluate?evaluate:'('+measured+')('+evaluate+','+JSON.stringify(spec.tables)+')'
   const evaluator=spec.space?'('+spatial+')('+basic+','+JSON.stringify(spec.space)+')':basic
   const space=spec.space?{orbit:spec.space.orbit,layers:spec.space.layers.map(({gain})=>({gain}))}:undefined
   const program={seconds,controls,code,bindings,poster,start:spec.start,once,space}
-  const script=live?'<script><![CDATA[;('+player+')('+JSON.stringify(program,spec.space?(k,v)=>k==='type'?undefined:v:null)+','+create+','+evaluator+');]]></script>':''
+  if(live&&spec.scheduled)Object.assign(program,require('./scene-plan.cjs').paintCode(program))
+  const script=live?'<script><![CDATA[;('+player+')('+JSON.stringify(program,spec.space||spec.scheduled?(k,v)=>k==='type'?undefined:v:null)+','+create+','+evaluator+');]]></script>':''
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" tabindex="0" style="touch-action:none"><title>Scene</title>'+body+script+'</svg>'
+  if(svg.length>12000000)throw RangeError('Scene SVG exceeds output limit')
   const map=(obj,f)=>Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,f(v)]))
   return {svg,id:'scene',title:'Scene',observations:{time:t,anchors:map(spec.anchors,p=>p.map(vm.read)),signals:map(spec.signals,vm.read)}}
  }
- return {seconds,moving:true,sample:phase=>result(seconds*phase,'static-svg'),render:format=>result(format==='animated-svg'?0:poster,format)}
+ function query(time=0,inputs={}){
+  if(!Number.isFinite(time)||time<0||time>seconds)throw RangeError('Time must be between 0 and '+seconds+' seconds')
+  if(!inputs||typeof inputs!=='object'||Array.isArray(inputs))throw TypeError('Expected named numeric inputs')
+  vm.reset()
+  for(const [key,value] of Object.entries(inputs)){
+   const i=controls.findIndex(d=>d.id===key)
+   if(i<0)throw TypeError('Unknown input '+key)
+   const {lo,hi}=controls[i]
+   if(!Number.isFinite(value)||value<lo||value>hi)throw RangeError(key+' must be in ['+lo+','+hi+']')
+   vm.regs[-1-i]=value
+  }
+  const valueAt=i=>vm.regs[-1-i]
+  controls.forEach(({region,other,id},i)=>{
+   if(!region)return
+   const [cx,cy,r,gap]=region,x=valueAt(i),y=valueAt(other)
+   if(Math.hypot(x-cx,y-cy)>r)throw RangeError(id+' outside handle disk')
+   if(gap&&controls.some((c,j)=>c.region&&j!==i&&Math.hypot(x-valueAt(j),y-valueAt(c.other))<gap))
+    throw RangeError(id+' violates minimum distance '+gap)
+  })
+  vm.run(time)
+  return Object.fromEntries(Object.entries(spec.signals).map(([name,value])=>{
+   const result=Array.isArray(value)?value.map(vm.read):vm.read(value)
+   return [name,result===0?0:result]
+  }))
+ }
+ return {query,seconds,moving:true,sample:phase=>result(seconds*phase,'static-svg'),render:format=>result(format==='animated-svg'?0:poster,format)}
 }

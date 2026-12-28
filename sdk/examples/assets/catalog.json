@@ -73,5 +73,31 @@
       "mid"
     ],
     "use": "A=twoEnds(x,y,rx,ry,ink) for disjoint sets with rx >= 95 and ry >= 60. Place symbols at A.L and A.R. The ellipse is the first contour. Only the right section has an inset border. Connect A.left or A.right on the outer boundary. Use wavy(P,Q,ink,tip) for a word path between any two points 40 to 1400 units apart. Use constant endpoints and supply a marker from drafting. Use roundSite(x,y,r,double,ink) for a circle with a center and four compass anchors. Use joinSites(P,Q,startTrim,endTrim,ink,tip) with center separation greater than the sum of trims. Place TeX at the returned mid anchor. These marks do not execute transitions."
+  },
+  "rig": {
+    "description": "Hatched support, aligned dimension, vector, axle pin and connecting rod for planar mechanisms.",
+    "anchors": [
+      "mid",
+      "tip"
+    ],
+    "use": "rail(P,Q,ink) hatches the right side from fixed P to fixed Q in screen space. span(P,Q,offset,ink) draws a dimension with signed perpendicular offset and returns its mid point. vectorAt(P,dx,dy,ink) returns tip. pinAt(P,r,metal) caps a joint. linkBar(P,Q,r,fill,edge) joins distinct points with radius r. Supply stable directions for short spans. pinion(P,z,m,a,fill,edge) draws a gear about P at a radians with pitch radius z*m/2. rack(P,z,m,h,fill,edge) centers a matching gap at P on its pitch line. Use 18–80 fixed teeth on the pinion, an even fixed rack count, common module m and positive back thickness h. The first pinion tooth points down at zero rotation. dimension(P,Q,offset,ink,label,delta) also places a TeX label at mid + delta. Pass a quoted formula and a point for delta. spring(L,R,n,h,front,back) draws a helical spring between point anchors. Use at least 2 fixed turns, height radius h near 16 and span above 50."
+  },
+  "bench": {
+    "description": "Refraction, reflection and moving optical phase markers for a lossless interface.",
+    "anchors": [
+      "hit",
+      "direction"
+    ],
+    "use": "F=fresnel(s,n1,n2) takes signed incident sine and positive refractive indices. F.st and F.ct give the transmitted sine and cosine clipped at grazing. F.Rs and F.Rp are power reflectances. F.tir indicates total internal reflection. train(P,Q,n,spacing,phase,ink,power) marks equal optical path intervals from P to Q with phase in cycles and power from 0 to 1. Keep n times segment length below 16 spacings. T=train(...) returns T.phaseOut for the next segment. emitter(P,ink,core) draws a luminous round source with a 48-unit hit target inside a handle. B=sphereStep(P,d,C,r,n1,n2,side) intersects a forward unit ray from P with a circle at C. Set side to -1 for entry or 1 for exit. B.hit and B.direction are the contact and refracted unit direction. Require B.valid before using either. A miss or total internal reflection invalidates the refracted path."
+  },
+  "vectors": {
+    "description": "Planar vector geometry and orthogonal projection. Numeric functions authored in D Draw.",
+    "anchors": [],
+    "use": "load(vectors) in a program or scene. Pass point(x,y) values. Angles are in radians. With y down, positive angles turn clockwise. Use nonzero V in unit(V), nonzero direction V in projectOn(U,V), nonzero normal N in reflect(U,N). Cross returns signed area."
+  },
+  "integrate": {
+    "description": "Reusable RK4 tables in D Draw for one or two real degrees of freedom. No artwork.",
+    "anchors": [],
+    "use": "load(integrate). Pass a named rate(time,value) to T=flow4(rate,Y,t0,h,n) and read T.values. Or pass accel(time,q,v) to T=motion4(accel,Q,V,t0,h,n) and read T.positions and T.velocities. Initial values can be numbers or planar points, all of the same kind. Index zero is the initial state at t0. Compare with half the fixed time step h and twice the intervals before trusting the trajectory."
   }
 }

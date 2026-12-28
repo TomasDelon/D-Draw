@@ -57,12 +57,12 @@ function acceptDirect(input,options={}){
  const validation=validateDirectSVG(input.svg,{format:c.format});
  return {status:'ready',mode:'direct',id:input.id,title:validation.title,format:c.format,theme:c.theme,profileHash:c.profileHash,themeResolution:c.themeResolution,svg:input.svg,validation,metrics:{bytes:Buffer.byteLength(input.svg),sha256:hash(input.svg)}};
 }
-function generateDiagram(input,options={}){return withPoster(input,options,originalMotion)}
-function withPoster(input,options,generate){
+function generateDiagram(input,options={}){return withPoster(input,options,originalMotion,false)}
+function withPoster(input,options,generate,legacy=true){
  const result=generate(input,options);
  if(result.format==='animated-svg'&&result.svg&&result.mode==='compiled'&&typeof input==='string'){
   const still=generate(input,{...options,compress:undefined,format:'static-svg'});
-  const svg=require('./motion-preference.cjs')(result.svg,still.svg);
+  const svg=require('./motion-preference.cjs')(result.svg,still.svg,legacy);
   return {...result,svg,metrics:{...result.metrics,bytes:Buffer.byteLength(svg),sha256:hash(svg)}};
  }
  return result;
@@ -215,6 +215,7 @@ function priorAxis(input,options){
  return generateWith(input,options,priorAxis,false,false,false,false,false,false,true);
 }
 Object.defineProperties(module.exports,{
+ priorPosterOrigin:{value:(input,options)=>withPoster(input,options,originalMotion)},
  priorAxis:{value:priorAxis},
  priorAxisPoster:{value:(input,options)=>withPoster(input,options,priorAxis)}
 });

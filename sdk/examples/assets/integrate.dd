@@ -1,0 +1,27 @@
+// Fixed-step classical RK4. Each table includes the initial row at time t0.
+// Pass a named function field(time,value) returning a scalar or planar vector.
+asset(flow4,field,Y,t0,h,n)
+ rows=scan(j,n)
+  y=state(Y,y+h*(k1+2*k2+2*k3+k4)/6)
+  time=t0+j*h
+  k1=field(time,y)
+  k2=field(time+h/2,y+h*k1/2)
+  k3=field(time+h/2,y+h*k2/2)
+  k4=field(time+h,y+h*k3)
+ end()
+ values=rows.y
+end()
+// Reduced RK4 stages for q''=field(time,q,q'). Supports velocity dependence.
+asset(motion4,field,Q,V,t0,h,n)
+ rows=scan(j,n)
+  q=state(Q,q+h*(v+h*(k1+k2+k3)/6))
+  v=state(V,v+h*(k1+2*k2+2*k3+k4)/6)
+  time=t0+j*h
+  k1=field(time,q,v)
+  k2=field(time+h/2,q+h*v/2,v+h*k1/2)
+  k3=field(time+h/2,q+h*(v+h*k1/2)/2,v+h*k2/2)
+  k4=field(time+h,q+h*(v+h*k2/2),v+h*k3)
+ end()
+ positions=rows.q
+ velocities=rows.v
+end()

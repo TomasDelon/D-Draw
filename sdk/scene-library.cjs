@@ -126,6 +126,69 @@ module.exports={
     "roundSite(x,y,r,double,ink)",
     "joinSites(P,Q,startTrim,endTrim,ink,tip)"
    ]
+  },
+  "rig": {
+   "description": "Hatched support, aligned dimension, vector, axle pin and connecting rod for planar mechanisms.",
+   "anchors": [
+    "mid",
+    "tip"
+   ],
+   "use": "rail(P,Q,ink) hatches the right side from fixed P to fixed Q in screen space. span(P,Q,offset,ink) draws a dimension with signed perpendicular offset and returns its mid point. vectorAt(P,dx,dy,ink) returns tip. pinAt(P,r,metal) caps a joint. linkBar(P,Q,r,fill,edge) joins distinct points with radius r. Supply stable directions for short spans. pinion(P,z,m,a,fill,edge) draws a gear about P at a radians with pitch radius z*m/2. rack(P,z,m,h,fill,edge) centers a matching gap at P on its pitch line. Use 18–80 fixed teeth on the pinion, an even fixed rack count, common module m and positive back thickness h. The first pinion tooth points down at zero rotation. dimension(P,Q,offset,ink,label,delta) also places a TeX label at mid + delta. Pass a quoted formula and a point for delta. spring(L,R,n,h,front,back) draws a helical spring between point anchors. Use at least 2 fixed turns, height radius h near 16 and span above 50.",
+   "source": "// Fixed straight support. Reverse the endpoints to hatch the other side.\nasset(rail,P,Q,ink)\n D=Q-P\n w=hypot(D.x,D.y)\n n=max(1,floor(w/11))\n group(P.x,P.y,180*atan2(D.y,D.x)/pi,1,1)\n  each(i,n)\n   x=(i+.95)*w/n\n   path(none,ink,1.55,.65,M(x,0),l(-9,11))\n  end()\n  path(none,ink,2.4,1,M(0,0),L(w,0))\n end()\nend()\n// Right-normal offset in screen coordinates. Heads contract near coincidence.\nasset(span,P,Q,offset,ink)\n D=Q-P\n w=hypot(D.x,D.y)\n angle=atan2(D.y,D.x)\n mid=mix(P,Q,.5)+offset*point(-sin(angle),cos(angle))\n h=min(9,.4*w)\n group(P.x,P.y,180*angle/pi,1,ease(2,12,w))\n  dash(2,4)\n   path(none,ink,1.5,.75,M(0,0),L(0,offset),M(w,0),L(w,offset))\n  end()\n  group(0,offset,0,1,1)\n   path(none,ink,1.7,1,M(0,0),L(w,0))\n   path(ink,none,0,1,M(0,0),l(h,-.42*h),l(0,.84*h),Z(),M(w,0),l(-h,-.42*h),l(0,.84*h),Z())\n  end()\n end()\nend()\n// Put a centered TeX outline beside the dimension line. Use a screen-space\n// offset delta to leave the label upright at every bearing.\nasset(dimension,P,Q,offset,ink,label,delta)\n S=span(P,Q,offset,ink)\n mid=S.mid\n group(0,0,0,1,ease(11,30,S.w))\n  tex(label,mid+delta,32,ink)\n end()\nend()\n// The vector starts at P. Shortening the shaft keeps the tip at P + (dx,dy).\nasset(vectorAt,P,dx,dy,ink)\n tip=P+point(dx,dy)\n w=hypot(dx,dy)\n h=min(13,.55*w)\n group(P.x,P.y,180*atan2(dy,dx)/pi,1,ease(1,9,w))\n  path(none,ink,3.3,1,M(0,0),L(w-.7*h,0))\n  path(ink,none,0,1,M(w,0),l(-h,-.46*h),l(.23*h,.46*h),l(-.23*h,.46*h),Z())\n end()\nend()\nasset(pinAt,P,r,metal)\n circle(P,r,metal,#101d28,1.6)\n circle(P,.57*r,#233849,#d5e5ee,1)\n circle(P,.21*r,#d5e5ee)\nend()\nasset(linkBar,P,Q,r,fill,edge)\n D=Q-P\n w=hypot(D.x,D.y)\n group(P.x,P.y,180*atan2(D.y,D.x)/pi,1,1)\n  roundRect(-r,-r,w+2*r,2*r,r,fill,edge,1.5)\n  stroke(round,round)\n   path(none,#112237,.4*r,.45,M(.25*w,0),L(.75*w,0))\n  end()\n end()\nend()\n// Fixed tooth count and module, 20 degree pressure angle. First tooth points down.\n// Both profiles are centered on their pitch lines at rotation or translation zero.\nasset(pinion,P,z,m,a,fill,edge)\n radius=m*z/2\n phi=pi/9\n b=radius*cos(phi)\n tipRadius=radius+m\n root=radius-1.25*m\n low=sqrt(max(0,(root/b)^2-1))\n high=sqrt((tipRadius/b)^2-1)\n flank=samples(i,13)\n  u=mix(low,high,i/12)\n  t0=atan2(u,1)\n  angle=pi/(2*z)+sin(phi)/cos(phi)-phi-u+t0\n  dist=b*sqrt(1+u*u)\n  x=dist*sin(angle)\n  opposite=-x\n  y=dist*cos(angle)\n end()\n half=pi/(2*z)+sin(phi)/cos(phi)-phi-low+atan2(low,1)\n x=root*sin(half)\n y=root*cos(half)\n tooth=symbol()\n  path(fill,none,0,1,M(-x,y-m/2),L(-x,y),trace(flank.opposite,flank.y),reverse(flank.x,flank.y),L(x,y),L(x,y-m/2),Z())\n  path(none,edge,.85,1,M(-x,y),trace(flank.opposite,flank.y),reverse(flank.x,flank.y),L(x,y))\n end()\n group(P.x,P.y,a*180/pi,1,1)\n  circle(0,0,root,fill,edge,.85)\n  each(i,z)\n   stamp(tooth,0,0,360*i/z,1,1)\n  end()\n end()\nend()\n// At the pitch reference P the gap between adjacent teeth is centered.\nasset(rack,P,z,m,h,fill,edge)\n pitch=pi*m\n half=pitch/4\n slope=sin(pi/9)/cos(pi/9)\n tip=half-m*slope\n base=half+1.25*m*slope\n tooth=symbol()\n  path(fill,none,0,1,M(-base,1.25*m+1),L(-base,1.25*m),L(-tip,-m),L(tip,-m),L(base,1.25*m),L(base,1.25*m+1),Z())\n  path(none,edge,.85,1,M(-base,1.25*m),L(-tip,-m),L(tip,-m),L(base,1.25*m))\n end()\n group(P.x,P.y,0,1,1)\n  rect(-z*pitch/2,1.25*m,z*pitch,h,fill,edge,1)\n  each(i,z)\n   stamp(tooth,(i+.5-z/2)*pitch,0,0,1,1)\n  end()\n end()\nend()\n// Alternating half-turns, with the far side behind the near side.\nasset(spring,L,R,n,h,front,back)\n w=hypot(R.x-L.x,R.y-L.y)\n pitch=(w-24)/n\n q=pitch/6\n d=.45*h\n b=1.33*d\n far=symbol()\n  path(none,back,3.2,1,M(0,h),C(q-b,h,2*q-b,-h,3*q,-h))\n end()\n near=symbol()\n  path(none,front,3.3,1,M(0,-h),C(q+b,-h,2*q+b,h,3*q,h))\n end()\n group(L.x,L.y,180*atan2(R.y-L.y,R.x-L.x)/pi,1,1)\n  stroke(round,round)\n   each(i,n)\n    stamp(far,17-d+q*(1.5+6*i),0,0,1,1)\n   end()\n   each(i,n-1)\n    stamp(near,17-d+q*(4.5+6*i),0,0,1,1)\n   end()\n   path(none,front,3.3,1,M(0,0),L(17,0),C(17+.55*q,.55*h,17-.45*d+q,h,17-d+1.5*q,h),M(w-7-d-1.5*q,-h),C(w-7-.45*d-q,-h,w-7-.55*q,-.55*h,w-7,0),L(w,0))\n  end()\n end()\nend()\n",
+   "calls": [
+    "rail(P,Q,ink)",
+    "span(P,Q,offset,ink)",
+    "dimension(P,Q,offset,ink,label,delta)",
+    "vectorAt(P,dx,dy,ink)",
+    "pinAt(P,r,metal)",
+    "linkBar(P,Q,r,fill,edge)",
+    "pinion(P,z,m,a,fill,edge)",
+    "rack(P,z,m,h,fill,edge)",
+    "spring(L,R,n,h,front,back)"
+   ]
+  },
+  "bench": {
+   "description": "Refraction, reflection and moving optical phase markers for a lossless interface.",
+   "anchors": [
+    "hit",
+    "direction"
+   ],
+   "use": "F=fresnel(s,n1,n2) takes signed incident sine and positive refractive indices. F.st and F.ct give the transmitted sine and cosine clipped at grazing. F.Rs and F.Rp are power reflectances. F.tir indicates total internal reflection. train(P,Q,n,spacing,phase,ink,power) marks equal optical path intervals from P to Q with phase in cycles and power from 0 to 1. Keep n times segment length below 16 spacings. T=train(...) returns T.phaseOut for the next segment. emitter(P,ink,core) draws a luminous round source with a 48-unit hit target inside a handle. B=sphereStep(P,d,C,r,n1,n2,side) intersects a forward unit ray from P with a circle at C. Set side to -1 for entry or 1 for exit. B.hit and B.direction are the contact and refracted unit direction. Require B.valid before using either. A miss or total internal reflection invalidates the refracted path.",
+   "source": "// Planar dielectric boundary. The transmitted direction at TIR is only a limit.\nasset(fresnel,s,n1,n2)\n ci=sqrt(max(0,1-s*s))\n st=max(-1,min(1,n1*s/n2))\n ct=sqrt(max(0,1-st*st))\n tir=1-step(n1*abs(s),n2)\n // Equal media at grazing incidence have zero contrast.\n grazing=step(ci+ct,0)\n Rs=((n1*ci-n2*ct)/(n1*ci+n2*ct+grazing))^2\n Rp=((n2*ci-n1*ct)/(n2*ci+n1*ct+grazing))^2\nend()\n// Advance phase by one to move one spacing in optical distance.\n// Use phaseOut on a subsequent segment, even if its index differs.\nasset(train,P,Q,n,spacing,phase,ink,power)\n D=Q-P\n cycles=n*hypot(D.x,D.y)/spacing\n phaseOut=phase-cycles\n shift=phase%1\n gain=sqrt(power)\n each(i,16)\n  u=(i+shift)/max(.000001,cycles)\n  H=mix(P,Q,u)\n  circle(H.x,H.y,3.7,ink,none,0,gain*fade(u,0,.045,.955,1))\n end()\nend()\n// A source that also gives a small visible mark a larger pointer target.\nasset(emitter,P,ink,core)\n halo=radial(.5,.5,.5,stop(0,core,.49),stop(.44,ink,.19),stop(1,ink,0))\n circle(P.x,P.y,51,halo)\n circle(P.x,P.y,24,#ffffff,none,0,0)\n circle(P.x,P.y,11,#172232,ink,2.4)\n circle(P.x,P.y,6,core)\nend()\n// Circle crossing with the normal oriented along propagation.\n// Use side = -1 from outside and side = +1 from inside. d must be a unit vector.\nasset(sphereStep,P,d,C,r,n1,n2,side)\n offset=P-C\n along=offset.x*d.x+offset.y*d.y\n across=offset.x*d.y-offset.y*d.x\n discriminant=r*r-across*across\n distance=-along+side*sqrt(max(0,discriminant))\n hit=P+distance*d\n normal=side*(hit-C)/r\n tangent=point(-normal.y,normal.x)\n s=d.x*tangent.x+d.y*tangent.y\n boundary=fresnel(s,n1,n2)\n direction=boundary.ct*normal+boundary.st*tangent\n valid=step(0,discriminant)*step(0,distance)*(1-boundary.tir)\nend()\n",
+   "calls": [
+    "fresnel(s,n1,n2)",
+    "train(P,Q,n,spacing,phase,ink,power)",
+    "emitter(P,ink,core)",
+    "sphereStep(P,d,C,r,n1,n2,side)"
+   ]
+  },
+  "vectors": {
+   "description": "Planar vector geometry and orthogonal projection. Numeric functions authored in D Draw.",
+   "anchors": [],
+   "use": "load(vectors) in a program or scene. Pass point(x,y) values. Angles are in radians. With y down, positive angles turn clockwise. Use nonzero V in unit(V), nonzero direction V in projectOn(U,V), nonzero normal N in reflect(U,N). Cross returns signed area.",
+   "source": "// Planar angles in radians. Increasing angles go clockwise on a scene.\npolar(r,a)=point(r*cos(a),r*sin(a))\nnorm(V)=hypot(V.x,V.y)\nbearing(V)=atan2(V.y,V.x)\nperp(V)=point(-V.y,V.x)\ndot(U,V)=U.x*V.x+U.y*V.y\ncross(U,V)=U.x*V.y-U.y*V.x\nunit(V)=V/norm(V)\nrotate(V,a)=V*cos(a)+perp(V)*sin(a)\nprojectOn(U,V)=V*(dot(U,V)/dot(V,V))\nreflect(U,N)=U-2*projectOn(U,N)\n",
+   "calls": [
+    "polar(r,a)",
+    "norm(V)",
+    "bearing(V)",
+    "perp(V)",
+    "dot(U,V)",
+    "cross(U,V)",
+    "unit(V)",
+    "rotate(V,a)",
+    "projectOn(U,V)",
+    "reflect(U,N)"
+   ]
+  },
+  "integrate": {
+   "description": "Reusable RK4 tables in D Draw for one or two real degrees of freedom. No artwork.",
+   "anchors": [],
+   "use": "load(integrate). Pass a named rate(time,value) to T=flow4(rate,Y,t0,h,n) and read T.values. Or pass accel(time,q,v) to T=motion4(accel,Q,V,t0,h,n) and read T.positions and T.velocities. Initial values can be numbers or planar points, all of the same kind. Index zero is the initial state at t0. Compare with half the fixed time step h and twice the intervals before trusting the trajectory.",
+   "source": "// Fixed-step classical RK4. Each table includes the initial row at time t0.\n// Pass a named function field(time,value) returning a scalar or planar vector.\nasset(flow4,field,Y,t0,h,n)\n rows=scan(j,n)\n  y=state(Y,y+h*(k1+2*k2+2*k3+k4)/6)\n  time=t0+j*h\n  k1=field(time,y)\n  k2=field(time+h/2,y+h*k1/2)\n  k3=field(time+h/2,y+h*k2/2)\n  k4=field(time+h,y+h*k3)\n end()\n values=rows.y\nend()\n// Reduced RK4 stages for q''=field(time,q,q'). Supports velocity dependence.\nasset(motion4,field,Q,V,t0,h,n)\n rows=scan(j,n)\n  q=state(Q,q+h*(v+h*(k1+k2+k3)/6))\n  v=state(V,v+h*(k1+2*k2+2*k3+k4)/6)\n  time=t0+j*h\n  k1=field(time,q,v)\n  k2=field(time+h/2,q+h*v/2,v+h*k1/2)\n  k3=field(time+h/2,q+h*(v+h*k1/2)/2,v+h*k2/2)\n  k4=field(time+h,q+h*(v+h*k2/2),v+h*k3)\n end()\n positions=rows.q\n velocities=rows.v\nend()\n",
+   "calls": [
+    "flow4(field,Y,t0,h,n)",
+    "motion4(field,Q,V,t0,h,n)"
+   ]
   }
  },
  "labels": {

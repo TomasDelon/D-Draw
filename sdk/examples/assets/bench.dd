@@ -1,0 +1,49 @@
+// Planar dielectric boundary. The transmitted direction at TIR is only a limit.
+asset(fresnel,s,n1,n2)
+ ci=sqrt(max(0,1-s*s))
+ st=max(-1,min(1,n1*s/n2))
+ ct=sqrt(max(0,1-st*st))
+ tir=1-step(n1*abs(s),n2)
+ // Equal media at grazing incidence have zero contrast.
+ grazing=step(ci+ct,0)
+ Rs=((n1*ci-n2*ct)/(n1*ci+n2*ct+grazing))^2
+ Rp=((n2*ci-n1*ct)/(n2*ci+n1*ct+grazing))^2
+end()
+// Advance phase by one to move one spacing in optical distance.
+// Use phaseOut on a subsequent segment, even if its index differs.
+asset(train,P,Q,n,spacing,phase,ink,power)
+ D=Q-P
+ cycles=n*hypot(D.x,D.y)/spacing
+ phaseOut=phase-cycles
+ shift=phase%1
+ gain=sqrt(power)
+ each(i,16)
+  u=(i+shift)/max(.000001,cycles)
+  H=mix(P,Q,u)
+  circle(H.x,H.y,3.7,ink,none,0,gain*fade(u,0,.045,.955,1))
+ end()
+end()
+// A source that also gives a small visible mark a larger pointer target.
+asset(emitter,P,ink,core)
+ halo=radial(.5,.5,.5,stop(0,core,.49),stop(.44,ink,.19),stop(1,ink,0))
+ circle(P.x,P.y,51,halo)
+ circle(P.x,P.y,24,#ffffff,none,0,0)
+ circle(P.x,P.y,11,#172232,ink,2.4)
+ circle(P.x,P.y,6,core)
+end()
+// Circle crossing with the normal oriented along propagation.
+// Use side = -1 from outside and side = +1 from inside. d must be a unit vector.
+asset(sphereStep,P,d,C,r,n1,n2,side)
+ offset=P-C
+ along=offset.x*d.x+offset.y*d.y
+ across=offset.x*d.y-offset.y*d.x
+ discriminant=r*r-across*across
+ distance=-along+side*sqrt(max(0,discriminant))
+ hit=P+distance*d
+ normal=side*(hit-C)/r
+ tangent=point(-normal.y,normal.x)
+ s=d.x*tangent.x+d.y*tangent.y
+ boundary=fresnel(s,n1,n2)
+ direction=boundary.ct*normal+boundary.st*tangent
+ valid=step(0,discriminant)*step(0,distance)*(1-boundary.tir)
+end()

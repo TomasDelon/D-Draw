@@ -34,7 +34,7 @@ for(const theme of ['light','dark']){
  const programs=Object.fromEntries(Object.entries(fixtures).map(([k,source])=>[k,interactiveTemplate(source,profile)]));
  themes[theme]={design:runtimeProfile(profile,theme,true),priorFonts:runtimeProfile(profile,theme).fonts,profileHash:digest(profile),programs};
 }
-const modules=collect(['motion-preference.cjs','compact-motion.cjs','paint.cjs','space-svg.cjs','path-lock.cjs','drawing-document.cjs','cut-svg.cjs','drawing.cjs','motion-svg.cjs','validate-construction.cjs','validate-projection.cjs','validate.cjs','svg-markup.cjs','trace-layer.cjs'].map(x=>'sdk/'+x),true);
+const modules=collect(['scene-program.cjs','machine-program.cjs','motion-preference.cjs','compact-motion.cjs','paint.cjs','space-svg.cjs','path-lock.cjs','drawing-document.cjs','cut-svg.cjs','drawing.cjs','motion-svg.cjs','validate-construction.cjs','validate-projection.cjs','validate.cjs','svg-markup.cjs','trace-layer.cjs'].map(x=>'sdk/'+x),true);
 // Preserve whitespace of emitted functions because it contributes to revision digests.
 for(const [id,module] of modules)module.out=fs.readFileSync(path.join(root,id),'utf8');
 // Browser trig may differ by one ULP. Use the build host's unit polygons
@@ -47,11 +47,16 @@ const studyCode=['study-core','coordinates','construction','projection','declara
  return file==='construction'?code+'\n'+require('../layout-drawing.cjs').symbolProgram(code).replace('function registerConstruction(','function registerSymbols('):code;
 }).join('\n;\n');
 const runtime=read('scripts/studio-runtime.js').replace('/*STUDY*/',()=>studyCode);
-const script=[loader(modules,true),'const data='+json(data),runtime,read('scripts/studio-ui.js')].join('\n;\n');
-const html=read('scripts/studio.html').replace('/*STUDIO*/',()=>script.replace(/<\/script/gi,'<\\/script'));
-fs.mkdirSync(out,{recursive:true});
-fs.writeFileSync(path.join(out,'index.html'),html);
-console.log(studies.length,'studies',Buffer.byteLength(html),'bytes',out);
-// Browse the same studies and export through the same revision compiler.
-const galleryCode=[loader(modules,true),'const data='+json({...data,studies:studies.filter(s=>s.key.startsWith('gallery-'))}),runtime].join('\n;\n');
-fs.writeFileSync(path.join(out,'gallery.html'),read('scripts/scientific-gallery.html').replace('/*STUDIO*/',()=>galleryCode.replace(/<\/script/gi,'<\\/script')));
+function compiler(studies=[]){
+ return [loader(modules,true),'const data='+json({...data,studies}),runtime].join('\n;\n')
+}
+module.exports={compiler}
+if(require.main===module){
+ const script=[compiler(studies),read('scripts/studio-ui.js')].join('\n;\n')
+ const html=read('scripts/studio.html').replace('/*STUDIO*/',()=>script.replace(/<\/script/gi,'<\\/script'))
+ fs.mkdirSync(out,{recursive:true})
+ fs.writeFileSync(path.join(out,'index.html'),html)
+ console.log(studies.length,'studies',Buffer.byteLength(html),'bytes',out)
+ const galleryCode=compiler(studies.filter(s=>s.key.startsWith('gallery-')))
+ fs.writeFileSync(path.join(out,'gallery.html'),read('scripts/scientific-gallery.html').replace('/*STUDIO*/',()=>galleryCode.replace(/<\/script/gi,'<\\/script')))
+}

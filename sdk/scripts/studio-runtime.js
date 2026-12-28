@@ -94,8 +94,8 @@ const dd=(()=>{
   const revisionId=await hash(canonical(manifest));
   return embed({...manifest,revisionId},svg);
  }
- function preferred(input,format,theme,svg){
-  return format==='animated-svg'?__load('sdk/motion-preference.cjs')(svg,render(input,'static-svg',theme).svg):svg;
+ function preferred(input,format,theme,svg,legacy=false){
+  return format==='animated-svg'?__load('sdk/motion-preference.cjs')(svg,render(input,'static-svg',theme).svg,legacy):svg;
  }
  async function compile(input,format,theme,parentRevisionId=null){
   let result;
@@ -166,6 +166,7 @@ const dd=(()=>{
   if(await share(artifact,result.id,source,parentRevisionId,record.sdkVersion)!==text||
      !await matches(result.svg)&&
      !(format==='animated-svg'&&await matches(preferred(input,format,theme,result.svg)))&&
+     !(format==='animated-svg'&&artifact.includes('<image data-dd-still="" display="none" width=')&&await matches(preferred(input,format,theme,result.svg,true)))&&
      !await formerContours()&&
      !await formerPresentation()&&
      !(result.id==='model'&&await formerPresentation('mixedOrder'))&&
@@ -197,6 +198,6 @@ const dd=(()=>{
    throw Error('Cannot reproduce this SVG. Preserve it and verify with the original SDK.');
   return {input,format,theme,revisionId};
  }
- return {compile,recover,maxBytes,sample:(input,phase,theme)=>render(input,'static-svg',theme,phase)};
+ return {...__load('sdk/scene-program.cjs'),...__load('sdk/machine-program.cjs'),compile,recover,maxBytes,sample:(input,phase,theme)=>render(input,'static-svg',theme,phase)};
 })();
-window.dd=dd;
+globalThis.dd=dd;

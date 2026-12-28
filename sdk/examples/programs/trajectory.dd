@@ -1,0 +1,13 @@
+program(6)
+load(vectors)
+speed=input(25,1,100)
+angle=input(.78,.05,1.52)
+g=input(9.81,1,30)
+v=polar(speed,angle)
+landing=2*v.y/g
+position(s)=v*s-point(0,g*s^2/2)
+observe(apex,position(landing/2))
+observe(range,position(landing).x)
+observe(flight,landing)
+observe(position,position(min(t,landing)))
+observe(airborne,t<landing)

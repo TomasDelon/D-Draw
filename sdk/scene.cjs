@@ -3,6 +3,8 @@ const evaluate=require('./scene-values.cjs')
 const library=require('./scene-library.cjs')
 const {args}=require('./lab-api.cjs')()
 const name=/^[A-Za-z]\w*$/
+const arity={hypot:2,loopSin:2,step:2,atan2:2,sin:1,cos:1,abs:1,sqrt:1,floor:1,'+':2,'-':2,'*':2,'/':2,'%':2,'^':2,mix:3,ease:3,tint:3,pose:4}
+const reserved=new Set([...Object.keys(arity),'factorial','at','project','measure','locate','item','fade','point','sum','light','disk','bounds','lit','inside','stop','linear','radial','min','max','join','pick','list','last','size','input','select','texCase','state','scan','drag','observe','tex','camera','asset','load','each','samples','solve','function','circle','ellipse','group','path','stroke','rect','roundRect','stamp','mark','label','mask','clip','crop','when','scrub','poster','start','once','end','program','scene','symbol','handle','dash','marker','mesh','series'])
 function check(ok,message){if(!ok)throw TypeError(message)}
 function statements(source){
  const roots=[],stack=[roots],strings=[]
@@ -11,6 +13,11 @@ function statements(source){
   const line=s.trim()
   if(!line||line.startsWith('//'))continue
   if(line==='end()'){check(stack.length>1,'Unexpected end at '+(i+1));stack.pop();continue}
+  const fn=/^([A-Za-z]\w*)\(([^()]*)\)\s*=\s*(.+)$/.exec(line)
+  if(fn){
+   stack.at(-1).push({line:i+1,op:'function',id:fn[1],args:fn[2]?args(fn[2]):[],expr:fn[3]})
+   continue
+  }
   const [,id,expr]=line.match(/^(?:([A-Za-z]\w*)\s*=\s*)?(.+)$/)
   let call=expr.match(/^([A-Za-z]\w*)\((.*)\)$/)
   // f(x)+g(y) is an expression, not a call spanning the whole statement.
@@ -22,9 +29,9 @@ function statements(source){
    }
   }
   const row={line:i+1,id,expr,op:call?.[1],args:call?.[2]?args(call[2]):[]}
-  if(row.op==='tex'&&/^@\d+@$/.test(row.args[0]))row.args[0]=strings[row.args[0].slice(1,-1)]
+  row.args=row.args.map(v=>/^@\d+@$/.test(v)&&strings[v.slice(1,-1)]||v)
   stack.at(-1).push(row)
-  if(['asset','when','each','samples','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol'].includes(row.op)){
+  if(['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol'].includes(row.op)){
    check(stack.length<20,'Too many nested groups')
    stack.push(row.children=[])
   }
@@ -34,7 +41,7 @@ function statements(source){
 }
 // Bind arithmetic once. Constant subexpressions never enter the frame loop.
 function expression(source,scope,emit){
- const tokens=source.match(/#[\da-fA-F]{6}|\d+\.?\d*|\.\d+|[A-Za-z]\w*(?:\.[A-Za-z]\w*)*|\S/g)||[]
+ const tokens=source.match(/<=|>=|==|!=|#[\da-fA-F]{6}|\d+\.?\d*|\.\d+|[A-Za-z]\w*(?:\.[A-Za-z]\w*)*|\S/g)||[]
  check(tokens.length<=384,'Expression too long')
  let i=0
  function read(min=0){
@@ -57,7 +64,8 @@ function expression(source,scope,emit){
    }
    check(tokens[i++]===')','Expected ) after '+token)
    check(!['join','pose'].includes(token),'Reserved scene operation')
-   a=emit(token,list)
+   const fn=scope.get(token)
+   a=fn?.invoke?fn.invoke(list):emit(token,list)
   }else{
    check(token,'Missing expression')
    const [key,...fields]=token.split('.')
@@ -65,11 +73,18 @@ function expression(source,scope,emit){
    for(const field of fields)a=a instanceof Map?a.get(field):undefined
    check(a!==undefined,'Unknown scene reference '+token)
   }
+  while(tokens[i]==='.'){
+   i++
+   const field=tokens[i++]
+   check(a instanceof Map&&a.has(field),'Unknown result field '+field)
+   a=a.get(field)
+  }
   while(i<tokens.length){
-   const op=tokens[i],power={'+':1,'-':1,'*':2,'/':2,'%':2,'^':4}[op]
+   const op=tokens[i],power={'<':0,'>':0,'<=':0,'>=':0,'==':0,'!=':0,'+':1,'-':1,'*':2,'/':2,'%':2,'^':4}[op]
    if(!(power>=min))break
    i++
    a=emit(op,[a,read(power+(op==='^'?0:1))])
+   if(power===0)check(!['<','>','<=','>=','==','!='].includes(tokens[i]),'Compare each pair separately')
   }
   return a
  }
@@ -77,31 +92,121 @@ function expression(source,scope,emit){
  check(i===tokens.length,'Unexpected input in '+source)
  return result
 }
-function parse(source){
+function parse(source,allowProgram=false){
  const rows=statements(source)
  const head=rows.shift()
+ const program=allowProgram&&head?.op==='program'
+ if(program){
+  check(!head.id&&head.args.length<=1,'Use program() or program(seconds)')
+  head.op='scene'
+  head.args=['1','1',head.args[0]??'1']
+ }
  check(head?.op==='scene'&&head.args.length===3,'Use scene(width,height,seconds)')
  const [width,height,seconds]=head.args.map(Number)
  check([width,height].every(x=>x>=1&&x<=4096)&&seconds>0&&seconds<=120,'Invalid scene bounds or duration')
  const space={paths:[],layers:[]}
+ let record,scanCost=0,scanCells=0,operands=0
  let extended=rows.some(r=>r.op==='handle'&&r.args.length>=5),budget=0
  function runtime(op,args,type='number'){
+  check(!record,'Spatial operations are not allowed in a scan')
   extended=true
   check(code.length<32000,'Scene instruction limit')
   return {r:code.push([op,args]),type}
  }
- const tables=[];let cyclic=false
+ const tables=[],totals=new WeakMap(),lookup=new WeakMap(),components=new WeakMap();let cyclic=false,reads=0,returned=0,scheduled=program,linearHandle=false
+ const resources=new Map()
  const assets=new Map(),code=[],controls=[],anchors={},signals={},root=[],defs=[]
  const scope=new Map([['duration',seconds],['t',{r:0,type:'number'}],['pi',Math.PI],['none','none']])
- let serial=0,work=0,sampled=0,poster=0,once=false,start=0
+ let serial=0,work=0,sampled=0,poster=0,once=false,start=0,invocations=0,callDepth=0
  const type=v=>typeof v==='object'?v?.type:typeof v
+ const isPoint=v=>v instanceof Map&&type(v.get('x'))==='number'&&type(v.get('y'))==='number'
+ const pair=v=>isPoint(v)?[v.get('x'),v.get('y')]:[v]
+ function coordinates(column){
+  if(!components.has(column)){
+   check(column.every(isPoint),'Expected a column of points')
+   components.set(column,['x','y'].map(key=>column.map(p=>p.get(key))))
+  }
+  return components.get(column)
+ }
+ // The table is stored by columns. A contiguous slice can be emitted as
+ // one operation instead of repeating two register references per vertex.
+ function contiguous(column){
+  const first=column[0]
+  return first?.cell!==undefined&&column.every((v,i)=>v.r===first.r&&v.cell===first.cell+i)
+ }
+ function instruction(op,args,kind='number'){
+  check((operands+=args.length)<=180000,'Scene operand limit')
+  if(record){
+   check(kind==='number','Only numeric instructions are allowed in a scan')
+   return record(op,args)
+  }
+  check(code.length<(extended?32000:16000),'Scene instruction limit')
+  return {r:code.push([op,args]),type:kind}
+ }
  function emit(op,a){
   const n=a.length
+  if(n>=2&&['+','-','*','/','mix'].includes(op)&&(isPoint(a[0])||isPoint(a[1]))){
+   const left=isPoint(a[0]),right=isPoint(a[1])
+   scheduled=true
+   const valid=op==='*'?left!==right:op==='/'?left&&!right:left&&right
+   check(valid&&n===(op==='mix'?3:2),'Use point ± point, point times a scalar, point / scalar or mix(P,Q,fraction)')
+   return new Map(['x','y'].map(k=>[k,emit(op,[left?a[0].get(k):a[0],right?a[1].get(k):a[1],...a.slice(2)])]))
+  }
+  if(['<','>','<=','>=','==','!='].includes(op)){
+   scheduled=true
+   check(n===2&&a.every(v=>type(v)==='number'),'Compare two numbers')
+   const [x,y]=a
+   const ge=()=>emit('step',[y,x]),le=()=>emit('step',[x,y])
+   if(op==='>=')return ge()
+   if(op==='<=')return le()
+   if(op==='>')return emit('-',[1,le()])
+   if(op==='<')return emit('-',[1,ge()])
+   const equal=emit('*',[le(),ge()])
+   return op==='=='?equal:emit('-',[1,equal])
+  }
+  if(op==='select'){
+   const [test,yes,no]=a
+   check(n===3&&type(test)==='number','Use select(test,yes,no)')
+   const zero=emit('step',[emit('abs',[test]),0])
+   if(isPoint(yes)&&isPoint(no))return new Map(['x','y'].map(key=>[key,emit('pick',[zero,yes.get(key),no.get(key)])]))
+   return emit('pick',[zero,yes,no])
+  }
   if(op==='factorial'){
    check(n===1&&Number.isInteger(a[0])&&a[0]>=0&&a[0]<=100,'factorial requires a constant integer from 0 to 100')
    let f=1
    for(let i=2;i<=a[0];i++)f*=i
    return f
+  }
+  if(op==='list'){
+   check(n>0&&a.every(v=>type(v)==='number'),'Use list with at least one numeric value')
+   return a
+  }
+  if(op==='size'||op==='last'){
+   check(n===1&&Array.isArray(a[0])&&a[0].length,'Expected a nonempty column')
+   return op==='size'?a[0].length:a[0].at(-1)
+  }
+  if(op==='at'&&Array.isArray(a[0])){
+   const [column,index]=a
+   check(n===2&&type(index)==='number'&&column.length,'Use at(column,index)')
+   if(isPoint(column[0]))return emit('point',coordinates(column).map(c=>emit('at',[c,index])))
+   if(!lookup.has(column)){
+    check((reads+=column.length)<=80000,'Too many column samples')
+    check(column.every(v=>type(v)==='number'),'Use at(column,index) with numeric samples')
+    lookup.set(column,null)
+   }
+   if(typeof index==='number'){
+    const q=Math.min(column.length-1,Math.max(0,index)),i=Math.floor(q)
+    return q===i?column[i]:emit('mix',[column[i],column[i+1],q-i])
+   }
+   scheduled=true
+   if(contiguous(column))return instruction('rangeAt',[{r:column[0].r},column[0].cell,column.length,index])
+   if(!lookup.get(column)){
+    check(!record||!column.some(v=>v?.local!==undefined),'Use pick for row-dependent choices')
+    check(code.length<32000,'Scene instruction limit')
+    lookup.set(column,{r:code.push(['column',column])})
+   }
+   check(code.length<32000,'Scene instruction limit')
+   return instruction('lookup',[lookup.get(column),index])
   }
   if(op==='at'){
    check(n===2&&space.paths[a[0]?.path]&&type(a[1])==='number','Use at(solution,time)')
@@ -126,7 +231,13 @@ function parse(source){
    const pair=[a[0].table,a[1]]
    if(typeof a[1]==='number')return require('./scene-tracks.cjs').measured(evaluate,tables)(op,pair)
    check(code.length<(extended?32000:16000),'Scene instruction limit')
-   return {r:code.push([op,pair]),type:'number'}
+   return instruction(op,pair)
+  }
+  if(op==='item'&&type(a[1])==='number'&&typeof a[1]==='object'){
+   check(n===2&&Array.isArray(a[0])&&a[0].length,'Use item(column,i) with numeric or point samples')
+   scheduled=true
+   if(isPoint(a[0][0]))return emit('point',coordinates(a[0]).map(c=>emit('item',[c,a[1]])))
+   return instruction('index',[a[1],emit('at',a),a[0].length])
   }
   if(op==='item'){check(n===2&&Array.isArray(a[0])&&Number.isInteger(a[1])&&a[1]>=0&&a[1]<a[0].length,'Invalid item index');return a[0][a[1]]}
   if(op==='fade'){
@@ -137,7 +248,11 @@ function parse(source){
    check(n===2&&a.every(x=>type(x)==='number'),'point(x,y) expects coordinates')
    return new Map([['x',a[0]],['y',a[1]]])
   }
-  if(op==='sum'&&Array.isArray(a[0])&&n===1)return emit('sum',a[0])
+  if(op==='sum'&&Array.isArray(a[0])&&n===1){
+   if(record)return emit('sum',a[0])
+   if(!totals.has(a[0]))totals.set(a[0],emit('sum',a[0]))
+   return totals.get(a[0])
+  }
   if(op==='light'||op==='disk'||op==='bounds'){
    const [center,radius,color,intensity]=a
    check(center instanceof Map&&center.has('x')&&center.has('y')&&typeof radius==='number'&&radius>0,'Expected a center and positive radius or width')
@@ -173,7 +288,6 @@ function parse(source){
    defs.push({tag:op+'Gradient',attrs:{id,...attrs},children:a.slice(size).map(({stop:[offset,color,alpha=1]})=>({tag:'stop',attrs:{offset,'stop-color':color,'stop-opacity':alpha}}))})
    return 'url(#'+id+')'
   }
-  const arity={hypot:2,loopSin:2,step:2,atan2:2,sin:1,cos:1,abs:1,sqrt:1,floor:1,'+':2,'-':2,'*':2,'/':2,'%':2,'^':2,mix:3,ease:3,tint:3,pose:4}
   check(n>0&&(['min','max','join','sum'].includes(op)||op==='pick'&&n>=2||Object.hasOwn(arity,op)&&arity[op]===n),'Unknown scene operation or arity '+op)
   let kind='number'
   if(op==='tint'){
@@ -196,12 +310,14 @@ function parse(source){
    return value
   }
   check(code.length<(extended?32000:16000),'Scene instruction limit')
-  return {r:code.push([op,a]),type:kind}
+  return instruction(op,a,kind)
  }
  function register(row){
   const [key,...params]=row.args
   check(row.op==='asset'&&!!key&&row.args.every(v=>name.test(v))&&new Set(params).size===params.length&&!assets.has(key),'Invalid or duplicate asset '+key)
-  assets.set(key,row)
+  check(!reserved.has(key),'Reserved asset name '+key)
+  check(!scope.get(key)?.invoke,'Function and asset name conflict '+key)
+  assets.set(key,{...row,functions:[...scope].filter(([,v])=>v?.invoke)})
  }
  function block(rows,env,out,depth=0,numeric=false){
   check(depth<20,'Recursive asset or nesting limit')
@@ -212,11 +328,29 @@ function parse(source){
    const {id,op,args:a,children}=row
    const value=s=>expression(s,env,emit)
    function bind(v){
-    check(id&&!env.has(id),'Expected a new name, got '+id)
+    check(id&&(!env.has(id)||depth&&env.get(id)?.invoke&&!exports.has(id)),'Expected a new name, got '+id)
     env.set(id,v);exports.set(id,v)
    }
    try{
     check(op||id,'Expected a call or assignment')
+    if(op==='function'){
+     scheduled=true
+     check(!depth&&id&&a.length<=12&&a.every(k=>name.test(k))&&new Set(a).size===a.length,'Define a function with distinct parameters at the top level')
+     check(!assets.has(id)&&!reserved.has(id),'Reserved function name '+id)
+     // Capture earlier bindings, never the loop or asset calling the function.
+     const closure=new Map(env)
+     bind({invoke(values){
+      check(values.length===a.length,id+' expects '+a.length+' arguments')
+      check(++invocations<=16000&&callDepth<24,'Scene function expansion limit')
+      const local=new Map(closure)
+      a.forEach((key,i)=>local.set(key,values[i]))
+      callDepth++
+      try{return expression(row.expr,local,emit)}
+      catch(e){throw TypeError(id+' (line '+row.line+'): '+e.message)}
+      finally{callDepth--}
+     }})
+     continue
+    }
     if(op==='when'){
      const condition=value(a[0])
      check(a.length===1&&Number.isFinite(condition),'when requires a constant condition')
@@ -228,7 +362,7 @@ function parse(source){
      check(!depth,'Load at top level')
      for(const key of a){
       check(Object.hasOwn(library.assets,key),'Unknown asset '+key)
-      for(const def of statements(library.assets[key].source))register(def)
+      block(statements(library.assets[key].source),env,out)
      }
      continue
     }
@@ -268,12 +402,31 @@ function parse(source){
      }
      out.push({layer:space.layers.push(layer)-1});continue
     }
-    if(op==='drag'){
+    if(op==='drag'||op==='input'){
+     if(op==='input')check(program,'Use input in a program or drag in a scene')
      check(!depth,'Declare controls at top level')
      const [initial,lo,hi]=a.map(Number)
-     check(a.length===3&&a.every(v=>Number.isFinite(Number(v)))&&lo<=initial&&initial<=hi&&lo<hi,'Use drag(initial,min,max)')
+     check(a.length===3&&a.every(v=>Number.isFinite(Number(v)))&&lo<=initial&&initial<=hi&&lo<hi,'Use '+op+'(initial,min,max)')
      controls.push({id,initial,lo,hi})
      bind({r:-controls.length,type:'number'});continue
+    }
+    if(op==='scan'){
+     scheduled=true
+     bind(require('./scene-series.cjs')(row,env,{type:v=>isPoint(v)?'point':type(v),check,read:(expr,local)=>expression(expr,local,emit),
+      spend:(n,cost)=>check((scanCells+=n)<=40000&&(scanCost+=cost)<=600000,'Scan expansion limit'),
+      step:(compile,build)=>{record=compile;try{build()}finally{record=null}},
+      store:(captures,plan)=>{
+       const inst=['scan',captures,plan]
+       if(!captures.length){
+        const vm=require('./scene-kernel.cjs')([inst],[],tables.length?require('./scene-tracks.cjs').measured(evaluate,tables):evaluate)
+        vm.run(0)
+        return i=>vm.regs[1][i]
+       }
+       check(code.length<16000,'Scene instruction limit')
+       const r=code.push(inst)
+       return cell=>({r,cell,type:'number'})
+      }}))
+     continue
     }
     if(op==='each'||op==='samples'){
      const [index,count]=a,n=value(count)
@@ -295,17 +448,27 @@ function parse(source){
      const def=assets.get(op),params=def.args.slice(1)
      check(a.length===params.length,op+' expects '+params.join(', '))
      const local=new Map([['duration',seconds],['t',scope.get('t')],['pi',Math.PI],['none','none']])
-     params.forEach((p,i)=>local.set(p,value(a[i])))
+     for(const [key,fn] of def.functions)local.set(key,fn)
+     params.forEach((p,i)=>local.set(p,/^".+"$/.test(a[i])?{tex:a[i].slice(1,-1)}:value(a[i])))
      const fields=block(def.children,local,out,depth+1,numeric)
      if(id){
       bind(fields)
-      if(!depth)for(const [k,v] of fields)if(v instanceof Map&&v.has('x')&&v.has('y'))anchors[id+'.'+k]=[v.get('x'),v.get('y')]
+      if(!depth)for(const [k,v] of fields)if(isPoint(v))anchors[id+'.'+k]=[v.get('x'),v.get('y')]
      }
      continue
     }
     if(op==='observe'){
      check(name.test(a[0])&&a.length===2,'Use observe(name,value)')
-     const v=value(a[1]);check(['number','string'].includes(type(v)),'Observe a scalar');signals[a[0]]=v;continue
+     const v=value(a[1])
+     if(program&&isPoint(v)){
+      check(!Object.hasOwn(signals,a[0]),'Repeated observation '+a[0])
+      signals[a[0]]=pair(v)
+      continue
+     }
+     if(program&&Array.isArray(v))check((returned+=v.length)<=16384&&v.every(x=>type(x)==='number'),'Expected a bounded numeric result column')
+     else check(['number','string'].includes(type(v)),'Observe a scalar')
+     if(program)check(!Object.hasOwn(signals,a[0]),'Repeated observation '+a[0])
+     signals[a[0]]=v;continue
     }
     if(id&&!['mask','clip','marker','symbol'].includes(op)){bind(value(row.expr));continue}
     const node=(tag,attrs,where=out)=>{
@@ -324,20 +487,25 @@ function parse(source){
     }else if(op==='marker'){
      check(a.length===4,'Use marker(width,height,refX,refY)')
      const key='p'+serial++
+     resources.set('url(#'+key+')',op)
      bind('url(#'+key+')')
      const [markerWidth,markerHeight,refX,refY]=a.map(value)
      block(children,new Map(env),node('marker',{id:key,orient:'auto',markerUnits:'userSpaceOnUse',markerWidth,markerHeight,refX,refY},defs).children,depth+1)
     }else if(op==='stroke'){
      check(['round','butt','square'].includes(a[0])&&['round','bevel','miter'].includes(a[1]),'Use stroke(cap,join[,endMarker])')
+     if(a[2])check(resources.get(value(a[2]))==='marker','Use a marker as the third stroke argument')
      group({'stroke-linecap':a[0],'stroke-linejoin':a[1],...a[2]?{'marker-end':value(a[2])}:{}})
     }else if(op==='crop'){
+     check(a.length===1&&resources.get(value(a[0]))==='clip','Use crop(clip). A mask belongs in group')
      group({'clip-path':value(a[0])})
     }else if(op==='mask'||op==='clip'){
      const key='p'+serial++
+     resources.set('url(#'+key+')',op)
      bind('url(#'+key+')')
      block(children,new Map(env),node(op==='mask'?'mask':'clipPath',{id:key},defs).children,depth+1)
     }else if(op==='group'){
      check(a.length===5||a.length===6,'Use group(x,y,angle,scale,opacity[,mask])')
+     if(a[5])check(resources.get(value(a[5]))==='mask','Use a mask as the sixth group argument or crop(clip)')
      group({transform:emit('pose',a.slice(0,4).map(value)),opacity:value(a[4]),...a[5]?{mask:value(a[5])}:{}})
     }else if(op==='scrub'){
      const span=value(a[1])
@@ -358,15 +526,41 @@ function parse(source){
       group({'data-control':control+','+other,cursor:'grab',tabindex:0,role:'button','aria-label':a[0]+' '+a[1]})
       continue
      }
-     check(control>=0&&['x','y'].includes(a[1]),'Use handle(dragName,x or y)')
+     if(a.length>=3){
+      const axis=a[1],angular=axis==='angle',center=angular?value(a[2]):null
+      const gain=a.length===(angular?4:3)?value(a.at(-1)):1
+      check(control>=0&&(angular?a.length<=4&&isPoint(center)&&pair(center).every(Number.isFinite):a.length===3&&['x','y'].includes(axis))&&Number.isFinite(gain)&&gain!==0,'Use handle(name,x or y,gain) or handle(name,angle,fixedPoint[,gain])')
+      scheduled=true
+      linearHandle=true
+      group({'data-control':control,'data-axis':axis,'data-gain':gain,...angular?{'data-ox':center.get('x'),'data-oy':center.get('y')}:{},cursor:angular?'grab':axis==='x'?'ew-resize':'ns-resize'})
+      continue
+     }
+     check(control>=0&&a.length===2&&['x','y'].includes(a[1]),'Use handle(dragName,x or y)')
      group({'data-control':control,'data-axis':a[1],cursor:a[1]==='x'?'ew-resize':'ns-resize'})
+    }else if(op==='texCase'){
+     check(a.length>=6&&a.length<=36,'Use texCase(index,point,size,color,"first","second",...) with 2 to 32 cases')
+     const index=value(a[0]),at=value(a[1]),size=value(a[2]),color=value(a[3]),labels=a.slice(4)
+     check(type(index)==='number'&&isPoint(at)&&type(size)==='number'&&type(color)==='string','Invalid texCase anchor or style')
+     scheduled=true
+     const selected=typeof index==='number'?index:instruction('index',[index,index,labels.length])
+     check(typeof index!=='number'||Number.isInteger(index)&&index>=0&&index<labels.length,'Invalid texCase index')
+     const group=node('g',{transform:emit('pose',[...pair(at),0,emit('/',[size,1000])]),color})
+     labels.forEach((s,j)=>{
+      check(/^".+"$/.test(s),'Use quoted TeX cases')
+      const draw=node('g',{opacity:emit('==',[selected,j])},group.children)
+      draw.glyph=require('./typeset.cjs')(s.slice(1,-1)).body
+     })
     }else if(op==='tex'){
-     check([4,5].includes(a.length)&&/^".+"$/.test(a[0]),'Use tex("expression",point,size,color) or tex("expression",x,y,size,color)')
+     const token=a[0]
+     const raw=/^".+"$/.test(token)?token.slice(1,-1):env.get(token)?.tex
+     const v=raw===undefined?value(token):null
+     const label=raw??(Number.isFinite(v)?String(v):null)
+     check([4,5].includes(a.length)&&label,'Use tex("expression",point,size,color) or tex("expression",x,y,size,color)')
      const at=a.length===4?value(a[1]):emit('point',[value(a[1]),value(a[2])])
      check(at instanceof Map&&at.has('x')&&at.has('y'),'Expected a TeX anchor point')
      const scale=emit('/',[value(a.at(-2)),1000])
      const el=node('g',{transform:emit('pose',[at.get('x'),at.get('y'),0,scale]),color:value(a.at(-1))})
-     el.glyph=require('./typeset.cjs')(a[0].slice(1,-1)).body
+     el.glyph=require('./typeset.cjs')(label).body
     }else if(op==='label'||op==='mark'){
      check(a.length===5&&/^[A-Za-z0-9_+^-]{1,32}$/.test(a[0]),'Use label(symbol,x,y,size,color)')
      const glyphs=op==='mark'?library.marks:library.labels
@@ -393,9 +587,15 @@ function parse(source){
        }
        const trace=cmd.match(/^(trace|reverse)\((.*)\)$/)
        if(trace){
-        const arr=args(trace[2]).map(value),[xs,ys]=arr
+        const argsList=args(trace[2]).map(value)
+        const arr=isPoint(argsList[0]?.[0])?[...coordinates(argsList[0]),...argsList.slice(1)]:argsList
+        const [xs,ys]=arr
         check((arr.length===2||arr.length===3&&arr[2].length===xs.length)&&arr.every(v=>Array.isArray(v)&&v.every(k=>type(k)==='number'))&&xs.length===ys.length,'Expected paired numeric columns')
         check(d.length+3*xs.length<=8192,'Path sample limit')
+        if(arr.length===2&&contiguous(xs)&&contiguous(ys)&&xs[0].r===ys[0].r){
+         d.push(instruction('polyline',[{r:xs[0].r},xs[0].cell,ys[0].cell,xs.length,Number(trace[1]==='reverse'),Number(!d.length)],'string'))
+         continue
+        }
         for(let i=0;i<xs.length;i++){
          const j=trace[1]==='reverse'?xs.length-1-i:i
          if(arr.length===3){
@@ -408,7 +608,7 @@ function parse(source){
        }
        const m=cmd.match(/^([MLlCQAZ])\((.*)\)$/)
        check(m,'Expected path commands M,L,l,C,Q,A,Z')
-       const coords=m[2]?args(m[2]).map(value):[]
+       const coords=m[2]?args(m[2]).map(value).flatMap(pair):[]
        check(coords.length==={M:2,L:2,l:2,C:6,Q:4,A:7,Z:0}[m[1]]&&coords.every(v=>type(v)==='number'),'Invalid path coordinates')
        d.push(m[1],...coords)
       }
@@ -417,8 +617,10 @@ function parse(source){
      }else{
       check(Object.hasOwn(geometry,op),'Unknown scene instruction '+op)
       const keys=geometry[op]
-      keys.forEach((k,i)=>attrs[k]=value(a[i]))
-      rest=a.slice(keys.length).map(value)
+      const values=pair(value(a[0])).concat(a.slice(1,keys.length).map(value))
+      keys.forEach((k,i)=>attrs[k]=values[i])
+      check(keys.every(k=>type(attrs[k])==='number'),'Expected numeric coordinates on '+tag)
+      rest=values.slice(keys.length).concat(a.slice(keys.length).map(value))
      }
      check(rest.length>=1&&rest.length<=4,'Expected fill[,stroke,width,opacity]')
      const [fill,stroke='none',width=0,opacity=1]=rest
@@ -430,7 +632,22 @@ function parse(source){
   return exports
  }
  block(rows,scope,root)
+ if(program)check(!root.length&&!defs.length&&Object.keys(signals).length,'A program returns observations without artwork')
+ check(!linearHandle||!extended,'Scaled and angular handles require a planar scene')
  check(!cyclic||(!controls.length&&!once&&!extended),'scrub requires a looping scene without scalar handles')
- return {spec:{...extended?{space}:{},tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
+ return {spec:{...scheduled?{scheduled:true}:{},...extended?{space}:{},tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
 }
-module.exports={parse,renderer:require('./scene-renderer.cjs'),listAssets:()=>Object.entries(library.assets).map(([name,{source,...meta}])=>({name,...meta}))}
+function composeScene(main,libraries){
+ check(typeof main==='string'&&Array.isArray(libraries)&&libraries.every(s=>typeof s==='string'),'Expected source and an array of library sources')
+ const header=/^\s*((?:scene|program)\([^;\n]*?\))\s*(?:;|\n)/.exec(main)
+ check(header,'Begin with a scene or program declaration on its own line')
+ const source=[header[1],...libraries.map(s=>s.trim()),main.slice(header[0].length)].join('\n')
+ check(source.length<=8192,'Bundled source exceeds 8192 characters')
+ for(const lib of libraries){
+  const defs=statements(lib)
+  check(defs.length&&defs.every(r=>['asset','function'].includes(r.op)),'Libraries may contain only asset and function declarations')
+ }
+ parse(source,true)
+ return source
+}
+module.exports={parse,composeScene,renderer:require('./scene-renderer.cjs'),listAssets:()=>Object.entries(library.assets).map(([name,{source,...meta}])=>({name,...meta}))}

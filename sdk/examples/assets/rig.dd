@@ -1,0 +1,140 @@
+// Fixed straight support. Reverse the endpoints to hatch the other side.
+asset(rail,P,Q,ink)
+ D=Q-P
+ w=hypot(D.x,D.y)
+ n=max(1,floor(w/11))
+ group(P.x,P.y,180*atan2(D.y,D.x)/pi,1,1)
+  each(i,n)
+   x=(i+.95)*w/n
+   path(none,ink,1.55,.65,M(x,0),l(-9,11))
+  end()
+  path(none,ink,2.4,1,M(0,0),L(w,0))
+ end()
+end()
+// Right-normal offset in screen coordinates. Heads contract near coincidence.
+asset(span,P,Q,offset,ink)
+ D=Q-P
+ w=hypot(D.x,D.y)
+ angle=atan2(D.y,D.x)
+ mid=mix(P,Q,.5)+offset*point(-sin(angle),cos(angle))
+ h=min(9,.4*w)
+ group(P.x,P.y,180*angle/pi,1,ease(2,12,w))
+  dash(2,4)
+   path(none,ink,1.5,.75,M(0,0),L(0,offset),M(w,0),L(w,offset))
+  end()
+  group(0,offset,0,1,1)
+   path(none,ink,1.7,1,M(0,0),L(w,0))
+   path(ink,none,0,1,M(0,0),l(h,-.42*h),l(0,.84*h),Z(),M(w,0),l(-h,-.42*h),l(0,.84*h),Z())
+  end()
+ end()
+end()
+// Put a centered TeX outline beside the dimension line. Use a screen-space
+// offset delta to leave the label upright at every bearing.
+asset(dimension,P,Q,offset,ink,label,delta)
+ S=span(P,Q,offset,ink)
+ mid=S.mid
+ group(0,0,0,1,ease(11,30,S.w))
+  tex(label,mid+delta,32,ink)
+ end()
+end()
+// The vector starts at P. Shortening the shaft keeps the tip at P + (dx,dy).
+asset(vectorAt,P,dx,dy,ink)
+ tip=P+point(dx,dy)
+ w=hypot(dx,dy)
+ h=min(13,.55*w)
+ group(P.x,P.y,180*atan2(dy,dx)/pi,1,ease(1,9,w))
+  path(none,ink,3.3,1,M(0,0),L(w-.7*h,0))
+  path(ink,none,0,1,M(w,0),l(-h,-.46*h),l(.23*h,.46*h),l(-.23*h,.46*h),Z())
+ end()
+end()
+asset(pinAt,P,r,metal)
+ circle(P,r,metal,#101d28,1.6)
+ circle(P,.57*r,#233849,#d5e5ee,1)
+ circle(P,.21*r,#d5e5ee)
+end()
+asset(linkBar,P,Q,r,fill,edge)
+ D=Q-P
+ w=hypot(D.x,D.y)
+ group(P.x,P.y,180*atan2(D.y,D.x)/pi,1,1)
+  roundRect(-r,-r,w+2*r,2*r,r,fill,edge,1.5)
+  stroke(round,round)
+   path(none,#112237,.4*r,.45,M(.25*w,0),L(.75*w,0))
+  end()
+ end()
+end()
+// Fixed tooth count and module, 20 degree pressure angle. First tooth points down.
+// Both profiles are centered on their pitch lines at rotation or translation zero.
+asset(pinion,P,z,m,a,fill,edge)
+ radius=m*z/2
+ phi=pi/9
+ b=radius*cos(phi)
+ tipRadius=radius+m
+ root=radius-1.25*m
+ low=sqrt(max(0,(root/b)^2-1))
+ high=sqrt((tipRadius/b)^2-1)
+ flank=samples(i,13)
+  u=mix(low,high,i/12)
+  t0=atan2(u,1)
+  angle=pi/(2*z)+sin(phi)/cos(phi)-phi-u+t0
+  dist=b*sqrt(1+u*u)
+  x=dist*sin(angle)
+  opposite=-x
+  y=dist*cos(angle)
+ end()
+ half=pi/(2*z)+sin(phi)/cos(phi)-phi-low+atan2(low,1)
+ x=root*sin(half)
+ y=root*cos(half)
+ tooth=symbol()
+  path(fill,none,0,1,M(-x,y-m/2),L(-x,y),trace(flank.opposite,flank.y),reverse(flank.x,flank.y),L(x,y),L(x,y-m/2),Z())
+  path(none,edge,.85,1,M(-x,y),trace(flank.opposite,flank.y),reverse(flank.x,flank.y),L(x,y))
+ end()
+ group(P.x,P.y,a*180/pi,1,1)
+  circle(0,0,root,fill,edge,.85)
+  each(i,z)
+   stamp(tooth,0,0,360*i/z,1,1)
+  end()
+ end()
+end()
+// At the pitch reference P the gap between adjacent teeth is centered.
+asset(rack,P,z,m,h,fill,edge)
+ pitch=pi*m
+ half=pitch/4
+ slope=sin(pi/9)/cos(pi/9)
+ tip=half-m*slope
+ base=half+1.25*m*slope
+ tooth=symbol()
+  path(fill,none,0,1,M(-base,1.25*m+1),L(-base,1.25*m),L(-tip,-m),L(tip,-m),L(base,1.25*m),L(base,1.25*m+1),Z())
+  path(none,edge,.85,1,M(-base,1.25*m),L(-tip,-m),L(tip,-m),L(base,1.25*m))
+ end()
+ group(P.x,P.y,0,1,1)
+  rect(-z*pitch/2,1.25*m,z*pitch,h,fill,edge,1)
+  each(i,z)
+   stamp(tooth,(i+.5-z/2)*pitch,0,0,1,1)
+  end()
+ end()
+end()
+// Alternating half-turns, with the far side behind the near side.
+asset(spring,L,R,n,h,front,back)
+ w=hypot(R.x-L.x,R.y-L.y)
+ pitch=(w-24)/n
+ q=pitch/6
+ d=.45*h
+ b=1.33*d
+ far=symbol()
+  path(none,back,3.2,1,M(0,h),C(q-b,h,2*q-b,-h,3*q,-h))
+ end()
+ near=symbol()
+  path(none,front,3.3,1,M(0,-h),C(q+b,-h,2*q+b,h,3*q,h))
+ end()
+ group(L.x,L.y,180*atan2(R.y-L.y,R.x-L.x)/pi,1,1)
+  stroke(round,round)
+   each(i,n)
+    stamp(far,17-d+q*(1.5+6*i),0,0,1,1)
+   end()
+   each(i,n-1)
+    stamp(near,17-d+q*(4.5+6*i),0,0,1,1)
+   end()
+   path(none,front,3.3,1,M(0,0),L(17,0),C(17+.55*q,.55*h,17-.45*d+q,h,17-d+1.5*q,h),M(w-7-d-1.5*q,-h),C(w-7-.45*d-q,-h,w-7-.55*q,-.55*h,w-7,0),L(w,0))
+  end()
+ end()
+end()

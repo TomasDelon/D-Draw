@@ -1,0 +1,4 @@
+// Final scalar velocities, for elastic collisions on a line.
+massVelocity(m,u,n,v)=(m*u+n*v)/(m+n)
+after(m,u,n,v)=2*massVelocity(m,u,n,v)-u
+energy(m,u)=m*u^2/2

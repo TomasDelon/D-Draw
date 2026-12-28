@@ -1,0 +1,13 @@
+program()
+// First index with value >= target, or the length when there is none.
+data=list(1,3,7,9,13,16,19,21)
+target=input(13,0,24)
+T=scan(i,5)
+ lo=state(0,select(low,m+1,lo))
+ hi=state(size(data),select(low,hi,m))
+ m=floor((lo+hi)/2)
+ low=(lo<hi)*(at(data,m)<target)
+end()
+observe(left,T.lo)
+observe(right,T.hi)
+observe(index,last(T.lo))

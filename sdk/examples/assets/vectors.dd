@@ -1,0 +1,11 @@
+// Planar angles in radians. Increasing angles go clockwise on a scene.
+polar(r,a)=point(r*cos(a),r*sin(a))
+norm(V)=hypot(V.x,V.y)
+bearing(V)=atan2(V.y,V.x)
+perp(V)=point(-V.y,V.x)
+dot(U,V)=U.x*V.x+U.y*V.y
+cross(U,V)=U.x*V.y-U.y*V.x
+unit(V)=V/norm(V)
+rotate(V,a)=V*cos(a)+perp(V)*sin(a)
+projectOn(U,V)=V*(dot(U,V)/dot(V,V))
+reflect(U,N)=U-2*projectOn(U,N)
