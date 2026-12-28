@@ -1,0 +1,15 @@
+graph()
+id(reset-window)
+mathjax()
+layer(q)
+layer(f)
+initial(q)
+final(f)
+
+again:q->q("a")
+fire:q->f("b")
+
+update(again,reset)
+guard(fire,"2<=x<4")
+
+timed("aab",1,3,5)

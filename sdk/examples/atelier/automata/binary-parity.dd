@@ -1,0 +1,16 @@
+graph()
+id(binary-parity)
+mathjax()
+layer(E)
+layer(O)
+initial(E)
+final(E)
+
+E->E("0")
+O->O("1")
+E->O("1")
+O->E("0")
+
+alphabet("01")
+run("010101")
+trace()

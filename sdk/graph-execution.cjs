@@ -1,5 +1,5 @@
-// One snapshot per discovery, augmentation or consumed symbol.
-function machine(spec,word){
+// Discovery, augmentation and finite automaton snapshots.
+function machine(spec,word,walkOnly=false){
  const start=spec.nodes.filter(n=>n.initial)
  if(!start.length)throw TypeError('Declare an initial state')
  if(spec.edges.some(e=>!e.directed||[...e.label].length!==1))throw TypeError('Use one symbol or ε per directed edge')
@@ -7,19 +7,34 @@ function machine(spec,word){
  if([...word].some(s=>!alphabet.includes(s))||spec.edges.some(e=>e.label!=='ε'&&!alphabet.includes(e.label)))throw RangeError('Symbol outside alphabet')
  const outgoing=new Map(spec.nodes.map(n=>[n.id,[]]))
  for(const e of spec.edges)outgoing.get(e.from).push(e)
- function advance(ids,symbol){
+ const steps=[]
+ function advance(ids,symbol,record=false){
   const visited=new Set(),edges=new Set()
   function take(e){visited.add(e.to);edges.add(e.id)}
   for(const id of ids){
    if(symbol===undefined)visited.add(id)
    else for(const e of outgoing.get(id))if(e.label===symbol)take(e)
   }
+  // A trace separates the symbol image from its silent closure. Both
+  // passes share the same visited set, including when ε edges cycle.
+  const snapshot=()=>({states:[...visited].sort(),edges:[...edges]})
+  if(record&&spec.trace){
+   steps.push(snapshot())
+   edges.clear()
+  }
   for(const id of visited)for(const e of outgoing.get(id))if(e.label==='ε')take(e)
-  return {states:[...visited].sort(),edges:[...edges]}
+  const result=snapshot()
+  if(record){
+   if(!spec.trace)steps.push(result)
+   else if(edges.size)steps.push({...result,closure:true})
+  }
+  return result.states
  }
- const steps=[advance(start.map(n=>n.id))]
- for(const s of word)steps.push(advance(steps.at(-1).states,s))
+ const initial=advance(start.map(n=>n.id),undefined,true)
+ let current=initial
+ for(const s of word)current=advance(current,s,true)
  const accepting=ids=>spec.nodes.some(n=>n.final&&ids.includes(n.id))
+ if(walkOnly)return {steps,word,accepted:accepting(current)}
  const subsets=[],index=new Map()
  function intern(states){
   const key=states.join(',')
@@ -30,8 +45,8 @@ function machine(spec,word){
   }
   return index.get(key)
  }
- intern(steps[0].states)
- for(const set of subsets)set.next=alphabet.map(s=>intern(advance(set.states,s).states))
+ intern(initial)
+ for(const set of subsets)set.next=alphabet.map(s=>intern(advance(set.states,s)))
  // Repeated refinement separates states with different future acceptance.
  let classes=subsets.map(s=>+s.accepting)
  for(let i=0;i<subsets.length;i++){
@@ -44,7 +59,7 @@ function machine(spec,word){
   if(next.every((v,j)=>v===classes[j]))break
   classes=next
  }
- return {steps,word,alphabet,subsets,classes,accepted:accepting(steps.at(-1).states)}
+ return {steps,word,alphabet,subsets,classes,accepted:accepting(current)}
 }
 function capacity(e){
  const w=e.label===''?1:Number(e.label)
@@ -109,6 +124,7 @@ function augment(spec,matching,start,end){
 }
 module.exports=function execute(spec){
  const {algorithm,args}=spec.query
+ if(algorithm==='timed'||algorithm==='counter')return require('./graph-guarded.cjs').execute(spec)
  if(algorithm==='stack'||algorithm==='tape')return require('./graph-memory.cjs').execute(spec)
  if(algorithm==='nfa')return machine(spec,args[0])
  if(algorithm==='flow'||algorithm==='matching')return augment(spec,algorithm==='matching',...args)
@@ -146,3 +162,5 @@ module.exports=function execute(spec){
  }
  return {steps,vertices,edges,...algorithm==='spanning'?{cost}:{}}
 }
+
+module.exports.machine=machine

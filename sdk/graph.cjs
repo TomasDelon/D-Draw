@@ -60,6 +60,7 @@ function parseGraph(source) {
   const accepting = new Set();
   const selected = new Set();
   const annotations = [];
+  const actions=[]
   let initial = null;
   const checkId = id => {
     if (!identifier.test(id ?? '') && !(spec.mathjax&&/^\w{1,15}\.\w{1,16}$/.test(id))) throw SyntaxError('Expected a graph identifier');
@@ -246,6 +247,14 @@ function parseGraph(source) {
         spec.alphabet=[...readLabel(args[0],32)]
         if(!spec.alphabet.length||new Set(spec.alphabet).size!==spec.alphabet.length||spec.alphabet.includes('ε'))throw TypeError('Use unique alphabet symbols excluding ε')
         break
+      case 'guard': case 'update':
+        if(args.length!==2)throw SyntaxError('Use guard(edge,"x<=4") or update(edge,reset)')
+        actions.push([name,checkId(args[0]),name==='guard'?readLabel(args[1],48):args[1]])
+        break
+      case 'timed': case 'counter':
+        if(spec.query)throw SyntaxError('Use one graph execution')
+        spec.query=require('./graph-guarded.cjs').query(name,args,readLabel)
+        break
       case 'stack': case 'tape': {
         const size=name==='stack'?2:1
         if(spec.query||args.length<size||args.length>size+1)throw SyntaxError('Use stack("word","Z",limit) or tape("word",limit)')
@@ -268,6 +277,10 @@ function parseGraph(source) {
       case 'run':
         if(spec.query||args.length!==1)throw SyntaxError('Use one run("word")')
         spec.query={word:readLabel(args[0],64)}
+        break
+      case 'trace':
+        if(args.length||spec.trace)throw SyntaxError('Use one trace()')
+        spec.trace=true
         break
       case 'table':
         if (args.length || spec.table) throw SyntaxError('Use one table()');
@@ -376,6 +389,14 @@ function parseGraph(source) {
     if(!edge||!tex||!edge.label)throw TypeError('Expected a named, labelled edge: '+id)
     edge.tex=tex
   }
+  const guarded=['timed','counter'].includes(spec.query?.algorithm)
+  if(guarded)spec.trace=true
+  if(actions.length&&!guarded)throw TypeError('Use guard and update with timed or counter')
+  for(const [name,id,value] of actions){
+    const edge=spec.edges.find(e=>e.id===id)
+    if(!edge||Object.hasOwn(edge,name))throw TypeError('Use '+name+' once per named edge: '+id)
+    edge[name]=value
+  }
   const members=id=>groups.get(id)??[id]
   for(const [key,ids] of groups){
     if(known.has(key)||ids.some(id=>!known.has(id)))throw RangeError('Invalid state set: '+key)
@@ -421,8 +442,20 @@ function parseGraph(source) {
     spec.comparison=require('./graph-finite.cjs').compare(spec)
   }
   if (spec.table && (!spec.query || spec.query.word === undefined)) throw SyntaxError('table() requires run("word")');
-  if(spec.alphabet&&spec.query?.word===undefined&&spec.query?.algorithm!=='nfa')throw TypeError('Use alphabet with run or nfa')
+  if(spec.alphabet&&!guarded&&spec.query?.word===undefined&&spec.query?.algorithm!=='nfa')throw TypeError('Use alphabet with run, nfa, timed or counter')
+  if(spec.trace){
+    const machine=guarded||spec.query?.word!==undefined||['nfa','stack'].includes(spec.query?.algorithm)
+    if(!spec.mathjax||!machine||spec.table||spec.subsetView)
+      throw TypeError('Use trace() with mathjax() and run, nfa, stack, timed or counter, without a table')
+    // A literal underscore is valid in a stack alphabet but starts a TeX subscript.
+    for(const edge of spec.edges)if(edge.label.includes('\\_')){
+      edge.tex??=edge.label
+      edge.label=edge.label.replace(/\\_/g,'_')
+    }
+  }
+  if(guarded)require('./graph-guarded.cjs').prepareEdges(spec)
   if(spec.query)spec.walk=spec.query.algorithm?require('./graph-execution.cjs')(spec):spec.query.route?require('./graph-walk.cjs').shortest(spec,...spec.query.route):require('./graph-walk.cjs').run(spec,spec.query.word)
+  if(spec.trace)require('./graph-trace.cjs').prepare(spec.walk)
   if(spec.subsetView){
     if(spec.walk.subsets.length>32||spec.walk.alphabet.length>12)throw RangeError('Subset display supports 32 rows and 12 symbols')
     if(spec.subsetView==='minimize')spec.walk.distinguish=require('./regular-language.cjs').distinguish(spec.walk)
@@ -621,16 +654,18 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
   const across = spec.layout === 'right';
   const columns = spec.generator?.name==='factor'?spec.collection.primes.length:spec.rules?spec.nodes.filter(n=>!spec.edges.some(e=>e.from===n.id)).length:across ? spec.layers.length : longest;
   const rows = across ? longest : spec.layers.length;
+  const stateSize=spec.trace?19:18
   const radius=math?Math.max(22,...spec.nodes.map(n=>{
     const {width,height}=math(n.label)
-    return Math.ceil(Math.hypot(width,height)*9*scale+8)
+    return Math.ceil(Math.hypot(width,height)*(stateSize/2)*scale+8)
   })):22
   const depthOf=new Map(spec.layers.flatMap((layer,i)=>layer.map(id=>[id,i])))
-  const pitches=spec.layers.map(()=>2*radius+(math?78:82))
+  const edgeSize=(spec.trace?18:math?16:classic?14:15)*scale
+  const pitches=spec.layers.map(()=>2*radius+(spec.trace?52:math?78:82))
   if(math)for(const edge of spec.edges){
     const from=depthOf.get(edge.from),to=depthOf.get(edge.to)
     if(from===to||from===undefined||to===undefined)continue
-    const required=2*radius+advance(edge.tex||edge.label,16*scale)+30
+    const required=2*radius+advance(edge.tex||edge.label,edgeSize)+(spec.trace?22:30)
     for(let i=Math.min(from,to);i<Math.max(from,to);i++)pitches[i]=Math.max(pitches[i],required/Math.abs(from-to))
   }
   const offsets=[0]
@@ -649,15 +684,19 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     (across||spec.layout==='compact')&&spec.layers.every(layer=>layer.length===1)
   const fitPair=smallMachine&&across&&count===2&&!spec.walk&&!spec.annotations&&!spec.operation&&
     spec.edges.every(e=>!e.pin&&(e.label||'').length<=3)
-  const width = smallMachine&&math?Math.ceil(Math.max(tableWidth,2*(radius+75)+runWidth)):
+  const traceLayout=spec.trace&&across&&!spec.fixed&&require('./graph-trace.cjs').layout(spec,radius,pitches,rows,scale)
+  const width = traceLayout?traceLayout.width:
+    smallMachine&&math?Math.ceil(Math.max(tableWidth,2*(radius+75)+runWidth)):
     spec.operation?Math.max(300,circleSize):Math.max(math?Math.max(tableWidth,174+span+runWidth):0,fitPair?330:520,circleSize,Math.max(174,span+24)+(columns-1)*(span+24));
   const cell=32*scale,extra=spec.operation?(count+2)*cell:0
-  const height = Math.max(math?2*radius+154+(rows-1)*(2*radius+88):0,math||spec.walk?.algorithm==='logic'?180:300,extra,circleSize,(across ? 122 : 98)+(rows-1)*68);
+  const height = traceLayout?traceLayout.height:
+    Math.max(math?2*radius+154+(rows-1)*(2*radius+88):0,math||spec.walk?.algorithm==='logic'?180:300,extra,circleSize,(across ? 122 : 98)+(rows-1)*68);
   const inset=Math.max(0,(span+24-174)/2);
   if(spec.fixed&&!['up','down','right'].includes(spec.layout))throw TypeError('arrange needs a layered layout')
   const arrangement=spec.fixed&&require('./graph-order.cjs')(spec)
   let positions;
-  if (spec.layout === 'circle') {
+  if(traceLayout)positions=traceLayout.positions
+  else if (spec.layout === 'circle') {
     const ids = spec.layers.flat();
     const radius = Math.min(width,height)/2-55;
     positions = new Map(ids.map((id,i) => { const angle = -Math.PI/2+2*Math.PI*i/ids.length; return [id,[width/2+radius*Math.cos(angle),height/2+radius*Math.sin(angle)]]; }));
@@ -669,15 +708,15 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     visit(spec.layers[0][0]);
     positions = new Map(spec.layers.flatMap((layer,depth) => layer.map(id => [id,[leaf === 1 ? width/2 : 87+xs.get(id)*(width-174)/(leaf-1),49+depth*(height-98)/Math.max(1,spec.layers.length-1)]])));
   } else positions = layerPositions(spec.fixed?arrangement.layers:spec.layers,spec.layout,width-2*inset,height);
-  if(inset && !['circle','tree'].includes(spec.layout))for(const p of positions.values())p[0]+=inset;
-  if(math&&across&&!spec.fixed){
+  if(inset&&!traceLayout&&!['circle','tree'].includes(spec.layout))for(const p of positions.values())p[0]+=inset;
+  if(math&&across&&!spec.fixed&&!traceLayout){
     const margin=radius+64
     spec.layers.forEach((layer,i)=>layer.forEach((id,j)=>{
       positions.set(id,[columns===1?width/2:margin+(width-2*margin)*i/(columns-1),
         layer.length===1?height/2:margin+(height-2*margin)*j/(layer.length-1)])
     }))
   }
-  if(smallMachine&&count>1){
+  if(smallMachine&&count>1&&!traceLayout){
     const origin=width/2-(!math&&spec.layout==='compact'?63:runWidth/2)
     spec.layers.forEach(([id],i)=>{positions.get(id)[0]=origin+offsets[i]})
   }
@@ -728,7 +767,10 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
         else side=free[0];
         used.push(side);
       }
-      return self(a,side,smallMachine,math);
+      const route=self(a,side,smallMachine,math)
+      // Center the open arrow on the last arrow-length of the circular arc.
+      if(spec.trace)route.tangent=sub(route.end,route.at(.9))
+      return route;
     }
     if (edge.bend !== null) return connect(a,b,edge.bend);
     const parallel = groups.get(key(edge));
@@ -776,8 +818,9 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
   const tip=(end,tangent,color)=>{
     if(configured)return configured(end,tangent,color);
     if(classic)return arrow(end,tangent,color);
-    const along=unit(tangent),cross=normal(along),base=add(end,along,-7);
-    return stroke({d:'M'+point(add(base,cross,3.2))+' L'+point(end)+' L'+point(add(base,cross,-3.2))},color,1.3);
+    const along=unit(tangent),cross=normal(along),base=add(end,along,spec.trace?-8:-7);
+    const half=spec.trace?4:3.2
+    return stroke({d:'M'+point(add(base,cross,half))+' L'+point(end)+' L'+point(add(base,cross,-half))},color,1.3);
   };
   const stroke = (route,color,strokeWidth,dashed) => '<path d="'+route.d+'" fill="none" stroke="'+color+
     '" stroke-width="'+strokeWidth*strokeScale+'"'+(dashed?' stroke-dasharray="6 4"':'')+' stroke-linecap="round"/>';
@@ -803,7 +846,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
       const route = {d:'M'+point([Math.max(4,end[0]-37),y])+' L'+point(end)};
       start = stroke(route,colors.ink,1.7,false)+tip(end,[1,0],colors.ink);
     }
-    const size = math?18*scale:classic?(node.w ? 15 : 17)*scale:node.w?16*scale:
+    const size = math?stateSize*scale:classic?(node.w ? 15 : 17)*scale:node.w?16*scale:
       Math.min(18*scale,(node.final?26:35)/measure(node.label,1,mono));
     const maxLength = (node.w || (node.final ? 34 : 44))-10;
     const fit = [...node.label].length*size*.61 > maxLength;
@@ -817,7 +860,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
   for(const [i,edge] of spec.edges.entries())if(edge.pin){
     const {t,side,gap}=edge.pin,route=geometry[i];
     const n=normal(unit(sub(route.at(t+.001),route.at(t-.001))));
-    const w=math?advance(edge.tex||edge.label,16*scale)/2:measure(edge.label,15*scale,mono)/2,h=math?math(edge.tex||edge.label).height*8*scale:7*scale;
+    const w=math?advance(edge.tex||edge.label,edgeSize)/2:measure(edge.label,15*scale,mono)/2,h=math?math(edge.tex||edge.label).height*edgeSize/2:7*scale;
     const at=add(route.at(t),n,(side==='left'?-1:1)*(gap+w*Math.abs(n[0])+h*Math.abs(n[1])));
     const box=[...at,w,h];
     if(at[0]<w||at[0]>width-w||at[1]<h||at[1]>height-h||occupied.some(b=>boxGap(box,b)<0)||edgeSamples.some(b=>boxGap(box,b)<0))
@@ -828,11 +871,13 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
   const edgeLabels = spec.edges.map((edge,i) => {
     if (!edge.label) return '';
     const p = geometry[i].labelAt;
-    const size = (math?16:classic?14:15)*scale;
+    const size = edgeSize;
     if(!classic){
       const label=edge.tex||edge.label,half=advance(label,size)/2;
-      const at=fixed.get(i)??nearEdge(geometry[i],half+(spec.walk?2:0),math?math(label).height*size/2+(edge.wordPath?5:1):size*.43,occupied,edgeSamples,width,height,
-        ()=>layoutWarnings.push({edge:edge.id,reason:'no clear label position'}),math?edge.from===edge.to||groups.get(key(edge)).length>1:smallMachine&&edge.from===edge.to);
+      const outside=math?edge.from===edge.to||groups.get(key(edge)).length>1||traceLayout&&traceLayout.outward(edge):
+        smallMachine&&edge.from===edge.to
+      const at=fixed.get(i)??nearEdge(geometry[i],half+(spec.walk?2:0),math?math(label).height*size/2+(edge.wordPath?5:spec.trace?4:1):size*.43,occupied,edgeSamples,width,height,
+        ()=>layoutWarnings.push({edge:edge.id,reason:'no clear label position'}),outside);
       return notation(label,at,size,math&&edge.role==='muted'?colors.ink:colors[edge.role],'id="'+spec.id+'-label-'+escape(edge.id)+'"');
     }
     const pad = Math.min(175,[...edge.label].length*size*.32+4);
@@ -907,7 +952,8 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
       observations.panel={left,top,cell,row,traceTop,columns,tx,ix,stride,graphBottom};
     }
     if(walk.steps){
-      let panel=['parse','expand'].includes(walk.algorithm)?require('./graph-grammar.cjs').panel(walk,framed,width,height,colors,text,scale)
+      let panel=spec.trace?require('./graph-trace.cjs').panel(spec,nodes,framed,width,height,colors,scale)
+       :['parse','expand'].includes(walk.algorithm)?require('./graph-grammar.cjs').panel(walk,framed,width,height,colors,text,scale)
        :['stack','tape'].includes(walk.algorithm)?require('./graph-memory.cjs').panel(walk,framed,width,height,colors,text,scale):spec.subsetView&&require('./regular-language.cjs').panel(walk,spec.subsetView==='minimize',framed,width,height,colors,text,scale,math&&nodes)
       if(walk.algorithm==='logic'){
         panel=require('./graph-logic.cjs').panel(walk,width,height,colors,notation,scale)
@@ -923,7 +969,11 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
           const removing=stage.remove.includes(key)
           return '<g data-augment="'+(removing?'remove':'add')+'">'+stroke(geometry[ids.get(key)],removing?colors.warning:colors.secondary,3,removing)+'</g>'
         }).join(''):''
-        return (panel?panel.marker(i):'')+edges.filter(k=>!stage.augment||!stage.remove.includes(k)).map(key=>stroke(geometry[ids.get(key)],colors.tertiary,2.7,false)).join('')+path+
+        return (panel?panel.marker(i):'')+edges.filter(k=>!stage.augment||!stage.remove.includes(k)).map(key=>{
+          const route=geometry[ids.get(key)]
+          return spec.trace?'<g data-current-edge="'+key+'">'+stroke(route,colors.ink,2.4,spec.edges[ids.get(key)].style==='dashed')+'</g>':
+            stroke(route,colors.tertiary,2.7,false)
+        }).join('')+path+
           states.map(id=>{
             const n=nodes.find(n=>n.id===id),[x,y]=n.at
             const mark=n.w?'<rect x="'+(x-n.w/2-3)+'" y="'+(y-n.h/2-3)+'" width="'+(n.w+6)+'" height="'+(n.h+6)+'" rx="8"':'<circle cx="'+x+'" cy="'+y+'" r="'+n.r+'"'
@@ -932,8 +982,13 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
       })
       function render(format,phase=format==='static-svg'?1:0){
         const step=Math.min(frames.length-1,Math.floor(phase*frames.length))
-        const {states:activeStates,edges:activeEdges}=walk.steps[step]
-        return {svg:require('./steps.cjs')(framed,frames,format,step),observations:structuredClone({...observations,step,walk,activeStates,activeEdges,...panel?.active?{subset:panel.active[step],classIndex:walk.classes[panel.active[step]]}:{}}),id:spec.id,title:spec.title}
+        const configuration=walk.steps[step]
+        const {states:activeStates,edges:activeEdges}=configuration
+        const svg=require('./steps.cjs')(framed,frames,format,step)
+        const details=spec.trace?{cursor:configuration.cursor,configuration}:
+          panel?.active?{subset:panel.active[step],classIndex:walk.classes[panel.active[step]]}:{}
+        return {svg:spec.trace?require('./graph-trace.cjs').shareGlyphs(svg,spec.id):svg,
+          observations:structuredClone({...observations,step,walk,activeStates,activeEdges,...details}),id:spec.id,title:spec.title}
       }
       return {moving:frames.length>1,seconds:.8*frames.length,render,sample:t=>render('static-svg',t)}
     }

@@ -23,7 +23,7 @@ nfa("b")
 
 A set names existing states. Use it as the argument of initial or final, or at either end of a transition. A set-to-set transition expands to all ordered pairs, up to 256 edges in total. The NFA closes all starts under silent transitions before reading the first symbol. A deterministic run needs a single start. Both \epsilon and \varepsilon denote the silent symbol in an NFA. Stack labels can use `"a,Z\to AZ"`. Keep a space after a command followed by letters.
 
-Use `node(A.q_0,"q_0^{(1)}")` for a local name. A.q_0 and B.q_0 are distinct IDs and display as q_0 until styled. A prefix alone creates no transitions or acceptance rules. Keep the underlying symbol of an executable transition simple. For a named edge `e:A->B("a")`, use `tex(e,"a_{1}")` to change only the displayed label. A visual guard never enforces a condition. Clock and counter sketches are illustrative.
+Use `node(A.q_0,"q_0^{(1)}")` for a local name. A.q_0 and B.q_0 are distinct IDs and display as q_0 until styled. A prefix alone creates no transitions or acceptance rules. Keep the underlying symbol of an executable transition simple. For a named edge `e:A->B("a")`, use `tex(e,"a_{1}")` to change only the displayed label. A condition written only in a label is illustrative. For an executable condition, use a named edge with `guard` in a [clock or counter](#clock-and-counter-traces) run.
 
 ```text
 graph()
@@ -75,6 +75,82 @@ Nodes and named edges use up to 32 ASCII letters, digits and underscores. A figu
 
 See the [graph studies](../../../examples/studies/cycle-graph.json) for a causal diagram, a weighted route, relay coverage, parallel feedback channels and a divisor lattice.
 
+## Stepping through input
+
+Add `trace()` to a `mathjax()` graph with `run("word")`, `nfa("word")` or `stack("word","Z")`. Choose one view per graph from `trace()`, `table()`, `subsets()` and `minimize()`. The default rightward layout fits the transition labels and reserves extra room for loops.
+
+```text
+graph()
+mathjax()
+layer(p)
+layer(q)
+initial(p)
+final(q)
+p->p("a")
+p->q("\varepsilon")
+q->q("b")
+nfa("aab")
+trace()
+```
+
+The underline marks the last consumed symbol, with ε for the empty prefix. A heavier edge shows the transition just taken. Shading marks the current states and a double ring marks acceptance. Read the equation below the input from the previous configuration to the current one. The ending check or cross reports the verdict.
+
+- Tap a symbol to jump to the end of its prefix, including silent moves. A prefix beyond an early halt selects the halt. Tap the graph to advance. Left and Right step, Home returns to the start, and Space plays or pauses.
+- For an NFA, the first frame shows the declared starts. A separate ε* frame follows each symbol image or start set with outgoing silent edges. This frame takes the entire closure, including cycles, without moving the underline. In the example, try changing `aab` to `aba` and watch for the empty set.
+- For a stack, `(p, AAZ)` means state p with A on top. A silent move can change the configuration without consuming a symbol. Write a literal underscore as `\_` on a trace edge and `_` in the input word. Long stacks may use exponents for repetitions. A trailing ellipsis abbreviates a long stack or set. Observations retain the full contents.
+
+Use `sampleDrawing(source,phase).observations` for `cursor`, `activeStates`, `activeEdges` and `configuration`. Each entry in `walk.steps` records state and edge IDs, the consumed prefix length and the symbol, with null for the start. Silent closure also sets `closure` to true. Use `editDrawing(source,{op:"set-word",value:"ab"})` to change the input while preserving edge labels, the stack bottom and any step limit.
+
+Compare [parity](../../../examples/atelier/automata/binary-parity.dd) with [division by three](../../../examples/atelier/automata/binary-remainders.dd) on the same six bits. Change the last bit to 0 in both. The first machine tracks the last bit, taking the empty prefix to have value zero. The second updates the remainder to `(2r + bit) mod 3`. In [double the second block](../../../examples/atelier/automata/double-block.dd), each a adds two stack symbols. Remove the last b and inspect the stack at the halt.
+
+## Clock and counter traces
+
+Both executions use `mathjax()` and include the trace automatically. One state is initial. A named directed edge reads one symbol. Use `guard` to test memory before crossing it and `update` to change memory on arrival. The drawing typesets these rules on their edges. The execution reads the rules directly. A `tex` display override alone has no effect on a run.
+
+```text
+graph()
+mathjax()
+layer(q)
+layer(f)
+initial(q)
+final(f)
+again:q->q("a")
+fire:q->f("b")
+update(again,reset)
+guard(fire,"2<=x<4")
+timed("aab",1,3,5)
+```
+
+**One clock.** The input pairs show symbols and absolute timestamps. The clock x starts at zero and advances by the elapsed time between events. Each positive delay has a separate frame, shown as a plus sign and the duration. Then the machine tests the guard and takes an instantaneous step. A reset sets x to zero. Here the last a resets x at time 3. The b at time 5 arrives with x equal to 2. Try changing 5 to 7 to test the open end of the interval.
+
+Give one nondecreasing timestamp per symbol. Simultaneous events run in source order. Times and clock bounds range from 0 to 999999.999 with up to three decimals. Arithmetic uses integer thousandths. Timed edges can reset the clock. Each consumes a symbol.
+
+```text
+graph()
+mathjax()
+layer(p)
+layer(f)
+initial(p)
+final(f)
+put:p->p("a",ink,solid,top)
+take:p->p("b",ink,solid,bottom)
+close:p->f("c")
+guard(put,"n<2")
+update(put,+1)
+guard(take,"n>0")
+update(take,-1)
+guard(close,"n=0")
+counter("aababbc")
+```
+
+**One counter.** The nonnegative integer n starts at zero by default. A signed update adds its value, and `reset` sets n to zero. A move below zero is disabled. Change the word to `aaabbbc`. The third arrival finds the buffer full, even though the number of arrivals equals the number of departures. A slash marks the blocked symbol. The underline stays at the last consumed symbol.
+
+Use `counter("word",start,limit)` for a different initial count or transition budget. Initial counts, guard bounds and magnitudes of changes are integers below one million. The default budget is 96 transitions and valid limits range from 1 to 96. A repeated configuration and a budget stop have separate symbols and a null verdict. Counter edges can read ε. See [counting down in pairs](../../../examples/atelier/automata/silent-pairs.dd) for several silent steps at one input position.
+
+**Guard grammar.** Use one comparison of `x` or `n` with a constant on the right, with `=`, `<`, `<=`, `>` or `>=`. A bounded interval can use two ascending comparisons, as in `"1<n<=5"`. Declare at most one guard and one update per named edge. Competing edges with the same symbol must have disjoint enabled ranges. A silent edge competes with every other edge from its source. An optional `alphabet("ab")` checks symbols. A missing move with unread input rejects the word. Reaching a final state with no input left accepts it.
+
+Both modes support up to 64 input symbols. Sample `observations.configuration` for `kind`, `counter` or `clock`, and the ordinary trace fields. Timed steps also report absolute `time`, with `elapsed` on delay frames. A blocked step records `attempt`, `candidateEdges` and no active state. An empty candidate list means no edge read that symbol. Otherwise the listed edges were disabled. A tap on an event selects the configuration after that event, before the next delay. For a local timing edit use `editDrawing(source,{op:"set-argument",target:"timed",index:3,value:"7"})` on the first example. To edit a guard, target `guard:fire` at index 1 and supply a quoted expression.
+
 ## Linked DFA table and trace
 
 Append `run("101"); table()` to a deterministic directed graph with an initial state. The drawing adds an input cursor, a transition table keyed by state ID and symbol, and the complete state trace. Playback highlights the current state and next input symbol; after each transition it also highlights the table cell used and the corresponding trace entry. The cursor moves past the input at the final step. `run(""); table()` shows the initial state and an empty input (ε). Missing transitions appear as em dashes in the table; a run still requires a transition for every input symbol. With mathjax(), the table and trace display state labels while observations retain the original IDs.
@@ -83,7 +159,7 @@ Use `sampleDrawing(source, phase)` for a particular step, or `createRevision(sou
 
 ## Executions
 
-Choose one execution after defining edges. Each discovery, augmentation or consumed symbol selects one snapshot. The final snapshot is the static export. Use the arrow keys to step in the interactive SVG.
+Choose one execution after defining edges. Discoveries, augmentations and symbol reads select snapshots. A trace can also show elapsed time or silent moves between reads. The final snapshot is the static export. Use the arrow keys to step in the interactive SVG.
 
 ```
 graph();layer(A);layer(B,C);layer(D);A--B("4");A--C("0");B--D("2");C--D("1");B--C("2");spanning()
@@ -99,7 +175,7 @@ graph();layer(A);layer(B);layer(C);initial(A);final(C);A->B("ε");B->A("ε");B->
 
 Use integer capacities up to 10^12. Flow marks positive-flow edges and the final reachable side of the cut. Matching requires two layers with undirected edges between them. The observations include the augmenting path and updated selected edges. At most 255 augmentations are allowed.
 
-For a total deterministic machine, declare `alphabet("01")` before `run("101")`. A nondeterministic machine uses `nfa("word")` with ε for silent edges. Its active set starts at the initial closure. The sampled walk includes up to 128 reachable subsets, their transition indices in alphabet order, and a minimized class per subset. These are inspection data. The drawing highlights the original states. Only deterministic runs support `table()`.
+For a total deterministic machine, declare `alphabet("01")` before `run("101")`. A nondeterministic machine uses `nfa("word")` with ε for silent edges. By default its active set starts at the initial closure. The trace view shows that closure as a separate step when there are silent edges to follow. The sampled walk includes up to 128 reachable subsets, their transition indices in alphabet order, and a minimized class per subset. These are inspection data. The drawing highlights the original states. Only deterministic runs support `table()`.
 
 ## Local placement
 
@@ -173,7 +249,7 @@ graph();layer(P);layer(Q);layer(F);initial(P);final(F);a:P->P("a,Z→AZ");b:P->P
 graph();layer(S);layer(F);initial(S);final(F);x:S->S("1→1,R");y:S->F("_→1,S");tape("11")
 ```
 
-stack takes a word and an initial stack symbol. The first row shows the input and the second shows the stack with its top on the left. A transition reads one input symbol and replaces the top with up to four symbols. ε reads nothing or pops the top. Silent moves must be unambiguous. Acceptance requires a final state and fully consumed input.
+stack takes a word and an initial stack symbol. By default the first row shows the input and the second shows the stack with its top on the left. A transition reads one input symbol and replaces the top with up to four symbols. ε reads nothing or pops the top. Silent moves must be unambiguous. Acceptance requires a final state and fully consumed input.
 
 tape starts at cell zero. A transition reads and writes one symbol, then moves left, right or stays in place. Underscore represents blank. The tape extends in both directions. A final state halts immediately.
 

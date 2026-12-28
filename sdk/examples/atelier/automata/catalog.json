@@ -1,0 +1,56 @@
+[
+  {
+    "id": "binary-parity",
+    "title": "Parity of a binary number",
+    "sourceFile": "binary-parity.dd",
+    "question": "Which bit alone determines whether a binary number is even?"
+  },
+  {
+    "id": "binary-remainders",
+    "title": "Binary division by three",
+    "sourceFile": "binary-remainders.dd",
+    "question": "How does appending a bit change the remainder modulo three?"
+  },
+  {
+    "id": "penultimate-letter",
+    "title": "The penultimate letter",
+    "sourceFile": "penultimate-letter.dd",
+    "question": "Which guess places an a exactly one letter before the end?"
+  },
+  {
+    "id": "silent-fork",
+    "title": "A silent fork",
+    "sourceFile": "silent-fork.dd",
+    "question": "Which branch survives the second a?"
+  },
+  {
+    "id": "silent-chain",
+    "title": "A chain of silent moves",
+    "sourceFile": "silent-chain.dd",
+    "question": "Why is the last b impossible after a c?"
+  },
+  {
+    "id": "double-block",
+    "title": "Double the second block",
+    "sourceFile": "double-block.dd",
+    "question": "Why must the second block be twice as long as the first?"
+  },
+  {
+    "id": "reset-window",
+    "title": "Resetting a clock",
+    "sourceFile": "reset-window.dd",
+    "question": "Why does the second a make b arrive in time?"
+  },
+  {
+    "id": "bounded-buffer",
+    "title": "A buffer with two slots",
+    "sourceFile": "bounded-buffer.dd",
+    "question": "Would the same counts still work if all three arrivals came first?"
+  },
+  {
+    "id": "silent-pairs",
+    "title": "Counting down in pairs",
+    "sourceFile": "silent-pairs.dd",
+    "question": "Which counts can reach zero after the final b?"
+  }
+]

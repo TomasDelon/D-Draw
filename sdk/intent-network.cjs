@@ -16,14 +16,14 @@ function objects(source,spec){
   }else if(call&&spec.kind==='graph'&&['map','members','difference','union','overlap','commutes'].includes(call[1])){
    const id=call[1]==='commutes'?'commutes':call[1]+':'+call[2].split(',')[0].trim()
    out.push({id,kind:call[1],role:'definition',parents:[],part,open:part.text.indexOf('(')})
-  }else if(call&&spec.kind==='graph'&&['rule','stack','tape'].includes(call[1])){
+  }else if(call&&spec.kind==='graph'&&['rule','stack','tape','timed','counter'].includes(call[1])){
    const id=call[1]==='rule'?'rule:'+call[2].split(',')[0].trim():call[1]
    out.push({id,kind:call[1],role:'definition',parents:[],part,open:part.text.indexOf('(')})
   }else if(call&&spec.kind==='graph'&&call[1]===generator){
    out.push({id:generator,kind:generator,role:generator==='regex'?'pattern':'generator',parents:[],part,open:part.text.indexOf('(')})
-  }else if(call&&spec.kind==='graph'&&call[1]==='pin'){
-   const [id]=call[2].split(',')
-   out.push({id:'pin:'+id.trim(),kind:'placement',role:'placement',parents:[id.trim()],part,open:part.text.indexOf('(')})
+  }else if(call&&spec.kind==='graph'&&['pin','guard','update'].includes(call[1])){
+   const edge=call[2].split(',')[0].trim(),op=call[1]
+   out.push({id:op+':'+edge,kind:op==='pin'?'placement':op,role:op==='pin'?'placement':'definition',parents:[edge],part,open:part.text.indexOf('(')})
   }
   else if(call && ['bond','bar','wire','resistor','current','ground','source','load','pin','roller','probe'].includes(call[1])){
    const n=(counts[call[1]]=(counts[call[1]]||0)+1), args=call[2].split(',').map(s=>s.trim());
@@ -57,9 +57,10 @@ function renameVertex(input,from,to){
   return part.replace(/([(,]\s*)(\w+)/g,(_,prefix,value)=>prefix+id(value))
  })
 }
-function replaceWord(input,word){
+function replaceWord(input,word,times){
  // Keep transition labels and quoted punctuation out of the query match.
  return input.replace(/(?:"(?:\\.|[^"\\])*"|[^;"\r\n])+/g,part=>
-  part.replace(/^(\s*(?:run|nfa)\s*\(\s*)"(?:\\.|[^"\\])*"(\s*\)\s*)$/,(_,start,end)=>start+JSON.stringify(word)+end))
+  part.replace(/^(\s*(?:run|nfa|stack|timed|counter|tape)\s*\(\s*)"(?:\\.|[^"\\])*"(\s*(?:,.*)?\)\s*)$/,(_,start,end)=>start+JSON.stringify(word)+
+   (times===undefined?end:(times.length?','+times.join(','):'')+end.slice(end.lastIndexOf(')')))))
 }
 module.exports={objects,clean,renameVertex,replaceWord};

@@ -1,0 +1,17 @@
+graph()
+id(penultimate-letter)
+mathjax()
+layer(q_0)
+layer(q_1)
+layer(q_2)
+initial(q_0)
+final(q_2)
+
+a:q_0->q_0("a",ink,solid,top)
+b:q_0->q_0("b",ink,solid,bottom)
+q_0->q_1("a")
+x:q_1->q_2("a")
+y:q_1->q_2("b")
+
+nfa("abaabab")
+trace()

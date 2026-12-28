@@ -1,0 +1,17 @@
+graph()
+id(double-block)
+mathjax()
+layer(p)
+layer(q)
+layer(f)
+initial(p)
+final(f)
+
+first:p->p("a,Z\to AAZ",ink,solid,top)
+push:p->p("a,A\to AAA",ink,solid,bottom)
+p->q("b,A\to\varepsilon")
+pop:q->q("b,A\to\varepsilon",ink,solid,top)
+q->f("\varepsilon,Z\to\varepsilon")
+
+stack("aabbbb","Z")
+trace()

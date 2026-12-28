@@ -1,0 +1,17 @@
+graph()
+id(silent-chain)
+mathjax()
+layer(p)
+layer(q)
+layer(r)
+initial(p)
+final(r)
+
+p->p("a")
+q->q("b")
+r->r("c")
+p->q("\varepsilon")
+q->r("\varepsilon")
+
+nfa("aacb")
+trace()
