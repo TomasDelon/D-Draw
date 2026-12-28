@@ -8,3 +8,17 @@ end()
 attract(p,q,mu,soft=0)=mu*(q-p)/((q.x-p.x)^2+(q.y-p.y)^2+soft^2)^1.5
 energy(mass,v,k=0,x=0)=.5*(mass*v^2+k*x^2)
 diffuse(a,b,c,r)=b+r*(a-2*b+c)
+// Hydrostatic pressure on a rectangle, y positive downward. Depths use the same units as width.
+pressure(y,surface,rho,g)=rho*g*max(0,y-surface)
+asset(panelLoad,A,B,surface,rho,g,width)
+ da=A.y-surface
+ db=B.y-surface
+ cut=da/(da-db+(da==db))
+ U=mix(A,B,select(da<0,cut,0))
+ V=mix(A,B,select(db<0,cut,1))
+ pa=pressure(U.y,surface,rho,g)
+ pb=pressure(V.y,surface,rho,g)
+ total=pa+pb
+ force=width*hypot(V.x-U.x,V.y-U.y)*total/2
+ center=mix(U,V,(pa+2*pb)/(3*total+(total==0)))
+end()

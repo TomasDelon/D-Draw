@@ -316,15 +316,17 @@ module.exports={
    ]
   },
   "dynamics": {
-   "description": "Impulse, inverse square attraction, energy and heat flux.",
+   "description": "Impulse, inverse square attraction, energy, hydrostatic pressure and heat flux.",
    "anchors": [],
-   "use": "impactPair(m1,m2,u,v,e) returns first and second velocities. Use attract(p,q,mu,soft=0) away from coincidence, energy(mass,v,k=0,x=0), diffuse(a,b,c,r) with r between 0 and .5.",
-   "source": "// One-dimensional contact. Positive relative approach speed, restitution 0..1.\nasset(impactPair,m1,m2,u,v,e)\n impulse=(1+e)*(u-v)/(1/m1+1/m2)\n first=u-impulse/m1\n second=v+impulse/m2\nend()\n// Unit vector toward a source divided by squared distance.\nattract(p,q,mu,soft=0)=mu*(q-p)/((q.x-p.x)^2+(q.y-p.y)^2+soft^2)^1.5\nenergy(mass,v,k=0,x=0)=.5*(mass*v^2+k*x^2)\ndiffuse(a,b,c,r)=b+r*(a-2*b+c)\n",
+   "use": "impactPair(m1,m2,u,v,e) returns first and second velocities. Use attract(p,q,mu,soft=0) away from coincidence, energy(mass,v,k=0,x=0), diffuse(a,b,c,r) with r between 0 and .5. panelLoad(A,B,surface,rho,g,width) returns force magnitude and center in downward-positive coordinates.",
+   "source": "// One-dimensional contact. Positive relative approach speed, restitution 0..1.\nasset(impactPair,m1,m2,u,v,e)\n impulse=(1+e)*(u-v)/(1/m1+1/m2)\n first=u-impulse/m1\n second=v+impulse/m2\nend()\n// Unit vector toward a source divided by squared distance.\nattract(p,q,mu,soft=0)=mu*(q-p)/((q.x-p.x)^2+(q.y-p.y)^2+soft^2)^1.5\nenergy(mass,v,k=0,x=0)=.5*(mass*v^2+k*x^2)\ndiffuse(a,b,c,r)=b+r*(a-2*b+c)\n// Hydrostatic pressure on a rectangle, y positive downward. Depths use the same units as width.\npressure(y,surface,rho,g)=rho*g*max(0,y-surface)\nasset(panelLoad,A,B,surface,rho,g,width)\n da=A.y-surface\n db=B.y-surface\n cut=da/(da-db+(da==db))\n U=mix(A,B,select(da<0,cut,0))\n V=mix(A,B,select(db<0,cut,1))\n pa=pressure(U.y,surface,rho,g)\n pb=pressure(V.y,surface,rho,g)\n total=pa+pb\n force=width*hypot(V.x-U.x,V.y-U.y)*total/2\n center=mix(U,V,(pa+2*pb)/(3*total+(total==0)))\nend()\n",
    "calls": [
     "impactPair(m1,m2,u,v,e)",
     "attract(p,q,mu,soft=0)",
     "energy(mass,v,k=0,x=0)",
-    "diffuse(a,b,c,r)"
+    "diffuse(a,b,c,r)",
+    "pressure(y,surface,rho,g)",
+    "panelLoad(A,B,surface,rho,g,width)"
    ]
   },
   "cells": {

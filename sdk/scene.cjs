@@ -42,7 +42,7 @@ function statements(source){
    machine=row.graph=[]
    continue
   }
-  if((row.op==='derive'&&!row.id&&!row.args.length)||['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture','soften','cache'].includes(row.op)){
+  if((row.op==='simulate'&&row.id&&row.args.length===4)||(row.op==='derive'&&!row.id&&!row.args.length)||['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture','soften','cache'].includes(row.op)){
    check(stack.length<20,'Too many nested groups')
    stack.push(row.children=[])
   }
@@ -372,6 +372,14 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
    }
    try{
     check(op||id,'Expected a call or assignment')
+    if(op==='simulate'&&children){
+     check(!depth&&id,'Declare a named simulation at top level')
+     scheduled=true
+     bind(require('./scene-simulation.cjs')(row,value,check,(cells,cost)=>{
+      check((scanCells+=cells)<=40000&&(scanCost+=cost)<=600000,'Simulation expansion limit')
+     }))
+     continue
+    }
     if(op==='derive'&&children){
      check(!numeric&&children.length>0&&children.length<=128,'Use 1 to 128 assignments in derive()')
      scheduled=true

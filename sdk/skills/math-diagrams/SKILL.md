@@ -71,3 +71,5 @@ For linked views, compute both from the same state and preserve their comparison
 For arrays and trees, [derive the marks from the list](references/composition.md#repeating-marks-for-an-editable-list). Change its length in a public rendering test. Include repeated keys and preserve item identities when they matter. Check singleton, missing-child and unsuccessful-search cases before reusing a layout.
 
 For mechanics, analysis, algorithms, orbiting clouds, field meshes or wave packets, see [scientific studies](references/worlds.md).
+
+For contact, rods, slack cables, springs and pressure, use [constrained motion](references/simulation.md).

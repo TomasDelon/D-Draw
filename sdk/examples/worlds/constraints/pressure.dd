@@ -1,0 +1,31 @@
+scene(690,480,1)
+load(rig,dynamics)
+ink=#ccdee7
+blue=#80d4f8
+gold=#ffbf74
+y=drag(102,61,288)
+H=panelLoad(point(0,0),point(0,4),(y-50)/90,1000,9.81,1)
+P=point(388,50+90*H.center.y)
+h=410-y
+water=linear(0,0,0,1,stop(0,#4295b7,.54),stop(1,#164978,.78))
+rect(110,y,278,h,water)
+path(none,blue,2.2,1,M(110,y),L(388,y))
+rail(point(110,410),point(388,410),ink)
+rail(point(110,50),point(110,410),ink)
+path(none,ink,4,1,M(388,50),L(388,410))
+dimension(point(179,y),point(179,410),23,ink,"h",point(-24,0))
+each(j,9)
+ d=(j+1)*h/10
+ vectorAt(point(388-.36*d,y+d),.36*d,0,blue)
+end()
+path(none,blue,1.6,.65,M(388,y),L(388-.36*h,410))
+vectorAt(P,H.force/385,0,gold)
+circle(P,4,gold)
+tex("\vec F",P+point(H.force/770+14,-26),31,gold)
+tex("C_p",P+point(24,28),26,ink)
+handle(y,y)
+ circle(248,y,5,blue)
+ rect(110,y-14,270,28,blue,none,0,0)
+end()
+observe(force,H.force)
+observe(depth,P.y-y)

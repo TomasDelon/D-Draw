@@ -163,9 +163,9 @@
     "use": "M=matrix2(a,b,c,d) in row order. Use apply2(M,P), inverse2(M,Q) and M.det. Only invert nonsingular maps."
   },
   "dynamics": {
-    "description": "Impulse, inverse square attraction, energy and heat flux.",
+    "description": "Impulse, inverse square attraction, energy, hydrostatic pressure and heat flux.",
     "anchors": [],
-    "use": "impactPair(m1,m2,u,v,e) returns first and second velocities. Use attract(p,q,mu,soft=0) away from coincidence, energy(mass,v,k=0,x=0), diffuse(a,b,c,r) with r between 0 and .5."
+    "use": "impactPair(m1,m2,u,v,e) returns first and second velocities. Use attract(p,q,mu,soft=0) away from coincidence, energy(mass,v,k=0,x=0), diffuse(a,b,c,r) with r between 0 and .5. panelLoad(A,B,surface,rho,g,width) returns force magnitude and center in downward-positive coordinates."
   },
   "cells": {
     "description": "A numeric register, read head and downward reference arrow.",
