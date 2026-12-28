@@ -361,13 +361,17 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
  for(const [name,o] of Object.entries(spec.objects))if(o.ball&&!dynamic.has(name)&&data.styles[name]?.fill==='glass')
   (data.balls??={})[name]=o.ball
  const only=data.views.length===1&&data.views[0].names.length===1&&data.views[0].names[0]
- if(only&&!dynamic.has(only)&&data.styles[only].fill==='shaded'&&spec.objects[only]?.extrusion)
+ const order=currentDepth&&!design.priorMixed&&!spec.splitMesh&&
+  data.views.every(v=>v.names.every(n=>!state[n].lines.length&&!state[n].dots.length&&!state[n].caption))&&require('./model-solid-order.cjs')
+ if(order)order.prepare(data,spec.objects,dynamic)
+ if(!data.solid&&only&&!dynamic.has(only)&&data.styles[only].fill==='shaded'&&spec.objects[only]?.extrusion)
   data.profile=spec.objects[only].extrusion
  const optics=data.profile?require('./model-profile-optics.cjs'):Object.values(data.styles).some(s=>s.fill==='glass'||s.fill==='shaded')?require('./model-optics.cjs'):null
  const finish=Object.values(data.styles).some(s=>s.finish)&&require('./model-finish.cjs')
  if(finish)finish.prepare(data)
  const ordinary=optics?optics(base):base
- const raw=finish?finish.project(ordinary):ordinary
+ const orderedSurface=data.solid?order.project(ordinary):ordinary
+ const raw=finish?finish.project(orderedSurface):orderedSurface
  const mixed=!spec.splitMesh&&currentDepth&&!priorDepth&&!design.priorPlacement&&!design.priorFacetVisibility&&!design.priorMixed&&
   !data.stages.length&&data.views.some(v=>{
    if(v.flat)return false
@@ -515,7 +519,8 @@ module.exports=function stage(spec,design,format,phase,current,frame,prepared,dy
    data.views.some(v=>!v.flat&&v.names.some(n=>data.styles[n].fill==='glass'&&state[n].faces.length))&&
    data.views.every(v=>v.flat||v.names.every(n=>data.styles[n].fill==='glass'||!state[n].faces.length&&states.every(row=>!row[n].faces.length)))
   const painter=optics?"("+optics+")("+base+")":raw
-  const source=finish?"("+finish.project+")("+painter+")":painter
+  const surface=data.solid?'('+order.project+')('+(data.solid.planes.length?painter:'null')+')':painter
+  const source=finish?"("+finish.project+")("+surface+")":surface
   const ordered=mesh?'('+mesh+')('+source+','+visibility+','+queries+')':source
   const sightSource=facets?'('+splitVisibility+')('+visibility+')':visibility
   const projected=mixed?'('+mixed+')('+wrap+','+source+','+partition+','+visibility+','+queries+','+paint+')':shared?'('+require('./model-glass-stage.cjs')+')('+wrap+','+base+','+visibility+','+require('./model-shared-depth.cjs')+','+paint+')':split?'('+wrap+')('+ordered+','+sightSource+','+queries+','+paint+')':source
