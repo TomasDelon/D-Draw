@@ -7,12 +7,17 @@ const assert=require('node:assert/strict'),sdk=require('../sdk')
  try{
   const p=await b.newPage({offline:true,reducedMotion:'reduce',viewport:{width:640,height:500}})
   p.on('pageerror',e=>{throw e})
-  for(const {id,source} of require('../gallery/worlds.cjs').entries().slice(0,3)){
+  const all=require('../gallery/worlds.cjs').entries()
+  for(const id of ['world-black-hole','world-sun','world-earth']){
+   const {source}=all.find(e=>e.id===id)
    const render=async(disable)=>{
     await p.goto('about:blank')
     const svg=sdk.generateDiagram(source,{format:'interactive-svg',theme:'dark'}).svg
     await p.setContent('<style>body{margin:0;background:#101010}svg{width:640px;height:500px}</style>'+(disable?svg.replaceAll('data-cache="','data-disabled="'):svg))
-    if(!disable)await ready()
+    if(!disable){
+     assert(await p.locator('g[data-cache]').count()>0,'Missing cache on '+id)
+     await ready()
+    }
    }
    const ready=()=>p.waitForFunction(()=>[...document.querySelectorAll('g[data-cache]')].every(g=>g.style.display==='none'&&g.nextElementSibling?.localName==='image'),null,{timeout:6000})
    const snap=async()=>PNG.sync.read(await p.screenshot()).data

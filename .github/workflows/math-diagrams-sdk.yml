@@ -5,6 +5,10 @@ on:
   pull_request:
     paths:
       - 'sdk/**'
+      - 'gallery/worlds.cjs'
+      - 'checks/acta*.cjs'
+      - 'checks/fixtures/acta/**'
+      - 'checks/cache-paint.cjs'
       - 'checks/*depth*.cjs'
       - 'checks/connected*.cjs'
       - 'checks/independent-controls.cjs'
@@ -21,6 +25,10 @@ on:
     branches: [main, research/portable-sdk-v1, dev/infrastructure, feature/math-objects]
     paths:
       - 'sdk/**'
+      - 'gallery/worlds.cjs'
+      - 'checks/acta*.cjs'
+      - 'checks/fixtures/acta/**'
+      - 'checks/cache-paint.cjs'
       - 'checks/*depth*.cjs'
       - 'checks/connected*.cjs'
       - 'checks/independent-controls.cjs'
@@ -99,6 +107,14 @@ jobs:
           node ../checks/depth-pixels.cjs
           STUDIO_BROWSER=firefox node ../checks/object-depth.cjs
           STUDIO_BROWSER=webkit node ../checks/object-depth.cjs
+      - name: Check scientific revisions, physical invariants, pointer bounds and cache fidelity
+        working-directory: .
+        run: |
+          node checks/acta.cjs
+          node checks/acta-trial.cjs
+          node checks/acta-segment.cjs
+          node checks/acta-gestures.cjs
+          node checks/cache-paint.cjs
       - name: Check connected examples, edits and offline motion
         working-directory: .
         run: |

@@ -120,3 +120,10 @@ versus 111 for the accepted segment source. Run `node checks/acta-segment.cjs`
 for both drags. This latter comparison was not blind. It checks endpoint
 motion only. Typography, accessibility and artifact byte sizes differ.
 None of these counts includes reasoning, tool output or authoring time.
+
+For a local regression threshold run
+`node checks/astronomy-speed.cjs normal normal --budget` on an idle 60 Hz
+host. Each normal run must stay at or below 20 ms median and 34 ms p95.
+Use `native` to disable the cache while keeping the current artwork. This
+isolates reuse from changes in filter area. The historical comparison above
+also includes the filter changes.

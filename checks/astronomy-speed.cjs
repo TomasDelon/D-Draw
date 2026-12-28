@@ -1,5 +1,9 @@
 'use strict'
 const {chromium}=require('../sdk/node_modules/playwright'),sdk=require('../sdk'),fs=require('fs')
+const modes=process.argv.slice(2).filter(s=>s!=='--budget')
+const budget=process.argv.includes('--budget')
+if(!modes.length)modes.push('normal')
+if(modes.some(m=>!['normal','native','plain','hidden','layer'].includes(m)))throw Error('Use normal, native, plain, hidden or layer')
 ;(async()=>{
  const b=await chromium.launch()
  try{
@@ -7,9 +11,9 @@ const {chromium}=require('../sdk/node_modules/playwright'),sdk=require('../sdk')
   p.on('pageerror',e=>{throw e})
   for(const name of ['black-hole','sun','earth']){
    const svg=sdk.generateDiagram(fs.readFileSync(__dirname+'/../sdk/examples/worlds/astronomy/'+name+'.dd','utf8'),{format:'interactive-svg',theme:'dark'}).svg
-   for(const mode of process.argv.slice(2).length?process.argv.slice(2):['normal']){
+   for(const mode of modes){
     await p.goto('about:blank')
-    await p.setContent('<style>body{margin:0}svg{width:640px;height:500px}'+(mode==='plain'?'g{filter:none!important}':mode==='layer'?'g[filter]{will-change:transform}':mode==='hidden'?'svg{visibility:hidden}':'')+'</style>'+svg)
+    await p.setContent('<style>body{margin:0}svg{width:640px;height:500px}'+(mode==='plain'?'g{filter:none!important}':mode==='layer'?'g[filter]{will-change:transform}':mode==='hidden'?'svg{visibility:hidden}':'')+'</style>'+(mode==='native'?svg.replaceAll('data-cache="','data-disabled="'):svg))
     const result=await p.evaluate(async()=>{
      const times=[]
      for(let i=0;i<42;i++)times.push(await new Promise(requestAnimationFrame))
@@ -17,6 +21,7 @@ const {chromium}=require('../sdk/node_modules/playwright'),sdk=require('../sdk')
      return [ms[18],ms[34]].map(x=>Math.round(x*10)/10)
     })
     console.log(name,mode,...result)
+    if(budget&&mode==='normal'&&(result[0]>20||result[1]>34))process.exitCode=1
    }
   }
  }finally{await b.close()}
