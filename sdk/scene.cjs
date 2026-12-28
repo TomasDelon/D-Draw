@@ -606,6 +606,12 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      const item={tag,attrs,children:[]};where.push(item);return item
     }
     const group=attrs=>block(children,new Map(env),node('g',attrs).children,depth+1)
+    function pose(args){
+     const values=args.map(value)
+     if(!isPoint(values[3]))return emit('pose',values)
+     const [x,y,angle,scale]=values
+     return emit('join',[emit('pose',[x,y,angle,1]),'scale(',...pair(scale),')'])
+    }
     if(op==='symbol'){
      const key='p'+serial++
      block(children,new Map(env),node('g',{id:key},defs).children,depth+1)
@@ -613,7 +619,7 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
     }else if(op==='stamp'){
      const target=value(a[0])
      check(target?.symbol&&a.length===6,'Use stamp(symbol,x,y,angle,scale,opacity)')
-     node('use',{href:'#'+target.symbol,transform:emit('pose',a.slice(1,5).map(value)),opacity:value(a[5])})
+     node('use',{href:'#'+target.symbol,transform:pose(a.slice(1,5)),opacity:value(a[5])})
     }else if(op==='marker'){
      check(a.length===4,'Use marker(width,height,refX,refY)')
      const key='p'+serial++
@@ -661,7 +667,7 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
     }else if(op==='group'){
      check(a.length===5||a.length===6,'Use group(x,y,angle,scale,opacity[,mask])')
      if(a[5])check(resources.get(value(a[5]))==='mask','Use a mask as the sixth group argument or crop(clip)')
-     group({transform:emit('pose',a.slice(0,4).map(value)),opacity:value(a[4]),...a[5]?{mask:value(a[5])}:{}})
+     group({transform:pose(a.slice(0,4)),opacity:value(a[4]),...a[5]?{mask:value(a[5])}:{}})
     }else if(op==='scrub'){
      const span=value(a[1])
      check(a.length===2&&['x','y'].includes(a[0])&&Number.isFinite(span)&&span!==0,'Use scrub(axis,signedTravel)')

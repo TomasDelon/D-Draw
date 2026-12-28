@@ -293,3 +293,8 @@ module.exports.formerPointer=function(svg){
   if(axis==='angle')d=Math.atan2(Math.sin(d),Math.cos(d))
   change(i,vm.regs[-1-i]+gain*d)`)
 }
+
+// Keep old serialized paint scheduling recoverable without shipping it in new SVGs.
+module.exports.formerCache=function(svg){
+ return svg.replace(String(require('./scene-cache.cjs')),()=>String(require('./scene-cache-v1.cjs')))
+}

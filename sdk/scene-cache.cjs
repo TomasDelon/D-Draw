@@ -17,9 +17,9 @@ module.exports=function cache(root){
    clearTimeout(timer)
    image.remove()
    if(g.style.display)g.style.removeProperty('display')
-   timer=setTimeout(async()=>{
+   const paint=async()=>{
     try{
-     if(!root.isConnected)return
+     if(token!==generation||!root.isConnected)return
      const m=g.getScreenCTM()
      const scale=Math.max(Math.hypot(m.a,m.b),Math.hypot(m.c,m.d))*devicePixelRatio*1.25
      const width=Math.ceil(w*scale),height=Math.ceil(h*scale)
@@ -37,7 +37,9 @@ module.exports=function cache(root){
      image.setAttribute('href',png)
      g.after(image)
     }catch{ /* Keep the native vector layer in restricted viewers. */ }
-   },110)
+   }
+   if(token===1)queueMicrotask(paint)
+   else timer=setTimeout(paint,110)
   }
   const observer=new MutationObserver(records=>{
    if(records.some(r=>r.attributeName!=='style'))invalidate()
@@ -57,7 +59,13 @@ module.exports=function cache(root){
   }
   watch(g)
   observer.observe(root,{attributes:true,attributeFilter:['viewBox']})
-  new ResizeObserver(invalidate).observe(root)
-  invalidate()
+  let size
+  function resize(){
+   const box=root.getBoundingClientRect()
+   const key=box.width+' '+box.height+' '+devicePixelRatio
+   if(size!==key){size=key;invalidate()}
+  }
+  new ResizeObserver(resize).observe(root)
+  resize()
  }
 }

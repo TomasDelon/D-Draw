@@ -137,3 +137,21 @@ Bind a physical point, tip, body or arc. Put a visible mark inside the handle gr
 Use `load(rig,vectors,projection)` to draw a force, then `F=footGuide(P,G,T,color)` to drop a perpendicular from G onto the line through P parallel to T. Use `F.foot` for the label anchor and `F.component` for the projection vector. The construction also works for a purely geometric decomposition. The rig, bench, electro and projection libraries are ordinary editable [asset sources](../../../examples/assets/). See [programs](programs.md) for user-defined functions, integrators, machine histories, computed paths and CSV.
 
 See [spatial scenes and scientific studies](worlds.md) for particle layers, world lighting and physical assumptions.
+
+## Scaling local axes
+
+Use a number for uniform scale or `point(sx,sy)` for independent local axes
+in `group` and `stamp`. Scaling precedes rotation and translation. For
+example, project a circular feature to an ellipse as it turns away.
+
+```text
+scene(480,320,8)
+a=2*pi*t/duration
+group(240,160,20,point(.2+.8*abs(cos(a)),1),1)
+ circle(0,0,100,#80c8e7)
+end()
+```
+
+This also scales strokes and type. Put a label outside the group if it
+should keep its original proportions. For a stable texture that moves,
+place the cache inside the moving group and keep controls outside the cache.

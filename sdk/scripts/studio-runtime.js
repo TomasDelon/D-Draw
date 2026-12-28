@@ -156,7 +156,10 @@ const dd=(()=>{
   };
   async function formerContours(){
    const former=__load('sdk/scene-renderer.cjs').formerPointer;
-   if(format==='interactive-svg'&&result.id==='scene'&&await matches(former(result.svg)))return true;
+   if(format==='interactive-svg'&&result.id==='scene'){
+    const prior=__load('sdk/scene-renderer.cjs').formerCache(result.svg);
+    if(await matches(former(result.svg))||prior!==result.svg&&(await matches(prior)||await matches(former(prior))))return true;
+   }
    if(typeof input!=='string'||!input.trimStart().startsWith('scene('))return false;
    const prior=input.replace(/\btwoEnds(?=\s*\()/g,'insetEnds');
    if(input===prior)return false;

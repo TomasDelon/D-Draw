@@ -88,8 +88,10 @@ function reproduce(source,parent,id,version){
    if(old.manifest.revisionId===id)return old
   }
   if(r.manifest.revisionId!==id&&r.manifest.artifact.id==='scene'&&input.options.format==='interactive-svg'){
-   const previous=require('./scene-renderer.cjs').formerPointer(r.artifact)
-   for(const svg of new Set([previous,previous.replace(require('./control-focus.cjs').style,'')])){
+   const {formerPointer,formerCache}=require('./scene-renderer.cjs')
+   const prior=formerCache(r.artifact)
+   const candidates=[prior,formerPointer(prior),formerPointer(r.artifact)]
+   for(const svg of new Set(candidates.flatMap(s=>[s,s.replace(require('./control-focus.cjs').style,'')]))){
     const old=recordArtifact(input,parentId,version,r.manifest.artifact,svg)
     if(old.manifest.revisionId===id)return old
    }

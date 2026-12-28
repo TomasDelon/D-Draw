@@ -25,3 +25,13 @@ test('cache hints are live only and preserve the vector source',()=>{
   assert.equal(svg.includes('data-cache='),format==='interactive-svg')
  }
 })
+test('groups and stamps support independent scale components in local axes',()=>{
+ for(const object of ['group(50,60,10,point(1+t,2),1);circle(0,0,10,#ffffff);end()','S=symbol();circle(0,0,10,#ffffff);end();stamp(S,50,60,10,point(1+t,2),1)']){
+  const src='scene(400,300,1);'+object
+  assert.match(sdk.sampleDrawing(src,.5).svg,/scale\( 1\.5 2 \)/)
+  for(const format of ['static-svg','interactive-svg','animated-svg']){
+   const r=sdk.createRevision(src,{format})
+   assert.equal(sdk.rebuildRevision(r.manifest).artifact,r.artifact)
+  }
+ }
+})
