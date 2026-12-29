@@ -43,7 +43,7 @@ test('earlier mixed sphere and plane revisions still recover',()=>{
   'bed95f52184181c16ac59778a3edcfd0ea67e3be6f1d7fc4be0e24c2ae8e3eee',
   '052a382cf86cb09e6da3c732bdcbb122c2f0eba635fe68eb3e3c24c6412e6791']
  for(const [i,format] of ['static-svg','interactive-svg','animated-svg'].entries()){
-  const old=sdk.createRevision(scene(90),{format},{generateDiagram:require('./generation.cjs').previousFacetVisibility})
+  const old=require('./viewport.cjs').previousZoom(()=>sdk.createRevision(scene(90),{format},{generateDiagram:require('./generation.cjs').previousFacetVisibility}))
   // These pinned IDs include the development version in the hashed fields.
   const {revisionId,...fields}=old.manifest
   fields.sdkVersion='1.3.0-dev.0'

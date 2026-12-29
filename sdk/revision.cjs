@@ -82,10 +82,9 @@ function reviseRevision(previous,operations,session){
 function reproduce(source,parent,id,version){
  const format=source.options.format??'interactive-svg'
  if(['interactive-svg','inline-svg','html'].includes(format)){
-  try{
-   const current=compileVersion(source,parent,undefined,version)
-   if(current.manifest.revisionId===id)return current
-  }catch(error){if(error.code!=='DD_FAMILY_CONFLICT')throw error}
+  // Earlier renderers may be used with either viewport generation.
+  const current=reproducePrior(source,parent,id,version)
+  if(current.manifest.revisionId===id)return current
   return require('./viewport.cjs').previousZoom(()=>reproducePrior(source,parent,id,version))
  }
  return reproducePrior(source,parent,id,version)

@@ -1,0 +1,30 @@
+scene(720,480,1)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+n=10
+p=drag(.38,.02,.98)
+X(k)=75+56*k
+Y(v)=394-365*v
+path(none,grey,2,1,M(47,30),L(47,394),L(671,394))
+S=each(k,11)
+ mass=factorial(10)/(factorial(k)*factorial(10-k))*p^k*(1-p)^(10-k)
+ moment=k*mass
+ rect(X(k)-19,Y(mass),38,365*mass,blue,none,0,.56)
+ path(none,blue,2,1,M(X(k)-19,Y(mass)),l(38,0))
+end()
+handle(p,x,1/560)
+ path(none,gold,2.5,1,M(X(n*p),95),L(X(n*p),394))
+ circle(X(n*p),95,7,gold)
+ tex("np",X(n*p),68,31,gold)
+end()
+tex("0",75,421,26,ink)
+tex("5",355,421,26,ink)
+tex("10",635,421,26,ink)
+tex("k",680,421,27,ink)
+tex("p_k",86,42,27,blue)
+observe(p,p)
+observe(total,sum(S.mass))
+observe(mean,sum(S.moment))

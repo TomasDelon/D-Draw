@@ -102,10 +102,13 @@ module.exports=function renderer(spec,design){
  const stable=require('./scene-arithmetic.cjs')
  const arithmetic=spec.scheduled?stable(evaluate):evaluate
  const base=spec.tables?.length?measured(arithmetic,spec.tables):arithmetic
- const ordinary=require('./scene-space.cjs')
+ const rawSpatial=require('./scene-space.cjs')
+ const network=spec.space?.layers.some(m=>m.links)&&require('./scene-links.cjs')
+ const ordinary=network?network(rawSpatial):rawSpatial
  const layers=spec.space?.layers.some(m=>m.particles||m.world)&&require('./scene-particles.cjs')
  const spatial=layers?layers(ordinary):ordinary
- const spatialSource=layers?'('+layers+')('+ordinary+')':ordinary
+ const baseSource=network?'('+network+')('+rawSpatial+')':ordinary
+ const spatialSource=layers?'('+layers+')('+baseSource+')':baseSource
  const ops=spec.space?spatial(base,spec.space,spec.scheduled?arithmetic:Math):base
  const create=spec.queryOnly||spec.scheduled?require('./scene-kernel.cjs'):spec.space?scheduled:machine
  const vm=create(code,controls,ops)
@@ -220,7 +223,7 @@ module.exports=function renderer(spec,design){
   const basic=base===arithmetic?maths:'('+measured+')('+maths+','+JSON.stringify(spec.tables)+')'
   // The projected basis must agree with the poster in other JS engines.
   const trig=spec.scheduled?(base===arithmetic?',ops':','+maths):''
-  const boost=live&&spec.accelerated
+  const boost=live&&spec.accelerated&&!network
   const projector=spec.scheduled?ordinary:spatial.player(false)
   const accelerator=spec.accelerated==='worker'?require('./scene-fast.cjs'):require('./scene-fast-v1.cjs')
   const fast=boost&&spec.space?'('+accelerator+')('+projector+')':''

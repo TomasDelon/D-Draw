@@ -1,0 +1,42 @@
+scene(720,480,7)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+// Distances AB, BC, CD and DA are 64, 230, 160 and 244.
+q=2*pi*t/duration
+A=point(210,330)
+D=point(454,330)
+curve=each(i,182)
+ u=mix(i*pi/90,q,i==181)
+ b=A+64*point(cos(u),-sin(u))
+ l=hypot(D.x-b.x,D.y-b.y)
+ v=(D-b)/l
+ m=(230^2-160^2+l^2)/(2*l)
+ c=b+m*v+sqrt(230^2-m^2)*point(v.y,-v.x)
+ r=.44*b+.56*c+.38*point(c.y-b.y,b.x-c.x)
+end()
+B=last(curve.b)
+C=last(curve.c)
+P=last(curve.r)
+tracePts=samples(i,181)
+ pos=item(curve.r,i)
+end()
+path(none,mint,2.4,.85,trace(tracePts.pos))
+path(none,grey,2,.8,M(A),L(D))
+path(blue,blue,3,.28,M(B),L(P),L(C),Z())
+path(none,ink,6,1,M(A),L(B),L(C),L(D))
+each(i,2)
+ O=point(210+244*i,330)
+ path(none,grey,3,1,M(O),l(-14,21),l(28,0),Z(),M(O.x-22,351),l(44,0))
+ circle(O,7,grey,ink,2)
+end()
+circle(B,7,gold)
+circle(C,7,blue)
+circle(P,7,mint)
+tex("P",P+point(0,-23),29,mint)
+tex("A",185,359,26,ink)
+tex("D",482,359,26,ink)
+observe(coupler,hypot(C.x-B.x,C.y-B.y))
+observe(rocker,hypot(C.x-D.x,C.y-D.y))

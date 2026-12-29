@@ -1,0 +1,47 @@
+scene(720,480,1)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+u=drag(.43,0,1)
+A=point(82,376)
+B=point(191,26)
+C=point(491,448)
+D=point(630,86)
+blend(P,Q,s)=(1-s)*P+s*Q
+E=blend(A,B,u)
+F=blend(B,C,u)
+G=blend(C,D,u)
+H=blend(E,F,u)
+I=blend(F,G,u)
+P=blend(H,I,u)
+path(none,grey,2,.74,M(A),L(B),L(C),L(D))
+path(none,blue,2.5,1,M(E),L(F),L(G))
+path(none,gold,2.7,1,M(H),L(I))
+curve=samples(i,141)
+ a=i/140
+ pos=(1-a)^3*A+3*a*(1-a)^2*B+3*a^2*(1-a)*C+a^3*D
+end()
+path(none,ink,3.2,1,trace(curve.pos))
+each(j,4)
+ V=item(list(82,191,491,630),j)
+ W=item(list(376,26,448,86),j)
+ circle(V,W,5,ink)
+end()
+circle(E,6,blue)
+circle(F,6,blue)
+circle(G,6,blue)
+circle(H,6,gold)
+circle(I,6,gold)
+handle(u,x,1/548)
+ circle(P,9,mint,#101010,2)
+end()
+tex("P_0",57,402,26,ink)
+tex("P_1",156,32,26,ink)
+tex("P_2",525,443,26,ink)
+tex("P_3",662,79,26,ink)
+tex("B(t)",P+point(0,-30),28,mint)
+observe(u,u)
+observe(x,P.x)
+observe(y,P.y)

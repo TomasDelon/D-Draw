@@ -255,3 +255,26 @@ Click, Enter or Space applies one integer update. The new value must stay within
 Inside a `hot=onHover()` block, hot becomes 1 during pointer hover or focus within the group. Inside a `held=onDrag()` block around a handle, held becomes 1 after the pointer moves and returns to 0 on release or cancellation. Close each block with `end()`. Keep these signals local to the block and use them for subtle visual feedback. Use planar scalar controls with these interactions. Avoid mixing them with camera controls, region handles, follow or scrub.
 
 Assets accept positional arguments followed by named arguments. A default may depend on earlier arguments. For example, declare `asset(gauge,P,length=45,offset=length/2)` and call `gauge(P=point(10,30),offset=8)`. Pass an unmodified choice variable to an asset that updates it.
+
+### Spatial networks
+
+Use a camera and constant columns for positions, radii in drawing units,
+palette indices and edge endpoints. All indices start at zero. Pass the line
+width, line color and one to 32 solid colors or gradients after the columns.
+
+```text
+scene(480,360,1)
+camera(.3,.55,76,0,0,0)
+X=list(-1,1,0)
+Y=list(0,0,1)
+Z=list(0,0,1)
+links3(X,Y,Z,list(12,12,16),list(0,0,1),list(0,1,2),list(1,2,0),4,#94abc0,#87cfff,#ffd181)
+```
+
+Each connection has twelve independently ordered segments. The sites are
+round projections ordered by their front depth. Intersections of very thick
+links and grazing overlaps are approximate. The limit is 512 sites and
+40,000 layer units including twelve per edge. A camera drag keeps the same
+geometry. For a field over the sites, project sample vectors and use their
+signed components to control radial fill opacity. See the editable examples
+in `examples/verification/recovered`.

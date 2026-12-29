@@ -15,13 +15,21 @@ function read(name){
 const web=read('site/index.html'),offline=read('D-Draw.html'),inputs=require('../gallery/full.cjs').inventory()
 assert.equal(web.length,inputs.length)
 assert.equal(offline.length,inputs.length)
+const download=read('D-Draw-Gallery.html')
+assert.equal(download.length,inputs.length)
 const files=new Set(),artifacts=new Map(),titles=new Map()
 for(const [i,{source,id,format='interactive-svg',title}] of inputs.entries()){
  const row=web[i],other=offline[i]
  assert.equal(row.id,id)
  assert.equal(other.id,id)
+ assert.equal(download[i].id,id)
+ for(const copy of [other,download[i]]){
+  assert.equal(copy.format,format)
+  assert.equal(copy.source,source)
+  assert.equal(copy.usSource,row.usSource)
+  assert.equal(!!copy.us,!!row.us)
+ }
  assert.equal(row.source,source)
- assert.equal(other.source,source)
  assert.equal(row.format,format)
  assert.match(format,/^(static|interactive|animated)-svg$/)
  assert.doesNotMatch(source,/<(?:script|svg)\b|\bgallery\s*\(/i)
@@ -34,6 +42,7 @@ for(const [i,{source,id,format='interactive-svg',title}] of inputs.entries()){
   const data=fs.readFileSync(path.join(root,'site',file))
   assert.equal(file,'drawings/'+hash(data)+'.bin')
   assert(data.equals(Buffer.from(other[prop],'base64')),id)
+  assert(data.equals(Buffer.from(download[i][prop],'base64')),id+' in offline ZIP')
   files.add(path.basename(file))
   const svg=gunzipSync(data).toString()
   const input=prop==='svg'?source:require('../gallery/language.cjs').usIntervals(source)

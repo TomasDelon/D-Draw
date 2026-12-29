@@ -1,0 +1,36 @@
+scene(720,480,8)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+a=2*pi*t/duration
+X(k,u)=116*cos(k*u)/k
+Y(k,u)=-116*sin(k*u)/k
+F(u)=Y(1,u)+Y(3,u)+Y(5,u)+Y(7,u)+Y(9,u)
+O=point(204,240)
+B=O+point(X(1,a),Y(1,a))
+C=B+point(X(3,a),Y(3,a))
+D=C+point(X(5,a),Y(5,a))
+E=D+point(X(7,a),Y(7,a))
+P=E+point(X(9,a),Y(9,a))
+each(i,5)
+ x=item(list(O.x,B.x,C.x,D.x,E.x),i)
+ y=item(list(O.y,B.y,C.y,D.y,E.y),i)
+ circle(x,y,116/(2*i+1),none,grey,1.6,.64)
+end()
+path(none,blue,2.4,1,M(O),L(B),L(C),L(D),L(E),L(P))
+S=samples(i,301)
+ pt=point(409+.94*i,240+F(a-i*pi/150))
+end()
+path(none,grey,1.5,.7,M(409,240),L(691,240))
+path(none,mint,3,1,trace(S.pt))
+dash(6,5)
+ path(none,gold,1.8,.85,M(P),L(409,P.y))
+end()
+circle(P,5,gold)
+circle(409,P.y,5,gold)
+tex("P",P+point(0,-21),26,gold)
+tex("S_5",555,99,29,mint)
+observe(vertical,P.y-240)
+observe(sumValue,F(a))

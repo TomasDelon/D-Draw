@@ -60,8 +60,13 @@ const source=fs.readFileSync(path.join(__dirname,'examples/verification/similar.
     await page.mouse.down();
     await page.keyboard.press('Home');
     assert.ok(await rings.count()<=1);
-    await page.evaluate(()=>document.documentElement.dispatchEvent(new PointerEvent('pointercancel',{pointerId:window.testPointer,bubbles:true})));
-    assert.equal(await rings.count(),0);
+    // Chromium can send a fresh pointerenter after synthetic cancellation
+    // because the physical mouse is still inside. Inspect the cancel event itself.
+    const afterCancel=await page.evaluate(()=>{
+     document.documentElement.dispatchEvent(new PointerEvent('pointercancel',{pointerId:window.testPointer,bubbles:true}));
+     return document.querySelectorAll('[data-point-hints] circle').length;
+    });
+    assert.equal(afterCancel,0);
     await page.mouse.up();
     await page.mouse.move(-5,-5);assert.equal(await rings.count(),0);
     await page.mouse.move(24,width*.32);assert.equal(await rings.count(),count);

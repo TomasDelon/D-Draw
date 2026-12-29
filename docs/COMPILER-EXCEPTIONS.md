@@ -101,3 +101,13 @@ Run node checks/compiler-exceptions.cjs to detect catalog drift and node checks/
 | triangle | angle, area, distance, drag, foot, lock, mid, move, names, path, right, segment, shift, sum, triangle, vector |
 | triangulated-sphere | mesh, show, sphere |
 | viviani | cos, curve3, sin |
+
+## Editable alternatives in the public atlas
+
+The three fixed entry points stay available for old sources. The public
+alternatives use ordinary instructions in [the recovered studies](../sdk/examples/verification/recovered).
+See [rigid motion](../sdk/examples/verification/recovered/rigid-dissection.dd),
+[half turn](../sdk/examples/verification/recovered/half-turn-area.dd) and
+[rolling trace](../sdk/examples/verification/recovered/rolling-trace.dd).
+Run `node checks/recovered-02.cjs` to check the phase schedule, rolling
+coordinates and recovery of all three portable formats.

@@ -2,7 +2,9 @@
 
 Write a short drawing program and turn it into a static, interactive or animated SVG. Use D Draw for geometry, graphs, automata, physics and 3D surfaces.
 
-[Explore the gallery](https://tomasdelon.github.io/D-Draw/) · [Download the offline gallery](https://github.com/TomasDelon/D-Draw/releases/download/v1.3.1/D-Draw-Gallery.html) · [Download Studio](https://github.com/TomasDelon/D-Draw/releases/download/v1.3.1/D-Draw-Studio.html) · [Release files](https://github.com/TomasDelon/D-Draw/releases/tag/v1.3.1) · [MIT license](LICENSE)
+[Explore the gallery](https://tomasdelon.github.io/D-Draw/) · [Latest drawings](https://tomasdelon.github.io/D-Draw/latest.html) · [Network atlas](https://tomasdelon.github.io/D-Draw/rs1/) · [Studio](https://tomasdelon.github.io/D-Draw/studio.html) · [Offline ZIP](https://tomasdelon.github.io/D-Draw/offline.zip) · [MIT license](LICENSE)
+
+[Download RS1 sources](https://tomasdelon.github.io/D-Draw/rs1/sources.zip) · [Check file hashes](https://tomasdelon.github.io/D-Draw/SHA256SUMS) · [Versioned releases](https://github.com/TomasDelon/D-Draw/releases)
 
 <a href="https://tomasdelon.github.io/D-Draw/#scene-lorenz"><img width="49%" src="docs/preview/lorenz.png" alt="Two nearby trajectories on the Lorenz attractor"></a>
 <a href="https://tomasdelon.github.io/D-Draw/#scene-membrane"><img width="49%" src="docs/preview/membrane.png" alt="Oscillation modes of a circular membrane"></a>
@@ -23,7 +25,7 @@ Build the [76 scientific studies](sdk/skills/math-diagrams/references/worlds.md)
 
 Use the section menu to separate teaching diagrams from technical exercises. Try [constrained motion](sdk/skills/math-diagrams/references/simulation.md) or [tracing a program](sdk/skills/math-diagrams/references/execution.md).
 
-The local atlas adds 50 editable studies and a reversible experiment for each. Open the code panel to try the change or edit the source. Run `node gallery/full.cjs` to build the complete gallery. The release links above point to 1.3.1 and do not include these additions.
+The atlas includes 50 editable studies and a reversible experiment for each. Open the code panel to try the change or edit the source. Run `node gallery/full.cjs` to build the complete gallery. The versioned 1.3.1 package predates these additions. Use the linked Studio or the current checkout for recent programs.
 
 ### Latest drawings
 
@@ -69,6 +71,17 @@ Quote paths with spaces, as in `ddraw draw "my drawings/lorenz.dd" orbit.svg int
 Open `donut.svg` in your browser. Keep the adjacent `donut.json` revision file. Use a fresh filename for each export.
 
 For an offline install, download the **.tgz** file from the release and run `npm install --global ./d-draw-1.3.1.tgz` in the download folder. The compiler has no runtime npm dependencies.
+
+### Use the same compiler as the live gallery
+
+The [offline ZIP](https://tomasdelon.github.io/D-Draw/offline.zip) includes the exact compiler build for the current drawings, including newer operations such as `links3`. Extract it and run these commands from the extracted directory. The local install keeps your global release unchanged.
+
+```sh
+npm install --offline --ignore-scripts --no-save ./d-draw-gallery.tgz
+npx --no-install ddraw draw example.dd example.svg interactive
+```
+
+Save the source from a gallery card as `example.dd` before the second command. For reproducibility, keep the ZIP and its [SHA-256 checksum](https://tomasdelon.github.io/D-Draw/SHA256SUMS). This snapshot can share a version number with a release while containing later changes.
 
 ## Make your own drawing
 

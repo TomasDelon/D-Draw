@@ -45,7 +45,7 @@ async function run(){
     const error=await page.evaluate(async t=>{
      try{await window.dd.recover(t)}catch(e){return e.message}
     },text.replace('<title>','<title>edit'));
-    assert.match(error,/Cannot reproduce/);
+    assert.match(error,/Cannot reproduce.*revision metadata/);
    }
   }
   assert.deepEqual(errors,[]);

@@ -1,6 +1,11 @@
 'use strict'
 // These pairs share a subject, not a visual identity. Keep both editable.
 const families=[
+ ['triangle-altitude','studio-altitude'],['world-standing-wave','studio-wave-surface'],
+ ['machine-03','epsilon-closure'],['world-cauchy','M02-B'],['scene-disk','discipline-41'],
+ ['secant-limit','example-lessons150-secant-limit'],['discipline-12','lab-critical-angle'],
+ ['studio-chord-slope','studio-symmetric'],['rolling-contact','discipline-5'],
+ ['binary-suffix','ends-01'],['segment-projection','example-retired-GC04'],
  ['world-domination','world-norm-peak','world-moving-peak'],
  ['world-interior-closure','world-disk-boundary'],
  ['world-connected-disks','world-convex-chord'],

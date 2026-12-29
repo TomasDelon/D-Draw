@@ -27,3 +27,17 @@ node gallery/polarization/check.cjs
 The output is output/gallery/Polarization.html. The prototype uses Canvas for depth-buffered surface rendering and a MathJax SVG field label. No solver or external assets are needed at viewing time.
 
 Gallery builds use the packed response grids and geometries in `gallery/polarization/data` when no locally generated mist files are present. The four interactive HTML tiles run offline in sandboxed frames. Each source toggle exposes a standalone HTML document including its data.
+
+## Editable gallery sources
+
+Run `python3 gallery/polarization/recover.py` from the repository root to
+recreate the four response programs under `sdk/examples/verification/recovered`.
+The gallery compiles the checked-in D Draw programs directly. It does not
+execute this converter or the prototype when a visitor opens a drawing.
+
+The conversion combines nearby response vectors in 0.64 Å bins and retains
+154 high-magnitude samples per molecule. Projected color follows the applied
+field. The colored haze is composited over the depth-sorted molecular network.
+It cannot resolve volumetric occlusion or reproduce the full response grid.
+Use these views for qualitative field reversal, not density measurements.
+`node checks/response-orbit.cjs` exercises orbit, field reversal and reset.

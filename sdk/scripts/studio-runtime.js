@@ -135,8 +135,8 @@ const dd=(()=>{
   }finally{await reader.cancel()}
  }
  const renderCurrent=render;
- async function recover(text){
-  const render=(...args)=>__load('sdk/viewport.cjs').previousZoom(()=>renderCurrent(...args));
+ async function recover(text,priorZoom=false){
+  const render=priorZoom?(...args)=>__load('sdk/viewport.cjs').previousZoom(()=>renderCurrent(...args)):renderCurrent;
   const {data:record,artifact}=unpack(text,data.version);
   const {source,parentRevisionId,revisionId}=record;
   const {input,options}=source;
@@ -174,7 +174,8 @@ const dd=(()=>{
    const svg=prior(format);
    return await matches(svg)||format==='animated-svg'&&matches(__load('sdk/motion-preference.cjs')(svg,prior('static-svg')));
   }
-  if(await share(artifact,result.id,source,parentRevisionId,record.sdkVersion)!==text||
+  if(await share(artifact,result.id,source,parentRevisionId,record.sdkVersion)!==text)throw Error('Cannot reproduce this SVG. The drawing or its revision metadata has changed. Open the unmodified export.');
+  if(
      !await matches(result.svg)&&
      !(format==='interactive-svg'&&await matches((result=render(input,format,theme)).svg))&&
      !(format==='animated-svg'&&await matches(preferred(input,format,theme,result.svg)))&&
@@ -208,7 +209,10 @@ const dd=(()=>{
      !(format==='interactive-svg'&&await matches(render(input,format,theme,0,false,true).svg))&&
      !await matches(render(input,format,theme,0,'layout').svg)&&
      !(['interactive-svg','animated-svg'].includes(format)&&await matches(render(input,format,theme,0,true).svg)))
-   throw Error('Cannot reproduce this SVG. Preserve it and verify with the original SDK.');
+   {
+    if(!priorZoom&&format==='interactive-svg')return recover(text,true);
+    throw Error('Cannot reproduce this SVG. Preserve it and verify with the original SDK.');
+   }
   return {input,format,theme,revisionId};
  }
  return {...__load('sdk/scene-program.cjs'),...__load('sdk/machine-program.cjs'),compile,recover,maxBytes,sample:(input,phase,theme)=>render(input,'static-svg',theme,phase)};

@@ -1,0 +1,22 @@
+[
+ ["ends-01","Binary words ending in 01","Automata · MathJax"],
+ ["segment-projection","Projection onto a closed segment","Euclidean geometry"],
+ ["sequence-tail","Convergence of a sequence","Analysis"],
+ ["punctured-limit","Limit at an excluded point","Analysis"],
+ ["point-continuity","Continuity at a point","Analysis"],
+ ["normal-mass","Normal probability between two bounds","Probability"],
+ ["binomial-mean","Binomial mass and mean","Probability"],
+ ["four-bar-trace","Four-bar linkage and coupler curve","Mechanisms"],
+ ["rolling-trace","Contact and evolving cycloid","Mechanisms"],
+ ["harmonic-chain","Five rotating harmonics and their sum","Waves and optics"],
+ ["ellipse-foci","Focal distances on an ellipse","Euclidean geometry"],
+ ["arc-inscription","Angles on a common arc","Euclidean geometry"],
+ ["cubic-construction","Three levels of cubic Bézier interpolation","Euclidean geometry"],
+ ["rigid-dissection","Rearranging four congruent right triangles","Euclidean geometry"],
+ ["half-turn-area","Triangle area by a half turn","Euclidean geometry"],
+ ["tetrahedral","Tetrahedral methane","Chemistry"],
+ ["formic-response","Formic acid dimer polarization","Chemistry"],
+ ["caffeine-response","Caffeine polarization","Chemistry"],
+ ["stilbene-response","Dimethylamino-nitrostilbene polarization","Chemistry"],
+ ["crown-response","Lithium and 12-crown-4 polarization","Chemistry"]
+]

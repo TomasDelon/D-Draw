@@ -51,7 +51,7 @@ with sync_playwright() as pw:
             q=run(p,"const a=r.querySelector('line[data-link=vector]'),d=r.querySelector('[data-md-static]');return {stroke:a.getAttribute('stroke'),width:+a.getAttribute('stroke-width'),grid:[...d.querySelectorAll('line')].length,filled:r.querySelectorAll('polygon[data-link=vector]').length,head:r.querySelectorAll('polyline[data-link=vector]:not(.hot)').length,text:r.querySelector('#md-readout').textContent,font:r.querySelector('#md-readout').getAttribute('font-family')}")
             if name=='technical':assert q['grid']>2 and q['filled']==1 and q['stroke']==('#315b91' if theme=='light' else '#83b1ed'),q
             if name=='monochrome':assert q['grid']==0 and q['head']==1,q
-            if name=='compact':assert q['grid']==0 and q['filled']==0 and q['head']==0 and q['font']=='ui-monospace, monospace' and abs(q['width']-2.64)<1e-8,q;assert '.' not in q['text'],q
+            if name=='compact':assert q['grid']==0 and q['filled']==0 and q['head']==0 and q['font']=='ui-monospace, Courier New, Liberation Mono, monospace' and abs(q['width']-2.64)<1e-8,q;assert '.' not in q['text'],q
             run(p,"r._static=r.querySelector('[data-md-static]');r._staticFirst=r._static.firstElementChild")
             samples=drag(p,'#canvas .halo',-49,31)
             assert len({json.dumps(x['parameters']) for x in samples})>=12,(name,theme)

@@ -563,11 +563,20 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      check(solution.stepsCompleted===n,'Incomplete trajectory')
      bind({path:space.paths.push({points:solution.points,start,step:(end-start)/n})-1});continue
     }
-    if(op==='series'||op==='mesh'||op==='particles'){
+    if(op==='series'||op==='mesh'||op==='particles'||op==='links3'){
      check(space.camera&&!numeric,'Declare camera before spatial layers')
      let layer
      const values=a.map(value)
-     if(op==='particles'){
+     if(op==='links3'){
+      const [x,y,z,r,role,from,to,width,color,...palette]=values
+      const valid=c=>typeof c==='string'&&/^(#[0-9a-f]{6}|url\(#p[0-9]+\))$/i.test(c)
+      check(Array.isArray(x)&&x.length>0&&x.length<=512&&[x,y,z,r,role].every(v=>Array.isArray(v)&&v.length===x.length&&v.every(Number.isFinite))&&r.every(v=>v>0&&v<=256),'Expected equal constant coordinate, radius and role columns')
+      check(palette.length&&palette.length<=32&&palette.every(valid)&&valid(color)&&role.every(i=>Number.isInteger(i)&&i>=0&&i<palette.length),'Invalid links3 palette or role')
+      check(Array.isArray(from)&&Array.isArray(to)&&from.length===to.length&&[from,to].every(v=>v.every(i=>Number.isInteger(i)&&i>=0&&i<x.length))&&from.every((v,i)=>v!==to[i])&&Number.isFinite(width)&&width>0&&width<=128,'Invalid links3 edges or width')
+      check((budget+=x.length+12*from.length)<=40000,'Scene layer limit')
+      layer={links:true,x,y,z,r,role,from,to,width,color,palette,gain:1}
+      scheduled=true
+     }else if(op==='particles'){
       const [x,y,h,rate,weight,gain,radius,color]=values
       check(values.length===8&&Array.isArray(x)&&x.length>0&&[x,y,h,rate,weight].every(col=>Array.isArray(col)&&col.length===x.length&&col.every(Number.isFinite))&&weight.every(w=>w>=0&&w<=1)&&type(gain)==='number'&&Number.isFinite(radius)&&radius>0&&radius<=64&&/^#[a-f0-9]{6}$/i.test(color),'Expected particles(X,Y,Z,rates,weights,phase,radius,color) with equal constant columns and weights in [0,1]')
       check((budget+=x.length*3)<=40000,'Scene layer limit')

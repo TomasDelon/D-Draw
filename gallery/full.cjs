@@ -37,7 +37,7 @@ function inventory(){
  for(const entry of require('./sources.json'))add({...entry,source:read(entry.id,entry.folder)})
  for(const [i,row] of require('./disciplines.json').entries())add({...row,id:'discipline-'+i,language:true})
  folder('studies','Spectroscopy','study-')
- for(const [id,title,group] of [['ends-01','Binary words ending in 01','Automata · MathJax'],['segment-projection','Projection onto a closed segment','Euclidean geometry']]){
+ for(const [id,title,group] of require('./recovered.json')){
   const file='verification/recovered/'+id+'.dd'
   add({id,title,group,file,source:fs.readFileSync(path.join(__dirname,examples,file),'utf8')})
  }

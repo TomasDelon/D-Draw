@@ -3,7 +3,7 @@ const sdk=require(root),assert=require('node:assert/strict')
 const {chromium}=require('../sdk/node_modules/playwright')
 const examples=name=>Array.from(require('node:fs').readFileSync(root+'/skills/math-diagrams/references/'+name+'.md','utf8').matchAll(/```text\n([\s\S]*?)\n```/g),m=>m[1])
 const sources=examples('branches')
-assert.equal(sources.length,5)
+assert.equal(sources.length,6)
 const regression=examples('methods').find(s=>s.includes('leastSquares('))
 assert.ok(regression)
 ;(async()=>{

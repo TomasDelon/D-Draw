@@ -17,6 +17,8 @@ on:
       - 'checks/automata-browser.cjs'
       - 'checks/languages-browser.cjs'
       - 'checks/branches-browser.cjs'
+      - 'checks/recovered-02.cjs'
+      - 'checks/response-orbit.cjs'
       - 'checks/projection-quality.cjs'
       - '!sdk/evidence/**'
       - 'sdk/evidence/alpha13.html'
@@ -38,6 +40,8 @@ on:
       - 'checks/automata-browser.cjs'
       - 'checks/languages-browser.cjs'
       - 'checks/branches-browser.cjs'
+      - 'checks/recovered-02.cjs'
+      - 'checks/response-orbit.cjs'
       - 'checks/projection-quality.cjs'
       - '!sdk/evidence/**'
       - 'sdk/evidence/alpha13.html'
@@ -116,6 +120,10 @@ jobs:
           node gallery/author-index.cjs --check
           node gallery/full.cjs
           node checks/atlas-integrity.cjs
+          node gallery/check-variants.cjs
+          node gallery/check-full.cjs
+          node checks/recovered-02.cjs
+          node checks/response-orbit.cjs
           node checks/atlas-editor.cjs
           node checks/atlas-speed.cjs
           node checks/latest.cjs

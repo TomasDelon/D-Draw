@@ -2,7 +2,7 @@
 const fs=require('node:fs')
 const {gzipSync}=require('node:zlib')
 const sdk=require('../sdk')
-const usIntervals=source=>source.replace(/(\binterval\([^()]*,)fr\)/g,'$1us)')
+const usIntervals=source=>source.replace(/^convention=fr$/gm,'convention=us').replace(/(\binterval\([^()]*,)fr\)/g,'$1us)')
 function compile({group,title,source,format='interactive-svg',id}){
  if(typeof source!=='string'||/\bgallery\s*\(|<svg\b|<script\b/.test(source))throw Error('Expected D Draw source for '+title)
  const options={theme:'dark',format}

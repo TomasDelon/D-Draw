@@ -1,0 +1,33 @@
+scene(720,480,1)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+a=drag(-1.25,-3,-.03)
+b=drag(.8,.03,3)
+X(v)=360+95*v
+Y(v)=385-274*2.718281828459045^(-v^2/2)
+curve=samples(i,241)
+ u=(i-120)/36
+ v=a+(b-a)*i/240
+ p=point(X(u),Y(u))
+ h=point(X(v),Y(v))
+end()
+path(blue,none,0,.24,M(X(a),385),trace(curve.h),L(X(b),385),Z())
+path(none,grey,2,1,M(30,385),L(690,385))
+path(none,ink,3,1,trace(curve.p))
+handle(a,x,1/95)
+ path(none,mint,3,1,M(X(a),385),L(X(a),Y(a)))
+ circle(X(a),385,7,mint)
+end()
+handle(b,x,1/95)
+ path(none,gold,3,1,M(X(b),385),L(X(b),Y(b)))
+ circle(X(b),385,7,gold)
+end()
+tex("a",X(a),414,29,mint)
+tex("b",X(b),414,29,gold)
+tex("\varphi",357,79,33,ink)
+tex("x",687,410,27,ink)
+observe(left,a)
+observe(right,b)
