@@ -182,5 +182,10 @@
       "seal"
     ],
     "use": "Use computer(P,k,ink,fill), router(P,k,ink,fill), server(P,k,ink,fill,led) or D=document(P,k,ink,fill). P is the center, k a positive scale. Attach links at left, right, top or bottom. Add seal(D.seal,k,accent,fill) for credentials only."
+  },
+  "credentials": {
+    "description": "Keys, labeled signature badges, envelopes, locks and independent validation marks.",
+    "anchors": [],
+    "use": "Load network with credentials for badge. Use key(P,k,color) with a separate TeX key label. Put the signer mark in badge(P,k,color,fill,mark,size), not the verification key. Use checkMark(P,k,color,valid) with 0 or 1 only for a separate result."
   }
 }

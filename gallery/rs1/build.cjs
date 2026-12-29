@@ -1,0 +1,8 @@
+const fs=require('node:fs'),path=require('node:path')
+const {collect,loader}=require('../../scripts/modules.cjs')
+const out=path.resolve(__dirname,'../../output/rs1')
+fs.mkdirSync(out,{recursive:true})
+const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8')
+const script=loader(collect(['sdk/scene.cjs'],true),true)+'\n'+read('series.cjs')
+const html=read('index.html').replace('/*runtime*/',()=>script.replace(/<\/script/gi,'<\\/script'))
+fs.writeFileSync(path.join(out,'Identidades.html'),html)

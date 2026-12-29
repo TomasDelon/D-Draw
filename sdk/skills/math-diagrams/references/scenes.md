@@ -196,3 +196,18 @@ D=document(point(425,90),1,ink,fill)
 seal(D.seal,1,#ffc077,fill)
 path(none,ink,1.5,1,M(C.right),L(R.left),M(R.right),L(S.left))
 ```
+
+### Identity and notation
+
+User-supplied symbols take precedence over defaults. Before drawing, map identities, message, public and private keys, signature, shared secret and session key to the user's TeX. Keep role names internal. Apply the same mapping in every panel and its displayed source. For long expressions, expand the available space or use an agreed short symbol.
+
+Use `load(network,credentials)`. Place the subject's public key on the document and the issuer's signature on its seal. Use a separate verification mark. Keep signature validity and time validity independent. Use an envelope with a padlock for encrypted content. Keep identity colors stable and put the identity in the symbol as well.
+
+```text
+scene(320,180,1)
+load(network,credentials)
+D=document(point(94,85),2,#edece3,#152029)
+badge(D.seal,1,#ffc079,#152029,"\sigma_A",19)
+key(point(225,74),1,#ffc079)
+tex("\mathrm{PK}_A",225,113,24,#ffc079)
+```
