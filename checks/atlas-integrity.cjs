@@ -54,3 +54,4 @@ const report={programs:web.length,files:files.size,identicalOutputs:repeated(art
 fs.writeFileSync(path.join(root,'integrity.json'),JSON.stringify(report,null,2)+'\n')
 console.log(web.length,'compiled sources,',files.size,'files,',report.identicalOutputs.length,'identical output groups,',report.sharedTitles.length,'shared titles')
 assert.deepEqual(report.identicalOutputs,[],'Review duplicate artifacts before publishing')
+assert.deepEqual(report.sharedTitles,[],'Name alternative views and distinct teaching questions before publishing')

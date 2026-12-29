@@ -392,7 +392,8 @@ function tile(r,grid){
  }
  const sync=workbench?.mount(c,panel,pre,bar,original,()=>c.updateSource())
  if(r.related?.length){
-  const links=el('div',panel,tr('Related studies','Dibujos relacionados'),'related')
+  const versions=r.variantOf||r.related.some(id=>byId.get(id)?.variantOf===r.id)
+  const links=el('div',panel,versions?tr('Other views','Otras vistas'):tr('Related studies','Dibujos relacionados'),'related')
   for(const id of r.related){
    const other=byId.get(id)
    el('a',links,titleOf(other)+' · '+nameOf(other.group)).href='#'+id
@@ -447,7 +448,12 @@ function filter(){
  $('main').replaceChildren()
  let n=0
  const grouped=new Map()
+ // An alternate source remains reachable by search, format, section and hash.
+ // In the unfiltered grid show one card for the construction.
+ const chosen=byId.get(location.hash.slice(1))
+ const fold=choice==='all'&&!q&&!scope&&!mode
  for(const r of displayed){
+  if(fold&&(r.variantOf&&byId.has(r.variantOf)&&r!==chosen||chosen?.variantOf===r.id&&r.id))continue
   const g=groupOf(r)
   if(!grouped.has(g))grouped.set(g,[])
   grouped.get(g).push(r)

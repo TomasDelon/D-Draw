@@ -21,12 +21,13 @@ const families=[
 module.exports=function related(rows){
  const byId=new Map(rows.map(r=>[r.id,r]))
  const titles=new Map()
+ const alternatives=rows.filter(r=>r.variantOf).map(r=>[r.variantOf,r.id])
  for(const r of rows){
   const key=r.title.trim().toLowerCase()
   if(!titles.has(key))titles.set(key,[])
   titles.get(key).push(r.id)
  }
- for(const ids of [...families,...titles.values()]){
+ for(const ids of [...families,...alternatives,...titles.values()]){
   const members=ids.filter(id=>byId.has(id))
   if(members.length<2)continue
   for(const id of members){

@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
 const {createHash}=require('node:crypto')
 const sdk=require('../sdk')
 const {version}=require('../sdk/package.json')
-const dir=path.resolve(__dirname,'../output/release/v'+version)
+const dir=path.resolve(__dirname,'../output',process.argv.includes('--candidate')?'candidate':'release','v'+version)
 const file='D-Draw-Studio.html'
 const checksums=fs.readFileSync(path.join(dir,'SHA256SUMS'),'utf8').trim().split('\n')
 for(const name of [file,'d-draw-'+version+'.tgz']){

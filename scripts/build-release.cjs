@@ -6,7 +6,7 @@ const {createHash}=require('node:crypto')
 const assert=require('node:assert/strict')
 const root=path.resolve(__dirname,'..'),sdk=path.join(root,'sdk')
 const {version}=require('../sdk/package.json')
-const out=path.join(root,'output','release','v'+version)
+const out=path.join(root,'output',process.argv.includes('--candidate')?'candidate':'release','v'+version)
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'ddraw-release-'))
 const npm=(cwd,...args)=>execFileSync(process.env.npm_execpath?process.execPath:'npm',
  [...(process.env.npm_execpath?[process.env.npm_execpath]:[]),...args],
@@ -33,6 +33,9 @@ try{
  const source='torus(2,.7)'
  run('ddraw','draw',source,'donut.svg','interactive')
  assert.equal(run('ddraw','source','donut.svg'),source)
+ execFileSync(path.join(bin,windows?'ddraw.cmd':'ddraw'),['draw','-','piped.svg','interactive'],
+  {cwd:tmp,input:source+'\n',shell:windows,env:{...process.env,NODE_PATH:''}})
+ assert.deepEqual(fs.readFileSync(path.join(tmp,'piped.svg')),fs.readFileSync(path.join(tmp,'donut.svg')))
  fs.writeFileSync(path.join(tmp,'altitude.dd'),run('ddraw','studies','altitude'))
  for(const mode of ['static','animated'])run('ddraw','draw','altitude.dd',mode+'.svg',mode)
  const hashes=files.map(f=>createHash('sha256').update(fs.readFileSync(path.join(tmp,f))).digest('hex')+'  '+f)

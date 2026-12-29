@@ -24,13 +24,17 @@ example. Store browser evidence with the revision and the tested dimensions.
 - [x] Prevent the smaller study build from overwriting the full collection.
 - [x] Link related variants from the source panel. Keep the previous iteration
   intact when only existing programs change.
-- [ ] Resolve the remaining shared-title groups in output/gallery/integrity.json
+- [x] Resolve the remaining shared-title groups in output/gallery/integrity.json
   by inspecting their two sources and poses. Name the distinction in the source
   panel. Keep a second card only for a different question, operation or edge case.
   Preserve old links through aliases if entries merge.
-- [ ] Inventory archived studies outside the public index, including original
+  Run `node gallery/check-variants.cjs` and `node gallery/check-full.cjs`.
+  The first review grouped 26 views and retained all 758 source links.
+- [x] Inventory archived studies outside the public index, including original
   HTML-only molecular polarization studies. Record the approval version, linked
   D Draw program, missing visual effects and interaction differences per source.
+  [39 selected references](APPROVED-SOURCES.md) record candidates and gaps.
+  This inventory does not imply visual equivalence.
 
 ### 2. Visual preservation
 
@@ -86,6 +90,9 @@ example. Store browser evidence with the revision and the tested dimensions.
   hardware and settings. Preserve visible detail under load.
 - [ ] Validate the install archive outside the checkout. Compile from a source
   file and stdin, export all formats, then recover and edit offline in Studio.
+  Run `node scripts/build-release.cjs --candidate` and
+  `node checks/release-install.cjs --candidate` for the isolated local package.
+  Run `node sdk/test-stdin.cjs` for byte equivalence in the three SVG modes.
 - [ ] Run browser and package checks on supported operating systems. Verify
   page deep links, source download, editor, responsive layout and offline use.
 - [ ] Review license inventory, public files, rollback package, release notes

@@ -5,7 +5,13 @@ const {createRevision,reviseRevision,verifyRevision,recoverRevision}=require('./
 const {deliver,writeNew}=require('./revision-cli.cjs');
 const text=file=>fs.readFileSync(file,'utf8');
 const read=file=>JSON.parse(text(file));
-const input=value=>value.endsWith('.dd')?text(value).trim():value;
+function input(value){
+ if(value!=='-')return value.endsWith('.dd')?text(value).trim():value;
+ if(process.stdin.isTTY)throw Error('Pipe D Draw source to standard input or supply a .dd file');
+ const source=text(0).trim();
+ if(!source)throw Error('Expected D Draw source on standard input');
+ return source;
+}
 function pair(file){
  if(!file.endsWith('.svg'))throw Error('Use an .svg path');
  return file.slice(0,-4)+'.json';

@@ -62,6 +62,8 @@ The first argument after `draw` accepts either inline source or a UTF-8 `.dd` fi
 ddraw draw lorenz.dd lorenz.svg interactive
 ```
 
+To compile a program from standard input, use `-` as the source. For example, run `cat lorenz.dd | ddraw draw - orbit.svg interactive`. The SVG retains the editable program.
+
 Quote paths with spaces, as in `ddraw draw "my drawings/lorenz.dd" orbit.svg interactive`. The output modes are `static`, `interactive` and `animated`.
 
 Open `donut.svg` in your browser. Keep the adjacent `donut.json` revision file. Use a fresh filename for each export.

@@ -38,7 +38,7 @@ assert.throws(()=>diff(next,next,'sample'),/No new drawings/)
    assert.deepEqual(await ids(),[])
    if(file==='D-Draw.html'){
     await p.locator('[data-edition=all]').click()
-    assert.equal((await ids()).length,rows.length)
+    assert.deepEqual(new Set(await ids()),new Set(rows.filter(r=>!r.variantOf).map(r=>r.id)))
    }
    console.log(file,expected.length,'verified')
   }

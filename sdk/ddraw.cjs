@@ -6,6 +6,7 @@ if(!args.length||args.length===1&&['--help','-h'].includes(args[0])){
 
   ddraw draw "torus(2,.7)" donut.svg interactive
   ddraw draw figure.dd figure.svg [static|interactive|animated]
+  ddraw draw - figure.svg interactive  (read source from stdin)
   ddraw find <topic>
   ddraw start lab-binary-parity even.dd
   ddraw run even.dd --word 101

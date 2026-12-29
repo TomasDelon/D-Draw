@@ -56,7 +56,7 @@ function inventory(){
   row.source=read(row.id,'reviewed')
   row.revised=true
  }
- return curate(rows)
+ return require('./variants.cjs')(curate(rows))
 }
 function build(mode,compileEntry=compile,iteration=require('./latest.json')){
  const rows=[],errors=[]
@@ -73,8 +73,8 @@ function build(mode,compileEntry=compile,iteration=require('./latest.json')){
    }else if(!entry.id.startsWith('scene-')||!physical.includes(entry.id.slice(6)))continue
   }
   if(mode==='selection'&&!entry.selection||mode==='new'&&!entry.atelier)continue
-  const {language,question,selection,atelier,es,variant,discipline}=entry
-  try{rows.push({...compileEntry(entry),latest:fresh.has(entry)||undefined,language,question,selection,atelier,es,variant,discipline})}
+  const {language,question,selection,atelier,es,variant,variantOf,discipline}=entry
+  try{rows.push({...compileEntry(entry),latest:fresh.has(entry)||undefined,language,question,selection,atelier,es,variant,variantOf,discipline})}
   catch(e){errors.push([entry.id,e.message.slice(0,130)])}
  }
  if(errors.length){console.table(errors);throw Error('Failed to compile '+errors.length+' drawings')}

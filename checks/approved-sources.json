@@ -1,0 +1,158 @@
+{
+  "Convergence of a sequence": {
+    "language": "JavaScript",
+    "sha256": "a693e20926b69506c10b70bc8a097809f495da3b83fbbf9dc62da78316d7bb86"
+  },
+  "Limit of a function": {
+    "language": "JavaScript",
+    "sha256": "790defe6edd4e71409e2e8bfc9398da0ae3ef9c72114a29964fd929512797b73"
+  },
+  "Continuity at a point": {
+    "language": "JavaScript",
+    "sha256": "5a2bb8ff840847edcfd82f8dc8c0bbddf5d7db33fa6ba933bb00a0a4a84ebcb3"
+  },
+  "Uniform continuity": {
+    "language": "JavaScript",
+    "sha256": "9ba1b038eb99ee834f845c8df047d00d5ea412fc645466d385dc7efc97a967de"
+  },
+  "Lipschitz continuity": {
+    "language": "JavaScript",
+    "sha256": "7b180559dfb9bbccb9b090e83eecbf8ef1efdb16f44e55fb781ef12ec0f43335"
+  },
+  "Unit circle projections": {
+    "sha256": "c964ad41133478c0561e78d75eae67969f621cadda521d17fc06bb08f7916af6",
+    "language": "D Draw"
+  },
+  "Projection onto a closed segment": {
+    "sha256": "760961e29f305c6566d9f84c28df5aec2b7d6b02130a72c48e05d40369970a66",
+    "language": "D Draw"
+  },
+  "Even parity": {
+    "sha256": "8184913e8bc756d3ddce6d748d46ad3e1d269467eb6af87ceef9299e1166707b",
+    "language": "D Draw"
+  },
+  "Binary words ending in 01": {
+    "language": "JavaScript",
+    "sha256": "522634b5c79f5a78ba43e9ff80517a4b71be97175ac3547da99c14399785e9e2"
+  },
+  "Spring displacement": {
+    "language": "JavaScript",
+    "sha256": "cd9bb2bdaae499ff8a5b6d5a922f529af9cb4f42b9660c01a5e5c1eea6756f8d"
+  },
+  "Pendulum at release": {
+    "language": "JavaScript",
+    "sha256": "c2f6f855c6471ed939f79366f835a94cdae745510aab1574bcb07d6a0128fdbc"
+  },
+  "Frictionless incline": {
+    "language": "JavaScript",
+    "sha256": "72184c46709ce5054fb3a2f1e82fb6e4caf7927892e0a8cca7f1a93f01b2def7"
+  },
+  "Velocity in free flight": {
+    "language": "JavaScript",
+    "sha256": "1e5e4c7a2de04d9014e311c6b202c5dbd6908669436690979f4093ad32abd127"
+  },
+  "Rolling without slipping": {
+    "language": "JavaScript",
+    "sha256": "e3f41e0e8c4b688a01779ba66d366f62dfa2ac5203c17e669f97fe1b42890fff"
+  },
+  "Slider-crank velocities": {
+    "language": "JavaScript",
+    "sha256": "f4a20a1eb5cd8705b62d0ba4fc36c1c072a013325dfc56c220d04d755e968513"
+  },
+  "Four-bar linkage and coupler curve": {
+    "language": "JavaScript",
+    "sha256": "a13728a64ac484d24b1bca829c91f3cd6261c5008fa7320321aa29511b73f7e9"
+  },
+  "Physical systems/Harmonic oscillator": {
+    "language": "JavaScript",
+    "sha256": "6ee8c3ce76bb1da919777cbce0ba4a9f4ee45d2178c1cbc07194e527ccafc261"
+  },
+  "Physical systems/Coupled springs": {
+    "language": "JavaScript",
+    "sha256": "beb672a0f6f3a130fb298a32da08b57df77e013fa5a0496012353f2bddd43ac0"
+  },
+  "Squaring on the complex unit disk": {
+    "language": "JavaScript",
+    "sha256": "18bd68f5106d4068fb41b454d030c7892a16d180da46c27c6b7f452942a414ed"
+  },
+  "Photon emission": {
+    "sha256": "d7fee1a307c1efd3ae50249cd277bffcd1832845587e40e5bf014f13dd75b18b",
+    "language": "D Draw"
+  },
+  "Reflection and transmission at a glass interface": {
+    "language": "JavaScript",
+    "sha256": "3f5e7e6e2dcfb38417fe38389cc4271c4ee5e76159f6334cc0177b79a5eaeded"
+  },
+  "Converging thin lens": {
+    "language": "JavaScript",
+    "sha256": "55383730659b336ab32bbd00858c3f107fac24b3c62e6703ec4abaed0e445b71"
+  },
+  "Angles on a common arc": {
+    "language": "JavaScript",
+    "sha256": "cd760a3ea48bd255662c07eff6e27d9d35788c83931f0d8fb7cb8c1ae21e6cba"
+  },
+  "Focal distances": {
+    "language": "JavaScript",
+    "sha256": "8c7e5cdfe42d54a6c21e29b9e7a7f0b6c30396540f07ba8455641173d12c8a51"
+  },
+  "Probability between movable bounds": {
+    "language": "JavaScript",
+    "sha256": "5ce620ea468a9babda832655abce9e4bf5769740e777290f982b3b8e75831102"
+  },
+  "Binomial mass and mean": {
+    "language": "JavaScript",
+    "sha256": "61492770eaf907796474f289c1fbca56ec1b9adbb2959e82593873ed9d26b6fa"
+  },
+  "Stable merging of two runs": {
+    "language": "JavaScript",
+    "sha256": "0c3bf8cf16f367330bd13ae16ac6b8afa0eceacdfb3a3f9b49278ea1c6cc33cb"
+  },
+  "Area under shear": {
+    "language": "JavaScript",
+    "sha256": "15c0522661ad1b61dd603fc6b676a2800800c963c3ad35dd1a3f4b8b2bbce538"
+  },
+  "From secant to tangent": {
+    "language": "JavaScript",
+    "sha256": "a6ec23e83a278d9a7900fe3a9c0b509ef13440a47f218fb1290376d067de731b"
+  },
+  "Tetrahedral methane": {
+    "language": "JavaScript",
+    "sha256": "11f544128675f0c12c0ff19576acdc47d5ea5e038e7f1a9a1ee09c0107342d9b"
+  },
+  "Formic acid dimer polarization": {
+    "language": "HTML",
+    "sha256": "1ef7bdefa3f55762ce085e3a79a2e29f156f35e0da0b202d0d03bb8ea1673f31"
+  },
+  "Caffeine polarization": {
+    "language": "HTML",
+    "sha256": "960e06cacab85096110bca107ab960c99828f25188fa2cfede5f213ff6e99ba2"
+  },
+  "Dimethylamino-nitrostilbene polarization": {
+    "language": "HTML",
+    "sha256": "4bda28fc65c00ab54898c635797dd499d07f174f24e1ee64b47df3e14995eab4"
+  },
+  "Lithium and 12-crown-4 polarization": {
+    "language": "HTML",
+    "sha256": "7079e9c106f5e113e411d9f51d940e06ee528bf680c04463a36ddd82bf95c959"
+  },
+  "Two coherent sources": {
+    "language": "JavaScript",
+    "sha256": "bf76076af5cf195a9ac2eb26722030b0a261340f6ae76c1f3127614c56440ca5"
+  },
+  "Fourier epicycles": {
+    "language": "JavaScript",
+    "sha256": "a5201ca77b81b347a6145fcb201389d00e6c72c0cf0e3678abedd23856b99396"
+  },
+  "Sections normal to a cube diagonal": {
+    "language": "JavaScript",
+    "sha256": "fc848032b031f5ed764a357b590588b6ab49ce5b2e9c97c89efb52ba551ea8b1"
+  },
+  "Two rulings of a saddle": {
+    "language": "JavaScript",
+    "sha256": "84e21dab517b8f2fb15f1db5e90aea5e36e845beb2909ad219588f30e2019ee4"
+  },
+  "Cubic Bézier construction": {
+    "language": "JavaScript",
+    "sha256": "ce0ecd051644ba35556fedcb6bc8d3f4e9351c2ac40b0171ff064a2cdc3817d9"
+  }
+}

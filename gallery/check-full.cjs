@@ -21,7 +21,7 @@ async function main(){
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
   await page.goto((target||pathToFileURL(dir+'D-Draw-Gallery.html').href)+'#scene-press')
-  assert.equal(await page.locator('article').count(),entries.length)
+  assert.equal(await page.locator('article').count(),entries.filter(r=>!r.variantOf).length)
   assert.deepEqual(await page.evaluate(()=>rows.map(r=>[r.id,r.source])),entries.map(r=>[r.id,r.source]))
   if(!target){
    const assets=await page.evaluate(()=>rows.flatMap(r=>[r.svg,r.us].filter(Boolean)))
@@ -51,6 +51,20 @@ async function main(){
    await card.getByLabel('Hide source').click()
    assert.equal(await card.locator('iframe').getAttribute('src'),url)
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  }
+  const variants=entries.filter(r=>r.variantOf)
+  const hidden=await page.evaluate(()=>rows.filter(r=>!document.getElementById(r.id)).map(r=>r.id))
+  assert.deepEqual(hidden,variants.map(r=>r.id))
+  for(const row of variants){
+   const links=await page.evaluate(id=>rows.find(r=>r.id===id).related,row.variantOf)
+   assert(links.includes(row.id))
+  }
+  for(const id of ['studio-chord','bisecting-a-chord']){
+   await page.evaluate(id=>location.hash=id,id)
+   await page.locator('#'+id).waitFor()
+   const row=entries.find(r=>r.id===id)
+   await page.locator('#'+id).getByLabel('Show source').click()
+   assert.equal(await page.locator('#'+id+' pre').textContent(),row.source)
   }
   await page.locator('input').fill('scene-salts')
   assert.equal(await page.locator('article').count(),1)
