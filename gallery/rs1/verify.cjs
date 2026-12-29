@@ -70,3 +70,12 @@ for(const [j,occupancies] of [
  const queue=atlas(18,j,n,measure,credentials).source
  occupancies.forEach((value,k)=>assert.equal(sample(queue,k).occupancy,value))
 }
+for(const id of [21,24]){
+ const intervals=[[0,14],[14,34],[34,42],[42,50],[50,60]]
+ const run=sdk.compileProgram(atlas(id,0,n,measure,credentials).source)
+ intervals.forEach(([first,excluded],selected)=>{
+  const expected={first,excluded,bytes:excluded-first}
+  assert.deepEqual(run(0,{selected}),expected)
+  assert.deepEqual(signals(id,selected),expected)
+ })
+}

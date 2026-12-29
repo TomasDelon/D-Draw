@@ -3,7 +3,7 @@ function mountAtlas(){
  const menu=document.querySelector('#family'),search=document.querySelector('#find')
  const next=document.querySelector('#next'),prev=document.querySelector('#prev')
  const active=new Map()
- const revised=[18,43,17,36]
+ const revised=[21,24,18,43]
  const pages=[{name:'Selección · Novedades',ids:revised.slice(0,4)}]
  groups.forEach((name,i)=>pages.push({name:(i+1).toString().padStart(2,'0')+' · '+name,ids:Array.from({length:5},(_,k)=>5*i+k+1)}))
  for(let i=0;i<3;i++)pages.push({name:'Serie · '+['Firmas','Cifrado','Certificados'][i],ids:Array.from({length:4},(_,k)=>121+i*4+k)})
@@ -33,7 +33,8 @@ function mountAtlas(){
   const {source,caption,count}=row
   const spec=engine.parse(source).spec
   const interactive=spec.controls.length>0
-  const svg=engine.renderer(spec,{}).render(interactive?'interactive-svg':source.includes('fade(')&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'animated-svg':'static-svg').svg
+  const format=interactive?'interactive-svg':source.includes('fade(')&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'animated-svg':'static-svg'
+  const {svg}=__load('sdk/navigation.cjs').attach(engine.renderer(spec,{}).render(format),format,true)
   const pic=card.querySelector('.pic')
   if(interactive){
    const frame=document.createElement('iframe')
@@ -58,7 +59,7 @@ function mountAtlas(){
   files.children[0].onclick=()=>save('dd',source+'\n','text/plain')
   files.children[1].onclick=()=>save('svg',svg,'image/svg+xml')
   card.querySelector('footer').hidden=!(count>1)
-  card.querySelector('footer span').textContent=({43:'Pulsa los bits dorados',13:'Arrastra el extremo del mensaje',18:'Pulsa a · arrastra el instante',17:'Arrastra el borde de la ventana',6:'Arrastra el receptor',20:'Arrastra el punto de la curva',36:'Arrastra el corte del prefijo',89:caption+' · mueve la fecha'})[id]||caption||''
+  card.querySelector('footer span').textContent=({21:'Pulsa un campo',24:'Pulsa un campo',43:'Pulsa los bits dorados',13:'Arrastra el extremo del mensaje',18:'Pulsa a · arrastra el instante',17:'Arrastra el borde de la ventana',6:'Arrastra el receptor',20:'Arrastra el punto de la curva',36:'Arrastra el corte del prefijo',89:caption+' · mueve la fecha'})[id]||caption||''
   const shift=dir=>{const target=(j+count+dir)%count;active.set(id,target);paint(card,id,target)}
   card.querySelector('.back').onclick=()=>shift(-1)
   card.querySelector('.forward').onclick=()=>shift(1)
@@ -67,8 +68,6 @@ function mountAtlas(){
    const rect=pic.querySelector('svg').getBoundingClientRect()
    const x=(e.clientX-rect.left)*600/rect.width,y=(e.clientY-rect.top)*340/rect.height
    let target
-   if((id===21||id===24)&&y>99&&y<213&&x>=40&&x<=556)
-    target=[14,34,42,50,60].findIndex(end=>x<40+8.6*end)
    if(id===22&&x>=40&&x<560&&y>109)target=[1,2,0,3,4][Math.floor((x-40)/104)]
    if((id===26||id===28)&&y>=42&&y<302)target=Math.floor((y-42)/65)
    if((id===47||id===48)&&y>=119&&y<311)target=Math.floor((y-119)/48)

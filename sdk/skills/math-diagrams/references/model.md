@@ -100,7 +100,7 @@ show(F,T,P)
 panel(D,Q)
 ```
 
-The handle selects the nearest of 49 sampled positions on its projected path. Keep the path unambiguous in the initial view. All panels share the selected state. Use arrow keys to advance one step. Home restores the construction. Use the wheel or pinch to zoom from 0.5× to 4×. Double-click empty space or press 0 to fit. Rotate a spatial panel on its background. Alt-drag pans the drawing.
+The handle selects the nearest of 49 sampled positions on its projected path. Keep the path unambiguous in the initial view. All panels share the selected state. Use arrow keys to advance one step. Home restores the construction. Use the wheel or pinch to zoom from 1× to 4× by default. Double-click empty space or press 0 to fit. Rotate a spatial panel on its background. Alt-drag pans the drawing.
 
 A driver can be a `parameter(initial,min,max[,seconds])` or `time(min,max,seconds)`. Declare one immediately after model(). Choose a name distinct from all local variables and operations. Use a single shared driver to move several objects. Add one or two panel() statements after show(). A view may also accept a direct expression such as `panel(dot(a,2*a))`. Name objects for local edits.
 

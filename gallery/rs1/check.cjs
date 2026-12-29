@@ -103,6 +103,15 @@ const dir=__dirname+'/../../output/rs1/'
     await tab.goto('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(contents))
     assert.equal(await tab.locator('parsererror').count(),0)
     await tab.locator('svg [data-control]').first().waitFor()
+    const widths=await tab.evaluate(()=>{
+     const root=document.documentElement
+     const wheel=deltaY=>{
+      root.dispatchEvent(new WheelEvent('wheel',{clientX:240,clientY:120,deltaY,cancelable:true}))
+      return root.viewBox.baseVal.width
+     }
+     return [wheel(4000),wheel(-4000),wheel(4000)]
+    })
+    assert.deepEqual(widths,[600,150,600])
     await tab.close()
    }
   }

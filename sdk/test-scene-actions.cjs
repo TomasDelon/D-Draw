@@ -114,3 +114,16 @@ end()
 onClick(point(60,60))`
  assert.match(sdk.generateDiagram(scene,{format:'static-svg'}).svg,/<circle/)
 })
+test('button labels can be supplied by an asset caller and remain plain text',()=>{
+ const source=`scene(300,120,1)
+asset(cell,n,caption)
+ onClick(n,1-n,caption)
+  circle(100,60,15,#abcdef)
+ end()
+end()
+selected=choice(0,0,1)
+cell(selected,"IP")`
+ const render=text=>sdk.generateDiagram(text,{format:'interactive-svg'}).svg
+ assert.match(render(source),/aria-label="IP"/)
+ assert.throws(()=>render(source.replace('"IP"','"<IP>"')),/plain button label/)
+})

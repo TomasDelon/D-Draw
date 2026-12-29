@@ -282,6 +282,12 @@
           "type": "boolean",
           "default": true
         },
+        "minZoom": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1,
+          "default": 1
+        },
         "hover": {
           "type": "boolean",
           "default": true

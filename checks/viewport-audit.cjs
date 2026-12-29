@@ -42,7 +42,7 @@ const settle = page => page.evaluate(() => new Promise(r => requestAnimationFram
     }
     assert.ok(Math.abs((await box())[2]-initial[2])<.001,'camera fit failed at maximum zoom');
     for(let i=0;i<8;i++) await zoom(4000);
-    assert.ok(Math.abs(initial[2]/(await box())[2]-.5)<.001,`minimum ${initial[2]/(await box())[2]}`);
+    assert.ok(Math.abs(initial[2]/(await box())[2]-1)<.001,`minimum ${initial[2]/(await box())[2]}`);
     const bg2=await background(); assert.ok(bg2,'no clickable background at minimum zoom'); await dbl(...bg2); assert.ok(Math.abs((await box())[2]-initial[2])<.001,'background did not fit after zoom out');
    });
    await check(`${family}: shape double click preserves zoom`,async()=>{
@@ -57,6 +57,9 @@ const settle = page => page.evaluate(() => new Promise(r => requestAnimationFram
     await touch('touchMove',[[250,210],[470,210]]); await touch('touchEnd',[]);
     const after=await box(); assert.ok(after[2]<before[2]*.9,`pinch did not zoom: ${before[2]} -> ${after[2]}`);
     await page.keyboard.press('='); await settle(page); assert.ok((await box())[2]<after[2], 'keyboard zoom did not follow pinch');
+    await touch('touchStart',[[210,210]]); await touch('touchStart',[[210,210],[510,210]]);
+    await touch('touchMove',[[344,210],[376,210]]); await touch('touchEnd',[]);
+    assert.ok(Math.abs((await box())[2]/before[2]-1)<.001,'inward pinch exceeded opening view');
    });
    await check(`${family}: drag edits without changing zoom; detail restored`,async()=>{
     await open(); await zoom(-160); const before=await box(), state=await snapshot();

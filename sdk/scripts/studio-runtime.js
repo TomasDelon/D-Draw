@@ -134,7 +134,9 @@ const dd=(()=>{
    }
   }finally{await reader.cancel()}
  }
+ const renderCurrent=render;
  async function recover(text){
+  const render=(...args)=>__load('sdk/viewport.cjs').previousZoom(()=>renderCurrent(...args));
   const {data:record,artifact}=unpack(text,data.version);
   const {source,parentRevisionId,revisionId}=record;
   const {input,options}=source;
@@ -142,7 +144,7 @@ const dd=(()=>{
   if(options.mode!=='compiled'||Object.keys(options).some(k=>!['mode','format','theme','compress'].includes(k)))
    throw Error('Use the SDK to recover custom settings and export .dd source.');
   let result;
-  try{result=render(input,format,theme)}
+  try{result=renderCurrent(input,format,theme)}
   catch(e){
    if(e.code!=='DD_FAMILY_CONFLICT')throw e;
    result=render(input,format,theme,undefined,false,false,false,false,false,'notation');
@@ -174,6 +176,7 @@ const dd=(()=>{
   }
   if(await share(artifact,result.id,source,parentRevisionId,record.sdkVersion)!==text||
      !await matches(result.svg)&&
+     !(format==='interactive-svg'&&await matches((result=render(input,format,theme)).svg))&&
      !(format==='animated-svg'&&await matches(preferred(input,format,theme,result.svg)))&&
      !(format==='animated-svg'&&artifact.includes('<image data-dd-still="" display="none" width=')&&await matches(preferred(input,format,theme,result.svg,true)))&&
      !await formerContours()&&

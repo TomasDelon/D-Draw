@@ -779,7 +779,7 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      const special=['undo','reset'].includes(a[0])&&a.length===2
      const target=env.get(a[0]),index=-1-target?.r
      check(!program&&children.length&&(special||controls[index]?.choice&&a.length===3),'Use onClick(choice,next,"label"), onClick(undo,"label") or onClick(reset,"label") around artwork')
-     const label=a.at(-1)
+     const token=a.at(-1),label=env.get(token)?.tex!==undefined?JSON.stringify(env.get(token).tex):token
      check(/^"[^"<>&\\\x00-\x1f]{1,80}"$/.test(label),'Use a short plain button label')
      const attrs={'data-action':special?a[0]:index,cursor:'pointer'}
      if(!special){

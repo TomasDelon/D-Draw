@@ -214,17 +214,10 @@ function atlas(id,step,n,measure,credentials){
   return {source:live.saturation.replace('drag(.89','drag('+[.5,.8,.9,.95][j]),caption,count}
  }else if(id===21||id===24){
   cases('Ethernet','IPv4','UDP','Datos','Relleno')
-  let x=40
-  ;[14,20,8,8,10].forEach((a,i)=>{
-   let X=x+a*8.6,c=i===j?o:[v,b,g,w,d][i]
-   rect(x,142,X-x-2,56,c,'tint(panel,'+c+','+(i===j?.28:.06)+')',3)
-   tex((x+X)/2,170,a,c)
-   txt((x+X)/2,121,['MAC','IP','UDP','Datos','Pad'][i],c,20,X-x-5)
-   if(i===j){arrow((x+X)/2,91,(x+X)/2,104,c);tex((x+X)/2,66,'['+Math.round((x-40)/8.6)+','+Math.round((X-40)/8.6)+')',o,20)}
-   x=X
-  })
-  if(id===24){span(160.4,470,246,'L_{IP}=36',b);span(332.4,470,297,'L_{UDP}=16',g)}
-  else{span(40,556,260,'60\\ \\mathrm{octets}',w)}
+  const packet=live.frame.replace('choice(0','choice('+j)
+  const source=id===21?packet:packet.replace('span(0,total,260,"L=",ink)',
+   'span(item(offsets.start,1),item(offsets.stop,3),246,"L_{IP}=",sky)\nspan(item(offsets.start,2),item(offsets.stop,3),297,"L_{UDP}=",mint)')
+  return {source,caption,count}
  }else if(id===22){
   cases('TTL','MAC','IP','TCP','Datos')
   chain([A,'R',B],70)

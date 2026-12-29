@@ -17,6 +17,7 @@ const {generateDiagram}=require('./index.cjs');
     return r.mathDiagram?.snapshot().viewport?.zoom??r.viewBox.baseVal.width;
    });
    const initial=await get();
+   const originalBox=await page.evaluate(()=>document.documentElement.getAttribute('viewBox'));
    const zoom=async()=>classic?await get():initial/await get();
    const wheel=async dy=>{
     await page.mouse.move(110,90);
@@ -44,11 +45,27 @@ const {generateDiagram}=require('./index.cjs');
    }
    await page.mouse.dblclick(20,40);
    assert.equal(await zoom(),1,input+' background reset');
+   if(!classic){
+    await wheel(-4000)
+    await page.mouse.move(580,310)
+    await page.mouse.wheel(0,4000)
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
+    assert.equal(await page.evaluate(()=>document.documentElement.getAttribute('viewBox')),originalBox,input+' off-axis fit')
+   }
    await wheel(4000);
-   assert.equal(await zoom(),.5,input+' minimum');
+   assert.equal(await zoom(),1,input+' minimum');
+   await page.keyboard.press('-');
+   assert.equal(await zoom(),1,input+' keyboard minimum');
    await page.mouse.dblclick(20,40);
    assert.equal(await zoom(),1,input+' reset after zooming out');
    assert.deepEqual(errors,[]);
+   const custom=generateDiagram(input,{format:'interactive-svg',profile:{interaction:{minZoom:.75}}});
+   await page.goto('data:image/svg+xml;base64,'+Buffer.from(custom.svg).toString('base64'));
+   if(classic)await page.waitForFunction(()=>document.documentElement.mathDiagram);
+   await wheel(4000);
+   assert.ok(Math.abs(await zoom()-.75)<1e-5,input+' configured floor '+await zoom());
+   await page.keyboard.press('0');
+   assert.equal(await zoom(),1,input+' fit after custom floor');
    console.log(input,'bounded zoom and background reset');
   }
   const locked=generateDiagram('sphere(1)',{format:'interactive-svg',profile:{interaction:{zoom:false}}});

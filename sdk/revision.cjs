@@ -80,6 +80,17 @@ function reviseRevision(previous,operations,session){
  return compileVersion(source,m.revisionId,session);
 }
 function reproduce(source,parent,id,version){
+ const format=source.options.format??'interactive-svg'
+ if(['interactive-svg','inline-svg','html'].includes(format)){
+  try{
+   const current=compileVersion(source,parent,undefined,version)
+   if(current.manifest.revisionId===id)return current
+  }catch(error){if(error.code!=='DD_FAMILY_CONFLICT')throw error}
+  return require('./viewport.cjs').previousZoom(()=>reproducePrior(source,parent,id,version))
+ }
+ return reproducePrior(source,parent,id,version)
+}
+function reproducePrior(source,parent,id,version){
  // Hash the original version when verifying. New edits use the installed version.
  const compile=(input,parentId,session)=>{
   const r=compileVersion(input,parentId,session,version)

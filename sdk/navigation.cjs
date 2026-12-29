@@ -14,7 +14,8 @@ function navigate(zoom,flat,isBackground){
   root.setAttribute('viewBox',[x,y,w,height*w/width].join(' '));
  }
  function scale(anchor,factor){
-  const w=Math.min(width*2,Math.max(width/4,box.width/factor));
+  const w=Math.min(width/minZoom,Math.max(width/4,box.width/factor));
+  if(minZoom===1&&w===width){root.setAttribute('viewBox',initial);return true}
   camera(anchor.x+(box.x-anchor.x)*w/box.width,anchor.y+(box.y-anchor.y)*w/box.width,w);
  }
  function consume(e){e.stopImmediatePropagation();e.preventDefault()}
@@ -76,7 +77,7 @@ function navigate(zoom,flat,isBackground){
    consume(e);
    if(points.size!==2)return;
    const p=pair(),q=here(p);
-   if(zoom)scale(q,box.width/pinch.w*p.distance/pinch.distance);
+   if(zoom&&scale(q,box.width/pinch.w*p.distance/pinch.distance))return;
    camera(box.x+pinch.anchor.x-q.x,box.y+pinch.anchor.y-q.y,box.width);
   }else if(pan?.id===e.pointerId){
    consume(e);
@@ -107,7 +108,7 @@ function previousOrbit(svg){
   .replaceAll("?? -0.57) - (x - start.x) / 115","?? -0.57) + (x - start.x) / 115")
   .replaceAll("?? -.66) - (x - start.x) / 95","?? -.66) + (x - start.x) / 95");
 }
-function attach(result,format,zoom,keys=false,previous=false,previousCanvas=false,old=false,flat=false){
+function attach(result,format,zoom,keys=false,previous=false,previousCanvas=false,old=false,flat=false,interaction){
  if(format!=='interactive-svg')return result;
  if(previous||previousCanvas)result={...result,svg:previousOrbit(result.svg)};
  if(previous)return result;
@@ -119,10 +120,16 @@ function attach(result,format,zoom,keys=false,previous=false,previousCanvas=fals
   result={...result,svg:result.svg.slice(0,at)+'</svg>'};
  }
  // The object can cover the entire viewport at maximum zoom.
- const current=old==='detail'?String(navigate):String(navigate).replace("if(e.key==='Home')",
+ const current=old==='detail'?String(navigate):String(navigate).replace(/if\s*\(e\.key\s*===\s*'Home'\)/,
   "if(e.key==='0'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){consume(e);root.setAttribute('viewBox',initial);return}\n  if(e.key==='Home')");
+ const min=require('./viewport.cjs').minimumExpression(interaction,'root')
+ const bounded=min==='.5'?current
+  .replace('width/minZoom','width*2')
+  .replace(/\n  if\(minZoom===1[^\n]+/,'')
+  .replace('if(zoom&&scale(q','if(zoom)scale(q').replace('pinch.distance))return;', 'pinch.distance);')
+  :current.replace(/const width\s*=\s*box\.width/,'const minZoom='+min+';\n const width=box.width')
  const program=legacy?';('+require('./navigation-v1.cjs')+')('+!!zoom+','+keys+');':
-  ';('+current+')('+!!zoom+','+flat+','+require('./viewport.cjs').background+');';
+  ';('+bounded+')('+!!zoom+','+flat+','+require('./viewport.cjs').background+');';
  if(!legacy)result={...result,svg:result.svg.replace('moving:!!drag','moving:false')};
  const focus=!old&&!previousCanvas&&/ (?:data-control|data-span|data-handle|data-point)="| role="slider"/.test(result.svg)?focusStyle:''
  return {...result,svg:result.svg.replace(/<\/svg>$/,()=>focus+'<script><![CDATA['+program+']]></script></svg>')};

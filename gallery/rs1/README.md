@@ -26,3 +26,5 @@ The two timelines in 011 use equal propagation times, equal rates and zero heade
 To create the portable source archive after export, run `python3 gallery/rs1/archive.py`. This includes only the programs referenced by the current manifest.
 
 The arrows choose a starting case. In the exported interactive SVG for topic 018, click the arrival rate to recalculate the FIFO. For 043, toggle either gold bit to change the destination and compute the winning prefix. Run `node gallery/rs1/actions-check.cjs` to verify standalone interaction in Chromium, Firefox and WebKit. Run `node gallery/experiments/build.cjs --changes` to compare both with two mechanics examples using the same actions.
+
+Topics 021 and 024 share `frame.dd`. Select a field to see its byte interval. The diagram derives the offsets and lengths from one list of field sizes. The frame length excludes the FCS. The second version also measures the IP datagram and UDP segment without Ethernet padding.

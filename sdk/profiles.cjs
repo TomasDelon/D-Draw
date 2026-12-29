@@ -37,13 +37,13 @@ const rules={
   geometry:{strokeScale:numeric(.65,1.6),pointScale:numeric(.7,1.5),dashScale:numeric(.6,1.8)},
   vectors:{arrowhead:choices('open','filled','none'),arrowSize:numeric(6,15)},
   precision:Object.fromEntries(Object.keys(defaults.precision).map(k=>[k,k==='integers'?choices(0):numeric(0,4,true)])),
-  interaction:{snapping:flags,zoom:boolean,hover:boolean,focus:choices('progressive','local','off'),dimWhileDragging:choices(false)},
+  interaction:{snapping:flags,zoom:boolean,minZoom:numeric(.5,1),hover:boolean,focus:choices('progressive','local','off'),dimWhileDragging:choices(false)},
   animation:{appearMs:numeric(0,350,true),disappearMs:numeric(0,350,true),captionOutMs:numeric(0,250,true),captionInMs:numeric(0,250,true),labelMs:numeric(0,350,true),focusDelayMs:numeric(0,1000,true),linkedFocusDelayMs:numeric(0,1000,true),focusMs:numeric(0,400,true),unrelatedOpacity:numeric(.3,1),contextOpacity:numeric(.5,1),reducedMotion:choices('system','always')},
   rendering:{posterQuality:choices('full','preview'),curveSamples:numeric(128,1024,true)}
 };
 function profileSchema(){
  const describe=(rule,value)=>typeof rule==='function'
-  ? {...structuredClone(rule.schema),default:value}
+  ? {...structuredClone(rule.schema),default:value??(rule===rules.interaction.minZoom?1:undefined)}
   : {type:'object',additionalProperties:false,properties:Object.fromEntries(
      Object.entries(rule).map(([key,child])=>[key,describe(child,value[key])]))};
  return {$schema:'https://json-schema.org/draft/2020-12/schema',title:'Math Diagrams profile v1',
@@ -69,7 +69,12 @@ function resolveProfile(...layers) {
 }
 function contrast(a,b){const lum=c=>{const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b};const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
 const resolveTheme=(p,hostTheme)=>{if(hostTheme!==undefined&&!['light','dark'].includes(hostTheme))throw RangeError('Invalid hostTheme');return p.theme==='auto'?(hostTheme??'light'):p.theme};
-function changedPaths(p,d=defaults,prefix='') {return Object.keys(d).flatMap(k=>plain(d[k])?changedPaths(p[k],d[k],prefix+k+'.'):p[k]===d[k]?[]:[prefix+k]);}
+// Keep absent optional settings out of historical profile hashes.
+function changedPaths(p,d=defaults,prefix='') {
+ const changed=Object.keys(d).flatMap(k=>plain(d[k])?changedPaths(p[k],d[k],prefix+k+'.'):p[k]===d[k]?[]:[prefix+k])
+ if(d===defaults.interaction&&(p.minZoom??1)!==1)changed.push(prefix+'minZoom')
+ return changed
+}
 class UnsupportedCapabilityError extends Error {constructor(message,fields=[]){super(message);this.name='UnsupportedCapabilityError';this.fields=fields}}
 // Classify changed settings, so a global profile can contain irrelevant
 // preferences without preventing a compatible mathematical construction.

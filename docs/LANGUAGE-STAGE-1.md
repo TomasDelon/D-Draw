@@ -34,3 +34,7 @@ node gallery/experiments/build.cjs --changes
 ```
 
 Open output/experiments/Estados.html or the separate SVG files alongside it. The code toggle belongs to the page. Keyboard shortcuts, click history and drag behavior belong to the SVG. History is session-local and applies to discrete changes only.
+
+### Follow-up on frame inspection
+
+Topics 021 and 024 now use [one shared program](../gallery/rs1/frame.dd) to inspect Ethernet fields and nested payload lengths. This brings the source audit to ten topics with native controls, 106 with multiple cases and no native controls, and four single cases. The RS1 host also attaches the shared SDK viewport to interactive downloads. Run `node gallery/check-zoom-settings.cjs` after rebuilding the full gallery to verify the opening zoom floor and both smaller optional floors.

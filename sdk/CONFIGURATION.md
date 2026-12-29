@@ -39,6 +39,7 @@ The result has a `profileHash`, a SHA-256 digest of the canonical resolved profi
 | `precision.integers` | `0`. Discrete counts remain integers. |
 | `interaction.snapping` | `auto`/`always` enable declared anchors; `never` disables them. The compiler does not invent mathematical anchors. Alt bypasses snapping. |
 | `interaction.zoom` | Boolean. |
+| `interaction.minZoom` | Optional number from 0.5 to 1. The default 1 keeps the opening framing as the minimum. The maximum remains 4. Set an explicit value to override the gallery preference. |
 | `interaction.hover` | Boolean. Disables passive pointer feedback when false; keyboard and active manipulation remain available. |
 | `interaction.focus` | `progressive`, `local`, `off`. Controls semantic emphasis and dimming. |
 | `interaction.dimWhileDragging` | Must be `false`. Dragging preserves normal artwork opacity. |

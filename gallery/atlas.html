@@ -115,6 +115,7 @@ html.atlas{--ink:#f0f3f5;--mute:#a3acb2;--line:#282d31;--blue:#8bc3f2;background
 <span><svg width="48" height="16"><path d="M1 8H47M40 4L47 8L40 12" fill="none" stroke="#e3e9e7" stroke-width="1.5"/></svg>Open arrows</span>
 <span><svg width="48" height="16"><path d="M1 8H47" stroke="#a2b3b4" stroke-dasharray="4 3"/></svg>Auxiliary lines</span>
 <span><svg width="36" height="20"><circle cx="10" cy="10" r="8" stroke="#e3e9e7" fill="none"/><circle cx="10" cy="10" r="5" stroke="#e3e9e7" fill="none"/></svg>Accepting state</span>
+<label><span id="zoom-label">Minimum zoom</span> <select id="min-zoom"><option value="1">100%</option><option value="0.75">75%</option><option value="0.5">50%</option></select></label>
 </div></details>
 <nav><select id="interval" aria-label="Interval notation"><option value="fr">French</option><option value="us">US</option></select><select id="section" aria-label="Section"><option value="">All sections</option></select><div id="modes"></div><small id="count" aria-live="polite"></small></nav>
 <main></main>
@@ -179,6 +180,7 @@ if(atlas){
   document.title='D Draw · Atlas científico'
   search.setAttribute('aria-label','Buscar dibujos o código')
   $('#section').setAttribute('aria-label','Sección')
+  $('#zoom-label').textContent='Zoom mínimo'
   $('#interval').setAttribute('aria-label','Notación de intervalos')
   $('#interval option').textContent='Francesa'
   $('#interval option:last-child').textContent='Estadounidense'
@@ -252,8 +254,9 @@ async function vector(selected,signal){
   content=await new Response(stream.pipeThrough(new DecompressionStream('gzip'))).text()
  }
  if(signal.aborted)return
+ const minimum=$('#min-zoom').value
  const svg=content.replace(/^<svg\b[^>]*>/,s=>s.replace(/ (width|height)="[^"]*"/g,'').replace('<svg ','<svg width="100%" height="100%" '))
- const framed=svg.replace(/<svg\b[^>]*>/,s=>s+'<style>/*CONTROL_FOCUS*/svg:root{background:#101010!important;width:100%!important;height:100%!important}@media(pointer:coarse){svg:root{touch-action:pan-y!important} [data-control],[data-control] *,[data-handle],[data-handle] *,[data-span],[data-span] *,[role=slider],[role=slider] *{touch-action:none!important}}</style>')
+ const framed=svg.replace(/<svg\b[^>]*>/,s=>s.slice(0,-1)+' data-dd-min-zoom="'+minimum+'"><style>/*CONTROL_FOCUS*/svg:root{background:#101010!important;width:100%!important;height:100%!important}@media(pointer:coarse){svg:root{touch-action:pan-y!important} [data-control],[data-control] *,[data-handle],[data-handle] *,[data-span],[data-span] *,[role=slider],[role=slider] *{touch-action:none!important}}</style>')
  const blob=new Blob([framed],{type:'image/svg+xml'})
  if(!draft&&!vectors.has(selected)){
   vectors.set(selected,blob);bytes+=blob.size
@@ -460,6 +463,14 @@ function filter(){
  }
  $('#count').textContent=n+(n===1?tr(' drawing',' dibujo'):tr(' drawings',' dibujos'))
  if(!n)el('p',$('main'),tr('No matches. Try another section or search term.','Sin resultados. Prueba otra sección o palabra.'))
+}
+$('#min-zoom').onchange=()=>{
+ vectors.clear();bytes=0
+ for(const tile of document.querySelectorAll('article')){
+  if(tile.row.format!=='interactive-svg')continue
+  unload(tile)
+  if(tile.visible)load(tile)
+ }
 }
 $('#interval').onchange=()=>{
  const interval=$('#interval').value

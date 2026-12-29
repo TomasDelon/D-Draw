@@ -70,3 +70,15 @@ for(const version of ['1.3.0-dev.0','1.3.0']){
  assert.equal(edited.manifest.sdkVersion,require('./package.json').version)
  assert.equal(edited.manifest.parentRevisionId,prior.revisionId)
 }
+
+// A prior viewport floor is part of the recorded SVG program.
+for(const input of ['sphere(1)','sphere','tangent(sin,0)','cut(sphere(2),1)']){
+ const previous=require('./viewport.cjs').previousZoom(()=>createRevision(input,{format:'interactive-svg'}))
+ const current=createRevision(input,{format:'interactive-svg'})
+ assert.notEqual(current.manifest.artifact.sha256,previous.manifest.artifact.sha256)
+ assert.equal(rebuildRevision(previous.manifest).artifact,previous.artifact)
+ assert.equal(createRevision(input,{format:'interactive-svg'}).artifact,current.artifact)
+}
+for(const minZoom of [0,.49,1.1,'0.8',null]){
+ assert.throws(()=>createRevision('sphere(1)',{profile:{interaction:{minZoom}}}),/minZoom/)
+}

@@ -86,7 +86,7 @@ async function run(){
       drags.push(id)
      }
      const scales=await svg.evaluate(limits,initial)
-     assert(scales.every((v,i)=>Math.abs(v-[4,.5,1][i])<.001),'max, min, reset = '+scales)
+     assert(scales.every((v,i)=>Math.abs(v-[4,1,1][i])<.001),'max, min, reset = '+scales)
      passed.push(id)
     }catch(e){errors.push([width,id,e.message.slice(0,110)]);console.error(errors.at(-1))}
    }
