@@ -1,0 +1,41 @@
+scene(720,460,1)
+ink=#e0e9f2
+blue=#85caff
+mint=#73debf
+gold=#ffc37c
+grey=#879caf
+n=drag(4,1,12)
+e=drag(.52,.12,.95)
+// Uniform X_n on [-2/sqrt(n),2/sqrt(n)]. Integrate both tails.
+r=2/sqrt(n)
+a=141*r
+b=141*e
+h=55/r
+rect(360-b,31,2*b,229,mint,none,0,.12)
+rect(360-a,260-h,2*a,h,blue,blue,2,.25)
+each(j,2)
+ s=2*j-1
+ rect(360+s*min(a,b)-(1-j)*max(0,a-b),260-h,max(0,a-b),h,gold,none,0,.8)
+ dash(4,5)
+  path(none,mint,2,.8,M(360+s*b,32),L(360+s*b,260))
+ end()
+ texCase(j,point(360+s*b,287),26,mint,"-\varepsilon","\varepsilon")
+end()
+path(none,ink,1.8,1,M(45,260),L(675,260))
+tex("f_{X_n}",107,71,29,blue)
+handle(e,x,1/141)
+ circle(360+b,260,7,mint)
+end()
+tex("\Pr(|X_n|>\varepsilon)",495,311,28,gold)
+each(i,12)
+ p=max(0,1-e*sqrt(i+1)/2)
+ x=97+47*i
+ rect(x-12,412-74*p,24,74*p,tint(grey,gold,n==i+1),none,0,.88)
+ tex(i+1,x,435,21,ink)
+end()
+tex("n",672,435,26,ink)
+handle(n,steps,point(97,412),point(614,412))
+ rect(72,322,574,125,ink,none,0,0)
+ circle(97+47*(n-1),412,6,gold)
+end()
+observe(tail,max(0,1-e/r))

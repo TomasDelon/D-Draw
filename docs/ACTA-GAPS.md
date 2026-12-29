@@ -21,7 +21,7 @@ The 47 revised entries in the poster review do not increase either count.
 Previous drawings such as the mobile pulley, confidence intervals, Lorenz
 attractor and parallel transport predate both batches.
 
-## Missing dedicated teaching diagrams
+## Original audit before ACTA 03
 
 These are gaps identified against the original plan. They are minimum coverage
 targets, not a reconstruction of an exact promised number of files. Check each
@@ -41,7 +41,7 @@ against the source, the displayed result and one changed input before closing it
 | Slack cable becoming taut | F02-B and lab-travelling-pulley illustrate other cable situations. The unilateral solver has a unit test. | Show the slack interval, taut event and load direction. Never show compression as tension. |
 | Synchronization with a mutex | world-race illustrates a lost update. world-deadlock is a resource diagram. | Compare the same two increments with and without a lock, showing ownership and the final memory value. |
 
-## Partial scope to keep visible
+## Previously partial scope
 
 * world-oblique uses frictionless disks. It does not show angular impulse on rotating extended bodies.
 * world-coupling and world-bending-beam cover springs and static bending. They do not model general material deformation.
@@ -52,3 +52,37 @@ against the source, the displayed result and one changed input before closing it
 
 This audit concerns the ACTA drawing promises. It does not certify every
 historical roadmap item or every frame of the 741 programs.
+
+## ACTA 03 delivery
+
+Baseline a02445d. The atlas grows from 741 to 758 programs. The new
+standalone HTML is D-Draw-acta-03.html. Every source below is an ordinary
+scene in sdk/examples/worlds. No drawing commands or runtime code were added.
+The table above records the earlier audit, not the current backlog.
+
+| Source | Reading and scope |
+|---|---|
+| foundations/domination | On [0,1] both tents converge pointwise to zero. The first is dominated by 1. The second keeps unit mass. The green line in both panels is the same bound at different vertical scales. |
+| foundations/norm-peak | Change the support radius. Area decreases while maximum height remains one. |
+| foundations/interior-closure | Test an open ball against an open disk. Membership in its closure includes the boundary. The ball can fail containment even at an interior point. |
+| foundations/connected-disks | Closed disks share a path even at tangency. The component count here is for paths. In this example each connected component is path connected. This does not hold for arbitrary spaces. |
+| foundations/square-lift | Use the global w chart of the surface w²=z. One traversal interchanges the lifts, two return. The bars measure accumulated angle, not principal argument. |
+| foundations/pitchfork | Sample phase arrows of the scalar cubic. Dashed equilibria repel. The unique critical equilibrium still attracts with zero derivative. |
+| foundations/conditional-mean | Six atoms. The orange atom has probability 2/8. Moving it leaves the other partition mean unchanged. |
+| foundations/probability-limit | Uniform laws on shrinking intervals. Tail masses follow by dividing the highlighted length by total support. |
+| foundations/eigenbasis | The two eigenvectors are (1,1) and (−1,1). Compare with the independent matrix having diagonal 5/4 and off-diagonal 3/4. |
+| dynamics/cable-catch | A unilateral length constraint catches a falling particle. The slack arc preserves length geometrically. Cable mass, elastic waves and the instantaneous catch impulse are omitted. |
+| dynamics/rough-impact | Equal disks with elastic normal response and sticking tangent. The closed-form impulse balances spin and translation. No sliding regime. |
+| dynamics/strain-grid | Affine displacement field with prescribed shear and transverse contraction. This illustrates kinematics, not a finite-element stress solution. |
+| architecture/tape-table | Read-only parity machine with two nonhalting states. Scan reads the transition array and reaches an odd or even halt. Fixed tape length. |
+| architecture/regex-steps | Four explicit stages of one epsilon-NFA construction. The last replaces the single c edge by epsilon and adds the c loop. This is not a general regex compiler. |
+| architecture/datapath | A single ADD. Four illustrated phases use a bounded register trace. No pipelining or microarchitecture timing. |
+| architecture/mutex-pair | Round-robin execution with and without a critical section. The owner column uses a dash for an available lock. |
+| architecture/queue-route | Three arrivals per tick switch routes after k ticks. Each server removes up to two after arrivals. Boxes show final queues and paired bars show histories. |
+
+Run node checks/acta-third.cjs for sample invariants and edited programs.
+After the gallery batch build, run node checks/acta-third-browser.cjs for one
+pointer gesture per exported scene. A changed SVG binding checks response,
+not the full meaning of the gesture. Run node checks/latest.cjs for source
+display and node checks/acta-audit.cjs --strict for initial label geometry.
+The poster check does not evaluate arbitrary moving frames.

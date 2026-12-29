@@ -1,0 +1,54 @@
+scene(720,460,1)
+load(rig)
+ink=#e0e9f2
+blue=#85caff
+mint=#73debf
+gold=#ffc37c
+grey=#879caf
+// Three arrivals per tick. Upper server handles one per tick.
+// At tick k route new arrivals via the lower server (capacity two).
+k=drag(4,1,7)
+H=scan(i,9)
+ queue=state(0,max(0,queue+3*(i<k)-2))
+ lower=state(0,max(0,lower+3*(i>=k)-2))
+end()
+q=item(H.queue,8)
+S=point(86,222)
+D=point(637,222)
+each(j,2)
+ y=98+252*j
+ c=tint(blue,mint,j)
+ path(none,c,2.4,.84,M(114,222),L(180,y),L(540,y),L(609,222))
+ vectorAt(point(574,222+select(j,65,-65)),34,select(j,-61,61),c)
+ roundRect(190,y-29,304,58,8,#14202c,c,1.8)
+ each(i,7)
+  x=448-38*i
+  rect(x,y-17,32,34,tint(#1a2a3a,c,i<select(j,item(H.lower,8),q)),grey,1)
+ end()
+ texCase(j,point(355,y+select(j,60,-53)),27,c,"\mu_1=2","\mu_2=2")
+end()
+circle(S,28,none,ink,2)
+circle(D,28,none,ink,2)
+tex("S",S,29,ink)
+tex("D",D,29,ink)
+tex("\lambda=3",88,279,25,ink)
+each(i,9)
+ x=220+35*i
+ h=item(H.queue,i)
+ rect(x-13,277-15*h,13,15*h,blue,none,0,.8)
+ b=item(H.lower,i)
+ rect(x+1,277-15*b,13,15*b,mint,none,0,.8)
+ tex(i,x,296,20,grey)
+end()
+tex("Q_1",175,258,25,ink)
+tex("Q_2",544,258,25,mint)
+tex("t",542,292,25,ink)
+handle(k,steps,point(255,215),point(465,215))
+ path(none,gold,2,1,M(220+35*k,164),L(220+35*k,284))
+ circle(220+35*k,277-15*item(H.queue,k),6,gold)
+ tex("k",220+35*k,151,23,gold)
+ rect(208,160,301,120,ink,none,0,0)
+end()
+observe(peak,item(H.queue,k))
+observe(left,q)
+observe(bottom,item(H.lower,8))

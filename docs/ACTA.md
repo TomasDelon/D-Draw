@@ -1,10 +1,10 @@
 # ACTA · compiler and illustration evidence
 
-See the [illustration gap audit](ACTA-GAPS.md) for missing and partial deliverables from the original plan.
+See the [illustration gap audit](ACTA-GAPS.md) for the third delivery, verification and remaining model limits.
 
-The complete local atlas has 741 source entries. The scientific selection has
-76, including 24 initial studies and eight follow-ups. These are counts of programs, not a count of
-approved illustrations. All 76 are ordinary programs under
+The complete local atlas has 758 source entries. The worlds collection has
+93, including 24 initial studies, eight follow-ups and 17 gap studies. These are counts of programs, not a count of
+approved illustrations. All 93 are ordinary programs under
 [examples/worlds](../sdk/examples/worlds/). The compiler does not look up a
 gallery title or use a saved rendering to resolve any of them.
 
@@ -101,7 +101,7 @@ image, mutual exclusion and deadlock.
 * For a split build run `node gallery/batch.cjs 0` through part 3 against the
   same checkout, then `node gallery/batch.cjs join`. Rebuild all parts after
   compiler changes. Run `node checks/acta-audit.cjs --strict` on those parts.
-* The two-width check parsed all 741 inert posters. It measured text or
+* The two-width check parsed all 758 inert posters. It measured text or
   MathJax groups on 335. It identified ten exact foreground overprints of
   active input symbols. It counts these separately when both glyph trees
   and coordinates match. No remaining label pair exceeded 22% overlap and
@@ -207,9 +207,9 @@ Results do not guarantee a frame rate under contention.
 ## Local delivery check
 
 The final atelier run passed 118 tests. The SDK revision suite also passed.
-The 76 scientific studies passed all three SVG export and recovery modes.
+The 93 scientific studies passed all three SVG export and recovery modes.
 After changing the solar source, its three formats were retested separately.
-The full gallery compiler verifies the source and artifact of all 741 entries
+The full gallery compiler verifies the source and artifact of all 758 entries
 against a recovered portable revision. The offline editor check exercised
 ten edits, including changing the keys, the instruction data, gravity, fluid
 density and the input word. The 22 gesture cases cover two browser widths.

@@ -1,0 +1,47 @@
+scene(720,460,12)
+load(vectors,rig)
+ink=#e0e9f2
+blue=#85caff
+mint=#73debf
+gold=#ffc37c
+grey=#879caf
+poster(7.5)
+a=pi*t/3
+// The surface w²=z has global coordinate w. Two preimages over each z.
+A=point(180,232)
+B=point(540,232)
+each(i,2)
+ O=point(180+360*i,232)
+ path(none,grey,1.6,.65,M(O.x-146,232),L(O.x+146,232),M(O.x,91),L(O.x,373))
+ circle(O,110,none,grey,2)
+ circle(O,5,ink)
+end()
+tex("\mathcal R",180,45,34,ink)
+tex("\mathbb C",540,45,34,ink)
+vectorAt(point(321,174),78,0,ink)
+tex("w^2",360,146,29,ink)
+U=A+polar(110,-a/2)
+V=B+polar(110,-a)
+W=2*A-U
+T=scan(i,181)
+ p=A+polar(110,-a*i/360)
+ q=B+polar(110,-a*i/180)
+end()
+path(none,blue,4,1,trace(T.p))
+path(none,mint,4,1,trace(T.q))
+scrub(x,560)
+ path(none,blue,2.4,1,M(A),L(U))
+ circle(U,8,blue)
+ circle(W,7,none,blue,2)
+ tex("w",U+polar(26,-a/2),30,blue)
+ tex("-w",W-polar(32,-a/2),28,ink)
+ path(none,mint,2.4,1,M(B),L(V))
+ circle(V,8,mint)
+ tex("z",V+polar(25,-a),30,mint)
+end()
+tex("\arg w",180,413,26,blue)
+tex("\arg z",540,413,26,mint)
+path(none,blue,4,1,M(60,445),L(60+120*t/12,445))
+path(none,mint,4,1,M(420,445),L(420+240*t/12,445))
+observe(root,U-A)
+observe(image,V-B)

@@ -1,0 +1,42 @@
+scene(720,460,1)
+load(rig)
+ink=#e0e9f2
+blue=#85caff
+mint=#73debf
+gold=#ffc37c
+grey=#879caf
+u=drag(.63,-1,1)
+X(x)=320+265*x
+Y(y)=211-133*y
+path(none,grey,1.8,.65,M(320,35),L(320,365),M(41,211),L(660,211))
+tex("\mu",675,211,28,ink)
+tex("x",320,20,27,ink)
+tex("\dot x=\mu x-x^3",161,60,30,ink)
+path(none,mint,4,1,M(55,211),L(320,211))
+dash(6,6)
+ path(none,gold,3,1,M(320,211),L(585,211))
+end()
+T=scan(i,151)
+ s=i/75-1
+ p=point(X(s*s),Y(s))
+end()
+path(none,mint,3.8,1,trace(T.p))
+P=point(X(u),211)
+handle(u,x,1/265)
+ path(none,blue,1.8,.7,M(P.x,32),L(P.x,372))
+ circle(P,7,tint(mint,gold,u>0))
+ tex("\mu",P.x,392,28,blue)
+end()
+each(i,2)
+ s=2*i-1
+ group(0,0,0,1,u>0)
+  circle(P.x,Y(s*sqrt(max(u,0))),7,mint)
+ end()
+end()
+each(j,8)
+ x=(j-3.5)*.32
+ v=u*x-x^3
+ vectorAt(point(P.x,Y(x)),0,-25*v/(.06+abs(v)),blue)
+end()
+observe(count,1+2*(u>0))
+observe(slope,u)

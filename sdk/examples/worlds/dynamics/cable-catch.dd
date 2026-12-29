@@ -1,0 +1,52 @@
+scene(720,460,5)
+load(rig,orb,vectors)
+ink=#e0e9f2
+blue=#85caff
+mint=#73debf
+gold=#ffc37c
+grey=#879caf
+poster(1.05)
+W=simulate(.0025,2000,0,9.81)
+ O=body(0,0,0,0)
+ A=body(-.62,.12,1,0,1.1,0)
+ cable(O,A,1)
+end()
+i=400*t
+O=point(363,55)
+p=at(W.A.p,i)
+v=at(W.A.v,i)
+P=O+257*p
+taut=norm(p)>.99999
+T=taut*max(0,dot(v,v)+9.81*p.y)
+// Circular slack arc of length 257. Solve sinc(alpha)=chord/length.
+Search=scan(j,19)
+ lo=state(0,select(sin(mid)>mid*norm(p),mid,lo))
+ hi=state(pi,select(sin(mid)>mid*norm(p),hi,mid))
+ mid=(lo+hi)/2
+end()
+alpha=max(.00001,last(Search.mid))
+arc=scan(j,65)
+ u=alpha*(j/32-1)
+ R=128.5/alpha
+ pos=(P+O)/2+128.5*sin(u)/sin(alpha)*p-R*(cos(u)-cos(alpha))*perp(unit(p))
+end()
+rail(point(446,55),point(280,55),ink)
+dash(4,6)
+ path(none,grey,1.5,.4,M(106,55),C(106,197,221,312,363,312),C(505,312,620,197,620,55))
+end()
+each(j,42)
+ H=O+257*at(W.A.p,max(0,i-6*j))
+ circle(H,2,blue,none,0,1-j/42)
+end()
+scrub(x,560)
+ path(none,ink,2.4,1,trace(arc.pos))
+ pinAt(O,9,ink)
+ orb(P,23,point(165,30),#d2eeff,#4786b8,#142d49)
+ vectorAt(P,0,75,gold)
+ tex("m\vec g",P+point(-39,70),27,gold)
+ F=-75*T/9.81*unit(p)
+ vectorAt(P,F.x,F.y,mint)
+ texCase(taut,P+F+point(64,-8),28,mint,"T=0","\vec T")
+end()
+observe(tension,T)
+observe(radius,norm(p))

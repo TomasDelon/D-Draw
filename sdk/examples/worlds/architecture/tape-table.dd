@@ -1,0 +1,45 @@
+scene(720,460,1)
+load(cells)
+ink=#e0e9f2
+blue=#85caff
+mint=#73debf
+gold=#ffc37c
+grey=#879caf
+// Scan for parity. The two blank transitions halt without moving.
+word=list(1,1,0,1,2)
+next=list(0,1,2,1,0,3)
+k=drag(2,0,5)
+T=scan(i,6)
+ q=state(0,item(next,3*q+item(word,i)))
+end()
+q=item(T.q,k)
+h=min(k,4)
+row=3*min(q,1)+item(word,h)
+each(i,5)
+ x=180+90*i
+ roundRect(x-45,89,90,66,3,#14232f,tint(grey,mint,h==i),2)
+ texCase(item(word,i),point(x,122),31,ink,"0","1","\square")
+end()
+handle(k,steps,point(180,122),point(630,122))
+ headAt(point(180+90*h,124),mint)
+ texCase(q,point(180+90*h,48),30,mint,"q_0","q_1","q_E","q_O")
+ rect(135,25,484,138,ink,none,0,0)
+end()
+each(i,3)
+ texCase(i,point(238+166*i,203),26,ink,"0","1","\square")
+end()
+each(j,2)
+ y=266+89*j
+ texCase(j,point(103,y),28,ink,"q_0","q_1")
+ each(i,3)
+  a=3*j+i
+  x=238+166*i
+  c=(row==a)*(k<5)
+  roundRect(x-82,y-43,164,86,4,mint,grey,1,.19*c+.06)
+  texCase(item(next,a),point(x,y-15),26,tint(ink,mint,c),"q_0","q_1","q_E","q_O")
+  texCase(i,point(x,y+18),22,grey,"0,R","1,R","\square,S")
+ end()
+end()
+observe(stateId,q)
+observe(head,h)
+observe(rule,select(k<5,row,-1))

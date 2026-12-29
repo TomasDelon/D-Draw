@@ -1,0 +1,31 @@
+scene(720,460,1)
+ink=#e0e9f2
+blue=#85caff
+mint=#73debf
+gold=#ffc37c
+grey=#879caf
+q=drag(.25,.125,.5)
+n=floor(1/q+.5)
+a=542/n
+// Triangles on [0,2/n] with heights 1 and n.
+each(j,2)
+ y=188+218*j
+ h=select(j,18*n,102)
+ c=tint(blue,gold,j)
+ path(none,grey,1.8,1,M(85,y-163),L(85,y),L(664,y))
+ dash(5,5)
+  path(none,mint,2,.8,M(85,y-select(j,19,102)),L(627,y-select(j,19,102)))
+ end()
+ path(c,c,3,.4,M(85,y),L(85+a,y-h),L(85+2*a,y),Z())
+ texCase(j,point(85+a,y-h-20),30,c,"f_n","g_n")
+ texCase(j,point(53,y-h),26,c,"1","n")
+ tex("1/n",85+a,y+24,26,ink)
+ tex("1",627,y+24,26,ink)
+ texCase(j,point(545,y-59),29,c,"\int f_n=1/n","\int g_n=1")
+ handle(q,x,1/542)
+  circle(85+a,y-h,7,c)
+ end()
+end()
+tex("G",650,86,28,mint)
+observe(bounded,1/n)
+observe(concentrating,n/n)

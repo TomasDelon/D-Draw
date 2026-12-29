@@ -1,0 +1,33 @@
+scene(720,460,1)
+ink=#e0e9f2
+blue=#85caff
+mint=#73debf
+gold=#ffc37c
+grey=#879caf
+a=drag(.23,.025,.5)
+r=570*a
+path(none,grey,2,1,M(76,44),L(76,240),L(671,240))
+dash(5,5)
+ path(none,gold,2,.7,M(76,80),L(646,80))
+end()
+path(mint,mint,2,.24,M(361-r,240),L(361,80),L(361+r,240),Z())
+path(none,blue,3.5,1,M(76,240),L(361-r,240),L(361,80),L(361+r,240),L(646,240))
+tex("1",53,80,27,ink)
+tex("f_a",361,48,30,blue)
+tex("0",76,265,28,ink)
+tex("1",646,265,28,ink)
+tex("1/2",361,267,27,ink)
+path(none,mint,1.8,1,M(361,207),L(361,217),M(361,212),L(361+r,212),M(361+r,207),L(361+r,217))
+tex("a",361+r/2,193,25,mint)
+handle(a,x,1/570)
+ circle(361+r,240,8,mint)
+end()
+each(i,2)
+ y=330+65*i
+ c=tint(gold,mint,i)
+ texCase(i,point(108,y),30,c,"\|f_a\|_\infty","\|f_a\|_1")
+ path(none,grey,1.8,.4,M(196,y),L(646,y))
+ path(none,c,6,1,M(196,y),L(196+450*select(i,a,1),y))
+end()
+observe(area,a)
+observe(sup,1)

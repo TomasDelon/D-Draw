@@ -1,0 +1,36 @@
+scene(720,460,1)
+load(rig)
+ink=#e0e9f2
+blue=#85caff
+mint=#73debf
+gold=#ffc37c
+grey=#879caf
+a=drag(1,.3,1.28)
+b=.6
+// P has columns (1,1) and (-1,1). D scales their coefficients.
+each(i,4)
+ O=point(85+158*i,260)
+ s=select(i>=2,2,1)
+ r=select(i>=2,.5,1)
+ u=select(i==0,1,i==3)
+ U=point(46,-46*u)
+ V=point(-46*u,-46)
+ A=O+U*(s*a)
+ B=A+V*(r*b)
+ path(none,grey,1.8,.6,M(O-.68*U),L(O+(1.55+1.07*(i>=2))*U),M(O-.65*V),L(O+1.62*V))
+ path(none,blue,3,1,M(O),L(A))
+ path(none,gold,3,1,M(A),L(B))
+ vectorAt(O,B.x-O.x,B.y-O.y,mint)
+ circle(B,5,mint)
+ texCase(i,O+point(34,83),30,ink,"v","P^{-1}v","D P^{-1}v","Av")
+end()
+each(j,3)
+ vectorAt(point(166+154*j,72),76,0,grey)
+ texCase(j,point(204+154*j,44),27,ink,"P^{-1}","D","P")
+end()
+handle(a,along,point(85,260),point(131,214))
+ circle(85+46*a,260-46*a,7,blue)
+end()
+tex("D=\mathrm{diag}(2,1/2)",360,411,28,ink)
+observe(input,point(a-b,a+b))
+observe(output,point(2*a-b/2,2*a+b/2))

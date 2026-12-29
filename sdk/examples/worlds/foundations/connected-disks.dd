@@ -1,0 +1,32 @@
+scene(720,460,1)
+ink=#e0e9f2
+blue=#85caff
+mint=#73debf
+gold=#ffc37c
+grey=#879caf
+offset=drag(278,134,372)
+d=select(abs(offset-222)<3,222,offset)
+A=point(163,219)
+B=A+point(d,0)
+circle(A,111,blue,blue,2.5,.18)
+handle(offset,x)
+ circle(B,111,mint,mint,2.5,.18)
+ circle(B,6,mint)
+end()
+circle(A,6,blue)
+tex("A",163,153,33,blue)
+tex("B",B.x,153,33,mint)
+group(0,0,0,1,d<=222)
+ path(none,gold,3,1,M(A),L(B))
+ circle(274,219,5,gold)
+ tex("\gamma",163+d/2,247,28,gold)
+end()
+group(0,0,0,1,d>222)
+ dash(5,5)
+  path(none,grey,2,1,M(274,219),L(B.x-111,219))
+ end()
+ tex("d",163+d/2,248,27,ink)
+end()
+texCase(d<=222,point(360,391),30,ink,"|\pi_0(A\cup B)|=2","|\pi_0(A\cup B)|=1")
+observe(components,1+(d>222))
+observe(gap,max(0,d-222))

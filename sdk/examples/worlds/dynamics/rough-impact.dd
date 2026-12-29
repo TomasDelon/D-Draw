@@ -1,0 +1,41 @@
+scene(720,460,4)
+load(rig,vectors,orb)
+ink=#e0e9f2
+blue=#85caff
+mint=#73debf
+gold=#ffc37c
+grey=#879caf
+poster(2.84)
+// Equal discs, R=m=1. Elastic normal, sticking tangent, I=1/2.
+s=t-2
+u=.6
+J=u/6
+w=-2*J
+P=point(305,215)+55*point(1.65*min(s,0),u*s-J*max(s,0))
+Q=point(415,215)+55*point(1.65*max(s,0),J*max(s,0))
+each(j,2)
+ C=mix(P,Q,j)
+ c=tint(blue,gold,j)
+ V=point(1.65*select(j,s>=0,s<0),select(j,J*(s>=0),u-J*(s>=0)))
+ dash(4,6)
+  path(none,c,1.8,.53,M(305+110*j-181.5*(1-j),215-110*u*(1-j)),L(305+110*j,215),L(305+110*j+181.5*j,215+110*select(j,J,u-J)))
+ end()
+ scrub(x,560)
+  circle(C,55,c,none,0,.18)
+  circle(C,55,none,c,2.6)
+  R=C+polar(48,-pi/2+w*max(0,s))
+  path(none,ink,2.6,1,M(C),L(R))
+  circle(R,4,ink)
+  vectorAt(C,56*V.x,56*V.y,c)
+  texCase(j*(s<0)+j,C+point(-12,85),26,c,"\vec v_A","\vec v_B","\vec v_B=0")
+  group(0,0,0,1,s>=0)
+   path(none,mint,2.4,1,M(C.x+65,C.y),C(C.x+65,C.y-36,C.x+35,C.y-65,C.x,C.y-65))
+   vectorAt(C+point(16,-63),-20,-2,mint)
+   texCase(j,C+point(20,-94),25,mint,"\omega_A","\omega_B")
+  end()
+ end()
+end()
+observe(spin,w*(s>=0))
+observe(tangentImpulse,J*(s>=0))
+observe(first,point(1.65*(s<0),u-J*(s>=0)))
+observe(second,point(1.65*(s>=0),J*(s>=0)))
