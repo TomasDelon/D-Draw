@@ -26,6 +26,8 @@ on:
       - 'checks/languages-browser.cjs'
       - 'checks/branches-browser.cjs'
       - 'checks/recovered-02.cjs'
+      - 'checks/recovered-03.cjs'
+      - 'checks/recovered-gestures.cjs'
       - 'checks/response-orbit.cjs'
       - 'checks/projection-quality.cjs'
       - '!sdk/evidence/**'
@@ -49,6 +51,8 @@ on:
       - 'checks/languages-browser.cjs'
       - 'checks/branches-browser.cjs'
       - 'checks/recovered-02.cjs'
+      - 'checks/recovered-03.cjs'
+      - 'checks/recovered-gestures.cjs'
       - 'checks/response-orbit.cjs'
       - 'checks/projection-quality.cjs'
       - '!sdk/evidence/**'
@@ -135,6 +139,8 @@ jobs:
           node gallery/check-variants.cjs
           node gallery/check-full.cjs
           node checks/recovered-02.cjs
+          node checks/recovered-03.cjs
+          node checks/recovered-gestures.cjs
           node checks/response-orbit.cjs
           node checks/atlas-editor.cjs
           node checks/atlas-speed.cjs

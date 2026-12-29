@@ -1,0 +1,29 @@
+scene(720,520,1)
+load(rig,vectors)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+u=drag(.27,0,1)
+X(a)=63+510*a
+Y(a)=339-852*a*(1-a)
+P=point(X(u),Y(u))
+T=samples(i,181)
+ p=point(X(i/180),Y(i/180))
+end()
+dash(7,7)
+ path(none,grey,2.4,1,trace(T.p))
+end()
+V=vectorAt(P,89,89*852*(2*u-1)/510,blue)
+G=vectorAt(P,0,94,gold)
+tex("\vec v",V.tip+point(17,-19),32,blue)
+tex("\vec g",G.tip+point(24,-9),32,gold)
+handle(u,x,1/510)
+ circle(P,11,#244356,ink,2.4)
+end()
+observe(x,P.x)
+observe(y,P.y)
+observe(vx,V.tip.x-P.x)
+observe(vy,V.tip.y-P.y)
+observe(gy,G.tip.y-P.y)

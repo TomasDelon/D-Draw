@@ -1,0 +1,14 @@
+[
+ ["uniform-root","Uniform continuity of the square root","Analysis"],
+ ["corner-cone","Lipschitz bound at a corner","Analysis"],
+ ["flight-vectors","Projectile velocity and gravity","Mechanisms"],
+ ["crank-velocity","Connecting rod and slider velocity","Mechanisms"],
+ ["phase-circle","Harmonic motion in phase space","Mechanisms"],
+ ["modal-exchange","Energy exchange through two normal modes","Mechanisms"],
+ ["squared-disk","Squaring radial segments in the complex disk","Complex analysis"],
+ ["lens-rays","Real and virtual images through a converging lens","Waves and optics"],
+ ["central-angle","Central and inscribed angles on the same arc","Euclidean geometry"],
+ ["shear-measure","Base and altitude under a shear","Euclidean geometry"],
+ ["quadratic-secant","A secant approaching the tangent of a parabola","Analysis"],
+ ["fringes-screen","Two sources and the intensity at the screen","Waves and optics"]
+]

@@ -1,0 +1,25 @@
+scene(720,520,1)
+load(rig,vectors)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+u=drag(112,-112,205)
+A=point(152,348)
+B=point(427,348)
+C=A+point(u,-207)
+D=B+point(u,-207)
+dash(7,7)
+ path(none,grey,2,.75,M(40,141),L(676,141),M(40,348),L(676,348),M(152,141),L(A),M(427,141),L(B))
+end()
+path(blue,none,0,.15,M(A),L(B),L(D),L(C),Z())
+path(none,blue,3.2,1,M(A),L(B),L(D),L(C),Z())
+dimension(A,B,64,mint,"b",point(0,25))
+dimension(point(632,348),point(632,141),27,gold,"h",point(25,0))
+tex("bh",(A+D)/2,34,ink)
+handle(u,x)
+ circle(C,8,blue)
+end()
+observe(area,abs(cross(B-A,C-A)))
+observe(shear,u)

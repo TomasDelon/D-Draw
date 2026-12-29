@@ -31,10 +31,10 @@ for(const eps of [.11,.2,.3,.5,.73]){
  const {index,maxTail}=sample(set(read('sequence-tail'),'eps',eps))
  assert(maxTail<eps&&1/(index-1)>=eps)
 }
-for(const id of ['point-continuity','punctured-limit'])for(const eps of [.32,.6,.96])for(const x of [.03,.8,1,1.05,1.98]){
+for(const id of ['point-continuity','punctured-limit'])for(const eps of id==='point-continuity'?[.11,.39,.52]:[.32,.6,.96])for(const x of [.03,.8,1,1.05,1.98]){
  const r=sample(set(set(read(id),'eps',eps),'u',x))
  near(r.defined,Number(id==='point-continuity'||x!==1))
- near(r.error,Math.abs(x*x-1))
+ near(r.error,id==='point-continuity'?.6*Math.abs(x-1):Math.abs(x*x-1))
  if(r.defined&&Math.abs(x-1)<r.delta)assert(r.error<eps)
 }
 for(const p of [.02,.15,.4,.5,.98]){

@@ -1,0 +1,49 @@
+scene(720,520,10)
+load(rig,vectors)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+a=2*pi*t/duration
+X(u)=.5*(cos(4*u)+cos(5*u))
+Y(u)=.5*(cos(4*u)-cos(5*u))
+x=221+75*X(a)
+y=499+75*Y(a)
+L=point(x,161)
+R=point(y,161)
+rail(point(47,96),point(47,226),ink)
+rail(point(673,226),point(673,96),ink)
+rail(point(47,190),point(673,190),grey)
+spring(point(47,161),L-point(29,0),7,12,blue,#40637d)
+spring(L+point(29,0),R-point(29,0),10,12,ink,grey)
+spring(R+point(29,0),point(673,161),7,12,blue,#40637d)
+rect(x-29,132,58,58,#183a35,mint,2.6)
+rect(y-29,132,58,58,#403223,gold,2.6)
+tex("m",L,28,mint)
+tex("m",R,28,gold)
+tex("k",121,108,27,blue)
+tex("k_c",360,108,27,ink)
+tex("k",599,108,27,blue)
+T=samples(i,361)
+ u=i*pi/180
+ h=73+570*i/360
+ p=point(h,356-93*X(u))
+ q=point(h,356-93*Y(u))
+end()
+path(none,grey,1.7,1,M(54,356),L(671,356),M(73,245),L(73,464))
+path(none,mint,3,1,trace(T.p))
+path(none,gold,3,1,trace(T.q))
+w=73+570*t/duration
+dash(4,6)
+ path(none,grey,2.1,1,M(w,245),L(w,464))
+end()
+circle(w,356-93*X(a),6,mint)
+circle(w,356-93*Y(a),6,gold)
+tex("x_1",44,261,27,mint)
+tex("x_2",44,292,27,gold)
+tex("t",669,384,28,ink)
+observe(left,X(a))
+observe(right,Y(a))
+observe(symmetric,X(a)+Y(a))
+observe(antisymmetric,X(a)-Y(a))

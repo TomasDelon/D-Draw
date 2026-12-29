@@ -1,0 +1,64 @@
+scene(720,520,1)
+load(rig,vectors)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+fr=1
+us=0
+convention=fr
+u=drag(1.25,0,4)
+v=drag(2.05,0,4)
+eps=drag(.84,.44,1.15)
+// On [0,4] the same delta works at every input including zero.
+d=eps^2
+X(a)=221+84*a
+Y(b)=360-99*b
+l=X(u-d)
+r=X(u+d)
+top=Y(sqrt(u)+eps)
+bot=Y(sqrt(u)-eps)
+base=Y(sqrt(u))
+axis=Y(0)
+rect(221,top,336,bot-top,blue,none,0,.085)
+rect(l,47,r-l,313,mint,none,0,.095)
+path(none,grey,1.8,1,M(221,25),L(221,484),M(86,axis),L(690,axis))
+dash(5,6)
+ path(none,blue,1.7,.8,M(221,top),L(557,top),M(221,bot),L(557,bot))
+ path(none,mint,1.7,.8,M(l,axis),L(l,47),M(r,axis),L(r,47))
+ path(none,ink,1.8,.7,M(X(u),axis),L(X(u),base),L(221,base))
+ path(none,gold,1.8,.8,M(X(v),axis),L(X(v),Y(sqrt(v))),L(221,Y(sqrt(v))))
+end()
+path(none,ink,3.2,1,M(221,360),Q(221,261,557,162))
+path(none,mint,3,convention,M(l-8,351),L(l,351),L(l,369),L(l-8,369),M(l,360),L(r,360),M(r+8,351),L(r,351),L(r,369),L(r+8,369))
+path(none,mint,3,1-convention,M(l+5,349),Q(l-5,360,l+5,371),M(l,360),L(r,360),M(r-5,349),Q(r+5,360,r-5,371))
+each(i,2)
+ y=mix(top,bot,i)
+ sign=2*i-1
+ handle(eps,y,sign/99)
+  path(none,blue,3,convention,M(212,y+sign*9),L(212,y),L(230,y),L(230,y+sign*9),M(221,y),L(221,base))
+  path(none,blue,3,1-convention,M(210,y-sign*5),Q(221,y+sign*5,232,y-sign*5),M(221,y),L(221,base))
+ end()
+end()
+tex("f(x)+\varepsilon",153,top,26,blue)
+tex("f(x)-\varepsilon",153,bot,26,blue)
+tex("f(x)",171,base,26,ink)
+tex("f(y)",171,Y(sqrt(v)),26,gold)
+tex("x-\delta",l-20,405,25,mint)
+tex("x+\delta",r+20,405,25,mint)
+tex("\sqrt t",591,143,29,ink)
+circle(X(u),base,5,ink)
+circle(X(v),Y(sqrt(v)),5,gold)
+handle(u,x,1/84)
+ circle(X(u),360,7,ink)
+ tex("x",X(u),386,27,ink)
+end()
+handle(v,x,1/84)
+ circle(X(v),360,7,gold)
+ tex("y",X(v),386,27,gold)
+end()
+observe(delta,d)
+observe(epsilon,eps)
+observe(distance,abs(v-u))
+observe(error,abs(sqrt(u)-sqrt(v)))

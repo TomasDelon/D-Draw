@@ -1,0 +1,48 @@
+scene(720,520,1)
+load(rig,vectors)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+d=drag(68,23,136)
+lambda=34
+I(z)=cos(pi*(hypot(450,z+d)-hypot(450,z-d))/lambda)^2
+bands=symbol()
+ each(j,80)
+  a=d*j/80
+  b=sqrt(d*d-a*a)
+  w=min(450,b*sqrt((214/max(.001,a))^2-1))
+  intensity=cos(2*pi*a/lambda)^2
+  paint=tint(#0e161d,#3d9bce,intensity)
+  S=samples(i,9)
+   x=w*i/8
+   h=a*sqrt(1+(x/b)^2)
+   n=point(x,-h)
+   p=point(x,h)
+  end()
+  path(paint,none,0,1,trace(S.p),L(w,214),L(0,214),Z())
+  path(paint,none,0,1,trace(S.n),L(w,-214),L(0,-214),Z())
+ end()
+end()
+stamp(bands,105,260,0,1,1)
+H=samples(i,151)
+ z=428*i/150-214
+ p=point(555+106*I(z),260+z)
+end()
+path(none,grey,1.8,1,M(555,46),L(555,474))
+path(none,gold,2.7,1,trace(H.p))
+path(none,ink,4,1,M(105,46),L(105,250-d),M(105,270-d),L(105,250+d),M(105,270+d),L(105,474))
+handle(d,y,-1)
+ circle(105,260-d,7,blue)
+ tex("S_1",69,260-d,28,ink)
+end()
+handle(d,y)
+ circle(105,260+d,7,blue)
+ tex("S_2",69,260+d,28,ink)
+end()
+tex("I",565,26,29,gold)
+observe(separation,2*d)
+observe(center,I(0))
+observe(upper,I(-80))
+observe(lower,I(80))

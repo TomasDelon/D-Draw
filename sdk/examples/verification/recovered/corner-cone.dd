@@ -1,0 +1,49 @@
+scene(720,520,1)
+load(rig,vectors)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+a=drag(.95,0,2)
+b=drag(1.55,0,2)
+f(z)=.6*abs(z-1)+.4*z
+X(z)=145+247*z
+Y(z)=331-152*z
+P=point(X(a),Y(f(a)))
+Q=point(X(b),Y(f(b)))
+box=clip()
+ rect(145,48,494,416,#ffffff)
+end()
+crop(box)
+ each(i,2)
+  u=2*i
+  A=point(X(u),Y(f(a)+abs(u-a)))
+  B=point(X(u),Y(f(a)-abs(u-a)))
+  path(mint,none,0,.105,M(P),L(A),L(B),Z())
+  dash(5,6)
+   path(none,mint,2.1,1,M(A),L(P),L(B))
+  end()
+ end()
+end()
+path(none,grey,2,1,M(145,32),L(145,468),M(118,331),L(672,331))
+path(none,ink,3.5,1,M(145,Y(f(0))),L(X(1),Y(f(1))),L(X(2),Y(f(2))))
+dash(5,6)
+ path(none,blue,1.8,1,M(145,P.y),L(P),L(P.x,331))
+ path(none,gold,1.8,1,M(145,Q.y),L(Q),L(Q.x,331))
+end()
+circle(P,6,blue)
+circle(Q,6,gold)
+tex("f(x)",100,P.y,27,blue)
+tex("f(y)",100,Q.y,27,gold)
+handle(a,x,1/247)
+ circle(P.x,331,7,blue)
+ tex("x",P.x,358,28,blue)
+end()
+handle(b,x,1/247)
+ circle(Q.x,331,7,gold)
+ tex("y",Q.x,358,28,gold)
+end()
+tex("K=1",550,61,28,mint)
+observe(distance,abs(a-b))
+observe(change,abs(f(a)-f(b)))

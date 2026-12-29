@@ -1,24 +1,18 @@
 {
-  "name": "recovered-02",
-  "inventory": "454d2b3989389cc626ac5d3ec9b5abadde5afffbb0d286ee484fb0753b701e9e",
+  "name": "recovered-03",
+  "inventory": "4d86edfe649352c50b978b94233c5c85ad1e8c75f1fd21cb77961718470e9c49",
   "added": [
-    "sequence-tail",
-    "punctured-limit",
-    "point-continuity",
-    "normal-mass",
-    "binomial-mean",
-    "four-bar-trace",
-    "rolling-trace",
-    "harmonic-chain",
-    "ellipse-foci",
-    "arc-inscription",
-    "cubic-construction",
-    "rigid-dissection",
-    "half-turn-area",
-    "tetrahedral",
-    "formic-response",
-    "caffeine-response",
-    "stilbene-response",
-    "crown-response"
+    "uniform-root",
+    "corner-cone",
+    "flight-vectors",
+    "crank-velocity",
+    "phase-circle",
+    "modal-exchange",
+    "squared-disk",
+    "lens-rays",
+    "central-angle",
+    "shear-measure",
+    "quadratic-secant",
+    "fringes-screen"
   ]
 }

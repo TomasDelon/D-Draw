@@ -1,0 +1,42 @@
+scene(720,520,1)
+load(rig,vectors)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+u=drag(-1.98,-3.49,.37)
+O=point(360,256)
+P=O+polar(194,u)
+l=.55
+r=pi-l
+A=O+polar(194,r)
+B=O+polar(194,l)
+a=(u+l+pi)/2
+theta=(r-l)/2
+circle(O,194,none,ink,2.5)
+path(none,gold,3,1,M(A),L(O),L(B))
+path(none,blue,3,1,M(A),L(P),L(B))
+S=samples(i,81)
+ v=l+(r-l)*i/80
+ edge=O+polar(194,v)
+ inner=O+polar(48,v)
+ outer=P+polar(45,a+theta*i/80)
+end()
+path(none,gold,5,1,trace(S.edge))
+path(none,gold,2.4,1,trace(S.inner))
+path(none,blue,2.4,1,trace(S.outer))
+tex("2\theta",360,333,31,gold)
+tex("\theta",P+polar(72,a+theta/2),31,blue)
+circle(O,5,ink)
+circle(A,6,ink)
+circle(B,6,ink)
+tex("O",360,231,28,ink)
+tex("A",A+point(-24,18),29,ink)
+tex("B",B+point(24,18),29,ink)
+handle(u,angle,O)
+ circle(P,8,blue)
+end()
+tex("P",O+polar(223,u),29,blue)
+observe(inscribed,abs(atan2(cross(B-P,A-P),dot(B-P,A-P))))
+observe(central,abs(atan2(cross(B-O,A-O),dot(B-O,A-O))))

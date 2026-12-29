@@ -20,7 +20,8 @@ assert.throws(()=>diff(next,next,'sample'),/No new drawings/)
   for(const file of ['Novedades.html','D-Draw.html']){
    await p.goto(pathToFileURL(path.resolve(__dirname,'../output/gallery',file)).href)
    if(file==='D-Draw.html')await p.locator('[data-edition=latest]').click()
-   assert.deepEqual(await ids(),expected.map(e=>e.id))
+   const grouped=[...new Set(expected.map(e=>e.group))].flatMap(group=>expected.filter(e=>e.group===group).map(e=>e.id))
+   assert.deepEqual(await ids(),grouped)
    for(const width of [365,1050]){
     await p.setViewportSize({width,height:800})
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))

@@ -1,6 +1,18 @@
 'use strict'
 // These pairs share a subject, not a visual identity. Keep both editable.
 const families=[
+ ['uniform','uniform-root'],
+ ['world-lipschitz-cone','corner-cone'],
+ ['studio-flight','flight-vectors'],
+ ['lab-crank-slider','crank-velocity'],
+ ['studio-physicslab-oscillator','phase-circle'],
+ ['lab-coupled-energy','modal-exchange'],
+ ['studio-cycle-maplab-square','squared-disk'],
+ ['studio-lens','lens-rays'],
+ ['arc-inscription','central-angle'],
+ ['area-preserving-shear','shear-measure'],
+ ['secant-limit','quadratic-secant'],
+ ['lab-twin-ripples','fringes-screen'],
  ['triangle-altitude','studio-altitude'],['world-standing-wave','studio-wave-surface'],
  ['machine-03','epsilon-closure'],['world-cauchy','M02-B'],['scene-disk','discipline-41'],
  ['secant-limit','example-lessons150-secant-limit'],['discipline-12','lab-critical-angle'],

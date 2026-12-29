@@ -1,0 +1,41 @@
+scene(720,520,1)
+load(rig,vectors)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+a=247
+b=drag(519,96,623)
+Y(x)=385-(x-311)^2/374
+m=(622-a-b)/374
+L(x)=Y(a)+m*(x-a)
+P=point(a,Y(a))
+Q=point(b,Y(b))
+path(none,ink,2,1,M(42,435),L(681,435),M(76,466),L(76,39))
+tex("x",673,464,27,ink)
+tex("y",51,49,27,ink)
+curve=samples(i,181)
+ x=76+558*i/180
+ pt=point(x,Y(x))
+end()
+path(none,blue,3.4,1,trace(curve.pt))
+e=min(644,a+(435-Y(a))/max(.001,m))
+path(none,gold,3,1,M(76,L(76)),L(e,L(e)))
+dash(5,6)
+ path(none,grey,2,1,M(P),L(a,435),M(Q),L(b,435))
+end()
+tex("P",P+point(-16,-28),29,ink)
+tex("a",a,465,28,ink)
+group(0,0,0,1,ease(0,36,abs(a-b)))
+ tex("Q",Q+point(-10,-27),29,gold)
+ tex("b",b,465,28,gold)
+end()
+circle(P,6,ink)
+handle(b,x)
+ circle(Q,7,gold)
+end()
+observe(first,a)
+observe(second,b)
+observe(slope,-m)
+observe(error,L(b)-Y(b))

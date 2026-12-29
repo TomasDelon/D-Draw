@@ -1,4 +1,4 @@
-scene(720,480,1)
+scene(720,540,1)
 ink=#e8eff4
 blue=#86c9ff
 gold=#ffc476
@@ -25,4 +25,11 @@ handle(u,angle,O,-1)
  circle(P,7,blue)
 end()
 tex("P",P+26*point(cos(u),-sin(u)),29,blue)
+cut=92+hypot(P.x-L.x,P.y-L.y)
+path(none,mint,4,1,M(92,465),L(cut,465))
+path(none,gold,4,1,M(cut,465),L(628,465))
+path(none,ink,2.5,1,M(92,455),L(92,475),M(628,455),L(628,475))
+circle(cut,465,6,ink)
+tex("2a",360,496,28,ink)
+observe(split,cut)
 observe(total,hypot(P.x-L.x,P.y-L.y)+hypot(P.x-R.x,P.y-R.y))

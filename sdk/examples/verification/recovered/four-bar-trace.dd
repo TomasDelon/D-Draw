@@ -1,11 +1,13 @@
 scene(720,480,7)
+load(rig,vectors)
 ink=#e8eff4
 blue=#86c9ff
 gold=#ffc476
 mint=#7ae2c1
 grey=#849eb7
 // Distances AB, BC, CD and DA are 64, 230, 160 and 244.
-q=2*pi*t/duration
+offset=drag(1.08,-2*pi,2*pi)
+q=2*pi*t/duration+offset
 A=point(210,330)
 D=point(454,330)
 curve=each(i,182)
@@ -23,7 +25,10 @@ P=last(curve.r)
 tracePts=samples(i,181)
  pos=item(curve.r,i)
 end()
-path(none,mint,2.4,.85,trace(tracePts.pos))
+dash(5,6)
+ path(none,mint,2.4,.85,trace(tracePts.pos))
+ circle(A,64,none,grey,1.6)
+end()
 path(none,grey,2,.8,M(A),L(D))
 path(blue,blue,3,.28,M(B),L(P),L(C),Z())
 path(none,ink,6,1,M(A),L(B),L(C),L(D))
@@ -32,11 +37,23 @@ each(i,2)
  path(none,grey,3,1,M(O),l(-14,21),l(28,0),Z(),M(O.x-22,351),l(44,0))
  circle(O,7,grey,ink,2)
 end()
-circle(B,7,gold)
+handle(offset,angle,A,-1)
+ circle(B,8,gold)
+end()
 circle(C,7,blue)
+U=point(B.y-A.y,A.x-B.x)
+R=C-D
+omega=-dot(R,U)/dot(R,perp(C-B))
+V=U+omega*perp(P-B)
+W=vectorAt(P,.76*V.x,.76*V.y,gold)
+tex("\vec v_P",W.tip+point(23,-16),28,gold)
 circle(P,7,mint)
-tex("P",P+point(0,-23),29,mint)
+tex("P",P+point(0,23),26,mint)
 tex("A",185,359,26,ink)
 tex("D",482,359,26,ink)
+observe(x,P.x)
+observe(y,P.y)
+observe(vx,V.x)
+observe(vy,V.y)
 observe(coupler,hypot(C.x-B.x,C.y-B.y))
 observe(rocker,hypot(C.x-D.x,C.y-D.y))

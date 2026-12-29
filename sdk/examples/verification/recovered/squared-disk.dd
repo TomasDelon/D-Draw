@@ -1,0 +1,43 @@
+scene(720,520,1)
+load(rig,vectors)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+x=drag(252,35,325)
+y=drag(190,110,400)
+r=145
+a=(x-180)/r
+b=(255-y)/r
+u=a^2-b^2
+v=2*a*b
+D=point(180,255)
+R=point(540,255)
+each(i,2)
+ C=D+point(i*360,0)
+ circle(C,r,none,ink,2)
+ path(none,grey,1.5,.75,M(C.x-r,C.y),l(290,0),M(C.x,C.y-r),l(0,290))
+end()
+vectorAt(point(338,255),44,0,ink)
+tex("z^2",360,231,28,ink)
+m=sqrt(max(0,1-b^2))
+j=540+r*(1-2*b^2)
+k=2*r*m*b
+path(none,gold,2.4,1,M(180-r*m,y),l(2*r*m,0),M(180-r*m,510-y),l(2*r*m,0))
+path(none,gold,2.8,1,M(j,255+k),Q(395,255,j,255-k))
+P=point(x,y)
+N=2*D-P
+I=R+r*point(u,-v)
+circle(N,6,mint)
+tex("-z",N+point(0,-24),27,mint)
+handle(x,y,180,255,145,0)
+ circle(P,8,blue)
+end()
+tex("z",P+point(0,-24),28,blue)
+circle(I,7,ink)
+tex("w",I+point(0,-24),29,ink)
+observe(real,a)
+observe(imag,b)
+observe(squareReal,u)
+observe(squareImag,v)

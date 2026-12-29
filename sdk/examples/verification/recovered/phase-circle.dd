@@ -1,0 +1,40 @@
+scene(720,520,8)
+load(rig,vectors)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+a=4*pi*t/duration
+O=point(176,264)
+X(s)=cos(s)
+V(s)=-sin(s)
+C=O+117*point(X(a),-V(a))
+w=343+331*t/duration
+path(none,grey,1.7,1,M(32,264),L(320,264),M(176,120),L(176,408),M(343,264),L(688,264),M(343,120),L(343,408))
+circle(O,117,none,blue,2.6)
+path(none,blue,2.8,1,M(O),L(C))
+dash(6,6)
+ path(none,grey,2,1,M(C.x,O.y),L(C),L(O.x,C.y),M(w,132),L(w,396))
+end()
+T=samples(i,241)
+ u=4*pi*i/240
+ x=343+331*i/240
+ p=point(x,264-117*X(u))
+ v=point(x,264-117*V(u))
+end()
+path(none,mint,2.7,1,trace(T.p))
+path(none,gold,2.7,1,trace(T.v))
+circle(C,7,ink)
+circle(C.x,264,6,mint)
+circle(176,C.y,6,gold)
+circle(w,C.y,7,gold)
+circle(w,264-117*X(a),7,mint)
+tex("x",309,286,27,mint)
+tex("v/\omega",176,99,29,gold)
+tex("t",688,288,29,ink)
+tex("x",514,122,28,mint)
+tex("v/\omega",465,122,27,gold)
+observe(position,X(a))
+observe(velocity,V(a))
+observe(energy,X(a)^2+V(a)^2)

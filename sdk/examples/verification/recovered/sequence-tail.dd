@@ -7,9 +7,10 @@ grey=#849eb7
 fr=1
 us=0
 convention=fr
-eps=drag(.28,.11,.73)
+eps=drag(.37,.105,.78)
+k=drag(9,1,24)
 N=floor(1/eps)+1
-X(n)=115+30*n
+X(n)=115+22*n
 Y(v)=218-164*v
 rect(115,Y(eps),562,328*eps,blue,none,0,.1)
 rect(X(N),Y(eps),677-X(N),328*eps,mint,none,0,.11)
@@ -19,9 +20,9 @@ dash(5,6)
 end()
 path(none,ink,2,.8,M(115,31),L(115,413),L(682,413))
 path(none,mint,3,1,M(X(N)+9,404),L(X(N),404),L(X(N),422),L(X(N)+9,422),M(X(N),413),L(676,413))
-each(i,18)
+each(i,24)
  n=i+1
- v=cos(pi*i)/n
+ v=cos(pi*n)/n
  circle(X(n),Y(v),5.5,tint(gold,mint,n>=N))
 end()
 handle(eps,y,-1/164)
@@ -36,8 +37,19 @@ tex("\ell",71,218,25,ink)
 tex("\ell+\varepsilon",58,Y(eps),25,blue)
 tex("\ell-\varepsilon",58,Y(-eps),25,blue)
 tex("N",X(N),446,29,mint)
-tex("n",684,440,26,ink)
-tex("u_1",176,51,27,gold)
+
+height=Y(cos(pi*k)/k)
+dash(4,5)
+ path(none,gold,1.8,.85,M(115,height),L(X(k),height),L(X(k),413))
+end()
+circle(X(k),height,6,gold)
+handle(k,steps,point(137,413),point(643,413))
+ circle(X(k),413,7,gold)
+ tex("n",X(k),443,26,gold)
+end()
+tex("u_n",78,height,25,gold)
+observe(term,1+cos(pi*k)/k)
+observe(selected,k)
 observe(index,N)
 observe(epsilon,eps)
 observe(maxTail,1/N)

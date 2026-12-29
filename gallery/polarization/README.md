@@ -41,3 +41,11 @@ field. The colored haze is composited over the depth-sorted molecular network.
 It cannot resolve volumetric occlusion or reproduce the full response grid.
 Use these views for qualitative field reversal, not density measurements.
 `node checks/response-orbit.cjs` exercises orbit, field reversal and reset.
+
+## Portable gallery version
+
+Run `python3 gallery/polarization/recover.py` to regenerate the four D Draw
+programs from the cached data. The gallery projects 154 signed response bins
+into soft radial gradients. It paints bonds and atoms over the mist to keep
+site identity readable. This deliberately simplifies depth within the cloud.
+It does not reproduce the full volume renderer described above.
