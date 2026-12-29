@@ -172,3 +172,21 @@ The example returns 9 joules at 3 m/s. Names inside the block may refer
 forward, and are available after it. Use 1–128 distinct assignments with at
 most 48 active definitions. The compiler rejects cycles and reports the chain.
 For recurrence across steps use `scan` with `state` instead.
+
+## Transform bounded columns
+
+```text
+program()
+gain=input(2,1,5)
+positive(x)=x>0
+scale(x)=gain*x
+add(s,x)=s+x
+a=filter(list(1,-2,3),positive)
+b=map(a,scale)
+observe(values,b)
+observe(total,reduce(b,10,add))
+```
+
+At the default gain the result is [2,6] and the total is 18. Filter requires a compile-time predicate result for each element to keep column lengths stable. Map and reduce may use live inputs. Functions accept named arguments after positional ones. Given `f(x,y=1,z=x+1)=x*y+z`, use `f(3,z=2)` to retain the default y.
+
+Run `ddraw format file.dd` to print formatted scene or program source to stdout. The SDK equivalent is `formatScene(source)`. Save the output to a different file when comparing edits.

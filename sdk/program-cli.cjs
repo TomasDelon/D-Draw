@@ -33,6 +33,10 @@ module.exports=function run(cmd,[file,...args]){
   return console.log(JSON.stringify(require('./machine-program.cjs').compareMachines(read(file),read(args[0]))))
  }
  let source=read(file)
+ if(cmd==='format'){
+  if(args.length)throw Error('Use format file.dd')
+  return process.stdout.write(require('./scene-program.cjs').formatScene(source))
+ }
  if(/^graph\(\s*\)/.test(source)){
   if(cmd==='table')throw Error('Use table with a program or scene containing observe()')
   if(args[0]==='--machine')throw Error('A graph already represents one machine')

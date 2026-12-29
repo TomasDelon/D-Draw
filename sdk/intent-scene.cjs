@@ -4,7 +4,7 @@
 const scene=require('./scene.cjs')
 const literal=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/
 function field(source,row){
- const binding=['drag','input'].includes(row.op)
+ const binding=['drag','input','choice'].includes(row.op)
  const raw=binding?row.args[0]:row.expr
  if(!row.id||row.op==='function'||!literal.test(raw)||!Number.isFinite(+raw))return
  const text=source.slice(row.start,row.end)

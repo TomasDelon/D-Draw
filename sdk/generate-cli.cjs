@@ -21,7 +21,7 @@ try{
   if(args.some(key=>!records.some(r=>r.name===key)))throw Error('Unknown asset. Run assets to list the library.')
   console.log(JSON.stringify(records,null,2))
  }
- else if(cmd==='run'||cmd==='table'||cmd==='bundle'||cmd==='compare')require('./program-cli.cjs')(cmd,args);
+ else if(cmd==='format'||cmd==='run'||cmd==='table'||cmd==='bundle'||cmd==='compare')require('./program-cli.cjs')(cmd,args);
  else if(cmd==='find'||cmd==='start')require('./start.cjs')(cmd,args);
  else if(cmd==='help'||((cmd==='--help'||cmd==='-h')&&args.length))console.log(require('./topic-help.cjs').topicHelp(args));
  else if(cmd==='gif'||cmd==='mp4')require('./drawing-cli.cjs').exportGif(args,cmd).catch(error=>{

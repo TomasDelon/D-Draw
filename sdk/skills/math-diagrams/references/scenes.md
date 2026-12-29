@@ -235,3 +235,23 @@ observe(value,v)
 - `shareGlyphs()` once near the top shares repeated MathJax outlines in SVG definitions and discards constant unselected TeX cases. Existing sources retain the old emission. Measure size before enabling it in a large collection.
 - `reading(value,whole,places,point,size,color)` centers a rounded number. Reserve one or more whole digits and zero or more fractional digits, up to nine combined. Overflow displays an ellipsis and sets `R.overflow` to 1. Keep the unrounded value for calculations. Leave space for a minus sign. Use `texCase` for a vocabulary of distinct expressions.
 - `link(P,Q,color)` connects two sites. `openArrow(P,Q,color,length,halfWidth)` chooses a different head size. For an applied physical vector use `vectorAt` from `rig` at its actual application point. Measure a distance with `dimension` and two witness lines. Keep labels on the same side as the system moves.
+
+## Discrete choices and temporary emphasis
+
+Use a choice for a bounded set of states and a drag for continuous movement. Wrap the visible object itself in an action. Supply a short accessible name.
+
+```text
+scene(300,160,1)
+n=choice(1,0,2)
+onClick(n,(n+1)%3,"Next position")
+ circle(90,80,30,#ffc078)
+end()
+circle(175+n*30,80,9,#9affcc)
+observe(current,n)
+```
+
+Click, Enter or Space applies one integer update. The new value must stay within the inclusive bounds. Invalid transitions are ignored. Ctrl/Cmd+Z undoes up to 64 discrete updates. Home resets the scene. The wrappers `onClick(undo,"Undo")` and `onClick(reset,"Reset")` expose these operations on authored artwork. History lives only in the open document. Static and animated exports omit the interactive bindings.
+
+Inside a `hot=onHover()` block, hot becomes 1 during pointer hover or focus within the group. Inside a `held=onDrag()` block around a handle, held becomes 1 after the pointer moves and returns to 0 on release or cancellation. Close each block with `end()`. Keep these signals local to the block and use them for subtle visual feedback. Use planar scalar controls with these interactions. Avoid mixing them with camera controls, region handles, follow or scrub.
+
+Assets accept positional arguments followed by named arguments. A default may depend on earlier arguments. For example, declare `asset(gauge,P,length=45,offset=length/2)` and call `gauge(P=point(10,30),offset=8)`. Pass an unmodified choice variable to an asset that updates it.

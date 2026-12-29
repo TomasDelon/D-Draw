@@ -23,6 +23,6 @@ else if(file){
  const changed=new Set()
  records.forEach((v,i)=>{if(v.digest!==before[i].digest)changed.add(v.id)})
  console.log({changed:[...changed]})
- assert.ok([...changed].every(n=>[13,17,18,21,23,24,33,34,36,71,72,76].includes(n)))
+ assert.ok([...changed].every(n=>[13,17,18,21,23,24,33,34,36,43,71,72,76].includes(n)))
 }
-console.log(records.slice(0,324).reduce((a,r)=>a+r.bytes,0),records.filter(r=>[13,17,18,21,23,24,33,34,36,71,72,76].includes(r.id)&&r.j===0).slice(0,3))
+console.log(records.slice(0,324).reduce((a,r)=>a+r.bytes,0),records.filter(r=>[13,17,18,21,23,24,33,34,36,43,71,72,76].includes(r.id)&&r.j===0).slice(0,3))

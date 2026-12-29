@@ -12,6 +12,7 @@ if(!args.length||args.length===1&&['--help','-h'].includes(args[0])){
   ddraw compare left.dd right.dd
   ddraw run program.dd [--time seconds] [name=value ...]
   ddraw table program.dd [--samples 25] [--sweep name] [--csv]
+  ddraw format program.dd
   ddraw bundle main.dd standalone.dd library.dd
   ddraw sheet lesson.html first.dd second.dd [--static third.dd]
   ddraw source figure.svg

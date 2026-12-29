@@ -1,4 +1,5 @@
 'use strict'
+exports.formatScene=source=>require('./scene.cjs').formatScene(source)
 // Compile once. No artwork is emitted or evaluated by a numeric query.
 exports.composeScene=(main,libs)=>require('./scene.cjs').composeScene(main,libs)
 exports.compileProgram=function compileProgram(source){

@@ -7,12 +7,16 @@ const name=/^[A-Za-z]\w*$/
 const arity={hypot:2,loopSin:2,step:2,atan2:2,sin:1,cos:1,abs:1,sqrt:1,floor:1,'+':2,'-':2,'*':2,'/':2,'%':2,'^':2,mix:3,ease:3,tint:3,pose:4}
 const reserved=new Set([...Object.keys(arity),'factorial','at','project','measure','locate','item','fade','point','sum','light','disk','bounds','lit','inside','stop','linear','radial','min','max','join','pick','list','last','size','input','select','texCase','state','scan','drag','observe','tex','camera','asset','load','each','samples','solve','function','circle','ellipse','group','path','stroke','rect','roundRect','stamp','mark','label','mask','clip','crop','when','scrub','poster','start','once','end','program','scene','symbol','handle','dash','marker','mesh','series'])
 function check(ok,message){if(!ok)throw TypeError(message)}
-function statements(source){
- const roots=[],stack=[roots],strings=[]
+function statements(source,write){
+ const roots=[],stack=[roots],strings=[],declaredAssets=new Set()
  let machine
  source=source.replace(/"(?:[^"\\\r\n]|\\.)*"/g,token=>'@'+(strings.push(token)-1)+'@')
  for(const [i,s] of source.split(/[;\n]/).entries()){
   const line=s.trim()
+  if(write&&line){
+   const depth=stack.length-1+(machine?1:0)-(line==='end()'?1:0)
+   write('  '.repeat(Math.max(0,depth))+line.replace(/@(\d+)@/g,(token,n)=>strings[n]??token))
+  }
   if(!line||line.startsWith('//'))continue
   if(machine){
    if(line==='end()'){roots.at(-1).endLine=i+1;machine=null;continue}
@@ -36,13 +40,14 @@ function statements(source){
    }
   }
   const row={line:i+1,id,expr,op:call?.[1],args:call?.[2]?args(call[2]):[]}
-  row.args=row.args.map(v=>/^@\d+@$/.test(v)&&strings[v.slice(1,-1)]||v)
+  row.args=row.args.map(v=>v.replace(/^((?:[A-Za-z]\w*\s*=\s*)?)@(\d+)@$/, (token,prefix,i)=>strings[i]?prefix+strings[i]:token))
+  if(row.op==='asset')declaredAssets.add(row.args[0])
   stack.at(-1).push(row)
   if(row.op==='machine'&&!row.args.length&&row.id&&stack.length===1){
    machine=row.graph=[]
    continue
   }
-  if((row.id&&((row.op==='execute'&&row.args.length===1)||(row.op==='thread'&&!row.args.length)))||(row.op==='simulate'&&row.id&&row.args.length===4)||(row.op==='derive'&&!row.id&&!row.args.length)||['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture','soften','cache','effect'].includes(row.op)){
+  if((row.id&&((row.op==='execute'&&row.args.length===1)||(row.op==='thread'&&!row.args.length)))||(row.op==='simulate'&&row.id&&row.args.length===4)||(!declaredAssets.has(row.op)&&((row.op==='onClick'&&!row.id)||(row.id&&!row.args.length&&['onHover','onDrag'].includes(row.op))))||(row.op==='derive'&&!row.id&&!row.args.length)||['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture','soften','cache','effect'].includes(row.op)){
    check(stack.length<20,'Too many nested groups')
    stack.push(row.children=[])
   }
@@ -53,6 +58,22 @@ function statements(source){
  }
  check(!machine,'Missing end()')
  return roots
+}
+// Bind supplied arguments in caller order. Defaults are evaluated later in the
+// declaration scope, so a default can depend on an earlier parameter.
+function suppliedArgs(op,params,values,names){
+ if(!names)return values
+ const sorted=[]
+ let named=false
+ for(let i=0;i<values.length;i++){
+  const key=names[i]
+  if(key)named=true
+  else check(!named,'Place positional arguments first in '+op)
+  const index=key?params.indexOf(key):i
+  check(index>=0&&index<params.length&&!(index in sorted),op+' expects '+params.join(', ')+'. Unknown or repeated argument '+(key||i+1))
+  sorted[index]=values[i]
+ }
+ return sorted
 }
 // Bind arithmetic once. Constant subexpressions never enter the frame loop.
 function expression(source,scope,emit){
@@ -73,14 +94,22 @@ function expression(source,scope,emit){
   else if(tokens[i]==='('){
    i++
    const list=[]
-   if(tokens[i]!==')'){
+   let names
+   if(tokens[i]!==')')for(;;){
+    if(tokens[i+1]==='='&&name.test(tokens[i])){
+     names??=[]
+     names[list.length]=tokens[i]
+     i+=2
+    }
     list.push(read())
-    while(tokens[i]===','){i++;list.push(read())}
+    if(tokens[i]!==',')break
+    i++
    }
    check(tokens[i++]===')','Expected ) after '+token)
    check(!['join','pose'].includes(token),'Reserved scene operation')
    const fn=scope.get(token)
-   a=fn?.invoke?fn.invoke(list):emit(token,list)
+   check(!names||fn?.params,'Named arguments require an authored function or asset')
+   a=fn?.invoke?fn.invoke(suppliedArgs(token,fn.params,list,names)):emit(token,list)
   }else{
    check(token,'Missing expression')
    const [key,...fields]=token.split('.')
@@ -139,7 +168,7 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
   return {r:code.push([op,args]),type}
  }
  const tables=[],totals=new WeakMap(),lookup=new WeakMap(),components=new WeakMap();let cyclic=false,reads=0,returned=0,scheduled=program,linearHandle=false
- let sharedGlyphs=false
+ let sharedGlyphs=false,actions=false
  const resources=new Map()
  const assets=new Map(),code=[],controls=[],anchors={},signals={},root=[],defs=[]
  const scope=new Map([['duration',seconds],['t',{r:0,type:'number'}],['pi',Math.PI],['none','none']])
@@ -215,12 +244,32 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
    check((scanCells+=2*keys.length**2+4*keys.length)<=40000,'Tree expansion limit')
    return require('./search-tree.cjs')(keys,balanced)
   }
+  if(['map','filter','reduce'].includes(op)){
+   const column=a[0],fn=a.at(-1),fold=op==='reduce'
+   check(n===(fold?3:2)&&Array.isArray(column)&&fn?.invoke&&column.every(v=>type(v)==='number'),op+' requires a numeric column, '+(fold?'an initial value, ':'')+'and a named function')
+   check((reads+=column.length)<=80000,'Too many column operations')
+   const apply=(...values)=>{
+    const result=fn.invoke(values)
+    check(type(result)==='number',op+' callback must return a number')
+    return result
+   }
+   if(fold){
+    check(type(a[1])==='number','Expected a numeric initial value')
+    return column.reduce((state,x)=>apply(state,x),a[1])
+   }
+   if(op==='map')return column.map(x=>apply(x))
+   return column.filter(x=>{
+    const keep=apply(x)
+    check(Number.isFinite(keep),'filter needs a constant predicate result. Use map with select for a changing mask')
+    return keep!==0
+   })
+  }
   if(op==='list'){
    check(n>0&&a.every(v=>type(v)==='number'),'Use list with at least one numeric value')
    return a
   }
   if(op==='size'||op==='last'){
-   check(n===1&&Array.isArray(a[0])&&a[0].length,'Expected a nonempty column')
+   check(n===1&&Array.isArray(a[0])&&(op==='size'||a[0].length),'Expected a nonempty column')
    return op==='size'?a[0].length:a[0].at(-1)
   }
   if(op==='at'&&Array.isArray(a[0])){
@@ -359,11 +408,18 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
   return instruction(op,a,kind)
  }
  function register(row){
-  const [key,...params]=row.args
-  check(row.op==='asset'&&!!key&&row.args.every(v=>name.test(v))&&new Set(params).size===params.length&&!assets.has(key),'Invalid or duplicate asset '+key)
+  const [key,...fields]=row.args
+  const defaults=new Map()
+  const params=fields.map(field=>{
+   const match=field.match(/^([A-Za-z]\w*)\s*=(?!=)\s*(.+)$/)
+   if(match){defaults.set(match[1],match[2]);return match[1]}
+   check(!defaults.size,'Place optional parameters last in '+key)
+   return field
+  })
+  check(row.op==='asset'&&!!key&&name.test(key)&&params.every(v=>name.test(v))&&new Set(params).size===params.length&&!assets.has(key),'Invalid or duplicate asset '+key)
   check(!reserved.has(key),'Reserved asset name '+key)
   check(!scope.get(key)?.invoke,'Function and asset name conflict '+key)
-  assets.set(key,{...row,functions:[...scope].filter(([,v])=>v?.invoke)})
+  assets.set(key,{...row,params,defaults,functions:[...scope].filter(([,v])=>v?.invoke)})
  }
  function block(rows,env,out,depth=0,numeric=false){
   check(depth<20,'Recursive asset or nesting limit')
@@ -444,11 +500,11 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      check(!assets.has(id)&&!reserved.has(id),'Reserved function name '+id)
      // Capture earlier bindings, never the loop or asset calling the function.
      const closure=new Map(env)
-     bind({invoke(values){
-      check(values.length>=required&&values.length<=a.length,id+' expects '+(required===a.length?'':required+' to ')+a.length+' arguments')
+     bind({params:keys,invoke(values){
+      check(values.length>=required&&values.length<=a.length&&keys.slice(0,required).every((_,i)=>i in values),id+' expects '+(required===a.length?'':required+' to ')+a.length+' arguments')
       check(++invocations<=16000&&callDepth<24,'Scene function expansion limit')
       const local=new Map(closure)
-      keys.forEach((key,i)=>local.set(key,i<values.length?values[i]:expression(params[i][1],local,emit)))
+      keys.forEach((key,i)=>local.set(key,i in values?values[i]:expression(params[i][1],local,emit)))
       callDepth++
       try{return expression(row.expr,local,emit)}
       catch(e){throw TypeError(id+' (line '+row.line+'): '+e.message)}
@@ -542,13 +598,17 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      controls.push({follow,omega,ratio,initial:controls[follow].initial})
      bind({r:-controls.length,type:'number'});continue
     }
-    if(op==='drag'||op==='input'){
+    if(op==='drag'||op==='input'||op==='choice'&&id&&!env.has(op)&&!assets.has(op)){
      if(op==='input')check(program,'Use input in a program or drag in a scene')
      if(a.some(x=>!Number.isFinite(Number(x))))scheduled=true
      check(!depth,'Declare controls at top level')
      const [initial,lo,hi]=a.map(v=>v.trim()&&Number.isFinite(Number(v))?Number(v):value(v))
      check(a.length===3&&[initial,lo,hi].every(Number.isFinite)&&lo<=initial&&initial<=hi&&lo<hi,'Use '+op+'(initial,min,max)')
-     controls.push({id,initial,lo,hi})
+     if(op==='choice'){
+      check([initial,lo,hi].every(Number.isSafeInteger),'Use integer choice(initial,min,max)')
+      scheduled=true
+      controls.push({id,initial,lo,hi,discrete:true,choice:true})
+     }else controls.push({id,initial,lo,hi})
      bind({r:-controls.length,type:'number'});continue
     }
     if(op==='scan'){
@@ -586,11 +646,24 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      continue
     }
     if(assets.has(op)){
-     const def=assets.get(op),params=def.args.slice(1)
-     check(a.length===params.length,op+' expects '+params.join(', '))
+     const def=assets.get(op),{params,defaults}=def
+     let names
+     const positional=a.map((arg,i)=>{
+      const pair=arg.match(/^([A-Za-z]\w*)\s*=(?!=)\s*(.+)$/)
+      if(!pair)return arg
+      names??=[]
+      names[i]=pair[1]
+      return pair[2]
+     })
+     const supplied=suppliedArgs(op,params,positional,names)
+     check(supplied.length<=params.length,op+' expects '+params.join(', '))
      const local=new Map([['duration',seconds],['t',scope.get('t')],['pi',Math.PI],['none','none']])
      for(const [key,fn] of def.functions)local.set(key,fn)
-     params.forEach((p,i)=>local.set(p,/^".+"$/.test(a[i])?{tex:a[i].slice(1,-1)}:value(a[i])))
+     for(const [i,p] of params.entries()){
+      const arg=supplied[i]??defaults.get(p)
+      check(arg!==undefined,op+' expects '+params.join(', ')+'. Missing '+p)
+      local.set(p,/^".+"$/.test(arg)?{tex:arg.slice(1,-1)}:expression(arg,i in supplied?env:local,emit))
+     }
      const fields=block(def.children,local,out,depth+1,numeric)
      if(id){
       bind(fields)
@@ -610,6 +683,17 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      else check(['number','string'].includes(type(v)),'Observe a scalar')
      if(program)check(!Object.hasOwn(signals,a[0]),'Repeated observation '+a[0])
      signals[a[0]]=v;continue
+    }
+    if(id&&children&&['onHover','onDrag'].includes(op)){
+     check(!program&&!numeric&&children.length&&controls.length<256,'Use a bounded interaction block in a scene')
+     scheduled=actions=true
+     const index=controls.length,key=op==='onHover'?'data-hover':'data-held'
+     controls.push({initial:0,lo:0,hi:1,discrete:true})
+     bind({r:-1-index,type:'number'})
+     const target={tag:'g',attrs:{[key]:index},children:[]}
+     out.push(target)
+     block(children,new Map(env),target.children,depth+1)
+     continue
     }
     if(id&&!['mask','clip','marker','symbol'].includes(op)){bind(value(row.expr));continue}
     const node=(tag,attrs,where=out)=>{
@@ -691,6 +775,20 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      const parts=a.map(value)
      check(parts.length&&parts.every(v=>Number.isFinite(v)&&v>0),'Invalid dash pattern')
      group({'stroke-dasharray':parts.join(' ')})
+    }else if(op==='onClick'){
+     const special=['undo','reset'].includes(a[0])&&a.length===2
+     const target=env.get(a[0]),index=-1-target?.r
+     check(!program&&children.length&&(special||controls[index]?.choice&&a.length===3),'Use onClick(choice,next,"label"), onClick(undo,"label") or onClick(reset,"label") around artwork')
+     const label=a.at(-1)
+     check(/^"[^"<>&\\\x00-\x1f]{1,80}"$/.test(label),'Use a short plain button label')
+     const attrs={'data-action':special?a[0]:index,cursor:'pointer'}
+     if(!special){
+      const next=value(a[1]),{lo,hi}=controls[index]
+      check(type(next)==='number'&&(typeof next!=='number'||Number.isSafeInteger(next)&&next>=lo&&next<=hi),'Expected an integer within the choice range')
+      attrs['data-next']=next
+     }
+     actions=scheduled=true
+     group({...attrs,tabindex:0,role:'button','aria-label':label.slice(1,-1)})
     }else if(op==='handle'){
      const control=controls.findIndex(c=>c.id===a[0])
      if(a.length===4&&['along','between','steps'].includes(a[1])){
@@ -854,11 +952,12 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
    }
   }
  }
+ check(!actions||(!extended&&!cyclic&&!controls.some(c=>c.follow!==undefined)),'Click actions require planar controls without scrub or follow')
  const cameraHandles=linearHandle&&space.camera&&!space.layers.length&&!controls.some(c=>c.region)
  check(!controls.some(c=>c.follow!==undefined)||(!extended&&!controls.some(c=>c.region)),'Use follow with planar scalar handles')
  check(!linearHandle||!extended||cameraHandles,'Scaled and angular handles require a planar scene or projected points without mesh layers or paired controls')
  check(!cyclic||(!controls.length&&!once&&!extended),'scrub requires a looping scene without scalar handles')
- return {spec:{...accelerated?{accelerated}: {},...frameCount?{frameCount}:{},...cameraHandles?{cameraHandles:true}:{},...scheduled?{scheduled:true}:{},...extended?{space}:{},tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
+ return {spec:{...actions?{actions:true}:{},...accelerated?{accelerated}: {},...frameCount?{frameCount}:{},...cameraHandles?{cameraHandles:true}:{},...scheduled?{scheduled:true}:{},...extended?{space}:{},tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
 }
 function composeScene(main,libraries){
  check(typeof main==='string'&&Array.isArray(libraries)&&libraries.every(s=>typeof s==='string'),'Expected source and an array of library sources')
@@ -890,4 +989,13 @@ function machineBlock(source,id){
  const [{end,bodyEnd,graph}]=rows
  return {source:'graph();'+graph.join(';'),start:end+1,end:bodyEnd}
 }
-module.exports={parse,authored,machineBlock,composeScene,renderer:require('./scene-renderer.cjs'),listAssets:()=>Object.entries(library.assets).map(([name,{source,...meta}])=>({name,...meta}))}
+function formatScene(source){
+ check(typeof source==='string'&&source.length<=8192,'Expected a scene or program of at most 8192 characters')
+ const lines=[]
+ statements(source,line=>lines.push(line))
+ const formatted=lines.join('\n')+'\n'
+ check(formatted.length<=8192,'Formatted source exceeds 8192 characters')
+ parse(formatted,true)
+ return formatted
+}
+module.exports={parse,formatScene,authored,machineBlock,composeScene,renderer:require('./scene-renderer.cjs'),listAssets:()=>Object.entries(library.assets).map(([name,{source,...meta}])=>({name,...meta}))}

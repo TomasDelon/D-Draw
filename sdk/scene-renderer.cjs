@@ -176,7 +176,7 @@ module.exports=function renderer(spec,design){
     })
     return '<g'+(live?' data-layer="'+layer+'"':'')+'>'+paths.join('')+'</g>'
    }
-   let head=live&&(attrs['data-control']!==undefined||attrs['data-span']!==undefined)?' pointer-events="visiblePainted"':'',motion='',bound=false
+   let head=live&&(attrs['data-hover']!==undefined||attrs['data-action']!==undefined||attrs['data-control']!==undefined||attrs['data-span']!==undefined)?' pointer-events="visiblePainted"':'',motion='',bound=false
    if(live&&spec.scheduled&&(!spec.space||spec.cameraHandles)&&attrs['data-control']!==undefined){
     const c=controls[attrs['data-control']]
     head+=' tabindex="0" role="slider" aria-label="'+c.id+'" aria-valuemin="'+c.lo+'" aria-valuemax="'+c.hi+'" aria-valuenow="'+c.initial+'"'
@@ -184,6 +184,8 @@ module.exports=function renderer(spec,design){
    // Hidden instances still affect the bounds of a composited group.
    if(tag==='use'&&vm.read(attrs.opacity)===0)head+=' display="none"'
    for(const [key,v] of Object.entries(attrs)){
+    if(!live&&(key==='data-hover'||key==='data-held'))continue
+    if(!live&&attrs['data-action']!==undefined&&['data-action','data-next','aria-label','role','tabindex'].includes(key))continue
     if(key==='data-cache'){if(!live)continue;cached=true}
     if(!live&&spec.space&&['aria-label','role','tabindex'].includes(key))continue
     if(!live&&['data-control','data-span','data-axis','data-gain','data-ox','data-oy','data-dx','data-dy','cursor'].includes(key))continue
@@ -252,7 +254,10 @@ module.exports=function renderer(spec,design){
    }while(collision)
   }
   const engine=boost&&create===machine?scheduled:create
-  const script=live?'<script><![CDATA[;('+player+')('+serializeProgram()+','+engine+','+runtime+(follow?','+require('./scene-response.cjs'):'')+');'+(cached?'('+require('./scene-cache.cjs')+')(document.currentScript.ownerSVGElement);':'')+']]></script>':''
+  // Extend the serialized player at the end of its lexical scope. Keep the
+  // byte stream of old, action-free revisions unchanged.
+  const executable=live&&spec.actions?String(player).trimEnd().slice(0,-1)+';('+require('./scene-actions.cjs')+')(root,vm,spec,change,reset,()=>time)\n}':player
+  const script=live?'<script><![CDATA[;('+executable+')('+serializeProgram()+','+engine+','+runtime+(follow?','+require('./scene-response.cjs'):'')+');'+(cached?'('+require('./scene-cache.cjs')+')(document.currentScript.ownerSVGElement);':'')+']]></script>':''
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" tabindex="0" style="touch-action:none"><title>Scene</title>'+body+script+'</svg>'
   if(svg.length>12000000)throw RangeError('Scene SVG exceeds output limit')
   const map=(obj,f)=>Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,f(v)]))

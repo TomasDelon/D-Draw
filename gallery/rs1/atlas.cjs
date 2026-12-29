@@ -190,7 +190,7 @@ function atlas(id,step,n,measure,credentials){
   return {source:live.window.replace('drag(2','drag('+(2+2*j)),caption,count}
  }else if(id===18){
   cases('2 por turno','1 por turno','3 por turno')
-  return {source:live.queue.replace('rate=2','rate='+[2,1,3][j]),caption,count}
+  return {source:live.queue.replace('choice(2','choice('+[2,1,3][j]),caption,count}
  }else if(id===19){
   cases('Carga 0,45','Carga 0,8')
   let seed=812,time=0,end=0,q=0
@@ -333,15 +333,16 @@ function atlas(id,step,n,measure,credentials){
   if(id===42)span(44+128*j,300+128*j,98,'2\\times /26',b)
  }else if(id===43||id===44){
   cases(...(id===43?['11','10','01','00']:['Ruta específica','Solo ruta por defecto','Sin ruta']))
-  const ip=id===43?217-64*j:217
+  if(id===43)return {source:live.route.replace('choice(3','choice('+(3-j)),caption,count}
+  const ip=217
   blocks(ip.toString(2).padStart(8,'0').split(''),48,[o,o,d,d,d,d,d,d],210,340,36)
   tex(101,48,prefix+ip,w,21)
-  const routes=id===43?['.0/24','.128/25','.192/26']:['.192/26','0.0.0.0/0']
-  const chosen=id===43?(ip>=192?2:ip>=128?1:0):j
+  const routes=['.192/26','0.0.0.0/0']
+  const chosen=j
   observe('interface',chosen===routes.length?-1:chosen)
   routes.forEach((t,i)=>{
    const y=114+82*i,c=i===chosen?g:id===44&&i<j?f:d
-   if(i)arrow(160,y-57,160,y-25,id===43&&i<=chosen?o:f)
+   if(i)arrow(160,y-57,160,y-25,f)
    chip(160,y,t,c,168);arrow(254,y,418,y,c);icon(456,y,'r',c,.88);tex(522,y,'R_'+i,c)
    if(id===44&&i<j)line(94,y+13,223,y-13,r)
   })

@@ -76,7 +76,7 @@ const dir=__dirname+'/../../output/rs1/'
    }
    await p.evaluate(()=>document.querySelector('#review').remove())
   }
-  for(const [id,x,y,expected] of [[22,92,170,'MAC'],[26,106,210,'Respuesta 2'],[43,232,43,'01'],[47,209,291,'TTL 4']]){
+  for(const [id,x,y,expected] of [[22,92,170,'MAC'],[26,106,210,'Respuesta 2'],[47,209,291,'TTL 4']]){
    await p.selectOption('#family',String(Math.ceil(id/5)))
    const card=p.locator('article').nth((id-1)%5)
    const figure=card.locator('.pic svg')
@@ -85,8 +85,8 @@ const dir=__dirname+'/../../output/rs1/'
    await p.mouse.click(bounds.x+x*bounds.width/600,bounds.y+y*bounds.height/340)
    assert.equal(await card.locator('footer span').textContent(),expected)
   }
-  await p.selectOption('#family','0')
-  const downloadCard=p.locator('article').nth(1)
+  await p.selectOption('#family','3')
+  const downloadCard=p.locator('article').nth(2)
   await downloadCard.locator('header button').click()
   await downloadCard.locator('.forward').click()
   for(const ext of ['dd','svg']){

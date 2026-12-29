@@ -1,5 +1,6 @@
 scene(600,340,1)
-load(water,rig)
+load(water,rig,readout)
+shareGlyphs()
 rect(0,0,600,340,#101214)
 W=water()
 wall=#bdd2dd
@@ -9,7 +10,9 @@ gold=#ffbf70
 a=drag(159,62,174)
 b=236-a
 dh=a-b
-rho=1000
+fluid=choice(0,0,1)
+rho=1000-200*fluid
+observe(density,rho)
 g=9.81
 meters=dh/1000
 dp=rho*g*meters
@@ -19,7 +22,7 @@ stroke(round,round)
 end()
 each(i,2)
  x=186+i*228
- pressure=35+(1-2*i)*dh*.19
+ pressure=35+(1-2*i)*dh*.19*rho/1000
  levelY=select(i,b,a)
  texCase(i,point(x+69*(2*i-1),levelY-pressure/2),30,gold,"p_1","p_2")
  vectorAt(point(x,levelY-pressure),0,pressure,gold)
@@ -34,7 +37,13 @@ dash(3,5)
  path(none,dim,1.6,.9,M(214,a),L(300,a),M(300,b),L(386,b))
 end()
 D=dimension(point(300,min(a,b)),point(300,max(a,b)),0,dim,"h",point(21,0))
-tex("\rho",300,293,30,#a8e9ff)
+onClick(fluid,1-fluid,"Cambiar densidad")
+ rect(202,262,196,45,#101214,none,0,0)
+ texCase(fluid,point(300,288),21,#c1edff,"\rho=1000\;\mathrm{kg/m^3}","\rho=800\;\mathrm{kg/m^3}")
+end()
+tex("\Delta p",62,230,22,gold)
+reading(dp,4,0,point(62,260),21,gold)
+tex("\mathrm{Pa}",62,289,21,gold)
 observe(left,a)
 observe(right,b)
 observe(height,abs(meters))

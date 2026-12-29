@@ -24,6 +24,13 @@ try{
  run('npm',['install','--offline','--ignore-scripts','--omit=dev','./'+tar.filename]);
  const cli=(...args)=>run(process.execPath,['node_modules/'+pkg.name+'/generate-cli.cjs',...args]);
  assert.equal(cli('--version').trim(),pkg.version);
+ const action='scene(180,120,1);n=choice(0,0,1);onClick(n,1-n,"Toggle");circle(50+n*30,50,12,#aabbcc);end();observe(value,n)'
+ fs.writeFileSync(path.join(dir,'action.dd'),action)
+ assert.match(cli('format','action.dd'),/\n  circle/)
+ assert.equal(JSON.parse(cli('run','action.dd','n=1')).value,1)
+ cli('draw','action.dd','action.svg','interactive')
+ assert.match(fs.readFileSync(path.join(dir,'action.svg'),'utf8'),/data-action="0"/)
+ assert.equal(cli('source','action.svg').trim(),action)
  assert.match(cli('find','fuego'),/^scene-fire\s/)
  cli('start','lab-double-pendulum','pair.dd','g=3.71','a=2.1')
  assert.equal(JSON.parse(cli('inspect','pair.dd','g')).object.value,3.71)

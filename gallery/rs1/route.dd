@@ -1,0 +1,46 @@
+scene(600,340,1)
+shareGlyphs()
+load(network,links,readout)
+rect(0,0,600,340,#101214)
+sky=#83caff
+mint=#69ddc0
+wire=#495e6d
+gold=#ffc079
+ink=#e2e8eb
+panel=#152029
+// The two high bits select one of four destination ranges.
+high=choice(3,0,3)
+ip=64*high+25
+best=select(ip>=192,2,select(ip>=128,1,0))
+observe(interface,best)
+observe(destination,ip)
+tex("10.0.0.",68,48,22,ink)
+reading(ip,3,0,point(133,48),22,gold)
+asset(cell,P,bit,c=#e2e8eb)
+ roundRect(P.x-19,P.y-19,38,38,4,tint(#152029,c,.08),c,1.4)
+ texCase(bit,P,23,c,"0","1")
+end()
+each(i,2)
+ flag=2-i
+ bit=floor(high/flag)%2
+ hot=onHover()
+  onClick(high,high+(1-2*bit)*flag,"Alternar bit")
+   cell(point(231+43*i,48),bit,c=tint(gold,ink,hot*.7))
+  end()
+ end()
+end()
+each(i,6)
+ cell(point(317+43*i,48),floor(25/2^(5-i))%2)
+end()
+each(i,3)
+ y=112+82*i
+ c=tint(wire,mint,i==best)
+ roundRect(59,y-21,211,42,6,tint(panel,c,.12),c,1.8)
+ texCase(i,point(164,y),22,tint(#a5b7c3,mint,i==best),"10.0.0.0/24","10.0.0.128/25","10.0.0.192/26")
+ link(point(279,y),point(417,y),c)
+ router(point(457,y),.92,c,panel)
+ texCase(i,point(520,y),24,c,"R_0","R_1","R_2")
+ group(0,0,0,1,i==best)
+  circle(348,y,5,mint)
+ end()
+end()
