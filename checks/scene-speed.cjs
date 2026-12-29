@@ -9,7 +9,7 @@ const sources=new Map()
 for(const id of [...groups.flat(),'world-membrane-modes']){
  const {source}=rows.find(r=>r.id===id)
  const compile=s=>sdk.generateDiagram(s,{theme:'dark',format:'interactive-svg'}).svg
- const old=compile(source.replace('accelerate()\n','')),current=compile(source)
+ const old=compile(source.replace('accelerate(worker)','accelerate()')),current=compile(source)
  assert.equal(old.split('<script')[0],current.split('<script')[0],id+' vector poster')
  sources.set(id,[old,current].map(s=>'data:image/svg+xml;base64,'+Buffer.from(s).toString('base64')))
 }
@@ -23,24 +23,35 @@ for(const id of [...groups.flat(),'world-membrane-modes']){
    await p.addInitScript(()=>{
     const raf=requestAnimationFrame.bind(window)
     window.events=[]
+    window.commits=0
+    const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+    proto.drawImage=function(...args){
+     const result=draw.apply(this,args)
+     if(args[0] instanceof ImageBitmap)window.commits++
+     return result
+    }
     window.requestAnimationFrame=f=>raf(t=>{
      const start=performance.now()
      f(t)
-     events.push([start,performance.now()-start])
+     events.push([start,performance.now()-start,commits])
     })
    })
    await p.setContent(ids.map(id=>'<iframe sandbox="allow-scripts" style="width:460px;height:460px" src="'+sources.get(id)[mode]+'"></iframe>').join(''))
-   await p.waitForTimeout(600)
+   await p.waitForTimeout(1000)
    const frames=p.frames().slice(1)
    await Promise.all(frames.map(f=>f.evaluate(()=>events.length=0)))
-   await p.waitForTimeout(2500)
+   await p.waitForTimeout(4000)
    for(const [i,f] of frames.entries()){
     if(ids[i]==='scene-disk')continue
     const result=await f.evaluate(()=>({
      frames:events.length,fps:Math.round((events.length-1)*1000/(events.at(-1)?.[0]-events[0]?.[0])),
+     // Count new images available on distinct refreshes, not only callbacks.
+     presented:Math.round(1000*events.slice(1).filter((e,j)=>e[2]!==events[j][2]).length/(events.at(-1)?.[0]-events[0]?.[0])),
      cost:+(events.reduce((a,e)=>a+e[1],0)/events.length).toFixed(2)
     }))
-    console.log(mode?'accelerated':'original',ids[i],result)
+    if(mode&&ids[i]==='scene-membrane')assert(result.presented>0,'Worker never painted')
+    if(!result.presented)delete result.presented
+    console.log(mode?'accelerated':'previous',ids[i],result)
     assert(result.frames>2,ids[i])
    }
    await p.close()

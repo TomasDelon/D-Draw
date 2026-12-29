@@ -220,7 +220,8 @@ module.exports=function renderer(spec,design){
   const trig=spec.scheduled?(base===arithmetic?',ops':','+maths):''
   const boost=live&&spec.accelerated
   const projector=spec.scheduled?ordinary:spatial.player(false)
-  const fast=boost&&spec.space?'('+require('./scene-fast.cjs')+')('+projector+')':''
+  const accelerator=spec.accelerated==='worker'?require('./scene-fast.cjs'):require('./scene-fast-v1.cjs')
+  const fast=boost&&spec.space?'('+accelerator+')('+projector+')':''
   const optimized=layers?'('+layers+')('+fast+')':fast
   const runtime=boost&&spec.space
    ?'(ops=>('+optimized+')(ops,'+JSON.stringify(spec.space)+trig+'))('+basic+')'

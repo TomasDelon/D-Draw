@@ -124,6 +124,7 @@ jobs:
           node checks/scene-match.cjs
           node checks/quartet-match.cjs
           node checks/scene-speed.cjs
+          node checks/scene-worker.cjs
           node checks/atlas-revisions.cjs
           node checks/acta.cjs
           node checks/acta-trial.cjs

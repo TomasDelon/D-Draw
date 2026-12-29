@@ -169,3 +169,13 @@ and surfaces above eight million backing pixels use the ordinary SVG renderer.
 Omit the directive when individual vector faces must remain inspectable during
 playback. Check the effect with `node checks/scene-speed.cjs` from the repository
 root. It reports timings on the current host, not a guaranteed frame rate.
+
+Choose `accelerate(worker)` instead for a dense oscillating height mesh next
+to other live illustrations. A standalone interactive SVG may use up to two
+local workers to paint frames with OffscreenCanvas. The browser receives the
+same geometry, lighting, depth ordering and pixel dimensions. Only the latest
+waiting pose is kept. Camera and viewport changes draw immediately and cancel
+the display of older results. Worker frames can arrive a refresh or two behind
+other layers. Prefer `accelerate()` when a separate moving overlay needs exact
+frame synchronization. Blocked workers fall back to local painting. Older
+`accelerate()` sources retain their original player for revision recovery.

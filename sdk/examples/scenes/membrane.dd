@@ -1,5 +1,5 @@
 scene(720,540,3.433434594087205)
-accelerate()
+accelerate(worker)
 camera(-.48,.49,1,0,0,0)
 root=8.417244140399864
 node=5.135622301840683/root

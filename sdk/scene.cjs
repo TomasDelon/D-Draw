@@ -475,8 +475,8 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
     if(op==='start'){start=Number(a[0]);check(start>=0&&start<=seconds,'Invalid start time');continue}
     if(op==='poster'){poster=Number(a[0]);check(poster>=0&&poster<=seconds,'Invalid poster time');continue}
     if(op==='accelerate'&&!assets.has(op)){
-     check(!depth&&!id&&!accelerated&&!a.length,'Use accelerate() once at scene level')
-     accelerated=true
+     check(!depth&&!id&&!accelerated&&(!a.length||a.length===1&&a[0]==='worker'),'Use accelerate() or accelerate(worker) once at scene level')
+     accelerated=a[0]||true
      continue
     }
     if(op==='frames'&&!id&&!assets.has(op)){
