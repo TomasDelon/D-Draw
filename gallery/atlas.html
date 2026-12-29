@@ -17,7 +17,7 @@ h2{font:400 25px/1.2 Georgia,serif;margin:30px 0 14px}h2 small{margin-left:12px;
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px}
 article{scroll-margin-top:128px;align-self:start;min-width:0;position:relative;background:#101010;border:1px solid #2b2e30;overflow:hidden;border-radius:9px}
 article:hover{border-color:#50595f}.tools{position:absolute;top:6px;right:6px;gap:1px;z-index:2;background:#101010ef;border-radius:6px;color:var(--mute)}.tools button{padding:8px}
-figure{position:relative;aspect-ratio:1;margin:0;min-width:0}iframe{position:absolute;inset:0;display:block;width:100%;height:100%;padding:6px;border:0}
+figure>img{pointer-events:none}figure{position:relative;aspect-ratio:1;margin:0;min-width:0}figure>img,iframe{position:absolute;inset:0;display:block;width:100%;height:100%;padding:6px;border:0}
 .source{border-top:1px solid var(--line);background:#121619}
 .source header{padding:9px 14px;gap:4px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
 .source header strong{margin-right:auto;overflow-wrap:anywhere}
@@ -70,7 +70,7 @@ html.atlas{--ink:#f0f3f5;--mute:#a3acb2;--line:#282d31;--blue:#8bc3f2;background
 .atlas .grid{gap:clamp(10px,1.2vw,18px);grid-template-columns:repeat(3,minmax(0,1fr))}
 .atlas article{border-color:#282b2d;border-radius:12px;transition:border-color .15s}
 .atlas article:hover,.atlas article:focus-within{border-color:#495257}
-.atlas iframe{padding:9px}
+.atlas figure>img,.atlas iframe{padding:9px}
 .atlas .tools{right:10px;top:10px;background:#131618dd;border:1px solid #ffffff0f;border-radius:8px}
 .atlas .tools button{padding:9px}
 .atlas .source{background:#111618;border-color:#262e32}
@@ -134,10 +134,13 @@ for(const [role,label] of Object.entries(labels)){
  const c=el('div',$('.palette'),null,'chip');c.title=role
  el('i',c).style.background=palette[role];c.append(label);el('small',c,palette[role])
 }
+const symbols=new Map()
 const icons={code:'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',picture:'M3 3h18v18H3z M3 17l6-6 4 4 3-3 5 5 M16 7h1v1h-1z'}
 function icon(b,key,label){
  b.title=label;b.setAttribute('aria-label',label)
+ if(symbols.has(key)){b.replaceChildren(symbols.get(key).cloneNode(true));return}
  b.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[key]+'"/></svg>'
+ symbols.set(key,b.firstChild)
 }
 const byId=new Map(rows.map(r=>[r.id,r]))
 const featured=rows.filter(r=>r.selection).sort((a,b)=>a.selection.rank-b.selection.rank)
@@ -223,48 +226,122 @@ for(const [id,title] of Object.entries(modes)){
  b.onclick=()=>{mode=id;filter()}
 }
 const workbench=/*EDITOR*/null
-async function load(card){
- const r=card.row,fig=card.querySelector('figure')
- if(fig.childElementCount||card.busy)return
- card.busy=true
- try{
- const payload=()=>workbench?.svg(r)??(r.us&&$('#interval').value==='us'?r.us:r.svg)
- const selected=payload()
- let content
- if(selected.startsWith('<svg'))content=selected
- else{
- let raw
- if(selected.startsWith('drawings/')){
-  const response=await fetch(selected)
-  if(!response.ok)throw Error('HTTP '+response.status)
-  raw=await response.arrayBuffer()
- }else raw=Uint8Array.from(atob(selected),c=>c.charCodeAt(0))
- content=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+// Keep decoded vectors near the viewport. Never cache live documents or drafts.
+const vectors=new Map(),pending=new Set(),ready=new Set()
+let bytes=0,reading=0,paint=0,moving=false,settle
+function payload(r){return workbench?.svg(r)??(r.us&&$('#interval').value==='us'?r.us:r.svg)}
+async function vector(selected,signal){
+ if(vectors.has(selected)){
+  const hit=vectors.get(selected)
+  vectors.delete(selected);vectors.set(selected,hit)
+  return hit
  }
- if(!card.visible)return
- if(selected!==payload()){queueMicrotask(()=>load(card));return}
+ const draft=selected.startsWith('<svg')
+ let content=selected
+ if(!draft){
+  let stream
+  if(selected.startsWith('drawings/')){
+   const response=await fetch(selected,{signal})
+   if(!response.ok)throw Error('HTTP '+response.status)
+   stream=response.body
+  }else{
+   const data=atob(selected),raw=new Uint8Array(data.length)
+   for(let i=0;i<data.length;i++)raw[i]=data.charCodeAt(i)
+   stream=new Blob([raw]).stream()
+  }
+  content=await new Response(stream.pipeThrough(new DecompressionStream('gzip'))).text()
+ }
+ if(signal.aborted)return
  const svg=content.replace(/^<svg\b[^>]*>/,s=>s.replace(/ (width|height)="[^"]*"/g,'').replace('<svg ','<svg width="100%" height="100%" '))
- let framed=svg.replace(/<svg\b[^>]*>/,s=>s+'<style>/*CONTROL_FOCUS*/svg:root{background:#101010!important;width:100%!important;height:100%!important}@media(pointer:coarse){svg:root{touch-action:pan-y!important} [data-control],[data-control] *,[data-handle],[data-handle] *,[data-span],[data-span] *,[role=slider],[role=slider] *{touch-action:none!important}}</style>')
- const frame=el('iframe',fig);frame.title=titleOf(r)
- frame.setAttribute('sandbox','allow-scripts')
- card.url=URL.createObjectURL(new Blob([framed],{type:'image/svg+xml'}))
- if(r.us&&!r.usSource)frame.onload=()=>frame.contentWindow?.postMessage({interval:$('#interval').value},'*')
- frame.src=card.url
- }catch(e){fig.textContent='Unable to display this drawing. '+e.message}finally{card.busy=false}
+ const framed=svg.replace(/<svg\b[^>]*>/,s=>s+'<style>/*CONTROL_FOCUS*/svg:root{background:#101010!important;width:100%!important;height:100%!important}@media(pointer:coarse){svg:root{touch-action:pan-y!important} [data-control],[data-control] *,[data-handle],[data-handle] *,[data-span],[data-span] *,[role=slider],[role=slider] *{touch-action:none!important}}</style>')
+ const blob=new Blob([framed],{type:'image/svg+xml'})
+ if(!draft&&!vectors.has(selected)){
+  vectors.set(selected,blob);bytes+=blob.size
+  while(bytes>12*1024*1024){
+   const key=vectors.keys().next().value
+   bytes-=vectors.get(key).size;vectors.delete(key)
+  }
+ }
+ return blob
+}
+function schedule(){
+ if(!paint&&!moving&&ready.size)paint=requestAnimationFrame(mount)
+}
+function mount(){
+ paint=0
+ if(moving)return
+ let budget=2
+ for(const card of ready){
+  ready.delete(card)
+  if(!card.visible||!card.isConnected)continue
+  const r=card.row,fig=card.querySelector('figure')
+  const frame=document.createElement('iframe');frame.title=titleOf(r)
+  frame.setAttribute('sandbox','allow-scripts')
+  frame.onload=()=>{
+   if(!frame.isConnected)return
+   fig.querySelector('img')?.remove()
+   if(r.us&&!r.usSource)frame.contentWindow?.postMessage({interval:$('#interval').value},'*')
+  }
+  frame.src=card.url;fig.append(frame)
+  if(!--budget)break
+ }
+ schedule()
+}
+function preview(card){
+ const fig=card.querySelector('figure')
+ if(!fig.childElementCount){
+  const img=el('img',fig);img.alt='';img.decoding='async';img.src=card.url
+ }
+}
+window.addEventListener('scroll',()=>{
+ if(!moving){
+  moving=true
+  for(const card of ready)preview(card)
+ }
+ clearTimeout(settle)
+ settle=setTimeout(()=>{moving=false;schedule()},85)
+},{passive:true})
+function load(card){
+ if(card.url||card.request||!card.visible)return
+ pending.add(card);pump()
+}
+function pump(){
+ while(pending.size&&reading<5){
+  const card=pending.values().next().value
+  pending.delete(card)
+  if(!card.visible||!card.isConnected)continue
+  const job=card.request=new AbortController()
+  reading++
+  vector(payload(card.row),job.signal).then(blob=>{
+   if(job.signal.aborted||!card.visible)return
+   card.url=URL.createObjectURL(blob)
+   if(moving)preview(card)
+   ready.add(card);schedule()
+  }).catch(e=>{
+   if(!job.signal.aborted)card.querySelector('figure').textContent='Unable to display this drawing. '+e.message
+  }).finally(()=>{
+   if(card.request===job)card.request=null
+   reading--;pump()
+  })
+ }
 }
 function unload(card){
- card.querySelector('figure').replaceChildren()
+ pending.delete(card);ready.delete(card)
+ card.request?.abort();card.request=null
  if(card.url)URL.revokeObjectURL(card.url)
  card.url=null
+ card.querySelector('figure').replaceChildren()
 }
 const observer=new IntersectionObserver(entries=>{
+ // Release stale work before admitting a new row.
+ entries.sort((a,b)=>a.isIntersecting-b.isIntersecting)
  for(const {target:c,isIntersecting:v} of entries){
+  if(!c.isConnected)continue
   c.visible=v
-  clearTimeout(c.timer)
-  if(c.visible)load(c)
-  else c.timer=setTimeout(()=>unload(c),700)
+  if(v)load(c)
+  else unload(c)
  }
-},{rootMargin:rows.length<10?'2400px':'160px'})
+},{rootMargin:rows.length<10?'2400px':'48px'})
 function tile(r,grid){
  const c=el('article',grid);c.row=r
  c.setAttribute('aria-label',titleOf(r))
@@ -274,6 +351,8 @@ function tile(r,grid){
  toggle.setAttribute('aria-expanded','false')
  el('figure',c)
  if(r.id)c.id=r.id
+ toggle.onclick=()=>openSource()
+ function openSource(){
  const panel=el('div',c,null,'source');panel.hidden=true
  const bar=el('header',panel)
  el('strong',bar,titleOf(r))
@@ -325,7 +404,7 @@ function tile(r,grid){
   save.hidden=empty
   save.href='data:text/plain;charset=utf-8,'+encodeURIComponent(pre.textContent+'\n')
  }
- toggle.onclick=()=>{
+ function toggleSource(){
   const code=c.classList.toggle('code')
   toggle.setAttribute('aria-pressed',String(code))
   toggle.setAttribute('aria-expanded',String(code))
@@ -334,6 +413,9 @@ function tile(r,grid){
   panel.hidden=!code
   if(code&&atlas)bar.scrollIntoView({block:'nearest'})
   icon(toggle,code?'picture':'code',code?tr('Hide source','Ocultar código'):tr('Show source','Ver código'))
+ }
+ toggle.onclick=toggleSource
+ toggleSource()
  }
  if(!latestOnly&&rows.length<10){c.visible=true;load(c)}else observer.observe(c)
 }
@@ -358,13 +440,19 @@ function filter(){
   for(const b of document.querySelectorAll('#editions button'))b.setAttribute('aria-pressed',String(b.dataset.edition===choice))
  }
  for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
- for(const c of document.querySelectorAll('article')){c.visible=false;observer.unobserve(c);clearTimeout(c.timer);unload(c)}
+ for(const c of document.querySelectorAll('article')){c.visible=false;observer.unobserve(c);if(c.url||c.request||pending.has(c))unload(c)}
  $('main').replaceChildren()
  let n=0
- for(const g of new Set(displayed.map(groupOf))){
+ const grouped=new Map()
+ for(const r of displayed){
+  const g=groupOf(r)
+  if(!grouped.has(g))grouped.set(g,[])
+  grouped.get(g).push(r)
+ }
+ for(const [g,members] of grouped){
   if(group&&group!==g&&!(group.startsWith('@')&&topics[group.slice(1)].includes(g)))continue
   const topic=Object.keys(topics).find(t=>topics[t].includes(g))
-  const list=displayed.filter(r=>groupOf(r)===g&&(choice!=='all'||!mode||r.format===mode)&&matches(r,g,topic,q))
+  const list=members.filter(r=>(choice!=='all'||!mode||r.format===mode)&&matches(r,g,topic,q))
   if(!list.length)continue
   const section=el('section',$('main'));el('small',el('h2',section,es&&translations[g]||g),String(list.length))
   const grid=el('div',section,null,'grid')

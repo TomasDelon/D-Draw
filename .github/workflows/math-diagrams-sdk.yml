@@ -117,6 +117,7 @@ jobs:
           node gallery/full.cjs
           node checks/atlas-integrity.cjs
           node checks/atlas-editor.cjs
+          node checks/atlas-speed.cjs
           node checks/latest.cjs
           node checks/acta-third.cjs
           node checks/acta-third-browser.cjs

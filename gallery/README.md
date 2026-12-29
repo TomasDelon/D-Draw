@@ -221,3 +221,20 @@ For cross-engine circular motion, run `MD_BROWSER=firefox node gallery/check-cir
 ### Checking label motion
 
 Run `node gallery/check-motion-labels.cjs` to seek 49 poses per animated model export in Chromium. Pass one or more drawing IDs for a focused run. Each visible local glyph is checked against the outer SVG. Intersecting bounding boxes for fixed labels and pairs that intersect throughout the entire sweep fail the test. The report lists transitory crossings separately. The interactive starting pose is checked independently by `check-atlas.cjs`. Camera-only drawings and independent inputs beyond the timed path require separate gestures.
+
+### Performance regression check
+
+Run `node checks/atlas-speed.cjs` after the full build. Chromium intercepts
+requests locally, scrolls through the selection, returns to the first drawings,
+opens the full index and compiles a drawing. It checks document size, live
+frame count, cached return navigation and loading the worker only on demand.
+Pass a previous site directory to collect baseline measurements without
+applying the new budgets. Frame intervals include the rendering cost on the
+test machine. They are not measurements of Internet latency.
+
+Publish the hashed `compiler-*.bin` alongside the hosted index. The editor
+fetches that file on first compilation. Offline builds embed the worker.
+While scrolling, new cards can show the same compiled SVG as a passive image.
+The interactive document loads after scrolling settles. Leaving the viewport
+releases its frame, so returning starts the drawing again. Source edits remain
+available within the tab. The cache holds up to 12 MiB of decoded SVG blobs.

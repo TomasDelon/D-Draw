@@ -27,9 +27,18 @@ function editor({el,tr,refresh}){
   pending.clear()
  }
  async function start(){
-  const data=document.getElementById('dd-compiler').textContent
-  const packed=Uint8Array.from(atob(data),c=>c.charCodeAt(0))
-  const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
+  const bundle=document.getElementById('dd-compiler')
+  let compressed
+  if(bundle.dataset.url){
+   const response=await fetch(bundle.dataset.url)
+   if(!response.ok)throw Error('HTTP '+response.status)
+   compressed=response.body
+  }else{
+   const data=atob(bundle.textContent),packed=new Uint8Array(data.length)
+   for(let i=0;i<data.length;i++)packed[i]=data.charCodeAt(i)
+   compressed=new Blob([packed]).stream()
+  }
+  const stream=compressed.pipeThrough(new DecompressionStream('gzip'))
   const code=await new Response(stream).arrayBuffer()
   const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
   let w

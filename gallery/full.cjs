@@ -82,16 +82,27 @@ function build(mode,compileEntry=compile,iteration=require('./latest.json')){
  const palette=require('../sdk/profiles.cjs').defaultProfile().palette.dark
  const {editor,workerSource}=require('./editor.cjs')
  const workbench='('+editor+')({el,tr,refresh(key){for(const c of document.querySelectorAll("article"))if(workbench.key(c.row)===key){unload(c);if(c.visible)load(c)}}})'
+ const worker=workerSource()
  const template=fs.readFileSync(__dirname+'/atlas.html','utf8')
   .replace('/*WORLD_NAMES*/',()=>Object.values(worlds.catalog).map(([en,es])=>JSON.stringify(en)+':'+JSON.stringify(es)+',').join(''))
   .replace('/*CONTROL_FOCUS*/',()=>require('../sdk/control-focus.cjs').css)
-  .replace('/*COMPILER*/',()=>workerSource()).replace('/*EDITOR*/null',()=>workbench)
+  .replace('/*EDITOR*/null',()=>workbench)
  const license=fs.readFileSync(__dirname+'/../vendor/MathJax-LICENSE.txt','utf8')
  const out=__dirname+'/../output/'+(mode&&mode!=='latest'?'atelier':'gallery')
  fs.mkdirSync(out,{recursive:true})
  function write(file,rows,lang='en'){
  const data=JSON.stringify({rows,palette}).replaceAll('<','\\u003c')
- fs.writeFileSync(out+'/'+file,template.replace('<html lang="en">','<html lang="'+lang+'">').replace('/*DATA*/null',()=>data)+'\n<!-- MathJax\n'+license+'-->')
+ let page=template
+ if(file==='site/index.html'){
+  const bytes=Buffer.from(worker,'base64')
+  const bundle='compiler-'+createHash('sha256').update(bytes).digest('hex')+'.bin'
+  fs.writeFileSync(out+'/site/'+bundle,bytes)
+  const first=rows.filter(r=>r.selection).sort((a,b)=>a.selection.rank-b.selection.rank).slice(0,3).map(r=>r.svg)
+  const preload='<script>if(!location.hash)for(const href of '+JSON.stringify(first)+'){const link=document.createElement("link");Object.assign(link,{rel:"preload",as:"fetch",crossOrigin:"anonymous",href});document.head.append(link)}</script>'
+  page=page.replace('<title>',preload+'<title>')
+  page=page.replace('id="dd-compiler">/*COMPILER*/','id="dd-compiler" data-url="'+bundle+'">')
+ }else page=page.replace('/*COMPILER*/',()=>worker)
+ fs.writeFileSync(out+'/'+file,page.replace('<html lang="en">','<html lang="'+lang+'">').replace('/*DATA*/null',()=>data)+'\n<!-- MathJax\n'+license+'-->')
  }
  if(fresh.size){
   const updates=rows.filter(r=>r.latest).map(({related,...r})=>r)
