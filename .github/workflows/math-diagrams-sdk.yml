@@ -174,4 +174,4 @@ jobs:
             sdk/output/theme/*.json
             sdk/output/components/browser.json
             sdk/output/hybrid/browser.json
-            sdk/evidence/v1.3.0-dev.0.json
+            sdk/evidence/v1.3.1.json

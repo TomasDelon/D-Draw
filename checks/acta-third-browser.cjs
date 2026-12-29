@@ -2,7 +2,8 @@
 const {chromium}=require('../sdk/node_modules/playwright')
 const {gunzipSync}=require('node:zlib')
 const assert=require('node:assert/strict')
-const rows=[0,1,2,3].flatMap(i=>require('../output/chunks/part-'+i+'.json'))
+const html=require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../output/gallery/D-Draw-Gallery.html'),'utf8')
+const {rows}=JSON.parse(html.split('const {rows,palette,library}=')[1].split('\n')[0])
 const gestures={
  domination:[221,86,320,86],'norm-peak':[492,240,555,240],
  'connected-disks':[441,219,385,219],'interior-closure':[368,190,452,190],
