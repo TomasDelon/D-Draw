@@ -42,7 +42,7 @@ function statements(source){
    machine=row.graph=[]
    continue
   }
-  if((row.id&&((row.op==='execute'&&row.args.length===1)||(row.op==='thread'&&!row.args.length)))||(row.op==='simulate'&&row.id&&row.args.length===4)||(row.op==='derive'&&!row.id&&!row.args.length)||['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture','soften','cache'].includes(row.op)){
+  if((row.id&&((row.op==='execute'&&row.args.length===1)||(row.op==='thread'&&!row.args.length)))||(row.op==='simulate'&&row.id&&row.args.length===4)||(row.op==='derive'&&!row.id&&!row.args.length)||['asset','when','each','samples','scan','scrub','dash','group','mask','clip','handle','stroke','marker','crop','symbol','texture','soften','cache','effect'].includes(row.op)){
    check(stack.length<20,'Too many nested groups')
    stack.push(row.children=[])
   }
@@ -636,6 +636,9 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      check(['round','butt','square'].includes(a[0])&&['round','bevel','miter'].includes(a[1]),'Use stroke(cap,join[,endMarker])')
      if(a[2])check(resources.get(value(a[2]))==='marker','Use a marker as the third stroke argument')
      group({'stroke-linecap':a[0],'stroke-linejoin':a[1],...a[2]?{'marker-end':value(a[2])}:{}})
+    }else if(op==='effect'){
+     check(!id&&a.length===1&&/^[a-z][a-z0-9-]{0,31}$/.test(a[0]),'Use effect(name) with a lowercase identifier')
+     group({'data-effect':a[0],'pointer-events':'none'})
     }else if(op==='cache'){
      const box=a.map(value)
      check(box.length===4&&box.every(Number.isFinite)&&box[2]>0&&box[3]>0,'Use cache(x,y,width,height) around a fixed layer')

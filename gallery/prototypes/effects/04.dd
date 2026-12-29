@@ -1,0 +1,38 @@
+scene(720,440,8)
+poster(3.55)
+start(3.55)
+u=t*7/8
+each(k,7)
+ x=173+78*k
+ tex(k+1,x,73,25,sub)
+ path(none,wire,1,.46,M(x,94),L(x,382))
+end()
+each(i,3)
+ y=140+i*96
+ texCase(i,point(67,y-15),28,ink,"\mathrm{ADD}","\mathrm{SUB}","\mathrm{AND}")
+ texCase(i,point(67,y+17),26,sub,"r_3,r_1,r_2","r_4,r_3,r_1","r_7,r_5,r_6")
+ each(j,4)
+  delay=(i>0)*(j>=3-i)
+  k=i+j+delay
+  x=173+78*k
+  c=select(j==0,sub,select(j==1,sky,select(j==2,sea,sun)))
+  hot=fade(u,k-.07,k+.04,k+.91,k+1.04)
+  roundRect(x-34,y-26,68,52,7,tint(base,c,.09+.26*hot),c,1.6)
+  texCase(j,point(x,y),26,c,"\mathrm{IF}","\mathrm{ID}","\mathrm{EX}","\mathrm{WB}")
+ end()
+end()
+each(i,2)
+ y=236+96*i
+ roundRect(373,y-26,68,52,7,#28221c,sun,1.5)
+ each(j,6)
+  path(none,sun,1.6,.64,M(377+9*j,y+18),l(14,-36))
+ end()
+end()
+path(none,sun,2.5,1,M(407,166),L(407,185),L(485,185),L(485,208),l(-6,-9),M(485,208),l(6,-9))
+tex("r_3",447,166,25,sun)
+x=134+78*u
+effect(trail)
+ rect(x-30,96,30,283,linear(0,0,1,0,stop(0,sky,0),stop(1,sky,.13)))
+end()
+path(none,sky,2,.8,M(x,95),L(x,380))
+pulse(x,95,sky,1)

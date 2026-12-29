@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D Draw · Pruebas de efectos</title>
+<style>
+*{box-sizing:border-box}html{color:var(--foreground,#e3e9e9);font:14px system-ui;color-scheme:dark}body{max-width:1220px;margin:0 auto;padding:0}header,.row,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}header{justify-content:space-between;margin:0 0 10px}nav{background:#15191c;border:1px solid #252b2f;border-radius:12px;padding:4px}button,select{cursor:pointer;background:transparent;color:#bacbd6;border:0;border-radius:8px;font:inherit;padding:8px 12px}option{background:#171c20}button:hover,button[aria-pressed=true],button[aria-expanded=true]{background:#293239;color:#f0f7f9}button[aria-pressed=true]{color:#98e6d3}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}article{position:relative;background:#101010;border:1px solid #292e32;border-radius:14px;min-width:0}iframe{display:block;width:100%;aspect-ratio:1.36;border:0;padding:14px 6px 6px}small{position:absolute;top:11px;left:13px;font:12px monospace;color:#8f9ea9}.buttons{position:absolute;top:4px;right:5px;display:flex;opacity:0}.buttons button{padding:5px 8px;font-size:13px;background:#14181a}article:hover .buttons,article:focus-within .buttons,article:has(.custom) .buttons{opacity:1}button.custom{color:#74dfc9}pre{max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;line-height:1.5;color:#b5d3ec;border-top:1px solid #283138}.prefs,aside{background:#13181b;padding:12px 16px;border:1px solid #293237;border-radius:10px}aside{margin-bottom:10px}.row{gap:16px;justify-content:space-between}.prefs{border-width:1px 0 0;border-radius:0 0 14px 14px}.row+.row{margin-top:8px}.row select{background:#212a30;color:#e3ecef;padding:6px 8px}.row label{display:flex;align-items:center;gap:4px}input{accent-color:#69d9c0}svg{vertical-align:middle}[hidden]{display:none!important}@media(hover:none){.buttons{opacity:1}}@media(max-width:610px){main{grid-template-columns:1fr}button{padding:7px 8px}html{font-size:13px}}
+#fx{color:inherit}#fx:hover,#fx[aria-expanded=true]{color:white}aside,article{color:#e3e9e9}</style>
+<header><nav><button>Procesadores</button><button>Colas y redes</button></nav><button id="fx" aria-expanded="false">☼　Efectos</button></header>
+<aside hidden></aside><main></main>
+<script>
+const data=/*DATA*/
+const main=document.querySelector('main'),nav=[...document.querySelectorAll('nav button')],aside=document.querySelector('aside')
+const global={mode:'on',light:true,trail:true}
+const states=data.map(()=>({mode:'inherit',light:true,trail:true}))
+const fx=document.getElementById('fx')
+fx.onclick=()=>{aside.hidden=!aside.hidden;fx.setAttribute('aria-expanded',!aside.hidden)}
+function controls(target,state,local){
+ target.innerHTML='<div class="row"><select aria-label="Activación">'+(local?'<option value="inherit">Usar ajustes globales</option>':'')+'<option value="on">Siempre</option><option value="hover">Al apuntar</option><option value="off">Desactivados</option></select><label><input type="checkbox" name="light">Luz</label><label><input type="checkbox" name="trail">Estelas</label></div>'
+ const sel=target.querySelector('select')
+ sel.value=state.mode
+ function sync(){
+  state.mode=sel.value
+  for(const box of target.querySelectorAll('input')){
+   box.disabled=['inherit','off'].includes(state.mode)
+   box.checked=(state.mode==='inherit'?global:state)[box.name]
+  }
+ }
+ target.onchange=e=>{
+  if(e.target.name)state[e.target.name]=e.target.checked
+  sync()
+  for(const card of main.children)card.update()
+ }
+ sync()
+ return sync
+}
+controls(aside,global,false)
+function make(n){
+ const card=document.createElement('article')
+ card.innerHTML='<small>0'+(n+1)+'</small><iframe sandbox="allow-scripts"></iframe><div class="buttons"><button aria-label="Efectos del dibujo" aria-expanded="false">☼</button><button aria-label="Ver código" aria-expanded="false">&lt;/&gt;</button></div><div class="prefs" hidden></div><pre hidden></pre>'
+ const frame=card.querySelector('iframe'),panel=card.querySelector('.prefs'),pre=card.querySelector('pre')
+ const [settings,code]=card.querySelectorAll('button')
+ const state=states[n],sync=controls(panel,state,true)
+ frame.title=['Circuito de suma','Acarreo binario','Trayecto de operandos','Dependencia entre instrucciones','Rutas paralelas','Orden FIFO','Cola fluida','Reparto de flujo'][n]
+ let over=false
+ card.update=()=>{
+  sync()
+  settings.classList.toggle('custom',state.mode!=='inherit')
+  const s=state.mode==='inherit'?global:state
+  const on=s.mode==='on'||s.mode==='hover'&&over
+  frame.contentWindow?.postMessage({light:on&&s.light,trail:on&&s.trail},'*')
+ }
+ card.onpointerenter=()=>{over=true;card.update()}
+ card.onpointerleave=()=>{over=false;card.update()}
+ frame.onload=card.update
+ frame.srcdoc='<style>html,body{background:#101010;margin:0;overflow:hidden}body>svg{width:100%;height:100%;display:block;position:absolute}#fx{color:inherit}#fx:hover,#fx[aria-expanded=true]{color:white}aside,article{color:#e3e9e9}</style>'+data[n].svg+'<script>onmessage=e=>{if(e.source!==parent)return;for(const g of document.querySelectorAll("[data-effect]"))g.style.display=e.data[g.dataset.effect]?"":"none"}<\/script>'
+ settings.onclick=()=>{panel.hidden=!panel.hidden;settings.setAttribute('aria-expanded',!panel.hidden)}
+ code.onclick=()=>{pre.hidden=!pre.hidden;pre.textContent=data[n].source;code.setAttribute('aria-expanded',!pre.hidden)}
+ main.append(card)
+}
+function show(index){
+ main.replaceChildren()
+ nav.forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+ for(let i=0;i<4;i++)make(index*4+i)
+}
+nav.forEach((b,i)=>b.onclick=()=>{show(i);try{const u=new URL(location.href);u.searchParams.set('variant',i+1);history.replaceState(null,'',u)}catch{}})
+show(new URLSearchParams(location.search).get('variant')==='2'?1:0)
+</script></html>

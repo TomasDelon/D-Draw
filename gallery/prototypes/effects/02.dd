@@ -1,0 +1,36 @@
+scene(720,440,6)
+poster(4.2)
+start(3.2)
+a=3
+b=5
+tex("+",109,167,42,ink)
+path(none,wire,2,1,M(146,254),L(554,254))
+each(j,3)
+ y=81+92*j+72*(j==2)
+ num=select(j==2,a+b,select(j==1,b,a))
+ texCase(j,point(602,y),32,ink,"r_1","r_2","r_3")
+ each(i,4)
+  x=500-i*100
+  bit=floor(num/2^i)%2
+  k=t-i
+  on=select(j==2,fade(k,.5,.7,5.7-i,6-i),1)
+  c=select(j==2,sun,select(j==1,sea,sky))
+  roundRect(x-37,y-34,74,68,9,tint(base,c,bit*on*.19),tint(wire,c,on*bit),1.8)
+  group(0,0,0,1,on)
+   tex(bit,x,y,39,tint(sub,c,bit))
+  end()
+ end()
+end()
+each(i,4)
+ x=500-i*100
+ k=t-i
+ roundRect(x-43,40,86,174,13,none,sun,2.4,fade(k,-.1,.1,.76,1))
+ signal(point(x,211),point(x,299),(k-.1)/.48,sun)
+ carry=floor(((a%(2^(i+1)))+(b%(2^(i+1))))/2^(i+1))
+ group(0,0,0,1,carry*fade(k,.5,.65,1.52,1.72))
+  path(none,sun,2,1,M(x-5,231),L(x-75,231),l(8,-6),M(x-75,231),l(8,6))
+  tex("1",x-48,211,25,sun)
+ end()
+ texCase(i,point(x,398),28,sub,"2^0","2^1","2^2","2^3")
+end()
+observe(sum,a+b)

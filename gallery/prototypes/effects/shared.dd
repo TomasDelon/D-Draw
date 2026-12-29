@@ -1,0 +1,32 @@
+load(rig)
+ink=#edece3
+sub=#a5b3be
+wire=#506777
+sky=#86ccff
+sea=#62dfc4
+sun=#ffc47b
+base=#10151a
+panel=#1b2832
+asset(pulse,X,Y,clr,alpha)
+ group(X,Y,0,1,alpha)
+  effect(light)
+   halo=radial(.5,.5,.5,stop(0,clr,.45),stop(.44,clr,.13),stop(1,clr,0))
+   circle(0,0,32,halo)
+  end()
+  circle(0,0,5.3,clr)
+  circle(0,0,2.4,#edece3)
+ end()
+end()
+asset(signal,P,Q,u,clr)
+ group(0,0,0,1,fade(u,-.055,.02,.98,1.055))
+  effect(trail)
+   each(i,7)
+    a=mix(P,Q,u-i*.024)
+    b=mix(P,Q,u-(i+1)*.024)
+    path(none,clr,4,.72-i*.095,M(a),L(b))
+   end()
+  end()
+  H=mix(P,Q,u)
+  pulse(H.x,H.y,clr,1)
+ end()
+end()
