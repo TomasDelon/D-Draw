@@ -145,3 +145,22 @@ test('texture masks and displacement transfer to unrelated geometry',()=>{
   assert.throws(()=>sdk.compileSampler(scene(v,paper))(0),/Use texture/)
  }
 })
+test('network assets expose scaled ports and a separate document seal',()=>{
+ const source=`scene(500,200,2)
+load(network)
+C=computer(point(55,90),1,#eeeeee,#122333)
+R=router(point(155,90),1,#eeeeee,#122333)
+S=server(point(260,90),1.5,#eeeeee,#122333,#66ffbb)
+D=document(point(390,90),1+t/2,#eeeeee,#122333)
+path(none,#cccccc,1,1,M(C.right),L(R.left),M(R.right),L(S.left),M(S.right),L(D.left))`
+ const sample=sdk.compileSampler(source+'\nseal(D.seal,1+t/2,#ffcc77,#122333)')
+ const a=sample(0).observations.anchors
+ assert.deepEqual(a['C.right'],[79,90])
+ assert.deepEqual(a['R.left'],[132,90])
+ assert.deepEqual(a['S.left'],[228.5,90])
+ assert.deepEqual(a['D.seal'],[404,109])
+ assert.deepEqual(sample(.5).observations.anchors['D.seal'],[411,118.5])
+ assert.doesNotMatch(sdk.compileSampler(source)(0).svg,/#ffcc77/)
+ assert.match(sample(.5).svg,/#ffcc77/)
+ assert.ok(sdk.listAssets().find(a=>a.name==='network').calls.includes('server(P,k,ink,fill,led)'))
+})

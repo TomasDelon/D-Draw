@@ -339,6 +339,26 @@ module.exports={
     "headAt(P,accent)",
     "address(P,Q,accent)"
    ]
+  },
+  "network": {
+   "description": "Planar computer, router, server, folded portrait document and independent seal.",
+   "anchors": [
+    "left",
+    "right",
+    "top",
+    "bottom",
+    "seal"
+   ],
+   "use": "Use computer(P,k,ink,fill), router(P,k,ink,fill), server(P,k,ink,fill,led) or D=document(P,k,ink,fill). P is the center, k a positive scale. Attach links at left, right, top or bottom. Add seal(D.seal,k,accent,fill) for credentials only.",
+   "source": "// Axis-aligned ports in the same coordinates as the supplied center.\nasset(ports,P,w,h)\n center=P\n left=P-point(w,0)\n right=P+point(w,0)\n top=P-point(0,h)\n bottom=P+point(0,h)\nend()\nasset(computer,P,k,ink,fill)\n a=ports(P,24*k,17*k)\n left=a.left\n right=a.right\n top=a.top\n bottom=P+point(0,22*k)\n group(P.x,P.y,0,k,1)\n  roundRect(-24,-17,48,31,3,fill,ink,1.35)\n  path(none,ink,1.5,1,M(0,14),L(0,22),M(-13,22),L(13,22))\n  path(none,ink,1.5,.32,M(-17,7),L(17,7))\n end()\nend()\nasset(server,P,k,ink,fill,led)\n a=ports(P,21*k,22*k)\n left=a.left\n right=a.right\n top=a.top\n bottom=a.bottom\n group(P.x,P.y,0,k,1)\n  roundRect(-21,-22,42,44,4,fill,ink,1.35)\n  each(i,3)\n   path(none,ink,1.3,1,M(-15,-12+i*12),L(5,-12+i*12))\n   circle(13,-12+i*12,2,led)\n  end()\n end()\nend()\nasset(router,P,k,ink,fill)\n a=ports(P,23*k,23*k)\n left=a.left\n right=a.right\n top=a.top\n bottom=a.bottom\n group(P.x,P.y,0,k,1)\n  circle(0,0,23,fill,ink,1.5)\n  each(i,4)\n   group(0,0,90*i,1,1)\n    path(none,ink,1.3,1,M(-4,-2),L(-4,-15),M(-7.4,-8),L(-4,-15),L(-.6,-8))\n   end()\n  end()\n end()\nend()\n// Portrait sheet, 42 x 59.4 at unit scale. Optional seal attaches independently.\nasset(document,P,k,ink,fill)\n a=ports(P,21*k,29.7*k)\n left=a.left\n right=a.right\n top=a.top\n bottom=a.bottom\n seal=P+point(14*k,19*k)\n group(P.x,P.y,0,k,1)\n  path(fill,ink,1.7,1,M(-21,-29.7),L(8,-29.7),L(21,-16.7),L(21,29.7),L(-21,29.7),Z())\n  path(ink,none,0,.24,M(8,-29.7),L(8,-16.7),L(21,-16.7),Z())\n  path(none,ink,1.6,1,M(8,-29.7),L(8,-16.7),L(21,-16.7))\n  path(none,ink,2.4,1,M(-14,-16),L(0,-16))\n  path(none,ink,1.6,.68,M(-14,-6),L(13,-6),M(-14,0),L(13,0),M(-14,6),L(2,6),M(-14,18),L(-2,18))\n end()\nend()\nasset(seal,P,k,ink,fill)\n group(P.x,P.y,0,k,1)\n  path(ink,none,0,1,M(-6,4),L(-8,17),L(0,12),L(8,17),L(6,4),Z())\n  circle(0,0,9.5,fill,ink,1.8)\n  circle(0,0,5.8,ink)\n end()\nend()\n",
+   "calls": [
+    "ports(P,w,h)",
+    "computer(P,k,ink,fill)",
+    "server(P,k,ink,fill,led)",
+    "router(P,k,ink,fill)",
+    "document(P,k,ink,fill)",
+    "seal(P,k,ink,fill)"
+   ]
   }
  },
  "labels": {

@@ -171,5 +171,16 @@
     "description": "A numeric register, read head and downward reference arrow.",
     "anchors": [],
     "use": "Use register(P,digit,ink,accent,selected) for 0..9, headAt(P,accent), address(P,Q,accent). Pass selected as 0 or 1."
+  },
+  "network": {
+    "description": "Planar computer, router, server, folded portrait document and independent seal.",
+    "anchors": [
+      "left",
+      "right",
+      "top",
+      "bottom",
+      "seal"
+    ],
+    "use": "Use computer(P,k,ink,fill), router(P,k,ink,fill), server(P,k,ink,fill,led) or D=document(P,k,ink,fill). P is the center, k a positive scale. Attach links at left, right, top or bottom. Add seal(D.seal,k,accent,fill) for credentials only."
   }
 }

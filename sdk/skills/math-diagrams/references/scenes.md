@@ -179,3 +179,20 @@ the display of older results. Worker frames can arrive a refresh or two behind
 other layers. Prefer `accelerate()` when a separate moving overlay needs exact
 frame synchronization. Blocked workers fall back to local painting. Older
 `accelerate()` sources retain their original player for revision recovery.
+
+### Network devices and documents
+
+Use the [network library](../../../examples/assets/network.dd) when the endpoint type matters. Choose a center, positive scale, outline and fill. The server takes an extra indicator color. Each device and sheet exposes left, right, top and bottom points in scene coordinates. Attach lines to these points so they track resizing. Use a plain document for files. Add a seal separately for a certificate.
+
+```text
+scene(480,180,1)
+load(network)
+ink=#e5ebee
+fill=#152029
+C=computer(point(50,90),1,ink,fill)
+R=router(point(175,90),1,ink,fill)
+S=server(point(300,90),1,ink,fill,#70dec4)
+D=document(point(425,90),1,ink,fill)
+seal(D.seal,1,#ffc077,fill)
+path(none,ink,1.5,1,M(C.right),L(R.left),M(R.right),L(S.left))
+```
