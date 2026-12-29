@@ -10,5 +10,7 @@
  ["central-angle","Central and inscribed angles on the same arc","Euclidean geometry"],
  ["shear-measure","Base and altitude under a shear","Euclidean geometry"],
  ["quadratic-secant","A secant approaching the tangent of a parabola","Analysis"],
- ["fringes-screen","Two sources and the intensity at the screen","Waves and optics"]
+ ["fringes-screen","Two sources and the intensity at the screen","Waves and optics"],
+ ["diagonal-slice","Moving plane normal to a cube diagonal","Spatial geometry"],
+ ["saddle-rulings","Both straight rulings through a saddle point","Spatial geometry"]
 ]

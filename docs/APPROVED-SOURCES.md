@@ -49,8 +49,8 @@ No row asserts visual parity. A dash means no matching source was established.
 | Lithium and 12-crown-4 polarization | crown-response | Preserve coordination and screen-relative field when rotating |
 | Two coherent sources | fringes-screen | Check node motion as separation changes |
 | Fourier epicycles | harmonic-chain | Trace five rotating terms and keep the phase linked |
-| Sections normal to a cube diagonal | example-retired-GC17 | Test plane drag through vertex, triangular and hexagonal sections |
-| Two rulings of a saddle | saddle | Verify both straight generators track the same point |
+| Sections normal to a cube diagonal | diagonal-slice | Test plane drag through vertex, triangular and hexagonal sections |
+| Two rulings of a saddle | saddle-rulings | Verify both straight generators track the same point |
 | Cubic Bézier construction | cubic-construction | Show three interpolation levels and control-point drag |
 
 ## Recovered study checks
@@ -63,12 +63,12 @@ are functional checks. They do not grade the presentation against the older
 JavaScript drawing or establish approval for a replacement.
 
 Run `node checks/recovered-02.cjs` and `node checks/recovered-03.cjs` to
-exercise the next 30 studies and portable revisions. The third batch checks
+exercise the next 32 studies and portable revisions. The third batch checks
 the focal singularity, both signs of image distance, slider velocity,
 four-bar velocity against a centered difference, phase and modal motion,
 and the limiting secant, among other invariants. The lens omits the image
 arrow when its tip is outside the frame or the object lies at the focus.
 
-`node checks/recovered-gestures.cjs` exercises 15 handles at three widths.
+`node checks/recovered-gestures.cjs` exercises 17 handles at three widths.
 `node checks/response-orbit.cjs` checks the molecular views. Their compressed
 density representation places the mist behind the molecular structure.

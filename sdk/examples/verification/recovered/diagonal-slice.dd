@@ -1,0 +1,52 @@
+scene(720,520,1)
+load(rig,vectors)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+camera(.56,.43,137,0,0,0)
+h=drag(.55,-3,3)
+// Extremal and intermediate coordinates on x+y+z=h in [-1,1]^3.
+hi=min(1,h+2)
+lo=max(-1,h-2)
+mid=h-hi-lo
+A=project(hi,mid,lo)
+B=project(mid,hi,lo)
+C=project(lo,hi,mid)
+D=project(lo,mid,hi)
+E=project(mid,lo,hi)
+F=project(hi,lo,mid)
+O=project(0,0,0)
+X=project(1,0,0)
+Y=project(0,1,0)
+Z=project(0,0,1)
+asset(edges,front,blue,X,Y,Z)
+ each(i,4)
+  u=2*(i-2*floor(i/2))-1
+  v=2*floor(i/2)-1
+  path(none,blue,2.4,.85*(front==(max(u*X.z,v*Y.z)>0)),M(project(u,v,-1)),L(project(u,v,1)))
+  path(none,blue,2.4,.85*(front==(max(u*Y.z,v*Z.z)>0)),M(project(-1,u,v)),L(project(1,u,v)))
+  path(none,blue,2.4,.85*(front==(max(u*Z.z,v*X.z)>0)),M(project(v,-1,u)),L(project(v,1,u)))
+ end()
+end()
+dash(5,6)
+ edges(0,blue,X,Y,Z)
+ path(none,grey,1.8,.85,M(project(-1,-1,-1)),L(project(1,1,1)))
+end()
+path(mint,none,0,.24,M(A),L(B),L(C),L(D),L(E),L(F),Z())
+path(none,mint,3.2,1,M(A),L(B),L(C),L(D),L(E),L(F),Z())
+circle(A,4,mint)
+circle(B,4,mint)
+circle(C,4,mint)
+circle(D,4,mint)
+circle(E,4,mint)
+circle(F,4,mint)
+edges(1,blue,X,Y,Z)
+handle(h,along,O,project(1/3,1/3,1/3))
+ circle(project(h/3,h/3,h/3),8,gold)
+end()
+observe(high,hi)
+observe(low,lo)
+observe(middle,mid)
+observe(level,h)

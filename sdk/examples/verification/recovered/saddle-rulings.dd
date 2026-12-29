@@ -1,0 +1,50 @@
+scene(720,520,1)
+load(rig,vectors)
+ink=#e8eff4
+blue=#86c9ff
+gold=#ffc476
+mint=#7ae2c1
+grey=#849eb7
+camera(-.32,.52,141,0,0,0)
+u=drag(-.46,-1,1)
+v=-.24
+X=project(1,0,0)
+Y=project(0,1,0)
+Z=project(0,0,1)
+asset(linePart,k,swap,a,b,c,color,width)
+ // For z=xy a second point on the same sight line can cover part of a ruling.
+ den=b+(abs(b)<.00000001)
+ r=(c-a*k)/den
+ leftEdge=(c-a)/den
+ w=(c+a)/den
+ lo=max(-1,min(1,max(min(leftEdge,w),mix(-1,r,a<0))))
+ hi=max(-1,min(1,min(max(leftEdge,w),mix(1,r,a<0))))
+ covered=(abs(r)<=1)*(abs(a*b)>.00000001)*(hi>lo)
+ l=mix(-1,lo,covered)
+ h=mix(-1,hi,covered)
+ path(none,color,width,.87,M(project(mix(-1,k,swap),mix(k,-1,swap),-1*k)),L(project(mix(l,k,swap),mix(k,l,swap),l*k)),M(project(mix(h,k,swap),mix(k,h,swap),h*k)),L(project(mix(1,k,swap),mix(k,1,swap),1*k)))
+ dash(5,6)
+  path(none,color,width,.31*covered,M(project(mix(l,k,swap),mix(k,l,swap),l*k)),L(project(mix(h,k,swap),mix(k,h,swap),h*k)))
+ end()
+end()
+each(i,28)
+ a=i/14-1
+ b=(i+1)/14-1
+ path(blue,none,0,.13,M(project(a,-1,-a)),L(project(a,1,a)),L(project(b,1,b)),L(project(b,-1,-b)),Z())
+end()
+each(i,19)
+ k=i/9-1
+ w=1.1+1.3*(abs(k)==1)
+ linePart(k,0,X.z,Y.z,Z.z,blue,w)
+ linePart(k,1,Y.z,X.z,Z.z,blue,w)
+end()
+linePart(v,0,X.z,Y.z,Z.z,gold,3.8)
+linePart(u,1,Y.z,X.z,Z.z,mint,3.8)
+P=project(u,v,u*v)
+handle(u,along,project(0,v,0),project(1,v,v))
+ circle(P,7,ink)
+end()
+tex("P",P+point(23,-22),28,ink)
+observe(x,u)
+observe(y,v)
+observe(z,u*v)

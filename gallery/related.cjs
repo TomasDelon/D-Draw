@@ -1,6 +1,7 @@
 'use strict'
 // These pairs share a subject, not a visual identity. Keep both editable.
 const families=[
+ ['diagonal-slice','example-retired-GC17'],['saddle-rulings','saddle'],
  ['uniform','uniform-root'],
  ['world-lipschitz-cone','corner-cone'],
  ['studio-flight','flight-vectors'],

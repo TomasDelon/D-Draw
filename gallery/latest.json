@@ -1,6 +1,6 @@
 {
   "name": "recovered-03",
-  "inventory": "4d86edfe649352c50b978b94233c5c85ad1e8c75f1fd21cb77961718470e9c49",
+  "inventory": "c30c215f108db47ecf3d2e4a02c62b8df222ac8a41b9ad53c8b465092dc593df",
   "added": [
     "uniform-root",
     "corner-cone",
@@ -13,6 +13,8 @@
     "central-angle",
     "shear-measure",
     "quadratic-secant",
-    "fringes-screen"
+    "fringes-screen",
+    "diagonal-slice",
+    "saddle-rulings"
   ]
 }

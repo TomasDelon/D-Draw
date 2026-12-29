@@ -27,6 +27,19 @@ const sdk=require('../sdk')
       return [r.x,r.y,r.width,r.height].map(v=>Math.round(v*10))
      })
     })
+    if(['saddle-rulings','diagonal-slice'].includes(id)){
+     const start=await position()
+     const value=()=>controls.first().getAttribute('aria-valuenow')
+     const before=await value()
+     await page.mouse.move(width*.13,width*.45)
+     await page.mouse.down()
+     await page.mouse.move(width*.48,width*.56,{steps:10})
+     assert.notDeepEqual(await position(),start,id+' camera did not move')
+     await page.mouse.up()
+     assert.equal(await value(),before,id+' orbit changed the construction')
+     await page.keyboard.press('Home')
+     assert.deepEqual(await position(),start,id+' camera failed reset')
+    }
     for(const control of await controls.all()){
      const start=await position()
      const [x,y,vertical]=await control.evaluate(el=>{

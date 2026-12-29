@@ -73,4 +73,16 @@ for(let i=0;i<=16;i++){
   for(const axis of ['x','y'])near(mid['v'+axis],(after[axis]-before[axis])/(4*Math.PI*h),1e-4)
  }
 }
-console.log('12 drawings in three SVG formats, geometric and motion invariants passed')
+for(const h of [-3,-2,-1,-.999,0,.999,1,2,3]){
+ const {high,low,middle}=sample('diagonal-slice',{h})
+ near(high+low+middle,h)
+ assert(high<=1&&low>=-1&&high>=middle&&middle>=low)
+ const vertices=new Set([[high,low,middle],[high,middle,low]].flatMap(([x,y,z])=>[[x,y,z],[y,z,x],[z,x,y]]).map(v=>v.join(',')))
+ assert.equal(vertices.size,Math.abs(h)===3?1:Math.abs(h)>=1?3:6)
+}
+for(const u of [-1,-.4,0,.6,1]){
+ const {x,y,z}=sample('saddle-rulings',{u})
+ near(x,u)
+ near(z,x*y)
+}
+console.log('14 drawings in three SVG formats, geometric and motion invariants passed')
