@@ -1,4 +1,5 @@
 scene(750,660,10)
+accelerate()
 // An oscillating double gyre. Each dye filament starts as a vertical line.
 // Incompressible chaotic advection, not a turbulence closure model.
 poster(3.6)

@@ -13,7 +13,11 @@ async function run(){
   for(const [id,x,y] of [['lorenz',350,250],['caustic',177,294],['disk',242,350],['membrane',350,250]]){
    const file=target+id+'-interactive.svg'
    await page.goto(url(file))
-   const state=()=>page.evaluate(()=>Array.from(document.querySelectorAll('path,circle'),el=>['cx','cy','d'].map(k=>el.getAttribute(k))).join('|'))
+   if(id==='membrane'){
+    await page.keyboard.press('Home')
+    await page.locator('canvas').waitFor()
+   }
+   const state=()=>page.evaluate(()=>document.querySelector('canvas')?.toDataURL()??Array.from(document.querySelectorAll('path,circle'),el=>['cx','cy','d'].map(k=>el.getAttribute(k))).join('|'))
    const original=await state()
    const count=await page.locator('path').count()
    await page.mouse.move(x,y)

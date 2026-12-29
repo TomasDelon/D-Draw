@@ -1,4 +1,5 @@
 scene(820,680,5)
+accelerate()
 camera(-.64,.52,1,0,0,0)
 // Square membrane, four fixed sides, (2,1) standing mode.
 gain=cos(2*pi*t/duration)

@@ -142,7 +142,7 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
  const resources=new Map()
  const assets=new Map(),code=[],controls=[],anchors={},signals={},root=[],defs=[]
  const scope=new Map([['duration',seconds],['t',{r:0,type:'number'}],['pi',Math.PI],['none','none']])
- let frameCount
+ let frameCount,accelerated=false
  let serial=0,work=0,sampled=0,poster=0,once=false,start=0,invocations=0,callDepth=0
  const type=v=>typeof v==='object'?v?.type:typeof v
  const isPoint=v=>v instanceof Map&&type(v.get('x'))==='number'&&type(v.get('y'))==='number'
@@ -474,6 +474,11 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
     }
     if(op==='start'){start=Number(a[0]);check(start>=0&&start<=seconds,'Invalid start time');continue}
     if(op==='poster'){poster=Number(a[0]);check(poster>=0&&poster<=seconds,'Invalid poster time');continue}
+    if(op==='accelerate'&&!assets.has(op)){
+     check(!depth&&!id&&!accelerated&&!a.length,'Use accelerate() once at scene level')
+     accelerated=true
+     continue
+    }
     if(op==='frames'&&!id&&!assets.has(op)){
      const n=Number(a[0])
      check(!depth&&!program&&frameCount===undefined&&a.length===1&&Number.isInteger(n)&&n>=2&&n<=900,'Use frames(count) once with 2 to 900 script-free poses')
@@ -819,7 +824,7 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
  check(!controls.some(c=>c.follow!==undefined)||(!extended&&!controls.some(c=>c.region)),'Use follow with planar scalar handles')
  check(!linearHandle||!extended||cameraHandles,'Scaled and angular handles require a planar scene or projected points without mesh layers or paired controls')
  check(!cyclic||(!controls.length&&!once&&!extended),'scrub requires a looping scene without scalar handles')
- return {spec:{...frameCount?{frameCount}:{},...cameraHandles?{cameraHandles:true}:{},...scheduled?{scheduled:true}:{},...extended?{space}:{},tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
+ return {spec:{...accelerated?{accelerated}: {},...frameCount?{frameCount}:{},...cameraHandles?{cameraHandles:true}:{},...scheduled?{scheduled:true}:{},...extended?{space}:{},tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
 }
 function composeScene(main,libraries){
  check(typeof main==='string'&&Array.isArray(libraries)&&libraries.every(s=>typeof s==='string'),'Expected source and an array of library sources')

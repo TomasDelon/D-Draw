@@ -13,6 +13,15 @@ async function run(){
    window.pose=()=>{
     next?.(t)
     const result=document.documentElement.cloneNode(true)
+    // A cloned canvas has no pixels. Snapshot the live layer at its actual
+    // resolution so the comparison exercises the accelerated paint as seen.
+    const live=document.querySelectorAll('foreignObject canvas')
+    result.querySelectorAll('foreignObject canvas').forEach((canvas,i)=>{
+     const box=canvas.parentNode,img=document.createElementNS(result.namespaceURI,'image')
+     for(const key of ['width','height'])img.setAttribute(key,box.getAttribute(key))
+     img.setAttribute('href',live[i].toDataURL())
+     box.replaceWith(img)
+    })
     result.querySelectorAll('script,metadata').forEach(e=>e.remove())
     return new XMLSerializer().serializeToString(result)
    }
@@ -23,6 +32,8 @@ async function run(){
    const entry=rows.find(r=>r.id===(id==='field'?'studio-physicslab-saddle-flow':'scene-'+id))
    const compiled=require('../sdk').generateDiagram(entry.source,{theme:'dark',format:'interactive-svg'}).svg
    const ref=id==='field'?'03-field':'04-'+id
+   for(const w of [360,720]){
+   await page.setViewportSize({width:w,height:w*.75})
    const frames=[]
    for(const file of ['gallery/prototypes/'+ref+'.svg',null]){
     await page.goto(file?pathToFileURL(path.resolve(__dirname,'..',file)).href:'data:image/svg+xml;base64,'+Buffer.from(compiled).toString('base64'))
@@ -32,7 +43,7 @@ async function run(){
      return [still,window.pose()]
     }))
    }
-   for(const w of [360,720])for(let i=0;i<2;i++){
+   for(let i=0;i<2;i++){
     const metrics=await page.evaluate(async({w,svgs,id})=>{
      const h=id==='field'?Math.round(w*530/760):w*.75,canvas=document.createElementNS('http://www.w3.org/1999/xhtml','canvas')
      canvas.width=w;canvas.height=h
@@ -54,6 +65,7 @@ async function run(){
     },{w,id,svgs:frames.map(f=>f[i])})
     console.log(id,w,i*.75,metrics)
     assert.ok(metrics.mean<1&&metrics.strong<.01,id+' raster mismatch')
+   }
    }
   }
  }finally{await browser.close()}

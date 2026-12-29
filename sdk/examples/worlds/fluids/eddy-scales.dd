@@ -1,4 +1,5 @@
 scene(760,560,9)
+accelerate()
 load(rig)
 frames(72)
 // Synthetic turbulence. Superpose three divergence-free velocity modes.

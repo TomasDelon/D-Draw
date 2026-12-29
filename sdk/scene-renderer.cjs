@@ -218,12 +218,19 @@ module.exports=function renderer(spec,design){
   const basic=base===arithmetic?maths:'('+measured+')('+maths+','+JSON.stringify(spec.tables)+')'
   // The projected basis must agree with the poster in other JS engines.
   const trig=spec.scheduled?(base===arithmetic?',ops':','+maths):''
-  const runtime=!spec.space?basic:spec.scheduled
+  const boost=live&&spec.accelerated
+  const projector=spec.scheduled?ordinary:spatial.player(false)
+  const fast=boost&&spec.space?'('+require('./scene-fast.cjs')+')('+projector+')':''
+  const optimized=layers?'('+layers+')('+fast+')':fast
+  const runtime=boost&&spec.space
+   ?'(ops=>('+optimized+')(ops,'+JSON.stringify(spec.space)+trig+'))('+basic+')'
+   :!spec.space?basic:spec.scheduled
    ?'(ops=>('+spatialSource+')(ops,'+JSON.stringify(spec.space)+trig+'))('+basic+')'
    :'('+spatial.player(false)+')('+basic+','+JSON.stringify(spec.space)+')'
   const space=spec.space?{orbit:spec.space.orbit,layers:spec.space.layers.map(({gain})=>({gain}))}:undefined
   const program={seconds,controls,code,bindings,poster,start:spec.start,once,space}
   if(live&&spec.scheduled)Object.assign(program,require('./scene-plan.cjs').paintCode(program))
+  if(boost)Object.assign(program,require('./scene-plan.cjs').compact(program))
   function serializeProgram(){
    if(!spec.scheduled)return JSON.stringify(program,spec.space?(k,v)=>k==='type'?undefined:v:null)
    // This is a JS literal in the player. Preserve atan2's negative branch
@@ -243,7 +250,8 @@ module.exports=function renderer(spec,design){
     marker+='-'
    }while(collision)
   }
-  const script=live?'<script><![CDATA[;('+player+')('+serializeProgram()+','+create+','+runtime+(follow?','+require('./scene-response.cjs'):'')+');'+(cached?'('+require('./scene-cache.cjs')+')(document.currentScript.ownerSVGElement);':'')+']]></script>':''
+  const engine=boost&&create===machine?scheduled:create
+  const script=live?'<script><![CDATA[;('+player+')('+serializeProgram()+','+engine+','+runtime+(follow?','+require('./scene-response.cjs'):'')+');'+(cached?'('+require('./scene-cache.cjs')+')(document.currentScript.ownerSVGElement);':'')+']]></script>':''
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" tabindex="0" style="touch-action:none"><title>Scene</title>'+body+script+'</svg>'
   if(svg.length>12000000)throw RangeError('Scene SVG exceeds output limit')
   const map=(obj,f)=>Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,f(v)]))

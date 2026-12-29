@@ -31,3 +31,23 @@ exports.paintCode=({code,bindings,space})=>{
  if(space)for(const layer of space.layers)layer.gain=ref(layer.gain)
  return {code:kept,bindings:bindings.map(([i,k,v])=>[i,k,ref(v)])}
 }
+
+// Pure expressions recur across tracers and sampled paths. Keep one register
+// per identical instruction. Preserve scan plans, column identities and -0.
+exports.compact=program=>{
+ const {code,bindings,space}=program
+ const seen=new Map(),index=[0],kept=[]
+ const ref=v=>v?.r>0?{...v,r:index[v.r]}:v
+ for(const [op,args,...more] of code){
+  const row=[op,args.map(ref),...more]
+  let id
+  if(!more.length&&op!=='camera'&&op!=='column'&&args.length<16&&!args.some(a=>Object.is(a,-0))){
+   const key=JSON.stringify(row)
+   id=seen.get(key)
+   if(!id)seen.set(key,id=kept.push(row))
+  }else id=kept.push(row)
+  index.push(id)
+ }
+ for(const layer of space?.layers||[])layer.gain=ref(layer.gain)
+ return {code:kept,bindings:bindings.map(([i,k,v])=>[i,k,ref(v)])}
+}

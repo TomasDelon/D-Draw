@@ -155,3 +155,17 @@ end()
 This also scales strokes and type. Put a label outside the group if it
 should keep its original proportions. For a stable texture that moves,
 place the cache inside the moving group and keep controls outside the cache.
+
+### Live acceleration
+
+Put `accelerate()` on its own line after `scene(...)` for a busy clock-driven
+figure. The compiler shares repeated scalar calculations. Sampled trajectories
+can read just the requested component. Large moving height meshes (at least
+256 vertices) can draw their sorted faces to a device-resolution canvas inside
+the interactive SVG. This preserves the grid, light and camera and avoids
+rewriting thousands of SVG attributes every frame. The first poster, static
+export and script-free animation remain vector geometry. Restricted browsers
+and surfaces above eight million backing pixels use the ordinary SVG renderer.
+Omit the directive when individual vector faces must remain inspectable during
+playback. Check the effect with `node checks/scene-speed.cjs` from the repository
+root. It reports timings on the current host, not a guaranteed frame rate.
