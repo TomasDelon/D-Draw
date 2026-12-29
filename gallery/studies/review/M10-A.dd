@@ -1,3 +1,4 @@
+liveMath()
 u=drag(.9,-1.9,1.9)
 F=dot(0,.5)
 P=dot(u,u^2/2)

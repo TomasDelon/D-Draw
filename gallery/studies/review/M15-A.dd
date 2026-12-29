@@ -1,3 +1,4 @@
+liveMath()
 u=drag(5,-4,7)
 A=dot(-3,0)
 B=dot(-2,0)

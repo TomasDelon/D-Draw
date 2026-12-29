@@ -1,3 +1,4 @@
+liveMath()
 a=drag(1.76,.35,2)
 O=dot(0,0)
 X=dot(2.35,0)

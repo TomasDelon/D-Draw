@@ -18,10 +18,14 @@ async function run(){
    }
    window.step=()=>{t+=50}
   })
-  for(const id of ['lorenz','caustic','disk','membrane']){
+  const rows=require('../gallery/full.cjs').inventory()
+  for(const id of ['lorenz','caustic','disk','membrane','field']){
+   const entry=rows.find(r=>r.id===(id==='field'?'studio-physicslab-saddle-flow':'scene-'+id))
+   const compiled=require('../sdk').generateDiagram(entry.source,{theme:'dark',format:'interactive-svg'}).svg
+   const ref=id==='field'?'03-field':'04-'+id
    const frames=[]
-   for(const file of ['gallery/prototypes/04-'+id+'.svg','output/quartet/'+id+'-interactive.svg']){
-    await page.goto(pathToFileURL(path.resolve(__dirname,'..',file)).href)
+   for(const file of ['gallery/prototypes/'+ref+'.svg',null]){
+    await page.goto(file?pathToFileURL(path.resolve(__dirname,'..',file)).href:'data:image/svg+xml;base64,'+Buffer.from(compiled).toString('base64'))
     frames.push(await page.evaluate(()=>{
      const still=window.pose()
      for(let i=0;i<15;i++){window.step();window.pose()}
@@ -29,8 +33,8 @@ async function run(){
     }))
    }
    for(const w of [360,720])for(let i=0;i<2;i++){
-    const metrics=await page.evaluate(async({w,svgs})=>{
-     const h=w*.75,canvas=document.createElementNS('http://www.w3.org/1999/xhtml','canvas')
+    const metrics=await page.evaluate(async({w,svgs,id})=>{
+     const h=id==='field'?Math.round(w*530/760):w*.75,canvas=document.createElementNS('http://www.w3.org/1999/xhtml','canvas')
      canvas.width=w;canvas.height=h
      const ctx=canvas.getContext('2d',{willReadFrequently:true})
      const pixels=[]
@@ -47,7 +51,7 @@ async function run(){
       total+=delta;if(delta>24)strong++
      }
      return {mean:total/(w*h),strong:strong/(w*h)}
-    },{w,svgs:frames.map(f=>f[i])})
+    },{w,id,svgs:frames.map(f=>f[i])})
     console.log(id,w,i*.75,metrics)
     assert.ok(metrics.mean<1&&metrics.strong<.01,id+' raster mismatch')
    }

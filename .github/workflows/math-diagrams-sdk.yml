@@ -5,8 +5,9 @@ on:
   pull_request:
     paths:
       - 'sdk/**'
-      - 'gallery/worlds.cjs'
+      - 'gallery/**'
       - 'checks/acta*.cjs'
+      - 'checks/atlas*.cjs'
       - 'checks/fixtures/acta/**'
       - 'checks/cache-paint.cjs'
       - 'checks/*depth*.cjs'
@@ -25,8 +26,9 @@ on:
     branches: [main, research/portable-sdk-v1, dev/infrastructure, feature/math-objects]
     paths:
       - 'sdk/**'
-      - 'gallery/worlds.cjs'
+      - 'gallery/**'
       - 'checks/acta*.cjs'
+      - 'checks/atlas*.cjs'
       - 'checks/fixtures/acta/**'
       - 'checks/cache-paint.cjs'
       - 'checks/*depth*.cjs'
@@ -110,6 +112,17 @@ jobs:
       - name: Check scientific revisions, physical invariants, pointer bounds and cache fidelity
         working-directory: .
         run: |
+          node sdk/test-live-math.cjs
+          node gallery/author-index.cjs --check
+          node gallery/full.cjs
+          node checks/atlas-integrity.cjs
+          node checks/atlas-editor.cjs
+          node checks/latest.cjs
+          node checks/acta-third.cjs
+          node checks/acta-third-browser.cjs
+          node checks/scene-match.cjs
+          node checks/quartet-match.cjs
+          node checks/atlas-revisions.cjs
           node checks/acta.cjs
           node checks/acta-trial.cjs
           node checks/acta-segment.cjs

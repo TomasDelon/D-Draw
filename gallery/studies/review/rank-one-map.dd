@@ -1,3 +1,4 @@
+liveMath()
 O=(0,0)
 P=on(O,2,50)
 Q=map(P,1,0,.5,0).secondary

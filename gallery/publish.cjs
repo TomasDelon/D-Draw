@@ -1,6 +1,5 @@
 'use strict'
 const fs=require('node:fs')
-const {glyphs,mount}=require('./math-labels.cjs')
 const {compile,collection,read}=require('./language.cjs')
 const entries=require('./sources.json')
 const batches={
@@ -28,10 +27,10 @@ const rows=review?batches[review].map(({id,title,folder,format})=>compile({
  id,title,format,group:'Drafts',source:read(id,folder)
 })):collection()
 const palette=require('../sdk/profiles.cjs').defaultProfile().palette.dark
-const data=JSON.stringify({rows,palette,library:glyphs(rows)}).replaceAll('<','\\u003c')
+const data=JSON.stringify({rows,palette}).replaceAll('<','\\u003c')
 const template=fs.readFileSync(__dirname+'/atlas.html','utf8')
 const license=fs.readFileSync(__dirname+'/../vendor/MathJax-LICENSE.txt','utf8')
 const out=__dirname+'/../output/gallery'
 fs.mkdirSync(out,{recursive:true})
-fs.writeFileSync(out+(review?'/'+review[0].toUpperCase()+review.slice(1)+'.html':'/D-Draw.html'),template.replace('/*DATA*/null',()=>data).replace('/*MOUNT*/',()=>mount.toString())+'\n<!-- MathJax\n'+license+'-->')
+fs.writeFileSync(out+(review?'/'+review[0].toUpperCase()+review.slice(1)+'.html':'/Studies.html'),template.replace('/*DATA*/null',()=>data)+'\n<!-- MathJax\n'+license+'-->')
 console.log(rows.length+' D Draw sources compiled and recovered')

@@ -1,3 +1,4 @@
+liveMath()
 space()
 S=sphere(3)
 H=plane(1,1,1,1)

@@ -3,7 +3,6 @@ const fs=require('node:fs'),path=require('node:path')
 const {createHash}=require('node:crypto')
 const {compile,read}=require('./language.cjs')
 const {studies,readStudy}=require('../sdk/studies.cjs')
-const {glyphs,mount}=require('./math-labels.cjs')
 const {additions,curate}=require('./atelier.cjs')
 const examples='../sdk/examples/'
 const physical=['inertial-tank','ripple-light','damped-basin','breakwater','glass-interface','penumbra','bored-hub']
@@ -19,9 +18,11 @@ function inventory(){
  const rows=[],seen=new Set()
  function add(row){
   const source=row.source.trim()
-  if(seen.has(source))return
-  seen.add(source)
-  rows.push({...row,source})
+  // Typography cannot turn a previous construction into a new lesson.
+  const key=source.replace(/^liveMath\(\)[;\s]+/,'')
+  if(seen.has(key))return
+  seen.add(key)
+  rows.push({...row,source,language:true})
  }
  function folder(dir,group,prefix,files){
   const base=path.join(__dirname,dir)
@@ -77,8 +78,8 @@ function build(mode,compileEntry=compile,iteration=require('./latest.json')){
   catch(e){errors.push([entry.id,e.message.slice(0,130)])}
  }
  if(errors.length){console.table(errors);throw Error('Failed to compile '+errors.length+' drawings')}
+ require('./related.cjs')(rows)
  const palette=require('../sdk/profiles.cjs').defaultProfile().palette.dark
- const library=glyphs(rows.filter(r=>!r.language))
  const {editor,workerSource}=require('./editor.cjs')
  const workbench='('+editor+')({el,tr,refresh(key){for(const c of document.querySelectorAll("article"))if(workbench.key(c.row)===key){unload(c);if(c.visible)load(c)}}})'
  const template=fs.readFileSync(__dirname+'/atlas.html','utf8')
@@ -89,11 +90,12 @@ function build(mode,compileEntry=compile,iteration=require('./latest.json')){
  const out=__dirname+'/../output/'+(mode&&mode!=='latest'?'atelier':'gallery')
  fs.mkdirSync(out,{recursive:true})
  function write(file,rows,lang='en'){
- const data=JSON.stringify({rows,palette,library}).replaceAll('<','\\u003c')
- fs.writeFileSync(out+'/'+file,template.replace('<html lang="en">','<html lang="'+lang+'">').replace('/*DATA*/null',()=>data).replace('/*MOUNT*/',()=>mount.toString())+'\n<!-- MathJax\n'+license+'-->')
+ const data=JSON.stringify({rows,palette}).replaceAll('<','\\u003c')
+ fs.writeFileSync(out+'/'+file,template.replace('<html lang="en">','<html lang="'+lang+'">').replace('/*DATA*/null',()=>data)+'\n<!-- MathJax\n'+license+'-->')
  }
  if(fresh.size){
-  const updates=rows.filter(r=>r.latest)
+  const updates=rows.filter(r=>r.latest).map(({related,...r})=>r)
+  require('./related.cjs')(updates)
   write('D-Draw-'+iteration.name+'.html',updates,'es')
   if(iteration.name!==require('./latest.json').name)return
   write('Novedades.html',updates,'es')
@@ -109,14 +111,18 @@ function build(mode,compileEntry=compile,iteration=require('./latest.json')){
  write('D-Draw.html',rows,'es')
  const dir=out+'/site/drawings'
  fs.mkdirSync(dir,{recursive:true})
+ const used=new Set()
  function asset(encoded){
   const bytes=Buffer.from(encoded,'base64')
   const name=createHash('sha256').update(bytes).digest('hex')+'.bin'
+  used.add(name)
   fs.writeFileSync(dir+'/'+name,bytes)
   return 'drawings/'+name
  }
  write('site/index.html',rows.map(r=>({...r,svg:asset(r.svg),us:r.us&&asset(r.us)})))
  fs.writeFileSync(out+'/site/.nojekyll','')
+ // Retire only generated, content-addressed files after writing the new index.
+ for(const name of fs.readdirSync(dir))if(/^[a-f0-9]{64}\.bin$/.test(name)&&!used.has(name))fs.unlinkSync(path.join(dir,name))
  console.log(rows.length+' gallery sources compiled and recovered')
 }
 if(require.main===module)build(process.argv.includes('--latest')?'latest':process.argv.includes('--worlds')?'worlds':process.argv.includes('--physical')?'physical':process.argv.includes('--selection')?'selection':process.argv.includes('--new')?'new':undefined)

@@ -1,3 +1,4 @@
+liveMath()
 u=drag(.69,-1.2,1.2)
 O=dot(0,0)
 C=circle(O,1)

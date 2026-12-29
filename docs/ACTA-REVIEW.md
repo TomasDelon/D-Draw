@@ -143,62 +143,62 @@ Individual reduced-motion inspection at 224 × 169 in Chromium. Each row pins th
 | 137 | M03-A | 30d7c8591cfe | Teorema de Rolle | Retained | Use the marked points to read the bound. |
 | 138 | M03-B | f856a8d5a785 | Teorema del valor medio | Retained | Use the marked points to read the bound. |
 | 139 | M05-A | 56c5603e56ee | Normal a una curva de nivel | Retained | Use the marked points to read the bound. |
-| 140 | M10-A | 5d1f2cd2ef81 | Foco y directriz | Retained | Use the marked points to read the bound. |
-| 141 | M13-A | 755b55cdc7c4 | Inversión compleja | Retained | Use the marked points to read the bound. |
+| 140 | M10-A | 3c9a3434fb5e | Foco y directriz | Retained | Use the marked points to read the bound. |
+| 141 | M13-A | 291b295d419b | Inversión compleja | Retained | Use the marked points to read the bound. |
 | 142 | M19-C | e3b72a2b66f6 | Convexidad | Retained | Use the marked points to read the bound. |
-| 143 | unit-circle-projections | 18fc5fe57943 | Unit circle projections | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 144 | triangle-altitude | 4f99fd8901f2 | Triangle altitude | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 145 | varignon-s-parallelogram | 8c1da1a4ad9d | Varignon’s parallelogram | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 146 | angle-in-a-semicircle | db5e7bfac9e1 | Angle in a semicircle | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 147 | bisecting-a-chord | 22c3d4400da9 | Bisecting a chord | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 148 | area-preserving-shear | 3cdc19fd0bb0 | Area-preserving shear | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 149 | incircle-contacts | 3efab5f5e3d3 | Incircle contacts | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 150 | constant-area | 763bab284e4a | Constant area | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 151 | pythagorean-squares | 7362d0183e7a | Pythagorean squares | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 152 | from-a-chord-to-tangency | 56df911a9006 | From a chord to tangency | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 153 | orthogonal-decomposition | b13f0f361a3c | Orthogonal decomposition | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 154 | rank-one-map | dc55cf9c2fe4 | Rank one map | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 155 | roots-of-unity | d9013b594b2f | Roots of unity | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 143 | unit-circle-projections | 5b9478c0cfcb | Unit circle projections | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 144 | triangle-altitude | 34ee9c7a6ee5 | Triangle altitude | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 145 | varignon-s-parallelogram | 210a3e611112 | Varignon’s parallelogram | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 146 | angle-in-a-semicircle | 17b4b01240d6 | Angle in a semicircle | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 147 | bisecting-a-chord | dd60ff6fac7b | Bisecting a chord | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 148 | area-preserving-shear | 5dd556f5a487 | Area-preserving shear | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 149 | incircle-contacts | 994fb0ccd640 | Incircle contacts | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 150 | constant-area | fa73663ee546 | Constant area | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 151 | pythagorean-squares | 7d81051a9b66 | Pythagorean squares | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 152 | from-a-chord-to-tangency | 388edff00cee | From a chord to tangency | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 153 | orthogonal-decomposition | c477d76881a0 | Orthogonal decomposition | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 154 | rank-one-map | e33f5fd23a4c | Rank one map | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 155 | roots-of-unity | 753befbf2d52 | Roots of unity | Retained | Inspect the projection or silhouette. Some details require zoom. |
 | 156 | mo-bius-band | d69c31b081ea | Möbius band | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 157 | saddle | 179467b07a37 | Saddle | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 158 | catenoid | 6dcb9525c9a5 | Catenoid | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 159 | circular-helix | 72b1d55df794 | Circular helix | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 160 | viviani-s-curve | f1eb570c7cb4 | Viviani’s curve | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 157 | saddle | 1af2b40d4cf2 | Saddle | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 158 | catenoid | 8c0bc493a800 | Catenoid | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 159 | circular-helix | 45900742e66b | Circular helix | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 160 | viviani-s-curve | 78562bc4cfed | Viviani’s curve | Retained | Inspect the projection or silhouette. Some details require zoom. |
 | 161 | trefoil-knot | 5a31b5721ae7 | Trefoil knot | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 162 | torus-and-fundamental-cycles | 67f486151062 | Torus and fundamental cycles | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 162 | torus-and-fundamental-cycles | f1c2a4674a2b | Torus and fundamental cycles | Retained | Inspect the projection or silhouette. Some details require zoom. |
 | 163 | klein-bottle | 702a0c3d95ee | Klein bottle | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 164 | great-circle-geodesic | 58e628b2839c | Great-circle geodesic | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 165 | oblique-sphere-section | 0d62c71c8235 | Oblique sphere section | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 166 | cube-diagonal | 49484cc1f1df | Cube diagonal | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 167 | spatial-projection | bf2323cf4aaf | Spatial projection | Retained | Inspect the projection or silhouette. Some details require zoom. |
-| 168 | tilted-cutting-plane | 2ead7a060eaf | Tilted cutting plane | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 164 | great-circle-geodesic | 579106ebc3ee | Great-circle geodesic | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 165 | oblique-sphere-section | ce5f6b66b954 | Oblique sphere section | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 166 | cube-diagonal | 547528395af3 | Cube diagonal | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 167 | spatial-projection | f41cf2cda632 | Spatial projection | Retained | Inspect the projection or silhouette. Some details require zoom. |
+| 168 | tilted-cutting-plane | 77169216ece3 | Tilted cutting plane | Retained | Inspect the projection or silhouette. Some details require zoom. |
 | 169 | two-circles-in-a-torus | 04c8dd46a766 | Two circles in a torus | Retained | Inspect the projection or silhouette. Some details require zoom. |
 | 170 | horizontal-section-of-a-helicoid | bef765d7a155 | Horizontal section of a helicoid | Retained | Inspect the projection or silhouette. Some details require zoom. |
 | 171 | rolling-contact | 434289e0cf83 | Rolling contact | Retained | Identify the active state or physical anchor. |
-| 172 | pendulum-and-phase-portrait | c1091e43c26a | Pendulum and phase portrait | Retained | Identify the active state or physical anchor. |
-| 173 | damped-pendulum | 4efbeeb5956f | Damped pendulum | Retained | Identify the active state or physical anchor. |
+| 172 | pendulum-and-phase-portrait | 6751dc1e0e3b | Pendulum and phase portrait | Retained | Identify the active state or physical anchor. |
+| 173 | damped-pendulum | 856204ece9fc | Damped pendulum | Retained | Identify the active state or physical anchor. |
 | 174 | velocity-and-acceleration-in-circular-motion | 5be10252b6c2 | Velocity and acceleration in circular motion | Retained | Identify the active state or physical anchor. |
 | 175 | reflection-at-a-mirror | 2ed48d67fd8c | Reflection at a mirror | Retained | Identify the active state or physical anchor. |
-| 176 | critical-angle | 8ab24acc3773 | Critical angle | Retained | Identify the active state or physical anchor. |
-| 177 | refraction-into-the-denser-medium | 69ba09de52d8 | Refraction into the denser medium | Retained | Identify the active state or physical anchor. |
+| 176 | critical-angle | 95ab733e42d5 | Critical angle | Retained | Identify the active state or physical anchor. |
+| 177 | refraction-into-the-denser-medium | 13f48a69d5a8 | Refraction into the denser medium | Retained | Identify the active state or physical anchor. |
 | 178 | moving-load | 47e6ff793321 | Moving load | Retained | Identify the active state or physical anchor. |
 | 179 | voltage-divider | 0862135906ae | Voltage divider | Retained | Identify the active state or physical anchor. |
 | 180 | meshing-gears | ae37f61f1236 | Meshing gears | Retained | Identify the active state or physical anchor. |
 | 181 | slider-crank | 41066090ae93 | Slider crank | Retained | Identify the active state or physical anchor. |
-| 182 | even-parity | 8184913e8bc7 | Even parity | Retained | Identify the active state or physical anchor. |
-| 183 | epsilon-closure | e2a6a290261e | Epsilon closure | Retained | Identify the active state or physical anchor. |
-| 184 | binary-suffix | 214ca1070252 | Binary suffix | Retained | Identify the active state or physical anchor. |
-| 185 | skeletal-and-explicit-views | c48ebf13f7d2 | Skeletal and explicit views | Retained | Identify the active state or physical anchor. |
+| 182 | even-parity | 6e9f1eae410d | Even parity | Retained | Identify the active state or physical anchor. |
+| 183 | epsilon-closure | 13b8e2211eaa | Epsilon closure | Retained | Identify the active state or physical anchor. |
+| 184 | binary-suffix | 0830521a196c | Binary suffix | Retained | Identify the active state or physical anchor. |
+| 185 | skeletal-and-explicit-views | f724458ef889 | Skeletal and explicit views | Retained | Identify the active state or physical anchor. |
 | 186 | fused-rings | eea11ec60d90 | Fused rings | Retained | Identify the active state or physical anchor. |
-| 187 | stereochemistry | e3820d080005 | Stereochemistry | Retained | Identify the active state or physical anchor. |
-| 188 | tangent-to-a-parabola | 0f4834a02663 | Tangent to a parabola | Retained | Identify the active state or physical anchor. |
-| 189 | secant-limit | 9304533aeb2b | Secant limit | Retained | Identify the active state or physical anchor. |
-| 190 | signed-area-between-crossing-curves | cc8e6558a26c | Signed area between crossing curves | Retained | Identify the active state or physical anchor. |
-| 191 | frenet-frame-on-a-helix | 70ab2e0f182f | Frenet frame on a helix | Retained | Identify the active state or physical anchor. |
-| 192 | which-way-is-steepest-on-a-saddle- | 5d76c03f5cd4 | Which way is steepest on a saddle? | Retained | Identify the active state or physical anchor. |
-| 193 | M15-A | 6e067ea7d8d3 | Media y mediana | Retained | Check nearby symbols at rest. Movable values can coincide. |
+| 187 | stereochemistry | b56eb2258f6e | Stereochemistry | Retained | Identify the active state or physical anchor. |
+| 188 | tangent-to-a-parabola | afde0460b1b6 | Tangent to a parabola | Retained | Identify the active state or physical anchor. |
+| 189 | secant-limit | b38b16f726dd | Secant limit | Retained | Identify the active state or physical anchor. |
+| 190 | signed-area-between-crossing-curves | 31c58dac76c9 | Signed area between crossing curves | Retained | Identify the active state or physical anchor. |
+| 191 | frenet-frame-on-a-helix | 08a6a5798538 | Frenet frame on a helix | Retained | Identify the active state or physical anchor. |
+| 192 | which-way-is-steepest-on-a-saddle- | 8e54f6f3339b | Which way is steepest on a saddle? | Retained | Identify the active state or physical anchor. |
+| 193 | M15-A | 09a8653d9ee5 | Media y mediana | Retained | Check nearby symbols at rest. Movable values can coincide. |
 | 194 | F08-A | 245466b21b17 | Nodos y vientres | Retained | Check nearby symbols at rest. Movable values can coincide. |
-| 195 | F10-A | 54316d5d272c | Dos cargas positivas | Retained | Check nearby symbols at rest. Movable values can coincide. |
+| 195 | F10-A | 47eb12ab7693 | Dos cargas positivas | Retained | Check nearby symbols at rest. Movable values can coincide. |
 | 196 | I01-A | cc067c0dd8d5 | Reacciones en una viga | Retained | Check nearby symbols at rest. Movable values can coincide. |
 | 197 | M06-B | cf6c6d82599b | Direcciones propias | Retained | Check nearby symbols at rest. Movable values can coincide. |
 | 198 | spring | d52653bf28de | Desplazamiento del resorte | Retained | Check nearby symbols at rest. Movable values can coincide. |
@@ -211,7 +211,7 @@ Individual reduced-motion inspection at 224 × 169 in Chromium. Each row pins th
 | 205 | convolution | 2efb6ff486c2 | Convolución de pulsos | Retained | Check nearby symbols at rest. Movable values can coincide. |
 | 206 | eigen | 49ce47e85c2b | Transformación lineal y vectores propios | Retained | Check nearby symbols at rest. Movable values can coincide. |
 | 207 | uniform | aaf75b321088 | Continuidad uniforme | Retained | Check nearby symbols at rest. Movable values can coincide. |
-| 208 | volume | c0c2586fa78c | Integral doble sobre un disco | Retained | Check nearby symbols at rest. Movable values can coincide. |
+| 208 | volume | c0e9c2ae3fde | Integral doble sobre un disco | Retained | Check nearby symbols at rest. Movable values can coincide. |
 | 209 | product | 959cf9fb88c5 | Convolución de gaussianas | Retained | Check nearby symbols at rest. Movable values can coincide. |
 | 210 | M06-C | 63810d60bd03 | Gram–Schmidt | Retained | Check nearby symbols at rest. Movable values can coincide. |
 | 211 | M10-B | 4ec7d3d6c548 | Hipérbola | Retained | Check nearby symbols at rest. Movable values can coincide. |
@@ -268,8 +268,8 @@ Individual reduced-motion inspection at 224 × 169 in Chromium. Each row pins th
 | 262 | F03-C | 909b4a9e3259 | Curva peraltada | Retained | Trace the highlighted interval, region or force. |
 | 263 | F04-C | 80904b3323e9 | Billar | Retained | Trace the highlighted interval, region or force. |
 | 264 | F07-B | 2941296f16be | Resonancia | Retained | Trace the highlighted interval, region or force. |
-| 265 | F10-B | 332ac44b9787 | Dipolo | Retained | Trace the highlighted interval, region or force. |
-| 266 | F10-C | c80536d859b0 | Equipotenciales | Retained | Trace the highlighted interval, region or force. |
+| 265 | F10-B | dfc147e28719 | Dipolo | Retained | Trace the highlighted interval, region or force. |
+| 266 | F10-C | d02dd149fae5 | Equipotenciales | Retained | Trace the highlighted interval, region or force. |
 | 267 | F12-A | 1472bfd90faf | Arquímedes | Retained | Trace the highlighted interval, region or force. |
 | 268 | F12-B | 9f66929cc7a4 | Continuidad | Retained | Trace the highlighted interval, region or force. |
 | 269 | F12-C | 3a99d2357c4f | Vasos comunicantes | Retained | Trace the highlighted interval, region or force. |
@@ -438,7 +438,7 @@ Individual reduced-motion inspection at 224 × 169 in Chromium. Each row pins th
 | 432 | discipline-48 | 4eabf4ea208c | Bridged ring | Retained | Domain operation sample. Read alongside the source. |
 | 433 | discipline-49 | 04cabd70b39c | Crystal structure | Retained | Domain operation sample. Read alongside the source. |
 | 434 | discipline-50 | 378685395fbb | Molecular form | Retained | Domain operation sample. Read alongside the source. |
-| 435 | discipline-51 | b68ebff53640 | Fused rings | Retained | Domain operation sample. Read alongside the source. |
+| 435 | discipline-51 | dfcf042d3dd4 | Fused rings | Revised | Track linked atoms across skeletal, explicit and graph views. |
 | 436 | discipline-52 | ae483e34d8d8 | Reversible reaction concentrations | Revised | Match the title to the operation shown. |
 | 437 | discipline-53 | 9c57fe0ee6ae | Linked atomic views | Retained | Domain operation sample. Read alongside the source. |
 | 438 | discipline-55 | c6a6e146e648 | Lattice vacancy | Retained | Domain operation sample. Read alongside the source. |
@@ -455,7 +455,7 @@ Individual reduced-motion inspection at 224 × 169 in Chromium. Each row pins th
 | 449 | example-topology150-torus-cycles | d86d99647633 | torus cycles | Retained | Shape or mesh specimen. Inspect incidence and boundary. |
 | 450 | example-topology150-torus-knot | 903c1a7371bb | torus knot | Retained | Shape or mesh specimen. Inspect incidence and boundary. |
 | 451 | example-topology150-torus-slice | 855e616d3ac4 | torus slice | Retained | Shape or mesh specimen. Inspect incidence and boundary. |
-| 452 | example-topology150-trefoil | 435e79dfd9e2 | trefoil | Retained | Shape or mesh specimen. Inspect incidence and boundary. |
+| 452 | example-topology150-trefoil | f76296b7314e | trefoil | Revised | Oblique camera separates this exercise from the top view. |
 | 453 | example-topology150-triangulated-sphere | 0b1e08ce33cf | triangulated sphere | Retained | Shape or mesh specimen. Inspect incidence and boundary. |
 | 454 | example-analysis150-complex-plane-1 | 5ec76a644720 | complex plane 1 | Retained | Numerical verification variant. Read parameters in the source. |
 | 455 | example-analysis150-complex-plane-2 | f81ed393eafa | complex plane 2 | Retained | Numerical verification variant. Read parameters in the source. |
@@ -687,7 +687,7 @@ Individual reduced-motion inspection at 224 × 169 in Chromium. Each row pins th
 | 681 | studio-cycle-maplab-root | 8f12758c035c | The principal square root across a cut | Retained | Surface or mapping specimen. Inspect with the source and camera. |
 | 682 | studio-cycle-maplab-log | 3d77c986818a | Logarithm continuation through a reversed winding | Retained | Surface or mapping specimen. Inspect with the source and camera. |
 | 683 | studio-physicslab-oscillator | 61f8bb7e32c6 | Harmonic oscillator field | Revised | Use local symbols without a details legend. |
-| 684 | studio-physicslab-saddle-flow | 1fb91f8fa39a | Saddle phase portrait | Revised | Use local symbols without a details legend. |
+| 684 | studio-physicslab-saddle-flow | 262a5ea5707d | Saddle phase portrait | Revised | Compare the orbit through P against the saddle field prototype. |
 | 685 | studio-physicslab-pendulum | a2b65eeab6fc | Pendulum and phase portrait | Revised | Use local symbols without a details legend. |
 | 686 | studio-physicslab-damped-pendulum | 343005e8f5b5 | Damped pendulum | Revised | Use local symbols without a details legend. |
 | 687 | studio-physicslab-critical-angle | 9e387c54ff29 | Critical angle | Revised | Use local symbols without a details legend. |

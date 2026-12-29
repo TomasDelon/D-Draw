@@ -1,3 +1,4 @@
+liveMath()
 model()
 S=sphere(1)
 G=curve(cos(t),sin(t)/sqrt(1+.65^2),.65*sin(t)/sqrt(1+.65^2),0,2*pi)

@@ -6,15 +6,24 @@ From the repository root, run `node gallery/full.cjs` to build both `output/gall
 
 The inventory combines the scientific atlas, additional disciplines, standalone scenes, MathJax automata, verification drawings, mechanisms and editable Studio studies. Identical sources appear once. The MathJax set supersedes earlier automata drafts. Legacy lookup shortcuts, component libraries, hand-coded prototypes and private trials are excluded. The gallery is a browser for compiler examples, not a record of individual design approvals.
 
+## Release verification
+
+Run `node checks/atlas-integrity.cjs` after the full build. It recompiles every
+source in compiled mode and compares the SVG bytes with both distributions.
+The report in `output/gallery/integrity.json` distinguishes identical artifacts
+from titles shared by different programs. Run `node checks/atlas-revisions.cjs --build`
+for the three revised studies without changing the last new-drawing batch.
+See [release tasks](../docs/PRODUCTION-PLAN.md) for visual review and limits.
+
 # Scientific atlas
 
-Run `node gallery/publish.cjs` from the D Draw root. Open `output/gallery/D-Draw.html` in a recent browser with gzip DecompressionStream support. Everything needed at viewing time is in the file.
+Run `node gallery/publish.cjs` for the smaller study collection. Open `output/gallery/Studies.html` in a recent browser with gzip DecompressionStream support. Everything needed at viewing time is in the file.
 
 The top strip explains the dark profile. The section menu filters by discipline or by individual collection. Search matches source as well as titles. The only visible control in a tile is the source toggle at the upper right. Keep titles accessible through the tile name. Omit visible headings, legends, grids and numeric readouts inside drawings unless the author explicitly requests them or they are the object of study. The atlas unloads distant frames to bound playback overhead. Returning to a study after it unloads restores the initial pose.
 
 ## Selection
 
-The publisher reads sources.json and the corresponding studies/<folder>/*.dd files, defaulting to review. Each card is compiled from its visible source, embedded into a portable revision and recovered before publication. Run `node gallery/check-collection.cjs` against the generated file to compare every payload and test representative mathematical invariants and gestures in Chromium. The gallery applies shared MathJax typesetting to SVG text at display time.
+The publisher reads sources.json and the corresponding studies/<folder>/*.dd files, defaulting to review. Each card is compiled from its visible source, embedded into a portable revision and recovered before publication. Run `node gallery/check-collection.cjs` against the generated file to compare every payload and test representative mathematical invariants and gestures in Chromium. The source directive `liveMath()` asks the compiler to include interactive MathJax labels in the SVG. The official atlas does not supply a separate label renderer.
 
 Run `node gallery/build.cjs` for historical reference files as well. Approved.html preserves the selection.json reference designs, including earlier JavaScript prototypes. The historic phase-slider collection is excluded from publication.
 

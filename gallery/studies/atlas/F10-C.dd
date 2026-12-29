@@ -1,3 +1,4 @@
+liveMath()
 u=drag(.85,0,2*pi)
 O=dot(0,0)
 P=polarAt(O,1.5,u)

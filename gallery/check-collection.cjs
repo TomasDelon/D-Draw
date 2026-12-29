@@ -4,7 +4,7 @@ const assert=require('node:assert/strict')
 const {read:source}=require('./language.cjs')
 const {gunzipSync}=require('node:zlib')
 const sdk=require('../sdk')
-const url=require('node:url').pathToFileURL(__dirname+'/../output/gallery/D-Draw.html').href
+const url=require('node:url').pathToFileURL(__dirname+'/../output/gallery/Studies.html').href
 const entries=require('./sources.json')
 require('./test-local-symbols.cjs')
 const read=id=>source(id,entries.find(row=>row.id===id).folder)
@@ -46,8 +46,13 @@ for(let step=0;step<=20;step++){
    const f=tile.frameLocator('iframe'),handle=f.locator('[data-handle]').first()
    await handle.waitFor({timeout:4000})
    const box=await handle.boundingBox()
-   await p.mouse.move(box.x+box.width/2,box.y+box.height/2)
-   await p.mouse.down();await p.mouse.move(box.x-38,box.y+box.height/2+12,{steps:6});await p.mouse.up()
+   // Chromium reports the frame border origin for nested element boxes.
+   const [dx,dy]=await tile.locator('iframe').evaluate(el=>{
+    const css=getComputedStyle(el)
+    return [parseFloat(css.paddingLeft),parseFloat(css.paddingTop)]
+   })
+   await p.mouse.move(box.x+box.width/2+dx,box.y+box.height/2+dy)
+   await p.mouse.down();await p.mouse.move(box.x-38+dx,box.y+box.height/2+12+dy,{steps:6});await p.mouse.up()
    await p.waitForTimeout(100)
    const after=await handle.boundingBox()
    assert(Math.hypot(after.x-box.x,after.y-box.y)>2,id+' drag at '+width)

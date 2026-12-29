@@ -1,3 +1,4 @@
+liveMath()
 space()
 cube(2)
 A=(-1,1,-1)

@@ -85,7 +85,7 @@ function animationMeaning(spec){
 function generateWith(input,options,generatePart,legacyOutput=false,priorBranches=false,previousCanvas=false,previousView=false,old=!!(legacyOutput||priorBranches||previousCanvas||previousView),priorCues=false,priorAxis=false){
  const cut=isCut(input);
  const c=context(options,isDrawing(input));
- if(typeof input==='string'&&/^\s*(style|paint|math|describe)\(/.test(input)&&c.mode!=='direct'){
+ if(typeof input==='string'&&/^\s*(style|paint|math|describe|liveMath)\(/.test(input)&&c.mode!=='direct'){
   const paint=require('./paint.cjs')(input,require('./profiles.cjs').runtimeProfile(c.profile,c.theme).colors);
   const result=generatePart(paint.source,options);
   if(!result.svg)throw TypeError('Paint requires SVG output');

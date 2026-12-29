@@ -1,3 +1,4 @@
+liveMath()
 model()
 H=curve(cos(t),sin(t),t/5,0,6*pi)
 A=dot(1,0,0)

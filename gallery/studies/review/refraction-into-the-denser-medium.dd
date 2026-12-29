@@ -1,1 +1,2 @@
+liveMath()
 optics(1,1.5,37,60,1).symbols()

@@ -1,3 +1,4 @@
+liveMath()
 secant(sin,0,2.5)
 move(Q,0)
 lock()

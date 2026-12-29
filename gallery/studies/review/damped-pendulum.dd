@@ -1,1 +1,2 @@
+liveMath()
 pendulum(65,1,.4,4,.04,9.81,1).symbols()

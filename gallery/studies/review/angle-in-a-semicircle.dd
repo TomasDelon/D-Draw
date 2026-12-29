@@ -1,3 +1,4 @@
+liveMath()
 O=(0,0).hide
 A=(-2,0).left
 B=(2,0).right

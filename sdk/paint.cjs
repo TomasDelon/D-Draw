@@ -1,7 +1,7 @@
 // Named paint declarations are resolved at compile time. Only validated CSS
 // properties enter the SVG. Scoped selectors survive interactive redraws.
 function paint(source,colors){
- if(typeof source!=='string'||!/^\s*(?:style|paint|math|describe)\(/.test(source))return;
+ if(typeof source!=='string'||!/^\s*(?:style|paint|math|describe|liveMath)\(/.test(source))return;
  if(source.length>8192)throw TypeError('Drawing source must be at most 8192 characters');
  colors??=Object.fromEntries('primary secondary tertiary quaternary ink muted warning blue green gold purple red light grid paper'.split(' ').map(k=>[k,'#000000']));
  const styles=new Map(),roles=new Map();
@@ -43,8 +43,16 @@ function paint(source,colors){
  }
  let rest=source.trim();
  const notes=[];
- let description;
- while(/^(style|paint|math|describe)\(/.test(rest)){
+ let description,liveMath=false;
+ while(/^(style|paint|math|describe|liveMath)\(/.test(rest)){
+  if(rest.startsWith('liveMath(')){
+   if(liveMath)throw TypeError('Use liveMath once per drawing');
+   const line=/^liveMath\(\)[ \t]*[;\n]/.exec(rest);
+   if(!line)throw TypeError('Place a drawing after liveMath()');
+   liveMath=true;
+   rest=rest.slice(line[0].length).trimStart();
+   continue;
+  }
   if(rest.startsWith('describe(')){
    if(description)throw TypeError('Use describe once per drawing');
    const parsed=require('./description.cjs').parse(rest);
@@ -79,7 +87,7 @@ function paint(source,colors){
   target.set(name,values);
   rest=rest.slice(line[0].length).trimStart();
  }
- if(!description&&!roles.size&&!notes.length)throw TypeError('Apply a style with paint(primary,name)');
+ if(!liveMath&&!description&&!roles.size&&!notes.length)throw TypeError('Apply a style with paint(primary,name)');
  const properties={width:'stroke-width',opacity:'fill-opacity',join:'stroke-linejoin',cap:'stroke-linecap',dash:'stroke-dasharray'};
  let defs='',rules='',hash=0;
  for(const c of JSON.stringify([...roles])+JSON.stringify(colors))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
@@ -109,6 +117,7 @@ function paint(source,colors){
    svg=svg.replace(/<\/svg>\s*$/,()=>overlay+'</svg>');
   }
   if(description)svg=require('./description.cjs').apply(svg,rest,description);
+  if(liveMath)svg=require('./live-math.cjs')(svg);
   if(!roles.size)return svg;
   return svg.replace(/^<svg\b([^>]*)>/,(_,attrs)=>'<svg data-paint="'+scope+'"'+attrs+'><defs>'+defs+'</defs><style>'+rules+'</style>');
  }

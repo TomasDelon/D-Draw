@@ -1,2 +1,3 @@
+liveMath()
 tangent([0,0,.5],-1.6)
 move(P,1.6)

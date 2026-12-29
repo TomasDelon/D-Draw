@@ -1,3 +1,4 @@
+liveMath()
 model()
 u=parameter(.42,-1.7,1.7)
 A=dot(-1,0)

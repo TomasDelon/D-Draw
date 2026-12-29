@@ -1,0 +1,38 @@
+'use strict'
+const {chromium}=require('../sdk/node_modules/playwright')
+const {pathToFileURL}=require('node:url')
+const fs=require('node:fs'),path=require('node:path')
+const sdk=require('../sdk'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch()
+ try{
+  const p=await b.newPage({offline:true,reducedMotion:'reduce',viewport:{width:980,height:810}})
+  const issues=[]
+  p.on('pageerror',e=>issues.push(e.message))
+  p.setDefaultTimeout(20000)
+  const base=pathToFileURL(path.resolve(__dirname,'../output/gallery/D-Draw.html')).href
+  await p.goto(base+'#triangle-altitude')
+  const c=p.locator('#triangle-altitude')
+  await c.hover()
+  await c.frameLocator('iframe').locator('[data-mathjax-label]').first().waitFor({state:'attached'})
+  await c.locator('.tools button').click()
+  assert.equal(await c.locator('.permalink').getAttribute('href'),'#triangle-altitude')
+  await c.locator('.edit').click()
+  const input=c.locator('textarea')
+  const source=(await input.inputValue()).replace('(-3,-1)','(-4,-1)')
+  assert(source.startsWith('liveMath()')&&source.includes('(-4,-1)'))
+  await input.fill(source)
+  await input.press('Control+Enter')
+  await c.locator('.export:enabled,.message.error').first().waitFor()
+  assert(await c.locator('.export').isEnabled(),await c.locator('.message').textContent())
+  const download=p.waitForEvent('download')
+  await c.locator('.export').click()
+  const doc=sdk.recoverRevision(fs.readFileSync(await (await download).path(),'utf8'))
+  assert.equal(doc.manifest.source.input,source)
+  assert.match(doc.artifact,/data-mathjax-label/)
+  await c.locator('.related a[href="#studio-altitude"]').click()
+  await p.locator('#studio-altitude iframe').waitFor()
+  assert.deepEqual(issues,[])
+  console.log('Offline Studio edit, export, SDK recovery and related link passed')
+ }finally{await b.close()}
+})()

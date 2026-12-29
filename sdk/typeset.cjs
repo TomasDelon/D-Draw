@@ -15,7 +15,7 @@ module.exports=function typeset(value){
  const [x,y,w,h]=ad.getAttribute(svg,'viewBox').split(/ +/).map(Number)
  if(!(w>0&&w<64000&&h>0&&h<12000))throw RangeError('Invalid TeX label dimensions: '+src)
  const body='<g transform="translate('+(-x-w/2)+' '+(-y-h/2)+')">'+ad.innerHTML(svg)+'</g>'
- const glyph={width:w/1000,height:h/1000,body,draw:([a,b],size,color,extra='')=>
+ const glyph={outline:ad.innerHTML(svg),ascent:-y/1000,depth:(y+h)/1000,width:w/1000,height:h/1000,body,draw:([a,b],size,color,extra='')=>
   '<g '+extra+' color="'+color+'" transform="translate('+a+' '+b+') scale('+size/1000+')">'+body+'</g>'}
  if(cache.size>=256)cache.clear()
  cache.set(src,glyph)

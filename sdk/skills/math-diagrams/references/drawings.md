@@ -150,3 +150,21 @@ F=plot(x^2,-1,1);show(F)
 If the question compares an interior and exterior altitude, give the apex room to cross both endpoints. For a base from (−3,−1) to (3,−1), use `C=drag(-1,2,-5,5,.25,3)` and `H=altitude(C,A,B).dash.extend`. Check the two endpoint coincidences as well as positions inside and beyond the base. A narrow drag range can make a correct projection useless for this question.
 
 For exterior squares on a counterclockwise triangle, use `square(A,B)`, `square(B,C)` and `square(C,A)`. Preserve the directed order and change the leg lengths to verify the corners follow. Hardcoded corner coordinates can pass a single screenshot and fail the first edit.
+
+## Portable labels on an existing interactive figure
+
+```text
+liveMath()
+A=drag(0,0)
+B=(2,1)
+segment(A,B)
+names(A,B)
+```
+
+Prefix an interactive drawing with `liveMath()` once to typeset ordinary
+point names and short mathematical labels with embedded MathJax paths.
+The live player follows the original text anchors. The compiler builds a
+bounded dictionary from the opening labels and numeric characters. Unrecognized
+strings retain native text. Still and script-free viewers retain the base
+drawing's typography. For explicit formulas use `tex` in scenes or
+`mathjax()` in graphs. The directive is independent of the gallery.

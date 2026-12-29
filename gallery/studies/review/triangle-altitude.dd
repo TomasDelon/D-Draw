@@ -1,3 +1,4 @@
+liveMath()
 A=(-3,-1).below
 B=(3,-1).below
 C=drag(-1,2,-5,5,.25,3)

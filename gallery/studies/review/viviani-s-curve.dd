@@ -1,3 +1,4 @@
+liveMath()
 model()
 S=sphere(2)
 C=curve(1+cos(t),sin(t),2*sin(t/2),0,4*pi)
