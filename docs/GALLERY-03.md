@@ -172,7 +172,9 @@ accepted both files and piped input. Studio preserved ancestry through edits
 in three SVG modes. FFmpeg decoded 24 frames each in the GIF and MP4 probes.
 
 After deployment use `sh scripts/check-pages.sh STAGE_DIRECTORY PAGES_COMMIT`.
-It compares the remote manifest, HTML, archives, compiler and new drawing
+It checks every manifest entry in both the staging directory and an archive
+of the Pages commit. Allow temporary space for the tar file and its extracted
+contents. It then compares the remote manifest, HTML, archives, compiler and new drawing
 payloads byte for byte. If the deployment must be withdrawn, restore the
 verified previous Pages tree at `66b22894396592d79f9c44caa8b6a83b689bd35c`
 in a new commit on top of gh-pages, retaining the current hashed assets for
@@ -184,7 +186,10 @@ cached pages. Never rewrite public history.
 passed on Linux, Windows and macOS Intel. The Linux job ran the full compiler
 and packaging checks. The other jobs ran the portability subset. The
 [Pages build](https://github.com/TomasDelon/D-Draw/commit/0154277676b7ed54dfa3f49d1a8227e4743d9545)
-retains the previous index's hashed assets. All 38 live file comparisons
+retains the previous index's hashed assets. All 805 files in the release
+manifest matched their committed contents. Removing or altering a drawing in
+a temporary test repository caused the check to fail before any HTTP request.
+All 38 live file comparisons
 passed. A fresh download of the public ZIP reproduced all 797 payloads
 after an isolated offline installation. The public browser test exercised
 deep links, search, responsive layout and source download.
