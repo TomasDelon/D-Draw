@@ -1,0 +1,31 @@
+scene(600,340,1)
+ink=#edece3
+gold=#ffc077
+sky=#86caff
+mint=#70dec4
+k=drag(26,24,30)
+base=2^(32-k)
+lo=floor(217/base)*base
+x=108+55*(k-24)
+tex("10.0.0.217",300,35,27,ink)
+tex("IP",49,106,23,ink)
+tex("M",49,178,23,ink)
+each(i,8)
+ bit=floor(217/2^(7-i))%2
+ setBit=i+24<k
+ c=tint(mint,sky,setBit)
+ each(j,2)
+  y=106+72*j
+  roundRect(110+55*i,y-22,51,44,4,#152029,c,1.6)
+  texCase(select(j,setBit,bit),point(135+55*i,y),23,c,"0","1")
+ end()
+end()
+handle(k,steps,point(108,105),point(438,105))
+ path(none,gold,3,1,M(x,70),L(x,213))
+ circle(x,70,6,gold)
+ path(none,gold,22,0,M(x,70),L(x,213))
+end()
+texCase(k-24,point(300,249),23,sky,"255.255.255.0","255.255.255.128","255.255.255.192","255.255.255.224","255.255.255.240","255.255.255.248","255.255.255.252")
+texCase(k-24,point(300,298),23,ink,"10.0.0.0/24","10.0.0.128/25","10.0.0.192/26","10.0.0.192/27","10.0.0.208/28","10.0.0.216/29","10.0.0.216/30")
+observe(network,lo)
+observe(mask,256-base)

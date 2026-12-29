@@ -1,0 +1,27 @@
+scene(600,340,1)
+ink=#edece3
+gold=#ffc077
+sky=#86caff
+red=#ff897a
+rho=drag(.89,.025,.957)
+wait=rho/(1-rho)
+P=point(78+436*rho,283-10*wait)
+path(none,ink,1.6,1,M(78,36),L(78,283),L(558,283),l(-9,-5),M(558,283),l(-9,5),M(73,45),L(78,36),l(5,9))
+tex("W_q",45,45,24,ink)
+tex("\lambda",553,309,24,ink)
+tex("\mu",514,308,24,red)
+tex("\mu=1",197,69,22,ink)
+dash(4,5)
+ path(none,red,2,1,M(514,45),L(514,283))
+ path(none,gold,1.5,1,M(78,P.y),L(P),L(P.x,283))
+end()
+each(i,96)
+ u=i*.01
+ v=u+.01
+ path(none,sky,3,1,M(78+436*u,283-10*u/(1-u)),L(78+436*v,283-10*v/(1-v)))
+end()
+handle(rho,x,.00229357798)
+ circle(P.x,P.y,20,none,none)
+ circle(P.x,P.y,7,gold)
+end()
+observe(waiting,wait)

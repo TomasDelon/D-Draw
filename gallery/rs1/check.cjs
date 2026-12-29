@@ -1,0 +1,104 @@
+const {chromium}=require('../../sdk/node_modules/playwright')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+const dir=__dirname+'/../../output/rs1/'
+;(async()=>{
+ const b=await chromium.launch()
+ try{
+  const p=await b.newPage({viewport:{width:1250,height:940}})
+  p.setDefaultTimeout(4500);const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('request',req=>{if(/^https?:/.test(req.url()))errors.push(req.url())})
+  await p.goto(pathToFileURL(dir+'Atlas-RS1.html').href)
+  const audit=await p.evaluate(()=>{
+   const menu=document.querySelector('#family')
+   const sheets=[],warnings=[],same=[],all=new Set()
+   let total=0
+   for(let i=1;i<=27;i++){
+    menu.value=i;menu.onchange()
+    const cards=[...document.querySelectorAll('article')]
+    if(cards.length!==(i>24?4:5))throw Error('Missing family '+i)
+    for(const card of cards){
+     const key=card.querySelector('small').textContent,seen=new Set()
+     all.add(key)
+     sheets.push(card.outerHTML)
+     const first=card.querySelector('pre').textContent
+     do{
+      const svg=card.querySelector('svg'),src=card.querySelector('pre').textContent
+      if(!svg&&card.querySelector("iframe")){seen.add(src);total++;card.querySelector(".forward").click();continue}
+      if(!src.startsWith('scene(')||/undefined|NaN/.test(svg.outerHTML))throw Error(key)
+      if(seen.has(src))throw Error('Duplicate '+key)
+      seen.add(src);total++
+      const bounds=svg.getBoundingClientRect()
+      const labels=[...svg.querySelectorAll('g[color]')].map(e=>e.getBoundingClientRect())
+      if(labels.some(a=>a.left<bounds.left-1||a.top<bounds.top-1||a.right>bounds.right+1||a.bottom>bounds.bottom+1))warnings.push('clip '+key)
+      if(labels.some((a,i)=>labels.slice(i+1).some(c=>Math.min(a.right,c.right)-Math.max(a.left,c.left)>1&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>1)))warnings.push('overlap '+key)
+      if(card.querySelector('footer').hidden)break
+      card.querySelector('.forward').click()
+     }while(card.querySelector('pre').textContent!==first&&seen.size<12)
+     if(!card.querySelector('footer').hidden&&seen.size===1)same.push(key)
+    }
+   }
+   window.sheets=sheets
+   return {warnings:[...new Set(warnings)],same,total,topics:all.size}
+  })
+  console.log(audit)
+  for(const [id,x,y,dx] of [[6,504,57,-100],[20,296,273,102],[36,218,101,93],[89,335,230,121]]){
+   await p.selectOption('#family',String(Math.ceil(id/5)))
+   const holder=p.locator('article').nth((id-1)%5).locator('iframe')
+   await holder.scrollIntoViewIfNeeded()
+   const frame=holder.contentFrame()
+   const svg=frame.locator('svg')
+   await svg.waitFor()
+   const before=await svg.innerHTML(),bounds=await svg.boundingBox()
+   const X=bounds.x+x*bounds.width/600,Y=bounds.y+y*bounds.height/340
+   await p.mouse.move(X,Y)
+   await p.mouse.down()
+   await p.mouse.move(X+dx*bounds.width/600,Y,{steps:5})
+   await p.mouse.up()
+   await p.waitForTimeout(100)
+   assert.ok(before!==await svg.innerHTML(),'drag '+id+' '+JSON.stringify(errors))
+  }
+  assert.equal(audit.topics,132);assert.equal(audit.total,333);assert.deepEqual(audit.same,[]);assert.deepEqual(audit.warnings,[])
+  if(process.argv.includes('--sheets')){
+   for(let i=0;i<6;i++){
+    await p.evaluate(i=>{
+     let el=document.querySelector('#review')
+     if(!el){
+      el=document.createElement('section');el.id='review'
+      el.style='position:absolute;top:0;left:0;display:grid;grid-template-columns:repeat(5,250px);background:#101214'
+      document.body.append(el)
+     }
+     el.innerHTML=window.sheets.slice(i*20,i*20+20).join('')
+     el.querySelectorAll('footer').forEach(e=>e.remove())
+    },i)
+    await p.locator('#review').screenshot({path:dir+'sheet'+i+'.png'})
+   }
+   await p.evaluate(()=>document.querySelector('#review').remove())
+  }
+  for(const [id,x,y,expected] of [[22,92,170,'MAC'],[26,106,210,'Respuesta 2'],[43,232,43,'01'],[47,209,291,'TTL 4']]){
+   await p.selectOption('#family',String(Math.ceil(id/5)))
+   const card=p.locator('article').nth((id-1)%5)
+   const figure=card.locator('.pic svg')
+   await figure.scrollIntoViewIfNeeded()
+   const bounds=await figure.boundingBox()
+   await p.mouse.click(bounds.x+x*bounds.width/600,bounds.y+y*bounds.height/340)
+   assert.equal(await card.locator('footer span').textContent(),expected)
+  }
+  await p.setViewportSize({width:365,height:820})
+  await p.check('#newOnly')
+  await p.fill('#find','DNS')
+  await p.selectOption('nav select',{index:1})
+  await p.click('#edit')
+  await p.fill('input[name=A]','P')
+  await p.click('form button')
+  assert.equal(await p.locator('form').isHidden(),true)
+  await p.fill('#find','')
+  await p.uncheck('#newOnly')
+  await p.selectOption('#family','16')
+  await p.locator('header button').first().click()
+  assert.match(await p.locator('pre').first().innerText(),/k_\{P/)
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),365)
+  assert.deepEqual(errors,[])
+ }finally{await b.close()}
+})()

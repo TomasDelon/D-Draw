@@ -30,7 +30,13 @@ function render(){
   list.append(card)
  })
 }
+const navigate=typeof mountAtlas==='function'?mountAtlas():null
 function compile(index,values){
+ if(navigate){
+  navigate(values,series(values,measure))
+  mode=index;pick.selectedIndex=index;form.hidden=true
+  return
+ }
  const data=series(values,measure).map(row=>({...row,svg:engine.renderer(engine.parse(row.source).spec,{}).render('static-svg').svg}))
  programs=data;mode=index;pick.selectedIndex=index;form.hidden=true;render()
 }
@@ -42,7 +48,7 @@ function edit(){
 document.querySelector('#edit').onclick=edit
 document.querySelector('#cancel').onclick=()=>{form.hidden=true;pick.selectedIndex=mode}
 pick.onchange=()=>pick.selectedIndex===3?edit():compile(pick.selectedIndex,conventions[pick.selectedIndex])
-tabs.forEach((b,i)=>b.onclick=()=>{tab=i;render()})
+if(!navigate)tabs.forEach((b,i)=>b.onclick=()=>{tab=i;render()})
 form.onsubmit=e=>{
  e.preventDefault()
  try{
