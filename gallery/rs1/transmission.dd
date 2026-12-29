@@ -1,4 +1,5 @@
 scene(600,340,2)
+rect(0,0,600,340,#101214)
 load(network)
 ink=#edece3
 mint=#70dec4

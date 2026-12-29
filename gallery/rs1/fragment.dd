@@ -1,0 +1,31 @@
+scene(600,340,1)
+rect(0,0,600,340,#101214)
+sky=#86caff
+gold=#ffc077
+ink=#edece3
+amount=drag(17,1,24)
+count=floor((amount+7)/8)
+x=50+18*amount
+tex("MTU=9",435,37,22,ink)
+tex("H=1",148,37,22,gold)
+each(i,24)
+ roundRect(51+18*i,95,16,40,2,tint(#152029,#183a54,i<amount),tint(#36434b,sky,i<amount),1)
+end()
+handle(amount,steps,point(68,113),point(482,113))
+ path(none,gold,2.4,1,M(x,82),L(x,146))
+ circle(x,82,5,gold)
+ path(none,gold,22,0,M(x,82),L(x,146))
+end()
+each(i,3)
+ group(0,0,0,1,amount>8*i)
+  u=50+162*i
+  dash(5,6)
+   path(none,#61747e,1.6,1,M(50+144*i,137),L(u+18,208))
+  end()
+  roundRect(u,208,18,42,1,#553c21,gold,1.6)
+  roundRect(u+18,208,18*max(1,min(8,amount-8*i)),42,1,#18334a,sky,1.6)
+ end()
+end()
+texCase(amount-1,point(300,299),24,ink,"1+1=2","2+1=3","3+1=4","4+1=5","5+1=6","6+1=7","7+1=8","8+1=9","9+2=11","10+2=12","11+2=13","12+2=14","13+2=15","14+2=16","15+2=17","16+2=18","17+3=20","18+3=21","19+3=22","20+3=23","21+3=24","22+3=25","23+3=26","24+3=27")
+observe(payload,amount)
+observe(wireBytes,amount+count)

@@ -36,7 +36,7 @@ function series(n,measure){
  const lock=(x,y,c)=>'padlock('+P(x,y)+',1.14,'+c+',panel)'
  const mail=(x,y,c)=>['envelope('+P(x,y)+',1.1,ink,panel)',lock(x,y+6,c)]
  const msg=(x,y,t=n.M)=>[sheet(x,y,1.74),'rect('+(x-28)+','+(y-15)+',56,56,panel)',text(x,y+5,t,'ink',28,52)]
- const header='scene(600,340,1)\nload(network,credentials)\nink=#e2e8eb\nsub=#a5b7c3\npanel=#152029\ngold=#ffc079\nsky=#83caff\nmint=#69ddc0\nlilac=#c7a6ff\nred=#ff897a\n'
+ const header='scene(600,340,1)\nload(network,credentials)\nrect(0,0,600,340,#101214)\nink=#e2e8eb\nsub=#a5b7c3\npanel=#152029\ngold=#ffc079\nsky=#83caff\nmint=#69ddc0\nlilac=#c7a6ff\nred=#ff897a\n'
  const link='asset(link,P,Q,c)\n D=Q-P\n group(P.x,P.y,180*atan2(D.y,D.x)/pi,1,1)\n  w=hypot(D.x,D.y)\n  path(none,c,2,1,M(0,0),L(w,0),l(-10,-5),M(w,0),l(-10,5))\n end()\nend()\n'
  const result=[]
  function card(title,...parts){

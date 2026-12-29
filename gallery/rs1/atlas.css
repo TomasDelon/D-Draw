@@ -12,3 +12,4 @@ button:disabled{opacity:.42;cursor:default}
 @media(min-width:1040px){body{max-width:1450px}main{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){#find{width:58%}nav select{margin-left:0;flex:1}.latest{font-size:13px}}
 .pic iframe{width:100%;aspect-ratio:600/340;display:block;border:0;margin-bottom:5px}
+.files{padding:8px 12px}.files button{font-size:12px;margin-right:6px}

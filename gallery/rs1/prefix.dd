@@ -1,31 +1,67 @@
 scene(600,340,1)
+rect(0,0,600,340,#101214)
 ink=#edece3
 gold=#ffc077
 sky=#86caff
 mint=#70dec4
-k=drag(26,24,30)
+k=drag(26,0,32)
+address=10*2^24+217
 base=2^(32-k)
-lo=floor(217/base)*base
-x=108+55*(k-24)
-tex("10.0.0.217",300,35,27,ink)
-tex("IP",49,106,23,ink)
-tex("M",49,178,23,ink)
-each(i,8)
- bit=floor(217/2^(7-i))%2
- setBit=i+24<k
+lo=floor(address/base)*base
+host=address-lo
+x=68+16*k
+tex("10.0.0.217",300,28,25,ink)
+tex("IP",31,95,21,ink)
+tex("M",31,148,21,ink)
+each(i,32)
+ bit=floor(address/2^(31-i))%2
+ setBit=i<k
  c=tint(mint,sky,setBit)
  each(j,2)
-  y=106+72*j
-  roundRect(110+55*i,y-22,51,44,4,#152029,c,1.6)
-  texCase(select(j,setBit,bit),point(135+55*i,y),23,c,"0","1")
+  y=95+53*j
+  roundRect(69+16*i,y-18,14,36,2,#152029,c,1)
+  texCase(select(j,setBit,bit),point(76+16*i,y),18,c,"0","1")
  end()
 end()
-handle(k,steps,point(108,105),point(438,105))
- path(none,gold,3,1,M(x,70),L(x,213))
- circle(x,70,6,gold)
- path(none,gold,22,0,M(x,70),L(x,213))
+each(i,4)
+ path(none,ink,1.3,.7,M(70+128*i,65),l(124,0))
 end()
-texCase(k-24,point(300,249),23,sky,"255.255.255.0","255.255.255.128","255.255.255.192","255.255.255.224","255.255.255.240","255.255.255.248","255.255.255.252")
-texCase(k-24,point(300,298),23,ink,"10.0.0.0/24","10.0.0.128/25","10.0.0.192/26","10.0.0.192/27","10.0.0.208/28","10.0.0.216/29","10.0.0.216/30")
-observe(network,lo)
-observe(mask,256-base)
+handle(k,steps,point(68,95),point(580,95))
+ path(none,gold,2.4,1,M(x,57),L(x,179))
+ circle(x,57,5,gold)
+ path(none,gold,22,0,M(x,57),L(x,179))
+end()
+tex("M",48,217,22,sky)
+tex("N",48,260,22,sky)
+tex("H",48,303,22,mint)
+asset(digit,value,P,c)
+ texCase(value,P,22,c,"0","1","2","3","4","5","6","7","8","9")
+end()
+asset(decimal,value,X,Y,c)
+ shift=6*((value>=10)+(value>=100))
+ group(0,0,0,1,value>=100)
+  digit(floor(value/100),point(X+shift-24,Y),c)
+ end()
+ group(0,0,0,1,value>=10)
+  digit(floor(value/10)%10,point(X+shift-12,Y),c)
+ end()
+ digit(value%10,point(X+shift,Y),c)
+end()
+each(i,4)
+ scale=256^(3-i)
+ a=112+92*i
+ decimal(floor((2^32-base)/scale)%256,a,217,sky)
+ decimal(floor(lo/scale)%256,a,260,ink)
+ decimal(floor(host/scale)%256,a,303,mint)
+end()
+each(i,3)
+ each(j,3)
+  circle(158+i*92,224+j*43,1.5,ink)
+ end()
+end()
+tex("/",482,260,24,gold)
+decimal(k,508,260,gold)
+observe(network,lo%256)
+observe(mask,(2^32-base)%256)
+observe(networkAddress,lo)
+observe(host,host)

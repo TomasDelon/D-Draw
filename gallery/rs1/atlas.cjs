@@ -1,7 +1,7 @@
 // Authoring helpers return D Draw statements. Only the scene compiler paints.
 const live=typeof module!=='undefined'?require('./live.cjs'):liveSources
 function atlas(id,step,n,measure,credentials){
- const reuse={67:2,76:5,77:4,78:0,80:7,88:10}
+ const reuse={67:2,76:5,77:4,78:0}
  if(id in reuse)return {...credentials[reuse[id]],count:1,caption:''}
  const s=[],push=(...a)=>s.push(...a),each=(m,fn)=>{for(let i=0;i<m;i++)fn(i)}
  const b='sky',g='mint',o='gold',r='red',v='lilac',w='ink',d='sub',f='wire',p='panel'
@@ -72,7 +72,7 @@ function atlas(id,step,n,measure,credentials){
  const num=(x,y,t,c=d)=>tex(x,y,t,c,20)
  const title=(x,y,t,c=d)=>txt(x,y,t,c,20)
  const result=()=>{const body=s.join('\n')
- return {caption,count,source:'scene(600,340,2)\nload(network,credentials)\nink=#e2e8eb\nsub=#a5b7c3\npanel=#152029\nwire=#495e6d\ngold=#ffc079\nsky=#83caff\nmint=#69ddc0\nlilac=#c7a6ff\nred=#ff897a\n'+(body.includes('link(')?'asset(link,P,Q,c)\n D=Q-P\n group(P.x,P.y,180*atan2(D.y,D.x)/pi,1,1)\n  w=hypot(D.x,D.y)\n  path(none,c,2,1,M(0,0),L(w,0),l(-9,-4),M(w,0),l(-9,4))\n end()\nend()\n':'')+body}}
+ return {caption,count,source:'scene(600,340,2)\nload(network,credentials)\nrect(0,0,600,340,#101214)\nink=#e2e8eb\nsub=#a5b7c3\npanel=#152029\nwire=#495e6d\ngold=#ffc079\nsky=#83caff\nmint=#69ddc0\nlilac=#c7a6ff\nred=#ff897a\n'+(body.includes('link(')?'asset(link,P,Q,c)\n D=Q-P\n group(P.x,P.y,180*atan2(D.y,D.x)/pi,1,1)\n  w=hypot(D.x,D.y)\n  path(none,c,2,1,M(0,0),L(w,0),l(-9,-4),M(w,0),l(-9,4))\n end()\nend()\n':'')+body}}
  const j=step,on=j===0
  const observe=(name,value)=>push('observe('+name+','+value+')')
  if(id===1||id===2){
@@ -116,11 +116,24 @@ function atlas(id,step,n,measure,credentials){
  }else if(id===8||id===11){
   cases(...(id===11?['2 segmentos','4 segmentos','1 segmento']:['1 segmento','2 segmentos','4 segmentos']))
   const k=2**(id===11?(j+1)%3:j),h=100/k,cols=[b,g,o,v]
-  lanes([A,'R',B],65,535)
-  each(k,i=>{band(65,67+i*h,300,82+i*h,h,cols[i]);band(300,82+(i+1)*h,535,97+(i+1)*h,h,cols[i])})
+  function schedule(x,X,m){
+   const mid=(x+X)/2,dt=100/m
+   lanes([A,'R',B],x,X,48,302)
+   each(m,i=>{
+    band(x,67+i*dt,mid,82+i*dt,dt,cols[i])
+    band(mid,82+(i+1)*dt,X,97+(i+1)*dt,dt,cols[i])
+   })
+   dot(X,197+dt,g)
+  }
   observe('lastByte',197+h);observe('segments',k)
-  if(id===8){dot(300,82+h,o);tex(359,67+h,'t_1',o)}
-  else{dash(65,297,535,297);tex(465,317,'T_1',d);dot(535,197+h,g);tex(563,197+h,'T_'+k,g,20)}
+  if(id===8){schedule(65,535,k);dot(300,82+h,o);tex(359,67+h,'t_1',o)}
+  else{
+   schedule(34,253,1);schedule(346,565,k)
+   dash(253,297,565,297);dash(253,197+h,565,197+h)
+   if(k>1){arrow(301,297,301,197+h,o);arrow(301,197+h,301,297,o)}
+   tex(143,320,'T_1',d,20);tex(455,320,'T_'+k,g,20)
+   observe('saved',100-h)
+  }
  }else if(id===9){
   cases('Salida lenta','Salida equilibrada')
   const xs=chain([A,'R_1','R_2',B],90)
@@ -134,17 +147,28 @@ function atlas(id,step,n,measure,credentials){
   tex(301,56+h/2,M,b);txt(301,124+1.5*h,'ACK',g)
   line(490,75+h,490,104+h,o,6)
   if(id===16){rect(100,83,20,21+2*h,o,'#493724',2);arrow(110,112+2*h,214,112+2*h+h*104/380,b);title(201,132,'Espera',o)}
-  else{arrow(69,75,69,104+2*h,o);arrow(69,104+2*h,69,75,o);txt(36,90+h,'RTT',o,18);tex(522,91+h,'T_s',o)}
+  else{
+   function dimension(x,a,z,t,c,dx){
+    arrow(x,a,x,z,c);arrow(x,z,x,a,c);tex(x+dx,(a+z)/2,t,c,18)
+   }
+   dimension(73,75,104+2*h,'RTT',o,-36)
+   dimension(516,75,75+h,'T_1',b,32)
+   dimension(516,75+h,104+h,'T_s',o,32)
+   dimension(516,104+h,104+2*h,'T_2',g,32)
+   ;[75,104+2*h].forEach(y=>dash(110,y,516,y))
+   observe('roundTrip',2*h+29)
+  }
  }else if(id===12||id===13){
   cases(...(id===12?['Dos segmentos','Cuatro segmentos','Ocho segmentos']:['17 bytes','16 bytes']))
-  const amount=id===12?16:17-j,cap=id===12?8/2**j:8,k=Math.ceil(amount/cap)
+  if(id===13)return {source:live.fragment.replace('drag(17','drag('+(17-j)),caption,count}
+  const amount=16,cap=8/2**j,k=amount/cap
   span(50,50+amount*20,94,amount,b);rect(50,97,amount*20,39,b,p)
   observe('payload',amount);observe('wireBytes',amount+k)
   let x=50
   each(k,i=>{let L=Math.min(cap,amount-i*cap)*20
    dash(50+i*cap*20,136,x+20,217);rect(x,217,20,42,o,'#553c21',1);rect(x+20,217,L,42,b,'#18334a',1);x+=20+L})
-  tex(296,298,amount+'+'+k+'='+(amount+k),w);if(id===13){num(501,98,'MTU=9',d);if(on)dot(x-10,238,o,5)}
-  if(id===12)chip(460,95,'H=1',o)
+  tex(296,298,amount+'+'+k+'='+(amount+k),w)
+  chip(460,95,'H=1',o)
  }else if(id===14){
   cases('1 bloque','2 bloques','4 bloques','8 bloques','16 bloques')
   const times=[1,2,4,8,16].map(k=>(k+2)*(64/k+2))
@@ -163,11 +187,7 @@ function atlas(id,step,n,measure,credentials){
 
  }else if(id===17){
   cases('ACK 2','ACK 4','ACK 6')
-  const k=2+2*j
-  blocks(Array.from({length:12},(_,i)=>i),167,Array.from({length:12},(_,i)=>i<k?g:i<k+3?b:f),48,504)
-  span(48+k*42,48+(k+5)*42,113,'W=5')
-  arrow(48+k*42,239,48+k*42,197,g);tex(48+k*42,266,'\\mathrm{ACK}\\ '+k,g)
-  txt(270,47,'En vuelo',b);txt(105,47,'Confirmado',g);txt(447,47,'Pendiente',d)
+  return {source:live.window.replace('drag(2','drag('+(2+2*j)),caption,count}
  }else if(id===18){
   cases('2 por turno','1 por turno','3 por turno')
   const a=[2,1,3][j];let q=0,lost=0
@@ -273,15 +293,16 @@ function atlas(id,step,n,measure,credentials){
   let a=id===32?['SYN','SYN+ACK','ACK']:['FIN','ACK','Datos','FIN','ACK']
   cases(...a.map((t,i)=>(i+1)+' · '+t))
   seq(roles,a.map((t,i)=>[+(i>0&&i!==a.length-1),'\\mathrm{'+t+'}',i===j?o:i<j?g:f]),87,512,43,265)
-  const states=id===32?[['SYN SENT','SYN RCVD'],['SYN SENT','SYN RCVD'],['ESTAB','ESTAB']]:[['FIN WAIT 1','CLOSE WAIT'],['FIN WAIT 2','CLOSE WAIT'],['FIN WAIT 2','CLOSE WAIT'],['TIME WAIT','LAST ACK'],['TIME WAIT','CLOSED']]
+  const states=id===32?[['SYN SENT','SYN RCVD'],['ESTAB','SYN RCVD'],['ESTAB','ESTAB']]:[['FIN WAIT 1','CLOSE WAIT'],['FIN WAIT 2','CLOSE WAIT'],['FIN WAIT 2','CLOSE WAIT'],['TIME WAIT','LAST ACK'],['TIME WAIT','CLOSED']]
   states[j].forEach((t,i)=>txt(96+i*406,300,t,g,19,167))
  }else if(id===33||id===34){
   cases(...(id===33?['4 bytes','8 bytes','12 bytes']:['Falta el segundo','Hueco cerrado']))
   const k=id===33?4*j+4:on?4:12
-  if(id===34&&!on)tex(300,324,'S_2',o,17)
   observe('ack',100+k)
-  const a=Array.from({length:3},(_,i)=>[0,'S_'+(i+1)+'\\;['+(100+4*i)+','+(104+4*i)+')',i===1?o:b,id===34&&i===1&&on]).slice(0,id===33?j+1:3)
-  seq(roles,a.concat([[1,'\\mathrm{ACK}\\ '+(100+k),g]]),76,524,34,217)
+  const packet=i=>[0,'S_'+(i+1)+'\\;['+(100+4*i)+','+(104+4*i)+')',i===1?o:b]
+  const received=id===33?[0,1,2].slice(0,j+1):on?[0,2]:[0,2,1]
+  seq(roles,received.map(packet).concat([[1,'\\mathrm{ACK}\\ '+(100+k),g]]),76,524,34,217)
+  observe('buffered',4*received.length-k)
   blocks(Array(12).fill(''),267,Array.from({length:12},(_,i)=>i<k?g:id===34&&i>=8?b:f),48,504,39)
   each(4,i=>num(48+i*168,310,100+i*4));arrow(48+42*k,226,48+42*k,243,o)
 
@@ -336,17 +357,33 @@ function atlas(id,step,n,measure,credentials){
   })
   if(id===44&&j===2)check(300,279,false)
  }else if(id===46||id===50){
-  cases('TTL 2','TTL 3','TTL 4','TTL 1')
-  let ttl=[2,3,4,1][j]
-  if(id===46)chain([A,'R_1','R_2','R_3',B],93,ttl-1)
-  else{chain([A,'R_1','R_2',B],88,0);arrow(254,78,346,78,o);arrow(346,110,254,110,o)}
   if(id===46){
+   cases('TTL 2','TTL 3','TTL 4','TTL 1')
+   const ttl=[2,3,4,1][j]
+   chain([A,'R_1','R_2','R_3',B],93,ttl-1)
    each(4,i=>{if(i<ttl)chip(120+i*120,170,'TTL\\ '+(ttl-i),o,98)})
    if(ttl<4){check(60+ttl*120,234,false);tex(60+ttl*120,290,'TTL=0',r)}
    else check(540,234,true)
   }else{
-   seq(['R_1','R_2'],Array.from({length:ttl-1},(_,i)=>[i%2,'TTL\\ '+(ttl-1-i),o]),180,300,169,296)
-   check(ttl%2?180:300,319,false);txt(438,229,'Bucle',r)
+   cases('Bucle · TTL 4','Ruta corregida · TTL 4')
+   const hops=on?[A,'R_1','R_2','R_1','R_2']:[A,'R_1','R_2',B]
+   const xs=[60,220,380,540]
+   ;[A,'R_1','R_2',B].forEach((a,i)=>{
+    icon(xs[i],70,i===0?'pc':i===3?'s':'r',i===3&&on?f:w);tex(xs[i],24,a)
+   })
+   arrow(95,70,185,70,b);arrow(255,60,345,60,b)
+   if(on)arrow(345,83,255,83,r)
+   else arrow(415,70,505,70,g)
+   chip(202,141,B+'\\mapsto R_2',b,148)
+   chip(402,141,B+'\\mapsto '+(on?'R_1':B),on?r:g,148)
+   hops.forEach((a,i)=>{
+    const x=52+122*i
+    tex(x,246,a,w)
+    if(i){arrow(x-95,246,x-27,246,o);tex(x-61,213,5-i,o,20)}
+   })
+   txt(52,212,'TTL',d,17)
+   check(on?540:418,300,!on)
+   observe('delivered',+!on)
   }
  }else if(id===47||id===48){
   cases('TTL 1','TTL 2','TTL 3','TTL 4')
@@ -466,7 +503,7 @@ function atlas(id,step,n,measure,credentials){
   icon(70,144,'pc');icon(530,144,'r')
   if(id===118){
    dash(300,88,300,on?214:121,o);chip(300,146,on?'P':'P_1',o,80);if(j){dash(300,264,300,278,g);chip(300,299,'P_2',g,80)}
-  }else if(id===117){span(177,415,304,'\\Delta t',o);dot([119,286,471][j],304,w,6)}
+  }else if(id===117){line(90,304,520,304);span(177,415,304,'8\\,\\mathrm{s}',o);dot([119,286,471][j],304,w,6);num(177,325,'2');num(415,325,'10');observe('outage',8)}
   else title(294,300,backup?'Disponible':'Corte',g)
  }else if(id===69||id===74||id===75||id===105){
   const name=id===69?['Lectura','Escritura']:id===74?['Dos secretos','Secreto y posesión']:id===75?['Ruta normal','Recuperación']:['Permisos mínimos','Permisos excesivos']
@@ -518,6 +555,14 @@ function atlas(id,step,n,measure,credentials){
   else icon(94,154,'lock',b)
   title(313,61,'Leer');title(467,61,'Verificar')
   ;[B,C].forEach((a,i)=>{const y=129+92*i;tex(210,y,a,i?v:b);check(312,y,on||!i);if(on)check(467,y,true);else tex(467,y,'-',d)})
+ }else if(id===80){
+  cases('Dos destinatarios','Un destinatario')
+  if(on)return {...credentials[7],count,caption}
+  icon(93,169,'mail',w);icon(93,175,'lock',g)
+  icon(240,169,'key',g,.85);tex(240,208,n.session,g)
+  arrow(201,169,165,169,g);arrow(272,169,308,169,g)
+  icon(337,169,'lock',b,1.14);tex(337,220,n.pub.replaceAll('@',()=>B),b)
+  arrow(372,169,453,169);tex(503,169,B,b)
  }else if(id>=81&&id<=85){
   if(id===81||id===83||id===84){
    const rows=id===83?[[0,'n_A',b],[1,'n_B,\\;\\sigma_B(n_A,n_B)',g],[0,'\\sigma_A(n_A,n_B)',b]]:[[0,'n_A',b],[1,'\\sigma_B(n_A)',g]]
@@ -551,10 +596,20 @@ function atlas(id,step,n,measure,credentials){
    ;[0,1].forEach(i=>{title(94,157+i*69,i?'Recibida':'Guardada');blocks(['1F','4C','09',i&&!on?'BC':'A2','85'],157+i*69,[b,b,b,i&&!on?r:b,b],190,330,40)})
    check(354,288,on)
   }
+ }else if(id===88){
+  cases('Cadena completa','Firma de la intermedia','Firma del servidor')
+  const base=credentials[10].source
+  if(on)return {source:base,caption,count}
+  const x=j===1?93:297,X=j===1?336:539,c=j===1?o:b
+  rect(x-52,132,104,75,c,'none',9)
+  dot(X,220,'none',31,c)
+  path([[X,251],[X,291],[x,291],[x,210]],c)
+  return {source:base+'\n'+s.join('\n')+'\npath(none,'+c+',2,1,M('+(x-5)+',219),L('+x+',210),l(5,9))',caption,count}
  }else if(id===89){
-  cases('Nombre y fecha válidos','Otro dominio','Caducado')
+  cases('Nombre y fecha válidos','Otro dominio','Caducado','Sin raíz de confianza')
   icon(93,143,'doc',w,2.1);push('badge(point(123,185),1,gold,panel,"'+sig(A)+'",18)')
   ;['example.org',j===1?'example.net':'example.org'].forEach((t,i)=>txt(340,61+i*58,t,i===1&&j===1?r:w,25))
+  title(93,267,'Cadena');check(93,304,j!==3);observe('trusted',+(j!==3));observe('nameMatch',+(j!==1))
   check(500,89,j!==1);line(212,230,533,230);span(243,412,230,'t_0\\ldots t_1',g)
   push('date=drag('+(j===2?510:335)+',212,533)','handle(date,x)','circle(date,230,7,gold)','end()','valid=(date>=243)*(date<=412)','checkMark(point(378,286),1,tint(red,mint,valid),valid)','observe(inTime,valid)')
  }else if(id===91||id===92){
@@ -643,7 +698,7 @@ function atlas(id,step,n,measure,credentials){
   cases(...(id===109?['VLAN 10','VLAN 20']:['Difusión','Respuesta']))
   ;[[85,80],[515,80],[85,255],[515,255]].forEach(([x,y],i)=>{
    const select=id===109?i%2===j:on||i<2,c=select?(id===109?j?g:b:on?b:g):f
-   const from=id===109?i===j:i===j
+   const from=i===j
    const X=x<300?x+36:x-36,Y=x<300?225:375
    if(select)from?arrow(X,y,Y,166,c):arrow(Y,166,X,y,c)
    else line(X,y,Y,166,f)
@@ -651,6 +706,7 @@ function atlas(id,step,n,measure,credentials){
    if(id===109)num(x,y+47,i%2?20:10,c)
   })
   chip(300,166,'Switch',w,133,55,true)
+  if(id===106)each(4,i=>num(i%2?386:214,i<2?127:202,i+1,i<=j?o:d))
   if(id===106){chip(300,242,A+'\\mapsto 1',o,136);if(!on)chip(300,293,B+'\\mapsto 2',o,136)}
   if(id===107)tex(302,270,on?'IP_{'+B+'}\\;?':'IP_{'+B+'}\\to MAC_{'+B+'}',o,24,226)
  }else if(id===108){
@@ -702,12 +758,13 @@ function atlas(id,step,n,measure,credentials){
  }else if(id===116){
   cases('Turnos','Menos conexiones')
   icon(80,164,'r');txt(80,225,'LB',d)
-  const loads=[3,1,2]
+  const loads=[3,1,2],chosen=on?0:loads.indexOf(Math.min(...loads))
+  observe('selected',chosen+1)
   loads.forEach((a,i)=>{
-   const y=65+i*103,c=i===j?o:d
+   const y=65+i*103,c=i===chosen?o:d
    arrow(116,164,257,y,c);icon(294,y,'s',c)
    each(a,k=>rect(357+45*k,y-16,38,32,b,'#224563'))
-   if(i===j)rect(357+45*a,y-16,38,32,o,'#634228')
+   if(i===chosen)rect(357+45*a,y-16,38,32,o,'#634228')
   })
  }else if(id===119){
   cases('Rama superior lenta','Rama inferior lenta')
@@ -721,12 +778,13 @@ function atlas(id,step,n,measure,credentials){
   observe('latency',13+Math.max(...a))
   tex(299,303,'T='+(13+Math.max(...a))+'\\,\\mathrm{ms}',o)
  }else if(id===120){
-  cases('Copia reciente','Copia antigua')
-  const x=on?204:93
-  arrow(37,161,558,161);tex(566,187,'t')
-  ;[x,301,501].forEach((u,i)=>{dot(u,161,[b,r,g][i],7);txt(u,200,['Copia','Fallo','Servicio'][i],w,20,91)})
-  span(x,301,111,'\\Delta D',b);span(301,501,111,'\\Delta t',g)
-  span(175,301,278,'RPO',o);span(301,521,278,'RTO',o);check(139,277,on);check(552,277,true)
+  cases('Copia reciente','Copia antigua','Servicio tardío')
+  const x=j===1?93:204,end=j===2?549:501
+  arrow(37,161,558,161);tex(569,138,'t')
+  ;[x,301,end].forEach((u,i)=>{dot(u,161,[b,r,g][i],7);txt(u,200,['Copia','Fallo','Servicio'][i],w,20,91)})
+  span(x,301,111,'\\Delta t_{datos}',b);span(301,end,111,'\\Delta t',g)
+  span(175,301,278,'RPO',o);span(301,521,278,'RTO',o);check(139,277,x>=175);check(552,277,end<=521)
+  observe('rpoMet',+(x>=175));observe('rtoMet',+(end<=521))
  }else throw Error('Unknown topic '+id)
  return result()
 }

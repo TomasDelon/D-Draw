@@ -43,7 +43,7 @@ const dir=__dirname+'/../../output/rs1/'
    return {warnings:[...new Set(warnings)],same,total,topics:all.size}
   })
   console.log(audit)
-  for(const [id,x,y,dx] of [[6,504,57,-100],[20,296,273,102],[36,218,101,93],[89,335,230,121]]){
+  for(const [id,x,y,dx] of [[6,504,57,-100],[20,296,273,102],[13,356,113,84],[17,132,113,106],[36,484,101,-153],[89,335,230,121]]){
    await p.selectOption('#family',String(Math.ceil(id/5)))
    const holder=p.locator('article').nth((id-1)%5).locator('iframe')
    await holder.scrollIntoViewIfNeeded()
@@ -59,7 +59,7 @@ const dir=__dirname+'/../../output/rs1/'
    await p.waitForTimeout(100)
    assert.ok(before!==await svg.innerHTML(),'drag '+id+' '+JSON.stringify(errors))
   }
-  assert.equal(audit.topics,132);assert.equal(audit.total,333);assert.deepEqual(audit.same,[]);assert.deepEqual(audit.warnings,[])
+  assert.equal(audit.topics,132);assert.equal(audit.total,336);assert.deepEqual(audit.same,[]);assert.deepEqual(audit.warnings,[])
   if(process.argv.includes('--sheets')){
    for(let i=0;i<6;i++){
     await p.evaluate(i=>{
@@ -85,9 +85,40 @@ const dir=__dirname+'/../../output/rs1/'
    await p.mouse.click(bounds.x+x*bounds.width/600,bounds.y+y*bounds.height/340)
    assert.equal(await card.locator('footer span').textContent(),expected)
   }
+  await p.selectOption('#family','0')
+  const downloadCard=p.locator('article').nth(1)
+  await downloadCard.locator('header button').click()
+  await downloadCard.locator('.forward').click()
+  for(const ext of ['dd','svg']){
+   const pending=p.waitForEvent('download')
+   await downloadCard.getByText('Descargar '+(ext==='dd'?'.dd':'SVG')).click()
+   const file=await pending
+   assert.equal(file.suggestedFilename(),'RS1-013-2.'+ext)
+   const contents=require('node:fs').readFileSync(await file.path(),'utf8')
+   if(ext==='dd'){
+    assert.equal(contents.trim(),(await downloadCard.locator('pre').textContent()).trim())
+    assert.equal(require('../../sdk').sampleDrawing(contents,0).observations.signals.payload,16)
+   }else{
+    const tab=await b.newPage()
+    await tab.goto('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(contents))
+    assert.equal(await tab.locator('parsererror').count(),0)
+    await tab.locator('svg [data-control]').first().waitFor()
+    await tab.close()
+   }
+  }
   await p.setViewportSize({width:365,height:820})
   await p.check('#newOnly')
-  await p.fill('#find','DNS')
+  const revised=await p.evaluate(()=>{
+   const menu=document.querySelector('#family')
+   let count=0
+   for(const option of menu.options){
+    menu.value=option.value;menu.onchange()
+    count+=document.querySelectorAll('article').length
+   }
+   return count
+  })
+  assert.equal(revised,15)
+  await p.fill('#find','TCP')
   await p.selectOption('nav select',{index:1})
   await p.click('#edit')
   await p.fill('input[name=A]','P')

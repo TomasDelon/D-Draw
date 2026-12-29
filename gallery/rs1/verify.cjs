@@ -39,3 +39,26 @@ assert.equal(signals(63).delivered,1)
 assert.deepEqual(signals(64),{delivered:2,sender:0,receiver:0})
 assert.equal(signals(89,2).inTime,0)
 assert.equal(signals(119).latency,48)
+const live=require('./live.cjs')
+const sample=(src,value)=>sdk.sampleDrawing(src.replace(/drag\(\d+,/,'drag('+value+','),0).observations.signals
+for(let bits=0;bits<=32;bits++){
+ const {networkAddress,host}=sample(live.prefix,bits)
+ const ip=0x0a0000d9
+ const network=bits===0?0:(ip & (-1<<(32-bits)))>>>0
+ assert.equal(networkAddress,network)
+ assert.equal(host,ip-network)
+}
+for(let bytes=1;bytes<=24;bytes++)
+ assert.equal(sample(live.fragment,bytes).wireBytes,bytes+Math.ceil(bytes/8))
+for(let ack=0;ack<=7;ack++)
+ assert.deepEqual(sample(live.window,ack),{confirmed:ack,inflight:3})
+assert.deepEqual([0,1,2].map(j=>signals(11,j).saved),[50,75,0])
+assert.deepEqual([0,1].map(j=>signals(34,j).buffered),[4,0])
+assert.deepEqual([0,1].map(j=>signals(50,j).delivered),[0,1])
+assert.deepEqual([0,1,2,3].map(j=>signals(89,j)),[
+ {trusted:1,nameMatch:1,inTime:1},{trusted:1,nameMatch:0,inTime:1},
+ {trusted:1,nameMatch:1,inTime:0},{trusted:0,nameMatch:1,inTime:1}
+])
+assert.deepEqual([0,1,2].map(j=>signals(120,j)),[
+ {rpoMet:1,rtoMet:1},{rpoMet:0,rtoMet:1},{rpoMet:1,rtoMet:0}
+])

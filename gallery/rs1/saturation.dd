@@ -1,4 +1,5 @@
 scene(600,340,1)
+rect(0,0,600,340,#101214)
 ink=#edece3
 gold=#ffc077
 sky=#86caff

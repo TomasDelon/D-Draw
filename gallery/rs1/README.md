@@ -15,6 +15,12 @@ Run the following from the project root.
 - `node gallery/rs1/verify.cjs` compiles the cases and checks representative quantities against independent expectations.
 - `node gallery/rs1/check.cjs` runs offline Chromium checks using the SDK Playwright installation. Append `--sheets` to capture an overview.
 
-The gallery authoring code maps finite cases to D Draw source. Each source compiles on its own with this checkout's network and credentials libraries. Gallery navigation, searches, changing notation and switching cases belong to the HTML host. The exported source contains one selected case. Native handles for distance, queue load, prefix length and date work independently in interactive SVG. Sequences illustrate selected events and omit unrelated fields and transitions.
+The gallery authoring code maps finite cases to D Draw source. Each source compiles on its own with this checkout's network and credentials libraries. Gallery navigation, searches, changing notation and switching cases belong to the HTML host. The exported source contains one selected case. Native handles for distance, message length, send window, queue load, prefix length and date work independently in interactive SVG. Sequences illustrate selected events and omit unrelated fields and transitions.
 
 The M/M/1 example uses a deterministic stream of exponential interarrival and service intervals. It shows the first 45 time units and the time-weighted occupancy over 6000 units. The last histogram cell groups all occupancies of seven or more. The finite queue uses a separate slotted model with service before arrivals. Neither study measures a real network.
+
+The opening selection contains four studies. “Solo nuevas” filters the regular families to the 15 revised topics. The source drawer downloads the current case with the current notation as D Draw or SVG. A download starts at the authored position of any draggable control. A pointer gesture changes the live SVG instance only.
+
+The two timelines in 011 use equal propagation times, equal rates and zero header cost. See 012–014 for overhead. In 017 each ACK advances a five-slot window and the sender immediately replenishes three outstanding slots. In 034 the segment labels denote arrival order at the receiver. In 036 the output rows are the mask, network address, and host offset in dotted decimal. The diagram does not infer a usable host range. The chain in 088 follows a selected signature to the issuer key. The root is a local trust assumption.
+
+To create the portable source archive after export, run `python3 gallery/rs1/archive.py`. This includes only the programs referenced by the current manifest.
