@@ -57,10 +57,10 @@ function inventory(){
  }
  return curate(rows)
 }
-function build(mode,compileEntry=compile){
+function build(mode,compileEntry=compile,iteration=require('./latest.json')){
  const rows=[],errors=[]
  const all=inventory()
- const fresh=!mode||mode==='latest'?new Set(require('./iteration.cjs').latest(all)):new Set()
+ const fresh=!mode||mode==='latest'?new Set(require('./iteration.cjs').latest(all,iteration)):new Set()
  for(const entry of mode==='latest'?fresh:all){
   if(mode==='worlds'&&!entry.id.startsWith('world-'))continue
   if(mode==='physical'){
@@ -94,7 +94,8 @@ function build(mode,compileEntry=compile){
  }
  if(fresh.size){
   const updates=rows.filter(r=>r.latest)
-  write('D-Draw-'+require('./latest.json').name+'.html',updates,'es')
+  write('D-Draw-'+iteration.name+'.html',updates,'es')
+  if(iteration.name!==require('./latest.json').name)return
   write('Novedades.html',updates,'es')
   if(mode==='latest')return
  }

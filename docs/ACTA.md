@@ -1,5 +1,7 @@
 # ACTA · compiler and illustration evidence
 
+See the [illustration gap audit](ACTA-GAPS.md) for missing and partial deliverables from the original plan.
+
 The complete local atlas has 741 source entries. The scientific selection has
 76, including 24 initial studies and eight follow-ups. These are counts of programs, not a count of
 approved illustrations. All 76 are ordinary programs under
