@@ -38,3 +38,14 @@ It expects a point and receives a vector. The argument number starts at one.
 Source ranges count UTF-16 code units from zero and exclude the end.
 Ambiguous calls may return only the original diagnostic. A one-edit spelling
 suggestion requires exactly one candidate that compiles the full static drawing.
+
+## Scene locations
+
+For a drawing starting with `scene(`, the diagnostics use the physical
+line and the original source offsets, including CRLF. Quoted semicolons
+do not split a statement. A unique missing name is selected within its
+statement. Invalid TeX, a bad drag domain and excessive repetition select
+the failed statement. The `hint` is advice, not a verified replacement.
+An unclosed block points to its opener when the parser identifies it.
+Errors inside imported assets may point to the call site. Errors with no
+source location can still return a null span.

@@ -196,3 +196,33 @@ assert.equal(overflow.code,'EXPANSION_LIMIT');
 assert.equal(expanded.slice(overflow.span.start,overflow.span.end),'use(spokes,P10,A,B)');
 const longInput='A=(0,0);#'+'x'.repeat(9000);
 assert.deepEqual(diagnoseDrawing(longInput).span,{start:8192,end:longInput.length});
+
+// Scene ordinals count both newlines and unquoted semicolons. Editor
+// positions are UTF-16 offsets into the original, unnormalized text.
+for(const [bad,good,code] of [
+ [String.raw`tex("\badCommand",15,40,12,#eeeeee)`,String.raw`tex("\theta",15,40,12,#eeeeee)`,'INVALID_TEX'],
+ ['x=drag(1,2,3)','x=drag(2,2,3)','INVALID_DOMAIN'],
+ ['each(i,10000000)','each(i,2)','EXPANSION_LIMIT']
+]){
+ const prefix='scene(300,200,1);tex("A;B",12,48,18,#ffffff)\r\n// example\n  '
+ const suffix=bad.startsWith('each')?' ;circle(i,20,2,#ffffff);end()':' ;circle(5,20,2,#ffffff)'
+ const source=prefix+bad+suffix
+ const d=diagnoseDrawing(source)
+ assert.equal(d.code,code)
+ assert.equal(d.line,3)
+ assert.equal(source.slice(d.span.start,d.span.end),bad)
+ assert.ok(d.hint)
+ assert.equal(diagnoseDrawing(source.slice(0,d.span.start)+good+source.slice(d.span.end)),null)
+}
+const nested='scene(320,200,1);group(0,0,0,1,1);\n  circle(badName,12,10,#ffffff);end()'
+const missing=diagnoseDrawing(nested)
+assert.equal(nested.slice(missing.span.start,missing.span.end),'badName')
+const domainError='F=plot(x^2,5,-5);show(F)'
+const domain=diagnoseDrawing(domainError)
+assert.equal(domain.code,'INVALID_DOMAIN')
+assert.equal(domainError.slice(domain.span.start,domain.span.end),'F=plot(x^2,5,-5)')
+const unclosed='scene(320,200,1);u=drag(2,1,3);handle(u,x);circle(u,5,3,#ffffff)'
+const opener=diagnoseDrawing(unclosed)
+assert.equal(opener.code,'UNCLOSED_BLOCK')
+assert.equal(unclosed.slice(opener.span.start,opener.span.end),'handle(u,x)')
+assert.equal(diagnoseDrawing(unclosed+';end()'),null)

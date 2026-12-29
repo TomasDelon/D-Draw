@@ -48,7 +48,55 @@ function diagnoseError(error, context = {}) {
 }
 module.exports = {diagnoseError};
 
-// Source diagnostics for planar drawings and named model statements. Offsets are UTF-16,
+// Scene ordinals count delimiters outside quoted strings. Resolve nested
+// errors only through authored children, never through an imported asset.
+function sceneDiagnostic(source,message){
+  const scene=require('./scene.cjs');
+  const prefix=/^(?:Scene line \d+: )+/.exec(message)?.[0]||'';
+  const lines=Array.from(prefix.matchAll(/Scene line (\d+)/g),m=>Number(m[1]));
+  const open=/^Missing end\(\) for \w+ at line (\d+)/.exec(message);
+  if(open)lines.push(Number(open[1]));
+  if(!lines.length)return;
+  let ordinal=lines[0];
+  if(lines.length>1){
+    let rows=scene.authored(source);
+    for(const n of lines){
+      const row=rows?.find(r=>r.line===n);
+      if(!row)break;
+      ordinal=n;
+      rows=row.children;
+    }
+  }
+  const statement=scene.statementSpan(source,ordinal);
+  if(!statement)return;
+  const detail=message.slice(prefix.length);
+  const result={code:'DRAWING_ERROR',message:detail,statement,span:statement,line:source.slice(0,statement.start).split('\n').length};
+  const missing=/^Unknown scene reference (\w+)$/.exec(detail);
+  if(missing){
+    result.code='MISSING_REFERENCE';
+    result.hint='Declare the name earlier in this scope or correct its spelling.';
+    const matches=Array.from(source.slice(statement.start,statement.end).matchAll(/\b[A-Za-z_]\w*\b/g)).filter(m=>m[0]===missing[1]);
+    if(matches.length===1){
+      const start=statement.start+matches[0].index;
+      result.span={start,end:start+missing[1].length};
+    }
+  }else if(/^Invalid TeX label/.test(detail)){
+    result.code='INVALID_TEX';
+    result.hint='Check the TeX command and balance its braces inside the quoted label.';
+  }else if(/^Use (drag|input|choice)\(initial,min,max\)/.test(detail)){
+    result.code='INVALID_DOMAIN';
+    result.hint='Order the bounds and choose an initial value inside them.';
+  }else if(/^(Use (each|samples)\(.*entries|Too many |.*exceeds .*budget)/.test(detail)){
+    result.code='EXPANSION_LIMIT';
+    result.hint='Reduce the sample count or move constant geometry outside the repeated block.';
+  }else if(open){
+    result.code='UNCLOSED_BLOCK';
+    result.hint='Add end() after the final statement of this block.';
+  }
+  return result;
+}
+
+// Source diagnostics for scenes, planar drawings and named model statements. Offsets are UTF-16,
 // zero-based and end-exclusive, matching String.prototype.slice.
 function diagnoseDrawing(source) {
   if (typeof source !== 'string') throw new TypeError('Expected drawing source');
@@ -59,6 +107,10 @@ function diagnoseDrawing(source) {
     const detail = lineMatch ? lineMatch[2] : message;
     if (source.length>8192 && /8192 characters/.test(detail)) {
       return {code:'EXPANSION_LIMIT',message:detail,line:source.slice(0,8192).split(/\n/).length,span:{start:8192,end:source.length}};
+    }
+    if(source.startsWith('scene(')&&source.length<=8192){
+      const diagnostic=sceneDiagnostic(source,detail);
+      if(diagnostic)return diagnostic;
     }
     const lines = source.split(/\r?\n/);
     const line = lineMatch ? Number(lineMatch[1]) : null;
@@ -169,6 +221,11 @@ function diagnoseDrawing(source) {
         result.span=tokenSpan(call[1],statement)
         result.code=/Ambiguous bracket/.test(detail)?'ROOT_AMBIGUOUS':/bracket|residual/.test(detail)?'ROOT_BRACKET':/index/.test(detail)?'LIST_INDEX':'MODEL_VALUE'
       }
+    }
+    if(statement&&/^Model statement .*domain must be an increasing pair/.test(detail)){
+      result.code='INVALID_DOMAIN';
+      result.span=result.statement;
+      result.hint='Place the finite lower bound first and use a strictly larger upper bound.';
     }
     require('./model-calls.cjs').diagnose(source,result,corrected=>require('./generation.cjs').generateDiagram(corrected,{format:'static-svg'}))
     return result;

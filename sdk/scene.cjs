@@ -983,10 +983,23 @@ function composeScene(main,libraries){
 }
 // Reuse the parser's statement boundaries, including quoted semicolons.
 // Editing one machine must leave comments and all other blocks untouched.
-function authored(source){
+function separatorsOf(source){
  check(source.length<=8192,'Expected a source of at most 8192 characters')
  const mask=source.replace(/"(?:[^"\\\r\n]|\\.)*"/g,token=>' '.repeat(token.length))
- const separators=[...mask.matchAll(/[;\n]/g)]
+ return [...mask.matchAll(/[;\n]/g)]
+}
+function statementSpan(source,line){
+ const separators=separatorsOf(source)
+ if(!Number.isInteger(line)||line<1||line>separators.length+1)return
+ const offset=line===1?0:separators[line-2].index+1
+ const raw=source.slice(offset,separators[line-1]?.index??source.length)
+ const text=raw.trim()
+ if(!text||text.startsWith('//'))return
+ const start=offset+raw.length-raw.trimStart().length
+ return {start,end:start+text.length}
+}
+function authored(source){
+ const separators=separatorsOf(source)
  return statements(source).map(row=>({
   ...row,start:row.line===1?0:separators[row.line-2].index+1,end:separators[row.line-1]?.index??source.length,
   ...(row.graph?{bodyEnd:separators[row.endLine-2].index}:{})
@@ -1007,4 +1020,4 @@ function formatScene(source){
  parse(formatted,true)
  return formatted
 }
-module.exports={parse,formatScene,authored,machineBlock,composeScene,renderer:require('./scene-renderer.cjs'),listAssets:()=>Object.entries(library.assets).map(([name,{source,...meta}])=>({name,...meta}))}
+module.exports={parse,formatScene,authored,statementSpan,machineBlock,composeScene,renderer:require('./scene-renderer.cjs'),listAssets:()=>Object.entries(library.assets).map(([name,{source,...meta}])=>({name,...meta}))}
