@@ -162,3 +162,13 @@ release with a development candidate bearing the same package version.
   root. The installed package reproduced all 782 SVGs byte for byte. The
   tarball has no runtime npm dependencies. GIF and MP4 require additional
   tools and are outside the standalone SVG guarantee.
+
+### Runtime reproducibility
+
+The published gallery, installed-package comparison and Linux byte-equivalence
+job use Node 24.24.0. With Node 22.23.5 the scale in spiral-path at index 3
+evaluates to 1.2250430000000003. Chromium 149 and Node 24.24.0 give 1.225043.
+The rendered positions look alike but the serialized coordinates have different
+hashes. The strict comparison stays enabled. Windows and macOS continue to
+exercise the CLI, core and browser composition with Node 22. Cross-runtime
+byte identity on other versions is not guaranteed.

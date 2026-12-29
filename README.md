@@ -50,7 +50,9 @@ Open interactive SVGs directly in a browser tab. An image embed such as `<img>` 
 
 ## Install the command line
 
-Install [Node.js](https://nodejs.org/) 20 or later, then run these commands in a terminal.
+Install [Node.js](https://nodejs.org/) 24.24.0 to reproduce the current gallery byte for byte. The CLI accepts Node 20 or later. A different JavaScript engine can round a power differently and change a revision hash even if the image looks identical. Keep the original SVG and compiler version when exchanging revisions.
+
+To install the versioned release, run these commands in a terminal.
 
 ```sh
 npm install --global https://github.com/TomasDelon/D-Draw/releases/download/v1.3.1/d-draw-1.3.1.tgz
