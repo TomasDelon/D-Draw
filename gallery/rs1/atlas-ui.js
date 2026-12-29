@@ -3,7 +3,17 @@ function mountAtlas(){
  const menu=document.querySelector('#family'),search=document.querySelector('#find')
  const next=document.querySelector('#next'),prev=document.querySelector('#prev')
  const active=new Map()
- const revised=[21,24,18,43]
+ const revised=[22,19,7,88]
+ const reports=new WeakMap()
+ window.addEventListener('message',e=>reports.get(e.source)?.(e.data?.nextCase))
+ // Only mirror the selected preset into the host. The exported SVG owns all
+ // state transitions and runs without this observer.
+ function reportCase(){
+  const target=document.querySelector('[data-action]')
+  if(!target)return
+  new MutationObserver(()=>parent.postMessage({nextCase:Number(target.getAttribute('data-next'))},'*'))
+   .observe(target,{attributes:true,attributeFilter:['data-next']})
+ }
  const pages=[{name:'Selección · Novedades',ids:revised.slice(0,4)}]
  groups.forEach((name,i)=>pages.push({name:(i+1).toString().padStart(2,'0')+' · '+name,ids:Array.from({length:5},(_,k)=>5*i+k+1)}))
  for(let i=0;i<3;i++)pages.push({name:'Serie · '+['Firmas','Cifrado','Certificados'][i],ids:Array.from({length:4},(_,k)=>121+i*4+k)})
@@ -31,6 +41,8 @@ function mountAtlas(){
  function paint(card,id,j){
   const row=id>120?credentials[id-121]:atlas(id,j,notation,measure,credentials)
   const {source,caption,count}=row
+  const portable=source.includes('scenario=choice(')
+  let selected=j
   const spec=engine.parse(source).spec
   const interactive=spec.controls.length>0
   const format=interactive?'interactive-svg':source.includes('fade(')&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'animated-svg':'static-svg'
@@ -41,7 +53,16 @@ function mountAtlas(){
    frame.sandbox='allow-scripts'
    frame.title=title(id)
    frame.srcdoc='<style>body{margin:0;background:#101214}svg{display:block;width:100%}</style>'+svg
+   if(portable)frame.srcdoc+='<script>('+reportCase+')()<\/script>'
    pic.replaceChildren(frame)
+   if(portable)reports.set(frame.contentWindow,next=>{
+    if(!frame.isConnected||!Number.isInteger(next)||next<0||next>=count)return
+    selected=(next+count-1)%count
+    active.set(id,selected)
+    const current=atlas(id,selected,notation,measure,credentials)
+    card.querySelector('footer span').textContent=current.caption
+    card.querySelector('pre').textContent=current.source
+   })
   }else{
    pic.innerHTML=svg
    pic.querySelector('svg').removeAttribute('tabindex')
@@ -52,32 +73,22 @@ function mountAtlas(){
    const url=URL.createObjectURL(new Blob([content],{type}))
    const link=document.createElement('a')
    link.href=url
-   link.download='RS1-'+String(id).padStart(3,'0')+'-'+(j+1)+'.'+extension
+   link.download='RS1-'+String(id).padStart(3,'0')+'-'+(selected+1)+'.'+extension
    link.click()
    setTimeout(()=>URL.revokeObjectURL(url),30000)
   }
-  files.children[0].onclick=()=>save('dd',source+'\n','text/plain')
-  files.children[1].onclick=()=>save('svg',svg,'image/svg+xml')
+  files.children[0].onclick=()=>save('dd',card.querySelector('pre').textContent+'\n','text/plain')
+  files.children[1].onclick=()=>{
+   const current=selected===j?svg:__load('sdk/navigation.cjs').attach(
+    engine.renderer(engine.parse(card.querySelector('pre').textContent).spec,{}).render(format),format,true).svg
+   save('svg',current,'image/svg+xml')
+  }
   card.querySelector('footer').hidden=!(count>1)
   card.querySelector('footer span').textContent=({21:'Pulsa un campo',24:'Pulsa un campo',43:'Pulsa los bits dorados',13:'Arrastra el extremo del mensaje',18:'Pulsa a · arrastra el instante',17:'Arrastra el borde de la ventana',6:'Arrastra el receptor',20:'Arrastra el punto de la curva',36:'Arrastra el corte del prefijo',89:caption+' · mueve la fecha'})[id]||caption||''
-  const shift=dir=>{const target=(j+count+dir)%count;active.set(id,target);paint(card,id,target)}
+  const shift=dir=>{const target=(selected+count+dir)%count;active.set(id,target);paint(card,id,target)}
   card.querySelector('.back').onclick=()=>shift(-1)
   card.querySelector('.forward').onclick=()=>shift(1)
-  pic.classList.toggle('action',count>1&&!interactive)
-  pic.onclick=count>1&&!interactive?e=>{
-   const rect=pic.querySelector('svg').getBoundingClientRect()
-   const x=(e.clientX-rect.left)*600/rect.width,y=(e.clientY-rect.top)*340/rect.height
-   let target
-   if(id===22&&x>=40&&x<560&&y>109)target=[1,2,0,3,4][Math.floor((x-40)/104)]
-   if((id===26||id===28)&&y>=42&&y<302)target=Math.floor((y-42)/65)
-   if((id===47||id===48)&&y>=119&&y<311)target=Math.floor((y-119)/48)
-   if((id===39||id===40)&&y>205&&x>=36&&x<564)target=Math.floor((x-36)/132)
-   if(id===14&&x>=51&&x<563)target=Math.round((x-100)/103)
-   if(id===88&&y>100&&y<260)target=x<202?1:x<410&&y<201?2:x<410?1:2
-   if(id===56&&y<=125)target=[146,289,384,492,572].findIndex(end=>x<end)
-   if([1,2,29,45].includes(id)&&y<144&&x>=60&&x<540)target=Math.floor((x-60)/160)
-   shift(target>=0&&target<count?target-j:1)
-  }:null
+
  }
  function renderCards(){
   const ids=visible[menu.value]||[]
@@ -91,8 +102,8 @@ function mountAtlas(){
    card.querySelector('strong').textContent=title(id)
    const btn=card.querySelector('button'),pre=card.querySelector('pre')
    btn.onclick=()=>{card.querySelector(".files").hidden=pre.hidden=!pre.hidden;btn.setAttribute('aria-expanded',!pre.hidden)}
-   paint(card,id,active.get(id)||0)
    list.append(card)
+   paint(card,id,active.get(id)||0)
   }
  }
  function advance(dir){

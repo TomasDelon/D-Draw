@@ -15,7 +15,7 @@ Run the following from the project root.
 - `node gallery/rs1/verify.cjs` compiles the cases and checks representative quantities against independent expectations.
 - `node gallery/rs1/check.cjs` runs offline Chromium checks using the SDK Playwright installation. Append `--sheets` to capture an overview.
 
-The gallery authoring code maps finite cases to D Draw source. Each source compiles on its own with this checkout's network and credentials libraries. Gallery navigation, searches, changing notation and switching cases belong to the HTML host. The exported source contains one selected case. Native handles for distance, FIFO observation time, message length, send window, queue load, prefix length and date work independently in interactive SVG. Sequences illustrate selected events and omit unrelated fields and transitions.
+The gallery authoring code maps finite cases to D Draw source. Each source compiles on its own with this checkout's network and credentials libraries. The HTML host manages browsing, search, notation and preset selection. The 106 migrated topics store the finite alternatives in one source per starting case. Click the artwork or press Enter or Space on its focused action to advance in a standalone interactive SVG. In diagrams with directly selectable regions, click a region to select it. Home restores the starting case. The gallery mirrors changes into the source drawer and downloads. Static exports show the initial case. Native handles for distance, FIFO observation time, message length, send window, queue load, prefix length and date work independently in interactive SVG. Sequences illustrate selected events and omit unrelated fields and transitions.
 
 The M/M/1 example uses a deterministic stream of exponential interarrival and service intervals. It shows the first 45 time units and the time-weighted occupancy over 6000 units. The last histogram cell groups all occupancies of seven or more. The finite queue uses a separate slotted model with service before arrivals. Neither study measures a real network.
 
@@ -28,3 +28,11 @@ To create the portable source archive after export, run `python3 gallery/rs1/arc
 The arrows choose a starting case. In the exported interactive SVG for topic 018, click the arrival rate to recalculate the FIFO. For 043, toggle either gold bit to change the destination and compute the winning prefix. Run `node gallery/rs1/actions-check.cjs` to verify standalone interaction in Chromium, Firefox and WebKit. Run `node gallery/experiments/build.cjs --changes` to compare both with two mechanics examples using the same actions.
 
 Topics 021 and 024 share `frame.dd`. Select a field to see its byte interval. The diagram derives the offsets and lengths from one list of field sizes. The frame length excludes the FCS. The second version also measures the IP datagram and UDP segment without Ethernet padding.
+
+## Portable case checks
+
+- `node gallery/rs1/portable-check.cjs` compiles all 116 multi-case topics under three notations and compares the 283 migrated choices per notation with their single-case observations. It also recovers the first SVG of each migrated topic under the default notation.
+- `node gallery/rs1/scenario-pixels.cjs` compares the starting image, each advance and wraparound with the corresponding static reference in offline Chromium at 600 × 340 with reduced motion.
+- `node gallery/rs1/actions-check.cjs` exercises selected actions in three browsers.
+
+These alternatives are finite illustrations. In 019 the waiting-time trace and empirical histogram come from seeded simulation during authoring. The D Draw program uses those samples to select a distribution and computes the theoretical probabilities. Changing a rate requires resampling the empirical data. The scenarios do not implement a general network simulator.

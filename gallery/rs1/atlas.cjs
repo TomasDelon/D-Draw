@@ -1,6 +1,6 @@
 // Authoring helpers return D Draw statements. Only the scene compiler paints.
 const live=typeof module!=='undefined'?require('./live.cjs'):liveSources
-function atlas(id,step,n,measure,credentials){
+function preset(id,step,n,measure,credentials,measurements=false){
  const reuse={67:2,76:5,77:4,78:0}
  if(id in reuse)return {...credentials[reuse[id]],count:1,caption:''}
  const s=[],push=(...a)=>s.push(...a),each=(m,fn)=>{for(let i=0;i<m;i++)fn(i)}
@@ -204,6 +204,7 @@ function atlas(id,step,n,measure,credentials){
    if(t<45)pts.push([52+t*11,139-q*10],[52+t*11,139-(q+h)*10])
    q+=h;old=t
   }
+  if(measurements)return {pts,hist,rho}
   observe('mass',hist.reduce((a,b)=>a+b));observe('idle',hist[0])
   path(pts,b,1.8);arrow(52,140,569,140,d);tex(27,61,'Q');tex(566,161,'t')
   each(8,i=>{const x=76+i*61;rect(x,287-hist[i]*170,26,hist[i]*170,b,'#22486a',1)
@@ -772,4 +773,76 @@ function atlas(id,step,n,measure,credentials){
  }else throw Error('Unknown topic '+id)
  return result()
 }
+// Author selectable areas in drawing coordinates so zoom, touch and offline
+// exports use the same targets. The HTML host has no hit-testing rules.
+function targets(id){
+ const cols=(x,y,w,h,order)=>order.map((key,i)=>[key,x+i*w,y,w,h])
+ const rows=(y,h)=>[0,1,2,3].map(i=>[i,14,y+i*h,572,h])
+ if([1,2,29,45].includes(id))return cols(60,12,160,132,[0,1,2])
+ if(id===14)return cols(51,25,103,298,[0,1,2,3,4])
+ if(id===22)return cols(40,109,104,197,[1,2,0,3,4])
+ if(id===26||id===28)return rows(42,65)
+ if(id===39||id===40)return cols(36,205,132,110,[0,1,2,3])
+ if(id===47||id===48)return rows(119,48)
+ if(id===56)return [146,289,384,492,572].map((x,i,a)=>[i,a[i-1]||24,25,x-(a[i-1]||24),100])
+ if(id===88)return [[1,16,30,186,280],[0,202,30,208,171],[2,202,201,208,109],[2,410,30,170,171],[1,410,201,170,109]]
+ return []
+}
+const combineCases=typeof module!=='undefined'?require('./scenarios.cjs'):scenarioSource
+function atlas(id,step,n,measure,credentials){
+ const row=preset(id,step,n,measure,credentials)
+ if(row.count<2||/\b(?:drag|choice)\(/.test(row.source))return row
+ if(id===19){
+  // Finite simulation samples are fixed inputs. Compute both the empirical
+  // and theoretical distributions from the selected sample in the SVG.
+  const data=[0,1].map(i=>preset(id,i,n,measure,credentials,true))
+  const path=({pts})=>pts.map(([x,y],i)=>(i?'L':'M')+'('+Number(x.toFixed(7))+','+y+')').join(',')
+  return {...row,source:`scene(600,340,2)
+load(links)
+shareGlyphs()
+rect(0,0,600,340,#101214)
+sky=#83caff
+gold=#ffc079
+sub=#a5b7c3
+ink=#e2e8eb
+scenario=choice(${step},0,1)
+rho=item(list(.45,.8),scenario)
+low=list(${data[0].hist})
+high=list(${data[1].hist})
+empirical(i)=select(scenario,item(high,i),item(low,i))
+expected(i)=select(i==7,rho^7,(1-rho)*rho^i)
+observe(mass,select(scenario,sum(high),sum(low)))
+observe(idle,empirical(0))
+onClick(scenario,1-scenario,"Change offered load")
+ group(0,0,0,1,1-scenario)
+  path(none,sky,1.8,1,${path(data[0])})
+ end()
+ group(0,0,0,1,scenario)
+  path(none,sky,1.8,1,${path(data[1])})
+ end()
+ link(point(52,140),point(569,140),sub)
+ tex("Q",27,61,24,ink)
+ tex("t",566,161,24,ink)
+ each(i,8)
+  x=76+i*61
+  h=170*empirical(i)
+  roundRect(x,287-h,26,h,1,#22486a,sky,1.6)
+  circle(x+13,287-170*expected(i),4,gold)
+  texCase(i,point(x+13,307),20,sub,"0","1","2","3","4","5","6","7+")
+ end()
+ texCase(scenario,point(419,185),20,gold,"\\rho=0.45\\quad\\mu=1","\\rho=0.8\\quad\\mu=1")
+ tex("p_n",43,238,19,sub)
+end()`}
+ }
+ if(id===7){
+  const source=row.source.replace(/^emitTime=.+$/m,'shareGlyphs()\nscenario=choice('+step+',0,2)\nemitTime=96/2^scenario')
+   .replace('duration(52,emitTime)','onClick(scenario,(scenario+1)%3,"Change transmission rate")\nduration(52,emitTime)')
+   .replace('observe(propagation','rect(12,82,560,248,ink,none,0,0)\nend()\nobserve(propagation')
+  return {...row,source}
+ }
+ const variants=Array.from({length:row.count},(_,i)=>i===step?row:preset(id,i,n,measure,credentials))
+ if(id===80)variants[0]={...variants[0],source:variants[0].source.replace('scene(600,340,1)','scene(600,340,2)').replace('gold=#ffc079','wire=#495e6d\ngold=#ffc079')}
+ return {...row,source:combineCases(variants,step,targets(id))}
+}
+atlas.preset=preset
 if(typeof module!=='undefined')module.exports=atlas

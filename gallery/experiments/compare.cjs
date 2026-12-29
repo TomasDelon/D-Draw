@@ -8,7 +8,9 @@ for(const n of conventions){
  for(let id=1;id<=120;id++){
   let max=1
   for(let j=0;j<max;j++){
-   const {count,source}=atlas(id,j,n,measure,cards)
+   // Historical single-case hashes exclude interactive scenario packaging.
+   // The live comparison is in rs1/scenario-pixels.cjs.
+   const {count,source}=atlas.preset(id,j,n,measure,cards)
    max=count
    const svg=sdk.generateDiagram(source,{theme:'dark',format:'static-svg'}).svg
    records.push({id,j,bytes:Buffer.byteLength(source),svg:Buffer.byteLength(svg),digest:crypto.createHash('sha256').update(svg).digest('hex')})

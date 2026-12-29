@@ -25,7 +25,10 @@ const dir=__dirname+'/../../output/rs1/'
      const first=card.querySelector('pre').textContent
      do{
       const svg=card.querySelector('svg'),src=card.querySelector('pre').textContent
-      if(!svg&&card.querySelector("iframe")){seen.add(src);total++;card.querySelector(".forward").click();continue}
+      if(!svg&&card.querySelector('iframe')){
+       if(!src.startsWith('scene(')||seen.has(src))throw Error('Missing or duplicated case '+key)
+       seen.add(src);total++;card.querySelector('.forward').click();continue
+      }
       if(!src.startsWith('scene(')||/undefined|NaN/.test(svg.outerHTML))throw Error(key)
       if(seen.has(src))throw Error('Duplicate '+key)
       seen.add(src);total++
@@ -79,11 +82,15 @@ const dir=__dirname+'/../../output/rs1/'
   for(const [id,x,y,expected] of [[22,92,170,'MAC'],[26,106,210,'Respuesta 2'],[47,209,291,'TTL 4']]){
    await p.selectOption('#family',String(Math.ceil(id/5)))
    const card=p.locator('article').nth((id-1)%5)
-   const figure=card.locator('.pic svg')
+   const figure=card.frameLocator('iframe').locator('svg').first()
    await figure.scrollIntoViewIfNeeded()
    const bounds=await figure.boundingBox()
    await p.mouse.click(bounds.x+x*bounds.width/600,bounds.y+y*bounds.height/340)
+   await card.locator('footer span').filter({hasText:expected}).waitFor()
    assert.equal(await card.locator('footer span').textContent(),expected)
+   assert.match(await card.locator('pre').textContent(),/scenario=choice\([1-4],/)
+   await figure.press('Home')
+   await p.waitForFunction(i=>document.querySelectorAll('article')[i].querySelector('pre').textContent.includes('scenario=choice(0,'),(id-1)%5)
   }
   await p.selectOption('#family','3')
   const downloadCard=p.locator('article').nth(2)

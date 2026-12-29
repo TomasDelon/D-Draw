@@ -38,3 +38,11 @@ Open output/experiments/Estados.html or the separate SVG files alongside it. The
 ### Follow-up on frame inspection
 
 Topics 021 and 024 now use [one shared program](../gallery/rs1/frame.dd) to inspect Ethernet fields and nested payload lengths. This brings the source audit to ten topics with native controls, 106 with multiple cases and no native controls, and four single cases. The RS1 host also attaches the shared SDK viewport to interactive downloads. Run `node gallery/check-zoom-settings.cjs` after rebuilding the full gallery to verify the opening zoom floor and both smaller optional floors.
+
+### Portable RS1 scenarios
+
+All 116 multi-case topics now have native controls. Four single-case topics and twelve separate identity cards remain. The 106 migrated topics use `choice` and `onClick` in the exported source. A common authoring pass shares ordered statements, preserves complete nested drawing blocks and binds observation alternatives to the same selection. The HTML host mirrors selections into its source drawer. The runtime has no RS1 instructions.
+
+The default-notation Chromium check compared 389 rendered poses (283 cases and 106 wraparounds) at 600 × 340 with reduced motion. All pixels matched the reference renderings. The three-notation check compared 849 observation records and verified standalone interaction for 348 topic/notation combinations. The longest source had 7,775 characters. Reusing math glyphs reduced the 106 initial interactive SVGs from 5,753,836 to 4,475,791 bytes in the measured build. Gzip totals were 1,264,844 and 1,251,219 bytes. This measures file size only.
+
+The finite alternatives preserve the relationships in the authored cases. They do not extrapolate new protocol outcomes. In particular, topic 019 uses fixed samples from the authoring-time simulation. See [the reproduction guide](../gallery/rs1/README.md).
