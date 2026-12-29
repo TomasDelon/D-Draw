@@ -2,6 +2,14 @@ name: Math Diagrams SDK
 
 on:
   workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: macOS architecture for the portability suite
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-latest
+        default: macos-15-intel
   pull_request:
     paths:
       - 'sdk/**'
@@ -60,7 +68,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os:
+          - windows-latest
+          # Hosted ARM capacity can expire before a runner is assigned.
+          - ${{ inputs.macos_runner || 'macos-15-intel' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults:
