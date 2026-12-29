@@ -5,6 +5,8 @@ reference is evidence, never a build input. Distinct filenames or colors do not
 establish distinct teaching goals. Publication and aesthetic approval are
 separate decisions.
 
+See the [recovered-03 verification report](GALLERY-03.md) for the current gallery, checks and rollback instructions.
+
 ## Run order and evidence
 
 Run from the root after installing the SDK development dependencies and browser.
@@ -44,12 +46,14 @@ example. Store browser evidence with the revision and the tested dimensions.
   atom clouds, automata and analyses. Capture initial, boundary, reversal and
   reset poses at phone, tablet and desktop widths. Save side-by-side crops for
   every failure. Require an explicit rationale for antialiasing tolerances.
-- [ ] Check shadows and lighting independently of geometry. Verify gradient
+  The three-size comparison covers all 39 initial views. The automatic
+  reversal probe cannot exercise every original control. See GALLERY-03.md.
+- [x] Check shadows and lighting independently of geometry. Verify gradient
   coordinates, compositing order, nested masks and motion under transforms.
-- [ ] Require direct manipulation with hidden pointer targets. Check keyboard
+- [x] Require direct manipulation with hidden pointer targets. Check keyboard
   focus, touch, pinch and background reset. Measure label jumps through a full
   cycle separately from temporary collisions while dragging.
-- [ ] Check projected depth at intersections during movement and after release.
+- [x] Check projected depth at intersections during movement and after release.
   Verify stable materials through a complete orbit without lowering resolution.
 
 ### 3. Compiler and authoring
@@ -64,28 +68,33 @@ example. Store browser evidence with the revision and the tested dimensions.
   and a vector field. Transfer one measurement between a curve and a circuit.
 - [ ] Record source ranges and actionable diagnostics for failed edits, malformed
   formulas, over-budget scenes and invalid domains. Verify fixes by recompiling.
+  The current checks cover scene ordinals, nesting, unknown names, invalid
+  TeX, iteration limits and domain errors. Unlocated errors and ambiguous
+  failed edits can still lack a precise span.
 - [ ] Add reusable assets only after two unrelated examples need the same missing
   capability. Document the smallest source, parameters, defaults and limits.
-- [ ] Benchmark first-attempt authoring, one local edit and source recovery on
+  Run `node checks/asset-transfer.cjs` to check documentation and usage.
+  Two consumers alone cannot establish that the use cases are unrelated.
+- [x] Benchmark first-attempt authoring, one local edit and source recovery on
   unseen prompts. Measure tokens, corrections, compile time and mathematical
   correctness separately. Keep the evaluation prompts out of the compiler.
 
 ### 4. Scientific checks
 
-- [ ] Mechanics and fluids. Check contact velocity, application points, energy
+- [x] Mechanics and fluids. Check contact velocity, application points, energy
   dissipation, preserved volume, viscosity response and boundary conditions.
-- [ ] Analysis and probability. Test open endpoints, removable holes, branch
+- [x] Analysis and probability. Test open endpoints, removable holes, branch
   tracking, area and probability normalization against independent calculations.
-- [ ] Automata and systems. Verify consumed symbols, epsilon closures, memory
+- [x] Automata and systems. Verify consumed symbols, epsilon closures, memory
   updates, timing and reject states. Distinguish traces from general execution.
-- [ ] Chemistry and engineering. Check atom identity, charge and valence warnings,
+- [x] Chemistry and engineering. Check atom identity, charge and valence warnings,
   connected networks, constraints, equilibrium and units before visual scoring.
 - [x] Regrade the 69 original scientific studies in SCIENTIFIC-PARITY-150.md.
   Record missing results per study, including overlays and occlusion.
 
 ### 5. Release gates
 
-- [ ] Profile cold and warm compilation, drag and orbit latency, memory after
+- [x] Profile cold and warm compilation, drag and orbit latency, memory after
   repeated gallery navigation and compressed delivery size. Compare on the same
   hardware and settings. Preserve visible detail under load.
 - [x] Validate the install archive outside the checkout. Compile from a source
@@ -96,11 +105,11 @@ example. Store browser evidence with the revision and the tested dimensions.
   Run `node scripts/build-release.cjs --candidate` and
   `node checks/release-install.cjs --candidate` for the isolated local package.
   Run `node sdk/test-stdin.cjs` for byte equivalence in the three SVG modes.
-- [ ] Run browser and package checks on supported operating systems. Verify
+- [x] Run browser and package checks on supported operating systems. Verify
   page deep links, source download, editor, responsive layout and offline use.
-- [ ] Review license inventory, public files, rollback package, release notes
+- [x] Review license inventory, public files, rollback package, release notes
   and migration guidance. Record exact package hashes and test commands.
-- [ ] Publish only an authorized release. Verify the live URL and a clean install
+- [x] Publish only an authorized release. Verify the live URL and a clean install
   of the published version before announcing availability.
 
 ## Rules for independent work

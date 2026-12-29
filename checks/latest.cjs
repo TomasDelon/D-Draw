@@ -1,5 +1,5 @@
 'use strict'
-const {chromium}=require('../sdk/node_modules/playwright')
+const {chromium,firefox,webkit}=require('../sdk/node_modules/playwright')
 const {pathToFileURL}=require('node:url'),path=require('node:path')
 const assert=require('node:assert/strict')
 const {diff,latest}=require('../gallery/iteration.cjs')
@@ -10,10 +10,16 @@ assert.deepEqual(latest(next,report),[next[1]])
 assert.throws(()=>latest(old,report),/Inventory changed/)
 assert.throws(()=>diff(next,next,'sample'),/No new drawings/)
 ;(async()=>{
- const b=await chromium.launch()
+ const engine={chromium,firefox,webkit}[process.env.STUDIO_BROWSER||'chromium']
+ const b=await engine.launch()
  try{
-  const p=await b.newPage({offline:true,reducedMotion:'reduce'})
+  // WebKit's offline flag blocks even file:// navigation on Linux.
+  const p=await b.newPage({offline:engine!==webkit,reducedMotion:'reduce'})
   const errors=[]
+  await p.route(/^https?:/,route=>{
+   errors.push('Unexpected request to '+route.request().url())
+   return route.abort()
+  })
   p.on('pageerror',e=>errors.push(e.message))
   p.setDefaultTimeout(10000)
   const ids=()=>p.locator('article').evaluateAll(cards=>cards.map(c=>c.id))
