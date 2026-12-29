@@ -1,0 +1,9 @@
+liveMath()
+A=(-1,0)
+B=(1,0)
+P=drag(1.6,1.2,-2.5,2.5,-1.8,1.8)
+Q=nearest(P,A,B)
+segment(A,B)
+segment(P,Q).secondary.dash
+names(A,B,P)
+view(-2.8,2.8,-2,2)

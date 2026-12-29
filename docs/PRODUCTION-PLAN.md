@@ -88,8 +88,11 @@ example. Store browser evidence with the revision and the tested dimensions.
 - [ ] Profile cold and warm compilation, drag and orbit latency, memory after
   repeated gallery navigation and compressed delivery size. Compare on the same
   hardware and settings. Preserve visible detail under load.
-- [ ] Validate the install archive outside the checkout. Compile from a source
-  file and stdin, export all formats, then recover and edit offline in Studio.
+- [x] Validate the install archive outside the checkout. Compile from a source
+  file and stdin, export all three SVG formats, then recover and edit offline
+  in Studio. The candidate check verifies the new parent ID and changed DFA
+  decision after reopening each revision. This was exercised on Linux.
+- [ ] Verify non-SVG formats with the optional conversion tools in isolation.
   Run `node scripts/build-release.cjs --candidate` and
   `node checks/release-install.cjs --candidate` for the isolated local package.
   Run `node sdk/test-stdin.cjs` for byte equivalence in the three SVG modes.

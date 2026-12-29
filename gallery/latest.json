@@ -1,23 +1,8 @@
 {
-  "name": "acta-03",
-  "inventory": "e200f1e9d8841c402cf113dfdb2f083912281469d208b0a9cd34ff5e56b09582",
+  "name": "recovered-01",
+  "inventory": "ff1f7e387e82afeacd16716872ec60d28eb97fb7965f160b8711f758f395747f",
   "added": [
-    "world-domination",
-    "world-norm-peak",
-    "world-interior-closure",
-    "world-connected-disks",
-    "world-square-lift",
-    "world-pitchfork",
-    "world-conditional-mean",
-    "world-probability-limit",
-    "world-eigenbasis",
-    "world-cable-catch",
-    "world-rough-impact",
-    "world-strain-grid",
-    "world-tape-table",
-    "world-regex-steps",
-    "world-datapath",
-    "world-mutex-pair",
-    "world-queue-route"
+    "ends-01",
+    "segment-projection"
   ]
 }

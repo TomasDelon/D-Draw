@@ -29,6 +29,40 @@ async function main(){
    assert.equal(sdk.recoverRevision(svg).manifest.source.input,src)
    assert.equal(await page.evaluate(async svg=>(await window.dd.recover(svg)).input,svg),src)
   }
+  if(process.argv.includes('--candidate')){
+   const run=require('node:child_process').execFileSync
+   const tar=path.join(dir,'d-draw-'+version+'.tgz')
+   fs.writeFileSync(path.join(tmp,'package.json'),'{"private":true}')
+   run(process.platform==='win32'?'npm.cmd':'npm',['install','--offline','--ignore-scripts','--no-audit','--no-fund',tar],
+    {cwd:tmp,shell:process.platform==='win32',env:{...process.env,NODE_PATH:''}})
+   const installed=path.join(tmp,'node_modules',require('../sdk/package.json').name)
+   const cli=(input,...args)=>run(process.execPath,[path.join(installed,'ddraw.cjs'),...args],
+    {cwd:tmp,encoding:'utf8',input,env:{...process.env,NODE_PATH:''}})
+   const program=fs.readFileSync(path.join(installed,'examples/verification/recovered/ends-01.dd'),'utf8').trim()
+   fs.writeFileSync(path.join(tmp,'input.dd'),program)
+   for(const mode of ['static','interactive','animated']){
+    cli('','draw','input.dd','original-'+mode+'.svg',mode)
+    cli(program,'draw','-','pipe-'+mode+'.svg',mode)
+    const read=stem=>fs.readFileSync(path.join(tmp,stem+'-'+mode+'.svg'),'utf8')
+    assert.equal(read('original'),read('pipe'))
+    cli('','revision-share','pipe-'+mode+'.json','pipe-'+mode+'.svg','shared-'+mode+'.svg')
+    const saved=read('shared')
+    const revised=await page.evaluate(async svg=>{
+     const {input,format,theme,revisionId}=await dd.recover(svg)
+     const changed=input.replace('101101','101111')
+     const next=await dd.compile(changed,format,theme,revisionId)
+     await dd.recover(next.portable)
+     return next.portable
+    },saved)
+    const original=sdk.recoverRevision(saved).manifest
+    const next=sdk.recoverRevision(revised).manifest
+    assert.equal(next.parentRevisionId,original.revisionId)
+    assert.equal(next.source.options.format,mode+'-svg')
+    assert.equal(next.source.input,program.replace('101101','101111'))
+    assert.equal(sdk.sampleDrawing(next.source.input,.999).observations.walk.accepted,false)
+   }
+   console.log('Installed candidate → file and pipe → Studio edit → recovered ancestry passed in three SVG modes')
+  }
   assert.deepEqual(errors,[])
   console.log('Release hashes, offline Studio, README drawings, MathJax and portable SVG recovery passed')
  }finally{await browser.close();fs.rmSync(tmp,{recursive:true,force:true})}

@@ -19,9 +19,9 @@ No row asserts visual parity. A dash means no matching source was established.
 | Uniform continuity | uniform | Shared input width across movable centers |
 | Lipschitz continuity | world-lipschitz-cone | Cone boundaries through moving base point |
 | Unit circle projections | unit-circle-projections | Coordinate projections through quadrant crossings |
-| Projection onto a closed segment | example-retired-GC04 | Rail constraint differs, check both clamped ends |
+| Projection onto a closed segment | segment-projection | Check both clamped ends and two-axis dragging |
 | Even parity | even-parity | State rings and trace on repeated ones |
-| Binary words ending in 01 | — | Current binary-suffix recognizes words ending in 1 only |
+| Binary words ending in 01 | ends-01 | Three-state trace, including rejection after a second 1 |
 | Spring displacement | spring | Ghost block, two center guides, double arrow at reversal |
 | Pendulum at release | pendulum | Force origins and label continuity across vertical |
 | Frictionless incline | incline | Normal at contact, weight at center while tilting |
@@ -52,3 +52,12 @@ No row asserts visual parity. A dash means no matching source was established.
 | Sections normal to a cube diagonal | example-retired-GC17 | Test plane drag through vertex, triangular and hexagonal sections |
 | Two rulings of a saddle | saddle | Verify both straight generators track the same point |
 | Cubic Bézier construction | — | Show three interpolation levels and control-point drag |
+
+## Recovered study checks
+
+Run `node checks/recovered-01.cjs`. The finite automaton uses a three-state
+trace. The test compares every prefix of every binary word of length zero
+through six with the suffix definition. The segment test probes both sides
+of each endpoint, both endpoints, and the interior at three heights. These
+are functional checks. They do not grade the presentation against the older
+JavaScript drawing or establish approval for a replacement.
