@@ -1,0 +1,14 @@
+asset(openArrow,P,Q,c,length,half)
+ D=Q-P
+ w=hypot(D.x,D.y)
+ h=min(length,.4*w)
+ a=half*h/length
+ group(P.x,P.y,180*atan2(D.y,D.x)/pi,1,1)
+  path(none,c,2,1,M(0,0),L(w,0),l(-h,-a),M(w,0),l(-h,a))
+ end()
+end()
+asset(link,P,Q,c)
+ L=openArrow(P,Q,c,9,4)
+ h=L.h
+ w=L.w
+end()

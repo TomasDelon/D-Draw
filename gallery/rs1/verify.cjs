@@ -62,3 +62,11 @@ assert.deepEqual([0,1,2,3].map(j=>signals(89,j)),[
 assert.deepEqual([0,1,2].map(j=>signals(120,j)),[
  {rpoMet:1,rtoMet:1},{rpoMet:0,rtoMet:1},{rpoMet:1,rtoMet:0}
 ])
+for(const [j,occupancies] of [
+ [0,[0,2,3,4,5,6,6,6,5,4,3,2,1,0]],
+ [1,[0,1,1,1,1,1,1,1,0,0,0,0,0,0]],
+ [2,[0,3,5,6,6,6,6,6,5,4,3,2,1,0]]
+]){
+ const queue=atlas(18,j,n,measure,credentials).source
+ occupancies.forEach((value,k)=>assert.equal(sample(queue,k).occupancy,value))
+}

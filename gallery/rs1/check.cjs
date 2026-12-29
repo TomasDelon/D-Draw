@@ -43,7 +43,7 @@ const dir=__dirname+'/../../output/rs1/'
    return {warnings:[...new Set(warnings)],same,total,topics:all.size}
   })
   console.log(audit)
-  for(const [id,x,y,dx] of [[6,504,57,-100],[20,296,273,102],[13,356,113,84],[17,132,113,106],[36,484,101,-153],[89,335,230,121]]){
+  for(const [id,x,y,dx] of [[6,504,57,-100],[20,296,273,102],[13,356,113,84],[18,310,162,100],[17,132,113,106],[36,484,101,-153],[89,335,230,121]]){
    await p.selectOption('#family',String(Math.ceil(id/5)))
    const holder=p.locator('article').nth((id-1)%5).locator('iframe')
    await holder.scrollIntoViewIfNeeded()
@@ -117,8 +117,8 @@ const dir=__dirname+'/../../output/rs1/'
    }
    return count
   })
-  assert.equal(revised,15)
-  await p.fill('#find','TCP')
+  assert.equal(revised,4)
+  await p.fill('#find','FIFO')
   await p.selectOption('nav select',{index:1})
   await p.click('#edit')
   await p.fill('input[name=A]','P')

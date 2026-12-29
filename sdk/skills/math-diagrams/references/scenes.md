@@ -211,3 +211,27 @@ badge(D.seal,1,#ffc079,#152029,"\sigma_A",19)
 key(point(225,74),1,#ffc079)
 tex("\mathrm{PK}_A",225,113,24,#ffc079)
 ```
+
+## Moving measurements
+
+Keep the calculation, its visible mark and its observation in the same source. Give the reader an object to move. A visible position that ignores the input is a broken control. Check a lower bound, a midpoint, an upper bound and one edit. Use `scan` when the next sample depends on earlier state. Declare data before indexing it. Compare the sample with an independent calculation.
+
+```text
+scene(320,170,1)
+shareGlyphs()
+load(readout,links)
+rect(0,0,320,170,#101214)
+x=drag(186,30,290)
+P=point(x,90)
+link(point(30,90),P,#91ceff)
+handle(x,x)
+ circle(P,6,#91ceff)
+end()
+v=(x-160)/20
+R=reading(v,1,2,point(160,134),22,#91ceff)
+observe(value,v)
+```
+
+- `shareGlyphs()` once near the top shares repeated MathJax outlines in SVG definitions and discards constant unselected TeX cases. Existing sources retain the old emission. Measure size before enabling it in a large collection.
+- `reading(value,whole,places,point,size,color)` centers a rounded number. Reserve one or more whole digits and zero or more fractional digits, up to nine combined. Overflow displays an ellipsis and sets `R.overflow` to 1. Keep the unrounded value for calculations. Leave space for a minus sign. Use `texCase` for a vocabulary of distinct expressions.
+- `link(P,Q,color)` connects two sites. `openArrow(P,Q,color,length,halfWidth)` chooses a different head size. For an applied physical vector use `vectorAt` from `rig` at its actual application point. Measure a distance with `dimension` and two witness lines. Keep labels on the same side as the system moves.

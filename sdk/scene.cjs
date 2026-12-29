@@ -139,6 +139,7 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
   return {r:code.push([op,args]),type}
  }
  const tables=[],totals=new WeakMap(),lookup=new WeakMap(),components=new WeakMap();let cyclic=false,reads=0,returned=0,scheduled=program,linearHandle=false
+ let sharedGlyphs=false
  const resources=new Map()
  const assets=new Map(),code=[],controls=[],anchors={},signals={},root=[],defs=[]
  const scope=new Map([['duration',seconds],['t',{r:0,type:'number'}],['pi',Math.PI],['none','none']])
@@ -378,6 +379,11 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
    }
    try{
     check(op||id,'Expected a call or assignment')
+    if(op==='shareGlyphs'&&!env.has(op)){
+     check(!depth&&!id&&!a.length&&!program&&!sharedGlyphs,'Use shareGlyphs() once at scene level')
+     sharedGlyphs=true
+     continue
+    }
     if(op==='execute'&&children){
      check(!depth&&id,'Declare a named execution at top level')
      scheduled=true
@@ -733,8 +739,10 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      const group=node('g',{transform:emit('pose',[...pair(at),0,emit('/',[size,1000])]),color})
      labels.forEach((s,j)=>{
       check(/^".+"$/.test(s),'Use quoted TeX cases')
+      const glyph=require('./typeset.cjs')(s.slice(1,-1)).body
+      if(sharedGlyphs&&typeof selected==='number'&&selected!==j)return
       const draw=node('g',{opacity:emit('==',[selected,j])},group.children)
-      draw.glyph=require('./typeset.cjs')(s.slice(1,-1)).body
+      draw.glyph=glyph
      })
     }else if(op==='tex'){
      const token=a[0]
@@ -823,6 +831,29 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
  }
  if(!scheduled&&refold)return parse(source,allowProgram,true)
  if(program)check(!root.length&&!defs.length&&Object.keys(signals).length,'A program returns observations without artwork')
+ // Preserve the original paint order, dynamic color and transforms on each instance.
+ if(sharedGlyphs){
+  const copies=new Map()
+  function collect(nodes){
+   for(const node of nodes){
+    if(node.glyph){
+     if(!copies.has(node.glyph))copies.set(node.glyph,[])
+     copies.get(node.glyph).push(node)
+    }
+    if(node.children)collect(node.children)
+   }
+  }
+  collect(root);collect(defs)
+  for(const [glyph,nodes] of copies){
+   if(nodes.length<2||glyph.length*(nodes.length-1)<80+48*nodes.length)continue
+   const id='p'+serial++
+   defs.push({tag:'g',attrs:{id},glyph,children:[]})
+   for(const node of nodes){
+    delete node.glyph
+    node.children.unshift({tag:'use',attrs:{href:'#'+id,opacity:1},children:[]})
+   }
+  }
+ }
  const cameraHandles=linearHandle&&space.camera&&!space.layers.length&&!controls.some(c=>c.region)
  check(!controls.some(c=>c.follow!==undefined)||(!extended&&!controls.some(c=>c.region)),'Use follow with planar scalar handles')
  check(!linearHandle||!extended||cameraHandles,'Scaled and angular handles require a planar scene or projected points without mesh layers or paired controls')

@@ -72,7 +72,7 @@ function atlas(id,step,n,measure,credentials){
  const num=(x,y,t,c=d)=>tex(x,y,t,c,20)
  const title=(x,y,t,c=d)=>txt(x,y,t,c,20)
  const result=()=>{const body=s.join('\n')
- return {caption,count,source:'scene(600,340,2)\nload(network,credentials)\nrect(0,0,600,340,#101214)\nink=#e2e8eb\nsub=#a5b7c3\npanel=#152029\nwire=#495e6d\ngold=#ffc079\nsky=#83caff\nmint=#69ddc0\nlilac=#c7a6ff\nred=#ff897a\n'+(body.includes('link(')?'asset(link,P,Q,c)\n D=Q-P\n group(P.x,P.y,180*atan2(D.y,D.x)/pi,1,1)\n  w=hypot(D.x,D.y)\n  path(none,c,2,1,M(0,0),L(w,0),l(-9,-4),M(w,0),l(-9,4))\n end()\nend()\n':'')+body}}
+ return {caption,count,source:'scene(600,340,2)\nload(network,credentials)\nrect(0,0,600,340,#101214)\nink=#e2e8eb\nsub=#a5b7c3\npanel=#152029\nwire=#495e6d\ngold=#ffc079\nsky=#83caff\nmint=#69ddc0\nlilac=#c7a6ff\nred=#ff897a\n'+(body.includes('link(')?'load(links)\n':'')+body}}
  const j=step,on=j===0
  const observe=(name,value)=>push('observe('+name+','+value+')')
  if(id===1||id===2){
@@ -190,17 +190,7 @@ function atlas(id,step,n,measure,credentials){
   return {source:live.window.replace('drag(2','drag('+(2+2*j)),caption,count}
  }else if(id===18){
   cases('2 por turno','1 por turno','3 por turno')
-  const a=[2,1,3][j];let q=0,lost=0
-  arrow(58,282,550,282,d);arrow(58,282,58,125,d);tex(36,129,'Q');tex(559,305,'k')
-  dash(58,162,526,162);num(36,162,6)
-  each(13,i=>{
-   const t=i+1,x=58+t*36,next=Math.max(0,q-1)+(i<7?a:0)
-   path([[x-36,282-q*20],[x,282-q*20],[x,282-Math.min(6,next)*20]],b,2.7)
-   q=Math.min(6,next);lost+=next-q;each(Math.max(0,next-6),u=>dot(x,146-u*14,r))
-   if(i===6){blocks(Array(6).fill(''),68,Array.from({length:6},(_,k)=>k<q?b:f),160,280,39);dash(x,101,x,282,o);dot(x,282-q*20,o);num(x,309,7,o)}
-  })
-  observe('drops',lost);observe('remaining',q)
-  tex(91,67,'a='+a,b);tex(497,67,'\\mu=1',g);title(300,23,'FIFO');if(a>1)txt(452,126,'P\\acute{e}rdidas',r,18)
+  return {source:live.queue.replace('rate=2','rate='+[2,1,3][j]),caption,count}
  }else if(id===19){
   cases('Carga 0,45','Carga 0,8')
   let seed=812,time=0,end=0,q=0

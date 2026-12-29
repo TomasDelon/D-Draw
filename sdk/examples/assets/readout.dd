@@ -1,0 +1,34 @@
+// Fixed precision. Keep one units digit. Hide the sign when rounding to zero.
+asset(reading,value,whole,places,P,em,ink)
+ expect((whole>=1)*(places>=0)*(whole==floor(whole))*(places==floor(places))*(whole+places<=9),"Use a digit budget of 1 to 9 with at least one whole digit")
+ factor=10^places
+ magnitude=floor(abs(value)*factor+.5)
+ negative=(value<0)*(magnitude>0)
+ rounded=(1-2*negative)*magnitude/factor
+ overflow=magnitude>=10^(whole+places)
+ cols=each(i,whole)
+  used=magnitude>=factor*10^i
+ end()
+ digits=max(1,sum(cols.used))
+ gap=.55*em
+ left=-.5*gap*(digits+places-1+.5*(places>0)-negative)
+ group(P.x,P.y,0,1,1-overflow)
+  group(0,0,0,1,negative)
+   tex("-",left-gap,0,em,ink)
+  end()
+  each(j,whole+places)
+   place=whole-1-j
+   number=floor(magnitude/10^(place+places))%10
+   x=left+gap*(digits-1-place+.5*(place<0))
+   group(0,0,0,1,place<digits)
+    texCase(number,point(x,0),em,ink,"0","1","2","3","4","5","6","7","8","9")
+   end()
+  end()
+  group(0,0,0,1,places>0)
+   tex(".",left+gap*(digits-.25),.26*em,em,ink)
+  end()
+ end()
+ group(0,0,0,1,overflow)
+  tex("\dots",P,em,ink)
+ end()
+end()

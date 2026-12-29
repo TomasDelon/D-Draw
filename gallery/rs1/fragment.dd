@@ -1,5 +1,7 @@
 scene(600,340,1)
 rect(0,0,600,340,#101214)
+shareGlyphs()
+load(readout)
 sky=#86caff
 gold=#ffc077
 ink=#edece3
@@ -26,6 +28,10 @@ each(i,3)
   roundRect(u+18,208,18*max(1,min(8,amount-8*i)),42,1,#18334a,sky,1.6)
  end()
 end()
-texCase(amount-1,point(300,299),24,ink,"1+1=2","2+1=3","3+1=4","4+1=5","5+1=6","6+1=7","7+1=8","8+1=9","9+2=11","10+2=12","11+2=13","12+2=14","13+2=15","14+2=16","15+2=17","16+2=18","17+3=20","18+3=21","19+3=22","20+3=23","21+3=24","22+3=25","23+3=26","24+3=27")
+reading(amount,2,0,point(238,299),24,sky)
+tex("+",273,299,24,ink)
+reading(count,1,0,point(303,299),24,gold)
+tex("=",333,299,24,ink)
+reading(amount+count,2,0,point(369,299),24,ink)
 observe(payload,amount)
 observe(wireBytes,amount+count)

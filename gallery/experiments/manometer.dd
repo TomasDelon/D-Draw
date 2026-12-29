@@ -1,0 +1,41 @@
+scene(600,340,1)
+load(water,rig)
+rect(0,0,600,340,#101214)
+W=water()
+wall=#bdd2dd
+dim=#76dec6
+gold=#ffbf70
+// Equal bore. Positive pressure difference depresses the left surface.
+a=drag(159,62,174)
+b=236-a
+dh=a-b
+rho=1000
+g=9.81
+meters=dh/1000
+dp=rho*g*meters
+path(W.body,none,0,1,M(158,a),L(158,179),A(142,142,0,0,0,442,179),L(442,b),L(386,b),L(386,179),A(86,86,0,0,1,214,179),L(214,a),Z())
+stroke(round,round)
+ path(none,wall,3.5,1,M(158,23),L(158,179),A(142,142,0,0,0,442,179),L(442,23),M(214,23),L(214,179),A(86,86,0,0,0,386,179),L(386,23))
+end()
+each(i,2)
+ x=186+i*228
+ pressure=35+(1-2*i)*dh*.19
+ levelY=select(i,b,a)
+ texCase(i,point(x+69*(2*i-1),levelY-pressure/2),30,gold,"p_1","p_2")
+ vectorAt(point(x,levelY-pressure),0,pressure,gold)
+end()
+path(none,W.surface,2.7,1,M(388,b),L(440,b))
+handle(a,y)
+ path(none,W.surface,2.7,1,M(160,a),L(212,a))
+ circle(186,a,5,W.surface)
+ rect(160,a-14,52,28,#000000,none,0,0)
+end()
+dash(3,5)
+ path(none,dim,1.6,.9,M(214,a),L(300,a),M(300,b),L(386,b))
+end()
+D=dimension(point(300,min(a,b)),point(300,max(a,b)),0,dim,"h",point(21,0))
+tex("\rho",300,293,30,#a8e9ff)
+observe(left,a)
+observe(right,b)
+observe(height,abs(meters))
+observe(deltaP,dp)

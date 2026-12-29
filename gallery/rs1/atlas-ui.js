@@ -3,7 +3,7 @@ function mountAtlas(){
  const menu=document.querySelector('#family'),search=document.querySelector('#find')
  const next=document.querySelector('#next'),prev=document.querySelector('#prev')
  const active=new Map()
- const revised=[11,13,17,36,34,50,80,88,89,106,117,120,10,32,116]
+ const revised=[18,13,17,36]
  const pages=[{name:'Selección · Novedades',ids:revised.slice(0,4)}]
  groups.forEach((name,i)=>pages.push({name:(i+1).toString().padStart(2,'0')+' · '+name,ids:Array.from({length:5},(_,k)=>5*i+k+1)}))
  for(let i=0;i<3;i++)pages.push({name:'Serie · '+['Firmas','Cifrado','Certificados'][i],ids:Array.from({length:4},(_,k)=>121+i*4+k)})
@@ -58,7 +58,7 @@ function mountAtlas(){
   files.children[0].onclick=()=>save('dd',source+'\n','text/plain')
   files.children[1].onclick=()=>save('svg',svg,'image/svg+xml')
   card.querySelector('footer').hidden=!(count>1)
-  card.querySelector('footer span').textContent=({13:'Arrastra el extremo del mensaje',17:'Arrastra el borde de la ventana',6:'Arrastra el receptor',20:'Arrastra el punto de la curva',36:'Arrastra el corte del prefijo',89:caption+' · mueve la fecha'})[id]||caption||''
+  card.querySelector('footer span').textContent=({13:'Arrastra el extremo del mensaje',18:'Arrastra el instante de observación',17:'Arrastra el borde de la ventana',6:'Arrastra el receptor',20:'Arrastra el punto de la curva',36:'Arrastra el corte del prefijo',89:caption+' · mueve la fecha'})[id]||caption||''
   const shift=dir=>{const target=(j+count+dir)%count;active.set(id,target);paint(card,id,target)}
   card.querySelector('.back').onclick=()=>shift(-1)
   card.querySelector('.forward').onclick=()=>shift(1)

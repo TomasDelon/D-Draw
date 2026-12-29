@@ -75,7 +75,7 @@ module.exports={
    "use": "W=water() exports W.body, W.surface and W.bead. Paint one connected region together. Use level for a horizontal fill. Omit the free surface in a full pipe.",
    "source": "asset(water)\nbody=linear(0,0,0,1,stop(0,#75dfef,.73),stop(.09,#3bbbe9,.62),stop(.6,#187fc3,.5),stop(1,#164983,.44))\nsurface=#a3effc\nbead=radial(.35,.29,.72,stop(0,#adf5ff),stop(.29,#4fb7e7),stop(.75,#15659c),stop(1,#81d4ea))\nend()\n",
    "calls": [
-    "water)"
+    "water()"
    ]
   },
   "level": {
@@ -102,7 +102,7 @@ module.exports={
    "use": "metal shades a vertical shaft, steel shades a horizontal plate.",
    "source": "asset(hardware)\nmetal=linear(0,0,1,0,stop(0,#586877),stop(.18,#a1b5c3),stop(.35,#e4eef0),stop(.64,#8295a5),stop(1,#435564))\nsteel=linear(0,0,0,1,stop(0,#d2e0e6),stop(.23,#a2b3bf),stop(.76,#4f616f),stop(1,#899eac))\nend()\n",
    "calls": [
-    "hardware)"
+    "hardware()"
    ]
   },
   "notation": {
@@ -371,6 +371,25 @@ module.exports={
     "envelope(P,k,c,fill)",
     "padlock(P,k,c,fill)",
     "checkMark(P,k,c,valid)"
+   ]
+  },
+  "links": {
+   "description": "Open arrow joining two points, with a contracting head on short segments.",
+   "anchors": [],
+   "use": "link(P,Q,color) or openArrow(P,Q,color,length,halfWidth) with positive dimensions. w is shaft length and h is tip length.",
+   "source": "asset(openArrow,P,Q,c,length,half)\n D=Q-P\n w=hypot(D.x,D.y)\n h=min(length,.4*w)\n a=half*h/length\n group(P.x,P.y,180*atan2(D.y,D.x)/pi,1,1)\n  path(none,c,2,1,M(0,0),L(w,0),l(-h,-a),M(w,0),l(-h,a))\n end()\nend()\nasset(link,P,Q,c)\n L=openArrow(P,Q,c,9,4)\n h=L.h\n w=L.w\nend()\n",
+   "calls": [
+    "openArrow(P,Q,c,length,half)",
+    "link(P,Q,c)"
+   ]
+  },
+  "readout": {
+   "description": "Centered signed decimal measurement with MathJax numerals and no negative zero.",
+   "anchors": [],
+   "use": "R=reading(value,whole,places,P,em,ink). Give positive whole digit capacity and nonnegative decimal places as constant integers. An ellipsis indicates overflow. Observe R.rounded and R.overflow. Use shareGlyphs() before repeated readings.",
+   "source": "// Fixed precision. Keep one units digit. Hide the sign when rounding to zero.\nasset(reading,value,whole,places,P,em,ink)\n expect((whole>=1)*(places>=0)*(whole==floor(whole))*(places==floor(places))*(whole+places<=9),\"Use a digit budget of 1 to 9 with at least one whole digit\")\n factor=10^places\n magnitude=floor(abs(value)*factor+.5)\n negative=(value<0)*(magnitude>0)\n rounded=(1-2*negative)*magnitude/factor\n overflow=magnitude>=10^(whole+places)\n cols=each(i,whole)\n  used=magnitude>=factor*10^i\n end()\n digits=max(1,sum(cols.used))\n gap=.55*em\n left=-.5*gap*(digits+places-1+.5*(places>0)-negative)\n group(P.x,P.y,0,1,1-overflow)\n  group(0,0,0,1,negative)\n   tex(\"-\",left-gap,0,em,ink)\n  end()\n  each(j,whole+places)\n   place=whole-1-j\n   number=floor(magnitude/10^(place+places))%10\n   x=left+gap*(digits-1-place+.5*(place<0))\n   group(0,0,0,1,place<digits)\n    texCase(number,point(x,0),em,ink,\"0\",\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\",\"9\")\n   end()\n  end()\n  group(0,0,0,1,places>0)\n   tex(\".\",left+gap*(digits-.25),.26*em,em,ink)\n  end()\n end()\n group(0,0,0,1,overflow)\n  tex(\"\\dots\",P,em,ink)\n end()\nend()\n",
+   "calls": [
+    "reading(value,whole,places,P,em,ink)"
    ]
   }
  },

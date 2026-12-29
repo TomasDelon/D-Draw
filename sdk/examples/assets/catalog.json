@@ -187,5 +187,15 @@
     "description": "Keys, labeled signature badges, envelopes, locks and independent validation marks.",
     "anchors": [],
     "use": "Load network with credentials for badge. Use key(P,k,color) with a separate TeX key label. Put the signer mark in badge(P,k,color,fill,mark,size), not the verification key. Use checkMark(P,k,color,valid) with 0 or 1 only for a separate result."
+  },
+  "links": {
+    "description": "Open arrow joining two points, with a contracting head on short segments.",
+    "anchors": [],
+    "use": "link(P,Q,color) or openArrow(P,Q,color,length,halfWidth) with positive dimensions. w is shaft length and h is tip length."
+  },
+  "readout": {
+    "description": "Centered signed decimal measurement with MathJax numerals and no negative zero.",
+    "anchors": [],
+    "use": "R=reading(value,whole,places,P,em,ink). Give positive whole digit capacity and nonnegative decimal places as constant integers. An ellipsis indicates overflow. Observe R.rounded and R.overflow. Use shareGlyphs() before repeated readings."
   }
 }

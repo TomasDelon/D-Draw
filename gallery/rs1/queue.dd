@@ -1,0 +1,57 @@
+scene(600,340,1)
+shareGlyphs()
+load(readout,links)
+rect(0,0,600,340,#101214)
+sky=#83caff
+gold=#ffc079
+sub=#a5b7c3
+red=#ff897a
+capacity=6
+service=1
+rate=2
+k=drag(7,0,13)
+T=scan(i,14)
+ q=state(0,min(capacity,demand))
+ demand=max(0,q-service)+rate*(i<7)
+ lost=max(0,demand-capacity)
+end()
+x(i)=58+36*i
+y(q)=282-120*q/capacity
+level=item(T.q,k)
+link(point(58,282),point(550,282),sub)
+link(point(58,282),point(58,121),sub)
+tex("Q",36,123,21,sub)
+tex("k",559,303,21,sub)
+dash(5,6)
+ path(none,sub,1.3,.7,M(58,162),L(526,162))
+end()
+tex(capacity,36,162,20,sub)
+each(i,13)
+ j=i+1
+ path(none,sky,2.7,1,M(x(i),y(item(T.q,i))),L(x(j),y(item(T.q,i))),L(x(j),y(item(T.q,j))))
+ each(u,rate)
+  circle(x(j),146-u*14,5,red,none,0,item(T.lost,i)>u)
+ end()
+end()
+each(i,capacity)
+ c=tint(#495e6d,sky,i<level)
+ roundRect(161+i*280/capacity,48,280/capacity-3,39,3,tint(#152029,c,.12),c,1.6)
+end()
+tex("\mathrm{FIFO}",300,24,20,sub)
+tex("a=",66,68,22,sky)
+tex(rate,92,68,22,sky)
+tex("\mu=",488,68,22,#69ddc0)
+tex(service,515,68,22,#69ddc0)
+tex("\mathrm{P\acute{e}rdidas}",450,106,18,red)
+reading(sum(T.lost),2,0,point(521,106),20,red)
+handle(k,steps,point(58,200),point(526,200))
+ dash(4,5)
+  path(none,gold,1.8,1,M(x(k),101),L(x(k),282))
+ end()
+ circle(x(k),y(level),6,gold)
+ path(none,gold,24,0,M(x(k),101),L(x(k),282))
+end()
+reading(k,2,0,point(x(k),309),20,gold)
+observe(drops,sum(T.lost))
+observe(remaining,last(T.q))
+observe(occupancy,level)

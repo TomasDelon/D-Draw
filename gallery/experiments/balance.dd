@@ -1,0 +1,39 @@
+scene(600,340,1)
+load(rig,hardware,readout)
+shareGlyphs()
+rect(0,0,600,340,#101214)
+H=hardware()
+ice=#94cfff
+gold=#ffbf70
+mint=#74ddc6
+x=drag(415,354,520)
+pivot=point(300,152)
+d=x-300
+mass=180/d
+// Massless lever. A fixed reference mass on the left balances the sliding load on the right.
+path(#263f51,#94afc0,1.8,1,M(300,152),L(258,289),L(342,289),Z())
+rail(point(221,289),point(379,289),#a1b6c4)
+roundRect(42,143,516,13,4,H.steel)
+each(i,25)
+ u=60+i*20
+ path(none,#2b4051,1.5,1,M(u,144),l(0,4+4*(i%3==0)))
+end()
+pinAt(pivot,9,H.metal)
+dimension(point(120,143),point(300,143),-70,mint,"a",point(0,-21))
+dimension(point(300,143),point(x,143),-70,mint,"b",point(0,-21))
+asset(weight,X,m,c)
+ w=41*sqrt(m)
+ roundRect(X-w/2,143-w,w,w,4,tint(#162634,c,.35),c,1.8)
+ vectorAt(point(X,143-w/2),0,46*m,c)
+end()
+weight(120,1,ice)
+tex("m",84,112,23,ice)
+handle(x,x)
+ weight(x,mass,gold)
+ circle(x,143-20.5*sqrt(mass),4,gold)
+end()
+tex("M",x+50,114,24,gold)
+tex("M/m=",424,283,24,gold)
+reading(mass,1,2,point(498,283),24,gold)
+observe(arm,d)
+observe(ratio,mass)

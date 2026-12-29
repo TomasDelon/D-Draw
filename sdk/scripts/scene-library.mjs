@@ -6,7 +6,7 @@ const assets=JSON.parse(read('catalog.json'))
 for(const [id,meta] of Object.entries(assets)){
  meta.source=read(id+'.dd')
  meta.calls=meta.source.split('\n').flatMap(line=>{
-  if(line.startsWith('asset('))return [line.slice(6,-1).replace(',','(')+')']
+  if(line.startsWith('asset('))return [line.slice(6,-1).replace(/,|$/,'(')+')']
   const definition=/^([A-Za-z]\w*\([^()]*\))=/.exec(line)
   return definition?[definition[1]]:[]
  })
