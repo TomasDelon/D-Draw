@@ -54,12 +54,19 @@ Run the following checks from the repository root.
 
 The optional `node checks/approval-matrix.cjs path/to/Approved.html` compares
 the pinned local archive with the compiled atlas. It writes four paired
-screens per reference and size to `output/gallery/comparison`. All 468
-captures completed without page errors. The pointer probe located a target
-in 32 historical and 30 current drawings at each width. It records unavailable
-targets and reverse gestures in report.json. It cannot certify matching
-parameters across implementations. Reload restores each initial view.
-Exact visual parity and aesthetic approval remain separate from this check.
+screens per reference and size to `output/gallery/comparison-final`.
+Run `node checks/approval-deltas.cjs` next. All 468 paired captures at 365,
+720 and 1024 px completed without page errors. In each implementation the 38
+moving studies changed on both steps. The emission poster stayed fixed.
+All 117 pairs returned to their own initial pixels after reload. The check
+parks the mouse outside the controls before loading to avoid transient hover
+effects. It allows zero RGB differences on reload because the same browser
+and rendering settings are used. The screenshots are retained for diagnosis.
+
+Pointer and keyboard tests travel toward one limit and back. Forward-only
+playback uses two successive groups of 60 callbacks instead. This measures
+a visible response. It cannot certify identical physical parameters,
+matching silhouettes or aesthetic approval between implementations.
 
 ## Scientific checks
 

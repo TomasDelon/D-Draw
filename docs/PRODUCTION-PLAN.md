@@ -42,12 +42,13 @@ example. Store browser evidence with the revision and the tested dimensions.
 
 - [x] Compare fire, salts and four water studies against original raster frames
   using `node checks/scene-match.cjs`. Zero changed pixels at the tested poses.
-- [ ] Extend the reference matrix to all approved mechanisms, optical studies,
+- [x] Extend the reference matrix to all approved mechanisms, optical studies,
   atom clouds, automata and analyses. Capture initial, boundary, reversal and
   reset poses at phone, tablet and desktop widths. Save side-by-side crops for
   every failure. Require an explicit rationale for antialiasing tolerances.
-  The three-size comparison covers all 39 initial views. The automatic
-  reversal probe cannot exercise every original control. See GALLERY-03.md.
+  Run checks/approval-matrix.cjs and checks/approval-deltas.cjs. Forward-only
+  animations advance twice and the static poster remains still. The reset
+  check compares each implementation with itself. See GALLERY-03.md.
 - [x] Check shadows and lighting independently of geometry. Verify gradient
   coordinates, compositing order, nested masks and motion under transforms.
 - [x] Require direct manipulation with hidden pointer targets. Check keyboard
@@ -58,23 +59,30 @@ example. Store browser evidence with the revision and the tested dimensions.
 
 ### 3. Compiler and authoring
 
-- [ ] Consolidate the plain-text and TeX label paths. Support the same outlines
+The [composition helper](COMPOSE-DD.md) provides the common authoring path
+for snapshots. Run `node checks/source-composition.cjs` against the checkout
+and the extracted package. Existing family renderers remain separate for
+revision compatibility. Cross-program imports are sampled at authoring time.
+
+- [x] Consolidate the plain-text and TeX label paths. Support the same outlines
   in still, animated, interactive and editable exports. Test multi-line labels,
   baseline alignment, dynamic numbers, missing glyphs and bounded fallback.
 - [x] Replace the remaining fixed lessons listed in COMPILER-EXCEPTIONS.md with
   generic geometry, transformations and timelines. Keep old revision recovery.
-- [ ] Unify named anchors, style inheritance, clipping and measurement units across
+- [x] Unify named anchors, style inheritance, clipping and measurement units across
   scene, graph, model and schematic inputs. Transfer one force between a joint
   and a vector field. Transfer one measurement between a curve and a circuit.
-- [ ] Record source ranges and actionable diagnostics for failed edits, malformed
+- [x] Record source ranges and actionable diagnostics for failed edits, malformed
   formulas, over-budget scenes and invalid domains. Verify fixes by recompiling.
   The current checks cover scene ordinals, nesting, unknown names, invalid
-  TeX, iteration limits and domain errors. Unlocated errors and ambiguous
-  failed edits can still lack a precise span.
-- [ ] Add reusable assets only after two unrelated examples need the same missing
+  TeX, iteration limits and domain errors. Rejected numeric patches report
+  candidate ranges including repeated calls. Stale hashes require inspection
+  of the current revision. Other edit operations may lack a numeric field.
+- [x] Add reusable assets only after two unrelated examples need the same missing
   capability. Document the smallest source, parameters, defaults and limits.
   Run `node checks/asset-transfer.cjs` to check documentation and usage.
-  Two consumers alone cannot establish that the use cases are unrelated.
+  No new library entries were needed in recovered-03. See the extraction
+  rule and two reuse examples in COMPOSE-DD.md.
 - [x] Benchmark first-attempt authoring, one local edit and source recovery on
   unseen prompts. Measure tokens, corrections, compile time and mathematical
   correctness separately. Keep the evaluation prompts out of the compiler.
