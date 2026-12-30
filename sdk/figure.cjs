@@ -15,8 +15,10 @@ function parseFigure(source,sampled=false,memo){
  if(source.startsWith('gallery('))return {spec:require('./originals.cjs').parseOriginal(source),seconds:0};
  if(source.startsWith('molecule()')||source.startsWith('circuit()')||source.startsWith('truss()'))return require('./schematic.cjs').parse(source);
  if(source.startsWith('graph()')){
-  const spec=require('./graph.cjs').parseGraph(source)
-  return {spec,seconds:spec.walk ? (spec.walk.steps||spec.walk.vertices).length*.8 : 0}
+  const derived=require('./graph-transform.cjs').lowerGraph(source)
+  if(derived?.source.startsWith('scene('))return {...require('./scene.cjs').parse(derived.source),derived}
+  const spec=require('./graph.cjs').parseGraph(derived?.source??source)
+  return {spec,...(derived?{derived}:{}),seconds:spec.walk ? (spec.walk.steps||spec.walk.vertices).length*.8 : 0}
  }
  if(source.startsWith('data()'))return {spec:require('./data-figure.cjs').parseData(source),seconds:0};
  if(source.startsWith('panels()')){
@@ -73,6 +75,11 @@ function figureRenderer(drawing,design,poster,previous=false,previousCanvas=fals
  }
  const priorHandles=previousCanvas==='handles';
  let renderer=familyRenderer(drawing,design,poster,previous,priorHandles||previousCanvas,previousView,old,priorCues);
+ if(drawing.derived){
+  const base=renderer
+  const enrich=result=>({...result,observations:{...result.observations,...drawing.derived.observations}})
+  renderer={...base,render:(...a)=>enrich(base.render(...a)),sample:(...a)=>enrich(base.sample(...a))}
+ }
  if(drawing.spec.kind==='model'&&!priorCues&&!old&&!previous&&!previousCanvas)
   renderer=strokeProfile(renderer,design.geometry.strokeScale);
  if(!previous&&!previousCanvas&&['section','equation'].includes(drawing.spec.kind))
@@ -102,7 +109,7 @@ function familyRenderer(drawing,design,poster,previous,priorHandles,previousView
   case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom,previous);
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
   case 'schematic':return require('./schematic.cjs').renderer(spec,design,!!priorCues,priorStyle);
-  case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic,!!priorCues&&!['markers','stateColors','wideStates'].includes(priorCues),priorCues==='markers',priorCues==='stateColors',priorCues==='wideStates');
+  case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic,!!priorCues&&!['markers','stateColors','wideStates','graphPorts'].includes(priorCues),priorCues==='markers',priorCues==='stateColors',priorCues==='wideStates',!!priorCues||previous||drawing.classic);
   case 'data':return require('./data-figure.cjs').dataRenderer(priorCues ? {...spec,details:true,legacy:true} : spec,colors,design);
   case 'panels':return panelsRenderer(spec,poster);
  }

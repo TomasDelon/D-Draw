@@ -1,0 +1,5 @@
+graph(); id(tl-least); title("When silence can repeat")
+layer(A); layer(B); initial(A); final(B)
+s:A->A("ε"); t:A->A("t"); A->B("z")
+nfa("ttz")
+equations(A)

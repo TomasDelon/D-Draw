@@ -1,0 +1,5 @@
+graph(); id(tl-expression); title("Return to the lighthouse")
+layer(L); layer(R); initial(L); final(L)
+L->R("a"); R->R("b"); R->L("c")
+nfa("abbc")
+eliminate(R,L)

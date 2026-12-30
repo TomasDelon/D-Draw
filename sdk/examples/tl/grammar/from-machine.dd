@@ -1,0 +1,6 @@
+graph()
+layer(A); layer(B); layer(C)
+initial(A); final(C)
+A->A("a"); A->B("ε"); B->C("b")
+nfa("aab")
+toGrammar()

@@ -1,0 +1,5 @@
+graph(); id(tl-subsets); title("A signal ending in red")
+mathjax(); layer(A); layer(B); initial(A); final(B)
+r:A->A("r"); g:A->A("g"); A->B("r")
+nfa("grr"); trace()
+determinize()

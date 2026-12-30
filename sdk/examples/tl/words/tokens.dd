@@ -1,0 +1,5 @@
+graph(); id(tl-tokens); title("A keyword or a name")
+token(If,"if")
+token(Name,"(i|f|x)+")
+token(Count,"(1|2)+")
+lexer("if12ifx")

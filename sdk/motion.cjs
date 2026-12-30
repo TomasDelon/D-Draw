@@ -23,7 +23,7 @@ function drawingSampler(input,options={}){
  if(require('./drawing-family.cjs').compactCut(input))return require('./cut.cjs').sectionSampler(input,context);
  const drawing=expandDrawing(input,options.classic===true);
  const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(profile,context.theme,!options.classic),
-  source=>sampleDrawing(source,0,options));
+  source=>sampleDrawing(source,0,options),false,false,false,false,options.formerGraph?'graphPorts':false);
  if(renderer)return renderer;
  const prepared=prepare(drawing,context,options.classic);
  return {seconds:drawing.seconds,moving:drawing.tracks.length>0,sample(phase){

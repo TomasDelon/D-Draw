@@ -1,0 +1,4 @@
+graph()
+constraint(App,"a -> b","int -> c")
+constraint(Cond,"c","bool")
+unify()

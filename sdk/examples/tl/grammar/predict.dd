@@ -1,0 +1,3 @@
+graph()
+rule(S,"(S)S","ε")
+predict("()()")

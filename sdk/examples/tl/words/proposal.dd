@@ -1,0 +1,5 @@
+graph(); id(tl-proposal); title("The missing empty echo")
+mathjax(); regex("e*"); nfa(""); trace()
+against()
+graph(); regex("e+"); nfa("")
+product(xor)

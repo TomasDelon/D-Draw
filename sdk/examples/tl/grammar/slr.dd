@@ -1,0 +1,4 @@
+graph()
+rule(S,"S+N","N")
+rule(N,"n")
+slr("n+n")

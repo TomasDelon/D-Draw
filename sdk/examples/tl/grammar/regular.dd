@@ -1,0 +1,4 @@
+graph()
+rule(S,"aS","bT","ε")
+rule(T,"bT","a")
+regular("abba")

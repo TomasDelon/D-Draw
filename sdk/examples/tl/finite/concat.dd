@@ -1,0 +1,7 @@
+graph(); id(tl-concat); title("Passing the baton")
+mathjax(); layer(A); layer(B); initial(A); final(B)
+A->B("a"); B->B("a"); nfa("aabb"); trace()
+against()
+graph(); layer(C); layer(D); initial(C); final(D)
+C->D("b"); D->D("b"); nfa("")
+combine(concat)

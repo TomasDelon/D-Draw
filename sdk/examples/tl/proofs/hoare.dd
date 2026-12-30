@@ -1,0 +1,8 @@
+graph()
+mathjax()
+premise(P,"x\ge 0\implies x+1>0")
+premise(A,"\{x+1>0\}\;x:=x+1\;\{x>0\}")
+infer(B,"\{x\ge 0\}\;x:=x+1\;\{x>0\}","Cons",P,A)
+premise(C,"\{x>0\}\;y:=x\;\{y>0\}")
+infer(D,"\{x\ge 0\}\;x:=x+1\,;\;y:=x\;\{y>0\}","Seq",B,C)
+bars()

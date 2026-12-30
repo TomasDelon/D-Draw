@@ -51,4 +51,5 @@ assert.throws(()=>diff(next,next,'sample'),/No new drawings/)
   }
   assert.deepEqual(errors,[])
  }finally{await b.close()}
+ await require('./tl-gallery.cjs')()
 })()

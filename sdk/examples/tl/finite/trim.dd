@@ -1,0 +1,6 @@
+graph(); id(tl-trim); title("The productive route")
+mathjax(); layer(S); layer(P,X); layer(F,Y)
+initial(S); final(F); node(P,"P",tertiary)
+S->P("a"); P->P("b"); P->F("c"); S->X("c"); Y->F("b")
+nfa("abbc"); trace()
+trim()

@@ -1,0 +1,5 @@
+graph(); id(tl-complete); title("A single rising edge")
+mathjax(); layer(L); layer(H); initial(L); final(H)
+L->L("0"); L->H("1"); H->H("1")
+alphabet("01"); nfa("010"); trace()
+complete()

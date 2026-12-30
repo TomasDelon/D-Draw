@@ -89,7 +89,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
   const paint=require('./paint.cjs')(input,require('./profiles.cjs').runtimeProfile(c.profile,c.theme).colors);
   const result=generatePart(paint.source,options);
   if(!result.svg)throw TypeError('Paint requires SVG output');
-  const svg=paint.apply(result.svg,!!(old||priorCues&&priorCues!=='cameraLight'&&priorCues!=='mixedOrder'&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'&&priorCues!=='positions'&&priorCues!=='markers'&&priorCues!=='stateColors'&&priorCues!=='wideStates'));
+  const svg=paint.apply(result.svg,!!(old||priorCues&&priorCues!=='cameraLight'&&priorCues!=='mixedOrder'&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'&&priorCues!=='positions'&&priorCues!=='markers'&&priorCues!=='stateColors'&&priorCues!=='wideStates'&&priorCues!=='graphPorts'));
   return {...result,svg,metrics:{...result.metrics,bytes:Buffer.byteLength(svg),sha256:hash(svg)}};
  }
  if(cut&&['compiled','auto'].includes(c.mode)){
@@ -114,7 +114,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
    const drawing=require('./drawing.cjs').expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues),!!(old||priorCues&&priorCues!=='cameraLight'&&priorCues!=='mixedOrder'&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'));
    if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
    const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(c.profile,c.theme,!legacyOutput),
-    source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme,classic:!!legacyOutput}),priorBranches||legacyOutput,previousCanvas,previousView,old,priorCues);
+    source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme,classic:!!legacyOutput,formerGraph:priorCues==='graphPorts'}),priorBranches||legacyOutput,previousCanvas,previousView,old,priorCues);
    if(renderer){
     if(!require('./formats.cjs').sectionFormats.includes(c.format))throw TypeError('This figure requires SVG');
     const compactPaths=options.compress===true&&drawing.spec.kind==='model'&&c.format==='animated-svg';
@@ -220,3 +220,5 @@ Object.defineProperties(module.exports,{
  priorAxis:{value:priorAxis},
  priorAxisPoster:{value:(input,options)=>withPoster(input,options,priorAxis)}
 });
+Object.defineProperty(module.exports,'graphPorts',{value:function wide(input,options){return generateWith(input,options,wide,false,false,false,false,false,'graphPorts')}});
+Object.defineProperty(module.exports,'graphPoster',{value:(input,options)=>withPoster(input,options,module.exports.graphPorts)});

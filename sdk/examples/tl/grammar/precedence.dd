@@ -1,0 +1,5 @@
+graph()
+rule(E,"E + T","T")
+rule(T,"T * F","F")
+rule(F,"n")
+parseTokens("n + n * n")

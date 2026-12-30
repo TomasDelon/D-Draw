@@ -1,0 +1,6 @@
+graph()
+rule(S,"AB","c")
+rule(A,"a")
+rule(B,"bB")
+rule(C,"d")
+useful()

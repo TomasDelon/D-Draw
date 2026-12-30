@@ -1,0 +1,6 @@
+graph(); id(tl-reverse); title("Read the echo backwards")
+mathjax(); layer(A); layer(B); layer(C)
+initial(A); final(C)
+A->B("x"); B->B("y"); B->C("z")
+nfa("zyyx"); trace()
+reverse()

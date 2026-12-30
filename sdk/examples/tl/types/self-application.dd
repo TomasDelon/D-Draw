@@ -1,0 +1,4 @@
+graph()
+constraint(Var,"a","b")
+constraint(App,"b","a -> c")
+unify()

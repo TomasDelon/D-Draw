@@ -1,0 +1,6 @@
+graph(); id(tl-quotient); title("Four phases, two observable rhythms")
+mathjax(); layer(A); layer(B); layer(C); layer(D)
+initial(A); final(A,C)
+A->B("t"); B->C("t"); C->D("t"); D->A("t")
+run("tttt"); trace()
+quotient()

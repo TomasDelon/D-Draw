@@ -1,0 +1,7 @@
+graph(); id(tl-union); title("Two independent channels")
+mathjax(); layer(A); layer(B); initial(A); final(B)
+A->B("x"); B->B("x"); nfa("yyy"); trace()
+against()
+graph(); layer(C); layer(D); initial(C); final(D)
+C->D("y"); D->D("y"); nfa("")
+combine(union)

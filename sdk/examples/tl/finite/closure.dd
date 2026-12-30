@@ -1,0 +1,6 @@
+graph(); id(tl-closure); title("Silent paths and the first bell")
+mathjax(); layer(A); layer(B); layer(C)
+initial(A); final(C)
+A->B("ε"); B->C("b"); C->C("b")
+nfa("bb"); trace()
+eliminateEpsilon()

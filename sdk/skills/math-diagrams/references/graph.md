@@ -329,3 +329,36 @@ ddraw run clock.dd --word ab --times 1,5
 In Node or offline Studio, `const run = sdk.compileMachine(source)` returns a function. Call `run()` for the authored input, `run("10")` for another word or `run("ab",[1,5])` for a timed word. Use `""` for empty input. Each result owns its steps. Check `stop` when `accepted` is null. A cycle or transition limit does not certify rejection. Use `sdk.withWord(source,word,times)` to create editable text. In Studio use `dd` in place of `sdk`.
 
 `sdk.compareMachines(leftSource,rightSource)` explores reachable pairs of subsets breadth first. The comparison uses the union of the two alphabets, with missing transitions going to the empty subset. A DFA run on an undeclared edge still reports an error. Declare a total transition table if you intend to replay every witness with `run`. Only finite `run` and `nfa` machines are supported. Each determinization is limited to 128 subsets. Product search stops with a diagnostic after one million transitions. `word:null` means equivalent and `word:""` is a disagreement on the empty word. A witness longer than 64 symbols exceeds the illustration input limit.
+
+## Formal language transformations
+
+Choose one final operation. Keep its input as the revision source. In the
+JavaScript SDK, `sdk.lowerGraph(input)` returns the derived D Draw program
+and observations for supported transformations. Ordinary graphs return
+`undefined`. If `standalone` is false, the intermediate exceeds the 8192
+character input limit. Edit the compact original or shorten the input word
+before using the expansion as a separate drawing.
+
+- [Finite operations](finite-transform.md), [synchronization](synchronized.md),
+  [elimination and Arden equations](state-elimination.md)
+- [Patterns and tokens](word-machines.md), [automaton to grammar](machine-grammar.md)
+- [Grammar analysis, conversions, CYK, SLR and parse trees](cfg.md)
+- [Judgments and inference bars](inference.md)
+
+Use `unify()` to solve explicitly supplied first-order type constraints.
+
+```text
+graph()
+constraint(App,"a -> b","int -> c")
+constraint(Cond,"c","bool")
+unify()
+```
+
+A lowercase letter with optional digits names a variable. Other names are
+constants. Products bind more tightly than right-associative arrows.
+Parentheses override grouping. Use up to 24 constraints of at most 100
+characters per type. The solver bounds expanded terms to 60 nodes and
+traces to 48 steps. Inspect `observations.unification` for the originating
+rule, substitutions, constructor clashes and the occurs check. This solves
+the constraints supplied by the author. Generalization and instantiation
+of polymorphic expressions remain the author's responsibility.

@@ -37,7 +37,7 @@ const dd=(()=>{
   const paint=__load('sdk/paint.cjs')(input,design.colors);
   if(paint){
    const result=render(paint.source,format,theme,authored?undefined:phase,legacyOutput,priorBranches,previousCanvas,previousView,old,priorCues,priorAxis);
-   return {...result,svg:paint.apply(result.svg,!!(old||priorCues&&priorCues!=='cameraLight'&&priorCues!=='mixedOrder'&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'&&priorCues!=='positions'&&priorCues!=='markers'&&priorCues!=='stateColors'&&priorCues!=='wideStates'))};
+   return {...result,svg:paint.apply(result.svg,!!(old||priorCues&&priorCues!=='cameraLight'&&priorCues!=='mixedOrder'&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'&&priorCues!=='positions'&&priorCues!=='markers'&&priorCues!=='stateColors'&&priorCues!=='wideStates'&&priorCues!=='graphPorts'))};
   }
   if(family.compactCut(input)){
    const {cut,observations}=sectionAt(input,phase);
@@ -47,7 +47,7 @@ const dd=(()=>{
   const drawing=expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues),!!(old||priorCues&&priorCues!=='cameraLight'&&priorCues!=='mixedOrder'&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'));
   if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
   const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design,
-   source=>render(source,'static-svg',theme,0,legacyOutput),legacyOutput||priorBranches,previousCanvas,previousView,old,priorCues);
+   source=>render(source,'static-svg',theme,0,legacyOutput,false,false,false,!!legacyOutput,priorCues==='graphPorts'?'graphPorts':false),legacyOutput||priorBranches,previousCanvas,previousView,old,priorCues);
   if(renderer)return !authored&&format==='static-svg'?renderer.sample(phase):renderer.render(format,authored?undefined:phase);
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format!=='interactive-svg',true);
@@ -187,7 +187,7 @@ const dd=(()=>{
      !(result.id==='model'&&await formerPresentation('facetVisibility'))&&
      !(result.id==='model'&&await formerPresentation('panelOffsets'))&&
      !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'positions').svg))&&
-     !(typeof input==='string'&&/(?:graph)\s*\(/.test(input)&&(await formerPresentation('wideStates')||await formerPresentation('stateColors')))&&
+     !(typeof input==='string'&&/(?:graph)\s*\(/.test(input)&&(await formerPresentation('graphPorts')||await formerPresentation('wideStates')||await formerPresentation('stateColors')))&&
      !(typeof input==='string'&&/(?:graph|data|molecule)\s*\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'markers').svg))&&
      !(format==='static-svg'&&['graph','circuit','truss','molecule'].includes(result.id)&&await matches(render(input,format,theme,0,false,false,false,false,false,'notation').svg))&&
      !(typeof input==='string'&&/\b(?:math|graph|circuit|truss)\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'notation').svg))&&

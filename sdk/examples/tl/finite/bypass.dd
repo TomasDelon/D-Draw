@@ -1,0 +1,5 @@
+graph(); id(tl-bypass); title("Two routes to the landing")
+layer(A); layer(B); layer(C); initial(A); final(C)
+A->B("a"); B->B("b"); B->C("c"); A->C("d")
+nfa("abbc")
+eliminate(B)

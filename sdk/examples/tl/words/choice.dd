@@ -1,0 +1,3 @@
+graph(); id(tl-choice); title("Choose a pulse before the echo")
+mathjax(); regex("(p|q)e*")
+nfa("qee"); trace()

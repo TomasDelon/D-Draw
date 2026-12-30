@@ -1,0 +1,4 @@
+graph()
+rule(Command,"read Path","read Path slowly","save Path")
+rule(Path,"file")
+leftFactor()

@@ -1,0 +1,4 @@
+graph()
+rule(E,"E+T","E-T","T")
+rule(T,"n")
+removeLeftRecursion()

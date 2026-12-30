@@ -15,6 +15,24 @@ Write a short drawing program and turn it into a static, interactive or animated
 
 Choose a preview to open its drawing. In the gallery, select `</>` in the upper right of a drawing to see the D Draw source below the live figure. Copy it into Studio or select **Save .dd** to compile it locally.
 
+## Formal languages
+
+[Open the TL gallery](https://tomasdelon.github.io/D-Draw/tl.html) · [Browse 50 topics and 62 editable sources](docs/TL.md)
+
+Try [two parses of one expression](https://tomasdelon.github.io/D-Draw/tl.html#tl-grammar-ambiguity).
+Change the word to `n + n + n` to see why fixing operator precedence alone
+does not determine associativity.
+
+```text
+graph()
+rule(E,"E + E","E * E","n")
+compareTrees("n + n * n",1,2)
+```
+
+Compile from a checkout with `node sdk/generate-cli.cjs draw sdk/examples/tl/grammar/ambiguity.dd trees.svg interactive`.
+Use [the graph guide](sdk/skills/math-diagrams/references/graph.md#formal-language-transformations)
+to inspect the intermediate program or apply a transformation to your own input.
+
 ## Development checkout
 
 [Compiler changes, benchmarks and validation limits](docs/ACTA.md)

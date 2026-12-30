@@ -1,0 +1,5 @@
+graph()
+rule(List,"Item Tail")
+rule(Tail,", Item Tail","ε")
+rule(Item,"key","id")
+firstFollow()

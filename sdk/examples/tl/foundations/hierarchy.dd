@@ -1,0 +1,22 @@
+scene(790,370,1)
+ink=#e5ebee
+sea=#79d8be
+blue=#90caff
+rust=#ffac72
+rect(0,0,790,370,#101010)
+tex("A\in N,\quad \alpha,\beta,\gamma\in(N\cup\Sigma)^*,\quad a\in\Sigma",395,28,20,ink)
+ellipse(211,198,184,144,#152638,blue,1.5)
+ellipse(211,221,158,111,#14302e,sea,1.5)
+ellipse(211,244,131,78,#39261d,rust,1.5)
+ellipse(211,269,102,43,#152638,blue,1.5)
+asset(rule,y,c,s,r)
+circle(211,y,4,c)
+path(none,c,1.5,1,M(215,y),L(411,y))
+tex(s,160,y,19,c)
+tex(r,588,y,19,#e5ebee)
+end()
+rule(82,blue,"\mathrm{RE}","\alpha A\beta\to\gamma")
+rule(139,sea,"\mathrm{CS}","\alpha A\beta\to\alpha\gamma\beta,\quad |\gamma|>0")
+rule(195,rust,"\mathrm{CF}","A\to\gamma")
+rule(265,blue,"\mathrm{REG}","A\to aB\mid a\mid\varepsilon,\quad B\in N")
+tex("\mathrm{CS}:\ S\to\varepsilon\ \text{only if }S\ \text{never occurs on a RHS}",591,326,15,sea)

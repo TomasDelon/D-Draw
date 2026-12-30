@@ -1,0 +1,6 @@
+graph()
+rule(Line,"Noun Phrase")
+rule(Phrase,"Verb Noun")
+rule(Noun,"seals","fish")
+rule(Verb,"chase","fish")
+cyk("seals chase fish")

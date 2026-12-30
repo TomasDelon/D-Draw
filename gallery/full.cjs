@@ -32,6 +32,7 @@ function inventory(){
   }
  }
  for(const entry of worlds.entries())add(entry)
+ for(const entry of require("./tl.cjs").entries())add(entry)
  for(const [group,files] of Object.entries(scenes))folder(examples+'scenes',group,'scene-',files)
  folder(examples+'verification/automata-tex','Automata · MathJax','machine-')
  for(const entry of require('./sources.json'))add({...entry,source:read(entry.id,entry.folder)})
@@ -122,6 +123,9 @@ function build(mode,compileEntry=compile,iteration=require('./latest.json')){
   console.log(rows.length+' gallery sources compiled and recovered')
   return
  }
+ const tl=rows.filter(r=>r.id.startsWith('tl-')).map(({related,...r})=>({...r,latest:true}))
+ require('./related.cjs')(tl)
+ write('TL.html',tl,'es')
  write('D-Draw-Gallery.html',rows)
  write('D-Draw.html',rows,'es')
  const dir=out+'/site/drawings'

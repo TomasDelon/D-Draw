@@ -1,0 +1,21 @@
+scene(760,342,1)
+ink=#e5ebee
+sea=#79d8be
+blue=#90caff
+rust=#ffac72
+rect(0,0,760,342,#101010)
+tex("\text{Operation}",135,35,20,ink)
+tex("\text{Hypotheses}",381,35,20,ink)
+tex("\text{Guaranteed class}",611,35,20,ink)
+asset(row,y,op,given,conclusion,c)
+path(none,#63778b,1,1,M(30,y-24),L(730,y-24))
+tex(op,135,y,22,#e5ebee)
+tex(given,381,y,20,#e5ebee)
+tex(conclusion,611,y,20,c)
+end()
+row(85,"\overline{A}","A\in\mathrm{REG}","\mathrm{REG}",blue)
+row(133,"A\cap B","A,B\in\mathrm{REG}","\mathrm{REG}",blue)
+row(181,"A\cap B","A\in\mathrm{CF},\ B\in\mathrm{REG}","\mathrm{CF}",sea)
+row(229,"A\cup B,\ AB","A,B\in\mathrm{CF}","\mathrm{CF}",sea)
+roundRect(30,261,700,62,7,#39261d)
+tex("\{a^nb^nc^m\}\cap\{a^mb^nc^n\}=\{a^nb^nc^n\}\notin\mathrm{CF}\qquad(m,n\ge0)",380,292,21,rust)

@@ -47,6 +47,7 @@ def stage(target):
     for name in ['index.html', '.nojekyll']:
         shutil.copyfile(SITE / name, target / name)
     for src, dest in [(GALLERY / 'Novedades.html', 'latest.html'),
+                      (GALLERY / 'TL.html', 'tl.html'),
                       (STUDIO / 'D-Draw-Studio.html', 'studio.html'),
                       (OUT / 'rs1/Atlas-RS1.html', 'rs1/index.html'),
                       (OUT / 'rs1/RS1-DDraw.zip', 'rs1/sources.zip')]:
@@ -55,6 +56,7 @@ def stage(target):
         for src, dest in [(GALLERY / 'D-Draw-Gallery.html', 'D-Draw.html'),
                           (target / 'studio.html', 'D-Draw-Studio.html'),
                           (package, 'd-draw-gallery.tgz'),
+                          (target / 'tl.html', 'TL.html'),
                           (target / 'rs1/index.html', 'RS1.html'),
                           (ROOT / 'LICENSE', 'LICENSE'),
                           (ROOT / 'sdk/THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md'),

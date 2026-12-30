@@ -25,7 +25,7 @@ function readLabel(token, limit) {
   return label;
 }
 
-function parseGraph(source) {
+function graphCommands(source) {
   if (typeof source !== 'string' || source.length > 8192) throw RangeError('Graph source must be text of at most 8192 characters');
   const statements = source.match(/"(?:[^"\\\r\n]|\\.)*"|[^";\r\n]+|[;\r\n]|"/g) ?? [];
   const commands = [];
@@ -41,6 +41,11 @@ function parseGraph(source) {
   if (statement.trim()) commands.push(statement.trim());
   if (!/^graph\(\s*\)$/.test(commands.shift() ?? '')) throw SyntaxError('Start graph source with graph()');
 
+  return commands
+}
+
+function parseGraph(source) {
+  const commands=graphCommands(source)
   const spec = {kind:'graph', id:'graph', title:'Graph', layout:'right', layers:[], nodes:[], edges:[]};
   const edgeTex=new Map(), groups=new Map(), types=commands.filter(c=>/^mathjax\(\s*\)$/.test(c))
   if(types.length>1)throw SyntaxError('Use mathjax() once')
@@ -51,6 +56,9 @@ function parseGraph(source) {
     const src=token.slice(1,-1)
     if(src)require('./typeset.cjs')(src)
     return src
+  }
+  function proofLabel(token,limit){
+    return spec.mathjax&&token?.includes('\\')?display(token.replace(/\\\\/g,'\\'),limit):readLabel(token,limit)
   }
   const known = new Set();
   const styled = new Map();
@@ -165,8 +173,8 @@ function parseGraph(source) {
         if(name==='premise'?args.length!==2:!parents.length||new Set(parents).size!==parents.length)
           throw SyntaxError('Use premise(A,"P") or infer(C,"Q","rule",A,B)')
         spec.generator={name:'proof',args:[]}
-        const row={id:checkId(id),label:readLabel(formula,36),parents:parents.map(checkId)}
-        if(rule)row.rule=readLabel(rule,16)
+        const row={id:checkId(id),label:proofLabel(formula,36),parents:parents.map(checkId)}
+        if(rule)row.rule=proofLabel(rule,16)
         if(!row.label||rule&&!row.rule)throw SyntaxError('Use nonempty formulas and rule labels')
         ;(spec.proof??=[]).push(row)
         break
@@ -621,7 +629,7 @@ function nearEdge(route,halfWidth,halfHeight,occupied,samples,width,height,onCon
   return best.slice(0,2);
 }
 
-function graphRenderer(spec, colors, design, classic=false, previous=false, oldMarkers=false, priorStateColors=false, wideStates=false) {
+function graphRenderer(spec, colors, design, classic=false, previous=false, oldMarkers=false, priorStateColors=false, wideStates=false, formerLayout=false) {
   const neutral = spec.mathjax || !priorStateColors && !classic && !previous && !oldMarkers &&
     spec.nodes.some(n => n.initial || n.final);
   const cursorInk = neutral ? colors.ink : colors.secondary;
@@ -709,6 +717,13 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     positions = new Map(spec.layers.flatMap((layer,depth) => layer.map(id => [id,[leaf === 1 ? width/2 : 87+xs.get(id)*(width-174)/(leaf-1),49+depth*(height-98)/Math.max(1,spec.layers.length-1)]])));
   } else positions = layerPositions(spec.fixed?arrangement.layers:spec.layers,spec.layout,width-2*inset,height);
   if(inset&&!traceLayout&&!['circle','tree'].includes(spec.layout))for(const p of positions.values())p[0]+=inset;
+  if(math&&!formerLayout&&!traceLayout&&!across&&['tree','up','down'].includes(spec.layout)){
+    const pad=Math.max(0,radius+12-49)
+    for(const p of positions.values()){
+      p[1]=height/2+(p[1]-height/2)*(height-98-2*pad)/(height-98)
+      if(spec.layout==='tree')p[0]=width/2+(p[0]-width/2)*(width-174-2*inset)/(width-174)
+    }
+  }
   if(math&&across&&!spec.fixed&&!traceLayout){
     const margin=radius+64
     spec.layers.forEach((layer,i)=>layer.forEach((id,j)=>{
@@ -842,9 +857,28 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     let start = '';
     if (node.initial) {
       const extent = node.w ? node.w/2 : node.r;
-      const end = [x-extent-1,y];
-      const route = {d:'M'+point([Math.max(4,end[0]-37),y])+' L'+point(end)};
-      start = stroke(route,colors.ink,1.7,false)+tip(end,[1,0],colors.ink);
+      let end = [x-extent-1,y], direction=[1,0], tail=[Math.max(4,end[0]-37),y]
+      // An incoming transition can already occupy the west port of a start state.
+      if(!formerLayout&&!node.w){
+        const ports=[]
+        spec.edges.forEach((edge,i)=>{
+          if(edge.to===node.id)ports.push(geometry[i].at(1))
+          if(edge.from===node.id)ports.push(geometry[i].at(0))
+        })
+        const gap=p=>Math.min(...ports.map(q=>Math.hypot(...sub(p,q))))
+        if(gap(end)<13){
+          let best=-Infinity
+          for(const angle of [1,-1,2,-2,3,-3,4]){
+            const d=[Math.cos(angle*Math.PI/4),Math.sin(angle*Math.PI/4)]
+            const p=add(node.at,d,-extent-1),q=add(p,d,-37)
+            if(q[0]<3||q[0]>width-3||q[1]<3||q[1]>height-3)continue
+            const score=Math.min(gap(p),...nodes.filter(o=>o!==node).map(o=>Math.hypot(...sub(q,o.at))-(o.r||o.w/2)))
+            if(score>best){best=score;end=p;tail=q;direction=d}
+          }
+        }
+      }
+      const route = {d:'M'+point(tail)+' L'+point(end)};
+      start = stroke(route,colors.ink,1.7,false)+tip(end,direction,colors.ink);
     }
     const size = math?stateSize*scale:classic?(node.w ? 15 : 17)*scale:node.w?16*scale:
       Math.min(18*scale,(node.final?26:35)/measure(node.label,1,mono));
@@ -1030,4 +1064,4 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
   return {seconds:0,moving:false,render,sample:phase => render('static-svg',phase)};
 }
 
-module.exports = {parseGraph,graphRenderer};
+module.exports = {parseGraph,graphRenderer,graphCommands,readArgs};

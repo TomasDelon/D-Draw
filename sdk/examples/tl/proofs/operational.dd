@@ -1,0 +1,8 @@
+graph()
+mathjax()
+premise(L,"\sigma(x)=4")
+infer(X,"\langle x,\sigma\rangle\Downarrow 4","Read",L)
+premise(N,"\langle 2,\sigma\rangle\Downarrow 2")
+infer(M,"\langle x\cdot 2,\sigma\rangle\Downarrow 8","Mul",X,N)
+infer(A,"\langle y:=x\cdot 2,\sigma\rangle\Downarrow \sigma[y\mapsto 8]","Assign",M)
+bars()

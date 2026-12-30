@@ -1,0 +1,7 @@
+graph(); id(tl-product); title("Odd beats after the downbeat")
+mathjax(); layer(A); layer(B); initial(A); final(B)
+A->B("t"); B->A("t"); run("ttt"); trace()
+against()
+graph(); layer(X); layer(Y); layer(Z); initial(X); final(Z)
+X->Y("t"); Y->Z("t"); Z->Z("t"); run("")
+product(and)

@@ -1,0 +1,33 @@
+scene(680,315,1)
+ink=#e5ebee
+sea=#79d8be
+blue=#90caff
+rust=#ffac72
+rect(0,0,680,315,#101010)
+tex("D=\{0,1,2,3\},\qquad R(x,y)\iff x+y=3",340,32,24,ink)
+d=drag(142,142,280)
+k=floor((d-119)/46)
+tex("x\backslash y",61,84,17,blue)
+each(i,4)
+ X=142+i*46
+ Y=130+i*46
+ tex(i,X,84,18,ink)
+ tex(i,61,Y,18,ink)
+ each(j,4)
+  active=i+j==3
+  roundRect(122+j*46,Y-20,40,40,5,tint(#253442,sea,active))
+  texCase(active,point(142+j*46,Y),18,tint(ink,#101010,active),"0","1")
+ end()
+end()
+roundRect(119+k*46,105,46,188,6,none,rust,2)
+handle(d,x)
+circle(d,61,9,rust)
+end()
+tex("\forall x\,\exists y:\ R(x,y)",490,97,23,sea)
+tex("y=3-x",490,136,21,sea)
+path(none,#63778b,1,1,M(352,168),L(628,168))
+tex("\neg\exists y\,\forall x:\ R(x,y)",490,200,23,rust)
+texCase(k,point(490,244),20,ink,"y=0:\ R(0,0)=0","y=1:\ R(1,1)=0","y=2:\ R(2,2)=0","y=3:\ R(3,3)=0")
+observe(candidate,k)
+observe(counterexample,k)
+observe(witness,3-k)

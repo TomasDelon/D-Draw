@@ -1,0 +1,7 @@
+graph(); id(tl-producer); title("Two slots, one producer and one consumer")
+mathjax(); layer(E); layer(H); layer(F)
+initial(E); final(E)
+node(E,"0"); node(H,"1",secondary); node(F,"2",tertiary)
+E->H("p",secondary); H->F("p",secondary)
+F->H("c",tertiary); H->E("c",tertiary)
+nfa("ppcpcc"); trace()

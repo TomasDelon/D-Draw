@@ -1,0 +1,5 @@
+graph(); id(tl-period); title("Repeating a two-tone pulse")
+mathjax(); layer(A); layer(B); layer(C)
+initial(A); final(C); A->B("d"); B->C("u")
+nfa("dudu"); trace()
+star()

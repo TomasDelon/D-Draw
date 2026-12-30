@@ -1,0 +1,4 @@
+graph()
+rule(S,"aBb","ε")
+rule(B,"b","ε")
+cnf()

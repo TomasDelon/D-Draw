@@ -1,0 +1,4 @@
+graph()
+rule(S,"Ab")
+rule(A,"bA","a","ε")
+directors()

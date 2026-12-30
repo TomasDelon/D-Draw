@@ -1,0 +1,33 @@
+scene(730,305,1)
+ink=#e5ebee
+sea=#79d8be
+blue=#90caff
+rust=#ffac72
+rect(0,0,730,305,#101010)
+tex("w=uv,\qquad \delta^*(q_0,uv)=\delta^*(\delta^*(q_0,u),v)",365,30,23,ink)
+d=drag(365,85,645)
+k=floor((d-50)/70)
+each(j,8)
+ X=120+j*70
+ bit=item(list(1,0,1,1,0,0,1,0),j)
+ tex(j,X,68,16,ink)
+ roundRect(X-32,89,64,48,5,tint(ink,sea,j<k))
+ texCase(bit,point(X,113),26,#101010,"0","1")
+end()
+handle(d,x)
+circle(d,75,8,rust)
+path(none,rust,2,1,M(d,75),L(d,150))
+end()
+path(none,#63778b,2,1,M(85,207),L(645,207))
+each(i,9)
+ X=85+70*i
+ bit=item(list(0,1,1,0,1,1,1,0,0),i)
+ circle(X,207,21,tint(#101010,sea,i==k),tint(ink,sea,i<=k),2)
+ texCase(bit,point(X,207),19,tint(ink,#101010,i==k),"q_0","q_1")
+end()
+path(none,rust,2,1,M(85+k*70,155),l(0,23),l(-5,-6),l(5,6),l(5,-6))
+tex("u=w[0:k]",130,267,20,sea)
+tex("\delta^*(q_0,u)=q_{\#_1(u)\bmod 2}",365,267,21,blue)
+tex("v=w[k:8]",604,267,20,ink)
+observe(prefix,k)
+observe(parity,item(list(0,1,1,0,1,1,1,0,0),k))

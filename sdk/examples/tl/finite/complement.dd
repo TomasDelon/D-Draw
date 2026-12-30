@@ -1,0 +1,4 @@
+graph(); id(tl-complement); title("At least one blue bead")
+mathjax(); layer(R); initial(R); final(R); R->R("r")
+alphabet("rb"); nfa("rbr"); trace()
+complement()

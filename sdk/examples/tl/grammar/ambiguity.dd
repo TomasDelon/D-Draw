@@ -1,0 +1,3 @@
+graph()
+rule(E,"E + E","E * E","n")
+compareTrees("n + n * n",1,2)

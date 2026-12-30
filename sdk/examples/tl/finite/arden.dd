@@ -1,0 +1,4 @@
+graph(); id(tl-arden); title("Repeat until the release")
+layer(Q); initial(Q); final(Q)
+Q->Q("r"); nfa("rr")
+equations(Q)
