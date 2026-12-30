@@ -2698,7 +2698,7 @@ function readLabel(token, limit) {
   return label;
 }
 
-function parseGraph(source) {
+function graphCommands(source) {
   if (typeof source !== 'string' || source.length > 8192) throw RangeError('Graph source must be text of at most 8192 characters');
   const statements = source.match(/"(?:[^"\\\r\n]|\\.)*"|[^";\r\n]+|[;\r\n]|"/g) ?? [];
   const commands = [];
@@ -2714,6 +2714,11 @@ function parseGraph(source) {
   if (statement.trim()) commands.push(statement.trim());
   if (!/^graph\(\s*\)$/.test(commands.shift() ?? '')) throw SyntaxError('Start graph source with graph()');
 
+  return commands
+}
+
+function parseGraph(source) {
+  const commands=graphCommands(source)
   const spec = {kind:'graph', id:'graph', title:'Graph', layout:'right', layers:[], nodes:[], edges:[]};
   const edgeTex=new Map(), groups=new Map(), types=commands.filter(c=>/^mathjax\(\s*\)$/.test(c))
   if(types.length>1)throw SyntaxError('Use mathjax() once')
@@ -2724,6 +2729,9 @@ function parseGraph(source) {
     const src=token.slice(1,-1)
     if(src)require('./typeset.cjs')(src)
     return src
+  }
+  function proofLabel(token,limit){
+    return spec.mathjax&&token?.includes('\\')?display(token.replace(/\\\\/g,'\\'),limit):readLabel(token,limit)
   }
   const known = new Set();
   const styled = new Map();
@@ -2838,8 +2846,8 @@ function parseGraph(source) {
         if(name==='premise'?args.length!==2:!parents.length||new Set(parents).size!==parents.length)
           throw SyntaxError('Use premise(A,"P") or infer(C,"Q","rule",A,B)')
         spec.generator={name:'proof',args:[]}
-        const row={id:checkId(id),label:readLabel(formula,36),parents:parents.map(checkId)}
-        if(rule)row.rule=readLabel(rule,16)
+        const row={id:checkId(id),label:proofLabel(formula,36),parents:parents.map(checkId)}
+        if(rule)row.rule=proofLabel(rule,16)
         if(!row.label||rule&&!row.rule)throw SyntaxError('Use nonempty formulas and rule labels')
         ;(spec.proof??=[]).push(row)
         break
@@ -3294,7 +3302,7 @@ function nearEdge(route,halfWidth,halfHeight,occupied,samples,width,height,onCon
   return best.slice(0,2);
 }
 
-function graphRenderer(spec, colors, design, classic=false, previous=false, oldMarkers=false, priorStateColors=false, wideStates=false) {
+function graphRenderer(spec, colors, design, classic=false, previous=false, oldMarkers=false, priorStateColors=false, wideStates=false, formerLayout=false) {
   const neutral = spec.mathjax || !priorStateColors && !classic && !previous && !oldMarkers &&
     spec.nodes.some(n => n.initial || n.final);
   const cursorInk = neutral ? colors.ink : colors.secondary;
@@ -3382,6 +3390,13 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     positions = new Map(spec.layers.flatMap((layer,depth) => layer.map(id => [id,[leaf === 1 ? width/2 : 87+xs.get(id)*(width-174)/(leaf-1),49+depth*(height-98)/Math.max(1,spec.layers.length-1)]])));
   } else positions = layerPositions(spec.fixed?arrangement.layers:spec.layers,spec.layout,width-2*inset,height);
   if(inset&&!traceLayout&&!['circle','tree'].includes(spec.layout))for(const p of positions.values())p[0]+=inset;
+  if(math&&!formerLayout&&!traceLayout&&!across&&['tree','up','down'].includes(spec.layout)){
+    const pad=Math.max(0,radius+12-49)
+    for(const p of positions.values()){
+      p[1]=height/2+(p[1]-height/2)*(height-98-2*pad)/(height-98)
+      if(spec.layout==='tree')p[0]=width/2+(p[0]-width/2)*(width-174-2*inset)/(width-174)
+    }
+  }
   if(math&&across&&!spec.fixed&&!traceLayout){
     const margin=radius+64
     spec.layers.forEach((layer,i)=>layer.forEach((id,j)=>{
@@ -3515,9 +3530,28 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
     let start = '';
     if (node.initial) {
       const extent = node.w ? node.w/2 : node.r;
-      const end = [x-extent-1,y];
-      const route = {d:'M'+point([Math.max(4,end[0]-37),y])+' L'+point(end)};
-      start = stroke(route,colors.ink,1.7,false)+tip(end,[1,0],colors.ink);
+      let end = [x-extent-1,y], direction=[1,0], tail=[Math.max(4,end[0]-37),y]
+      // An incoming transition can already occupy the west port of a start state.
+      if(!formerLayout&&!node.w){
+        const ports=[]
+        spec.edges.forEach((edge,i)=>{
+          if(edge.to===node.id)ports.push(geometry[i].at(1))
+          if(edge.from===node.id)ports.push(geometry[i].at(0))
+        })
+        const gap=p=>Math.min(...ports.map(q=>Math.hypot(...sub(p,q))))
+        if(gap(end)<13){
+          let best=-Infinity
+          for(const angle of [1,-1,2,-2,3,-3,4]){
+            const d=[Math.cos(angle*Math.PI/4),Math.sin(angle*Math.PI/4)]
+            const p=add(node.at,d,-extent-1),q=add(p,d,-37)
+            if(q[0]<3||q[0]>width-3||q[1]<3||q[1]>height-3)continue
+            const score=Math.min(gap(p),...nodes.filter(o=>o!==node).map(o=>Math.hypot(...sub(q,o.at))-(o.r||o.w/2)))
+            if(score>best){best=score;end=p;tail=q;direction=d}
+          }
+        }
+      }
+      const route = {d:'M'+point(tail)+' L'+point(end)};
+      start = stroke(route,colors.ink,1.7,false)+tip(end,direction,colors.ink);
     }
     const size = math?stateSize*scale:classic?(node.w ? 15 : 17)*scale:node.w?16*scale:
       Math.min(18*scale,(node.final?26:35)/measure(node.label,1,mono));
@@ -3703,7 +3737,7 @@ function graphRenderer(spec, colors, design, classic=false, previous=false, oldM
   return {seconds:0,moving:false,render,sample:phase => render('static-svg',phase)};
 }
 
-module.exports = {parseGraph,graphRenderer};
+module.exports = {parseGraph,graphRenderer,graphCommands,readArgs};
 
 },{"./typeset.cjs":"sdk/typeset.cjs","./graph-guarded.cjs":"sdk/graph-guarded.cjs","./graph-finite.cjs":"sdk/graph-finite.cjs","./graph-logic.cjs":"sdk/graph-logic.cjs","./graph-grammar.cjs":"sdk/graph-grammar.cjs","./discrete.cjs":"sdk/discrete.cjs","./regular-language.cjs":"sdk/regular-language.cjs","./graph-order.cjs":"sdk/graph-order.cjs","./graph-execution.cjs":"sdk/graph-execution.cjs","./graph-walk.cjs":"sdk/graph-walk.cjs","./graph-trace.cjs":"sdk/graph-trace.cjs","./network-tip.cjs":"sdk/network-tip.cjs","./graph-memory.cjs":"sdk/graph-memory.cjs","./steps.cjs":"sdk/steps.cjs"}],
 "sdk/machine-columns.cjs":[function(require,module,exports){
@@ -36157,6 +36191,1859 @@ function atoms({api,xy,edge,spec}){
 }
 
 },{"./lab-api.cjs":"sdk/lab-api.cjs","./ring-sites.cjs":"sdk/ring-sites.cjs","./molecular-layout.cjs":"sdk/molecular-layout.cjs","./equilibrium.cjs":"sdk/equilibrium.cjs","./molecule.cjs":"sdk/molecule.cjs","./molecule-views.cjs":"sdk/molecule-views.cjs","./network-tip.cjs":"sdk/network-tip.cjs","./port-layout.cjs":"sdk/port-layout.cjs","./schematic-symbols.cjs":"sdk/schematic-symbols.cjs","./steps.cjs":"sdk/steps.cjs","./molecular-marks.cjs":"sdk/molecular-marks.cjs"}],
+"sdk/cfg.cjs":[function(require,module,exports){
+'use strict'
+
+function readGrammar(source) {
+ const {graphCommands,readArgs}=require('./graph.cjs')
+ const commands=graphCommands(source).map(command=>{
+  const match=/^(\w+)\s*\((.*)\)$/.exec(command)
+  if(!match)throw SyntaxError('Invalid grammar statement: '+command)
+  return [match[1],...readArgs(match[2])]
+ })
+ const [kind,...args]=commands.pop()||[]
+ const parse=['parse','parseTokens','bottomUp'].includes(kind)
+ if(![ 'firstFollow','directors','useful','cnf','leftFactor','removeLeftRecursion',
+       'parse','parseTokens','predict','cyk','bottomUp','regular','slr' ].includes(kind))
+  throw SyntaxError('End with a grammar operation')
+ const input=parse||['predict','cyk','bottomUp','regular','slr'].includes(kind)
+ if(input ? args.length!==1&&!(parse&&args.length===2) : args.length)
+  throw SyntaxError('Use '+kind+'('+(input?'"word"':'')+')')
+ const choice=Number(args[1]??1)
+ if(!Number.isSafeInteger(choice)||choice<1)throw RangeError('Choose a positive parse index')
+ function quoted(token){
+  if(!token.startsWith('"'))throw SyntaxError('Quote grammar alternatives and input words')
+  const s=JSON.parse(token)
+  if(/[\u0000-\u001f\u007f-\u009f\ud800-\udfff\ufffe\uffff]/u.test(s))
+   throw SyntaxError('Use printable grammar tokens')
+  return s
+ }
+ const raw=input?quoted(args[0]):'', rules=new Map()
+ let spaced=kind==='parseTokens'||/\s/.test(raw)
+ for(const [op,lhs,...alternatives] of commands){
+  if(op!=='rule'||!lhs||!/^\p{L}[\p{L}\p{N}_']{0,15}$/u.test(lhs)||lhs.includes('ε')||!alternatives.length)
+   throw SyntaxError('Use rule(Name,"alternative",...) with names up to 16 characters')
+  if(rules.has(lhs))throw SyntaxError('Use one rule per nonterminal: '+lhs)
+  const bodies=alternatives.map(quoted)
+  if(lhs.length>1||bodies.some(s=>/\s/.test(s)))spaced=true
+  rules.set(lhs,bodies)
+ }
+ if(!rules.size)throw SyntaxError('Declare a rule before '+kind)
+ function tokens(s,limit){
+  s=s.trim()
+  if(!s||s==='ε')return []
+  if(s.includes('ε')||s.includes('$'))throw SyntaxError('Use ε alone for empty and omit the reserved $ marker')
+  const result=spaced?s.split(/\s+/):[...s]
+  if(result.length>limit)throw RangeError('Use at most '+limit+' symbols per '+(limit===8?'alternative':'word'))
+  if(result.some(t=>[...t].length>16))throw RangeError('Use at most 16 characters per token')
+  return result
+ }
+ const names=[...rules.keys()],productions=[]
+ for(const [lhs,bodies] of rules){
+  const seen=new Set()
+  for(const body of bodies){
+   const rhs=tokens(body,8)
+   for(const t of rhs)if(/^[A-Z]$/.test(t)&&!rules.has(t))throw SyntaxError('Missing rule for '+t)
+   const text=display(lhs,rhs)
+   if(seen.has(text))throw SyntaxError('Duplicate alternative: '+text)
+   seen.add(text)
+   if(productions.length===32)throw RangeError('Use at most 32 productions')
+   productions.push({id:productions.length+1,lhs,rhs,text})
+  }
+ }
+ return {kind,start:names[0],names,productions,word:tokens(raw,20),choice,spaced}
+}
+
+function display(lhs,rhs){return lhs+' → '+(rhs.join(' ')||'ε')}
+
+// FIRST includes ε precisely when the entire sequence can disappear.
+function firstOf(seq,table){
+ const result=new Set()
+ for(const t of seq){
+  const row=table.get(t)
+  if(!row)return result.add(t)
+  for(const x of row.first)if(x!=='ε')result.add(x)
+  if(!row.first.has('ε'))return result
+ }
+ return result.add('ε')
+}
+
+function lookahead(data){
+ const {names,start,productions}=data
+ const table=new Map(names.map(name=>[name,{first:new Set(),follow:new Set()}]))
+ table.get(start).follow.add('$')
+ const iterations=[],reasons=[[]]
+ // Each synchronous round reads the previous snapshot, including FOLLOW.
+ for(;;){
+  iterations.push(names.map(name=>{
+   const {first,follow}=table.get(name)
+   return {name,nullable:first.has('ε'),first:[...first].sort(),follow:[...follow].sort()}
+  }))
+  const changes=[]
+  function add(name,set,value,rule){changes.push({name,set,value,rule})}
+  for(const {lhs,rhs,id} of productions){
+   for(const x of firstOf(rhs,table))add(lhs,'first',x,id)
+   rhs.forEach((name,i)=>{
+    if(!table.has(name))return
+    const suffix=firstOf(rhs.slice(i+1),table)
+    for(const x of suffix)if(x!=='ε')add(name,'follow',x,id)
+    if(suffix.has('ε'))for(const x of table.get(lhs).follow)add(name,'follow',x,id)
+   })
+  }
+  const fresh=changes.filter(({name,set,value})=>{
+   const dest=table.get(name)[set]
+   if(dest.has(value))return false
+   dest.add(value)
+   return true
+  })
+  if(!fresh.length)break
+  reasons.push(fresh)
+ }
+ for(const p of productions){
+  const directors=firstOf(p.rhs,table)
+  if(directors.delete('ε'))for(const x of table.get(p.lhs).follow)directors.add(x)
+  p.directors=[...directors].sort()
+ }
+ for(const p of productions)p.conflicts=p.directors.filter(x=>
+  productions.some(q=>q!==p&&q.lhs===p.lhs&&q.directors.includes(x)))
+ data.ll1=productions.every(p=>!p.conflicts.length)
+ data.symbols=iterations.at(-1).map(s=>({...s}))
+ Object.assign(data,{iterations,reasons})
+}
+
+function useful({productions,names,start,symbols}){
+ const productive=new Set(),reachable=new Set()
+ const generates=p=>p.rhs.every(t=>!names.includes(t)||productive.has(t))
+ function close(set,pass){
+  let n
+  do {n=set.size;pass()}while(n!==set.size)
+ }
+ close(productive,()=>{
+  for(const p of productions)if(generates(p))productive.add(p.lhs)
+ })
+ // Paths through non-generating productions cannot witness usefulness.
+ if(productive.has(start))reachable.add(start)
+ close(reachable,()=>{
+  for(const p of productions)if(reachable.has(p.lhs)&&generates(p)){
+   for(const t of p.rhs)if(names.includes(t))reachable.add(t)
+  }
+ })
+ for(const p of productions)p.useful=reachable.has(p.lhs)&&generates(p)
+ for(const s of symbols){
+  s.productive=productive.has(s.name)
+  s.reachable=reachable.has(s.name)
+  s.useful=s.productive&&s.reachable
+ }
+}
+
+function predict({productions,names,word,start}){
+ const stack=[start],input=[...word],steps=[]
+ function record(action){steps.push({stack:[...stack],input:[...input],action})}
+ while(steps.length<128&&stack.length<=64){
+  const top=stack[0],next=input[0]??'$'
+  if(!stack.length&&!input.length){
+   record('accept')
+   return {accepted:true,steps}
+  }
+  if(names.includes(top)){
+   const choices=productions.filter(p=>p.lhs===top&&p.directors.includes(next))
+   if(choices.length!==1){
+    const reason=choices.length?'conflict '+choices.map(p=>p.id).join(', '):'no rule'
+    record(reason+' for '+top+' on '+next)
+    return {accepted:choices.length?null:false,steps}
+   }
+   record(choices[0].text)
+   stack.splice(0,1,...choices[0].rhs)
+  }else if(top===next){
+   record('match '+top)
+   stack.shift()
+   input.shift()
+  }else{
+   record('expected '+(top??'$')+', saw '+next)
+   return {accepted:false,steps}
+  }
+ }
+ throw RangeError('Prediction exceeds 128 steps or 64 stack symbols')
+}
+
+function cyk({productions,names,word,start}){
+ const binary=[],leaves=[]
+ for(const p of productions){
+  const {lhs,rhs}=p
+  if(rhs.length===2&&rhs.every(t=>names.includes(t)))binary.push(p)
+  else if(rhs.length===1&&!names.includes(rhs[0]))leaves.push(p)
+  else if(rhs.length||lhs!==start||productions.some(q=>q.rhs.includes(start)))
+   throw SyntaxError('CYK requires binary nonterminal pairs or one terminal per rule. Only an unreferenced start may derive ε: '+p.text)
+ }
+ const rows=[]
+ if(!word.length){
+  const accepted=productions.some(p=>!p.rhs.length)
+  return {accepted,rows:[[{start:0,end:0,symbols:accepted?[start]:[],splits:[]}]]}
+ }
+ for(let length=1;length<=word.length;length++){
+  const row=[]
+  for(let i=0;i+length<=word.length;i++){
+   const end=i+length,symbols=new Set(),splits=[]
+   if(length===1)for(const p of leaves)if(p.rhs[0]===word[i])symbols.add(p.lhs)
+   for(let at=i+1;at<end;at++){
+    const a=rows[at-i-1][i],b=rows[end-at-1][at]
+    for(const {lhs,rhs:[left,right]} of binary){
+     if(!a.symbols.includes(left)||!b.symbols.includes(right))continue
+     symbols.add(lhs)
+     splits.push({at,lhs,left,right})
+    }
+   }
+   row.push({start:i,end,symbols:[...symbols],splits})
+  }
+  rows.push(row)
+ }
+ return {rows,accepted:rows.at(-1)[0].symbols.includes(start)}
+}
+
+function transform({kind,start,names,symbols,productions}){
+ const used=new Set([...names,...productions.flatMap(p=>p.rhs)])
+ const variables=new Set(names)
+ function fresh(){
+  let i=1
+  while(used.has('V'+i))i++
+  used.add('V'+i)
+  variables.add('V'+i)
+  return 'V'+i
+ }
+ let newStart=start
+ const initial=productions.map(({lhs,rhs,id})=>({lhs,rhs,origins:[id]}))
+ const from=group=>[...new Set(group.flatMap(p=>p.origins))].sort((a,b)=>a-b)
+ const transformed=[]
+ function emit({lhs,rhs,origins}){
+  if(transformed.length>=128)throw RangeError('Transformation exceeds 128 productions')
+  transformed.push({id:transformed.length+1,lhs,rhs,text:display(lhs,rhs),origins})
+ }
+ if(kind==='leftFactor'){
+  function factor(lhs,rules){
+   const grouped=new Map()
+   for(const p of rules){
+    const t=p.rhs[0]
+    if(!grouped.has(t))grouped.set(t,[])
+    grouped.get(t).push(p)
+   }
+   for(const group of grouped.values()){
+    const [head]=group
+    if(group.length===1){emit(head);continue}
+    let length=1
+    while(length<head.rhs.length&&group.every(p=>p.rhs[length]===head.rhs[length]))length++
+    const aux=fresh()
+    emit({lhs,rhs:[...head.rhs.slice(0,length),aux],origins:from(group)})
+    factor(aux,group.map(p=>({...p,lhs:aux,rhs:p.rhs.slice(length)})))
+   }
+  }
+  for(const name of names)factor(name,initial.filter(p=>p.lhs===name))
+ }else if(kind==='removeLeftRecursion'){
+  const nullable=new Set(symbols.filter(s=>s.nullable).map(s=>s.name))
+  for(const name of names){
+   const rules=initial.filter(p=>p.lhs===name)
+   const recursive=rules.filter(p=>p.rhs[0]===name)
+   if(!recursive.length){rules.forEach(emit);continue}
+   const bases=rules.filter(p=>p.rhs[0]!==name)
+   if(!bases.length)throw SyntaxError('Direct recursion needs a base alternative for '+name)
+   if(recursive.some(p=>p.rhs.slice(1).every(t=>nullable.has(t))))
+    throw SyntaxError('Use a non-nullable suffix after recursive '+name)
+   const aux=fresh()
+   for(const p of bases)emit({...p,rhs:[...p.rhs,aux]})
+   for(const p of recursive)emit({...p,lhs:aux,rhs:[...p.rhs.slice(1),aux]})
+   emit({lhs:aux,rhs:[],origins:from(recursive)})
+  }
+ }else{
+  // Binarize first so nullable expansion has only two positions to omit.
+  const binary=[],aliases=new Map()
+  if(initial.some(p=>p.rhs.includes(start))){
+   newStart=fresh()
+   binary.push({lhs:newStart,rhs:[start],origins:[]})
+  }
+  for(const p of initial){
+   if(p.rhs.length<2){binary.push(p);continue}
+   const rhs=p.rhs.map(t=>{
+    if(variables.has(t))return t
+    if(!aliases.has(t)){
+     const alias={lhs:fresh(),rhs:[t],origins:[]}
+     aliases.set(t,alias)
+     binary.push(alias)
+    }
+    const alias=aliases.get(t)
+    alias.origins=from([alias,p])
+    return alias.lhs
+   })
+   let lhs=p.lhs
+   while(rhs.length>2){
+    const aux=fresh()
+    binary.push({...p,lhs,rhs:[rhs.shift(),aux]})
+    lhs=aux
+   }
+   binary.push({...p,lhs,rhs})
+  }
+  // Keep one witness per nullable symbol and per unit path.
+  const empty=new Map()
+  for(let n=-1;n!==empty.size;){
+   n=empty.size
+   for(const p of binary)if(!empty.has(p.lhs)&&p.rhs.every(t=>empty.has(t)))
+    empty.set(p.lhs,{origins:from([p,...p.rhs.map(t=>empty.get(t))])})
+  }
+  const byName=new Map([...variables].map(t=>[t,[]]))
+  for(const p of binary){
+   const list=byName.get(p.lhs)
+   if(p.rhs.length)list.push(p)
+   if(p.rhs.length===2)p.rhs.forEach((t,i)=>{
+    if(empty.has(t))list.push({...p,rhs:[p.rhs[1-i]],origins:from([p,empty.get(t)])})
+   })
+  }
+  if(empty.has(newStart))emit({lhs:newStart,rhs:[],...empty.get(newStart)})
+  const productive=new Set()
+  for(let n=-1;n!==productive.size;){
+   n=productive.size
+   for(const [name,rules] of byName){
+    if(rules.some(p=>p.rhs.every(t=>!variables.has(t)||productive.has(t))))productive.add(name)
+   }
+  }
+  const reachable=new Set([newStart])
+  for(const lhs of reachable){
+   const paths=new Map([[lhs,{origins:[]}]]),seen=new Set()
+   for(const [name,path] of paths){
+    for(const p of byName.get(name)){
+     if(p.rhs.some(t=>variables.has(t)&&!productive.has(t)))continue
+     const [t]=p.rhs
+     if(p.rhs.length===1&&variables.has(t)){
+      if(!paths.has(t))paths.set(t,{origins:from([path,p])})
+      continue
+     }
+     const key=p.rhs.join(' ')
+     if(seen.has(key))continue
+     seen.add(key)
+     emit({...p,lhs,origins:from([path,p])})
+     if(p.rhs.length===2)for(const child of p.rhs)reachable.add(child)
+    }
+   }
+  }
+ }
+ return {newStart,transformed}
+}
+
+function analyse(source){
+ const data=readGrammar(source)
+ lookahead(data)
+ useful(data)
+ if(data.kind==='predict')Object.assign(data,predict(data))
+ if(data.kind==='cyk')Object.assign(data,cyk(data))
+ if(['cnf','leftFactor','removeLeftRecursion'].includes(data.kind))Object.assign(data,transform(data))
+ return data
+}
+
+module.exports={analyse,readGrammar}
+
+},{"./graph.cjs":"sdk/graph.cjs"}],
+"sdk/tex-table.cjs":[function(require,module,exports){
+'use strict'
+const measure=require('./typeset.cjs')
+const ink='#e5ebee',mint='#79d8be',blue='#90caff',amber='#ffc078',muted='#a3afbf'
+function picture(w,h){
+ if(w>4096||h>4096)throw RangeError('Split the grammar view into smaller examples')
+ const out=[`scene(${w},${h},1)`,`rect(0,0,${w},${h},#101010)`]
+ const add=(...lines)=>out.push(...lines)
+ const tex=(s,x,y,color=ink,size=20)=>add(`tex("${s}",${x},${y},${size},${color})`)
+ const source=()=>{
+  const text=out.join('\n')
+  if(text.length>8192)throw RangeError('The expanded scene exceeds 8192 characters. Shorten the word or grammar.')
+  return text
+ }
+ return {add,tex,source}
+}
+function table(headers,rows,interactive=false,steps=rows.length){
+ const widths=headers.map((s,i)=>Math.ceil(36+20*Math.max(...[s,...rows.map(row=>row[i][0])].map(t=>measure(t).width))))
+ const w=widths.reduce((a,b)=>a+b,32),h=90+rows.length*41
+ const {add,tex,source}=picture(w,h)
+ if(interactive&&steps>1)add(`step=choice(0,0,${steps-1})`)
+ add(`rect(16,54,${w-32},1,#546370)`)
+ function line(row,y){
+  let x=16
+  row.forEach(([s,color],i)=>{tex(s,x+widths[i]/2,y,color);x+=widths[i]})
+ }
+ line(headers.map(t=>[t,blue]),32)
+ rows.forEach((row,i)=>{
+  const y=79+i*41
+  if(i===steps)add(`rect(16,${y-21},${w-32},1,#546370)`)
+  if(interactive&&steps>1&&i<steps)add(`onClick(step,${i},"Step ${i+1}")`,`roundRect(16,${y-19},${w-32},38,5,${mint},none,0,.01+.14*(step==${i}))`)
+  line(row,y)
+  if(interactive&&steps>1&&i<steps)add('end()')
+ })
+ return source()
+}
+module.exports={picture,table}
+
+},{"./typeset.cjs":"sdk/typeset.cjs"}],
+"sdk/grammar-tree.cjs":[function(require,module,exports){
+'use strict'
+const {readGrammar}=require('./cfg.cjs')
+const typeset=require('./typeset.cjs')
+
+// Internal integer symbols share production suffixes. Every successful
+// alternative is stored once per span and split, even in a nullable cycle.
+function forest({productions,names,start,word,choice}){
+ const rules=[]
+ let aux=0
+ for(const p of productions){
+  const rhs=[...p.rhs]
+  while(rhs.length>2){
+   const tail=rhs.splice(-2)
+   rules.push({lhs:aux,rhs:tail})
+   rhs.push(aux++)
+  }
+  rules.push({lhs:p.lhs,rhs,rule:p})
+ }
+ const n=word.length
+ const chart=Array.from({length:n+1},()=>Array.from({length:n+1},()=>new Map()))
+ function add(label,i,j,parts,rule){
+  const cell=chart[i][j]
+  if(!cell.has(label))cell.set(label,{label,i,j,edges:[]})
+  cell.get(label).edges.push({parts,rule})
+ }
+ word.forEach((t,i)=>{if(!names.includes(t))add(t,i,i+1,[])})
+ // Interior splits use strictly smaller spans. Boundary splits and units
+ // close over the current cell, with its first edge a finite witness.
+ for(let len=0;len<=n;len++)for(let i=0;i+len<=n;i++){
+  const j=i+len,cell=chart[i][j]
+  const seen=new Set(),leftBoundary=new Set(),rightBoundary=new Set()
+  let previous=-1
+  while(previous!==cell.size){
+   const first=previous===-1
+   previous=cell.size
+   for(const p of rules){
+    const [a,b]=p.rhs
+    if(a===undefined){
+     if(first&&!len)add(p.lhs,i,j,[],p.rule)
+    }else if(b===undefined){
+     if(cell.has(a)&&!seen.has(p)){
+      add(p.lhs,i,j,[cell.get(a)],p.rule)
+      seen.add(p)
+     }
+    }else{
+     for(let k=i;k<=j;k++){
+      if(!first&&i<k&&k<j)continue
+      const left=chart[i][k].get(a),right=chart[k][j].get(b)
+      if(!left||!right)continue
+      if(k===i||k===j){
+       const boundary=k===i?leftBoundary:rightBoundary
+       if(boundary.has(p))continue
+       boundary.add(p)
+      }
+      add(p.lhs,i,j,[left,right],p.rule)
+     }
+    }
+   }
+  }
+ }
+ const root=chart[0][n].get(start)
+ if(!root)throw RangeError('No parse for the input word')
+ // All edges are productive. A reachable cycle can be traversed any
+ // number of times before taking the finite witness for the same span.
+ function count(node){
+  if(node.active)return Infinity
+  if(node.total!==undefined)return node.total
+  node.active=true
+  let sum=0
+  for(const edge of node.edges){
+   edge.size=edge.parts.reduce((n,part)=>n*count(part),1)
+   sum+=edge.size
+   if(!Number.isSafeInteger(sum)&&sum!==Infinity)sum=Number.MAX_SAFE_INTEGER+1
+  }
+  node.active=false
+  return node.total=sum
+ }
+ const total=count(root)
+ if(total!==Infinity&&!Number.isSafeInteger(total))throw RangeError('Too many trees to count exactly')
+ if(choice>total||total===Infinity&&choice!==1)
+  throw RangeError(total===Infinity?'Choose index 1 for the finite witness of an infinite family':'Choose a tree from 1 to '+total)
+ const nodes=[]
+ function visit(item,rank,depth){
+  let edge=item.edges[0]
+  if(total!==Infinity){
+   for(const candidate of item.edges){
+    if(rank<candidate.size){edge=candidate;break}
+    rank-=candidate.size
+   }
+  }
+  const main=typeof item.label==='string'
+  const node={id:nodes.length,label:item.label,span:[item.i,item.j],depth,children:[]}
+  if(main){
+   if(nodes.length>=64)throw RangeError('Tree exceeds 64 nodes')
+   nodes.push(node)
+   if(edge.rule)node.rule=edge.rule.id
+  }
+  const [a,b]=edge.parts
+  if(a){
+   const stride=total===Infinity||!b?1:b.total
+   node.children.push(...visit(a,Math.floor(rank/stride),depth+Number(main)))
+   if(b)node.children.push(...visit(b,rank%stride,depth+Number(main)))
+  }else if(edge.rule){
+   node.children.push(...visit({label:'ε',i:item.i,j:item.i,edges:[{parts:[],size:1}]},0,depth+1))
+  }
+  return main?[node.id]:node.children
+ }
+ visit(root,choice-1,0)
+ return {count:total===Infinity?'infinite':total,nodes}
+}
+
+function witness(data,nodes){
+ const {kind,productions,word}=data
+ const steps=[],pending=[0],forest=[],form=[0]
+ const labels=ids=>ids.map(id=>nodes[id].label)
+ let cursor=0
+ function record(node,action){
+  const input=word.slice(cursor)
+  if(kind==='bottomUp')steps.push({node,action,input,stack:labels(forest),forest:[...forest]})
+  else steps.push({node,action,input,stack:labels(pending),form:labels(form)})
+ }
+ function walk(id){
+  const {label,rule,children}=nodes[id]
+  if(label==='ε')return
+  const p=productions[rule-1]
+  if(kind==='bottomUp'){
+   for(const child of children)walk(child)
+   record(id,p?'reduce '+p.text:'shift '+label)
+   if(p)forest.splice(forest.length-p.rhs.length,p.rhs.length,id)
+   else {forest.push(id);cursor++}
+  }else{
+   record(id,p?p.text:'match '+label)
+   pending.shift()
+   if(p){
+    const live=children.filter(k=>nodes[k].label!=='ε')
+    form.splice(cursor,1,...live)
+    pending.unshift(...live)
+   }else cursor++
+   for(const child of children)walk(child)
+  }
+ }
+ walk(0)
+ record(null,'accept')
+ return steps
+}
+
+// Restrict interpolation to literal symbols. Never pass a token through as
+// an authored TeX command or a piece of scene source.
+function formula(s){
+ if(!/^[\p{L}\p{N}.,:;!?+*/=<>_()' →|-]+$/u.test(s))
+  throw SyntaxError('Use letters, numbers and simple punctuation in grammar tree symbols')
+ return s.split(' ').map(t=>t==='ε'||t==='→'?t:'\\mathrm{'+t.replaceAll('_','\\_')+'}').join('\\;')
+}
+
+function paint({nodes,steps,kind,count,choice},difference){
+ const bottom=kind==='bottomUp'
+ const out=[]
+ const ink='#e5ebee',accent='#79d8be'
+ function tex(f,x,y,size,color=ink){
+  out.push('tex("'+f+'",'+[Math.round(x),Math.round(y),size,color]+')')
+ }
+ function measure(f,size){return Math.ceil(typeset(f).width*size)}
+ const levels=Math.max(...nodes.map(n=>n.depth))
+ function size(id){
+  const node=nodes[id]
+  const labels=measure(formula(node.label),20)+26
+  return node.width=Math.max(labels,node.children.reduce((w,k)=>w+size(k),0))
+ }
+ const treeWidth=Math.max(270,size(0)+26)
+ function place(id,left){
+  const node=nodes[id]
+  node.x=Math.round(left+node.width/2)
+  node.y=80+56*(node.children.length?node.depth:levels)
+  let x=node.x-node.children.reduce((w,k)=>w+nodes[k].width,0)/2
+  for(const k of node.children){
+   place(k,x)
+   const child=nodes[k]
+   x+=child.width
+   // Branch above the next label row, then descend within the leaf's own column.
+   const elbow=child.y>node.y+56?',L('+child.x+','+(node.y+41)+')':''
+   out.push('path(none,#8fa7b8,1.5,1,M('+node.x+','+(node.y+15)+')'+elbow+',L('+child.x+','+(child.y-15)+'))')
+  }
+ }
+ place(0,(treeWidth-nodes[0].width)/2)
+ const total=count==='infinite'?'\\infty':count
+ tex('\\mathrm{Tree}\\;'+choice+'\\;/\\;'+total,treeWidth/2,36,19,'#90caff')
+ for(const node of nodes){
+  const {id,x,y,label}=node
+  const f=formula(label),width=measure(f,20)+15
+  const active=steps.findIndex(s=>s.node===id)
+  const indices=steps.flatMap((s,i)=>s.forest?.includes(id)?[i]:[])
+  function highlight(begin,end,color){
+   out.push('roundRect('+[x-Math.floor(width/2),y-15,width,30,7,color,'none',0,
+    'step('+begin+',row)-step('+end+',row)']+')')
+  }
+  if(id===difference)out.push('roundRect('+[x-Math.floor(width/2),y-15,width,30,7,'#735923']+')')
+  if(indices.length)highlight(indices[0],indices.at(-1)+1,'#195148')
+  if(active>=0)highlight(active,active+1,'#735923')
+  tex(f,x,y,20,node.children.length?ink:accent)
+ }
+ if(difference!==undefined)return {out,width:treeWidth,height:120+levels*56}
+ const titles=bottom?['Stack','Input','Action']:['Form','Stack','Input','Action']
+ const sequence=tokens=>tokens.join(' ')||'ε'
+ const rows=steps.map(s=>[...(bottom?[]:[sequence(s.form)]),sequence(s.stack),sequence(s.input),s.action].map(formula))
+ let left=treeWidth+12
+ const centers=titles.map((title,i)=>{
+  const width=Math.max(measure(formula(title),17),...rows.map(r=>measure(r[i],16)))+30
+  left+=width
+  return left-width/2
+ })
+ const width=Math.ceil(left+16),height=Math.max(120+levels*56,68+steps.length*33)
+ if(Math.max(width,height)>4096)throw RangeError('Tree and trace exceed 4096 scene units. Use a smaller input.')
+ out.push('rect('+treeWidth+',19,1,'+(height-38)+',#394a56)')
+ out.push('roundRect('+(treeWidth+12)+',52+row*33,'+(left-treeWidth-12)+',32,6,#46381f)')
+ titles.forEach((title,i)=>tex(formula(title),centers[i],32,17,accent))
+ rows.forEach((row,i)=>row.forEach((f,j)=>tex(f,centers[j],68+33*i,16)))
+ return ['scene('+[width,height,steps.length]+')','once()','poster('+(steps.length-.5)+')',
+  'row=min(floor(t),'+(steps.length-1)+')','observe(row,row)','rect(0,0,'+width+','+height+',#101010)',...out].join('\n')
+}
+
+function transform(source){
+ if(!source.startsWith('graph()')||!/^\s*(parseTokens|bottomUp)\s*\(/.test(require('./graph.cjs').graphCommands(source).at(-1)))return
+ const data=readGrammar(source)
+ const {kind,word,choice}=data
+ const {nodes,count}=forest(data)
+ const steps=witness(data,nodes)
+ const grammarTree={kind,word,choice,count,nodes,steps}
+ return {source:paint(grammarTree),observations:{grammarTree}}
+}
+
+
+// The first tree address with a different rule or split is the witness.
+// Compare the actual symbol spans, including zero-length children.
+function compare(source){
+ const commands=require('./graph.cjs').graphCommands(source)
+ const [raw,...choices]=require('./graph.cjs').readArgs(/^compareTrees\((.*)\)$/.exec(commands.pop())?.[1])
+ if(choices.length!==2||choices.some(c=>!/^\d+$/.test(c)||!Number.isSafeInteger(+c)||+c<1)||+choices[0]===+choices[1])
+  throw SyntaxError('Use compareTrees("word",i,j) with two distinct parse indices')
+ const data=readGrammar(['graph()',...commands,'parseTokens('+raw+')'].join('\n'))
+ const trees=choices.map(c=>({choice:+c,...forest({...data,choice:+c})}))
+ function visit(a,b){
+  const u=trees[0].nodes[a],v=trees[1].nodes[b]
+  const spans=(i,n)=>n.children.map(k=>trees[i].nodes[k].span.join(':')).join(',')
+  if(u.rule!==v.rule||spans(0,u)!==spans(1,v))return [a,b]
+  for(let i=0;i<u.children.length;i++){
+   const child=visit(u.children[i],v.children[i])
+   if(child)return child
+  }
+ }
+ const difference=visit(0,0)
+ if(!difference)throw RangeError('Two distinct trees are required')
+ const [left,right]=trees.map((t,i)=>paint({...t,steps:[]},difference[i]))
+ const w=left.width+right.width,h=Math.max(left.height,right.height)
+ const {add,source:finish}=require('./tex-table.cjs').picture(w,h)
+ add(...left.out,'rect('+left.width+',18,1,'+(h-36)+',#394a56)','group('+left.width+',0,0,1,1)',...right.out,'end()')
+ const span=trees[0].nodes[difference[0]].span
+ return {source:finish(),observations:{comparison:{word:data.word,trees,difference,span}}}
+}
+module.exports={transform,compare}
+
+},{"./cfg.cjs":"sdk/cfg.cjs","./typeset.cjs":"sdk/typeset.cjs","./graph.cjs":"sdk/graph.cjs","./tex-table.cjs":"sdk/tex-table.cjs"}],
+"sdk/state-elimination.cjs":[function(require,module,exports){
+'use strict'
+const {parseGraph}=require('./graph.cjs')
+
+// A path label carries the empty-word test needed by Arden's lemma.
+// Lower precedence operators need parentheses when used as factors.
+const empty={text:'∅',nullable:false,rank:4}
+const epsilon={text:'ε',nullable:true,rank:4}
+const group=(a,rank)=>a.rank<rank?'('+a.text+')':a.text
+function expression(text,nullable,rank){
+ if(text.length>128)throw RangeError('Elimination exceeds 128 characters per expression. Try a different order')
+ return {text,nullable,rank}
+}
+function union(a,b){
+ if(a===empty)return b
+ if(b===empty||a.text===b.text)return a
+ const terms=new Set([...(a.terms??[a.text]),...(b.terms??[b.text])])
+ return {...expression([...terms].join('|'),a.nullable||b.nullable,1),terms:[...terms]}
+}
+function concat(...args){
+ if(args.includes(empty))return empty
+ const factors=args.filter(x=>x!==epsilon)
+ if(factors.length<2)return factors[0]??epsilon
+ return expression(factors.map(x=>group(x,2)).join(''),factors.every(x=>x.nullable),2)
+}
+function star(a){
+ if(a===empty||a===epsilon)return epsilon
+ if(a.rank===3)return a
+ return expression(group(a,3)+'*',true,3)
+}
+
+function fresh(ids,stem){
+ let id=stem
+ for(let i=1;ids.includes(id);i++)id=stem+i
+ return id
+}
+
+function solve(spec,order){
+ const ids=spec.nodes.map(n=>n.id)
+ if(ids.length>14)throw RangeError('Use at most 14 states for symbolic elimination')
+ if(!order.length)order=ids
+ if(new Set(order).size!==order.length||order.some(id=>!ids.includes(id)))
+  throw SyntaxError('Eliminate distinct declared state IDs')
+ const start=fresh(ids,'I'),end=fresh(ids,'F')
+ let active=[start,...ids,end]
+ const paths=new Map(active.map(id=>[id,new Map()]))
+ const get=(i,j)=>paths.get(i).get(j)??empty
+ function add(i,j,r){
+  const merged=union(get(i,j),r)
+  paths.get(i).set(j,merged)
+  return merged
+ }
+ for(const edge of spec.edges){
+  if(!/^[a-zA-Z0-9ε]$/.test(edge.label))throw SyntaxError('Use letters, digits or ε for symbolic elimination')
+  add(edge.from,edge.to,edge.label==='ε'?epsilon:expression(edge.label,false,4))
+ }
+ for(const n of spec.nodes){
+  if(n.initial)add(start,n.id,epsilon)
+  if(n.final)add(n.id,end,epsilon)
+ }
+
+ // X_i denotes words accepted starting at i. The fresh exit has X_F = ε.
+ function rhs(id,omitLoop=false){
+  const terms=[]
+  for(const j of active){
+   if(omitLoop&&j===id)continue
+   const coefficient=get(id,j)
+   if(coefficient===empty)continue
+   if(j===end)terms.push(coefficient.text)
+   else terms.push((coefficient===epsilon?'':group(coefficient,2)+' ')+'X('+j+')')
+  }
+  return terms.join(' | ')||'∅'
+ }
+ const equations=()=>active.filter(id=>id!==end).map(id=>({id,rhs:rhs(id)}))
+ const initial=equations(),steps=[]
+ for(const id of order){
+  const loop=get(id,id),repeat=star(loop),rest=rhs(id,true)
+  const solution=repeat===epsilon||rest==='∅'?rest:rest==='ε'?repeat.text:repeat.text+' ('+rest+')'
+  const step={id,rhs:rhs(id),loop:loop.text,nullable:loop.nullable,rest,solution,
+   guarantee:loop.nullable?'least':'unique',updates:[]}
+  active=active.filter(x=>x!==id)
+  for(const from of active)for(const to of active){
+   const incoming=get(from,id),outgoing=get(id,to)
+   if(incoming===empty||outgoing===empty)continue
+   const before=get(from,to),bypass=concat(incoming,repeat,outgoing)
+   const after=add(from,to,bypass)
+   step.updates.push({from,to,before:before.text,incoming:incoming.text,outgoing:outgoing.text,
+    bypass:bypass.text,after:after.text})
+  }
+  step.equations=equations()
+  steps.push(step)
+ }
+ const edges=[]
+ for(const from of active)for(const to of active){
+  const label=get(from,to)
+  if(label!==empty)edges.push({from,to,label:label.text})
+ }
+ return {start,end,remaining:active.slice(1,-1),initial,steps,paths:edges,
+  expression:active.length===2?get(start,end).text:null}
+}
+
+function emit(spec,info){
+ const {start,end,remaining,steps,paths:edges,operation}=info
+ const out=['graph()','mathjax()']
+ if(spec.id!=='graph')out.push('id('+spec.id+')')
+ if(spec.title!=='Graph')out.push('title('+JSON.stringify(spec.title)+')')
+ out.push('layer('+start+')')
+ for(const layer of spec.layers){
+  const keep=layer.filter(id=>remaining.includes(id))
+  if(keep.length)out.push('layer('+keep.join(',')+')')
+ }
+ out.push('layer('+end+')','initial('+start+')','final('+end+')')
+ const escape=id=>id.replaceAll('_','\\_')
+ for(const id of remaining)if(/[._]/.test(id))out.push('node('+id+',"'+escape(id)+'")')
+ const step=steps.at(-1)
+ const notation=s=>s.replaceAll('*','^{*}').replaceAll('|','\\mid ')
+ for(const [i,{from,to,label}] of edges.entries()){
+  const changed=step.updates.some(u=>u.from===from&&u.to===to)
+  out.push('e'+i+':'+from+'->'+to+'("'+label+'",'+(changed?'secondary':'muted')+')')
+  if(notation(label)!==label)out.push('tex(e'+i+',"'+notation(label)+'")')
+ }
+ if(operation==='equations'){
+  const variable=id=>'X_{'+escape(id)+'}'
+  const tex=s=>notation(s).replace(/X\(([\w.]+)\)/g,(_,id)=>variable(id))
+  const lhs=variable(step.id)+'='
+  out.push('annotation(top,"'+lhs+tex(step.rhs)+'")')
+  const qualifier=step.nullable?'\\quad(\\mathrm{least})':''
+  out.push('annotation(bottom,"'+lhs+tex(step.solution)+qualifier+'",secondary)')
+ }else if(info.expression==='∅')out.push('annotation(bottom,"L=∅",secondary)')
+ return out.join('\n')
+}
+
+function transform(source){
+ if(typeof source!=='string'||source.length>8192)throw RangeError('Use at most 8192 characters')
+ const match=/[;\r\n]\s*(eliminate|equations)\(([^()]*)\)[;\s]*$/.exec(source)
+ if(!match)return null
+ const [,operation,raw]=match
+ const spec=parseGraph(source.slice(0,match.index))
+ if(spec.query?.algorithm!=='nfa'&&spec.query?.word===undefined)
+  throw TypeError('Use nfa or run before symbolic elimination')
+ if(spec.query.word!==undefined&&spec.edges.some(e=>e.label==='ε'))throw TypeError('Use nfa for silent transitions')
+ const order=raw.trim()?raw.split(',').map(s=>s.trim()):[]
+ const observations={operation,word:spec.walk.word,accepted:spec.walk.accepted,...solve(spec,order)}
+ const output=emit(spec,observations)
+ parseGraph(output)
+ return {source:output,observations}
+}
+
+module.exports={transform}
+
+},{"./graph.cjs":"sdk/graph.cjs"}],
+"sdk/machine-grammar.cjs":[function(require,module,exports){
+'use strict'
+const {graphCommands,parseGraph}=require('./graph.cjs')
+const {readGrammar}=require('./cfg.cjs')
+
+function transform(source){
+ if(!source.startsWith('graph()'))return null
+ const commands=graphCommands(source)
+ if(!/^toGrammar\s*\(\s*\)$/.test(commands.pop()))return null
+ const spec=parseGraph(['graph()',...commands].join('\n'))
+ if(spec.query?.algorithm!=='nfa')throw TypeError('Use nfa("word") before toGrammar()')
+ const {word,accepted}=spec.walk
+ // Whitespace separates grammar tokens and single uppercase letters denote variables.
+ if([...word,...spec.edges.map(e=>e.label)].some(t=>/[A-Z$\s]/.test(t)))
+  throw SyntaxError('Avoid uppercase ASCII, $ and whitespace in machine grammar symbols')
+
+ const states=spec.nodes.map(({id,initial,final},i)=>({id,variable:'Q'+i,initial:!!initial,final:!!final}))
+ const names=new Map(states.map(s=>[s.id,s.variable]))
+ const starts=states.filter(s=>s.initial)
+ const start=starts.length===1?starts[0].variable:'Start'
+ const rules=new Map([start,...names.values()].map(name=>[name,new Map()]))
+ if(starts.length>1)for(const s of starts)rules.get(start).set(s.variable,{initial:s.id})
+ for(const {from,to,label,id} of spec.edges){
+  const row=rules.get(names.get(from))
+  const body=(label==='ε'?'':label+' ')+names.get(to)
+  if(!row.has(body))row.set(body,{edges:[]})
+  row.get(body).edges.push(id)
+ }
+ for(const {id,variable,final} of states){
+  const row=rules.get(variable)
+  if(final)row.set('ε',{final:id})
+  // Every referenced variable needs a rule. A unit self-cycle generates no words.
+  if(!row.size)row.set(variable,{dead:id})
+ }
+ const out=['graph()'],origins=[]
+ for(const [name,row] of rules){
+  out.push('rule('+name+','+[...row.keys()].map(s=>JSON.stringify(s)).join(',')+')')
+  origins.push(...row.values())
+ }
+ out.push('regular('+JSON.stringify([...word].join(' '))+')')
+ const lowered=out.join('\n')
+ const productions=readGrammar(lowered).productions.map((p,i)=>({...p,origin:origins[i]}))
+ return {source:lowered,observations:{machineGrammar:{states,start,productions,word,accepted}}}
+}
+
+module.exports={transform}
+
+},{"./graph.cjs":"sdk/graph.cjs","./cfg.cjs":"sdk/cfg.cjs"}],
+"sdk/grammar-view.cjs":[function(require,module,exports){
+'use strict'
+const measure=require('./typeset.cjs')
+const ink='#e5ebee',mint='#79d8be',blue='#90caff',amber='#ffc078',muted='#a3afbf'
+function token(x){
+ if(x==='\\')return '\\backslash'
+ if(x==='"')return '\\prime\\prime'
+ if(x==='$')return '\\$'
+ if(x===',')return '\\mathtt{[,]}'
+ if(x==='ε')return x
+ if(/[\\"]/.test(x))throw SyntaxError('Use grammar symbols without backslashes or quotes')
+ const s=x.replace(/[{}%_&#]/g,'\\$&').replace(/\^/g,'\\wedge ').replace(/~/g,'\\sim ')
+ return x.length>1?'\\mathrm{'+s+'}':s
+}
+const seq=a=>a.length?a.map(token).join('\\,'):'ε'
+const set=a=>a.length?'\\{'+a.map(token).join(',\\,')+'\\}':'∅'
+const rule=p=>token(p.lhs)+' → '+seq(p.rhs)
+const bool=x=>x?'\\checkmark':'-'
+const {picture,table}=require('./tex-table.cjs')
+function chart(g){
+ const cells=g.rows.flat(),n=Math.max(1,g.word.length)
+ const label=c=>c.symbols.map(token).join(',')||'∅'
+ const pitch=Math.ceil(38+20*Math.max(...cells.map(c=>measure(label(c)).width),...g.word.map(s=>measure(token(s)).width)))
+ const {add,tex,source}=picture(36+pitch*n,90+n*57)
+ const at=(a,b)=>[18+(a+b)*pitch/2,43+(n-(b-a))*57]
+ if(cells.length>1)add(`cell=choice(${cells.length-1},0,${cells.length-1})`)
+ for(const [i,c] of cells.entries()){
+  const [x,y]=at(c.start,c.end||1)
+  const parents=[]
+  cells.forEach((p,j)=>{
+   if(p.splits.some(s=>p.start===c.start&&s.at===c.end||s.at===c.start&&p.end===c.end))parents.push(j)
+  })
+  const color=i===cells.length-1?(g.accepted?mint:amber):c.symbols.length?ink:muted
+  if(cells.length>1){
+   const selected=[i,...parents].map(j=>'(cell=='+j+')').join('+')
+   add(`onClick(cell,${i},"Span ${c.start} to ${c.end}")`,`roundRect(${x-pitch/2+3},${y-24},${pitch-6},48,5,${color},none,0,.05+.13*(${selected}))`)
+  }
+  tex(label(c),x,y,color)
+  if(cells.length>1)add('end()')
+ }
+ for(const [i,s] of (g.word.length?g.word:['ε']).entries())tex(token(s),18+(i+.5)*pitch,38+n*57,blue)
+ return source()
+}
+function view(g){
+ switch(g.kind){
+ case 'cyk':return chart(g)
+ case 'firstFollow':return table(['X','\\mathrm{FIRST}(X)','\\mathrm{FOLLOW}(X)'],g.symbols.map(s=>[[token(s.name)],[set(s.first),mint],[set(s.follow)]]))
+ case 'directors':return table(['p','\\mathrm{Dir}(p)','\\mathrm{Conflict}'],g.productions.map(p=>[[rule(p)],[set(p.directors)],[set(p.conflicts),p.conflicts.length?amber:muted]]))
+ case 'useful':return table(['X','\\mathrm{Reach}_{G_{prod}}','\\mathrm{Productive}','\\mathrm{Useful}'],g.symbols.map(s=>[[token(s.name)],[bool(s.reachable)],[bool(s.productive)],[bool(s.useful),s.useful?mint:muted]]))
+ case 'predict':return table(['\\mathrm{Stack}','\\mathrm{Input}','\\mathrm{Action}'],g.steps.map(s=>{
+  const p=g.productions.find(p=>p.text===s.action)
+  const action=p?rule(p):s.action.startsWith('match ')?'\\mathrm{match}\\;'+token(s.action.slice(6)):'\\mathrm{'+(s.action==='accept'?'accept':s.action.startsWith('conflict')?'conflict':'reject')+'}'
+  return [[seq(s.stack)],[seq(s.input)],[action,p?ink:s.action==='accept'||s.action.startsWith('match ')?mint:amber]]
+ }),true)
+ default:{
+  const row=(p,i)=>p?[rule(p),i===0?mint:ink]:['\\cdot',muted]
+  return table(['G',"G'"],Array.from({length:Math.max(g.productions.length,g.transformed.length)},(_,i)=>[row(g.productions[i],i),row(g.transformed[i],i)]))
+ }
+ }
+}
+function transform(source){
+ const grammar=require('./cfg.cjs').analyse(source)
+ return {source:view(grammar),observations:{grammar}}
+}
+module.exports={transform,token}
+
+// Keep the editable intermediate grammar separate from the displayed relation.
+function fromMachine(input){
+ const converted=require('./machine-grammar.cjs').transform(input)
+ if(!converted)throw SyntaxError('Use toGrammar() without arguments')
+ const {source,observations}=converted
+ const m=observations.machineGrammar
+ m.source=source
+ const names=new Map(m.states.map(s=>[s.variable,token(s.id)]))
+ const rows=m.productions.map(p=>{
+  const [last]=p.rhs.slice(-1)
+  const event=p.rhs.length===2?token(p.rhs[0]):'ε'
+  const from=names.get(p.lhs)
+  const edge=p.origin.initial?'\\to '+names.get(last):p.origin.final?from+'\\in F':
+   p.origin.dead?'\\delta('+from+',\\cdot)=∅':from+'\\overset{'+event+'}{\\longrightarrow}'+names.get(last)
+  return [[edge],[rule(p),mint]]
+ })
+ return {source:table(['\\mathcal A','G'],rows),observations}
+}
+module.exports.fromMachine=fromMachine
+
+},{"./typeset.cjs":"sdk/typeset.cjs","./tex-table.cjs":"sdk/tex-table.cjs","./cfg.cjs":"sdk/cfg.cjs","./machine-grammar.cjs":"sdk/machine-grammar.cjs"}],
+"sdk/regular-grammar.cjs":[function(require,module,exports){
+'use strict'
+const {readGrammar}=require('./cfg.cjs')
+const {graphCommands,parseGraph}=require('./graph.cjs')
+
+function transform(source){
+ if(!source.startsWith('graph()')||!/^regular\s*\(/.test(graphCommands(source).at(-1)))return
+ const {names,productions,word}=readGrammar(source)
+ const states=names.map((label,i)=>({id:'Q'+i,label}))
+ const ids=new Map(states.map(s=>[s.label,s.id]))
+ const transitions=[],finals=new Set()
+ let sink
+ function extra(role){
+  if(states.length>=64)throw RangeError('Right-linear conversion exceeds 64 states')
+  let label=role==='accept'?'F':'P'+states.length
+  while(states.some(s=>s.label===label))label+="'"
+  const id='Q'+states.length
+  states.push({id,label,role})
+  return id
+ }
+ for(const {lhs,rhs,id,text} of productions){
+  let from=ids.get(lhs)
+  if(!rhs.length){finals.add(from);continue}
+  const terminals=[...rhs]
+  let target=ids.get(terminals.at(-1))
+  if(target)terminals.pop()
+  if(terminals.some(t=>ids.has(t)))throw SyntaxError('Use right-linear rules with a single optional variable at the end: '+text)
+  if(!target){
+   sink??=extra('accept')
+   target=sink
+   finals.add(sink)
+  }
+  if(!terminals.length)terminals.push('ε')
+  for(const [i,label] of terminals.entries()){
+   const to=i===terminals.length-1?target:extra('path')
+   transitions.push({id:'t'+transitions.length,from,to,label,rule:id})
+   from=to
+  }
+ }
+ const symbols=[...word,...transitions.map(t=>t.label)]
+ if(symbols.some(t=>[...t].length!==1))throw SyntaxError('Automata require one character per terminal and input symbol')
+ const math=states.every(s=>/^[A-Za-z0-9']+$/.test(s.label))&&symbols.every(t=>/^[a-zA-Z0-9ε]$/.test(t))
+ const out=['graph()']
+ if(math)out.push('mathjax()')
+ // Layer by shortest directed path. Keep unreachable grammar variables visible.
+ const depth=new Map([['Q0',0]])
+ for(const [id,d] of depth)for(const edge of transitions)
+  if(edge.from===id&&!depth.has(edge.to))depth.set(edge.to,d+1)
+ const last=Math.max(...depth.values())+1
+ const layers=[]
+ for(const s of states)(layers[depth.get(s.id)??last]??=[]).push(s.id)
+ for(const layer of layers)out.push('layer('+layer.join(',')+')')
+ for(const {id,label} of states)out.push('node('+id+','+JSON.stringify(label)+')')
+ out.push('initial(Q0)')
+ if(finals.size)out.push('final('+[...finals].join(',')+')')
+ for(const {id,from,to,label} of transitions){
+  out.push(id+':'+from+'->'+to+'('+JSON.stringify(label)+(label==='ε'?',muted,dashed':',secondary')+')')
+ }
+ out.push('nfa('+JSON.stringify(word.join(''))+')')
+ if(math)out.push('trace()')
+ const lowered=out.join('\n')
+ const {walk}=parseGraph(lowered)
+ const regularGrammar={states,transitions,initial:'Q0',finals:[...finals],productions,word,accepted:walk.accepted}
+ return {source:lowered,observations:{regularGrammar}}
+}
+
+module.exports={transform}
+
+},{"./cfg.cjs":"sdk/cfg.cjs","./graph.cjs":"sdk/graph.cjs"}],
+"sdk/word-machines.cjs":[function(require,module,exports){
+'use strict'
+const {graphCommands,readArgs,parseGraph}=require('./graph.cjs')
+
+function literal(token,limit){
+ if(!token?.startsWith('"'))throw SyntaxError('Use a quoted string')
+ const value=JSON.parse(token)
+ if(value.length>limit||!/^[a-zA-Z0-9]*$/.test(value))throw RangeError('Use up to '+limit+' ASCII letters and digits')
+ return value
+}
+
+function kmp(out,args){
+ if(args.length!==2)throw SyntaxError('Use kmp("pattern","text")')
+ const pattern=literal(args[0],14),word=literal(args[1],64)
+ if(!pattern)throw SyntaxError('Use a nonempty pattern')
+ const alphabet=[...new Set(pattern+word)]
+ if(alphabet.length>8)throw RangeError('KMP supports at most eight distinct symbols')
+ // failure[i] is the length of the longest proper border of pattern[0..i).
+ const failure=[0,0]
+ function advance(i,symbol){
+  const fallback=[]
+  while(i&&pattern[i]!==symbol){
+   i=failure[i]
+   fallback.push(i)
+  }
+  return {next:i+Number(pattern[i]===symbol),fallback}
+ }
+ for(let i=1;i<pattern.length;i++)failure.push(advance(failure[i],pattern[i]).next)
+ out.push('mathjax()','initial(Q0)','final(Q'+pattern.length+')')
+ const transitions=[]
+ for(let i=0;i<=pattern.length;i++){
+  out.push('layer(Q'+i+')','node(Q'+i+',"q_{'+i+'}")')
+  const routed=new Set()
+  const row=alphabet.map((symbol,j)=>{
+   const step=advance(i,symbol)
+   const role=step.fallback.length?'tertiary,dashed':step.next?'secondary':'muted'
+   const route=i-step.next>1&&i%2&&!routed.has(step.next)?',55':''
+   routed.add(step.next)
+   out.push('e'+i+'_'+j+':Q'+i+'->Q'+step.next+'("'+symbol+'",'+role+route+')')
+   return step
+  })
+  transitions.push(row)
+ }
+ out.push('alphabet("'+alphabet.join('')+'")','run("'+word+'")','trace()')
+ const matches=[],steps=[]
+ let state=0
+ for(const [index,symbol] of [...word].entries()){
+  const step=transitions[state][alphabet.indexOf(symbol)]
+  steps.push({index,symbol,from:state,...step})
+  state=step.next
+  if(state===pattern.length)matches.push(index+1-state)
+ }
+ return {operation:'kmp',pattern,word,alphabet,failure,transitions,steps,matches,accepted:state===pattern.length}
+}
+
+function lexer(out,args,declarations){
+ if(args.length!==1||!declarations.length||declarations.length>16)
+  throw SyntaxError('Use lexer("text") and one to sixteen token(Name,"regex") declarations')
+ const word=literal(args[0],64)
+ const names=new Set()
+ const rules=declarations.map(([name,pattern,...extra])=>{
+  if(extra.length||!pattern?.startsWith('"')||!/^([A-Za-z][A-Za-z0-9]{0,11})$/.test(name)||names.has(name))
+   throw SyntaxError('Use distinct token names of up to twelve letters and digits')
+  names.add(name)
+  const {walk}=parseGraph('graph();regex('+pattern+');nfa("")')
+  if(walk.accepted)throw TypeError('Token '+name+' accepts the empty word')
+  return {name,walk}
+ })
+ const tokens=[]
+ let cursor=0
+ out.push('mathjax()','layer(T0)','node(T0,"0",muted)')
+ while(cursor<word.length){
+  const candidates=[]
+  for(const {name,walk} of rules){
+   let row=walk.subsets[0],end=cursor
+   for(let i=cursor;i<word.length;i++){
+    const j=walk.alphabet.indexOf(word[i])
+    if(j<0)break
+    row=walk.subsets[row.next[j]]
+    if(row.accepting)end=i+1
+    if(!row.states.length)break
+   }
+   if(end>cursor)candidates.push({name,end})
+  }
+  if(!candidates.length)break
+  // Strict comparison keeps declaration order on ties.
+  const {name,end}=candidates.reduce((a,b)=>a.end>=b.end?a:b)
+  const lexeme=word.slice(cursor,end)
+  const i=tokens.length
+  if(i>=32||lexeme.length>48)throw RangeError('Display at most 32 tokens of up to 48 symbols')
+  tokens.push({name,start:cursor,end,lexeme,candidates})
+  out.push('layer(T'+(i+1)+')','node(T'+(i+1)+',"\\mathrm{'+name+'}",'+(i%2?'tertiary':'secondary')+')',
+   'T'+i+'->T'+(i+1)+'("'+lexeme+'",ink)')
+  cursor=end
+ }
+ const accepted=cursor===word.length
+ if(!accepted)out.push('annotation(bottom,"\\mathrm{No\\ token\\ at\\ offset}\\ ' +cursor+'",warning)')
+ return {operation:'lexer',word,tokens,accepted,errorOffset:accepted?null:cursor}
+}
+
+function transform(source){
+ const commands=graphCommands(source)
+ if(!commands.some(s=>/^(kmp|lexer|token)\(/.test(s)))return null
+ const out=['graph()'],tokens=[]
+ let operation,args
+ for(const command of commands){
+  const call=/^(\w+)\((.*)\)$/.exec(command)
+  if(!call)throw SyntaxError('Use a word machine declaration')
+  const [,op,raw]=call
+  if(op==='title'||op==='id')out.push(command)
+  else if(op==='token')tokens.push(readArgs(raw))
+  else if(!operation&&(op==='kmp'||op==='lexer')){
+   operation=op
+   args=readArgs(raw)
+  }else throw SyntaxError('Choose one kmp or lexer operation')
+ }
+ if(!operation||operation==='kmp'&&tokens.length)throw SyntaxError('Use token declarations with lexer only')
+ const observations=operation==='kmp'?kmp(out,args):lexer(out,args,tokens)
+ const output=out.join('\n')
+ parseGraph(output)
+ return {source:output,observations}
+}
+
+module.exports={transform}
+
+},{"./graph.cjs":"sdk/graph.cjs"}],
+"sdk/unification.cjs":[function(require,module,exports){
+'use strict'
+// First-order monotypes. Lower-case letters with an optional index stand for
+// variables. Sharing is preserved until printing, where expansion is bounded.
+const variable=t=>typeof t==='string'&&/^[a-z]\d*$/.test(t)
+function parse(token){
+ const raw=JSON.parse(token)
+ if(typeof raw!=='string'||raw.length>100)throw SyntaxError('Quote a type of at most 100 characters')
+ const ts=raw.match(/->|[A-Za-z]+\d*|\S/g)||[]
+ let i=0
+ function atom(){
+  const t=ts[i++]
+  if(t==='('){
+   const expr=arrow()
+   if(ts[i++]!==')')throw SyntaxError('Close the type expression')
+   return expr
+  }
+  if(!t||!/^([A-Za-z]+\d*)$/.test(t))throw SyntaxError('Expected a type name')
+  return t
+ }
+ function product(){
+  let t=atom()
+  while(ts[i]==='*'){i++;t=['*',t,atom()]}
+  return t
+ }
+ function arrow(){
+  const t=product()
+  if(ts[i]!=='->')return t
+  i++
+  return ['->',t,arrow()]
+ }
+ const term=arrow()
+ if(i!==ts.length)throw SyntaxError('Expected -> or * between types')
+ return term
+}
+function solve(source){
+ const {graphCommands,readArgs}=require('./graph.cjs')
+ const commands=graphCommands(source)
+ if(commands.pop()!=='unify()'||!commands.length||commands.length>24)throw SyntaxError('Use 1 to 24 constraints before unify()')
+ const queue=commands.map(c=>{
+  const [origin,l,r,...rest]=readArgs(/^constraint\((.*)\)$/.exec(c)?.[1])
+  if(!origin||!/^[A-Za-z][A-Za-z0-9]{0,11}$/.test(origin)||!r||rest.length)throw SyntaxError('Use constraint(App,"a -> b","int -> c")')
+  return {origin,l:parse(l),r:parse(r)}
+ })
+ const bindings=new Map(),steps=[]
+ function deref(t){
+  while(bindings.has(t))t=bindings.get(t)
+  return t
+ }
+ function label(t){
+  let budget=60
+  function visit(t,parent=0){
+   if(--budget<0)throw RangeError('Expanded type exceeds 60 nodes')
+   t=deref(t)
+   if(typeof t==='string')return t
+   const [op,l,r]=t,p=op==='*'?2:1
+   const s=visit(l,p+(p===1))+' '+op+' '+visit(r,p+(p===2))
+   return p<parent?'('+s+')':s
+  }
+  return visit(t)
+ }
+ while(queue.length){
+  if(steps.length>=48)throw RangeError('Split the proof after 48 steps')
+  const {origin,l,r}=queue.shift()
+  let a=deref(l),b=deref(r)
+  if(!variable(a)&&variable(b))[a,b]=[b,a]
+  const step={origin,left:label(a),right:label(b)}
+  steps.push(step)
+  if(step.left===step.right)step.action='equal'
+  else if(variable(a)){
+   if(step.right.split(/[^A-Za-z0-9]+/).includes(a)){step.action='occurs';break}
+   step.action='bind'
+   bindings.set(a,b)
+  }else if(Array.isArray(a)&&Array.isArray(b)&&a[0]===b[0]){
+   step.action='split'
+   queue.unshift(...[1,2].map(i=>({origin,l:a[i],r:b[i]})))
+  }else{step.action='clash';break}
+ }
+ const end=steps.at(-1).action
+ const status=['occurs','clash'].includes(end)?end:'solved'
+ return {status,steps,substitution:status==='solved'?Object.fromEntries([...bindings.keys()].map(k=>[k,label(k)])):null}
+}
+function transform(source){
+ const unification=solve(source)
+ const tex=s=>s.replace(/[A-Za-z]+\d*/g,t=>variable(t)?t.replace(/(\d+)/,'_{$1}'):'\\mathrm{'+t+'}').replaceAll('->','\\to ').replaceAll('*','\\times ')
+ const rows=unification.steps.map(({origin,left,right,action})=>[
+  ['\\mathrm{'+origin+'}'],[tex(left)+(action==='bind'?'\\mapsto ':'\\doteq ')+tex(right)],
+  ['\\mathrm{'+action+'}',['occurs','clash'].includes(action)?'#ffc078':'#79d8be']
+ ])
+ return {source:require('./tex-table.cjs').table(['\\mathrm{Rule}','\\mathrm{Constraint}','\\mathrm{Step}'],rows,true),observations:{unification}}
+}
+module.exports={transform}
+
+},{"./graph.cjs":"sdk/graph.cjs","./tex-table.cjs":"sdk/tex-table.cjs"}],
+"sdk/slr.cjs":[function(require,module,exports){
+'use strict'
+const {analyse}=require('./cfg.cjs')
+const {token}=require('./grammar-view.cjs')
+const {table}=require('./tex-table.cjs')
+
+// The augmented production has index zero. Closure only needs a symbolic
+// start distinct from every user token, so reserve the empty name internally.
+function construct({start,symbols,productions}){
+ const rules=[{lhs:'',rhs:[start],id:0},...productions]
+ const follow=new Map(symbols.map(s=>[s.name,s.follow]))
+ const states=[],index=new Map(),conflicts=[]
+ function intern(kernel){
+  const items=[],seen=new Set()
+  function add(rule,dot){
+   const key=rule+':'+dot
+   if(seen.has(key))return
+   seen.add(key)
+   items.push({rule,dot})
+  }
+  for(const item of kernel)add(item.rule,item.dot)
+  for(const {rule,dot} of items){
+   const symbol=rules[rule].rhs[dot]
+   if(follow.has(symbol))for(const p of productions)if(p.lhs===symbol)add(p.id,0)
+  }
+  const key=[...seen].sort().join(',')
+  if(index.has(key))return index.get(key)
+  if(states.length>=128)throw RangeError('SLR construction exceeds 128 item sets')
+  const id=states.length
+  states.push({id,items,transitions:[],actions:[]})
+  index.set(key,id)
+  return id
+ }
+ intern([{rule:0,dot:0}])
+ for(const state of states){
+  const kernels=new Map(),actions=new Map()
+  function enter(lookahead,action){
+   if(!actions.has(lookahead))actions.set(lookahead,[])
+   actions.get(lookahead).push(action)
+  }
+  for(const {rule,dot} of state.items){
+   const p=rules[rule],next=p.rhs[dot]
+   if(next!==undefined){
+    if(!kernels.has(next))kernels.set(next,[])
+    kernels.get(next).push({rule,dot:dot+1})
+   }else if(!rule)enter('$',{kind:'accept'})
+   else for(const t of follow.get(p.lhs))enter(t,{kind:'reduce',rule})
+  }
+  for(const [symbol,kernel] of kernels){
+   const to=intern(kernel)
+   state.transitions.push({symbol,to})
+   if(!follow.has(symbol))enter(symbol,{kind:'shift',to})
+  }
+  for(const [lookahead,choices] of actions){
+   const cell={state:state.id,lookahead,actions:choices}
+   state.actions.push(cell)
+   if(choices.length>1)conflicts.push(cell)
+  }
+ }
+ return {states,conflicts,slr1:!conflicts.length}
+}
+
+function execute({word,productions,states}){
+ const stack=[],path=[0],steps=[]
+ let cursor=0
+ while(steps.length<96){
+  const state=states[path.at(-1)],lookahead=word[cursor]??'$'
+  const choices=state.actions.find(cell=>cell.lookahead===lookahead)?.actions??[]
+  const action=choices.length===1?choices[0]:choices.length?{kind:'conflict',choices}:{kind:'reject'}
+  steps.push({state:state.id,path:[...path],stack:[...stack],input:word.slice(cursor),lookahead,action})
+  if(action.kind==='shift'){
+   stack.push(word[cursor++])
+   path.push(action.to)
+  }else if(action.kind==='reduce'){
+   const {lhs,rhs}=productions[action.rule-1]
+   stack.length-=rhs.length
+   path.length-=rhs.length
+   const target=states[path.at(-1)].transitions.find(t=>t.symbol===lhs)
+   stack.push(lhs)
+   path.push(target.to)
+  }else return {steps,accepted:action.kind==='conflict'?null:action.kind==='accept'}
+ }
+ throw RangeError('SLR trace exceeds 96 actions')
+}
+
+function draw({steps,productions,conflicts}){
+ const mint='#79d8be',amber='#ffc078',blue='#90caff'
+ const seq=a=>a.length?a.map(token).join('\\,'):'ε'
+ const state=i=>'q_{'+i+'}'
+ function describe(action){
+  switch(action.kind){
+   case 'shift':return '\\mathrm{shift}\\;'+state(action.to)
+   case 'reduce':{
+    const p=productions[action.rule-1]
+    return '\\mathrm{reduce}\\;'+token(p.lhs)+' → '+seq(p.rhs)
+   }
+   case 'conflict':return action.choices.map(describe).join('\\; / \\;')
+   default:return '\\mathrm{'+action.kind+'}'
+  }
+ }
+ const rows=steps.map(({path,stack,input,action})=>{
+  const symbols=[state(0)]
+  stack.forEach((s,i)=>symbols.push(token(s),state(path[i+1])))
+  const color=['conflict','reject'].includes(action.kind)?amber:action.kind==='accept'?mint:blue
+  return [[symbols.join('\\,')],[seq([...input,'$'])],[describe(action),color]]
+ })
+ // An example can accept while another ACTION cell still has a conflict.
+ for(const cell of conflicts){
+  if(steps.some(s=>s.state===cell.state&&s.lookahead===cell.lookahead))continue
+  rows.push([[state(cell.state),amber],[token(cell.lookahead),amber],
+   [describe({kind:'conflict',choices:cell.actions}),amber]])
+ }
+ return table(['\\mathrm{Stack}','\\mathrm{Input}','\\mathrm{Action}'],rows,true,steps.length)
+}
+
+function transform(source){
+ const data=analyse(source)
+ if(data.kind!=='slr')throw SyntaxError('Use slr("word")')
+ const {start,word,productions}=data
+ const slr={start,word,productions,...construct(data)}
+ Object.assign(slr,execute(slr))
+ return {source:draw(slr),observations:{slr}}
+}
+
+module.exports={transform}
+
+},{"./cfg.cjs":"sdk/cfg.cjs","./grammar-view.cjs":"sdk/grammar-view.cjs","./tex-table.cjs":"sdk/tex-table.cjs"}],
+"sdk/synchronized.cjs":[function(require,module,exports){
+'use strict'
+const {graphCommands,parseGraph}=require('./graph.cjs')
+
+function transform(source){
+ if(typeof source!=='string'||source.length>8192)throw RangeError('Use at most 8192 characters')
+ if(!source.includes('synchronize('))return null
+ const commands=graphCommands(source)
+ const end=commands.pop()
+ if(!end?.startsWith('synchronize('))return null
+ const match=/^synchronize\(\s*("(?:[^"\\]|\\.)*")\s*\)$/.exec(end)
+ if(!match)throw SyntaxError('Use synchronize("sharedSymbols")')
+ const shared=[...JSON.parse(match[1])]
+ if(shared.includes('ε')||new Set(shared).size!==shared.length)
+  throw TypeError('Use distinct shared symbols excluding ε')
+ const split=commands.findIndex(c=>/^against\(\s*\)$/.test(c))
+ if(split<0)throw SyntaxError('Separate two graphs with against()')
+ const left=parseGraph(['graph()',...commands.slice(0,split)].join('\n'))
+ const right=parseGraph(commands.slice(split+1).join('\n'))
+ if([left,right].some(s=>s.query?.algorithm!=='nfa'))throw TypeError('Use nfa on both graphs')
+ const a=left.walk,b=right.walk,word=a.word
+ const alphabet=[...new Set([...a.alphabet,...b.alphabet,...shared])]
+ if(alphabet.length>32)throw RangeError('Use at most 32 symbols in the combined alphabet')
+
+ // Each local subset already includes its own silent closure. Leave the
+ // other subset untouched on private moves, even for equal labels.
+ const states=[],transitions=[],pairs=new Map(),layers=[]
+ function visit(i,j,depth){
+  const key=i+','+j
+  if(pairs.has(key))return pairs.get(key)
+  if(states.length>=64)throw RangeError('Synchronization exceeds 64 reachable states')
+  const id='P'+states.length,x=a.subsets[i],y=b.subsets[j]
+  pairs.set(key,id)
+  states.push({id,left:x.states,right:y.states,initial:!states.length,final:x.accepting&&y.accepting})
+  ;(layers[depth]??=[]).push(id)
+  queue.push({i,j,depth,id})
+  return id
+ }
+ const queue=[]
+ visit(0,0,0)
+ for(const {i,j,depth,id} of queue){
+  for(const label of alphabet){
+   const x=a.subsets[i].next[a.alphabet.indexOf(label)]
+   const y=b.subsets[j].next[b.alphabet.indexOf(label)]
+   const l=a.subsets[x]?.states.length,r=b.subsets[y]?.states.length
+   function move(u,v,side){
+    if(transitions.length>=256)throw RangeError('Synchronization exceeds 256 transitions')
+    transitions.push({from:id,to:visit(u,v,depth+1),label,side})
+   }
+   if(shared.includes(label)){
+    if(l&&r)move(x,y,'both')
+   }else{
+    if(l)move(x,j,'left')
+    if(r)move(i,y,'right')
+   }
+  }
+ }
+
+ const out=['graph()'],quote=JSON.stringify
+ if(left.id!=='graph')out.push('id('+left.id+')')
+ if(left.title!=='Graph')out.push('title('+quote(left.title)+')')
+ const math=left.mathjax&&alphabet.every(c=>/^[a-zA-Z0-9]$/.test(c))
+ if(math)out.push('mathjax()')
+ for(const ids of layers)out.push('layer('+ids.join(',')+')')
+ if(math)for(const [i,s] of states.entries())out.push('node('+s.id+',"P_{'+i+'}")')
+ out.push('initial(P0)')
+ const finals=states.filter(s=>s.final).map(s=>s.id)
+ if(finals.length)out.push('final('+finals.join(',')+')')
+ const roles={left:'secondary',right:'tertiary',both:'primary'}
+ for(const [i,e] of transitions.entries())
+  out.push('e'+i+':'+e.from+'->'+e.to+'('+quote(e.label)+','+roles[e.side]+')')
+ if(alphabet.length)out.push('alphabet('+quote(alphabet.join(''))+')')
+ out.push('nfa('+quote(word)+')')
+ if(math&&left.trace)out.push('trace()')
+ const output=out.join('\n')
+ const accepted=parseGraph(output).walk.accepted
+ return {source:output,observations:{operation:'synchronize',shared,alphabet,word,accepted,states,transitions}}
+}
+module.exports={transform}
+
+},{"./graph.cjs":"sdk/graph.cjs"}],
+"sdk/inference.cjs":[function(require,module,exports){
+'use strict'
+
+// Textbook proof trees share graph statements and dependency checks. A shared
+// premise is drawn once per use, so bound the unfolded tree before painting.
+const {graphCommands,readArgs}=require('./graph.cjs')
+
+function label(token){
+ if(!token?.startsWith('"')||token.length<3||token.slice(1,-1).includes('"')||token.at(-2)==='\\')
+  throw SyntaxError('Expected a nonempty quoted TeX expression without embedded quotes or a trailing backslash')
+ return token.slice(1,-1).replace(/\\\\/g,'\\')
+}
+
+function parse(commands){
+ let bars=false,mathjax=false,separator
+ const rows=[]
+ for(const command of commands){
+  const [,op,raw]=command.match(/^(\w+)\((.*)\)$/)||[]
+  const args=readArgs(raw)
+  if(op==='mathjax'&&!args.length&&!mathjax){mathjax=true;continue}
+  if(op==='bars'&&!bars&&args.length<=1){
+   bars=true
+   if(args.length)separator=label(args[0])
+   continue
+  }
+  const [id,formula,...parents]=args
+  const rule=op==='infer'&&parents[0]?.startsWith('"')?label(parents.shift()):undefined
+  if(!(op==='premise'&&args.length===2||op==='infer'&&parents.length))
+   throw SyntaxError('Use premise(A,"P"), infer(B,"Q",["rule",]A,...) and bars()')
+  if(![id,...parents].every(v=>/^\w{1,32}$/.test(v??'')))throw SyntaxError('Expected a proof identifier')
+  rows.push({id,label:label(formula),parents,...rule&&{rule}})
+ }
+ const {walk}=require('./graph-grammar.cjs').proof(rows)
+ const used=new Set(rows.flatMap(r=>r.parents))
+ const roots=rows.filter(r=>!used.has(r.id)).map(r=>r.id)
+ if(separator&&roots.length<2)throw SyntaxError('A separator requires multiple proof roots')
+ return {rows,roots,...separator&&{separator},validity:walk.validity}
+}
+
+function measure(text,size){
+ const g=require('./typeset.cjs')(text)
+ return {text,size,width:g.width*size,ascent:g.ascent*size,depth:g.depth*size}
+}
+
+// All extents are relative to the midpoint of the conclusion baseline.
+// Keep sibling subtrees apart, then center the rule under just the immediate
+// premises. This keeps a broad upper derivation from stretching a unary bar.
+function layout({rows,roots,separator}){
+ const byId=new Map(rows.map(r=>[r.id,r]))
+ let count=0
+ function tree(id){
+  if(++count>128)throw RangeError('Proof expands to more than 128 occurrences')
+  const row=byId.get(id),formula=measure(row.label,25)
+  const half=formula.width/2
+  const node={id,formula,left:half,right:half,top:formula.ascent,bottom:formula.depth}
+  if(!row.parents.length)return node
+  const children=row.parents.map(tree)
+  let cursor=0
+  for(const c of children){
+   c.x=cursor+c.left
+   cursor=c.x+c.right+35
+  }
+  const first=children[0],last=children.at(-1)
+  const start=first.x-first.formula.width/2,end=last.x+last.formula.width/2
+  for(const c of children)c.x-=(start+end)/2
+  const span=Math.max(half,(end-start)/2)+8
+  const rule=row.rule?measure(/^[a-zA-Z0-9 -]+$/.test(row.rule)?'\\text{'+row.rule+'}':row.rule,17):null
+  const barY=-formula.ascent-10
+  const childY=barY-10-Math.max(...children.map(c=>c.bottom))
+  const radius=rule?(rule.ascent+rule.depth)/2:0
+  return {...node,children,rule,span,barY,childY,
+   top:Math.max(-barY+radius,...children.map(c=>c.top-childY)),
+   bottom:Math.max(formula.depth,barY+radius),
+   left:Math.max(span,first.left-first.x),
+   right:Math.max(span+(rule?10+rule.width:0),last.x+last.right)}
+ }
+ const trees=roots.map(tree),join=separator?measure(separator,26):null
+ let x=25
+ for(const t of trees){
+  t.x=x+t.left
+  x=t.x+t.right+50+(join?.width||0)
+ }
+ const baseline=24+Math.max(join?.ascent||0,...trees.map(t=>t.top))
+ const width=Math.ceil(trees.at(-1).x+trees.at(-1).right+25)
+ const height=Math.ceil(baseline+Math.max(join?.depth||0,...trees.map(t=>t.bottom))+24)
+ if(Math.max(width,height)>4096)throw RangeError('Proof exceeds 4096 scene units. Split the derivation.')
+ return {trees,join,width,height,baseline}
+}
+
+function transform(source){
+ if(!source.startsWith('graph()')||!source.includes('bars('))return
+ const commands=graphCommands(source)
+ if(!commands.some(c=>c.startsWith('bars(')))return
+ const proof=parse(commands)
+ const {trees,join,width,height,baseline}=layout(proof)
+ const out=['scene('+width+','+height+',1)','rect(0,0,'+width+','+height+',#101010)']
+ const occurrences=[]
+ const n=x=>Math.round(x*100)/100
+ function tex(g,x,y,color){
+  out.push('tex("'+g.text+'",'+[n(x),n(y),g.size,color]+')')
+ }
+ function draw(t,x,y,root=false){
+  const {formula:f,span,rule}=t
+  const mark={id:t.id,x:n(x),baseline:n(y)}
+  occurrences.push(mark)
+  tex(f,x,y+(f.depth-f.ascent)/2,root?'#90caff':'#e5ebee')
+  if(!t.children)return
+  const bar=y+t.barY
+  mark.bar=[n(x-span),n(bar),n(x+span)]
+  out.push('rect('+[n(x-span),n(bar-.8),n(2*span),1.6,'#a1b7c7']+')')
+  if(rule)tex(rule,x+span+10+rule.width/2,bar,'#79d8be')
+  for(const c of t.children)draw(c,x+c.x,y+t.childY)
+ }
+ for(const t of trees){
+  draw(t,t.x,baseline,true)
+  if(join&&t!==trees.at(-1))tex(join,t.x+t.right+25+join.width/2,baseline+(join.depth-join.ascent)/2,'#79d8be')
+ }
+ return {source:out.join('\n'),observations:{proof:{...proof,occurrences}}}
+}
+module.exports={transform}
+
+},{"./graph.cjs":"sdk/graph.cjs","./graph-grammar.cjs":"sdk/graph-grammar.cjs","./typeset.cjs":"sdk/typeset.cjs"}],
+"sdk/finite-transform.cjs":[function(require,module,exports){
+'use strict'
+const {parseGraph}=require('./graph.cjs')
+const {machine}=require('./graph-execution.cjs')
+
+function read(source){
+ const spec=parseGraph(source)
+ if(spec.query?.algorithm!=='nfa'&&spec.query?.word===undefined)
+  throw TypeError('Finite transformations require nfa("word") or run("word")')
+ if(spec.query.word!==undefined&&spec.edges.some(e=>e.label==='ε'))
+  throw TypeError('Use nfa for silent transitions')
+ return spec
+}
+
+const unique=items=>[...new Set(items)]
+const marked=(nodes,key)=>nodes.filter(n=>n[key]).map(n=>n.id)
+function fresh(nodes,id){
+ let candidate=id
+ for(let i=1;nodes.some(n=>n.id===candidate);i++)candidate=id+i
+ return candidate
+}
+
+function reach(seeds,edges){
+ const seen=new Set(seeds)
+ for(const id of seen)for(const edge of edges)if(edge.from===id)seen.add(edge.to)
+ return [...seen]
+}
+
+// Keep the partitions in subset-index order, including the initial split.
+function partitions(subsets){
+ const history=[]
+ let keys=subsets.map(row=>String(+row.accepting))
+ for(;;){
+  const blocks=new Map()
+  keys.forEach((key,i)=>{
+   if(!blocks.has(key))blocks.set(key,[])
+   blocks.get(key).push(i)
+  })
+  if(history.at(-1)?.length===blocks.size)return history
+  const groups=[...blocks.values()]
+  history.push(groups)
+  const ids=[]
+  groups.forEach((group,i)=>group.forEach(j=>ids[j]=i))
+  keys=subsets.map((row,i)=>[ids[i],...row.next.map(j=>ids[j])].join(','))
+ }
+}
+
+function product(a,b,predicate){
+ const rows=[],index=new Map()
+ function add(i,j){
+  const key=i+','+j
+  if(!index.has(key)){
+   if(rows.length>=64)throw RangeError('Product exceeds 64 reachable states')
+   const left=a[i].accepting,right=b[j].accepting
+   index.set(key,rows.length)
+   rows.push({i,j,left:a[i].states,right:b[j].states,
+    accepting:{and:left&&right,or:left||right,xor:left!==right,difference:left&&!right}[predicate]})
+  }
+  return index.get(key)
+ }
+ add(0,0)
+ for(const row of rows)row.next=a[row.i].next.map((i,k)=>add(i,b[row.j].next[k]))
+ return rows
+}
+
+function deterministic(walk,other,info){
+ const {operation,alphabet,mode}=info
+ let rows=walk.subsets,prefix='S'
+ if(other){
+  rows=product(rows,other.subsets,mode)
+  prefix='P'
+ }else if(operation==='quotient'){
+  info.subsets=rows
+  info.partitions=partitions(rows)
+  prefix='C'
+  rows=unique(walk.classes).map(c=>{
+   const members=rows.filter((_,i)=>walk.classes[i]===c)
+   return {members:members.map(m=>m.states),accepting:members[0].accepting,
+    next:members[0].next.map(j=>walk.classes[j])}
+  })
+ }
+ const nodes=[],edges=[],layers=[],depth=[0]
+ for(const [i,{accepting,next,...origin}] of rows.entries()){
+  const id=prefix+i
+  nodes.push({id,initial:i===0,final:operation==='complement'?!accepting:accepting,...origin})
+  ;(layers[depth[i]]??=[]).push(id)
+  next.forEach((j,k)=>{
+   depth[j]??=depth[i]+1
+   edges.push({from:id,to:prefix+j,label:alphabet[k]})
+  })
+ }
+ return {nodes,edges,layers}
+}
+
+function eliminate(spec,info){
+ const edges=[],nodes=[],closures=[]
+ for(const state of spec.nodes){
+  const start={...spec,nodes:spec.nodes.map(n=>({...n,initial:n===state}))}
+  const silent=machine(start,'',true)
+  const states=silent.steps.at(-1).states
+  nodes.push({...state,final:silent.accepted})
+  const next=info.alphabet.map(label=>{
+   const targets=machine(start,label,true).steps.at(-1).states
+   for(const to of targets){
+    if(edges.length>=256)throw RangeError('Silent elimination exceeds 256 edges')
+    edges.push({from:state.id,to,label})
+   }
+   return targets
+  })
+  closures.push({id:state.id,states,next})
+ }
+ info.closures=closures
+ return {...spec,nodes,edges}
+}
+
+function combine(a,b,mode){
+ const nodes=[],edges=[],layers=[]
+ function copy(spec,prefix){
+  const names=new Map(spec.nodes.map((n,i)=>[n.id,prefix+i]))
+  for(const n of spec.nodes)nodes.push({id:names.get(n.id),operand:prefix,origin:n.id,
+   initial:n.initial&&(prefix==='L'||mode==='union'),final:n.final&&(prefix==='R'||mode==='union')})
+  for(const [i,layer] of spec.layers.entries()){
+   const mapped=layer.map(id=>names.get(id))
+   if(mode==='union'&&layers[i])layers[i].push(...mapped)
+   else layers.push(mapped)
+  }
+  for(const e of spec.edges)edges.push({from:names.get(e.from),to:names.get(e.to),label:e.label})
+  return names
+ }
+ const left=copy(a,'L'),right=copy(b,'R')
+ if(mode==='concat')for(const from of marked(a.nodes,'final'))for(const to of marked(b.nodes,'initial'))
+  edges.push({from:left.get(from),to:right.get(to),label:'ε'})
+ return {nodes,edges,layers}
+}
+
+function shortestWord({subsets,alphabet}){
+ // Subsets are interned in breadth-first order.
+ const words=['']
+ for(const [i,row] of subsets.entries()){
+  if(row.accepting)return words[i]
+  row.next.forEach((j,k)=>words[j]??=words[i]+alphabet[k])
+ }
+ return null
+}
+
+function build(spec,second,walk,other,info){
+ const {operation,alphabet}=info
+ const {nodes,edges,layers}=spec
+ const starts=marked(nodes,'initial'),finals=marked(nodes,'final')
+ const reversed=edges.map(e=>({...e,from:e.to,to:e.from}))
+ switch(operation){
+  case 'combine': return combine(spec,second,info.mode)
+  case 'eliminateEpsilon': return eliminate(spec,info)
+  case 'trim': {
+   const reachable=reach(starts,edges),productive=reach(finals,reversed)
+   const useful=reachable.filter(id=>productive.includes(id))
+   Object.assign(info,{reachable,productive,useful,witness:shortestWord(walk)})
+   if(!useful.length)return {layers:[['Empty']],nodes:[{id:'Empty',initial:true,synthetic:true}],edges:[]}
+   return {...spec,layers:layers.map(l=>l.filter(id=>useful.includes(id))).filter(l=>l.length),
+    nodes:nodes.filter(n=>useful.includes(n.id)),edges:edges.filter(e=>useful.includes(e.from)&&useful.includes(e.to))}
+  }
+  case 'reverse': {
+   const out=nodes.map(n=>({...n,initial:n.final,final:n.initial}))
+   const flipped=layers.slice().reverse()
+   if(!finals.length){
+    const id=fresh(nodes,'Empty')
+    out.push({id,initial:true,synthetic:true})
+    flipped.unshift([id])
+   }
+   return {...spec,nodes:out,edges:reversed,layers:flipped}
+  }
+  case 'star': {
+   const id=fresh(nodes,'Start')
+   return {...spec,layers:[[id],...layers],nodes:[{id,label:'I',initial:true,final:true,synthetic:true},...nodes.map(n=>({...n,initial:false}))],
+    edges:[...edges,...starts.map(to=>({from:id,to,label:'ε'})),...finals.map(from=>({from,to:id,label:'ε'}))]}
+  }
+  case 'complete': {
+   const keys=new Set(edges.map(e=>e.from+':'+e.label))
+   if(starts.length!==1||keys.size!==edges.length||edges.some(e=>e.label==='ε'))
+    throw TypeError('complete requires a deterministic machine. Use determinize for NFAs')
+   const sink=fresh(nodes,'Sink'),missing=[]
+   for(const {id} of nodes)for(const label of alphabet)
+    if(!keys.has(id+':'+label))missing.push({from:id,to:sink,label})
+   info.sink=missing.length?sink:null
+   if(!missing.length)return spec
+   return {...spec,layers:[...layers,[sink]],nodes:[...nodes,{id:sink,label:'D',role:'muted',explicitRole:true,synthetic:true}],
+    edges:[...edges,...missing,...alphabet.map(label=>({from:sink,to:sink,label}))]}
+  }
+  default:return deterministic(walk,other,info)
+ }
+}
+
+function emit({nodes,edges,layers,layout,mathjax},spec,info){
+ const quote=JSON.stringify
+ const starts=marked(nodes,'initial'),finals=marked(nodes,'final')
+ const out=['graph()']
+ if(spec.id!=='graph')out.push('id('+spec.id+')')
+ if(spec.title!=='Graph')out.push('title('+quote(spec.title)+')')
+ if(mathjax)out.push('mathjax()')
+ if(layout&&layout!=='tree'&&layout!=='right'&&(layout!=='compact'||layers.length<=3))out.push('layout('+layout+')')
+ for(const layer of layers)out.push('layer('+layer.join(',')+')')
+ for(const n of nodes)if(n.label!==undefined&&(n.label!==n.id||n.explicitRole))
+  out.push('node('+n.id+','+(mathjax?'"'+n.label+'"':quote(n.label))+(n.explicitRole?','+n.role:'')+')')
+ let start=starts[0]
+ if(starts.length>1){
+  start=fresh(nodes,'Starts')
+  out.push('set('+start+','+starts.join(',')+')')
+ }
+ out.push('initial('+start+')')
+ if(finals.length)out.push('final('+finals.join(',')+')')
+ for(const [i,e] of edges.entries()){
+  const label=mathjax&&e.label==='ε'?'"\\epsilon"':mathjax&&spec.trace&&e.label==='_'?'"\\_"':quote(e.label)
+  out.push('e'+i+':'+e.from+'->'+e.to+'('+label+(e.label==='ε'?',muted,dashed':',secondary')+')')
+ }
+ if(info.alphabet.length)out.push('alphabet('+quote(info.alphabet.join(''))+')')
+ const dfa=['determinize','complete','complement','quotient','product'].includes(info.operation)
+ out.push((dfa?'run':'nfa')+'('+quote(info.word)+')')
+ if(spec.trace&&mathjax)out.push('trace()')
+ return out.join('\n')
+}
+
+function provenance(node){
+ const {id,initial,final,states,members,left,right,operand,origin,synthetic}=node
+ const base={id,initial:!!initial,final:!!final}
+ if(states)return {...base,states}
+ if(members)return {...base,members}
+ if(left)return {...base,left,right}
+ if(synthetic)return {...base,synthetic}
+ if(operand)return {...base,origin,operand}
+ return {...base,origin:id}
+}
+
+function operands(body){
+ // Mask quoted labels before looking for a separator in the source.
+ const masked=body.replace(/"(?:[^"\\\r\n]|\\.)*"/g,s=>'#'.repeat(s.length))
+ const match=/[;\r\n]\s*against\(\s*\)\s*[;\r\n]/.exec(masked)
+ if(!match)throw SyntaxError('Separate two graphs with against()')
+ return [body.slice(0,match.index),body.slice(match.index+match[0].length)]
+}
+
+function transform(source){
+ if(typeof source!=='string'||source.length>8192)throw RangeError('Use at most 8192 characters')
+ const match=/[;\r\n]\s*(eliminateEpsilon|determinize|complete|complement|quotient|trim|reverse|star|product|combine)\(\s*(\w*)\s*\)[;\s]*$/.exec(source)
+ if(!match)return null
+ const [,operation,mode]=match
+ const modes={product:['and','or','xor','difference'],combine:['concat','union']}[operation]
+ if(modes?!modes.includes(mode):mode)throw SyntaxError('Invalid argument for '+operation)
+ const body=source.slice(0,match.index)
+ const parts=modes?operands(body):[body]
+ const [spec,second]=parts.map(read)
+ const word=spec.walk.word
+ const alphabet=unique([spec,second].filter(Boolean).flatMap(s=>s.alphabet??s.walk.alphabet??s.edges.map(e=>e.label)))
+ const walk=!second&&spec.walk.subsets?spec.walk:machine({...spec,alphabet},word)
+ const other=second&&machine({...second,alphabet},word)
+ const observations={operation,...mode?{mode}:{},alphabet,word,inputAccepted:walk.accepted}
+ if(other)observations.rightAccepted=other.accepted
+ const graph=build(spec,second,walk,other,observations)
+ if(graph.mathjax===undefined&&spec.mathjax&&alphabet.every(c=>/^[a-zA-Z0-9]$/.test(c))){
+  graph.mathjax=true
+  for(const node of graph.nodes)if(/^[LRCSP]\d+$/.test(node.id))node.label=node.id[0]+'_{'+node.id.slice(1)+'}'
+ }
+ const output=emit(graph,spec,observations)
+ const result=parseGraph(output)
+ observations.accepted=result.walk.accepted
+ observations.states=graph.nodes.map(provenance)
+ return {source:output,observations}
+}
+
+module.exports={transform}
+
+},{"./graph.cjs":"sdk/graph.cjs","./graph-execution.cjs":"sdk/graph-execution.cjs"}],
+"sdk/graph-transform.cjs":[function(require,module,exports){
+'use strict'
+// Keep the authored source as the revision. The lowering is itself an editable
+// program and is parsed exactly once, never fed back into a transform.
+function transform(source){
+ if(typeof source!=='string'||!source.startsWith('graph()'))return
+ if(source.length>8192)throw RangeError('Graph source exceeds 8192 characters')
+ const op=/^(\w+)\(/.exec(require('./graph.cjs').graphCommands(source).at(-1))?.[1]
+ if(op==='parseTokens'||op==='bottomUp')return require('./grammar-tree.cjs').transform(source)
+ if(op==='eliminate'||op==='equations')return require('./state-elimination.cjs').transform(source)
+ if(['firstFollow','directors','useful','cnf','leftFactor','removeLeftRecursion','predict','cyk'].includes(op))return require('./grammar-view.cjs').transform(source)
+ if(op==='regular')return require('./regular-grammar.cjs').transform(source)
+ if(['kmp','lexer','token'].includes(op))return require('./word-machines.cjs').transform(source)
+ if(op==='unify')return require('./unification.cjs').transform(source)
+ if(op==='slr')return require('./slr.cjs').transform(source)
+ if(op==='compareTrees')return require('./grammar-tree.cjs').compare(source)
+ if(op==='toGrammar')return require('./grammar-view.cjs').fromMachine(source)
+ if(op==='synchronize')return require('./synchronized.cjs').transform(source)
+ if(op==='bars')return require('./inference.cjs').transform(source)
+ return require('./finite-transform.cjs').transform(source)
+}
+function lowerGraph(source){
+ const result=transform(source)
+ if(result)return {...result,standalone:result.source.length<=8192}
+}
+module.exports={lowerGraph}
+
+},{"./graph.cjs":"sdk/graph.cjs","./grammar-tree.cjs":"sdk/grammar-tree.cjs","./state-elimination.cjs":"sdk/state-elimination.cjs","./grammar-view.cjs":"sdk/grammar-view.cjs","./regular-grammar.cjs":"sdk/regular-grammar.cjs","./word-machines.cjs":"sdk/word-machines.cjs","./unification.cjs":"sdk/unification.cjs","./slr.cjs":"sdk/slr.cjs","./synchronized.cjs":"sdk/synchronized.cjs","./inference.cjs":"sdk/inference.cjs","./finite-transform.cjs":"sdk/finite-transform.cjs"}],
 "sdk/data-figure.cjs":[function(require,module,exports){
 'use strict';
 
@@ -37444,8 +39331,10 @@ function parseFigure(source,sampled=false,memo){
  if(source.startsWith('gallery('))return {spec:require('./originals.cjs').parseOriginal(source),seconds:0};
  if(source.startsWith('molecule()')||source.startsWith('circuit()')||source.startsWith('truss()'))return require('./schematic.cjs').parse(source);
  if(source.startsWith('graph()')){
-  const spec=require('./graph.cjs').parseGraph(source)
-  return {spec,seconds:spec.walk ? (spec.walk.steps||spec.walk.vertices).length*.8 : 0}
+  const derived=require('./graph-transform.cjs').lowerGraph(source)
+  if(derived?.source.startsWith('scene('))return {...require('./scene.cjs').parse(derived.source),derived}
+  const spec=require('./graph.cjs').parseGraph(derived?.source??source)
+  return {spec,...(derived?{derived}:{}),seconds:spec.walk ? (spec.walk.steps||spec.walk.vertices).length*.8 : 0}
  }
  if(source.startsWith('data()'))return {spec:require('./data-figure.cjs').parseData(source),seconds:0};
  if(source.startsWith('panels()')){
@@ -37502,6 +39391,11 @@ function figureRenderer(drawing,design,poster,previous=false,previousCanvas=fals
  }
  const priorHandles=previousCanvas==='handles';
  let renderer=familyRenderer(drawing,design,poster,previous,priorHandles||previousCanvas,previousView,old,priorCues);
+ if(drawing.derived){
+  const base=renderer
+  const enrich=result=>({...result,observations:{...result.observations,...drawing.derived.observations}})
+  renderer={...base,render:(...a)=>enrich(base.render(...a)),sample:(...a)=>enrich(base.sample(...a))}
+ }
  if(drawing.spec.kind==='model'&&!priorCues&&!old&&!previous&&!previousCanvas)
   renderer=strokeProfile(renderer,design.geometry.strokeScale);
  if(!previous&&!previousCanvas&&['section','equation'].includes(drawing.spec.kind))
@@ -37531,14 +39425,14 @@ function familyRenderer(drawing,design,poster,previous,priorHandles,previousView
   case 'gallery':return require('./originals.cjs').originalRenderer(spec,design.theme,zoom,previous);
   case 'space':return require('./space-svg.cjs').spaceRenderer(drawing,colors,zoom);
   case 'schematic':return require('./schematic.cjs').renderer(spec,design,!!priorCues,priorStyle);
-  case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic,!!priorCues&&!['markers','stateColors','wideStates'].includes(priorCues),priorCues==='markers',priorCues==='stateColors',priorCues==='wideStates');
+  case 'graph':return require('./graph.cjs').graphRenderer(spec,colors,design,drawing.classic,!!priorCues&&!['markers','stateColors','wideStates','graphPorts'].includes(priorCues),priorCues==='markers',priorCues==='stateColors',priorCues==='wideStates',!!priorCues||previous||drawing.classic);
   case 'data':return require('./data-figure.cjs').dataRenderer(priorCues ? {...spec,details:true,legacy:true} : spec,colors,design);
   case 'panels':return panelsRenderer(spec,poster);
  }
 }
 module.exports={parseFigure,figureRenderer};
 
-},{"./scene.cjs":"sdk/scene.cjs","./model-calls.cjs":"sdk/model-calls.cjs","./model-driver.cjs":"sdk/model-driver.cjs","./model.cjs":"sdk/model.cjs","./field3.cjs":"sdk/field3.cjs","./drawing-family.cjs":"sdk/drawing-family.cjs","./lab.cjs":"sdk/lab.cjs","./section.cjs":"sdk/section.cjs","./equation.cjs":"sdk/equation.cjs","./originals.cjs":"sdk/originals.cjs","./schematic.cjs":"sdk/schematic.cjs","./graph.cjs":"sdk/graph.cjs","./data-figure.cjs":"sdk/data-figure.cjs","./publication.cjs":"sdk/publication.cjs","./navigation.cjs":"sdk/navigation.cjs","./model-view.cjs":"sdk/model-view.cjs","./space-svg.cjs":"sdk/space-svg.cjs"}],
+},{"./scene.cjs":"sdk/scene.cjs","./model-calls.cjs":"sdk/model-calls.cjs","./model-driver.cjs":"sdk/model-driver.cjs","./model.cjs":"sdk/model.cjs","./field3.cjs":"sdk/field3.cjs","./drawing-family.cjs":"sdk/drawing-family.cjs","./lab.cjs":"sdk/lab.cjs","./section.cjs":"sdk/section.cjs","./equation.cjs":"sdk/equation.cjs","./originals.cjs":"sdk/originals.cjs","./schematic.cjs":"sdk/schematic.cjs","./graph-transform.cjs":"sdk/graph-transform.cjs","./graph.cjs":"sdk/graph.cjs","./data-figure.cjs":"sdk/data-figure.cjs","./publication.cjs":"sdk/publication.cjs","./navigation.cjs":"sdk/navigation.cjs","./model-view.cjs":"sdk/model-view.cjs","./space-svg.cjs":"sdk/space-svg.cjs"}],
 "sdk/space-model.cjs":[function(require,module,exports){
 // Named spatial objects share the flat, data-only command syntax of drawings.
 const add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,k)=>a.map(v=>v*k);
@@ -40153,7 +42047,7 @@ function registerCurveStudy(s,ranges,priorAxis){
   const paint=__load('sdk/paint.cjs')(input,design.colors);
   if(paint){
    const result=render(paint.source,format,theme,authored?undefined:phase,legacyOutput,priorBranches,previousCanvas,previousView,old,priorCues,priorAxis);
-   return {...result,svg:paint.apply(result.svg,!!(old||priorCues&&priorCues!=='cameraLight'&&priorCues!=='mixedOrder'&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'&&priorCues!=='positions'&&priorCues!=='markers'&&priorCues!=='stateColors'&&priorCues!=='wideStates'))};
+   return {...result,svg:paint.apply(result.svg,!!(old||priorCues&&priorCues!=='cameraLight'&&priorCues!=='mixedOrder'&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'&&priorCues!=='positions'&&priorCues!=='markers'&&priorCues!=='stateColors'&&priorCues!=='wideStates'&&priorCues!=='graphPorts'))};
   }
   if(family.compactCut(input)){
    const {cut,observations}=sectionAt(input,phase);
@@ -40163,7 +42057,7 @@ function registerCurveStudy(s,ranges,priorAxis){
   const drawing=expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues),!!(old||priorCues&&priorCues!=='cameraLight'&&priorCues!=='mixedOrder'&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'));
   if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
   const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design,
-   source=>render(source,'static-svg',theme,0,legacyOutput),legacyOutput||priorBranches,previousCanvas,previousView,old,priorCues);
+   source=>render(source,'static-svg',theme,0,legacyOutput,false,false,false,!!legacyOutput,priorCues==='graphPorts'?'graphPorts':false),legacyOutput||priorBranches,previousCanvas,previousView,old,priorCues);
   if(renderer)return !authored&&format==='static-svg'?renderer.sample(phase):renderer.render(format,authored?undefined:phase);
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format!=='interactive-svg',true);
@@ -40303,7 +42197,7 @@ function registerCurveStudy(s,ranges,priorAxis){
      !(result.id==='model'&&await formerPresentation('facetVisibility'))&&
      !(result.id==='model'&&await formerPresentation('panelOffsets'))&&
      !(result.id==='model'&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'positions').svg))&&
-     !(typeof input==='string'&&/(?:graph)\s*\(/.test(input)&&(await formerPresentation('wideStates')||await formerPresentation('stateColors')))&&
+     !(typeof input==='string'&&/(?:graph)\s*\(/.test(input)&&(await formerPresentation('graphPorts')||await formerPresentation('wideStates')||await formerPresentation('stateColors')))&&
      !(typeof input==='string'&&/(?:graph|data|molecule)\s*\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'markers').svg))&&
      !(format==='static-svg'&&['graph','circuit','truss','molecule'].includes(result.id)&&await matches(render(input,format,theme,0,false,false,false,false,false,'notation').svg))&&
      !(typeof input==='string'&&/\b(?:math|graph|circuit|truss)\(/.test(input)&&await matches(render(input,format,theme,undefined,false,false,false,false,false,'notation').svg))&&

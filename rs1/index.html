@@ -11726,7 +11726,7 @@ throw RangeError('Graph label must use at most ' + limit + ' printable character
 }
 return label;
 }
-function parseGraph(source) {
+function graphCommands(source) {
 if (typeof source !== 'string' || source.length > 8192)
 throw RangeError('Graph source must be text of at most 8192 characters');
 const statements = source.match(/"(?:[^"\\\r\n]|\\.)*"|[^";\r\n]+|[;\r\n]|"/g) ?? [];
@@ -11746,6 +11746,10 @@ if (statement.trim())
 commands.push(statement.trim());
 if (!/^graph\(\s*\)$/.test(commands.shift() ?? ''))
 throw SyntaxError('Start graph source with graph()');
+return commands;
+}
+function parseGraph(source) {
+const commands = graphCommands(source);
 const spec = { kind: 'graph', id: 'graph', title: 'Graph', layout: 'right', layers: [], nodes: [], edges: [] };
 const edgeTex = new Map(), groups = new Map(), types = commands.filter(c => /^mathjax\(\s*\)$/.test(c));
 if (types.length > 1)
@@ -11761,6 +11765,9 @@ const src = token.slice(1, -1);
 if (src)
 require('./typeset.cjs')(src);
 return src;
+}
+function proofLabel(token, limit) {
+return spec.mathjax && token?.includes('\\') ? display(token.replace(/\\\\/g, '\\'), limit) : readLabel(token, limit);
 }
 const known = new Set();
 const styled = new Map();
@@ -11905,9 +11912,9 @@ const [id, formula, rule, ...parents] = args;
 if (name === 'premise' ? args.length !== 2 : !parents.length || new Set(parents).size !== parents.length)
 throw SyntaxError('Use premise(A,"P") or infer(C,"Q","rule",A,B)');
 spec.generator = { name: 'proof', args: [] };
-const row = { id: checkId(id), label: readLabel(formula, 36), parents: parents.map(checkId) };
+const row = { id: checkId(id), label: proofLabel(formula, 36), parents: parents.map(checkId) };
 if (rule)
-row.rule = readLabel(rule, 16);
+row.rule = proofLabel(rule, 16);
 if (!row.label || rule && !row.rule)
 throw SyntaxError('Use nonempty formulas and rule labels');
 (spec.proof ??= []).push(row);
@@ -12460,7 +12467,7 @@ onConflict();
 occupied.push(best);
 return best.slice(0, 2);
 }
-function graphRenderer(spec, colors, design, classic = false, previous = false, oldMarkers = false, priorStateColors = false, wideStates = false) {
+function graphRenderer(spec, colors, design, classic = false, previous = false, oldMarkers = false, priorStateColors = false, wideStates = false, formerLayout = false) {
 const neutral = spec.mathjax || !priorStateColors && !classic && !previous && !oldMarkers &&
 spec.nodes.some(n => n.initial || n.final);
 const cursorInk = neutral ? colors.ink : colors.secondary;
@@ -12554,6 +12561,14 @@ positions = layerPositions(spec.fixed ? arrangement.layers : spec.layers, spec.l
 if (inset && !traceLayout && !['circle', 'tree'].includes(spec.layout))
 for (const p of positions.values())
 p[0] += inset;
+if (math && !formerLayout && !traceLayout && !across && ['tree', 'up', 'down'].includes(spec.layout)) {
+const pad = Math.max(0, radius + 12 - 49);
+for (const p of positions.values()) {
+p[1] = height / 2 + (p[1] - height / 2) * (height - 98 - 2 * pad) / (height - 98);
+if (spec.layout === 'tree')
+p[0] = width / 2 + (p[0] - width / 2) * (width - 174 - 2 * inset) / (width - 174);
+}
+}
 if (math && across && !spec.fixed && !traceLayout) {
 const margin = radius + 64;
 spec.layers.forEach((layer, i) => layer.forEach((id, j) => {
@@ -12695,9 +12710,35 @@ const ring = node.final ? '<circle cx="' + x + '" cy="' + y + '" r="' + (node.r 
 let start = '';
 if (node.initial) {
 const extent = node.w ? node.w / 2 : node.r;
-const end = [x - extent - 1, y];
-const route = { d: 'M' + point([Math.max(4, end[0] - 37), y]) + ' L' + point(end) };
-start = stroke(route, colors.ink, 1.7, false) + tip(end, [1, 0], colors.ink);
+let end = [x - extent - 1, y], direction = [1, 0], tail = [Math.max(4, end[0] - 37), y];
+if (!formerLayout && !node.w) {
+const ports = [];
+spec.edges.forEach((edge, i) => {
+if (edge.to === node.id)
+ports.push(geometry[i].at(1));
+if (edge.from === node.id)
+ports.push(geometry[i].at(0));
+});
+const gap = p => Math.min(...ports.map(q => Math.hypot(...sub(p, q))));
+if (gap(end) < 13) {
+let best = -Infinity;
+for (const angle of [1, -1, 2, -2, 3, -3, 4]) {
+const d = [Math.cos(angle * Math.PI / 4), Math.sin(angle * Math.PI / 4)];
+const p = add(node.at, d, -extent - 1), q = add(p, d, -37);
+if (q[0] < 3 || q[0] > width - 3 || q[1] < 3 || q[1] > height - 3)
+continue;
+const score = Math.min(gap(p), ...nodes.filter(o => o !== node).map(o => Math.hypot(...sub(q, o.at)) - (o.r || o.w / 2)));
+if (score > best) {
+best = score;
+end = p;
+tail = q;
+direction = d;
+}
+}
+}
+}
+const route = { d: 'M' + point(tail) + ' L' + point(end) };
+start = stroke(route, colors.ink, 1.7, false) + tip(end, direction, colors.ink);
 }
 const size = math ? stateSize * scale : classic ? (node.w ? 15 : 17) * scale : node.w ? 16 * scale :
 Math.min(18 * scale, (node.final ? 26 : 35) / measure(node.label, 1, mono));
@@ -12898,7 +12939,7 @@ return { svg, observations: JSON.parse(JSON.stringify(observations)), id: spec.i
 }
 return { seconds: 0, moving: false, render, sample: phase => render('static-svg', phase) };
 }
-module.exports = { parseGraph, graphRenderer };
+module.exports = { parseGraph, graphRenderer, graphCommands, readArgs };
 
 },{"./typeset.cjs":"sdk/typeset.cjs","./graph-guarded.cjs":"sdk/graph-guarded.cjs","./graph-finite.cjs":"sdk/graph-finite.cjs","./graph-logic.cjs":"sdk/graph-logic.cjs","./graph-grammar.cjs":"sdk/graph-grammar.cjs","./discrete.cjs":"sdk/discrete.cjs","./regular-language.cjs":"sdk/regular-language.cjs","./graph-order.cjs":"sdk/graph-order.cjs","./graph-execution.cjs":"sdk/graph-execution.cjs","./graph-walk.cjs":"sdk/graph-walk.cjs","./graph-trace.cjs":"sdk/graph-trace.cjs","./network-tip.cjs":"sdk/network-tip.cjs","./graph-memory.cjs":"sdk/graph-memory.cjs","./steps.cjs":"sdk/steps.cjs"}],
 "sdk/machine-columns.cjs":[function(require,module,exports){
@@ -13384,6 +13425,38 @@ return operation;
 module.exports = spatial;
 module.exports.player = scheduled => scheduled ? String(spatial) :
 String(spatial).replace('base,data,trig=Math', 'base,data').replaceAll('trig.', 'Math.');
+
+},{}],
+"sdk/scene-links.cjs":[function(require,module,exports){
+'use strict';
+module.exports = function links(spatial) {
+return function (base, data, trig = Math) {
+const ops = spatial(base, data, trig);
+const run = (op, args) => ops(op, args);
+run.layer = (id, gain) => {
+const l = data.layers[id];
+if (!l.links)
+return ops.layer(id, gain);
+const points = l.x.map((x, i) => [0, 1, 2].map(k => ops('projection', [x, l.y[i], l.z[i], k])));
+const rows = [];
+const add = (z, d, fill, stroke, width) => rows.push({ z, d, fill, stroke, 'stroke-width': width, 'stroke-linecap': 'round', opacity: 1 });
+for (let i = 0; i < l.from.length; i++) {
+const a = points[l.from[i]], b = points[l.to[i]];
+const at = (t, k) => a[k] + (b[k] - a[k]) * t;
+for (let n = 0; n < 12; n++) {
+const start = n / 12, end = (n + 1) / 12;
+add(at((n + .5) / 12, 2), 'M' + at(start, 0) + ' ' + at(start, 1) + 'L' + at(end, 0) + ' ' + at(end, 1), 'none', l.color, l.width);
+}
+}
+points.forEach(([x, y, z], i) => {
+const r = l.r[i];
+add(z + r / data.camera[0], 'M' + (x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 0 ' + 2 * r + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * r) + ' 0Z', l.palette[l.role[i]], 'none', 0);
+});
+return rows.sort((a, b) => a.z - b.z);
+};
+return run;
+};
+};
 
 },{}],
 "sdk/scene-particles.cjs":[function(require,module,exports){
@@ -14806,10 +14879,13 @@ const { cycle, measured } = require('./scene-tracks.cjs');
 const stable = require('./scene-arithmetic.cjs');
 const arithmetic = spec.scheduled ? stable(evaluate) : evaluate;
 const base = spec.tables?.length ? measured(arithmetic, spec.tables) : arithmetic;
-const ordinary = require('./scene-space.cjs');
+const rawSpatial = require('./scene-space.cjs');
+const network = spec.space?.layers.some(m => m.links) && require('./scene-links.cjs');
+const ordinary = network ? network(rawSpatial) : rawSpatial;
 const layers = spec.space?.layers.some(m => m.particles || m.world) && require('./scene-particles.cjs');
 const spatial = layers ? layers(ordinary) : ordinary;
-const spatialSource = layers ? '('+ layers + ')('+ ordinary + ')': ordinary;
+const baseSource = network ? '('+ network + ')('+ rawSpatial + ')': ordinary;
+const spatialSource = layers ? '('+ layers + ')('+ baseSource + ')': baseSource;
 const ops = spec.space ? spatial(base, spec.space, spec.scheduled ? arithmetic : Math) : base;
 const create = spec.queryOnly || spec.scheduled ? require('./scene-kernel.cjs') : spec.space ? scheduled : machine;
 const vm = create(code, controls, ops);
@@ -14941,7 +15017,7 @@ const player = spec.space && !spec.cameraHandles ? require('./scene-interaction.
 const maths = spec.scheduled ? '('+ stable + ')('+ evaluate + ')': evaluate;
 const basic = base === arithmetic ? maths : '('+ measured + ')('+ maths + ','+ JSON.stringify(spec.tables) + ')';
 const trig = spec.scheduled ? (base === arithmetic ? ',ops': ','+ maths) : '';
-const boost = live && spec.accelerated;
+const boost = live && spec.accelerated && !network;
 const projector = spec.scheduled ? ordinary : spatial.player(false);
 const accelerator = spec.accelerated === 'worker'? require('./scene-fast.cjs') : require('./scene-fast-v1.cjs');
 const fast = boost && spec.space ? '('+ accelerator + ')('+ projector + ')': '';
@@ -15045,7 +15121,7 @@ module.exports.formerCache = function (svg) {
 return svg.replace(String(require('./scene-cache.cjs')), () => String(require('./scene-cache-v1.cjs')));
 };
 
-},{"./scene-values.cjs":"sdk/scene-values.cjs","./scene-tracks.cjs":"sdk/scene-tracks.cjs","./scene-arithmetic.cjs":"sdk/scene-arithmetic.cjs","./scene-space.cjs":"sdk/scene-space.cjs","./scene-particles.cjs":"sdk/scene-particles.cjs","./scene-kernel.cjs":"sdk/scene-kernel.cjs","./scene-interaction.cjs":"sdk/scene-interaction.cjs","./scene-handles.cjs":"sdk/scene-handles.cjs","./scene-handles-v1.cjs":"sdk/scene-handles-v1.cjs","./scene-fast.cjs":"sdk/scene-fast.cjs","./scene-fast-v1.cjs":"sdk/scene-fast-v1.cjs","./scene-plan.cjs":"sdk/scene-plan.cjs","./scene-actions.cjs":"sdk/scene-actions.cjs","./scene-response.cjs":"sdk/scene-response.cjs","./scene-cache.cjs":"sdk/scene-cache.cjs","./scene-cache-v1.cjs":"sdk/scene-cache-v1.cjs"}],
+},{"./scene-values.cjs":"sdk/scene-values.cjs","./scene-tracks.cjs":"sdk/scene-tracks.cjs","./scene-arithmetic.cjs":"sdk/scene-arithmetic.cjs","./scene-space.cjs":"sdk/scene-space.cjs","./scene-links.cjs":"sdk/scene-links.cjs","./scene-particles.cjs":"sdk/scene-particles.cjs","./scene-kernel.cjs":"sdk/scene-kernel.cjs","./scene-interaction.cjs":"sdk/scene-interaction.cjs","./scene-handles.cjs":"sdk/scene-handles.cjs","./scene-handles-v1.cjs":"sdk/scene-handles-v1.cjs","./scene-fast.cjs":"sdk/scene-fast.cjs","./scene-fast-v1.cjs":"sdk/scene-fast-v1.cjs","./scene-plan.cjs":"sdk/scene-plan.cjs","./scene-actions.cjs":"sdk/scene-actions.cjs","./scene-response.cjs":"sdk/scene-response.cjs","./scene-cache.cjs":"sdk/scene-cache.cjs","./scene-cache-v1.cjs":"sdk/scene-cache-v1.cjs"}],
 "sdk/scene.cjs":[function(require,module,exports){
 'use strict';
 const standard = require('./scene-values.cjs');
@@ -15693,11 +15769,21 @@ check(solution.stepsCompleted === n, 'Incomplete trajectory');
 bind({ path: space.paths.push({ points: solution.points, start, step: (end - start) / n }) - 1 });
 continue;
 }
-if (op === 'series' || op === 'mesh' || op === 'particles') {
+if (op === 'series' || op === 'mesh' || op === 'particles' || op === 'links3') {
 check(space.camera && !numeric, 'Declare camera before spatial layers');
 let layer;
 const values = a.map(value);
-if (op === 'particles') {
+if (op === 'links3') {
+const [x, y, z, r, role, from, to, width, color, ...palette] = values;
+const valid = c => typeof c === 'string' && /^(#[0-9a-f]{6}|url\(#p[0-9]+\))$/i.test(c);
+check(Array.isArray(x) && x.length > 0 && x.length <= 512 && [x, y, z, r, role].every(v => Array.isArray(v) && v.length === x.length && v.every(Number.isFinite)) && r.every(v => v > 0 && v <= 256), 'Expected equal constant coordinate, radius and role columns');
+check(palette.length && palette.length <= 32 && palette.every(valid) && valid(color) && role.every(i => Number.isInteger(i) && i >= 0 && i < palette.length), 'Invalid links3 palette or role');
+check(Array.isArray(from) && Array.isArray(to) && from.length === to.length && [from, to].every(v => v.every(i => Number.isInteger(i) && i >= 0 && i < x.length)) && from.every((v, i) => v !== to[i]) && Number.isFinite(width) && width > 0 && width <= 128, 'Invalid links3 edges or width');
+check((budget += x.length + 12 * from.length) <= 40000, 'Scene layer limit');
+layer = { links: true, x, y, z, r, role, from, to, width, color, palette, gain: 1 };
+scheduled = true;
+}
+else if (op === 'particles') {
 const [x, y, h, rate, weight, gain, radius, color] = values;
 check(values.length === 8 && Array.isArray(x) && x.length > 0 && [x, y, h, rate, weight].every(col => Array.isArray(col) && col.length === x.length && col.every(Number.isFinite)) && weight.every(w => w >= 0 && w <= 1) && type(gain) === 'number' && Number.isFinite(radius) && radius > 0 && radius <= 64 && /^#[a-f0-9]{6}$/i.test(color), 'Expected particles(X,Y,Z,rates,weights,phase,radius,color) with equal constant columns and weights in [0,1]');
 check((budget += x.length * 3) <= 40000, 'Scene layer limit');
@@ -16174,10 +16260,25 @@ check(defs.length && defs.every(r => ['asset', 'function'].includes(r.op)), 'Lib
 parse(source, true);
 return source;
 }
-function authored(source) {
+function separatorsOf(source) {
 check(source.length <= 8192, 'Expected a source of at most 8192 characters');
 const mask = source.replace(/"(?:[^"\\\r\n]|\\.)*"/g, token => ' '.repeat(token.length));
-const separators = [...mask.matchAll(/[;\n]/g)];
+return [...mask.matchAll(/[;\n]/g)];
+}
+function statementSpan(source, line) {
+const separators = separatorsOf(source);
+if (!Number.isInteger(line) || line < 1 || line > separators.length + 1)
+return;
+const offset = line === 1 ? 0 : separators[line - 2].index + 1;
+const raw = source.slice(offset, separators[line - 1]?.index ?? source.length);
+const text = raw.trim();
+if (!text || text.startsWith('//'))
+return;
+const start = offset + raw.length - raw.trimStart().length;
+return { start, end: start + text.length };
+}
+function authored(source) {
+const separators = separatorsOf(source);
 return statements(source).map(row => ({
 ...row, start: row.line === 1 ? 0 : separators[row.line - 2].index + 1, end: separators[row.line - 1]?.index ?? source.length,
 ...(row.graph ? { bodyEnd: separators[row.endLine - 2].index } : {})
@@ -16198,7 +16299,7 @@ check(formatted.length <= 8192, 'Formatted source exceeds 8192 characters');
 parse(formatted, true);
 return formatted;
 }
-module.exports = { parse, formatScene, authored, machineBlock, composeScene, renderer: require('./scene-renderer.cjs'), listAssets: () => Object.entries(library.assets).map(([name, { source, ...meta }]) => ({ name, ...meta })) };
+module.exports = { parse, formatScene, authored, statementSpan, machineBlock, composeScene, renderer: require('./scene-renderer.cjs'), listAssets: () => Object.entries(library.assets).map(([name, { source, ...meta }]) => ({ name, ...meta })) };
 
 },{"./scene-values.cjs":"sdk/scene-values.cjs","./scene-arithmetic.cjs":"sdk/scene-arithmetic.cjs","./scene-library.cjs":"sdk/scene-library.cjs","./lab-api.cjs":"sdk/lab-api.cjs","./scene-units.cjs":"sdk/scene-units.cjs","./search-tree.cjs":"sdk/search-tree.cjs","./scene-tracks.cjs":"sdk/scene-tracks.cjs","./scene-execution.cjs":"sdk/scene-execution.cjs","./scene-simulation.cjs":"sdk/scene-simulation.cjs","./machine-columns.cjs":"sdk/machine-columns.cjs","./ode.cjs":"sdk/ode.cjs","./scene-series.cjs":"sdk/scene-series.cjs","./scene-kernel.cjs":"sdk/scene-kernel.cjs","./typeset.cjs":"sdk/typeset.cjs","./model-mark-type.cjs":"sdk/model-mark-type.cjs","./scene-renderer.cjs":"sdk/scene-renderer.cjs"}],
 "sdk/control-focus.cjs":[function(require,module,exports){
