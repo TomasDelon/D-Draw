@@ -1,6 +1,31 @@
 // Build the same validated study in the page and in the exported document.
 // The concatenated declarations below are fixed SDK code, never editor input.
-const dd=(()=>{
+// A customized palette belongs to one compile. Keep it out of the shared
+// tables so concurrent previews and previous revision checks stay isolated.
+function studioCompiler(data,custom){
+ let lastPalette,lastCompiler;
+ function forPalette(theme,colors){
+  if(!colors)return dd;
+  const base=data.themes[theme];
+  if(!base||!['dark','light'].includes(theme)||Object.getPrototypeOf(colors)!==Object.prototype)throw TypeError('Invalid palette');
+  const current=base.design,roles=Object.keys(current.palette[theme]);
+  if(Object.keys(colors).length!==roles.length||roles.some(k=>!Object.hasOwn(colors,k)||typeof colors[k]!=='string'||!/^#[0-9a-f]{6}$/.test(colors[k])))
+   throw TypeError('Provide nine lowercase RGB palette colors');
+  const c=Object.fromEntries(roles.map(role=>[role,colors[role]]));
+  if(contrast(c.ink,c.paper)<4.5)throw RangeError('Ink and paper must have a contrast ratio of at least 4.5');
+  const key=theme+json(c);
+  if(lastPalette===key)return lastCompiler;
+  const design={...current,palette:{...current.palette,[theme]:c},colors:{...c,blue:c.primary,green:c.secondary,gold:c.tertiary,purple:c.quaternary,red:c.warning,light:c.grid,none:'none'}};
+  const {fonts,colors:aliases,...profile}=design;
+  // Planar interactive programs serialize the validated design before the
+  // drawing slot. Rebind that one constant, never substitute in authored text.
+  const programs=Object.fromEntries(Object.entries(base.programs).map(([name,[start,end]])=>
+   [name,[start.replace(json(current),()=>json(design)),end]]));
+  lastCompiler=studioCompiler({...data,themes:{...data.themes,[theme]:{...base,design,programs}}},{profile,options:{palette:{[theme]:c}}});
+  lastPalette=key;
+  return lastCompiler;
+ }
+ /*CONTRAST*/
  const family=__load('sdk/drawing-family.cjs');
  const {expandDrawing}=__load('sdk/drawing.cjs');
  const {parameters}=__load('sdk/trajectory.cjs');
@@ -47,7 +72,7 @@ const dd=(()=>{
   const drawing=expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues),!!(old||priorCues&&priorCues!=='cameraLight'&&priorCues!=='mixedOrder'&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'));
   if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
   const renderer=__load('sdk/figure.cjs').figureRenderer(drawing,design,
-   source=>render(source,'static-svg',theme,0,legacyOutput,false,false,false,!!legacyOutput,priorCues==='graphPorts'?'graphPorts':false),legacyOutput||priorBranches,previousCanvas,previousView,old,priorCues);
+   source=>render(source,'static-svg',theme,0,legacyOutput,false,false,false,!!legacyOutput,['graphPorts','projectionInks'].includes(priorCues)?priorCues:false),legacyOutput||priorBranches,previousCanvas,previousView,old,priorCues);
   if(renderer)return !authored&&format==='static-svg'?renderer.sample(phase):renderer.render(format,authored?undefined:phase);
   const {kind,...raw}=drawing.spec;
   const spec=validators[kind](raw,design,format!=='interactive-svg',true);
@@ -89,7 +114,7 @@ const dd=(()=>{
  }
  async function share(svg,id,source,parentRevisionId,version=data.version){
   const {format='interactive-svg',theme='light'}=source.options;
-  const artifact={id,format,theme,profileHash:data.themes[theme].profileHash,bytes:bytes(svg).length,sha256:await hash(svg)};
+  const artifact={id,format,theme,profileHash:custom?await hash(canonical(custom.profile)):data.themes[theme].profileHash,bytes:bytes(svg).length,sha256:await hash(svg)};
   const manifest=fields(version,parentRevisionId,source,await hash(canonical(source)),artifact);
   const revisionId=await hash(canonical(manifest));
   return embed({...manifest,revisionId},svg);
@@ -97,7 +122,8 @@ const dd=(()=>{
  function preferred(input,format,theme,svg,legacy=false){
   return format==='animated-svg'?__load('sdk/motion-preference.cjs')(svg,render(input,'static-svg',theme).svg,legacy):svg;
  }
- async function compile(input,format,theme,parentRevisionId=null){
+ async function compile(input,format,theme,parentRevisionId=null,colors=null,preview=false){
+  if(colors)return forPalette(theme,colors).compile(input,format,theme,parentRevisionId,null,preview);
   let result;
   try{result=render(input,format,theme)}
   catch(error){
@@ -111,8 +137,9 @@ const dd=(()=>{
   const {svg:original,id,locked=false,warnings=[]}=result;
   const svg=preferred(input,format,theme,original);
   const options={format,theme,mode:'compiled'};
+  if(custom)options.profile=custom.options;
   if(!family.compactCut(input)&&format==='interactive-svg')options.compress=false;
-  const portable=globalThis.crypto?.subtle?await share(svg,id,{input,options},parentRevisionId):null;
+  const portable=!preview&&globalThis.crypto?.subtle?await share(svg,id,{input,options},parentRevisionId):null;
   return {svg,options,warnings,portable,locked};
  }
  // Browsers need not reproduce Node's exact gzip encoding. Verify the wrapper
@@ -141,7 +168,10 @@ const dd=(()=>{
   const {source,parentRevisionId,revisionId}=record;
   const {input,options}=source;
   const {format='interactive-svg',theme='light'}=options;
-  if(options.mode!=='compiled'||Object.keys(options).some(k=>!['mode','format','theme','compress'].includes(k)))
+  if(!custom&&options.profile?.palette?.[theme])
+   return forPalette(theme,options.profile.palette[theme]).recover(text,priorZoom);
+  if(custom&&canonical(custom.options)!==canonical(options.profile))throw Error('Unsupported palette profile');
+  if(options.mode!=='compiled'||Object.keys(options).some(k=>!['mode','format','theme','compress',...(custom?['profile']:[])].includes(k)))
    throw Error('Use the SDK to recover custom settings and export .dd source.');
   let result;
   try{result=renderCurrent(input,format,theme)}
@@ -180,6 +210,7 @@ const dd=(()=>{
      !(format==='interactive-svg'&&await matches((result=render(input,format,theme)).svg))&&
      !(format==='animated-svg'&&await matches(preferred(input,format,theme,result.svg)))&&
      !(format==='animated-svg'&&artifact.includes('<image data-dd-still="" display="none" width=')&&await matches(preferred(input,format,theme,result.svg,true)))&&
+     !(custom&&await formerPresentation('projectionInks'))&&
      !await formerContours()&&
      !await formerPresentation()&&
      !(result.id==='model'&&await formerPresentation('cameraLight'))&&
@@ -213,8 +244,9 @@ const dd=(()=>{
     if(!priorZoom&&format==='interactive-svg')return recover(text,true);
     throw Error('Cannot reproduce this SVG. Preserve it and verify with the original SDK.');
    }
-  return {input,format,theme,revisionId};
+  return {input,format,theme,revisionId,...(custom?{palette:custom.options.palette}:{})};
  }
- return {...__load('sdk/scene-program.cjs'),...__load('sdk/machine-program.cjs'),compile,recover,maxBytes,sample:(input,phase,theme)=>render(input,'static-svg',theme,phase)};
-})();
+ return {...__load('sdk/scene-program.cjs'),...__load('sdk/machine-program.cjs'),compile,recover,maxBytes,sample:(input,phase,theme,colors)=>colors?forPalette(theme,colors).sample(input,phase,theme):render(input,'static-svg',theme,phase)};
+}
+const dd=studioCompiler(data);
 globalThis.dd=dd;

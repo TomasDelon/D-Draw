@@ -1,0 +1,66 @@
+/* The notation switch, identity fields and scenario buttons belong to RS1.
+   Reuse the main site's type, spacing, ink roles and appearance controls. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.website body{margin:0 auto}
+button,input,select,summary{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer}
+button,input,select{border-radius:8px;padding:8px 11px}
+input,select{border:1px solid var(--line);background:var(--surface);min-width:0}
+input{cursor:text}
+input[type=checkbox]{accent-color:var(--accent)}
+option{background:var(--surface);color:var(--ink)}
+summary,.swatches,.row,nav,header{display:flex;align-items:center;gap:8px}
+.swatches i{border-radius:50%}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+.mast svg{display:block;width:auto;margin:0}
+.mast .preferences summary,.mast .presets button{border:1px solid var(--line)}
+.mast .mode-toggle{justify-content:center}
+.mast .pages a[aria-current=page]{color:var(--accent)}
+.mast .pages a[aria-current=page]:after{background:transparent}
+.website .network-title{margin:36px 0 24px}
+.website nav{flex-wrap:wrap;padding:0 0 16px;justify-content:start;background:transparent;backdrop-filter:none}
+nav select{margin-left:auto}
+.browser{margin:18px 0 24px}
+.browser button,.browser select,nav button,article button,form button{border:1px solid var(--line)}
+#find{width:218px}
+nav .latest{color:var(--mute)}
+main,fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.website article,form{min-width:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--network-paper,var(--surface))}
+header{padding:10px 12px 0;font-size:13px;gap:10px;display:flex;align-items:center;min-height:44px}
+header small{color:var(--mute);font:12px var(--mono)}
+header button svg{display:block}
+header button{margin-left:auto;opacity:0;padding:7px;line-height:1.2;font:13px var(--mono);color:var(--mute)}
+article:is(:hover,:focus-within,.code) header button{opacity:1}
+@media (hover:none){header button{opacity:1}}
+.flip{position:relative;display:grid;aspect-ratio:600/340;min-width:0;isolation:isolate}
+.pic,.code-face{position:absolute;inset:0}
+.pic svg,.pic iframe{width:100%;height:100%;display:block;border:0;margin:0}
+article.code .pic{visibility:hidden;pointer-events:none}
+.code-face{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.files{border-top:1px solid var(--line);flex:none}
+pre{margin:0;font:12.5px/1.65 var(--mono);tab-size:2;overscroll-behavior:contain;color:var(--ink);flex:1;min-height:0;overflow:auto;white-space:pre;padding:12px 14px}
+pre span.call{color:var(--accent)}
+pre span.literal{color:var(--blue)}
+pre span.number{color:var(--gold)}
+pre span.comment{color:var(--mute)}
+.website article footer{margin:0;padding:10px 12px;color:var(--mute);font-size:12px;gap:4px;flex-wrap:nowrap}
+.website article footer span{min-width:0;overflow-wrap:anywhere}
+.website article footer button{flex:none;color:var(--ink)}
+form{padding:16px;margin:12px 0;font-size:13px}
+fieldset{grid-template-columns:repeat(3,minmax(0,1fr));border:0;padding:0;margin:0}
+fieldset input{display:block;width:100%;margin-top:5px;font:14px var(--mono)}
+form p{color:var(--mute)}
+form output{color:var(--warning)}
+@media(min-width:1040px){main{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:840px){.mast .pages{justify-content:flex-start}.website .network-title{margin:24px 0 16px}}
+@media(max-width:680px){
+ main{grid-template-columns:minmax(0,1fr)}
+ .website nav:has(#find){display:grid;grid-template-columns:1fr max-content;gap:8px}
+ #find{width:100%;max-width:none}
+ nav .latest{padding-inline:3px}
+ .website nav:has(#find) select{width:100%}
+ nav button,nav select,nav label,.browser select{font-size:13px;min-height:38px}
+ nav select{margin:0;flex:1}
+ fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .files{padding:5px 8px}
+}

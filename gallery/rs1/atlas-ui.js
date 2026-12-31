@@ -40,7 +40,8 @@ function mountAtlas(){
  }
  function paint(card,id,j){
   const row=id>120?credentials[id-121]:atlas(id,j,notation,measure,credentials)
-  const {source,caption,count}=row
+  const {caption,count}=row
+  const source=appearance.source(row.source)
   const portable=source.includes('scenario=choice(')
   let selected=j
   const spec=engine.parse(source).spec
@@ -52,7 +53,7 @@ function mountAtlas(){
    const frame=document.createElement('iframe')
    frame.sandbox='allow-scripts'
    frame.title=title(id)
-   frame.srcdoc='<style>body{margin:0;background:#101214}svg{display:block;width:100%}</style>'+svg
+   frame.srcdoc='<style>body{margin:0;background:transparent}html,body,svg{display:block;width:100%;height:100%}'+gestureStyles+'</style>'+svg
    if(portable)frame.srcdoc+='<script>('+reportCase+')()<\/script>'
    pic.replaceChildren(frame)
    if(portable)reports.set(frame.contentWindow,next=>{
@@ -61,13 +62,13 @@ function mountAtlas(){
     active.set(id,selected)
     const current=atlas(id,selected,notation,measure,credentials)
     card.querySelector('footer span').textContent=current.caption
-    card.querySelector('pre').textContent=current.source
+    showProgram(card.querySelector('pre'),appearance.source(current.source))
    })
   }else{
    pic.innerHTML=svg
    pic.querySelector('svg').removeAttribute('tabindex')
   }
-  card.querySelector('pre').textContent=source
+  showProgram(card.querySelector('pre'),source)
   const files=card.querySelector('.files')
   const save=(extension,content,type)=>{
    const url=URL.createObjectURL(new Blob([content],{type}))
@@ -97,11 +98,10 @@ function mountAtlas(){
   if(!ids.length)list.textContent='Sin coincidencias'
   for(const id of ids){
    const card=document.createElement('article')
-   card.innerHTML='<header><small></small><strong></strong><button aria-label="Código D Draw" aria-expanded="false">&lt;/&gt;</button></header><div class="pic"></div><footer><button class="back" aria-label="Caso anterior">‹</button><span aria-live="polite"></span><button class="forward" aria-label="Caso siguiente">›</button></footer><div class="files" hidden><button>Descargar .dd</button><button>Descargar SVG</button></div><pre hidden></pre>'
+   card.innerHTML='<header><small></small><strong></strong><button aria-label="Ver código" aria-expanded="false">&lt;/&gt;</button></header><div class="flip"><div class="pic"></div><div class="code-face" hidden><pre></pre><div class="files"><button>Descargar .dd</button><button>Descargar SVG</button></div></div></div><footer><button class="back" aria-label="Caso anterior">‹</button><span aria-live="polite"></span><button class="forward" aria-label="Caso siguiente">›</button></footer>'
    card.querySelector('small').textContent=id<=120?String(id).padStart(3,'0'):'S'+(id-120)
    card.querySelector('strong').textContent=title(id)
-   const btn=card.querySelector('button'),pre=card.querySelector('pre')
-   btn.onclick=()=>{card.querySelector(".files").hidden=pre.hidden=!pre.hidden;btn.setAttribute('aria-expanded',!pre.hidden)}
+   bindSource(card)
    list.append(card)
    paint(card,id,active.get(id)||0)
   }
@@ -120,6 +120,8 @@ function mountAtlas(){
     for(let j=1;j<row.count;j++)atlas(id,j,values,measure,data)
    }
   }
-  credentials=data;notation=values;updateMenu()
+  credentials=data;notation=values
+  search.placeholder='Buscar '+(topics.length+credentials.length)+' temas'
+  updateMenu()
  }
 }

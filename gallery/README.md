@@ -1,19 +1,44 @@
-# Public gallery
+# Ð-Draw website
 
-[Browse the gallery](https://tomasdelon.github.io/D-Draw/) or [download the single offline HTML](https://github.com/TomasDelon/D-Draw/releases/download/v1.3.1/D-Draw-Gallery.html). Open the code toggle to inspect, copy or save the source below the drawing. The drawing stays mounted while you read.
+[Home](https://tomasdelon.github.io/D-Draw/) · [Gallery](https://tomasdelon.github.io/D-Draw/#gallery) · [Playground](https://tomasdelon.github.io/D-Draw/#playground) · [Offline edition](https://tomasdelon.github.io/D-Draw/offline.zip)
 
-From the repository root, run `node gallery/full.cjs` to build both `output/gallery/D-Draw-Gallery.html` and `output/gallery/site/`. The hosted build fetches compressed SVGs on demand. Publish the contents of the site directory to GitHub Pages. Run `node gallery/check-full.cjs` with the SDK's Playwright Chromium installed to check both payload sets and exercise the offline page. Pass the deployed URL to check the live page. Run `node gallery/readme-media.cjs` with Chromium and FFmpeg to regenerate the README previews from the same scene sources.
+Hover or focus a drawing and select `</>` to read its source. On touchscreens the button is always available. The program scrolls inside the same square. Escape or the picture button brings the drawing back. Choose **Edit** for a local change, or open the full program in the Playground.
+
+Use the palette button to switch languages, set light or dark mode and adjust colors. The Playground keeps separate drafts for the French and US interval conventions in the current tab. Save a `.dd` file before reloading or changing the site language.
+
+## Build from the repository root
+
+Install the SDK development dependencies and browser engines as described in the [verification workflow](../.github/workflows/math-diagrams-sdk.yml). Run `node gallery/full.cjs` to build these local editions.
+
+| Path under `output/gallery/` | Entry point |
+| --- | --- |
+| `D-Draw-Website.html` and `D-Draw-Web.html` | Self-contained website in English and Spanish respectively |
+| `D-Draw-Gallery.html` and `D-Draw.html` | Same website starting on the gallery |
+| `D-Draw-<iteration>.html` and `Novedades.html` | Only new drawings in the current batch |
+| `site/` | Static files that load the font, compressed drawings and browser compiler on demand |
+
+For a complete static distribution including Studio, the two companion atlases and the offline archive, follow the [staging steps](../docs/PRODUCTION-PLAN.md#gallery-deployment--recovered-02). The individual HTML files work directly from disk. The split build requires static hosting.
 
 The inventory combines the scientific atlas, additional disciplines, standalone scenes, MathJax automata, verification drawings, mechanisms and editable Studio studies. Identical sources appear once. The MathJax set supersedes earlier automata drafts. Legacy lookup shortcuts, component libraries, hand-coded prototypes and private trials are excluded. The gallery is a browser for compiler examples, not a record of individual design approvals.
 
 ## Release verification
 
-Run `node checks/atlas-integrity.cjs` after the full build. It recompiles every
-source in compiled mode and compares the SVG bytes with both distributions.
-The report in `output/gallery/integrity.json` distinguishes identical artifacts
-from titles shared by different programs. Run `node checks/atlas-revisions.cjs --build`
-for the three revised studies without changing the last new-drawing batch.
-See [release tasks](../docs/PRODUCTION-PLAN.md) for visual review and limits.
+Run these checks against the generated files. Use the same Node version as the verification workflow for byte comparisons.
+
+```sh
+node checks/atlas-integrity.cjs
+node gallery/check-full.cjs
+node gallery/check-gestures.cjs output/gallery/D-Draw.html
+node checks/atlas-editor.cjs
+node checks/atlas-themes.cjs --all
+node checks/atlas-website.cjs
+node checks/latest.cjs
+node checks/atlas-speed.cjs
+```
+
+The inventory report in `output/gallery/integrity.json` distinguishes identical artifacts from shared titles. The theme check compares SVG output from the shipped worker and the SDK. The website check exercises navigation, code panels, export, keyboard and touch interactions in Chromium, Firefox and WebKit. Set `DD_SITE` to the staging directory to repeat it against the packaged site.
+
+Run `node checks/atlas-revisions.cjs --build` for the three revised studies without changing the last new-drawing batch. Use `node gallery/readme-media.cjs` with Chromium and FFmpeg to regenerate the README previews from the same scene sources.
 
 # Scientific atlas
 

@@ -1,13 +1,17 @@
 (()=>{
  const $=id=>document.getElementById(id);
+ if(/^https?:$/.test(location.protocol))$('wordmark').href='./#home';
  const list=data.studies;
+ const appearance=createAppearance(data.themes.dark.design.palette);
+ // A recovered document can override the website's preferred colors.
+ const colors=()=>current.palette?.[theme]??appearance.settings().colors;
  const selection=['oblique-sphere','ring-section','screw-section','torus','wave-surface','twisted-band','altitude','rotation','inversion','cycle-plane-line-circle','thales','varignon',
   'projection','addition','phasor','tangent','rotating-chords','arc-start','secant-contact','cycle-space-perpendicular'];
  const featured=new Set(selection);
  const order=key=>featured.has(key)?selection.indexOf(key):selection.length;
  list.sort((a,b)=>order(a.key)-order(b.key));
  const drafts=new Map();
- let current=list.find(s=>s.key==='oblique-sphere'),format='interactive-svg',theme='dark',group='Mathematics';
+ let current=list.find(s=>s.key==='oblique-sphere'),format='interactive-svg',theme=appearance.mode,group='Mathematics';
  let serial=0,timer;
  const blob=(text,type='image/svg+xml')=>URL.createObjectURL(new Blob([text],{type}));
  function download(id,text,name){
@@ -35,7 +39,7 @@
   $('description').textContent=edited?'The preview follows your source. Reset restores the original study.':current.description;
   $('reset').disabled=!edited;
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===format)));
-  dd.compile(source,format,theme,current.parent).then(result=>{
+  dd.compile(source,format,theme,current.parent,colors()).then(result=>{
    if(id!==serial)return;
    const live=format==='interactive-svg';
    const el=document.createElement(live?'iframe':'img');
@@ -59,7 +63,7 @@
      if(id!==serial)return;
      const percent=Number($('phase').value);
      try{
-      const {svg,observations}=dd.sample(source,percent/100,theme);
+      const {svg,observations}=dd.sample(source,percent/100,theme,colors());
       URL.revokeObjectURL(el.src);
       el.src=blob(svg);
       $('position').textContent=percent+'%';
@@ -139,7 +143,7 @@
    const item=list[+el.dataset.index];
    try{
     const thumb=el.querySelector('img');
-    const {svg}=dd.sample(item.source,0,theme);
+    const {svg}=dd.sample(item.source,0,theme,appearance.settings().colors);
     if(thumb.src)URL.revokeObjectURL(thumb.src);
     thumb.src=blob(item.key.startsWith('gallery-')?svg:thumbnail(svg));
    }catch(error){el.title=error.message}
@@ -154,6 +158,7 @@
  }
  function setTheme(next){
   theme=next;
+  if(appearance.mode!==theme)appearance.update(appearance.name,theme);
   document.body.classList.toggle('dark',theme==='dark');
   $('theme').textContent=theme==='light'?'Dark theme':'Light theme';
   thumbnails();
@@ -199,12 +204,12 @@
   try{
    if(file.size>dd.maxBytes)throw Error('Choose a drawing up to 6 MiB');
    const text=await file.text();
-   let source=text.trim(),mode='static-svg',palette=theme,parent=null;
+   let source=text.trim(),mode='static-svg',palette=theme,parent=null,profile;
    if(file.name.toLowerCase().endsWith('.svg')){
     const result=await dd.recover(text);
-    source=result.input;mode=result.format;palette=result.theme;parent=result.revisionId;
+    source=result.input;mode=result.format;palette=result.theme;parent=result.revisionId;profile=result.palette;
    }else if(!file.name.toLowerCase().endsWith('.dd')||source.length>8192)throw Error('Choose a .dd file up to 8192 characters');
-   const item={key:'local-'+(list.length+1),title:file.name,group:'Local file',source,parent,description:'Loaded from your device.'};
+   const item={key:'local-'+(list.length+1),title:file.name,group:'Local file',source,parent,palette:profile,description:'Loaded from your device.'};
    list.push(item);$('example').add(new Option(item.title,item.key));
    format=mode;
    if(palette!==theme)setTheme(palette);

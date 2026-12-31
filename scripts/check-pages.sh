@@ -20,7 +20,7 @@ echo "Verified $(wc -l <"$tmp/manifest") manifest entries in the Pages commit"
 # Content-addressed drawings retained from the previous release need no repeat download.
 git diff --name-only --diff-filter=AM "$revision^" "$revision" -- drawings/ >"$tmp/new"
 {
- printf '%s\n' SHA256SUMS index.html latest.html tl.html rs1/index.html studio.html rs1/sources.zip offline.zip
+ printf '%s\n' SHA256SUMS index.html inter-latin.woff2 Inter-LICENSE.txt latest.html tl.html rs1/index.html studio.html rs1/sources.zip offline.zip
  sed -n 's/^[0-9a-f]*  \(compiler-[a-f0-9]*\.bin\)$/\1/p' "$tmp/manifest"
  grep -E '^drawings/[0-9a-f]{64}\.bin$' "$tmp/new" || true
 } >"$tmp/paths"

@@ -28,7 +28,7 @@ const rows=review?batches[review].map(({id,title,folder,format})=>compile({
 })):collection()
 const palette=require('../sdk/profiles.cjs').defaultProfile().palette.dark
 const data=JSON.stringify({rows,palette}).replaceAll('<','\\u003c')
-const template=fs.readFileSync(__dirname+'/atlas.html','utf8')
+const template=require('./site/template.cjs').atlas()
 const license=fs.readFileSync(__dirname+'/../vendor/MathJax-LICENSE.txt','utf8')
 const out=__dirname+'/../output/gallery'
 fs.mkdirSync(out,{recursive:true})

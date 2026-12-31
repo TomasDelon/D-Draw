@@ -18,8 +18,24 @@ function transform(source){
  if(op==='bars')return require('./inference.cjs').transform(source)
  return require('./finite-transform.cjs').transform(source)
 }
-function lowerGraph(source){
+// Generated scene dialects share a small set of legacy drafting inks.
+// Bind only paint tokens, never a grammar symbol or authored TeX string.
+const paints={
+ '#101010':'P.paper','#e5ebee':'P.ink','#90caff':'P.primary',
+ '#79d8be':'P.secondary','#ffc078':'P.tertiary','#8fa7b8':'P.muted',
+ '#a1b7c7':'P.muted','#a3afbf':'P.muted','#546370':'P.muted','#394a56':'P.grid',
+ '#195148':'tint(P.paper,P.secondary,.26)','#735923':'tint(P.paper,P.tertiary,.32)',
+ '#46381f':'tint(P.paper,P.tertiary,.18)'
+}
+function themed(source){
+ return source.replace(/"(?:[^"\\\n]|\\.)*"|#[a-f0-9]{6}\b/g,part=>paints[part]??part)
+  .replace(/^(scene\([^)]+\))/, '$1\nP=palette()')
+}
+function lowerGraph(source,keepPrevious=false){
  const result=transform(source)
- if(result)return {...result,standalone:result.source.length<=8192}
+ if(!result)return
+ const scene=result.source.startsWith('scene(')
+ const program=scene?themed(result.source):result.source
+ return {...result,source:program,standalone:program.length<=8192,...(scene&&keepPrevious?{previousSource:result.source}:{})}
 }
 module.exports={lowerGraph}

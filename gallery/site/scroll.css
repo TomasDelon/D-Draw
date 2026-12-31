@@ -1,0 +1,8 @@
+/* Native scrolling with the same thumb, corner and track in every panel. */
+:root{--scroll-thumb:#4a5558;--scroll-track:transparent}
+*{scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thin}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:var(--scroll-track)}
+::-webkit-scrollbar-thumb{background:var(--scroll-thumb);background-clip:padding-box;border:2px solid transparent;border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:var(--mute);background-clip:padding-box}
+@media(forced-colors:active){*{scrollbar-color:auto}}

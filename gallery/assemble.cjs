@@ -3,7 +3,7 @@ const fs=require('node:fs')
 const {gzipSync}=require('node:zlib')
 const {glyphs,mount}=require('./math-labels.cjs')
 const out=__dirname+'/../output/gallery/'
-const template=fs.readFileSync(__dirname+'/atlas.html','utf8')
+const template=require('./site/template.cjs').atlas()
 const palette=require('../sdk/profiles.cjs').defaultProfile().palette.dark
 const pack=svg=>gzipSync(svg).toString('base64')
 const segment=(key,group,format='interactive-svg')=>require('./'+key+'.cjs').map(({title,source,svg})=>({

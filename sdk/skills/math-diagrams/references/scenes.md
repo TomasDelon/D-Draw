@@ -25,6 +25,25 @@ wick(C.wick.x,C.wick.y,.8)
 
 See [fire](../../../examples/scenes/fire.dd), [salts](../../../examples/scenes/salts.dd), [network delivery](../../../examples/scenes/relay.dd) and [optical focus](../../../examples/scenes/focus.dd). For a new asset, author its D Draw source and catalog entry in [assets](../../../examples/assets/), run `node sdk/scripts/scene-library.mjs` from the repository root and rebuild Studio. Keep scene-specific logic out of the compiler.
 
+## Use the active palette
+
+Bind `P=palette()` at scene level to read `P.paper`, `P.ink`, `P.primary`,
+`P.secondary`, `P.tertiary`, `P.quaternary`, `P.muted`, `P.grid` or `P.warning`.
+Each field is a color constant from the selected theme and profile. It can
+drive a stroke, a gradient stop, a label, an asset argument or a tint.
+Literal RGB colors stay fixed. Use them for materials whose color is part of
+the subject. Choose roles for annotations that need to follow the page.
+
+```text
+scene(320,180,4)
+P=palette()
+x=drag(160,40,280)
+handle(x,x)
+  circle(x,90,35,tint(P.paper,P.primary,.22),P.primary,2)
+  label(A,x,90,22,P.ink)
+end()
+```
+
 ## Liquid materials and containment
 
 Use `load(water,level)` and `W=water()`. Apply `W.body` to an occupied path, `W.surface` to a free surface and `W.bead` to a drop. The material contains no vessel, motion or physics. Draw no decorative vertical glass streaks.

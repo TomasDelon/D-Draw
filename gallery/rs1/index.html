@@ -1,8 +1,8 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RS1 · Identidades</title>
-<style>
-*{box-sizing:border-box}body{max-width:1120px;margin:0 auto;font:14px system-ui;color:var(--foreground,#ccd7df);color-scheme:dark}nav,header,.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}nav{margin-bottom:10px}button,select,input{font:inherit;border:1px solid #293237;color:#bbcad5;background:#14191c;border-radius:8px;padding:8px;cursor:pointer}select{margin-left:auto}button:hover,button[aria-pressed=true]{color:#87e8d2;background:#203033}main,fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}article,form{min-width:0;background:#101214;border:1px solid #2a3033;border-radius:13px;color:#e3e8ec}header{padding:10px 12px 0;font-size:13px;gap:8px}small{color:#92a6b0;font:12px monospace}header button{margin-left:auto;opacity:0;padding:4px 7px;font:13px monospace}article:hover button,article:focus-within button,header button[aria-expanded=true]{opacity:1}svg{display:block;width:100%;margin:2px 0 7px}pre{border-top:1px solid #2a3033;max-height:250px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;color:#bed3e4;font:12px/1.6 monospace}form{padding:12px;margin-bottom:12px}fieldset{border:0;padding:0;margin:0 0 10px}label{color:#bccbd5;min-width:0}input{display:block;width:100%;font:15px monospace;margin-top:4px;cursor:text}p{margin:8px 0;line-height:1.55}output{color:#ffad98}.row button{color:#77dbc8}
-@media(hover:none){header button{opacity:1}}@media(max-width:620px){main{grid-template-columns:1fr}nav{gap:4px}nav button,select{font-size:13px}select{margin:0}}
-</style>
+<!doctype html><html class="website" lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RS1 · Identidades</title>
+<style>/*SITE*/</style>
+<div class="mast"><a class="brand" href="https://github.com/TomasDelon/D-Draw"><span>Ð</span>-Draw</a></div>
+<details><summary></summary></details>
+<h1 class="network-title">Identidades</h1>
 <nav><button>Firmas</button><button>Cifrado</button><button>Certificados</button><select aria-label="Notación"><option>PK, SK</option><option>K⁺, K⁻</option><option>e, d</option><option>Personalizada</option></select><button id="edit">Notación</button></nav>
 <form hidden><fieldset></fieldset><p>Escribe en LaTeX. Usa @ para el titular o firmante y # para la segunda identidad de la clave compartida.</p><div class="row"><button>Aplicar</button><button type="button" id="cancel">Cancelar</button><output></output></div></form>
 <main></main>
@@ -23,10 +23,10 @@ function render(){
  list.replaceChildren()
  programs.slice(tab*4,tab*4+4).forEach(({source,title,svg},i)=>{
   const card=document.createElement('article')
-  card.innerHTML='<header><small>'+String(1+tab*4+i).padStart(2,'0')+'</small>'+title+'<button aria-label="Código D Draw" aria-expanded="false">&lt;/&gt;</button></header>'+svg+'<pre hidden></pre>'
-  const btn=card.querySelector('button'),pre=card.querySelector('pre')
-  card.querySelector('svg').removeAttribute('tabindex')
-  pre.textContent=source;btn.onclick=()=>{pre.hidden=!pre.hidden;btn.setAttribute('aria-expanded',!pre.hidden)}
+  card.innerHTML='<header><small>'+String(1+tab*4+i).padStart(2,'0')+'</small>'+title+'<button aria-label="Ver código" aria-expanded="false">&lt;/&gt;</button></header><div class="flip"><div class="pic">'+svg+'</div><div class="code-face" hidden><pre></pre></div></div>'
+  bindSource(card)
+  card.querySelector('.pic svg').removeAttribute('tabindex')
+  showProgram(card.querySelector('pre'),source)
   list.append(card)
  })
 }
@@ -37,7 +37,10 @@ function compile(index,values){
   mode=index;pick.selectedIndex=index;form.hidden=true
   return
  }
- const data=series(values,measure).map(row=>({...row,svg:engine.renderer(engine.parse(row.source).spec,{}).render('static-svg').svg}))
+ const data=series(values,measure).map(row=>{
+  const source=appearance.source(row.source)
+  return {...row,source,svg:engine.renderer(engine.parse(source).spec,{}).render('static-svg').svg}
+ })
  programs=data;mode=index;pick.selectedIndex=index;form.hidden=true;render()
 }
 function edit(){
@@ -56,5 +59,6 @@ form.onsubmit=e=>{
   compile(3,values);custom=values
  }catch(err){form.querySelector('output').textContent=err.message}
 }
+networkShell()
 compile(0,conventions[0])
 </script></html>

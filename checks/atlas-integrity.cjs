@@ -12,18 +12,20 @@ function read(name){
  assert(!html.includes('frame.srcdoc=r.source'))
  return rows
 }
-const web=read('site/index.html'),offline=read('D-Draw.html'),inputs=require('../gallery/full.cjs').inventory()
+const web=read('site/index.html'),inputs=require('../gallery/full.cjs').inventory()
 assert.equal(web.length,inputs.length)
-assert.equal(offline.length,inputs.length)
-const download=read('D-Draw-Gallery.html')
-assert.equal(download.length,inputs.length)
+const editions=['D-Draw.html','D-Draw-Gallery.html','D-Draw-Web.html','D-Draw-Website.html'].map(name=>{
+ const rows=read(name)
+ assert.equal(rows.length,inputs.length,name)
+ return {name,rows}
+})
 const files=new Set(),artifacts=new Map(),titles=new Map()
 for(const [i,{source,id,format='interactive-svg',title}] of inputs.entries()){
- const row=web[i],other=offline[i]
+ const row=web[i]
  assert.equal(row.id,id)
- assert.equal(other.id,id)
- assert.equal(download[i].id,id)
- for(const copy of [other,download[i]]){
+ for(const {name,rows} of editions){
+  const copy=rows[i]
+  assert.equal(copy.id,id,name)
   assert.equal(copy.format,format)
   assert.equal(copy.source,source)
   assert.equal(copy.usSource,row.usSource)
@@ -41,8 +43,7 @@ for(const [i,{source,id,format='interactive-svg',title}] of inputs.entries()){
   assert.match(file,/^drawings\/[\da-f]{64}\.bin$/)
   const data=fs.readFileSync(path.join(root,'site',file))
   assert.equal(file,'drawings/'+hash(data)+'.bin')
-  assert(data.equals(Buffer.from(other[prop],'base64')),id)
-  assert(data.equals(Buffer.from(download[i][prop],'base64')),id+' in offline ZIP')
+  for(const {name,rows} of editions)assert(data.equals(Buffer.from(rows[i][prop],'base64')),id+' in '+name)
   files.add(path.basename(file))
   const svg=gunzipSync(data).toString()
   const input=prop==='svg'?source:require('../gallery/language.cjs').usIntervals(source)

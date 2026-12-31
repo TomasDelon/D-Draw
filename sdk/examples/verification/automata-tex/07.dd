@@ -1,7 +1,8 @@
 scene(540,346,1)
-rect(0,0,540,346,#101113)
+Colors=palette()
+rect(0,0,540,346,Colors.paper)
 load(notation,drafting)
-ink=#e6ebef
+ink=Colors.ink
 D=drafting(ink)
 asset(pair,x,y,dir,paint,tip)
 circle(x,y,30,none,paint,1.8)

@@ -40,6 +40,7 @@ function curate(rows){
  }
  // Alternate a solid mechanism, a field and a construction at the entrance.
  feature('In focus',['lab-rack-and-pinion','lab-critical-angle','lab-kepler-areas','lab-binary-remainders','lab-coupled-energy','lab-four-slits'])
+ feature("Visual studies",rows.filter(r=>r.id.startsWith("visual-")).map(r=>r.id))
  for(const [group] of Object.values(require('./worlds.cjs').catalog)){
   feature(group,rows.filter(r=>r.group===group&&r.id.startsWith('world-')).map(r=>r.id))
  }

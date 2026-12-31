@@ -1,0 +1,5 @@
+/* A sandboxed SVG can lose its pointer media query when its code face
+   becomes inert. Apply touch-action directly. It does not affect a mouse. */
+svg:root,body>svg{touch-action:pan-y!important}
+:is([data-control],[data-handle],[data-span],[role=slider]),
+:is([data-control],[data-handle],[data-span],[role=slider]) *{touch-action:none!important}

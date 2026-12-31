@@ -1,7 +1,7 @@
 // Bundle trusted SDK sources at build time. The editor only parses user data.
 const fs=require('node:fs'),path=require('node:path');
 const {collect,loader,root}=require('../../scripts/modules.cjs');
-const {resolveProfile,runtimeProfile,digest}=require('../profiles.cjs');
+const {resolveProfile,runtimeProfile,digest,contrast}=require('../profiles.cjs');
 const {renderDiagram}=require('../compiler.cjs');
 const {expandDrawing}=require('../drawing.cjs');
 const {validateConstruction}=require('../validate-construction.cjs');
@@ -46,16 +46,18 @@ const studyCode=['study-core','coordinates','construction','projection','declara
  const code=read('source/'+file+'.js');
  return file==='construction'?code+'\n'+require('../layout-drawing.cjs').symbolProgram(code).replace('function registerConstruction(','function registerSymbols('):code;
 }).join('\n;\n');
-const runtime=read('scripts/studio-runtime.js').replace('/*STUDY*/',()=>studyCode);
+const runtime=read('scripts/studio-runtime.js').replace('/*CONTRAST*/',()=>String(contrast)).replace('/*STUDY*/',()=>studyCode);
 function compiler(studies=[]){
  return [loader(modules,true),'const data='+json({...data,studies}),runtime].join('\n;\n')
 }
 module.exports={compiler}
 if(require.main===module){
- const script=[compiler(studies),read('scripts/studio-ui.js')].join('\n;\n')
- const html=read('scripts/studio.html').replace('/*STUDIO*/',()=>script.replace(/<\/script/gi,'<\\/script'))
+ const site=require('../../gallery/site/template.cjs')
+ const {face,license}=site.typography()
+ const script=[compiler(studies),site.read('theme.js'),read('scripts/studio-ui.js')].join('\n;\n')
+ const html=read('scripts/studio.html').replace('<title>',site.icon+'<title>').replace('/*APPEARANCE_CSS*/',()=>face+'\n'+site.read('scroll.css')).replace('/*STUDIO*/',()=>script.replace(/<\/script/gi,'<\\/script'))
  fs.mkdirSync(out,{recursive:true})
- fs.writeFileSync(path.join(out,'index.html'),html)
+ fs.writeFileSync(path.join(out,'index.html'),html+'\n<!-- Inter font\n'+license+'-->')
  console.log(studies.length,'studies',Buffer.byteLength(html),'bytes',out)
  const galleryCode=compiler(studies.filter(s=>s.key.startsWith('gallery-')))
  fs.writeFileSync(path.join(out,'gallery.html'),read('scripts/scientific-gallery.html').replace('/*STUDIO*/',()=>galleryCode.replace(/<\/script/gi,'<\\/script')))

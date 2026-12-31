@@ -138,11 +138,16 @@ jobs:
           node checks/atlas-integrity.cjs
           node gallery/check-variants.cjs
           node gallery/check-full.cjs
+          node gallery/check-gestures.cjs output/gallery/D-Draw.html
           node checks/recovered-02.cjs
           node checks/recovered-03.cjs
           node checks/recovered-gestures.cjs
           node checks/response-orbit.cjs
           node checks/atlas-editor.cjs
+          node checks/atlas-themes.cjs
+          node checks/atlas-website.cjs
+          node gallery/rs1/build.cjs
+          node gallery/rs1/check.cjs
           node checks/atlas-speed.cjs
           node checks/latest.cjs
           node checks/acta-third.cjs

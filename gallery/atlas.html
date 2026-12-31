@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>D Draw · Scientific atlas</title>
-<meta name="description" content="Explore interactive scientific diagrams. Read, edit and export the D Draw source of every figure.">
+<title>Ð-Draw</title>
+<meta name="description" content="Explore interactive scientific diagrams. Read, edit and export the Ð-Draw source of every figure.">
 <meta name="theme-color" content="#0a0b0c">
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;--ink:#e3e9e7;--mute:#a2b3b4;--line:#303435;--blue:#82b7e5;background:#0b0c0d;color:var(--ink);font:14px/1.45 Arial,"Liberation Sans",sans-serif}
@@ -33,7 +33,7 @@ body.review{max-width:980px;padding:0 12px 12px}
 .review .grid{grid-template-columns:repeat(auto-fit,minmax(min(252px,100%),1fr));gap:10px}
 @media (hover:hover) and (pointer:fine){
  .tools{opacity:0;transition:opacity .15s}
- article:hover .tools,article:focus-within .tools,article.code .tools{opacity:1;pointer-events:auto}
+ article:hover .tools,article:has(.tools :focus-visible) .tools,article.code .tools{opacity:1;pointer-events:auto}
 }
 .tools button:focus-visible{outline:2px solid #89c1f0}
 .review .grid:has(>article:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -108,8 +108,10 @@ html.atlas{--ink:#f0f3f5;--mute:#a3acb2;--line:#282d31;--blue:#8bc3f2;background
 .related a{padding:2px 0;overflow-wrap:anywhere}
 .atlas .source header a.permalink{color:#99d5c6}
 @media(min-width:741px){.atlas #section{min-width:145px}}
+/*CARDS*/
+/*SITE_CSS*/
 </style>
-<header><h1>D Draw <span>Scientific atlas</span></h1><input type="search" placeholder="Search drawings" aria-label="Search drawings or code"></header>
+<header><h1>Ð-Draw <span>Scientific atlas</span></h1><input type="search" placeholder="Search drawings" aria-label="Search drawings or code"></header>
 <details><summary>Visual settings <small>Dark theme</small></summary><div class="palette"></div>
 <div class="style">
 <span><svg width="48" height="16"><path d="M1 8H47M40 4L47 8L40 12" fill="none" stroke="#e3e9e7" stroke-width="1.5"/></svg>Open arrows</span>
@@ -122,26 +124,16 @@ html.atlas{--ink:#f0f3f5;--mute:#a3acb2;--line:#282d31;--blue:#8bc3f2;background
 <script type="application/octet-stream" id="dd-compiler">/*COMPILER*/</script>
 <script>
 
+/*PROGRAM*/
+/*SITE_JS*/
+const appearance=/*APPEARANCE*/null
+let web
 const {rows,palette,library}=/*DATA*/null
 if(rows.every(r=>r.group==='Drafts'))document.body.classList.add('review')
-const $=q=>document.querySelector(q)
-function el(tag,parent,text,cls){
- const e=document.createElement(tag);if(cls)e.className=cls
- if(text)e.textContent=text
- parent.append(e);return e
-}
-const labels={ink:'Ink',primary:'Construction',secondary:'Relation',tertiary:'Focus',quaternary:'Comparison',warning:'Warning',muted:'Context',grid:'Guides',paper:'Paper'}
+/*CONTROLS*/
 for(const [role,label] of Object.entries(labels)){
  const c=el('div',$('.palette'),null,'chip');c.title=role
  el('i',c).style.background=palette[role];c.append(label);el('small',c,palette[role])
-}
-const symbols=new Map()
-const icons={code:'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',picture:'M3 3h18v18H3z M3 17l6-6 4 4 3-3 5 5 M16 7h1v1h-1z'}
-function icon(b,key,label){
- b.title=label;b.setAttribute('aria-label',label)
- if(symbols.has(key)){b.replaceChildren(symbols.get(key).cloneNode(true));return}
- b.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[key]+'"/></svg>'
- symbols.set(key,b.firstChild)
 }
 const byId=new Map(rows.map(r=>[r.id,r]))
 const featured=rows.filter(r=>r.selection).sort((a,b)=>a.selection.rank-b.selection.rank)
@@ -152,7 +144,7 @@ let edition=latestOnly?'latest':atlas&&!location.hash?'selection':'all'
 const language=new URLSearchParams(location.search).get('lang')||document.documentElement.lang
 const es=language==='es'
 const tr=(a,b)=>es?b:a
-const translations={'Language foundations':'Fundamentos de lenguajes','Patterns and scanning':'Patrones y análisis léxico','Finite constructions':'Construcciones de autómatas','Grammars and parsing':'Gramáticas y análisis sintáctico','Attributes and environments':'Atributos y entornos','Types and inference':'Tipos e inferencia','Type constraints':'Restricciones de tipos',/*WORLD_NAMES*/'In focus':'Destacados','Machines and motion':'Mecánica y movimiento','Waves and optics':'Ondas y óptica','Reading an input':'Autómatas','Execution and memory':'Ejecución y memoria','Dynamical systems':'Sistemas dinámicos','Fields and forces':'Campos y fuerzas','Electrostatics':'Electrostática y conductores','Variation and fit':'Dispersión y ajuste','Algorithms in motion':'Algoritmos paso a paso','Geometry and change':'Geometría y variación','Light and water':'Luz y agua','Geometry and motion':'Geometría y movimiento','Automata as sets':'Autómatas como conjuntos','Sections and surfaces':'Secciones y superficies','Change and accumulation':'Cambio y acumulación',
+const translations={'Language foundations':'Fundamentos de lenguajes','Patterns and scanning':'Patrones y análisis léxico','Finite constructions':'Construcciones de autómatas','Grammars and parsing':'Gramáticas y análisis sintáctico','Attributes and environments':'Atributos y entornos','Types and inference':'Tipos e inferencia','Type constraints':'Restricciones de tipos',/*WORLD_NAMES*/'Visual studies':'Estudios visuales','In focus':'Destacados','Machines and motion':'Mecánica y movimiento','Waves and optics':'Ondas y óptica','Reading an input':'Autómatas','Execution and memory':'Ejecución y memoria','Dynamical systems':'Sistemas dinámicos','Fields and forces':'Campos y fuerzas','Electrostatics':'Electrostática y conductores','Variation and fit':'Dispersión y ajuste','Algorithms in motion':'Algoritmos paso a paso','Geometry and change':'Geometría y variación','Light and water':'Luz y agua','Geometry and motion':'Geometría y movimiento','Automata as sets':'Autómatas como conjuntos','Sections and surfaces':'Secciones y superficies','Change and accumulation':'Cambio y acumulación',
  'Mathematics':'Matemáticas','Physics':'Física','Engineering':'Ingeniería','Computer science':'Informática','Graphs and automata':'Grafos y autómatas','Chemistry':'Química',
  'Mathematical dynamics':'Dinámica matemática','Water and hydraulics':'Agua e hidráulica','Light and matter':'Luz y materia','Automata · MathJax':'Autómatas · MathJax',
  'Mechanics':'Mecánica clásica','Light and waves':'Luz y ondas','Acoustics':'Acústica','Mechanisms':'Mecanismos articulados','Drafting':'Dibujo de ingeniería','Topology':'Topología geométrica','Spectroscopy':'Espectroscopia','Euclidean geometry':'Construcciones euclídeas','Analysis':'Análisis de funciones','Constructions':'Construcciones','Moving geometry':'Geometría en movimiento','Spatial geometry':'Geometría espacial','Geometry':'Geometría','Transformations':'Transformaciones','Vectors':'Vectores','Calculus':'Cálculo elemental','Motion':'Movimiento','Space':'Espacio','Applications':'Aplicaciones','Challenges':'Problemas','Data and statistics':'Datos y estadística','Equations':'Ecuaciones','Graphs':'Grafos','Regions and level sets':'Regiones y conjuntos de nivel','Local geometry':'Geometría local','Mappings':'Aplicaciones y transformaciones','Planar geometry':'Geometría del plano','Original 3D':'Figuras 3D originales'
@@ -163,10 +155,7 @@ const search=$('input')
 if(atlas){
  document.documentElement.lang=es?'es':'en'
  document.documentElement.classList.add('atlas')
- const brand=document.createElementNS('http://www.w3.org/2000/svg','svg')
- brand.setAttribute('viewBox','0 0 32 32');brand.setAttribute('width',30);brand.setAttribute('height',30);brand.setAttribute('aria-hidden','true')
- brand.innerHTML='<g stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"><path d="M5 4H14a12 12 0 0 1 0 24H5Z"/><path d="M10 4v24M10 10h6a6 6 0 0 1 0 12h-6"/></g><circle cx="10" cy="10" r="2" fill="#ecefff"/>'
- $('h1').prepend(brand)
+ $('h1').firstChild.textContent='Ð-Draw '
  $('h1 span').textContent=tr('Scientific atlas','Atlas científico')
  const field=el('div',$('body>header'),null,'search')
  field.innerHTML='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13L18 18"/></svg>'
@@ -177,7 +166,7 @@ if(atlas){
  const editions=el('div',$('nav'));editions.id='editions';$('nav').prepend(editions)
  if(es){
   document.documentElement.lang='es'
-  document.title='D Draw · Atlas científico'
+  document.title='Ð-Draw · Atlas científico'
   search.setAttribute('aria-label','Buscar dibujos o código')
   $('#section').setAttribute('aria-label','Sección')
   $('#zoom-label').textContent='Zoom mínimo'
@@ -185,7 +174,7 @@ if(atlas){
   $('#interval option').textContent='Francesa'
   $('#interval option:last-child').textContent='Estadounidense'
   for(const [i,name] of ['Flechas abiertas','Líneas auxiliares','Estado de aceptación'].entries())document.querySelectorAll('.style span')[i].lastChild.textContent=name
-  for(const [i,name] of ['Tinta','Construcción','Relación','Énfasis','Comparación','Advertencia','Contexto','Guías','Fondo'].entries())document.querySelectorAll('.chip')[i].childNodes[1].textContent=name
+  for(const [i,name] of spanishLabels.entries())document.querySelectorAll('.chip')[i].childNodes[1].textContent=name
   $('summary').firstChild.textContent='Ajustes visuales'
   $('#section option').textContent='Todas las secciones'
   Object.assign(editionNames,{selection:'Selección',latest:'Novedades',lab:'Taller',all:'Todo el atlas'})
@@ -195,7 +184,7 @@ if(atlas){
   if(key==='all'&&!complete||key==='lab'&&featured.every(r=>r.atelier))continue
   const b=el('button',editions,name);b.dataset.edition=key
   b.onclick=()=>{
-   if(!latestOnly)history.replaceState(null,'',location.href.split('#')[0]+(key==='latest'?'#latest':''))
+   if(!latestOnly)history.replaceState(null,'',location.href.split('#')[0]+(web?'#'+(key==='selection'?'gallery':key):key==='latest'?'#latest':''))
    edition=key;search.value='';$('#section').value='';mode='';filter();window.scrollTo(0,0)}
  }
 }
@@ -232,15 +221,25 @@ const workbench=/*EDITOR*/null
 const vectors=new Map(),pending=new Set(),ready=new Set()
 let bytes=0,reading=0,paint=0,moving=false,settle
 function payload(r){return workbench?.svg(r)??(r.us&&$('#interval').value==='us'?r.us:r.svg)}
-async function vector(selected,signal){
- if(vectors.has(selected)){
+function originalSource(r){
+ const us=r.us&&$('#interval').value==='us'
+ const source=us?r.usSource??r.source.replace('convention="fr"','convention="us"'):r.source
+ return appearance?.source(source)??source
+}
+const gestureStyles=/*GESTURES*/
+async function vector(selected,signal,row){
+ const prior=row&&workbench?.source(row)
+ const draft=selected.startsWith('<svg')||!!prior
+ if(!draft&&vectors.has(selected)){
   const hit=vectors.get(selected)
   vectors.delete(selected);vectors.set(selected,hit)
   return hit
  }
- const draft=selected.startsWith('<svg')
  let content=selected
- if(!draft){
+ const settings=appearance?.settings()
+ if(!selected.startsWith('<svg')&&row&&workbench&&(prior||settings?.theme==='light'||settings?.colors)){
+  content=(await workbench.compile(prior??originalSource(row),row.format,true)).svg
+ }else if(!draft){
   let stream
   if(selected.startsWith('drawings/')){
    const response=await fetch(selected,{signal})
@@ -256,7 +255,9 @@ async function vector(selected,signal){
  if(signal.aborted)return
  const minimum=$('#min-zoom').value
  const svg=content.replace(/^<svg\b[^>]*>/,s=>s.replace(/ (width|height)="[^"]*"/g,'').replace('<svg ','<svg width="100%" height="100%" '))
- const framed=svg.replace(/<svg\b[^>]*>/,s=>s.slice(0,-1)+' data-dd-min-zoom="'+minimum+'"><style>/*CONTROL_FOCUS*/svg:root{background:#101010!important;width:100%!important;height:100%!important}@media(pointer:coarse){svg:root{touch-action:pan-y!important} [data-control],[data-control] *,[data-handle],[data-handle] *,[data-span],[data-span] *,[role=slider],[role=slider] *{touch-action:none!important}}</style>')
+ const background=row?.id?.startsWith('visual-')?'transparent':appearance?.values().paper||'#101010'
+ const layout='svg:root{background:'+background+'!important;width:100%!important;height:100%!important}'
+ const framed=svg.replace(/<svg\b[^>]*>/,s=>s.slice(0,-1)+' data-dd-min-zoom="'+minimum+'"><style>/*CONTROL_FOCUS*/'+layout+gestureStyles+'</style>')
  const blob=new Blob([framed],{type:'image/svg+xml'})
  if(!draft&&!vectors.has(selected)){
   vectors.set(selected,blob);bytes+=blob.size
@@ -315,13 +316,13 @@ function pump(){
   if(!card.visible||!card.isConnected)continue
   const job=card.request=new AbortController()
   reading++
-  vector(payload(card.row),job.signal).then(blob=>{
+  vector(payload(card.row),job.signal,card.row).then(blob=>{
    if(job.signal.aborted||!card.visible)return
    card.url=URL.createObjectURL(blob)
    if(moving)preview(card)
    ready.add(card);schedule()
   }).catch(e=>{
-   if(!job.signal.aborted)card.querySelector('figure').textContent='Unable to display this drawing. '+e.message
+   if(!job.signal.aborted)card.querySelector('figure').textContent=tr('Unable to display this drawing. ','No se pudo mostrar el dibujo. ')+e.message
   }).finally(()=>{
    if(card.request===job)card.request=null
    reading--;pump()
@@ -350,19 +351,28 @@ function tile(r,grid){
  c.setAttribute('aria-label',titleOf(r))
  const tools=el('div',c,null,'tools'),toggle=el('button',tools)
  icon(toggle,'code',tr('Show source','Ver código'))
- toggle.setAttribute('aria-pressed','false')
  toggle.setAttribute('aria-expanded','false')
  el('figure',c)
  if(r.id)c.id=r.id
  toggle.onclick=()=>openSource()
  function openSource(){
  const panel=el('div',c,null,'source');panel.hidden=true
- const bar=el('header',panel)
- el('strong',bar,titleOf(r))
- const copy=el('button',bar,tr('Copy','Copiar')),save=el('a',bar,tr('Save .dd','Guardar .dd'))
+ if(r.id){panel.id='source-'+r.id;toggle.setAttribute('aria-controls',panel.id)}
+ const head=el('header',panel)
+ const title=el('strong',head,titleOf(r))
+ title.title=title.textContent
+ const bar=el('div',panel,null,'bar-actions')
+ const notes=el('div',panel,null,'notes')
+ const copy=el('button',bar,tr('Copy','Copiar'),'copy'),save=el('a',bar,tr('Save .dd','Guardar .dd'))
  if(atlas){
   const link=el('a',bar,tr('Link','Enlace'),'permalink')
   link.href='#'+r.id
+  if(web){
+   const open=el('a',bar,null,'open-play')
+   open.href='#playground/'+r.id
+   icon(open,'external',tr('Open in Playground','Abrir en el editor'))
+   open.onclick=()=>web.transfer(r,pre.textContent)
+  }
   const expand=el('button',bar,tr('Enlarge','Ampliar'),'expand')
   expand.onclick=()=>{
    const large=c.classList.toggle('large')
@@ -371,9 +381,10 @@ function tile(r,grid){
    c.scrollIntoView({block:'start'})
   }
   c.addEventListener('keydown',e=>{if(e.key==='Escape'&&c.classList.contains('code')){toggle.click();toggle.focus()}})
-  if(r.question)el('p',panel,es&&r.es?.[1]||r.question)
+  if(r.question)el('p',notes,es&&r.es?.[1]||r.question)
  }
  const pre=el('pre',panel);pre.tabIndex=0
+ pre.setAttribute('aria-label',tr('Source code','Código fuente'))
  copy.onclick=async()=>{
   try{await navigator.clipboard.writeText(pre.textContent);copy.textContent=tr('Copied','Copiado')}
   catch{
@@ -386,22 +397,32 @@ function tile(r,grid){
   }
   setTimeout(()=>copy.textContent=tr('Copy','Copiar'),1600)
  }
- const original=()=>{
-  const us=r.us&&$('#interval').value==='us'
-  return us?r.usSource??r.source.replace('convention="fr"','convention="us"'):r.source
- }
+ const original=()=>originalSource(r)
  const sync=workbench?.mount(c,panel,pre,bar,original,()=>c.updateSource())
  if(r.related?.length){
   const versions=r.variantOf||r.related.some(id=>byId.get(id)?.variantOf===r.id)
-  const links=el('div',panel,versions?tr('Other views','Otras vistas'):tr('Related studies','Dibujos relacionados'),'related')
+  const links=el('div',notes,versions?tr('Other views','Otras vistas'):tr('Related studies','Dibujos relacionados'),'related')
   for(const id of r.related){
    const other=byId.get(id)
    el('a',links,titleOf(other)+' · '+nameOf(other.group)).href='#'+id
   }
  }
+ if(web&&notes.childElementCount){
+  notes.hidden=true
+  const info=el('button',head,null,'explain')
+  icon(info,'info',tr('Notes and related drawings','Notas y dibujos relacionados'))
+  info.setAttribute('aria-expanded','false')
+  info.onclick=()=>{
+   notes.hidden=!notes.hidden
+   info.setAttribute('aria-expanded',String(!notes.hidden))
+  }
+  panel.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!notes.hidden){e.stopPropagation();info.click();info.focus()}
+  })
+ }
  c.updateSource=()=>{
   if(sync)sync()
-  else pre.textContent=original()
+  else showProgram(pre,original())
   save.download=(r.id||'drawing')+'.dd'
   const empty=!pre.textContent.trim()
   copy.disabled=empty
@@ -410,12 +431,11 @@ function tile(r,grid){
  }
  function toggleSource(){
   const code=c.classList.toggle('code')
-  toggle.setAttribute('aria-pressed',String(code))
   toggle.setAttribute('aria-expanded',String(code))
   if(code)c.updateSource()
-  else if(c.classList.contains('large'))panel.querySelector('.expand').click()
+  else if(panel.contains(document.activeElement))toggle.focus({preventScroll:true})
   panel.hidden=!code
-  if(code&&atlas)bar.scrollIntoView({block:'nearest'})
+  c.querySelector('figure').inert=code
   icon(toggle,code?'picture':'code',code?tr('Hide source','Ocultar código'):tr('Show source','Ver código'))
  }
  toggle.onclick=toggleSource
@@ -429,6 +449,23 @@ function matches(r,g,topic,q){
  if(!q)return true
  if(!searchable.has(r))searchable.set(r,norm([topic,g,translations[topic],translations[g],r.id,r.title,r.question,r.es?.join(' '),r.source].join(' ')))
  return searchable.get(r).includes(q)
+}
+function releaseCard(c){
+ c.visible=false
+ observer.unobserve(c)
+ if(c.url||c.request||pending.has(c))unload(c)
+}
+function clearView(){
+ for(const c of document.querySelectorAll('article'))releaseCard(c)
+ $('main').replaceChildren()
+}
+function repaint(){
+ vectors.clear();bytes=0
+ for(const tile of document.querySelectorAll('article')){
+  if(tile.classList.contains('code'))tile.updateSource()
+  unload(tile)
+  if(tile.visible)load(tile)
+ }
 }
 function filter(){
  const q=norm(search.value.trim()),scope=$('#section').value
@@ -444,8 +481,7 @@ function filter(){
   for(const b of document.querySelectorAll('#editions button'))b.setAttribute('aria-pressed',String(b.dataset.edition===choice))
  }
  for(const b of document.querySelectorAll('#modes button'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
- for(const c of document.querySelectorAll('article')){c.visible=false;observer.unobserve(c);if(c.url||c.request||pending.has(c))unload(c)}
- $('main').replaceChildren()
+ clearView()
  let n=0
  const grouped=new Map()
  // An alternate source remains reachable by search, format, section and hash.
@@ -491,7 +527,6 @@ $('#interval').onchange=()=>{
 $('#section').onchange=filter;search.oninput=filter
 
 if(!latestOnly&&rows.length<10)$('#section').value=groups[0]
-filter()
 function locate(){
  const id=location.hash.slice(1)
  if(id==='latest'&&latest.length){edition='latest';$('#section').value='';search.value='';filter();return}
@@ -501,6 +536,13 @@ function locate(){
  const target=byId.has(id)&&document.getElementById(id)
  if(target)target.scrollIntoView({block:'center'})
 }
-window.addEventListener('hashchange',locate)
-locate()
+if(atlas&&appearance){
+ web=createWebsite()
+ window.addEventListener('hashchange',web.route)
+ web.route()
+}else{
+ filter()
+ window.addEventListener('hashchange',locate)
+ locate()
+}
 </script></html>

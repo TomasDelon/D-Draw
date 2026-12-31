@@ -1,0 +1,12 @@
+scene(720,640,12)
+P=palette()
+n=drag(2,1.2,5)
+handle(n,x,.01)
+  circle(360,320,270,none,P.primary,36,0)
+  circle(360,320,270,none,P.primary,1.5,.7)
+  each(i,150)
+    v=2*pi*i/150
+    hue=tint(P.primary,P.secondary,i/150)
+    path(none,hue,1.5,.9,M(360+270*cos(v),320+270*sin(v)),L(360+270*cos(n*v),320+270*sin(n*v)))
+  end()
+end()

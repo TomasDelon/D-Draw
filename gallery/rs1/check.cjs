@@ -24,7 +24,7 @@ const dir=__dirname+'/../../output/rs1/'
      sheets.push(card.outerHTML)
      const first=card.querySelector('pre').textContent
      do{
-      const svg=card.querySelector('svg'),src=card.querySelector('pre').textContent
+      const svg=card.querySelector('.pic svg'),src=card.querySelector('pre').textContent
       if(!svg&&card.querySelector('iframe')){
        if(!src.startsWith('scene(')||seen.has(src))throw Error('Missing or duplicated case '+key)
        seen.add(src);total++;card.querySelector('.forward').click();continue
@@ -84,6 +84,7 @@ const dir=__dirname+'/../../output/rs1/'
    const card=p.locator('article').nth((id-1)%5)
    const figure=card.frameLocator('iframe').locator('svg').first()
    await figure.scrollIntoViewIfNeeded()
+   assert.equal(await figure.evaluate(svg=>getComputedStyle(svg).touchAction),'pan-y')
    const bounds=await figure.boundingBox()
    await p.mouse.click(bounds.x+x*bounds.width/600,bounds.y+y*bounds.height/340)
    await card.locator('footer span').filter({hasText:expected}).waitFor()
@@ -143,9 +144,22 @@ const dir=__dirname+'/../../output/rs1/'
   await p.fill('#find','')
   await p.uncheck('#newOnly')
   await p.selectOption('#family','16')
+  const first=p.locator('article').first()
+  await first.scrollIntoViewIfNeeded()
+  const before=await first.locator('.pic').boundingBox()
   await p.locator('header button').first().click()
+  assert.deepEqual(await first.locator('.code-face').boundingBox(),before)
+  assert(!await first.locator('.pic').isVisible())
+  assert(await first.locator('pre').evaluate(pre=>pre.scrollHeight>pre.clientHeight))
   assert.match(await p.locator('pre').first().innerText(),/k_\{P/)
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),365)
+  await first.locator('pre').press('Escape')
+  assert(await first.locator('.pic').isVisible())
+  await p.locator('.mode-toggle').click()
+  assert.equal(await p.locator('html').getAttribute('data-appearance'),'light')
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),365)
+  const notation=await p.locator('nav select').boundingBox()
+  assert(notation.width>=125)
   assert.deepEqual(errors,[])
  }finally{await b.close()}
 })()

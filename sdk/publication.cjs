@@ -17,11 +17,29 @@ function publicationProfile(mode,width){
 }
 // Projected sections and equations carry literal colours in their standalone
 // programs. Recolour the same constants on both sides of serialization.
-function projected(renderer,design){
+function projected(renderer,design,previous=false){
  const palette=design.palette[design.theme];
  const gray=Object.values(palette).every(c=>/^#(..)\1\1$/i.test(c));
- if(!gray&&!(palette.paper==='#ffffff'&&palette.ink==='#111111'))return renderer;
+ const print=palette.paper==='#ffffff'&&palette.ink==='#111111';
+ // A projection's material shades express illumination. Keep these tones
+ // intact and rebind the inks used for guides, labels, curves and paper.
+ const overrides=new Map();
+ if(!gray&&!print){
+  if(previous)return renderer;
+  const base=require('./palette.cjs').defaults[design.theme];
+  const bind=(role,...literals)=>{
+   if(base[role]!==palette[role])for(const literal of literals)overrides.set(literal,palette[role]);
+  };
+  bind('paper','#fcfcfc','#101010');
+  bind('ink','#ededed','#202020');
+  bind('primary','#438ab1','#447fa5','#528ebc','#326397','#82b7e5','#5598bc','#386e95');
+  bind('secondary','#459d94');
+  bind('tertiary','#efae61','#a85b10','#ce934e');
+  bind('muted','#a0a0a0','#737373','#91b0c5','#406581');
+  if(!overrides.size)return renderer;
+ }
  function color(c){
+  if(overrides.size)return overrides.get(c)??c;
   if(c==='#fcfcfc'||c==='#101010')return palette.paper;
   if(c==='#ededed'||c==='#202020')return palette.ink;
   if(['#efae61','#a85b10','#ce934e'].includes(c))return palette.tertiary;

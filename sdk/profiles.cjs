@@ -4,14 +4,10 @@ const canonical = value => JSON.stringify(sort(value));
 function sort(v) { return Array.isArray(v) ? v.map(sort) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sort(v[k])])) : v; }
 const digest = value => crypto.createHash('sha256').update(canonical(value)).digest('hex');
 const plain = v => v && Object.getPrototypeOf(v) === Object.prototype;
-const tokens = ['primary','secondary','tertiary','quaternary','warning','ink','paper','muted','grid'];
-const palette = (a,b,c,d,e,f,g,h,i) => Object.fromEntries(tokens.map((k,j)=>[k,[a,b,c,d,e,f,g,h,i][j]]));
+const {tokens,defaults:defaultPalette}=require('./palette.cjs');
 const defaults = {
   version: 1, theme: 'light',
-  palette: {
-    light:palette('#346ea5','#1c7969','#bd7431','#7959a1','#b34f42','#223238','#fcfcfc','#647478','#d9e2e1'),
-    dark:palette('#82b7e5','#73c6af','#e4ae72','#b8a0e3','#e78d80','#e3e9e7','#101010','#a2b3b4','#344247')
-  },
+  palette: defaultPalette,
   typography:{text:'serif',math:'default',scale:1},
   grid:'auto', axes:'auto', ticks:'auto',
   geometry:{strokeScale:1,pointScale:1,dashScale:1},
@@ -123,4 +119,4 @@ function portableFont(s){
 }
 function font(s){return {serif:'Georgia, serif',sans:'system-ui, sans-serif',mono:'ui-monospace, monospace'}[s]}
 function profileDescription(p,hostTheme){return {profile:structuredClone(p),profileHash:digest(p),theme:resolveTheme(p,hostTheme),themeResolution:p.theme==='auto'?(hostTheme?'host':'light-fallback'):'explicit'}}
-module.exports={profileSchema,defaultProfile:()=>structuredClone(defaults),resolveProfile,resolveTheme,digest,canonical,changedPaths,profileCoverage,assertCapabilities,runtimeProfile,profileDescription,UnsupportedCapabilityError,tokens};
+module.exports={contrast,profileSchema,defaultProfile:()=>structuredClone(defaults),resolveProfile,resolveTheme,digest,canonical,changedPaths,profileCoverage,assertCapabilities,runtimeProfile,profileDescription,UnsupportedCapabilityError,tokens};

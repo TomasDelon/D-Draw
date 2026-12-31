@@ -1,8 +1,8 @@
-# D Draw
+# Ð-Draw
 
-Write a short drawing program and turn it into a static, interactive or animated SVG. Use D Draw for geometry, graphs, automata, physics and 3D surfaces.
+Write a short drawing program and turn it into a static, interactive or animated SVG. Use Ð-Draw for geometry, graphs, automata, physics and 3D surfaces.
 
-[Explore the gallery](https://tomasdelon.github.io/D-Draw/) · [Latest drawings](https://tomasdelon.github.io/D-Draw/latest.html) · [Network atlas](https://tomasdelon.github.io/D-Draw/rs1/) · [Studio](https://tomasdelon.github.io/D-Draw/studio.html) · [Offline ZIP](https://tomasdelon.github.io/D-Draw/offline.zip) · [MIT license](LICENSE)
+[Home](https://tomasdelon.github.io/D-Draw/) · [Quick start](https://tomasdelon.github.io/D-Draw/#quick-start) · [Language reference](https://tomasdelon.github.io/D-Draw/#reference) · [Playground](https://tomasdelon.github.io/D-Draw/#playground) · [Gallery](https://tomasdelon.github.io/D-Draw/#gallery) · [Latest drawings](https://tomasdelon.github.io/D-Draw/latest.html) · [Network atlas](https://tomasdelon.github.io/D-Draw/rs1/) · [Studio](https://tomasdelon.github.io/D-Draw/studio.html) · [Offline ZIP](https://tomasdelon.github.io/D-Draw/offline.zip) · [MIT license](LICENSE)
 
 [Download RS1 sources](https://tomasdelon.github.io/D-Draw/rs1/sources.zip) · [Check file hashes](https://tomasdelon.github.io/D-Draw/SHA256SUMS) · [Versioned releases](https://github.com/TomasDelon/D-Draw/releases)
 
@@ -13,7 +13,17 @@ Write a short drawing program and turn it into a static, interactive or animated
 <a href="https://tomasdelon.github.io/D-Draw/#scene-disk"><img width="49%" src="docs/preview/disk.png" alt="A hyperbolic triangle in the Poincaré disk"></a>
 <a href="https://tomasdelon.github.io/D-Draw/#scene-caustic"><img width="49%" src="docs/preview/caustic.png" alt="Light reflected by a circular mirror"></a>
 
-Choose a preview to open its drawing. In the gallery, select `</>` in the upper right of a drawing to see the D Draw source below the live figure. Copy it into Studio or select **Save .dd** to compile it locally.
+Choose a preview to open its drawing. Hover or focus a drawing and select `</>` to read its source in the same square. The button stays visible on touchscreens. Use the picture icon or Escape to return to the drawing. Select **Edit** to try an idea in place, or open the program in the Playground.
+
+## Learn in the browser
+
+Try the [moving triangle](https://tomasdelon.github.io/D-Draw/#quick-start). Drag C past the end of the base and watch H. Open the example in the Playground, change the starting position and press Ctrl+Enter or Cmd+Enter. Save the source as a `.dd` file or export an SVG. The compiler runs in a local browser worker. It never uploads your code.
+
+The palette button controls the interface and the drawings. Choose Atlas, Cobalt, Iris or Ember and edit the nine colors in light or dark mode. [Palette-aware scenes](sdk/skills/math-diagrams/references/scenes.md) use `P=palette()` to reference colors such as `P.primary` while keeping authored material colors fixed. Save your changes to a file before reloading the page. Only the settings persist automatically.
+
+Run `node gallery/full.cjs` after installing the SDK development dependencies. Open `output/gallery/D-Draw-Website.html` in English or `output/gallery/D-Draw-Web.html` in Spanish. Both self-contained files include the examples, the browser compiler and [Inter](https://github.com/rsms/inter) under the [SIL Open Font License](gallery/site/fonts/Inter-LICENSE.txt). The static site in `output/gallery/site/` fetches drawings as they enter the viewport.
+
+Lead developer [Tomás Delon](https://github.com/TomasDelon).
 
 ## Formal languages
 

@@ -15,7 +15,7 @@ function parseFigure(source,sampled=false,memo){
  if(source.startsWith('gallery('))return {spec:require('./originals.cjs').parseOriginal(source),seconds:0};
  if(source.startsWith('molecule()')||source.startsWith('circuit()')||source.startsWith('truss()'))return require('./schematic.cjs').parse(source);
  if(source.startsWith('graph()')){
-  const derived=require('./graph-transform.cjs').lowerGraph(source)
+  const derived=require('./graph-transform.cjs').lowerGraph(source,true)
   if(derived?.source.startsWith('scene('))return {...require('./scene.cjs').parse(derived.source),derived}
   const spec=require('./graph.cjs').parseGraph(derived?.source??source)
   return {spec,...(derived?{derived}:{}),seconds:spec.walk ? (spec.walk.steps||spec.walk.vertices).length*.8 : 0}
@@ -63,6 +63,8 @@ function strokeProfile(renderer,scale){
  return {...renderer,render:(...a)=>style(renderer.render(...a)),sample:t=>style(renderer.sample(t))};
 }
 function figureRenderer(drawing,design,poster,previous=false,previousCanvas=false,previousView=false,old=false,priorCues=false){
+ const previousInks=!!priorCues||!!old;
+ if(priorCues==='projectionInks')priorCues=false;
  if(priorCues==='cameraLight'){design={...design,cameraLight:true};priorCues=false}
  if(priorCues==='mixedOrder'){design={...design,priorMixed:true};priorCues=false}
  if(priorCues==='panelOffsets'||priorCues==='facetVisibility'){
@@ -83,7 +85,7 @@ function figureRenderer(drawing,design,poster,previous=false,previousCanvas=fals
  if(drawing.spec.kind==='model'&&!priorCues&&!old&&!previous&&!previousCanvas)
   renderer=strokeProfile(renderer,design.geometry.strokeScale);
  if(!previous&&!previousCanvas&&['section','equation'].includes(drawing.spec.kind))
-  renderer=require('./publication.cjs').projected(renderer,design);
+  renderer=require('./publication.cjs').projected(renderer,design,previousInks);
  const {spec}=drawing;
  if(!renderer||!['lab','section','space','equation','gallery','field3','model','graph','schematic','scene'].includes(spec.kind))return renderer;
  const linked=spec.kind==='gallery'&&Object.keys(spec.state.params).length>0;
@@ -100,7 +102,11 @@ function familyRenderer(drawing,design,poster,previous,priorHandles,previousView
  const colors=design.palette[design.theme],zoom=design.interaction.zoom;
  const {spec}=drawing;
  switch(spec.kind){
-  case 'scene':return require('./scene.cjs').renderer(spec,design);
+  case 'scene':{
+   const scene=require('./scene.cjs')
+   const previous=drawing.derived?.previousSource
+   return scene.renderer(previous&&priorCues==='graphPorts'?scene.parse(previous).spec:spec,design)
+  }
   case 'model':return spec.scene?require('./model-driver.cjs').renderer(spec,design,priorCues==='stage'||(['orbit','frontier','spatial','sampled','targets'].includes(priorCues)&&priorCues)):require('./model-view.cjs')(spec,design,priorCues==='orbit'||(priorCues==='targets'?'targets':priorCues?'spatial':false));
   case 'field3':return require('./field3.cjs').renderer(spec,design.theme,zoom);
   case 'lab':return require('./lab.cjs').renderer(spec,design,previous,priorHandles,!old&&priorCues!==true,priorCues==='science',!!priorCues);

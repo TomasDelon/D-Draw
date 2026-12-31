@@ -1,15 +1,15 @@
-body{font:14px system-ui,sans-serif}
-#find{width:178px;margin:0;font:inherit;cursor:text}#newOnly{width:auto;margin:0}.latest{display:flex;align-items:center;gap:7px;padding:8px;color:inherit}nav select{width:142px}
+#newOnly{width:auto;margin:0}
+.latest{display:flex;align-items:center;gap:7px;padding:8px}
+nav select{width:142px}
 .browser,footer{display:flex;align-items:center;gap:8px;justify-content:space-between}
-.browser{margin:8px 0 12px}.browser select{min-width:0;flex:1}
-header{flex-wrap:nowrap;min-height:44px}strong{font-size:14px;font-weight:500;line-height:1.2}
-main{align-items:start}header button{flex:none}
-footer{padding:0 12px 10px;color:#b1bfcb;font-size:12px;text-align:center}
-footer[hidden]{display:none}
-footer button,.browser button{padding:0;width:34px;height:32px;font:22px system-ui;line-height:1}
+.browser select{min-width:0;flex:1}
+header{flex-wrap:nowrap}
+strong{font-size:14px;font-weight:500;line-height:1.2}
+main{align-items:start}
+header button{flex:none}
+footer{text-align:center}
+body footer button,body .browser button{padding:0;width:38px;height:38px;font:22px system-ui;line-height:1}
 button:disabled{opacity:.42;cursor:default}
-.action{cursor:pointer}svg{margin:0 0 5px}
-@media(min-width:1040px){body{max-width:1450px}main{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:620px){#find{width:58%}nav select{margin-left:0;flex:1}.latest{font-size:13px}}
-.pic iframe{width:100%;aspect-ratio:600/340;display:block;border:0;margin-bottom:5px}
-.files{padding:8px 12px}.files button{font-size:12px;margin-right:6px}
+.action{cursor:pointer}
+.files{padding:8px 12px}
+.files button{font-size:12px;margin-right:6px}

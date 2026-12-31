@@ -3,11 +3,16 @@
 // in the worker. Source text crosses postMessage as data.
 function serve(){
  self.postMessage({ready:true})
- self.onmessage=async({data:{id,source,format}})=>{
+ self.onmessage=async({data:{id,source,format,theme='dark',colors,preview,recover}})=>{
   try{
-   const {svg,portable,warnings}=await globalThis.dd.compile(source,format,'dark')
+   if(recover){
+    const doc=await globalThis.dd.recover(source)
+    self.postMessage({id,doc})
+    return
+   }
+   const {svg,portable,warnings}=await globalThis.dd.compile(source,format,theme,null,colors,preview)
    self.postMessage({id,svg,portable,warnings})
-  }catch(error){self.postMessage({id,error:error.message})}
+  }catch(error){self.postMessage({id,error:error.message,line:error.diagnostic?.line})}
  }
 }
 function workerSource(){
@@ -17,7 +22,7 @@ function workerSource(){
 
 // Installed once in the atlas. A card holds only its source until opened.
 // Edits stay local to this tab, independently for each interval convention.
-function editor({el,tr,refresh}){
+function editor({el,tr,appearance,refresh}){
  const drafts=new Map(),pending=new Map()
  let process,serial=0
  function stop(error){
@@ -53,18 +58,21 @@ function editor({el,tr,refresh}){
    const job=pending.get(data.id)
    if(!job)return
    clearTimeout(job.timer);pending.delete(data.id)
-   if(data.error)job.reject(Error(data.error))
+   if(data.error)job.reject(Object.assign(Error(data.error),{line:data.line}))
    else job.resolve(data)
   }
   return w
  }
- async function compile(source,format){
+ const settings=()=>appearance?.settings()??{theme:'dark',colors:null}
+ const paintKey=()=>JSON.stringify(settings())
+ async function compile(source,format,preview=false,recover=false){
+  const options=settings()
   process??=start().catch(e=>{process=null;throw e})
   const w=await process,id=++serial
   return new Promise((resolve,reject)=>{
    const timer=setTimeout(()=>stop(Error(tr('Compilation timed out','La compilación tardó demasiado'))),30000)
    pending.set(id,{resolve,reject,timer})
-   w.postMessage({id,source,format})
+   w.postMessage({id,source,format,preview,recover,...options})
   })
  }
  function key(r){return r.id+(r.us?':'+document.getElementById('interval').value:'')}
@@ -73,17 +81,17 @@ function editor({el,tr,refresh}){
   const edit=el('button',bar,tr('Edit','Editar'),'edit')
   let box,area,apply,undo,saveSVG,experiment
   const v=row.variant
-  const alternative=v&&original().replace(v.from,()=>v.to)
+  const alternative=()=>original().replace(v.from,()=>v.to)
   if(v){
    experiment=el('button',panel,null,'experiment')
    panel.insertBefore(experiment,pre)
    experiment.onclick=()=>{
     if(current()?.busy)return
-    if(current()?.text===alternative){
+    if(current()?.text===alternative()){
      drafts.delete(key(row))
      update();refresh(key(row))
     }else if(!current()||current().text===original()){
-     drafts.set(key(row),{text:alternative})
+     drafts.set(key(row),{text:alternative()})
      render()
     }
    }
@@ -100,23 +108,24 @@ function editor({el,tr,refresh}){
    status.textContent=!text.trim()?empty:[stale&&!state.busy?msg:'',state?.message].filter(Boolean).join(' ')
    status.classList.toggle('error',Boolean(state?.error))
    if(v){
-    const changed=text===alternative
+    const changed=text===alternative()
     experiment.hidden=text!==original()&&!changed
     experiment.disabled=!!state?.busy
     experiment.textContent=changed?tr('↶ Original','↶ Original'):'↗ '+tr(v.en,v.es)
     experiment.setAttribute('aria-pressed',String(changed))
     if(changed){
+     pre.dataset.highlighted='false'
      pre.textContent=text.slice(0,v.at)
      const mark=el('mark',pre,v.to)
      pre.append(text.slice(v.at+v.to.length))
      requestAnimationFrame(()=>{
       if(pre.isConnected&&mark.isConnected&&pre.clientHeight)pre.scrollTop=Math.max(0,mark.getBoundingClientRect().top-pre.getBoundingClientRect().top+pre.scrollTop-48)
      })
-    }else pre.textContent=text
-   }else pre.textContent=text
+    }else showProgram(pre,text)
+   }else showProgram(pre,text)
    if(!area)return text
    if(area.value!==text)area.value=text
-   const compiled=state?.result&&state.source===text.trim()
+   const compiled=state?.result&&state.source===text.trim()&&state.paint===paintKey()
    saveSVG.disabled=!compiled
    saveSVG.textContent=state?.result&&!state.result.portable?tr('Plain SVG','SVG plano'):'SVG'
    apply.disabled=!!state?.busy||!text.trim()
@@ -141,9 +150,9 @@ function editor({el,tr,refresh}){
    drafts.set(k,state)
    update()
    try{
-    const result=await compile(source,row.format)
+    const paint=paintKey(),result=await compile(source,row.format)
     if(drafts.get(k)!==state)return
-    state.result=result;state.source=source
+    state.result=result;state.source=source;state.paint=paint
     state.message=state.text.trim()===source?result.warnings?.[0]||tr('Compiled locally','Compilado localmente'):''
     refresh(k)
    }catch(error){
@@ -195,11 +204,12 @@ function editor({el,tr,refresh}){
    update()
    if(pre.hidden){
     area.focus({preventScroll:true})
-    box.scrollIntoView({block:'nearest'})
+    panel.scrollTop=0
    }
   }
   return sync
  }
- return {mount,key,svg:r=>drafts.get(key(r))?.result?.svg}
+ return {mount,key,compile,recover:async text=>(await compile(text,null,false,true)).doc,source:r=>drafts.get(key(r))?.source,text:r=>drafts.get(key(r))?.text,
+  svg(r){const item=drafts.get(key(r));return item&&item.paint===paintKey()?item.result?.svg:undefined}}
 }
 module.exports={workerSource,editor}

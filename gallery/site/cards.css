@@ -1,0 +1,49 @@
+[hidden]{display:none!important}
+article{isolation:isolate;container-type:inline-size}
+article>figure>img,article>figure>iframe,.atlas article>figure>img,.atlas article>figure>iframe{padding:0;margin:0}
+article>figure{overflow:hidden}
+article.code>figure{visibility:hidden;pointer-events:none}
+article.code>.tools{opacity:1;pointer-events:auto}
+article>.source{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;border:0;text-align:left;background:var(--surface,#101010);color:var(--ink)}
+article>.source header,.atlas article>.source header{min-height:50px;flex-shrink:0;display:flex;padding:7px 52px 7px 15px;gap:4px;flex-wrap:nowrap;border-bottom:1px solid var(--line);margin:0}
+article>.source strong,.atlas article>.source strong{display:block;font-size:13px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+article>.source button,article>.source a,.atlas article>.source a.permalink{font-weight:500;line-height:1.3;color:var(--mute);flex-shrink:0;padding:6px;border-radius:5px;text-decoration:none}
+.source .bar-actions{display:flex;align-items:center;gap:3px;flex-shrink:0;order:5;padding:6px 10px;border-top:1px solid var(--line);font-size:12px}
+.bar-actions .edit{margin-left:auto}
+article>.source .bar-actions .edit{color:var(--accent,#8edfc3);font-weight:550}
+article>.source .bar-actions .copy{display:inline-flex;align-items:center;gap:5px}
+article>.source :is(a,button):hover,.atlas article>.source a.permalink:hover{color:var(--ink);background:var(--soft-bg,#22282a)}
+.source .notes{order:6;font-size:12px;flex-shrink:0}
+.source .notes:not(:empty){border-top:1px solid var(--line);padding:8px 14px;max-height:24%;overflow:auto}
+article>.source .notes p,.atlas article>.source .notes p{padding:0;line-height:1.5;color:var(--mute);font-size:12px}
+.source .related{border:0;padding:0;gap:2px}
+.source .related a{color:var(--blue);padding:0}
+.source .notes p+.related{margin-top:5px}
+.source .notes .related:empty{display:none}
+article>.source pre,.atlas article>.source pre,.atlas article.large>.source pre{
+ min-height:84px;flex:1;margin:0;overflow:auto;overscroll-behavior:contain;max-height:none;white-space:pre;
+ padding:13px 15px 16px;font:12.5px/1.65 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;color:var(--ink);tab-size:2}
+pre .call{color:var(--accent,#8edfc3)}
+pre .comment{color:var(--mute)}
+pre .literal{color:var(--blue)}
+pre .number{color:var(--gold,#efbd83)}
+article>.source pre::selection,pre span::selection,textarea::selection{background:var(--selection,#344842);color:var(--ink)}
+article>.source .editor{flex:1;display:flex;flex-direction:column;min-height:130px;padding:8px}
+article>.source .editor textarea{height:auto;min-height:82px;flex:1;resize:none;background:var(--page,#0a0b0c);border-color:var(--line);color:var(--ink);caret-color:var(--ink);font-size:13px;overscroll-behavior:contain}
+article>.source .editor textarea:focus{border-color:var(--accent,#8edfc3)}
+article>.source .editor .actions{padding-top:6px;gap:4px;flex-wrap:wrap}
+article>.source .editor .apply{color:var(--on-accent,#081910);background:var(--accent,#8edfc3)}
+article>.source .message{flex-shrink:0;max-height:76px;overflow:auto;margin:0 12px 6px;color:var(--mute)}
+article>.source .message.error{color:var(--warning,#ffae94)}
+.atlas article>.source .experiment{flex-shrink:0;margin:6px 12px 0;color:var(--accent,#8edfc3);border:1px solid var(--line);font-weight:450}
+.atlas article>.source mark{color:var(--ink);background:var(--selection,#344842)}
+article>.source:has(.editor:not([hidden])) .notes{display:none}
+article>.source:has(.editor:not([hidden])) .message{order:2}
+@container(max-width:365px){
+ article>.source .bar-actions{gap:0;padding:6px}
+ article>.source .bar-actions :is(a,button){padding-inline:5px;font-size:11.5px}
+ article>.source .notes p{font-size:11px}
+ article>.source .bar-actions .copy svg{display:none}
+}
+@container(max-width:285px){article>.source .bar-actions{flex-wrap:wrap}}
+@media(pointer:coarse){article>.source .editor textarea{font-size:16px}}

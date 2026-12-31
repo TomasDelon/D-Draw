@@ -44,7 +44,7 @@ def stage(target):
         if not match or digest(SITE / file) != match[1]:
             raise ValueError('Unexpected asset or hash mismatch')
         shutil.copyfile(SITE / file, target / file)
-    for name in ['index.html', '.nojekyll']:
+    for name in ['index.html', '.nojekyll', 'inter-latin.woff2', 'Inter-LICENSE.txt']:
         shutil.copyfile(SITE / name, target / name)
     for src, dest in [(GALLERY / 'Novedades.html', 'latest.html'),
                       (GALLERY / 'TL.html', 'tl.html'),
@@ -53,12 +53,13 @@ def stage(target):
                       (OUT / 'rs1/RS1-DDraw.zip', 'rs1/sources.zip')]:
         shutil.copyfile(src, target / dest)
     with ZipFile(target / 'offline.zip', 'w', ZIP_DEFLATED) as archive:
-        for src, dest in [(GALLERY / 'D-Draw-Gallery.html', 'D-Draw.html'),
+        for src, dest in [(GALLERY / 'D-Draw-Website.html', 'D-Draw.html'),
                           (target / 'studio.html', 'D-Draw-Studio.html'),
                           (package, 'd-draw-gallery.tgz'),
                           (target / 'tl.html', 'TL.html'),
                           (target / 'rs1/index.html', 'RS1.html'),
                           (ROOT / 'LICENSE', 'LICENSE'),
+                          (SITE / 'Inter-LICENSE.txt', 'Inter-LICENSE.txt'),
                           (ROOT / 'sdk/THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md'),
                           (ROOT / 'sdk/MathJax-LICENSE.txt', 'MathJax-LICENSE.txt')]:
             archive.write(src, dest)

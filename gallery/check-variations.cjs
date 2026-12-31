@@ -38,11 +38,14 @@ for(const name of (process.env.ENGINES||'chromium,firefox,webkit').split(',')){
      assert.ok((await card.locator('pre').textContent())===changed)
      assert.equal(await card.locator('mark').textContent(),variant.to)
      assert.ok(await card.locator('a[download]').evaluate(a=>decodeURIComponent(a.href.split(',').slice(1).join(','))===a.closest('.source').querySelector('pre').textContent+'\n'))
+     await card.getByLabel('Ocultar código').click()
      await card.frameLocator('iframe').locator('svg').first().waitFor()
      assert.notEqual(await card.locator('iframe').getAttribute('src'),old)
      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+     await card.getByLabel('Ver código').click()
      await button.click()
      assert.ok((await card.locator('pre').textContent())===source)
+     await card.getByLabel('Ocultar código').click()
      await card.frameLocator('iframe').locator('svg').first().waitFor()
      checked++
     }catch(error){throw Error(name+' '+id+' after '+checked+' cards: '+error.message)}

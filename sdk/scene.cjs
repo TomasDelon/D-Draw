@@ -136,7 +136,8 @@ function expression(source,scope,emit){
  check(i===tokens.length,'Unexpected input in '+source)
  return result
 }
-function parse(source,allowProgram=false,legacyArithmetic=false){
+function parse(source,allowProgram=false,legacyArithmetic=false,colors){
+ let usesPalette=false
  const rows=statements(source)
  // Fold with the same arithmetic as the portable player. Old scenes
  // retain their original scalar evaluator. Reparse only when an older
@@ -526,6 +527,19 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
      continue
     }
     if(op==='asset'){check(!depth,'Define assets at top level');register(row);continue}
+    if(op==='palette'&&!assets.has(op)&&!env.has(op)){
+     check(!depth&&id&&!a.length,'Use P=palette() at scene level')
+     const {defaults,tokens}=require('./palette.cjs')
+     const current=colors??defaults.dark
+     const fields=new Map()
+     for(const key of tokens){
+      check(/^#[a-f0-9]{6}$/i.test(current[key]),'Invalid palette role '+key)
+      fields.set(key,current[key])
+     }
+     usesPalette=true
+     bind(fields)
+     continue
+    }
     if(op==='load'){
      check(!depth,'Load at top level')
      for(const key of a){
@@ -933,10 +947,10 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
   return exports
  }
  try{block(rows,scope,root)}catch(error){
-  if(!scheduled&&refold)return parse(source,allowProgram,true)
+  if(!scheduled&&refold)return parse(source,allowProgram,true,colors)
   throw error
  }
- if(!scheduled&&refold)return parse(source,allowProgram,true)
+ if(!scheduled&&refold)return parse(source,allowProgram,true,colors)
  if(program)check(!root.length&&!defs.length&&Object.keys(signals).length,'A program returns observations without artwork')
  // Preserve the original paint order, dynamic color and transforms on each instance.
  if(sharedGlyphs){
@@ -966,7 +980,7 @@ function parse(source,allowProgram=false,legacyArithmetic=false){
  check(!controls.some(c=>c.follow!==undefined)||(!extended&&!controls.some(c=>c.region)),'Use follow with planar scalar handles')
  check(!linearHandle||!extended||cameraHandles,'Scaled and angular handles require a planar scene or projected points without mesh layers or paired controls')
  check(!cyclic||(!controls.length&&!once&&!extended),'scrub requires a looping scene without scalar handles')
- return {spec:{...actions?{actions:true}:{},...accelerated?{accelerated}: {},...frameCount?{frameCount}:{},...cameraHandles?{cameraHandles:true}:{},...scheduled?{scheduled:true}:{},...extended?{space}:{},tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
+ return {spec:{...usesPalette&&!colors?{paletteSource:source}:{},...actions?{actions:true}:{},...accelerated?{accelerated}: {},...frameCount?{frameCount}:{},...cameraHandles?{cameraHandles:true}:{},...scheduled?{scheduled:true}:{},...extended?{space}:{},tables,cyclic,kind:'scene',width,height,seconds,root,defs,code,controls,anchors,signals,poster,start,once},seconds}
 }
 function composeScene(main,libraries){
  check(typeof main==='string'&&Array.isArray(libraries)&&libraries.every(s=>typeof s==='string'),'Expected source and an array of library sources')
@@ -1020,4 +1034,13 @@ function formatScene(source){
  parse(formatted,true)
  return formatted
 }
-module.exports={parse,formatScene,authored,statementSpan,machineBlock,composeScene,renderer:require('./scene-renderer.cjs'),listAssets:()=>Object.entries(library.assets).map(([name,{source,...meta}])=>({name,...meta}))}
+// The drawing parser runs before a theme is selected. Resolve palette fields
+// in the same lexical scope as other scene constants, including tints and
+// gradient stops. No palette lookup or source parser enters the SVG player.
+const renderScene=require('./scene-renderer.cjs')
+function renderer(spec,design){
+ const colors=design?.palette?.[design.theme]
+ if(spec.paletteSource&&colors)spec=parse(spec.paletteSource,false,false,colors).spec
+ return renderScene(spec,design)
+}
+module.exports={parse,formatScene,authored,statementSpan,machineBlock,composeScene,renderer,listAssets:()=>Object.entries(library.assets).map(([name,{source,...meta}])=>({name,...meta}))}

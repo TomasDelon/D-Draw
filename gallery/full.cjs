@@ -32,6 +32,7 @@ function inventory(){
   }
  }
  for(const entry of worlds.entries())add(entry)
+ for(const entry of require("./visual.cjs")())add(entry)
  for(const entry of require("./tl.cjs").entries())add(entry)
  for(const [group,files] of Object.entries(scenes))folder(examples+'scenes',group,'scene-',files)
  folder(examples+'verification/automata-tex','Automata · MathJax','machine-')
@@ -86,9 +87,9 @@ function build(mode,compileEntry=compile,iteration=require('./latest.json')){
  require('./related.cjs')(rows)
  const palette=require('../sdk/profiles.cjs').defaultProfile().palette.dark
  const {editor,workerSource}=require('./editor.cjs')
- const workbench='('+editor+')({el,tr,refresh(key){for(const c of document.querySelectorAll("article"))if(workbench.key(c.row)===key){unload(c);if(c.visible)load(c)}}})'
+ const workbench='('+editor+')({el,tr,appearance,refresh(key){for(const c of document.querySelectorAll("article"))if(workbench.key(c.row)===key){unload(c);if(c.visible)load(c)}}})'
  const worker=workerSource()
- const template=fs.readFileSync(__dirname+'/atlas.html','utf8')
+ const template=require('./site/template.cjs').atlas()
   .replace('/*WORLD_NAMES*/',()=>Object.values(worlds.catalog).map(([en,es])=>JSON.stringify(en)+':'+JSON.stringify(es)+',').join(''))
   .replace('/*CONTROL_FOCUS*/',()=>require('../sdk/control-focus.cjs').css)
   .replace('/*EDITOR*/null',()=>workbench)
@@ -97,13 +98,15 @@ function build(mode,compileEntry=compile,iteration=require('./latest.json')){
  fs.mkdirSync(out,{recursive:true})
  function write(file,rows,lang='en'){
  const data=JSON.stringify({rows,palette}).replaceAll('<','\\u003c')
- let page=template
+ const online=file==='site/index.html'
+ const landing=online||file==='D-Draw-Web.html'||file==='D-Draw-Website.html'?'home':file==='D-Draw-Gallery.html'||file==='D-Draw.html'?'gallery':'collection'
+ let page=require('./site/template.cjs').website(template,landing,online?out+'/site':null)
  if(file==='site/index.html'){
   const bytes=Buffer.from(worker,'base64')
   const bundle='compiler-'+createHash('sha256').update(bytes).digest('hex')+'.bin'
   fs.writeFileSync(out+'/site/'+bundle,bytes)
-  const first=rows.filter(r=>r.selection).sort((a,b)=>a.selection.rank-b.selection.rank).slice(0,3).map(r=>r.svg)
-  const preload='<script>if(!location.hash)for(const href of '+JSON.stringify(first)+'){const link=document.createElement("link");Object.assign(link,{rel:"preload",as:"fetch",crossOrigin:"anonymous",href});document.head.append(link)}</script>'
+  const first=rows.filter(r=>r.id==='visual-weave').map(r=>r.svg)
+  const preload='<script>try{if(!location.hash&&!localStorage.getItem("dd-appearance-v1"))for(const href of '+JSON.stringify(first)+'){const link=document.createElement("link");Object.assign(link,{rel:"preload",as:"fetch",crossOrigin:"anonymous",href});document.head.append(link)}}catch{}</script>'
   page=page.replace('<title>',preload+'<title>')
   page=page.replace('id="dd-compiler">/*COMPILER*/','id="dd-compiler" data-url="'+bundle+'">')
  }else page=page.replace('/*COMPILER*/',()=>worker)
@@ -128,6 +131,8 @@ function build(mode,compileEntry=compile,iteration=require('./latest.json')){
  write('TL.html',tl,'es')
  write('D-Draw-Gallery.html',rows)
  write('D-Draw.html',rows,'es')
+ write('D-Draw-Web.html',rows,'es')
+ write('D-Draw-Website.html',rows)
  const dir=out+'/site/drawings'
  fs.mkdirSync(dir,{recursive:true})
  const used=new Set()

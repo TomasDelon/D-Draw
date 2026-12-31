@@ -3,7 +3,9 @@ load(rig,hardware,vectors)
 start(2.42)
 poster(2.42)
 H=hardware()
-guide=#adc9d9
+K=palette()
+// The guides sit on the page. The moving radius sits on dark steel.
+guide=tint(K.ink,K.primary,.55)
 ink=#ffce85
 accent=#84f3d9
 teeth=24

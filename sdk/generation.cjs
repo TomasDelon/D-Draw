@@ -114,7 +114,7 @@ function generateWith(input,options,generatePart,legacyOutput=false,priorBranche
    const drawing=require('./drawing.cjs').expandDrawing(input,!!legacyOutput,['sampled','frontier','orbit','stage'].includes(priorCues),!!(old||priorCues&&priorCues!=='cameraLight'&&priorCues!=='mixedOrder'&&priorCues!=='facetVisibility'&&priorCues!=='panelOffsets'));
    if(legacyOutput===true&&drawing.spec.kind==='space')drawing.spec.legacyAnimation=true;
    const renderer=require('./figure.cjs').figureRenderer(drawing,require('./profiles.cjs').runtimeProfile(c.profile,c.theme,!legacyOutput),
-    source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme,classic:!!legacyOutput,formerGraph:priorCues==='graphPorts'}),priorBranches||legacyOutput,previousCanvas,previousView,old,priorCues);
+    source=>require('./motion.cjs').sampleDrawing(source,0,{profile:c.profile,theme:c.theme,classic:!!legacyOutput,formerGraph:priorCues==='graphPorts',formerProjection:priorCues==='projectionInks'}),priorBranches||legacyOutput,previousCanvas,previousView,old,priorCues);
    if(renderer){
     if(!require('./formats.cjs').sectionFormats.includes(c.format))throw TypeError('This figure requires SVG');
     const compactPaths=options.compress===true&&drawing.spec.kind==='model'&&c.format==='animated-svg';
@@ -186,6 +186,9 @@ Object.defineProperty(module.exports,'previousOrbit',{value:(input,options)=>gen
 Object.defineProperty(module.exports,'previousStage',{value:(input,options)=>generateWith(input,options,generateDiagram,false,false,false,false,false,'stage')});
 
 Object.defineProperty(module.exports,'previousNotation',{value:function notation(input,options){return generateWith(input,options,notation,false,false,false,false,false,'notation')}});
+Object.defineProperty(module.exports,'previousProjectionInks',{value:(input,options)=>withPoster(input,options,function projected(source,settings){
+ return generateWith(source,settings,projected,false,false,false,false,false,'projectionInks')
+},false)});
 Object.defineProperty(module.exports,'previousCameraLight',{value:(input,options)=>withPoster(input,options,function cameraLight(source,settings){return generateWith(source,settings,cameraLight,false,false,false,false,false,'cameraLight')})});
 Object.defineProperty(module.exports,'previousMixedOrder',{value:(input,options)=>withPoster(input,options,function mixedOrder(source,settings){return generateWith(source,settings,mixedOrder,false,false,false,false,false,'mixedOrder')})});
 Object.defineProperty(module.exports,'previousFacetVisibility',{value:(input,options)=>withPoster(input,options,function facetVisibility(source,settings){return generateWith(source,settings,facetVisibility,false,false,false,false,false,'facetVisibility')})});

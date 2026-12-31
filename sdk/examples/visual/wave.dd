@@ -1,0 +1,12 @@
+scene(720,640,8)
+P=palette()
+height=drag(156,20,190)
+handle(height,y,1)
+  each(i,68)
+    u=i/67
+    m=320+72*sin(pi*(2*u-1))
+    v=height*cos(pi*u)
+    hue=tint(P.primary,P.secondary,u)
+    path(none,hue,1.8,.95,M(34,320),C(155,320,226,320-1.6*v,360,m),C(494,2*m-320+1.6*v,565,320,686,320))
+  end()
+end()

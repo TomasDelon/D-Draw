@@ -114,6 +114,10 @@ function reproducePrior(source,parent,id,version){
   if(error.code!=='DD_FAMILY_CONFLICT')throw error;
   result=compile(source,parent,{generateDiagram:require('./generation.cjs').previousNotation});
  }
+ if(result.manifest.revisionId!==id&&typeof source.input==='string'&&(source.options.profile?.palette||source.options.profiles)){
+  const old=compile(source,parent,{generateDiagram:require('./generation.cjs').previousProjectionInks});
+  if(old.manifest.revisionId===id)return old;
+ }
  if(result.manifest.revisionId!==id&&source.options.format==='animated-svg'&&result.artifact.includes('<image data-dd-still="" display="none" x=')){
   const prior=compile(source,parent,{generateDiagram:require('./generation.cjs').priorPosterOrigin});
   if(prior.manifest.revisionId===id)return prior;

@@ -1,7 +1,8 @@
 scene(540,346,1)
-rect(0,0,540,346,#101113)
+Colors=palette()
+rect(0,0,540,346,Colors.paper)
 load(notation)
-ink=#e6ebef
+ink=Colors.ink
 A=twoEnds(270,173,209,121,ink)
 tex("I",A.L,31,ink)
 tex("F",A.R,31,ink)
