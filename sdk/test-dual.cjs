@@ -100,7 +100,7 @@ check('Direct validation runs with the compiler absent',()=>{
  const os=require('node:os'),{spawnSync}=require('node:child_process');
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'math-diagrams-direct-'));
  try{
-  for(const name of ['generation.cjs','drawing-family.cjs','profiles.cjs','direct-validator.py'])fs.copyFileSync(path.join(__dirname,name),path.join(temp,name));
+  for(const name of ['generation.cjs','drawing-family.cjs','profiles.cjs','palette.cjs','direct-validator.py'])fs.copyFileSync(path.join(__dirname,name),path.join(temp,name));
   const sample=authorInversion();fs.writeFileSync(path.join(temp,'sample.json'),JSON.stringify(sample));
   const run=spawnSync(process.execPath,['-e',"const {acceptDirect}=require('./generation.cjs');const s=require('./sample.json');if(acceptDirect(s).svg!==s.svg)process.exit(1)"],{cwd:temp,encoding:'utf8'});
   assert.equal(run.status,0,run.stderr);
