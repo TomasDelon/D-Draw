@@ -1,4 +1,4 @@
-# Ð-Draw website
+# ÐDraw website
 
 [Home](https://tomasdelon.github.io/D-Draw/) · [Gallery](https://tomasdelon.github.io/D-Draw/#gallery) · [Playground](https://tomasdelon.github.io/D-Draw/#playground) · [Offline edition](https://tomasdelon.github.io/D-Draw/offline.zip)
 

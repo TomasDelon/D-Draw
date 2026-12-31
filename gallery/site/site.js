@@ -32,8 +32,8 @@ function createWebsite(){
  main.tabIndex=-1;main.id='content'
  document.body.prepend(mast)
  const brand=link(mast,full?'#home':onlineExtras?hostPath+'#home':'#gallery',null,'brand')
- el('span',brand,'Ð');brand.append('-Draw')
- brand.setAttribute('aria-label','Ð-Draw')
+ el('span',brand,'Ð');brand.append('Draw')
+ brand.setAttribute('aria-label','ÐDraw')
  const navigation=el('div',mast,null,'pages')
  navigation.setAttribute('role','navigation')
  navigation.setAttribute('aria-label',tr('Main','Principal'))
@@ -126,7 +126,7 @@ function createWebsite(){
    if(item.dataset.page===view)item.setAttribute('aria-current','page')
    else item.removeAttribute('aria-current')
   }
-  document.title=(view==='gallery'?galleryTitle.querySelector('h1').textContent+' · Ð-Draw':view==='home'?'Ð-Draw · '+tr('Scientific illustrations in code','Ilustraciones científicas con código'):pages[view]+' · Ð-Draw')
+  document.title=(view==='gallery'?galleryTitle.querySelector('h1').textContent+' · ÐDraw':view==='home'?'ÐDraw · '+tr('Scientific illustrations in code','Ilustraciones científicas con código'):pages[view]+' · ÐDraw')
   window.scrollTo(0,0)
   if(view==='home')home()
   else if(view==='gallery'){

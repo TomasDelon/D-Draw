@@ -102,7 +102,7 @@ function lessons(main,view,id,link,repo){
    tr('Name each atom, connect the bonds and declare the free pairs. The views share atom identities. The coordinates here are for illustration.','Nombra los átomos, conecta los enlaces y declara los pares libres. Las vistas comparten las identidades de los átomos. Estas coordenadas son ilustrativas.'),'molecule · bond · pairs · views'],
   ['data','studio-cycle-data-kiln',tr('Data and bins','Datos e intervalos'),'data',
    tr('Four bins require five increasing boundaries. Keep numerical data in the same units as the horizontal axis. A null records a missing observation.','Cuatro intervalos necesitan cinco límites crecientes. Usa las mismas unidades en los datos y en el eje horizontal. Un valor null indica una observación ausente.'),'data · histogram · bins · values'],
-  ['cli',null,tr('Command line','Línea de comandos'),'start',tr('Save the example below as triangle-altitude.dd. With Node.js 24 and a current checkout of Ð-Draw, run the command from the root of the repository.','Guarda el ejemplo de abajo como triangle-altitude.dd. Con Node.js 24 y una copia actual de Ð-Draw, ejecuta el comando desde la raíz del repositorio.'),'draw · static · interactive · animated']
+  ['cli',null,tr('Command line','Línea de comandos'),'start',tr('Save the example below as triangle-altitude.dd. With Node.js 24 and a current checkout of ÐDraw, run the command from the root of the repository.','Guarda el ejemplo de abajo como triangle-altitude.dd. Con Node.js 24 y una copia actual de ÐDraw, ejecuta el comando desde la raíz del repositorio.'),'draw · static · interactive · animated']
  ]
  const shell=el('div',main,null,'reference')
  const side=el('aside',shell)

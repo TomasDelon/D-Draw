@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ð-Draw</title>
-<meta name="description" content="Explore interactive scientific diagrams. Read, edit and export the Ð-Draw source of every figure.">
+<title>ÐDraw</title>
+<meta name="description" content="Explore interactive scientific diagrams. Read, edit and export the ÐDraw source of every figure.">
 <meta name="theme-color" content="#0a0b0c">
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;--ink:#e3e9e7;--mute:#a2b3b4;--line:#303435;--blue:#82b7e5;background:#0b0c0d;color:var(--ink);font:14px/1.45 Arial,"Liberation Sans",sans-serif}
@@ -111,7 +111,7 @@ html.atlas{--ink:#f0f3f5;--mute:#a3acb2;--line:#282d31;--blue:#8bc3f2;background
 /*CARDS*/
 /*SITE_CSS*/
 </style>
-<header><h1>Ð-Draw <span>Scientific atlas</span></h1><input type="search" placeholder="Search drawings" aria-label="Search drawings or code"></header>
+<header><h1>ÐDraw <span>Scientific atlas</span></h1><input type="search" placeholder="Search drawings" aria-label="Search drawings or code"></header>
 <details><summary>Visual settings <small>Dark theme</small></summary><div class="palette"></div>
 <div class="style">
 <span><svg width="48" height="16"><path d="M1 8H47M40 4L47 8L40 12" fill="none" stroke="#e3e9e7" stroke-width="1.5"/></svg>Open arrows</span>
@@ -155,7 +155,7 @@ const search=$('input')
 if(atlas){
  document.documentElement.lang=es?'es':'en'
  document.documentElement.classList.add('atlas')
- $('h1').firstChild.textContent='Ð-Draw '
+ $('h1').firstChild.textContent='ÐDraw '
  $('h1 span').textContent=tr('Scientific atlas','Atlas científico')
  const field=el('div',$('body>header'),null,'search')
  field.innerHTML='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13L18 18"/></svg>'
@@ -166,7 +166,7 @@ if(atlas){
  const editions=el('div',$('nav'));editions.id='editions';$('nav').prepend(editions)
  if(es){
   document.documentElement.lang='es'
-  document.title='Ð-Draw · Atlas científico'
+  document.title='ÐDraw · Atlas científico'
   search.setAttribute('aria-label','Buscar dibujos o código')
   $('#section').setAttribute('aria-label','Sección')
   $('#zoom-label').textContent='Zoom mínimo'

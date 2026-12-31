@@ -45,7 +45,7 @@ function website(template,landing,out){
    +'\nconst featuredExperiments='+JSON.stringify(featuredExperiments)
    +'\nconst galleryHighlights='+JSON.stringify(galleryHighlights))
   .replace('/*APPEARANCE*/null',()=> 'createAppearance('+JSON.stringify(defaults)+')')
-  .replace('<title>Ð-Draw</title>',()=>icon+'<title>Ð-Draw</title>')
+  .replace('<title>ÐDraw</title>',()=>icon+'<title>ÐDraw</title>')
   .replace('</html>',()=>'</html>\n<!-- Inter font\n'+license+'-->')
 }
 module.exports={read,atlas,website,typography,icon,featuredExperiments,galleryHighlights}

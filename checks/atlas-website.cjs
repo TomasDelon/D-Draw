@@ -139,7 +139,9 @@ async function main(engine){
   for(const id of samples)await swap(p,'.more #'+id)
   await p.evaluate(()=>scrollTo(0,0))
   await p.waitForFunction(()=>!document.querySelector('.more iframe'))
-  assert.equal(await p.locator('.brand').textContent(),'Ð-Draw')
+  assert.equal(await p.locator('.brand').textContent(),'ÐDraw')
+  assert.equal(await p.locator('.brand').getAttribute('aria-label'),'ÐDraw')
+  assert.match(await p.title(),/^ÐDraw · /)
   assert.match(decodeURIComponent(await p.locator('link[rel=icon]').getAttribute('href')),/>Ð<\/text>/)
   for(const size of [320,375,700,768,841,1024,1440,1600]){
    await p.setViewportSize({width:size,height:825})

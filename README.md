@@ -1,6 +1,6 @@
-# Ð-Draw
+# ÐDraw
 
-Write a short drawing program and turn it into a static, interactive or animated SVG. Use Ð-Draw for geometry, graphs, automata, physics and 3D surfaces.
+Write a short drawing program and turn it into a static, interactive or animated SVG. Use ÐDraw for geometry, graphs, automata, physics and 3D surfaces.
 
 [Home](https://tomasdelon.github.io/D-Draw/) · [Quick start](https://tomasdelon.github.io/D-Draw/#quick-start) · [Language reference](https://tomasdelon.github.io/D-Draw/#reference) · [Playground](https://tomasdelon.github.io/D-Draw/#playground) · [Gallery](https://tomasdelon.github.io/D-Draw/#gallery) · [Latest drawings](https://tomasdelon.github.io/D-Draw/latest.html) · [Network atlas](https://tomasdelon.github.io/D-Draw/rs1/) · [Studio](https://tomasdelon.github.io/D-Draw/studio.html) · [Offline ZIP](https://tomasdelon.github.io/D-Draw/offline.zip) · [MIT license](LICENSE)
 
