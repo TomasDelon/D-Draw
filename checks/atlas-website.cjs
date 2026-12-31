@@ -51,6 +51,12 @@ const animates=svg=>svg.evaluate(async root=>{
  }while(performance.now()<deadline)
  return false
 })
+async function reloadCover(p){
+ await p.reload()
+ // WebKit can restore a focused gallery tile below the fold. The cover
+ // intentionally has no player until it is visible again.
+ await p.locator('.display article').scrollIntoViewIfNeeded()
+}
 async function nextStudy(p){
  for(const id of experiments){
   await ready(p,'.display #'+id)
@@ -167,7 +173,7 @@ async function main(engine){
    await p.waitForFunction(()=>getComputedStyle(document.querySelector('.display .tools')).opacity==='1')
   }
   await p.emulateMedia({reducedMotion:'no-preference'})
-  await p.reload()
+  await reloadCover(p)
   for(const id of experiments){
    const card='.display #'+id
    const figure=await ready(p,card)
@@ -240,7 +246,7 @@ async function main(engine){
    el.value='#ffffff';el.dispatchEvent(new Event('change'))
   })
   assert.match(await p.locator('.setting-status').textContent(),/4,5/)
-  await p.reload()
+  await reloadCover(p)
   await nextStudy(p)
   await customStroke().waitFor()
   assert.equal(await customStroke().getAttribute('stroke'),colored)
