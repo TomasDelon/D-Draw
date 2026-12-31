@@ -89,7 +89,8 @@ function build(mode,compileEntry=compile,iteration=require('./latest.json')){
  const {editor,workerSource}=require('./editor.cjs')
  const workbench='('+editor+')({el,tr,appearance,refresh(key){for(const c of document.querySelectorAll("article"))if(workbench.key(c.row)===key){unload(c);if(c.visible)load(c)}}})'
  const worker=workerSource()
- const template=require('./site/template.cjs').atlas()
+ const siteTemplate=require('./site/template.cjs')
+ const template=siteTemplate.atlas()
   .replace('/*WORLD_NAMES*/',()=>Object.values(worlds.catalog).map(([en,es])=>JSON.stringify(en)+':'+JSON.stringify(es)+',').join(''))
   .replace('/*CONTROL_FOCUS*/',()=>require('../sdk/control-focus.cjs').css)
   .replace('/*EDITOR*/null',()=>workbench)
@@ -100,12 +101,12 @@ function build(mode,compileEntry=compile,iteration=require('./latest.json')){
  const data=JSON.stringify({rows,palette}).replaceAll('<','\\u003c')
  const online=file==='site/index.html'
  const landing=online||file==='D-Draw-Web.html'||file==='D-Draw-Website.html'?'home':file==='D-Draw-Gallery.html'||file==='D-Draw.html'?'gallery':'collection'
- let page=require('./site/template.cjs').website(template,landing,online?out+'/site':null)
+ let page=siteTemplate.website(template,landing,online?out+'/site':null)
  if(file==='site/index.html'){
   const bytes=Buffer.from(worker,'base64')
   const bundle='compiler-'+createHash('sha256').update(bytes).digest('hex')+'.bin'
   fs.writeFileSync(out+'/site/'+bundle,bytes)
-  const first=rows.filter(r=>r.id==='visual-weave').map(r=>r.svg)
+  const first=rows.filter(r=>r.id===siteTemplate.featuredExperiments[0]).map(r=>r.svg)
   const preload='<script>try{if(!location.hash&&!localStorage.getItem("dd-appearance-v1"))for(const href of '+JSON.stringify(first)+'){const link=document.createElement("link");Object.assign(link,{rel:"preload",as:"fetch",crossOrigin:"anonymous",href});document.head.append(link)}}catch{}</script>'
   page=page.replace('<title>',preload+'<title>')
   page=page.replace('id="dd-compiler">/*COMPILER*/','id="dd-compiler" data-url="'+bundle+'">')

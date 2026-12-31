@@ -41,7 +41,7 @@
   "lab-parallel-wires": ["Corrientes paralelas","Invierte la segunda corriente o acerca los cables. ¿Qué cambia en las fuerzas?"],
   "lab-motional-emf": ["Inducción en una barra móvil","¿Por qué se apaga la resistencia justo cuando el valor absoluto del flujo es máximo?"],
   "scene-fire": ["Llama de una vela"],
-  "scene-salts": ["Emisión de luz en la llama"],
+  "scene-salts": ["Ensayo a la llama"],
   "scene-press": ["Prensa hidráulica"],
   "scene-flow": ["Flujo en un conducto"],
   "scene-jet": ["Chorro de agua"],

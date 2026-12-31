@@ -10,7 +10,9 @@ function createWebsite(){
  // study collection can travel independently of it.
  const onlineExtras=!full&&/^https?:$/.test(location.protocol)
  const hostPath='./?lang='+(es?'es':'en')
- const demos=rows.filter(r=>r.id.startsWith('visual-'))
+ // Reuse the gallery's compiled drawings and editable sources. Only the
+ // selected cover gets a player, and it keeps playing until the reader moves on.
+ const demos=[...featuredExperiments.map(id=>byId.get(id)).filter(Boolean),...rows.filter(r=>r.id.startsWith('visual-'))]
  let demo=0,current=null,view='',transfer
  root.classList.add('website')
  function link(parent,href,title,cls,glyph){
@@ -75,9 +77,9 @@ function createWebsite(){
   const hero=el('section',main,null,'hero')
   const intro=el('div',hero,null,'intro')
   link(intro,repo,tr('Open source · MIT','Código abierto · MIT'),'eyebrow')
-  const heading=el('h1',intro,tr('Draw with','Dibuja con'))
-  el('em',heading,tr('mathematics.','matemáticas.'))
-  el('p',intro,tr('A programming language for creating interactive scientific illustrations in SVG.','Un lenguaje de programación para crear ilustraciones científicas interactivas en SVG.'))
+  const heading=el('h1',intro,tr('Science, ','Ciencia '))
+  el('em',heading,tr('drawn in code.','en código.'))
+  el('p',intro,tr('A minimalist programming language for creating interactive and animated scientific illustrations in SVG.','Un lenguaje de programación minimalista para crear ilustraciones científicas interactivas y animadas en SVG.'))
   const buttons=el('div',intro,null,'cta')
   link(buttons,'#quick-start',tr('Get started','Empezar'),'solid','next')
   link(buttons,'#playground',pages.playground,'secondary','code')
@@ -106,7 +108,7 @@ function createWebsite(){
   el('h2',title,tr('From the gallery','De la galería'))
   link(title,'#gallery',tr('View gallery','Ver galería'),'','next')
   const grid=el('div',more,null,'grid')
-  for(const id of ['scene-disk','scene-membrane','scene-lorenz'])tile(byId.get(id),grid)
+  for(const id of ['scene-disk','scene-drop','scene-lorenz'])tile(byId.get(id),grid)
  }
  function route(){
   const hash=location.hash.slice(1)

@@ -35,6 +35,29 @@ async function noOverflow(p,label){
  if(stats[3]!==undefined&&stats[3]!=='')assert(stats[4]&&['thin','none'].includes(stats[3]))
 }
 const sleepFrames=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))
+const experiments=['scene-salts','lab-glass-spectrum','lab-twin-ripples','scene-membrane','scene-caustic']
+// Inspect the scene's paint, excluding focus changes on the frame itself.
+const animates=svg=>svg.evaluate(async root=>{
+ // A mesh can switch to a canvas after its SVG poster has loaded.
+ const read=()=>Array.from(root.querySelectorAll('[data-bind],[data-layer],canvas'),n=>
+  n.localName==='canvas'?n.toDataURL():n.outerHTML).join('\n')
+ const initial=read()
+ const deadline=performance.now()+(matchMedia('(prefers-reduced-motion: reduce)').matches?350:2400)
+ // WebKit can take several hundred milliseconds to paint the first masked
+ // wavefront on a software renderer. Allow it to present, then test for movement.
+ do{
+  await new Promise(resolve=>setTimeout(resolve,130))
+  if(read()!==initial)return true
+ }while(performance.now()<deadline)
+ return false
+})
+async function nextStudy(p){
+ for(const id of experiments){
+  await ready(p,'.display #'+id)
+  await p.locator('.pager button').last().click()
+ }
+ await ready(p,'.display #visual-weave')
+}
 async function swap(p,selector){
  const card=p.locator(selector).first()
  await card.scrollIntoViewIfNeeded()
@@ -89,7 +112,16 @@ async function main(engine){
    await r.fulfill({path:path.join(site,name)})
   })
   await p.goto(origin+'?lang=es')
-  await ready(p,'.display')
+  const candle=await ready(p,'.display #scene-salts')
+  assert.equal(await animates(candle),false,'respect reduced motion on first load')
+  assert.equal(await p.locator('.more iframe').count(),0,'keep the second row idle at the fold')
+  const first=await p.locator('.display article').evaluate(c=>c.row.svg)
+  assert.equal(await p.locator('link[rel=preload][as=fetch]').getAttribute('href'),first,'preload the actual first cover')
+  assert.deepEqual([...new Set(requests.filter(name=>name.startsWith('drawings/')))], [first], 'load only the visible cover')
+  await p.locator('.more .grid').scrollIntoViewIfNeeded()
+  await ready(p,'.more #scene-drop')
+  await p.evaluate(()=>scrollTo(0,0))
+  await p.waitForFunction(()=>!document.querySelector('.more iframe'))
   assert.equal(await p.locator('.brand').textContent(),'Ð-Draw')
   assert.match(decodeURIComponent(await p.locator('link[rel=icon]').getAttribute('href')),/>Ð<\/text>/)
   for(const size of [320,375,700,841,1024,1440]){
@@ -106,7 +138,6 @@ async function main(engine){
   await p.setViewportSize({width:1366,height:900})
   assert.match(await p.locator('footer').textContent(),/Tomás Delon/)
   assert.equal(await p.locator('.brand').getAttribute('href'),'#home')
-  assert.equal(await p.frameLocator('.display iframe').locator('ellipse').count(),192)
   await p.mouse.move(2,2)
   const hover=await p.evaluate(()=>matchMedia('(hover:hover) and (pointer:fine)').matches)
   if(hover){
@@ -115,6 +146,19 @@ async function main(engine){
    await p.locator('.display article').hover()
    await p.waitForFunction(()=>getComputedStyle(document.querySelector('.display .tools')).opacity==='1')
   }
+  await p.emulateMedia({reducedMotion:'no-preference'})
+  await p.reload()
+  for(const id of experiments){
+   const card='.display #'+id
+   const figure=await ready(p,card)
+   assert.equal(await p.locator('.display iframe').count(),1)
+   assert(await animates(figure),id+' changes with time')
+   if(id==='scene-salts')await swap(p,card)
+   await p.locator('.pager button').last().click()
+  }
+  await p.emulateMedia({reducedMotion:'reduce'})
+  await ready(p,'.display #visual-weave')
+  assert.equal(await p.frameLocator('.display iframe').locator('ellipse').count(),192)
   // Every cover is a working diagram. Moving the control also checks that
   // switching to the source keeps the user's construction intact.
   for(const [index,{id}] of require('../gallery/visual.cjs')().entries()){
@@ -153,11 +197,11 @@ async function main(engine){
   assert.equal(await p.locator('article').count(),6)
   await p.locator('.pages [data-page="home"]').click()
   await p.locator('.pager button').last().click()
-  await ready(p,'.display #visual-weave')
+  await ready(p,'.display #scene-salts')
   await p.locator('.pager button').first().click()
   await ready(p,'.display #visual-envelope')
   await p.locator('.pager button').last().click()
-  await ready(p,'.display #visual-weave')
+  await nextStudy(p)
   await p.locator('.preferences summary').click()
   await p.locator('[data-preset=Iris]').click()
   await p.locator('[data-mode-name=light]').click()
@@ -177,11 +221,12 @@ async function main(engine){
   })
   assert.match(await p.locator('.setting-status').textContent(),/4,5/)
   await p.reload()
+  await nextStudy(p)
   await customStroke().waitFor()
   assert.equal(await customStroke().getAttribute('stroke'),colored)
   assert.equal(await p.locator('html').getAttribute('data-appearance'),'light')
   await openPage(p,'quick-start')
-  await ready(p)
+  await require('./live-labels.cjs').dragLabels(p,await ready(p,'.first-lesson article'),'ABCH')
   const starter=await p.locator('.lesson-code pre').textContent()
   assert(starter.includes('drag(-1,2'))
   await p.locator('.first-lesson .cta a').click()
@@ -298,14 +343,14 @@ async function main(engine){
   // WebKit's offline emulation also denies file://. Deny every web request.
   await local.route(/^https?:/,r=>r.abort())
   await local.goto(pathToFileURL(path.join(base,'D-Draw-Web.html')).href)
-  await ready(local,'.display')
+  await ready(local,'.display #scene-salts')
   await noOverflow(local,'touch')
   await local.locator('.display .tools button').tap()
   await local.locator('.display article.code pre').waitFor()
   await local.locator('.display .open-play').tap()
   await local.locator('.download-svg:enabled').waitFor()
   await ready(local,'.canvas')
-  assert.equal(await local.locator('.writing textarea').inputValue(),fs.readFileSync(path.resolve(__dirname,'../sdk/examples/visual/weave.dd'),'utf8').trim())
+  assert.equal(await local.locator('.writing textarea').inputValue(),fs.readFileSync(path.resolve(__dirname,'../sdk/examples/scenes/salts.dd'),'utf8').trim())
   assert.deepEqual(network,[])
   assert.deepEqual(errors,[])
   console.log(engine,'passed,',slugs.length,'topics, code swap, scrolling, palettes, portable editing, touch, offline')

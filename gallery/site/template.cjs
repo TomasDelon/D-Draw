@@ -1,6 +1,8 @@
 'use strict'
 const fs=require('node:fs'),path=require('node:path')
 const read=name=>fs.readFileSync(path.join(__dirname,name),'utf8')
+// The build's preload hint and the browser's carousel share one order.
+const featuredExperiments=['scene-salts','lab-glass-spectrum','lab-twin-ripples','scene-membrane','scene-caustic']
 // Use the very same capital eth on the tab, in Studio and in the masthead.
 const mark='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#101010"/><text x="16" y="25" text-anchor="middle" fill="#85e2c3" font-family="Arial,sans-serif" font-weight="700" font-size="26">Ð</text></svg>'
 const icon='<link rel="icon" href="data:image/svg+xml,'+encodeURIComponent(mark)+'">'
@@ -33,9 +35,9 @@ function website(template,landing,out){
  const styles=['site','lessons','playground'].map(name=>read(name+'.css')).join('\n')
  return template
   .replace('/*SITE_CSS*/',()=>face+'\n'+styles)
-  .replace('/*SITE_JS*/',()=>scripts+'\nconst landing='+JSON.stringify(landing))
+  .replace('/*SITE_JS*/',()=>scripts+'\nconst landing='+JSON.stringify(landing)+'\nconst featuredExperiments='+JSON.stringify(featuredExperiments))
   .replace('/*APPEARANCE*/null',()=> 'createAppearance('+JSON.stringify(defaults)+')')
   .replace('<title>Ð-Draw</title>',()=>icon+'<title>Ð-Draw</title>')
   .replace('</html>',()=>'</html>\n<!-- Inter font\n'+license+'-->')
 }
-module.exports={read,atlas,website,typography,icon}
+module.exports={read,atlas,website,typography,icon,featuredExperiments}

@@ -255,7 +255,9 @@ async function vector(selected,signal,row){
  if(signal.aborted)return
  const minimum=$('#min-zoom').value
  const svg=content.replace(/^<svg\b[^>]*>/,s=>s.replace(/ (width|height)="[^"]*"/g,'').replace('<svg ','<svg width="100%" height="100%" '))
- const background=row?.id?.startsWith('visual-')?'transparent':appearance?.values().paper||'#101010'
+ // Scene artwork has its own lights and gradients. Let the host supply the
+ // paper, whether it is a bordered card or a borderless cover on the home page.
+ const background=row?.source.startsWith('scene(')?'transparent':appearance?.values().paper||'#101010'
  const layout='svg:root{background:'+background+'!important;width:100%!important;height:100%!important}'
  const framed=svg.replace(/<svg\b[^>]*>/,s=>s.slice(0,-1)+' data-dd-min-zoom="'+minimum+'"><style>/*CONTROL_FOCUS*/'+layout+gestureStyles+'</style>')
  const blob=new Blob([framed],{type:'image/svg+xml'})
@@ -336,16 +338,21 @@ function unload(card){
  card.url=null
  card.querySelector('figure').replaceChildren()
 }
+// The home page's second row can sit just inside the preload margin. Wait
+// until its artwork approaches the viewport before starting three more players.
+const sampleThreshold=.28
 const observer=new IntersectionObserver(entries=>{
  // Release stale work before admitting a new row.
  entries.sort((a,b)=>a.isIntersecting-b.isIntersecting)
- for(const {target:c,isIntersecting:v} of entries){
+ for(const {target:c,isIntersecting,intersectionRatio} of entries){
   if(!c.isConnected)continue
+  const v=isIntersecting&&(!c.closest('.more')||intersectionRatio>=sampleThreshold)
+  if(c.visible===v)continue
   c.visible=v
   if(v)load(c)
   else unload(c)
  }
-},{rootMargin:rows.length<10?'2400px':'48px'})
+},{rootMargin:rows.length<10?'2400px':'48px',threshold:[0,sampleThreshold]})
 function tile(r,grid){
  const c=el('article',grid);c.row=r
  c.setAttribute('aria-label',titleOf(r))

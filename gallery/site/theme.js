@@ -98,7 +98,7 @@ function createAppearance(defaults){
   // literal RGB. Preserve authored surface gradients, lights and stencil
   // masks. Only translate known drafting tokens, not arbitrary hex strings.
   map.set('#101214',c.paper)
-  const neutral=['#101113','#121c27','#101820','#152029','#142337','#142335','#142434','#142131','#142435']
+  const neutral=['#101113','#121c27','#101820','#152029','#142337','#142335','#142434','#142131','#142435','#0f1a24']
   for(const color of neutral)map.set(color,light?mix(c.paper,c.primary,.055):c.paper)
   if(light){
    for(const [color,role] of [['#203b39','secondary'],['#3d3026','tertiary'],['#52466f','quaternary']])
