@@ -338,8 +338,7 @@ function unload(card){
  card.url=null
  card.querySelector('figure').replaceChildren()
 }
-// The home page's second row can sit just inside the preload margin. Wait
-// until its artwork approaches the viewport before starting three more players.
+// Keep the samples below the cover idle until their artwork approaches the viewport.
 const sampleThreshold=.28
 const observer=new IntersectionObserver(entries=>{
  // Release stale work before admitting a new row.

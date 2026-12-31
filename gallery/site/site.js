@@ -108,7 +108,7 @@ function createWebsite(){
   el('h2',title,tr('From the gallery','De la galería'))
   link(title,'#gallery',tr('View gallery','Ver galería'),'','next')
   const grid=el('div',more,null,'grid')
-  for(const id of ['scene-disk','scene-drop','scene-lorenz'])tile(byId.get(id),grid)
+  for(const id of galleryHighlights)tile(byId.get(id),grid)
  }
  function route(){
   const hash=location.hash.slice(1)

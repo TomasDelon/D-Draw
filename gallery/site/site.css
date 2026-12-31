@@ -142,10 +142,12 @@ html.website{background:var(--page);color:var(--ink);font:14px/1.5 Inter,system-
  .intro .cta a{padding:0 12px;gap:8px;font-size:13px}
  .hero .intro p{margin:18px 0 22px}
  .website #editions{width:100%;margin-right:0}
- .website .more .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .more .grid article:last-child:not(:nth-child(2)){grid-column:span 2;justify-self:center;width:calc(50% - 6px)}
  .pager{gap:10px}
  .website .intro h1{margin-top:20px}
+}
+@media(700px < width <= 840px){
+ .website .more .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .more .grid article:last-child:nth-child(odd):not(.large){grid-column:span 2;justify-self:center;width:calc(50% - 6px)}
 }
 @media(max-width:700px){
  .website body{--gutter:clamp(14px,4.6vw,24px)}
@@ -166,7 +168,6 @@ html.website{background:var(--page);color:var(--ink);font:14px/1.5 Inter,system-
  .website .search input::placeholder{font-size:12px}
  .website body>header h1{font-size:26px}
  .website .more .grid{grid-template-columns:1fr}
- .more .grid article:last-child:not(:nth-child(2)){grid-column:auto;width:100%}
  .more-heading{padding:22px 0 18px}
  .more-heading a{font-size:12px;gap:5px}
  .website .more-heading h2{font-size:20px}

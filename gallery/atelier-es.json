@@ -42,6 +42,7 @@
   "lab-motional-emf": ["Inducción en una barra móvil","¿Por qué se apaga la resistencia justo cuando el valor absoluto del flujo es máximo?"],
   "scene-fire": ["Llama de una vela"],
   "scene-salts": ["Ensayo a la llama"],
+  "caffeine-response": ["Polarización de la cafeína"],
   "scene-press": ["Prensa hidráulica"],
   "scene-flow": ["Flujo en un conducto"],
   "scene-jet": ["Chorro de agua"],

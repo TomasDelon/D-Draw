@@ -21,7 +21,11 @@ const settings=fs.readFileSync(path.resolve(__dirname,'../gallery/site/theme.js'
 const appearance=new Function('document',settings+'\nreturn createAppearance')(doc)(sdk.defaultProfile().palette)
 const classic=rows.find(r=>r.id==='triangle-altitude').source
 const modern='scene(400,200,2)\nP=palette()\ncircle(110,110,15,P.primary)'
-const small=['visual-weave','visual-wave','visual-geometry','triangle-altitude','scene-lorenz','lab-rack-and-pinion','studio-torus','tl-grammar-cyk','machine-01','machine-07','discipline-53','studio-physicslab-odd-harmonics']
+const small=[
+ 'visual-weave','visual-wave','visual-geometry','triangle-altitude','lab-rack-and-pinion','studio-torus',
+ 'tl-grammar-cyk','machine-01','machine-07','discipline-53','studio-physicslab-odd-harmonics',
+ ...require('../gallery/site/template.cjs').galleryHighlights
+]
 const selected=process.argv.includes('--all')?rows:small.map(id=>{
  const row=rows.find(r=>r.id===id)
  assert(row,id);return row
@@ -75,9 +79,16 @@ async function run(){
   assert(appearance.source(literal).endsWith(appearance.values().primary+')'))
   const steel='scene(500,400,1)\nColors=palette()\ncircle(210,160,40,#82b7e5,Colors.ink,2)'
   assert.equal(appearance.source(steel),steel,'palette-aware scenes keep intentionally literal paints')
+  const asset='scene(500,400,1)\nasset(rim,ink,metal)\n circle(90,80,40,metal,ink,2)\nend()\nrim(#101418,#e2b279)'
+  assert(appearance.source(asset).endsWith('rim('+appearance.values().paper+',#e2b279)'),'only known asset inks follow the theme')
   for(const row of selected){
    for(const text of [row.source,row.usSource].filter(Boolean)){
     const source=appearance.source(text)
+    if(mode==='light'&&row.id==='scene-disk')assert(!source.includes('#121922'),'light disk behind the angle labels')
+    if(mode==='light'&&row.id==='world-gear-pair'){
+     assert(source.includes(appearance.values().paper),'gear openings match the paper')
+     assert.doesNotMatch(source,/#101418|#253e58|#50382b/,'gear faces use the light palette')
+    }
     try{
      await check(source,row.format,row.id)
      count++

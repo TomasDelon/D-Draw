@@ -98,12 +98,14 @@ function createAppearance(defaults){
   // literal RGB. Preserve authored surface gradients, lights and stencil
   // masks. Only translate known drafting tokens, not arbitrary hex strings.
   map.set('#101214',c.paper)
-  const neutral=['#101113','#121c27','#101820','#152029','#142337','#142335','#142434','#142131','#142435','#0f1a24']
+  map.set('#101418',c.paper)
+  const neutral=['#101113','#121c27','#101820','#152029','#142337','#142335','#142434','#142131','#142435','#0f1a24','#121922']
   for(const color of neutral)map.set(color,light?mix(c.paper,c.primary,.055):c.paper)
   if(light){
-   for(const [color,role] of [['#203b39','secondary'],['#3d3026','tertiary'],['#52466f','quaternary']])
+   for(const [color,role] of [['#203b39','secondary'],['#3d3026','tertiary'],['#52466f','quaternary'],['#253e58','primary'],['#50382b','tertiary']])
     map.set(color,mix(c.paper,c[role],.32))
   }
+  const assets=new Set(Array.from(text.matchAll(/^\s*asset\(\s*(\w+)/gm),m=>m[1]))
   function drafting(value,role){
    const color=value.toLowerCase()
    if(map.has(color))return map.get(color)
@@ -122,7 +124,13 @@ function createAppearance(defaults){
    const line=text.slice(text.lastIndexOf('\n',i)+1,i).trimStart()
    if(/\b(?:glow|linear|radial|stop|candle|flame|light|lit|texture|body3|particles|disk|emitter)\(/.test(line))return value
    const role=/^(?:[a-z]\w*=)?(?:tex|mark|label|texCase)\(/i.test(line)||/^\w+\s*=\s*$/.test(line)
-   if(!role&&!/^(?:\w+=)?(?:circle|path|dash|ellipse|rect|roundRect|ray|link|angle|vectorAt|dimension|arrow|tint)\(/.test(line))return value
+   if(!role&&!/^(?:\w+=)?(?:circle|path|dash|ellipse|rect|roundRect|ray|link|angle|vectorAt|dimension|arrow|tint)\(/.test(line)){
+    // A user-defined asset may take a drafting ink as an argument. Keep
+    // custom material colors intact instead of inferring roles by hue.
+    const call=line.match(/^(?:\w+=)?(\w+)\(/)?.[1]
+    if(!assets.has(call))return value
+    return map.get(value.toLowerCase())??value
+   }
    return drafting(value,role)
   })
  }

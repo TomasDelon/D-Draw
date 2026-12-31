@@ -2,6 +2,7 @@
 // Separate concepts that happen to have the same name. An alternate
 // presentation keeps its permalink and editable source under the main study.
 const studies={
+ 'world-gear-pair':'Gear ratio and angular velocity',
  'world-resonance':'Resonance of a forced oscillator',
  'discipline-47':'Charge distribution in ozone',
  'world-standing-wave':'Standing wave on a string',

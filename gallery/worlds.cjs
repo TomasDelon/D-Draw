@@ -39,7 +39,7 @@ const titles={
  'vortex':'Rotación de un líquido','viscous-channel':'Flujo de Poiseuille','archimedes':'Principio de Arquímedes','mixing':'Mezcla en un doble vórtice','eddy-scales':'Turbulencia sintética',
  'membrane-modes':'Membrana cuadrada','resonance':'Resonancia','potential':'Potencial de dos masas','flux-loop':'Inducción','rotating-field':'Campo giratorio','plane-wave':'Onda plana',
  'disk-boundary':'Frontera de un disco','compactness':'Compacidad','convex-chord':'Convexidad','addition':'Cierre por suma','uniform-envelope':'Convergencia uniforme','moving-peak':'Pico móvil','lipschitz-cone':'Condición de Lipschitz',
- 'variance-squares':'Varianza','covariance-tilt':'Covarianza','residual-projection':'RSS y TSS','selection-pass':'Selección del mínimo','heap-order':'Orden en un montículo','weighted-routes':'Rutas ponderadas','gear-pair':'Engranajes','scissor-lift':'Elevador de tijera','bending-beam':'Flexión de una viga','rc-charge':'Carga de un condensador'
+ 'variance-squares':'Varianza','covariance-tilt':'Covarianza','residual-projection':'RSS y TSS','selection-pass':'Selección del mínimo','heap-order':'Orden en un montículo','weighted-routes':'Rutas ponderadas','gear-pair':'Relación de transmisión','scissor-lift':'Elevador de tijera','bending-beam':'Flexión de una viga','rc-charge':'Carga de un condensador'
 }
 exports.catalog=catalog
 exports.entries=()=>Object.entries(catalog).flatMap(([dir,[group,,discipline,files]])=>files.split(' ').map(key=>{

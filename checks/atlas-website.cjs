@@ -58,6 +58,23 @@ async function nextStudy(p){
  }
  await ready(p,'.display #visual-weave')
 }
+async function checkHighlights(p,columns){
+ const cards=await p.locator('.more .grid article').evaluateAll(nodes=>nodes.map(c=>{
+  const {x,y,width,height}=c.getBoundingClientRect()
+  return {id:c.id,x,y,width,height}
+ }))
+ assert.equal(cards.length,9,'nine home page samples')
+ assert.equal(new Set(cards.map(c=>c.id)).size,9,'each sample is distinct')
+ const lines=new Map()
+ for(const {id,y,width,height} of cards){
+  assert(!experiments.includes(id)&&!id.startsWith('visual-'),id+' repeats a cover')
+  assert(Math.abs(width-height)<1,id+' is square')
+  lines.set(y,(lines.get(y)||0)+1)
+ }
+ assert.deepEqual([...lines.values()],Array.from({length:Math.ceil(9/columns)},(_,i)=>Math.min(columns,9-i*columns)))
+ if(columns===2)assert(Math.abs(cards[8].x+cards[8].width/2-(cards[0].x+cards[1].x+cards[1].width)/2)<1,'center the last tablet card')
+ return cards.map(c=>c.id)
+}
 async function swap(p,selector){
  const card=p.locator(selector).first()
  await card.scrollIntoViewIfNeeded()
@@ -118,15 +135,16 @@ async function main(engine){
   const first=await p.locator('.display article').evaluate(c=>c.row.svg)
   assert.equal(await p.locator('link[rel=preload][as=fetch]').getAttribute('href'),first,'preload the actual first cover')
   assert.deepEqual([...new Set(requests.filter(name=>name.startsWith('drawings/')))], [first], 'load only the visible cover')
-  await p.locator('.more .grid').scrollIntoViewIfNeeded()
-  await ready(p,'.more #scene-drop')
+  const samples=await checkHighlights(p,3)
+  for(const id of samples)await swap(p,'.more #'+id)
   await p.evaluate(()=>scrollTo(0,0))
   await p.waitForFunction(()=>!document.querySelector('.more iframe'))
   assert.equal(await p.locator('.brand').textContent(),'Ð-Draw')
   assert.match(decodeURIComponent(await p.locator('link[rel=icon]').getAttribute('href')),/>Ð<\/text>/)
-  for(const size of [320,375,700,841,1024,1440]){
+  for(const size of [320,375,700,768,841,1024,1440,1600]){
    await p.setViewportSize({width:size,height:825})
    await noOverflow(p,'home')
+   await checkHighlights(p,size<=700?1:size<=840?2:3)
    const overlap=await p.evaluate(()=>{
     const nav=document.querySelector('.pages').getBoundingClientRect()
     const actions=document.querySelector('.mast-actions').getBoundingClientRect()
@@ -345,6 +363,7 @@ async function main(engine){
   await local.goto(pathToFileURL(path.join(base,'D-Draw-Web.html')).href)
   await ready(local,'.display #scene-salts')
   await noOverflow(local,'touch')
+  assert.deepEqual(await checkHighlights(local,1),samples)
   await local.locator('.display .tools button').tap()
   await local.locator('.display article.code pre').waitFor()
   await local.locator('.display .open-play').tap()
