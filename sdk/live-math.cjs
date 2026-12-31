@@ -7,12 +7,26 @@ function toTex(s){
  if(/^(?:[A-Za-z]{3,}|[A-Z][a-z]+)(?:[ -][A-Za-z]+)*$/.test(s))return '\\text{'+s+'}'
  return [...s].map(c=>map[c]??c).join('').replace(/(Re|Im|det|angle|area|distance)\b/g,'\\operatorname{$1}').replace(/\bmm\b/g,'\\,\\mathrm{mm}')
 }
-// Keep the original text's geometry available to the existing drag and
-// animation code. Only paths are painted. A change to a label updates its
-// adjacent outline without laying out the rest of the drawing.
+// The retained player reconciles the direct children of each drawing group.
+// Inserting MathJax paths there makes them look like expired geometry. Keep
+// their ink next to that group, in the same SVG coordinate system.
 function mount(root,library){
  const ns=root.namespaceURI,placed=new Map()
+ const planes=new WeakMap()
  const group=()=>document.createElementNS(ns,'g')
+ function container(node){
+  const owner=node.parentNode
+  if(owner.parentNode?.id!=='canvas')return owner
+  let plane=planes.get(owner)
+  if(!plane?.isConnected){
+   plane=group()
+   plane.setAttribute('pointer-events','none')
+   plane.setAttribute('aria-hidden','true')
+   owner.after(plane)
+   planes.set(owner,plane)
+  }
+  return plane
+ }
  function place(node){
   if(node.closest('[data-mml-node]'))return
   const value=node.textContent.trim()
@@ -20,7 +34,12 @@ function mount(root,library){
   const transform=node.getAttribute('transform')||''
   const key=[value,x,y,transform,node.getAttribute('fill'),node.getAttribute('style'),node.getAttribute('display'),node.getAttribute('opacity'),node.getAttribute('visibility')].join('|')
   let item=placed.get(node)
-  if(item?.key===key&&item.layer.parentNode===node.parentNode)return
+  const target=container(node)
+  if(item?.key===key&&item.layer.parentNode===target){
+   // The player also removes attributes it did not create on retained text.
+   if(!node.hasAttribute('data-outlined'))node.setAttribute('data-outlined','')
+   return
+  }
   if(!item){
    const layer=group()
    layer.setAttribute('data-mathjax-label','')
@@ -35,8 +54,11 @@ function mount(root,library){
    placed.delete(node)
    return
   }
-  node.setAttribute('data-outlined','')
-  if(layer.parentNode!==node.parentNode)node.after(layer)
+  if(!node.hasAttribute('data-outlined'))node.setAttribute('data-outlined','')
+  if(layer.parentNode!==target){
+   if(target===node.parentNode)node.after(layer)
+   else target.append(layer)
+  }
   const style=getComputedStyle(node)
   const size=parseFloat(style.fontSize)||16
   const pieces=exact?[library[value]]:[...value].map(c=>library[c]||[.25,0,0,''])
@@ -46,7 +68,10 @@ function mount(root,library){
   const dx=style.textAnchor==='middle'?-w/2:style.textAnchor==='end'?-w:0
   layer.setAttribute('transform',transform+' translate('+x+' '+y+') scale('+size+') translate('+dx+' '+dy+') scale(.001)')
   layer.setAttribute('color',style.fill)
-  for(const attr of ['display','visibility','opacity'])layer.setAttribute(attr,style[attr])
+  for(const attr of ['display','visibility'])layer.setAttribute(attr,style[attr])
+  // A transient hover or entrance opacity must not become a permanent value.
+  const alpha=target===node.parentNode?style.opacity:node.style.opacity||node.getAttribute('opacity')||'1'
+  layer.setAttribute('opacity',alpha)
   if(item.value!==value){
    let u=0
    layer.innerHTML=pieces.map(([advance,,,body])=>{
@@ -64,9 +89,13 @@ function mount(root,library){
  }
  paint()
  const updates=new MutationObserver(records=>{
-  if(records.some(r=>r.target.nodeType===3||r.target.localName==='text'||[...r.addedNodes,...r.removedNodes].some(n=>n.localName==='text'||n.querySelector?.('text'))))paint()
+  if(records.some(r=>{
+   if(r.attributeName==='data-outlined')return !r.target.hasAttribute('data-outlined')
+   if(r.target.nodeType===3||r.target.localName==='text')return true
+   return r.type==='childList'&&[...r.addedNodes,...r.removedNodes].some(n=>n.localName==='text'||n.querySelector?.('text'))
+  }))paint()
  })
- updates.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['x','y','transform','fill','display','style','visibility','opacity']})
+ updates.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-outlined','x','y','transform','fill','display','style','visibility','opacity']})
  const motion=[...root.querySelectorAll('text animate, text animateTransform')]
  if(motion.length)root.ownerDocument.defaultView.requestAnimationFrame(function tick(){
   for(const a of motion)place(a.parentNode)
@@ -96,4 +125,12 @@ module.exports=function liveMath(svg){
  }
  const data=JSON.stringify(library).replaceAll('<','\\u003c').replaceAll('>','\\u003e')
  return svg.replace(/<\/svg>\s*$/,()=>'<style>text[data-outlined]{fill-opacity:0!important;stroke-opacity:0!important}</style><script><![CDATA[('+mount+')(document.documentElement,'+data+')]]></script></svg>')
+}
+
+// Only consulted after a revision digest mismatch. A normal compile ships
+// a single player, and a restored drawing must still match its original hash.
+module.exports.previous=function previous(svg){
+ if(!svg.includes('data-mathjax-label'))return svg
+ return svg.replace('<script><![CDATA[('+mount+')(document.documentElement,',
+  ()=>'<script><![CDATA[('+require('./live-math-v1.cjs')+')(document.documentElement,')
 }

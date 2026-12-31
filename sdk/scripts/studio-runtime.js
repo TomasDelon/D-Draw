@@ -148,7 +148,8 @@ function studioCompiler(data,custom){
   const payload=/atob\('([A-Za-z0-9+/=]+)'\)/.exec(artifact)?.[1];
   if(!payload)return false;
   const tag='<script type="application/ecmascript"><![CDATA[';
-  const start=expected.indexOf(tag)+tag.length,end=expected.lastIndexOf(']]></script>');
+  // Only the geometry player is compressed. A MathJax player can follow it.
+  const start=expected.indexOf(tag)+tag.length,end=expected.indexOf(']]></script>',start);
   if(start<tag.length||end<start||artifact!==expected.slice(0,start)+compressedBoot(payload)+expected.slice(end))return false;
   const program=bytes(expected.slice(start,end));
   const reader=new Blob([binary(payload)]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
@@ -181,11 +182,16 @@ function studioCompiler(data,custom){
   }
   if(options.compress&&format==='animated-svg'&&result.id==='model')result.svg=__load('sdk/compact-motion.cjs')(result.svg);
   const compressed=format==='interactive-svg'&&!__load('sdk/lab.cjs').parse(input)&&!family.section(input)&&!family.equation(input)&&!input.startsWith('gallery(')&&!input.startsWith('space()')&&!family.compactCut(input)&&options.compress!==false;
-  const matches=async svg=>{
+  const matchPresentation=async svg=>{
    if(artifact===svg||compressed&&await matchesCompressed(artifact,svg))return true;
    const prior=svg.replace(__load('sdk/control-focus.cjs').style,'');
    return prior!==svg&&(artifact===prior||compressed&&matchesCompressed(artifact,prior));
   };
+  async function matches(svg){
+   if(await matchPresentation(svg))return true;
+   const prior=__load('sdk/live-math.cjs').previous(svg);
+   return prior!==svg&&matchPresentation(prior);
+  }
   async function formerContours(){
    const former=__load('sdk/scene-renderer.cjs').formerPointer;
    if(format==='interactive-svg'&&result.id==='scene'){

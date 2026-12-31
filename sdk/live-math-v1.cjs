@@ -1,0 +1,65 @@
+'use strict'
+// Frozen for the exact reconstruction of previously shared SVG revisions.
+module.exports=function mount(root,library){
+ const ns=root.namespaceURI,placed=new Map()
+ const group=()=>document.createElementNS(ns,'g')
+ function place(node){
+  if(node.closest('[data-mml-node]'))return
+  const value=node.textContent.trim()
+  const x=node.x.animVal[0]?.value||0,y=node.y.animVal[0]?.value||0
+  const transform=node.getAttribute('transform')||''
+  const key=[value,x,y,transform,node.getAttribute('fill'),node.getAttribute('style'),node.getAttribute('display'),node.getAttribute('opacity'),node.getAttribute('visibility')].join('|')
+  let item=placed.get(node)
+  if(item?.key===key&&item.layer.parentNode===node.parentNode)return
+  if(!item){
+   const layer=group()
+   layer.setAttribute('data-mathjax-label','')
+   layer.setAttribute('pointer-events','none')
+   placed.set(node,item={layer})
+  }
+  const {layer}=item
+  const exact=Object.hasOwn(library,value)
+  if(!exact&&[...value].some(c=>!Object.hasOwn(library,c))){
+   layer.remove()
+   node.removeAttribute('data-outlined')
+   placed.delete(node)
+   return
+  }
+  node.setAttribute('data-outlined','')
+  if(layer.parentNode!==node.parentNode)node.after(layer)
+  const style=getComputedStyle(node)
+  const size=parseFloat(style.fontSize)||16
+  const pieces=exact?[library[value]]:[...value].map(c=>library[c]||[.25,0,0,''])
+  const w=pieces.reduce((v,p)=>v+p[0],0)
+  const mid=['middle','central'].includes(style.dominantBaseline)
+  const dy=mid?(Math.max(0,...pieces.map(p=>p[1]))-Math.max(0,...pieces.map(p=>p[2])))/2:0
+  const dx=style.textAnchor==='middle'?-w/2:style.textAnchor==='end'?-w:0
+  layer.setAttribute('transform',transform+' translate('+x+' '+y+') scale('+size+') translate('+dx+' '+dy+') scale(.001)')
+  layer.setAttribute('color',style.fill)
+  for(const attr of ['display','visibility','opacity'])layer.setAttribute(attr,style[attr])
+  if(item.value!==value){
+   let u=0
+   layer.innerHTML=pieces.map(([advance,,,body])=>{
+    const g='<g transform="translate('+u+' 0)">'+body+'</g>'
+    u+=advance*1000
+    return g
+   }).join('')
+   item.value=value
+  }
+  item.key=key
+ }
+ function paint(){
+  for(const [text,item] of placed)if(!text.isConnected){item.layer.remove();placed.delete(text)}
+  root.querySelectorAll('text').forEach(place)
+ }
+ paint()
+ const updates=new MutationObserver(records=>{
+  if(records.some(r=>r.target.nodeType===3||r.target.localName==='text'||[...r.addedNodes,...r.removedNodes].some(n=>n.localName==='text'||n.querySelector?.('text'))))paint()
+ })
+ updates.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['x','y','transform','fill','display','style','visibility','opacity']})
+ const motion=[...root.querySelectorAll('text animate, text animateTransform')]
+ if(motion.length)root.ownerDocument.defaultView.requestAnimationFrame(function tick(){
+  for(const a of motion)place(a.parentNode)
+  requestAnimationFrame(tick)
+ })
+}

@@ -133,6 +133,7 @@ jobs:
         working-directory: .
         run: |
           node sdk/test-live-math.cjs
+          node checks/live-labels.cjs
           node gallery/author-index.cjs --check
           node gallery/full.cjs
           node checks/atlas-integrity.cjs

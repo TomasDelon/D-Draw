@@ -33,7 +33,7 @@ async function run(){
    console.log('PASS',key);
   }
   // Real CLI defaults omit theme and enable gzip. A subsequent edit has a parent.
-  for(const input of ['A=drag(0,0);B=(1,1);vector(A,B);move(A,1,1)','cut(cone(2),1)']){
+  for(const input of ['A=drag(0,0);B=(1,1);vector(A,B);move(A,1,1)','cut(cone(2),1)','liveMath();C=drag(0,0);names()']){
    const base=createRevision(input);
    const child=reviseRevision(base.manifest,[{op:'add',path:'/options/theme',value:'dark'}]);
    for(const {artifact,manifest} of [base,child]){

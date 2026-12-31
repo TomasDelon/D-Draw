@@ -93,6 +93,13 @@ function reproducePrior(source,parent,id,version){
  // Hash the original version when verifying. New edits use the installed version.
  const compile=(input,parentId,session)=>{
   const r=compileVersion(input,parentId,session,version)
+  if(r.manifest.revisionId!==id&&r.artifact.includes('data-mathjax-label')){
+   const prior=require('./live-math.cjs').previous(r.artifact)
+   for(const svg of new Set([prior,prior.replace(require('./control-focus.cjs').style,'')])){
+    const old=recordArtifact(input,parentId,version,{...r.manifest.artifact,timeline:r.timeline},svg)
+    if(old.manifest.revisionId===id)return old
+   }
+  }
   if(r.manifest.revisionId!==id&&r.artifact.includes(require('./control-focus.cjs').style)){
    const old=recordArtifact(input,parentId,version,{...r.manifest.artifact,timeline:r.timeline},r.artifact.replace(require('./control-focus.cjs').style,''))
    if(old.manifest.revisionId===id)return old
